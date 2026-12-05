@@ -84,7 +84,7 @@ async fn stabled_experience(
     // can also prove ownership. A mirrored balance is counted once per coat.
     let grants = if backend {
         " UNION ALL SELECT CASE WHEN mount_id IN
-        ('starter-mount','carnotaurus-forest','carnotaurus-crimson','carnotaurus-obsidian','ankylosaurus-moss','ankylosaurus-iron','ankylosaurus-ember')
+        ('starter-mount','carnotaurus-forest','carnotaurus-crimson','carnotaurus-obsidian','ankylosaurus-moss','ankylosaurus-iron','ankylosaurus-ember','parasaurolophus','triceratops')
         THEN mount_id ELSE species_id END, mount_xp FROM tbg_origins.character_mounts WHERE world_id=$1 AND character_id=$2"
     } else {
         ""

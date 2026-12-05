@@ -26,6 +26,8 @@ pub const MIGRATION_1011_SQL: &str =
     include_str!("../../../migrations/backend/1011-mount-equipment.sql");
 pub const MIGRATION_1012_SQL: &str =
     include_str!("../../../migrations/backend/1012-life-and-justice.sql");
+pub const MIGRATION_1013_SQL: &str =
+    include_str!("../../../migrations/backend/1013-weapon-durability.sql");
 
 /// Static metadata for each backend migration.
 #[derive(Debug, Clone, Copy)]
@@ -82,6 +84,11 @@ pub const BACKEND_MIGRATIONS: &[BackendMigration] = &[
         version: 1012,
         name: "1012-life-and-justice.sql",
         sql: MIGRATION_1012_SQL,
+    },
+    BackendMigration {
+        version: 1013,
+        name: "1013-weapon-durability.sql",
+        sql: MIGRATION_1013_SQL,
     },
 ];
 

@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "id": "parasaurolophus_saddle",
+  "template": "equipment_parasaurolophus_saddle_v1",
+  "seed": 5211,
+  "placeholder": false,
+  "definitions": [],
+  "fit": {
+    "stage": 0
+  },
+  "appearance": {
+    "leather_r": 0.36,
+    "leather_g": 0.23,
+    "leather_b": 0.13,
+    "strap_r": 0.22,
+    "strap_g": 0.14,
+    "strap_b": 0.08,
+    "blanket_r": 0.74,
+    "blanket_g": 0.66,
+    "blanket_b": 0.44,
+    "pattern_r": 0.4,
+    "pattern_g": 0.46,
+    "pattern_b": 0.22,
+    "pattern_dark_r": 0.13,
+    "pattern_dark_g": 0.11,
+    "pattern_dark_b": 0.08,
+    "bone_r": 0.82,
+    "bone_g": 0.76,
+    "bone_b": 0.62
+  }
+}

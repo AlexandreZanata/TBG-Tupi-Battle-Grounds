@@ -40,6 +40,39 @@ fn per_mount_clearance_increases_from_raptor_to_carnotaurus_to_ankylosaurus() {
     assert!(MountProfile::ANKYLOSAURUS.seat_offset.y > MountProfile::CARNOTAURUS.seat_offset.y);
 }
 
+/// ADR-0049: each starter line's forms are separate models measured on their own; the seat and
+/// the barrel the rider's legs clear grow from young to alpha, and the Triceratops is wider.
+#[test]
+fn starter_forms_grow_their_seat_and_clearance_from_young_to_alpha() {
+    use crate::game::mount_profile::MountProfile as P;
+
+    for line in [
+        [
+            P::PARASAUROLOPHUS_YOUNG,
+            P::PARASAUROLOPHUS_ADULT,
+            P::PARASAUROLOPHUS_ALPHA,
+        ],
+        [
+            P::TRICERATOPS_YOUNG,
+            P::TRICERATOPS_ADULT,
+            P::TRICERATOPS_ALPHA,
+        ],
+    ] {
+        for pair in line.windows(2) {
+            assert!(pair[1].base_seat_m > pair[0].base_seat_m);
+            assert!(pair[1].torso_capsule_radius > pair[0].torso_capsule_radius);
+            assert!(pair[1].seat_offset.y > pair[0].seat_offset.y);
+            assert_ne!(pair[1].saddle_asset, pair[0].saddle_asset);
+        }
+    }
+    for (para, tri) in [
+        (P::PARASAUROLOPHUS_YOUNG, P::TRICERATOPS_YOUNG),
+        (P::PARASAUROLOPHUS_ALPHA, P::TRICERATOPS_ALPHA),
+    ] {
+        assert!(tri.torso_capsule_radius > para.torso_capsule_radius);
+    }
+}
+
 #[test]
 fn both_legs_clear_the_thigh_and_shin_without_pulling_the_boot_off_the_stirrup() {
     for side in [-1.0, 1.0] {

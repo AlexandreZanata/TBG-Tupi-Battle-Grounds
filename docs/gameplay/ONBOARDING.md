@@ -53,15 +53,15 @@ Every onboarding-shaped answer adds:
 - **Human.** Made in the character creator from one of the catalog presets (`content/appearance/catalog.json`). The legacy humans `human_base`, `frontier_soldier` and `relic_scout` are presets too, and the look picked at sign-up selects the matching starting preset.
   - Body and face are permanent. The catalog's `permanence.groomable` features (hairstyle, hair color, beard, brows, face paint) may later change at a barber; nothing changes them yet. Future clothing, armor and cosmetics will layer on top.
   - Looks have no combat differences (C011-I07).
-- **Starter dinosaur.** Every enabled entry in `content/onboarding/onboarding.json`; today only `starter-mount` (the Raptor).
-  - A new entry appears in the launcher automatically.
+- **Starter dinosaur.** Every enabled entry in `content/onboarding/onboarding.json` (version 2, ADR-0049): `starter-mount` (Raptor), `parasaurolophus` and `triceratops`, each with its own Young / Adult / Alpha forms.
+  - A new entry appears in the launcher automatically; the stage shows the explorer riding it.
   - The genes are drawn only after confirmation, so there is nothing to browse and reroll.
-- **Starter weapon.** Every enabled weapon in the same file; today the Arco de Explorador (`arco-explorador`, catalog ordinal 6, reusing the Ipê warbow model).
-- **Kit.** The starter saddle (`raptor_saddle`, recorded on the dinosaur) and the default 30-slot bag. No money or resources are granted.
+- **Starter weapon.** Every enabled weapon in the same file: Arco de Explorador (`arco-explorador`, ordinal 6), Besta de Aprendiz (`besta-aprendiz`, 7) and Bacamarte de Aprendiz (`bacamarte-aprendiz`, 8). Any dinosaur goes with any weapon.
+- **Kit.** The saddle the chosen species names (`raptor_saddle`, `parasaurolophus_saddle`, `triceratops_saddle`, recorded on the dinosaur) and the default 30-slot bag. No money or resources are granted.
 
 ## Adding a starter
 
-Add `{"mount":"<coat key>","enabled":true}` or `{"weapon":"<arsenal key>","enabled":true}` to `content/onboarding/onboarding.json`, then refresh the catalog. Validation requires the coat to be the starter line or a Casa da Montaria entry, and the weapon to be in the arsenal.
+Add `{"mount":"<coat key>","saddle":"<item>","enabled":true}` or `{"weapon":"<arsenal key>","enabled":true}` to `content/onboarding/onboarding.json`, then refresh the catalog. Validation requires the coat to be the starter line or a Casa da Montaria entry, the saddle to be a valid item and the weapon to be in the arsenal. The launcher also needs the species' model in `game::starter_steed` and card text in `launcher/onboarding/text.rs`.
 
 ## One explorer per account
 

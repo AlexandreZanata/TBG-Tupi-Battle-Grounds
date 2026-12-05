@@ -23,6 +23,8 @@ pub(in crate::launcher) struct Draft {
     pub(in crate::launcher) identity: Option<crate::launcher::api::Identity>,
     pub(in crate::launcher) mount: usize,
     pub(in crate::launcher) weapon: usize,
+    /// ADR-0049: how the mounted explorer is turned and zoomed on the starter pages.
+    pub(in crate::launcher) ride: creator::Stage,
     pub(in crate::launcher) receipt: Option<Receipt>,
 }
 impl Draft {
@@ -32,6 +34,7 @@ impl Draft {
             creator::Creator::from_legacy_look(creator::CreatorMode::Onboarding, legacy_look);
         self.mount = 0;
         self.weapon = 0;
+        self.ride = creator::Stage::default();
         self.receipt = None;
     }
 }

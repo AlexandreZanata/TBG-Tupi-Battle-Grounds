@@ -49,7 +49,7 @@ pub use region::{
 pub use region::{
     ArmedWeapon, CharacterReservation, EncounterEvent, LoadoutCommand, MAX_ARMED,
     MAX_CHARACTERS_PER_REGION, MAX_ENTITIES_PER_REGION, MountGrowth, MountIndividual, MountPreview,
-    MovementResult, OwnedMountView, PassageEntry, RegionState, RideCommand, StepResult,
+    MovementResult, OwnedMountView, PassageEntry, RegionState, RideCommand, StepResult, UNARMED,
     ViewCandidates, WeaponProfile, upgraded_damage,
 };
 pub use region::{

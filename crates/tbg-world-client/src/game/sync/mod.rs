@@ -356,6 +356,21 @@ impl ClientSync {
             .parked
     }
 
+    /// The weapon in the explorer's hand, if it can fire: none on the claw slot (ADR-0049) and
+    /// none while the armed instance is broken, whatever the row still shows.
+    pub(in crate::game) fn usable_weapon(&self) -> Option<u8> {
+        let held = self
+            .local_row()
+            .map(|row| row.weapon_id)
+            .filter(|id| *id != tbg_world_core::NO_WEAPON)?;
+        let broken = self.arsenal.as_deref().is_some_and(|belt| {
+            belt.weapons
+                .get(usize::from(belt.armed))
+                .is_some_and(|card| card.durability == 0)
+        });
+        (!broken).then_some(held)
+    }
+
     pub(super) fn local_key(&self) -> Option<EntityKey> {
         let region = self.view.region()?;
         Some((region.self_entity_id, region.self_entity_generation))

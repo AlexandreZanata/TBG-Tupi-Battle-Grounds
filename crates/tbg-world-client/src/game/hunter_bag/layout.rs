@@ -74,7 +74,10 @@ pub(super) fn paint(
             .get(usize::from(active))
             .map(|weapon| Entry::Weapon(weapon.id)),
     };
-    if let Some(entry) = selected.filter(|_| state.open).or(equipped.as_ref()) {
+    let claw = belt.is_some_and(|b| b.armed == tbg_world_protocol::UNARMED_SLOT);
+    if claw && selected.filter(|_| state.open).is_none() {
+        detail::claw(&mut ui, root);
+    } else if let Some(entry) = selected.filter(|_| state.open).or(equipped.as_ref()) {
         detail::paint(
             &mut ui,
             root,

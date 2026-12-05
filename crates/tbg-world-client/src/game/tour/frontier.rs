@@ -116,8 +116,8 @@ pub(super) fn step(
                 ui.settings.language = LanguagePreference::PtBr;
                 ui.settings.locale_changed_seq = ui.settings.locale_changed_seq.wrapping_add(1);
             }
-            if ui.autofarm.active_species.is_none() {
-                ui.autofarm.toggle("capybara-juvenile", pos);
+            if !ui.autofarm.hunting() {
+                ui.autofarm.toggle("capybara-juvenile");
             }
             camera.0 = Some(weapon_camera(frame, pos, local.facing_radians));
             if local.weapon_id != id {
@@ -269,8 +269,8 @@ pub(super) fn step(
         Stop::RoostRadar => {
             camera.0 = None;
             if ui.autofarm.nearby.iter().any(|n| n.key == "terror-bird") {
-                if ui.autofarm.active_species.is_none() {
-                    ui.autofarm.toggle("terror-bird", pos);
+                if !ui.autofarm.hunting() {
+                    ui.autofarm.toggle("terror-bird");
                     tour.focus_since = Some(now);
                 } else if tour.focus_since.is_some_and(|t| now - t > 0.5) {
                     save(commands, &tour.dir, "19-terror-bird-autofarm.png");

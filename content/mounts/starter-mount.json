@@ -78,6 +78,20 @@
       "damage_hp": 8,
       "cooldown_ticks": 24,
       "reload_ticks": 16
+    },
+    {
+      "id": "besta-aprendiz",
+      "range_cm": 1100,
+      "damage_hp": 10,
+      "cooldown_ticks": 30,
+      "reload_ticks": 20
+    },
+    {
+      "id": "bacamarte-aprendiz",
+      "range_cm": 750,
+      "damage_hp": 12,
+      "cooldown_ticks": 36,
+      "reload_ticks": 26
     }
   ],
   "stable_mounts": [
@@ -116,6 +130,50 @@
       "step_cm": 11,
       "footprint_half_extent_cm": 54,
       "max_hp": 185
+    },
+    {
+      "id": "parasaurolophus",
+      "step_cm": 14,
+      "footprint_half_extent_cm": 44,
+      "max_hp": 108,
+      "natural_damage_hp": 10,
+      "defense": 5,
+      "evolution": [
+        {
+          "id": "parasaurolophus-adult",
+          "experience": 100,
+          "footprint_half_extent_cm": 50,
+          "max_hp": 140
+        },
+        {
+          "id": "parasaurolophus-alpha",
+          "experience": 300,
+          "footprint_half_extent_cm": 56,
+          "max_hp": 173
+        }
+      ]
+    },
+    {
+      "id": "triceratops",
+      "step_cm": 13,
+      "footprint_half_extent_cm": 48,
+      "max_hp": 115,
+      "natural_damage_hp": 9,
+      "defense": 6,
+      "evolution": [
+        {
+          "id": "triceratops-adult",
+          "experience": 100,
+          "footprint_half_extent_cm": 54,
+          "max_hp": 150
+        },
+        {
+          "id": "triceratops-alpha",
+          "experience": 300,
+          "footprint_half_extent_cm": 60,
+          "max_hp": 184
+        }
+      ]
     }
   ]
 }

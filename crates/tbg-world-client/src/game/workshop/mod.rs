@@ -7,7 +7,7 @@
 
 mod armory;
 mod saddlery;
-pub(in crate::game) use armory::seconds;
+pub(in crate::game) use armory::{metres, seconds};
 mod layout;
 mod text;
 

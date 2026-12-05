@@ -32,8 +32,8 @@ fn level(frame: &GameFrame, catalog: &GameCatalog, key: &str) -> Option<u16> {
         .map(|row| row.level)
 }
 
-/// The card line: the individual's level first, then its experience; the starter also names
-/// the Evolution form its own experience has reached.
+/// The card line: the individual's level first, then its experience; a line with Evolution
+/// forms (the Raptor, ADR-0049 starters) also names the form its own experience has reached.
 pub(super) fn caption(
     frame: &GameFrame,
     catalog: &GameCatalog,
@@ -55,12 +55,11 @@ fn experience_caption(
     key: &str,
 ) -> String {
     let earned = experience(frame, catalog, key);
-    let starter = catalog.0.mount();
-    if key != starter.key() {
+    let stages = crate::game::catalog::line_forms(&catalog.0, key);
+    if stages.is_empty() {
         return format!("XP {earned}");
     }
-    let form = starter
-        .evolution()
+    let form = stages
         .iter()
         .take_while(|stage| stage.experience() <= earned)
         .count();

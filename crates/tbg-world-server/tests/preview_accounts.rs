@@ -608,7 +608,7 @@ mod contract {
                 weapons[0].get::<_, i32>(3),
                 weapons[0].get::<_, &str>(4),
             ),
-            ("arco_explorador", "starter", true, 120, "Inventory")
+            ("arco_explorador", "starter", true, 1200, "Inventory")
         );
         // The human is permanent.
         host.post(
@@ -874,6 +874,103 @@ mod contract {
         })
         .await
         .unwrap()
+    }
+
+    #[tokio::test]
+    #[ignore = "requires scripts/origins-db-fixture.sh"]
+    async fn adr0049_every_starter_pair_grants_its_fitted_saddle_and_weapon() {
+        let (host, sql) = Host::start().await;
+        let mounts = [
+            ("starter-mount", "raptor_saddle"),
+            ("parasaurolophus", "parasaurolophus_saddle"),
+            ("triceratops", "triceratops_saddle"),
+        ];
+        let weapons = [
+            ("arco-explorador", "arco_explorador"),
+            ("besta-aprendiz", "besta_aprendiz"),
+            ("bacamarte-aprendiz", "bacamarte_aprendiz"),
+        ];
+        for (mount, saddle) in mounts {
+            let mut last = String::new();
+            for (weapon, item) in weapons {
+                let login = host
+                    .post(
+                        json!({"action":"key_register","key":secret(),"appearance":"human_base"}),
+                        200,
+                    )
+                    .await;
+                let session = login["session"].as_str().unwrap();
+                let character = login["character"].as_str().unwrap();
+                let done = host
+                    .post(
+                        json!({"action":"onboard","session":session,"character":character,
+                               "appearance":"human_base","mount":mount,"weapon":weapon}),
+                        200,
+                    )
+                    .await;
+                last = session.to_owned();
+                let pair = format!("{mount} + {weapon}");
+                assert_eq!(done["state"], "completed", "{pair}");
+                assert_eq!(
+                    (
+                        done["receipt"]["mount"].as_str(),
+                        done["receipt"]["weapon"].as_str()
+                    ),
+                    (Some(mount), Some(weapon)),
+                    "{pair}"
+                );
+                assert_eq!(done["receipt"]["level"], 1, "{pair}");
+                let id: i64 = character.parse().unwrap();
+                let gear = sql
+                    .query(
+                        "SELECT i.item_id, i.bound FROM tbg_origins.mount_instances m
+                         JOIN tbg_origins.mount_equipment e ON e.mount_instance_id = m.instance_id
+                         JOIN tbg_origins.item_instances i ON i.instance_id = e.instance_id
+                         WHERE m.owner_character_id = $1 AND m.mount_content_id = $2",
+                        &[&id, &mount],
+                    )
+                    .await
+                    .unwrap();
+                assert_eq!(gear.len(), 1, "{pair}: one dinosaur wearing one saddle");
+                assert_eq!(
+                    (gear[0].get::<_, &str>(0), gear[0].get::<_, bool>(1)),
+                    (saddle, true),
+                    "{pair}"
+                );
+                let bag = sql
+                    .query(
+                        "SELECT i.item_id, i.bound, i.durability, i.max_durability
+                         FROM tbg_origins.item_instances i
+                         JOIN tbg_origins.inventory_slots s USING (instance_id)
+                         WHERE i.owner_character_id = $1",
+                        &[&id],
+                    )
+                    .await
+                    .unwrap();
+                assert_eq!(bag.len(), 1, "{pair}: only the starter weapon");
+                assert_eq!(
+                    (
+                        bag[0].get::<_, &str>(0),
+                        bag[0].get::<_, bool>(1),
+                        bag[0].get::<_, i32>(2),
+                        bag[0].get::<_, i32>(3),
+                    ),
+                    (item, true, 1200, 1200),
+                    "{pair}"
+                );
+            }
+            // The world admits the explorer on its own saddled dinosaur at level 1.
+            let mut ws = host.handshake(&last, true).await;
+            let ledger = stable_ledger(&mut ws).await;
+            assert_eq!(ledger.individuals.len(), 1, "{mount}");
+            assert_eq!(ledger.individuals[0].level, 1, "{mount}");
+            assert_eq!(
+                ledger.individuals[0].flags,
+                tbg_world_protocol::INSTANCE_ACTIVE | tbg_world_protocol::INSTANCE_SADDLED,
+                "{mount}"
+            );
+            ws.close(None).await.ok();
+        }
     }
 
     #[tokio::test]

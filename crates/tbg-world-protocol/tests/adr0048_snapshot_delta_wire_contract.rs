@@ -1,4 +1,4 @@
-//! ADR-0048 wire 1.21: delta snapshots at their exact octets, rebuilt into the full views.
+//! ADR-0048 wire 1.21 (carried by 1.22 fixtures): delta snapshots at their exact octets, rebuilt into the full views.
 
 mod fixtures;
 
@@ -10,7 +10,7 @@ use tbg_world_protocol::{
 };
 
 fn fixture(name: &str) -> Vec<u8> {
-    fixtures::section(include_str!("fixtures/v1_21.hex"), name)
+    fixtures::section(include_str!("fixtures/v1_22.hex"), name)
 }
 
 fn row(entity_id: u64, x_cm: i32) -> EntityRow {

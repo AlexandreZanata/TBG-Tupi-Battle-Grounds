@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "id": "besta_aprendiz",
+  "template": "equipment_crossbow_v1",
+  "seed": 3202,
+  "appearance": {
+    "wood_r": 0.64,
+    "wood_g": 0.49,
+    "wood_b": 0.31,
+    "leather_r": 0.27,
+    "leather_g": 0.19,
+    "leather_b": 0.13,
+    "bone_r": 0.78,
+    "bone_g": 0.74,
+    "bone_b": 0.64,
+    "metal_r": 0.26,
+    "metal_g": 0.26,
+    "metal_b": 0.27,
+    "fiber_r": 0.64,
+    "fiber_g": 0.59,
+    "fiber_b": 0.47
+  },
+  "placeholder": false
+}

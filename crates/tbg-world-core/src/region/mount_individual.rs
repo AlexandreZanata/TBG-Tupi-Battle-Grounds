@@ -25,12 +25,14 @@ pub struct MountIndividual {
     pub saddled: bool,
 }
 
-/// The authored base of one owned coat: a stable-mount entry, or the starter line whose
-/// Evolution form follows its own experience.
+/// The authored base of one owned coat: its species' natural attack and defense, and the
+/// (experience, max HP, step) of each form, which follows the coat's own experience.
+/// A species without Evolution forms has one form (ADR-0049).
 #[derive(Clone, Debug)]
-enum CoatBase {
-    Stable { max_hp: u16, step_cm: i32 },
-    Starter { forms: Vec<(u32, u16, i32)> },
+struct CoatBase {
+    damage: u16,
+    defense: u16,
+    forms: Vec<(u32, u16, i32)>,
 }
 
 /// The catalog's growth rules for every owned dinosaur: one canonical computation for the
@@ -40,8 +42,6 @@ pub struct MountGrowth {
     profile: GeneticsProfile,
     curve: GrowthCurve,
     ladder: LevelLadder,
-    defense: u16,
-    damage: u16,
     rarity: RarityThresholds,
     coats: std::collections::BTreeMap<String, CoatBase>,
 }
@@ -61,21 +61,31 @@ impl MountGrowth {
     pub fn from_catalog(catalog: &Catalog) -> Option<Self> {
         let genetics = catalog.genetics()?;
         let mount = catalog.mount();
-        let mut forms = vec![(0, mount.max_hp(), mount.step_cm())];
-        forms.extend(
-            mount
-                .evolution()
-                .iter()
-                .map(|stage| (stage.experience(), stage.max_hp(), mount.step_cm())),
+        let (damage, defense) = (
+            catalog.attack().tuning().damage_hp,
+            genetics.mounts().defense(),
         );
+        let line = |max_hp: u16, step: i32, stages: &[crate::content::EvolutionStage]| {
+            std::iter::once((0, max_hp, step))
+                .chain(stages.iter().map(|s| (s.experience(), s.max_hp(), step)))
+                .collect()
+        };
         let mut coats = std::collections::BTreeMap::new();
-        coats.insert(mount.key().to_owned(), CoatBase::Starter { forms });
+        coats.insert(
+            mount.key().to_owned(),
+            CoatBase {
+                damage,
+                defense,
+                forms: line(mount.max_hp(), mount.step_cm(), mount.evolution()),
+            },
+        );
         for stable in mount.stable_mounts() {
             coats.insert(
                 stable.key().to_owned(),
-                CoatBase::Stable {
-                    max_hp: stable.max_hp(),
-                    step_cm: stable.step_cm(),
+                CoatBase {
+                    damage: stable.natural_damage_hp().unwrap_or(damage),
+                    defense: stable.defense().unwrap_or(defense),
+                    forms: line(stable.max_hp(), stable.step_cm(), stable.evolution()),
                 },
             );
         }
@@ -83,8 +93,6 @@ impl MountGrowth {
             profile: *genetics.mount_profile()?,
             curve: *genetics.mount_curve()?,
             ladder: genetics.mounts().ladder(),
-            defense: genetics.mounts().defense(),
-            damage: catalog.attack().tuning().damage_hp,
             rarity: genetics.rarity(),
             coats,
         })
@@ -105,18 +113,17 @@ impl MountGrowth {
         genetics: CreatureGenetics,
         experience: u32,
     ) -> Option<MountPreview> {
-        let (max_hp, step_cm) = match self.coats.get(key)? {
-            CoatBase::Stable { max_hp, step_cm } => (*max_hp, *step_cm),
-            CoatBase::Starter { forms } => forms
-                .iter()
-                .rev()
-                .find(|(threshold, _, _)| *threshold <= experience)
-                .map(|(_, hp, step)| (*hp, *step))?,
-        };
+        let coat = self.coats.get(key)?;
+        let (max_hp, step_cm) = coat
+            .forms
+            .iter()
+            .rev()
+            .find(|(threshold, _, _)| *threshold <= experience)
+            .map(|(_, hp, step)| (*hp, *step))?;
         let base = BaseStats {
             max_hp,
-            damage: self.damage,
-            defense: self.defense,
+            damage: coat.damage,
+            defense: coat.defense,
             step_cm,
             run_step_cm: step_cm,
         };

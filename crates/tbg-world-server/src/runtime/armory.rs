@@ -241,8 +241,11 @@ impl Armory {
             .collect::<Vec<_>>();
         let armed = if usize::from(armed) < weapons.len() {
             armed
-        } else {
+        } else if weapons.is_empty() {
             0
+        } else {
+            // The claw slot, or a weapon whose card is not confirmed yet (ADR-0049).
+            tbg_world_protocol::UNARMED_SLOT
         };
         ArsenalView { armed, weapons }
     }

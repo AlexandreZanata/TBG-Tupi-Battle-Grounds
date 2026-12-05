@@ -128,8 +128,9 @@ pub(in crate::game) fn update(
         }
         let is_current = active_mount_key.is_some_and(|key| {
             key == btn.0
-                || (btn.0 == catalog.0.mount().key()
-                    && catalog.0.mount().evolution().iter().any(|s| s.key() == key))
+                || crate::game::catalog::line_forms(&catalog.0, btn.0)
+                    .iter()
+                    .any(|s| s.key() == key)
         });
         border.set_if_neq(BorderColor::all(if is_current || cursor.cursor_over() {
             BORDER_ACTIVE

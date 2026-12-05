@@ -62,7 +62,7 @@ async fn break_a_starter_bow(fx: &Fixture, who: i64) {
                  owner_character_id, location_kind, location_ref, durability, max_durability,
                  bound, origin)
                  SELECT gen_random_uuid(), 1, 'arco_explorador', {who}, 'Inventory',
-                     'char:{who}:slot:' || slot_index, 0, 120, true, 'starter' FROM gone
+                     'char:{who}:slot:' || slot_index, 0, 1200, true, 'starter' FROM gone
                  RETURNING instance_id)
              INSERT INTO tbg_origins.inventory_slots (world_id, character_id, slot_index,
                  item_id, quantity, instance_id)
@@ -259,7 +259,7 @@ async fn eco04_weapons_are_individual_crafted_upgraded_worn_repaired_and_stored(
             besta.stats.damage,
             besta.durability
         ),
-        (1, true, 8, 120)
+        (1, true, 8, 1200)
     );
     let cat = view.catalog;
 
@@ -305,7 +305,7 @@ async fn eco04_weapons_are_individual_crafted_upgraded_worn_repaired_and_stored(
             warbow.durability,
             warbow.stats.damage
         ),
-        ("arco_longo_ipe", WEAPON_IN_VAULT, 3, false, 0, 160, 10)
+        ("arco_longo_ipe", WEAPON_IN_VAULT, 3, false, 0, 1600, 10)
     );
     assert_eq!(warbow.maker, format!("#{a}"));
     assert_eq!(
@@ -388,7 +388,7 @@ async fn eco04_weapons_are_individual_crafted_upgraded_worn_repaired_and_stored(
         .find(|o| o.weapon.instance == broken.instance)
         .unwrap();
     let free = offer.repair.clone().unwrap();
-    assert_eq!((free.cost, free.inputs.len(), free.result), (0, 0, 120));
+    assert_eq!((free.cost, free.inputs.len(), free.result), (0, 0, 1200));
     let fixed = bruno
         .craft(
             theirs.revision,
@@ -400,7 +400,7 @@ async fn eco04_weapons_are_individual_crafted_upgraded_worn_repaired_and_stored(
         .await;
     assert_eq!(fixed.result, CraftResult::Applied);
     let bow = carried(&fixed, "arco_explorador");
-    assert_eq!((bow.durability, bow.repairs, fixed.wallet), (120, 1, 0));
+    assert_eq!((bow.durability, bow.repairs, fixed.wallet), (1200, 1, 0));
 
     // 6. Real shots with the +2 crossbow, on foot: upgraded damage, one point of wear per shot.
     drop((alice, bruno));
@@ -422,7 +422,7 @@ async fn eco04_weapons_are_individual_crafted_upgraded_worn_repaired_and_stored(
                 && belt
                     .weapons
                     .iter()
-                    .any(|w| w.instance == besta.instance && w.durability == 117)
+                    .any(|w| w.instance == besta.instance && w.durability == 1197)
             {
                 break belt;
             }
@@ -435,7 +435,7 @@ async fn eco04_weapons_are_individual_crafted_upgraded_worn_repaired_and_stored(
     // 7. Wear survives the restart and the reconnect; the bank round trip keeps the instance.
     drop(alice);
     server = restart(server, &fx, &[(a, bank)]).await;
-    assert_eq!(durability(&fx, besta.instance).await, (117, 0, 2));
+    assert_eq!(durability(&fx, besta.instance).await, (1197, 0, 2));
     alice = WireClient::enter(server.gameplay_addr, token_a, &catalog).await;
     let at_bank = alice.vault(0, VaultAction::Inspect).await;
     let slot = |view: &tbg_world_protocol::VaultView, instance| {
@@ -452,7 +452,7 @@ async fn eco04_weapons_are_individual_crafted_upgraded_worn_repaired_and_stored(
         .await;
     assert_eq!(stored.result, VaultResult::Applied);
     let (place, kept, wear, level) = slot(&stored, besta.instance);
-    assert_eq!((place, wear, level), (WEAPON_IN_VAULT, 117, 2));
+    assert_eq!((place, wear, level), (WEAPON_IN_VAULT, 1197, 2));
     // A stored weapon cannot be serviced or fired: away from the armoury nothing settles.
     assert_eq!(
         alice
@@ -469,7 +469,7 @@ async fn eco04_weapons_are_individual_crafted_upgraded_worn_repaired_and_stored(
         .vault(stored.revision, VaultAction::WithdrawItem(kept))
         .await;
     assert_eq!(back.result, VaultResult::Applied);
-    assert_eq!(slot(&back, besta.instance).2, 117);
+    assert_eq!(slot(&back, besta.instance).2, 1197);
 
     // 8. A paid repair at the armoury restores durability and bumps the repair generation.
     drop(alice);
@@ -482,10 +482,10 @@ async fn eco04_weapons_are_individual_crafted_upgraded_worn_repaired_and_stored(
         .find(|o| o.weapon.instance == besta.instance)
         .and_then(|o| o.repair.clone())
         .unwrap();
-    assert_eq!((quote.cost, quote.result, quote.inputs.len()), (1, 120, 2));
+    assert_eq!((quote.cost, quote.result, quote.inputs.len()), (1, 1200, 2));
     let repaired = alice.craft(worn.revision, cat, mend).await;
     assert_eq!(repaired.result, CraftResult::Applied);
-    assert_eq!(durability(&fx, besta.instance).await, (120, 1, 2));
+    assert_eq!(durability(&fx, besta.instance).await, (1200, 1, 2));
     assert_eq!(repaired.wallet, 74);
 
     // 9. Nothing created coins: fees left wallets, the supply is unchanged, the ledger is clean.

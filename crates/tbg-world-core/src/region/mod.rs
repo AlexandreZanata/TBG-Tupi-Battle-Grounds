@@ -28,7 +28,7 @@ mod vault;
 mod view;
 
 pub(crate) use arsenal::Arsenal;
-pub use arsenal::{ArmedWeapon, MAX_ARMED, WeaponProfile, upgraded_damage};
+pub use arsenal::{ArmedWeapon, MAX_ARMED, UNARMED, WeaponProfile, upgraded_damage};
 pub(crate) use combat::WeaponRules;
 pub use encounter::EncounterEvent;
 pub use justice::{

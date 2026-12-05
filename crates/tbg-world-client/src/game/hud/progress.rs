@@ -4,6 +4,7 @@ use bevy::prelude::*;
 
 use crate::frontier_ui::{DEEP, EXPERIENCE};
 use crate::game::{GameCatalog, GameFrame, i18n, settings::SettingsState};
+use tbg_world_core::content::EvolutionStage;
 
 #[derive(Component)]
 pub(in crate::game) struct ProgressLabel;
@@ -82,7 +83,10 @@ pub(super) fn unit_name(frame: &GameFrame, gameplay: &GameCatalog, locale: i18n:
         tbg_world_core::content::DefinitionKind::Mount if id.key != catalog.mount().key() => {
             i18n::display_name(locale, id.key)
         }
-        _ => format!("Raptor {}", i18n::form_name(locale, form(frame, gameplay))),
+        _ => format!(
+            "Raptor {}",
+            i18n::form_name(locale, line(frame, gameplay, local.content_ref).1)
+        ),
     }
 }
 
@@ -95,22 +99,30 @@ fn keeps_species(gameplay: &GameCatalog, content_ref: u16) -> bool {
         && crate::game::catalog::form_index(catalog, content_ref).is_none()
 }
 
-/// The Evolution form on screen, or the one the experience has earned while on foot.
-fn form(frame: &GameFrame, gameplay: &GameCatalog) -> usize {
+/// The Evolution stages of the line ridden (or left waiting) and the form on screen, or the one
+/// the experience has earned while on foot.
+fn line<'a>(
+    frame: &GameFrame,
+    gameplay: &'a GameCatalog,
+    ridden: u16,
+) -> (&'a [EvolutionStage], usize) {
     let catalog = &gameplay.0;
-    frame
+    let (stages, on_screen) = crate::game::catalog::mount_line(catalog, ridden)
+        .map_or((catalog.mount().evolution(), None), |(stages, form)| {
+            (stages, Some(form))
+        });
+    let local_mounted = frame
         .entities
         .iter()
         .find(|entity| entity.local)
-        .and_then(|local| crate::game::catalog::form_index(catalog, local.content_ref))
-        .unwrap_or_else(|| {
-            catalog
-                .mount()
-                .evolution()
-                .iter()
-                .take_while(|stage| stage.experience() <= frame.experience)
-                .count()
-        })
+        .is_some_and(|local| local.content_ref == ridden);
+    let form = on_screen.filter(|_| local_mounted).unwrap_or_else(|| {
+        stages
+            .iter()
+            .take_while(|stage| stage.experience() <= frame.experience)
+            .count()
+    });
+    (stages, form)
 }
 
 /// Experience toward the next Evolution form, written inside the gauge.
@@ -144,8 +156,7 @@ pub(in crate::game) fn progress(
         }
         return;
     }
-    let stages = gameplay.0.mount().evolution();
-    let form = form(&frame, &gameplay);
+    let (stages, form) = line(&frame, &gameplay, ridden.unwrap_or(local.content_ref));
     let floor = form
         .checked_sub(1)
         .and_then(|index| stages.get(index))

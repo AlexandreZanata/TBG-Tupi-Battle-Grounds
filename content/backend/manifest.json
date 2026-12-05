@@ -4,8 +4,8 @@
   "files": [
     {
       "path": "items/items.json",
-      "bytes": 29284,
-      "sha256": "0cbe7688dd65d90f1644e651753b6a64239bfbd0dc9963e6acaaaf396abd62f0"
+      "bytes": 33150,
+      "sha256": "855c6a332b3f37ae3587cc30afe08654f442f83da30977e33fd81135ecb0298d"
     },
     {
       "path": "abilities/abilities.json",
@@ -39,8 +39,8 @@
     },
     {
       "path": "crafting_recipes/recipes.json",
-      "bytes": 34280,
-      "sha256": "8d23c3023e130553cac35d9cff0212d19e76c7b2ab545cb77b30613df13badb7"
+      "bytes": 38353,
+      "sha256": "48ea816d648ff1605f9839546116b2dc4d82d581d790bd5488e112e4e74e5b29"
     },
     {
       "path": "quests/starter_quests.json",
@@ -74,8 +74,8 @@
     },
     {
       "path": "mount_gear/rigs.json",
-      "bytes": 385,
-      "sha256": "a1ddf0d0cbfdc987b1e495bae917290ba2842f03b897ba19a3270afd1c36991d"
+      "bytes": 481,
+      "sha256": "ff213524b50f5bd799cd9ac7c97a159a5fecf846da2e602eb78c7c815a76737d"
     }
   ]
 }

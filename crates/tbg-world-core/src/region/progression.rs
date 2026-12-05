@@ -1,4 +1,4 @@
-//! Character experience and Evolution forms (ADR-0024).
+//! Character experience and Evolution forms (ADR-0024, per species line ADR-0049).
 //!
 //! A character's form is a pure function of its experience: the last form
 //! whose threshold it has reached. A form change waits until the larger
@@ -20,6 +20,24 @@ impl RegionState {
     /// Forms in increasing threshold order; the first one is the base mount.
     pub(crate) fn configure_forms(&mut self, forms: Vec<Form>) {
         self.forms = forms;
+    }
+
+    /// The form a selectable mount line takes at this experience: the starter line or a
+    /// Casa da Montaria species line (ADR-0049). `None` for a key that starts no line.
+    pub(super) fn line_form(&self, line: &str, experience: u32) -> Option<&Form> {
+        let forms = if self.forms.first().is_some_and(|base| base.key == line) {
+            &self.forms
+        } else {
+            &self
+                .stable_mounts
+                .iter()
+                .find(|entry| entry.key == line)?
+                .forms
+        };
+        forms
+            .iter()
+            .rev()
+            .find(|form| form.experience <= experience)
     }
 
     pub fn character_experience(&self, handle: EntityHandle) -> Result<u32, WorldError> {
@@ -66,22 +84,12 @@ impl RegionState {
         let Ok(character) = entity.character() else {
             return;
         };
-        // On foot the form waits on the parked mount (ADR-0027); non-starter
-        // stable mounts (Carnotaurus, Ankylosaurus) keep their selected species.
-        if character.riding != crate::entity::Riding::Mounted
-            || self
-                .forms
-                .first()
-                .is_none_or(|base| base.key != character.mount_key)
-        {
+        // On foot the form waits on the parked mount (ADR-0027). Every line follows its own
+        // forms; a species without Evolution forms (Carnotaurus, Ankylosaurus) stays itself.
+        if character.riding != crate::entity::Riding::Mounted {
             return;
         }
-        let Some(form) = self
-            .forms
-            .iter()
-            .rev()
-            .find(|form| form.experience <= character.experience)
-        else {
+        let Some(form) = self.line_form(&character.mount_key, character.experience) else {
             return;
         };
         if entity.content_key == form.key

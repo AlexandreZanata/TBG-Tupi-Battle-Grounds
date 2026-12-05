@@ -57,6 +57,13 @@ TARGETS = (
     ("secernosaurus", "creatures/secernosaurus/lod0.glb", 1.0),
     ("stegouros", "creatures/stegouros/lod0.glb", 1.0),
     ("forest_creature", "creatures/placeholder_forest_creature/lod0.glb", 1.0),
+    # Starter herbivore mounts: every Evolution form is its own export at in-game size.
+    ("parasaurolophus", "creatures/parasaurolophus_young/lod0.glb", 1.0),
+    ("parasaurolophus-adult", "creatures/parasaurolophus_adult/lod0.glb", 1.0),
+    ("parasaurolophus-alpha", "creatures/parasaurolophus_alpha/lod0.glb", 1.0),
+    ("triceratops", "creatures/triceratops_young/lod0.glb", 1.0),
+    ("triceratops-adult", "creatures/triceratops_adult/lod0.glb", 1.0),
+    ("triceratops-alpha", "creatures/triceratops_alpha/lod0.glb", 1.0),
 )
 
 SLICE_CM = 10

@@ -14,6 +14,10 @@ pub(super) fn family_index(catalog_key: &str) -> u8 {
         0
     } else if catalog_key.starts_with("carnotaurus") {
         1
+    } else if catalog_key.starts_with("parasaurolophus") {
+        3
+    } else if catalog_key.starts_with("triceratops") {
+        4
     } else {
         2
     }

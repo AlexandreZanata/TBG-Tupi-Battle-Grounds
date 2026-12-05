@@ -1,23 +1,36 @@
 {
   "schema_version": 1,
   "id": "onboarding",
-  "version": 1,
+  "version": 2,
   "starter_mounts": [
     {
       "mount": "starter-mount",
-      "enabled": true
+      "enabled": true,
+      "saddle": "raptor_saddle"
+    },
+    {
+      "mount": "parasaurolophus",
+      "enabled": true,
+      "saddle": "parasaurolophus_saddle"
+    },
+    {
+      "mount": "triceratops",
+      "enabled": true,
+      "saddle": "triceratops_saddle"
     }
   ],
   "starter_weapons": [
     {
       "weapon": "arco-explorador",
       "enabled": true
-    }
-  ],
-  "starter_items": [
+    },
     {
-      "item": "raptor_saddle",
-      "quantity": 1
+      "weapon": "besta-aprendiz",
+      "enabled": true
+    },
+    {
+      "weapon": "bacamarte-aprendiz",
+      "enabled": true
     }
   ]
 }

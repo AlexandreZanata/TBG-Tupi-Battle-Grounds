@@ -1206,6 +1206,164 @@
       "output_item_id": "arco_longo_ipe",
       "output_qty": 1,
       "upgrade_target_item_id": null
+    },
+    {
+      "id": "repair_besta_aprendiz",
+      "name": "Repair Apprentice Crossbow",
+      "category": "repair",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_armory",
+      "inputs": [],
+      "cost_tokens": 0,
+      "output_item_id": "besta_aprendiz",
+      "output_qty": 1,
+      "upgrade_target_item_id": "besta_aprendiz"
+    },
+    {
+      "id": "repair_bacamarte_aprendiz",
+      "name": "Repair Apprentice Blunderbuss",
+      "category": "repair",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_armory",
+      "inputs": [],
+      "cost_tokens": 0,
+      "output_item_id": "bacamarte_aprendiz",
+      "output_qty": 1,
+      "upgrade_target_item_id": "bacamarte_aprendiz"
+    },
+    {
+      "id": "gear_parasaurolophus_saddle",
+      "name": "Craft Crested Trail Saddle",
+      "category": "saddles",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_saddlery",
+      "inputs": [
+        {
+          "item_id": "treated_leather",
+          "qty": 2
+        },
+        {
+          "item_id": "fiber_rope",
+          "qty": 2
+        },
+        {
+          "item_id": "treated_wood",
+          "qty": 2
+        }
+      ],
+      "cost_tokens": 0,
+      "output_item_id": "parasaurolophus_saddle",
+      "output_qty": 1,
+      "upgrade_target_item_id": null
+    },
+    {
+      "id": "gear_upgrade_parasaurolophus_saddle",
+      "name": "Upgrade Crested Trail Saddle",
+      "category": "upgrade",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_saddlery",
+      "inputs": [
+        {
+          "item_id": "treated_leather",
+          "qty": 1
+        },
+        {
+          "item_id": "fiber_rope",
+          "qty": 1
+        }
+      ],
+      "cost_tokens": 3,
+      "output_item_id": "parasaurolophus_saddle",
+      "output_qty": 1,
+      "upgrade_target_item_id": "parasaurolophus_saddle"
+    },
+    {
+      "id": "gear_repair_parasaurolophus_saddle",
+      "name": "Repair Crested Trail Saddle",
+      "category": "repair",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_saddlery",
+      "inputs": [
+        {
+          "item_id": "fiber_rope",
+          "qty": 1
+        }
+      ],
+      "cost_tokens": 0,
+      "output_item_id": "parasaurolophus_saddle",
+      "output_qty": 1,
+      "upgrade_target_item_id": "parasaurolophus_saddle"
+    },
+    {
+      "id": "gear_triceratops_saddle",
+      "name": "Craft Frill Guard Saddle",
+      "category": "saddles",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_saddlery",
+      "inputs": [
+        {
+          "item_id": "treated_leather",
+          "qty": 2
+        },
+        {
+          "item_id": "fiber_rope",
+          "qty": 2
+        },
+        {
+          "item_id": "treated_wood",
+          "qty": 2
+        }
+      ],
+      "cost_tokens": 0,
+      "output_item_id": "triceratops_saddle",
+      "output_qty": 1,
+      "upgrade_target_item_id": null
+    },
+    {
+      "id": "gear_upgrade_triceratops_saddle",
+      "name": "Upgrade Frill Guard Saddle",
+      "category": "upgrade",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_saddlery",
+      "inputs": [
+        {
+          "item_id": "treated_leather",
+          "qty": 1
+        },
+        {
+          "item_id": "fiber_rope",
+          "qty": 1
+        }
+      ],
+      "cost_tokens": 3,
+      "output_item_id": "triceratops_saddle",
+      "output_qty": 1,
+      "upgrade_target_item_id": "triceratops_saddle"
+    },
+    {
+      "id": "gear_repair_triceratops_saddle",
+      "name": "Repair Frill Guard Saddle",
+      "category": "repair",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_saddlery",
+      "inputs": [
+        {
+          "item_id": "fiber_rope",
+          "qty": 1
+        }
+      ],
+      "cost_tokens": 0,
+      "output_item_id": "triceratops_saddle",
+      "output_qty": 1,
+      "upgrade_target_item_id": "triceratops_saddle"
     }
   ]
 }

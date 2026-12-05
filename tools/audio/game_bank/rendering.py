@@ -15,6 +15,7 @@ from . import catalogue, creatures
 SOURCES = (
     "game_bank/catalogue.py", "game_bank/rendering.py", "game_bank/creatures.py",
     "game_bank/creature_profiles.json", "game_bank/creature_voices.py", "game_bank/creature_foley.py",
+    "game_bank/vocal_gestures.py", "game_bank/crest_voice.py", "game_bank/horned_voice.py",
     "procedural/voice.py", "procedural/dsp.py", "procedural/effects.py",
     "procedural/effect_environment.py", "procedural/profiles/pilot_species.json",
     "procedural/quality.py", "procedural/store.py", "processing/dsp.py", "processing/encode.py",

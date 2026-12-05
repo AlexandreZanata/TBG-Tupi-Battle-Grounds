@@ -68,7 +68,9 @@ fn c007_c014_catalog_loads_with_exact_digest_and_public_ordinals() {
     // Revision 16 appends the ten Prehistoric Wildlife species and the Alpha Aucasaurus at
     // 28..=38 (ADR-0042).
     // Revision 17 adds the character creator's appearance catalog, never public (ADR-0047).
-    assert_eq!(catalog.revision(), 17);
+    // Revision 18 appends the Parasaurolophus and Triceratops starter lines and their forms
+    // at 39..=44 and two apprentice weapons (ADR-0049).
+    assert_eq!(catalog.revision(), 18);
     assert_eq!(
         catalog
             .regions()
@@ -87,7 +89,7 @@ fn c007_c014_catalog_loads_with_exact_digest_and_public_ordinals() {
     // (ADR-0024/0025) Evolution forms and Outer Forest species, then
     // (ADR-0027) the rider on foot, then (ADR-0029) Explorer Outpost species,
     // then (ADR-0030) Casa da Montaria stable mounts so earlier ordinals never move.
-    assert_eq!(catalog.public_definition_count(), 38);
+    assert_eq!(catalog.public_definition_count(), 44);
     for (kind, key, ordinal) in [
         (DefinitionKind::Creature, "forest-creature", 1),
         (DefinitionKind::Mount, "starter-mount", 2),
@@ -127,6 +129,12 @@ fn c007_c014_catalog_loads_with_exact_digest_and_public_ordinals() {
         (DefinitionKind::Creature, "secernosaurus", 36),
         (DefinitionKind::Creature, "aucasaurus", 37),
         (DefinitionKind::Creature, "aucasaurus-alpha", 38),
+        (DefinitionKind::Mount, "parasaurolophus", 39),
+        (DefinitionKind::Mount, "parasaurolophus-adult", 40),
+        (DefinitionKind::Mount, "parasaurolophus-alpha", 41),
+        (DefinitionKind::Mount, "triceratops", 42),
+        (DefinitionKind::Mount, "triceratops-adult", 43),
+        (DefinitionKind::Mount, "triceratops-alpha", 44),
     ] {
         let id = ContentId { kind, key };
         assert_eq!(catalog.content_ref(id), Some(ordinal));
@@ -142,7 +150,7 @@ fn c007_c014_catalog_loads_with_exact_digest_and_public_ordinals() {
         assert_eq!(catalog.content_ref(ContentId { kind, key }), None);
     }
     assert_eq!(catalog.definition_id(0), None);
-    assert_eq!(catalog.definition_id(39), None);
+    assert_eq!(catalog.definition_id(45), None);
     assert_eq!(catalog.definition_id(u16::MAX), None);
     assert_eq!(catalog.mount().step_cm(), 15);
     assert_eq!(catalog.attack().tuning().cooldown_ticks, 20);

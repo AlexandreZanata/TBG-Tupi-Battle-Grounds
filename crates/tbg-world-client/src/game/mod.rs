@@ -30,6 +30,7 @@ pub(crate) mod i18n;
 mod ik;
 pub(crate) mod input;
 mod input_orders;
+mod interfaces;
 pub(crate) mod lab_motion;
 pub(crate) mod lab_mount;
 pub(crate) mod lab_timeline;
@@ -43,6 +44,7 @@ mod market;
 mod motion_trace;
 mod mount_gear;
 mod mount_profile;
+pub(crate) use mount_profile::{held_weapon, starter_steed};
 mod mount_status;
 mod mounting;
 #[cfg(not(target_arch = "wasm32"))]
@@ -403,6 +405,13 @@ pub fn run(
         .init_resource::<orders::Orders>()
         .init_resource::<mounting::Mounting>()
         .init_resource::<bodies::Bodies>()
+        .init_resource::<scene::FittedMeshes>()
+        .add_systems(
+            Update,
+            (scene::invalidate_pick_rigs, scene::build_pick_rigs)
+                .chain()
+                .after(bodies::update),
+        )
         .init_resource::<effects::ImpactTiming>()
         .init_resource::<cues::PresentationCues>()
         .init_resource::<ik::MotionPerfStats>()
@@ -469,7 +478,7 @@ pub fn run(
                     )
                         .chain(),
                     hud::progress,
-                    hunter_bag::update,
+                    (hunter_bag::update, hunter_bag::refresh_live).chain(),
                     autofarm::scan_nearby,
                     autofarm::update_panel.run_if(map::world_input_enabled),
                     autofarm::drive_autopilot,

@@ -1,4 +1,5 @@
-//! Compact Auto-Farm species strip docked above the bottom-left Hunter's Bag (`ADR-0030`).
+//! Compact Auto-Farm species strip docked above the bottom-left Hunter's Bag (`ADR-0030`):
+//! cards toggle hunted species (several at once) and a check box collects drops (ADR-0049).
 
 use crate::frontier_ui as theme;
 use bevy::{
@@ -41,6 +42,16 @@ pub(in crate::game) struct AutoFarmSlotName(usize);
 #[derive(Component)]
 pub(in crate::game) struct AutoFarmSlotDist(usize);
 
+/// The "Collect items" toggle and its check mark.
+#[derive(Component)]
+pub(in crate::game) struct AutoFarmCollectButton;
+
+#[derive(Component)]
+pub(in crate::game) struct AutoFarmCollectMark;
+
+#[derive(Component)]
+pub(in crate::game) struct AutoFarmCollectLabel;
+
 #[derive(SystemParam)]
 #[allow(clippy::type_complexity)]
 pub(in crate::game) struct PanelNodes<'w, 's> {
@@ -53,6 +64,7 @@ pub(in crate::game) struct PanelNodes<'w, 's> {
             With<AutoFarmTitleLabel>,
             Without<AutoFarmSlotName>,
             Without<AutoFarmSlotDist>,
+            Without<AutoFarmCollectLabel>,
         ),
     >,
     cancel_node: Single<
@@ -77,13 +89,54 @@ pub(in crate::game) struct PanelNodes<'w, 's> {
         'w,
         's,
         (&'static AutoFarmSlotName, &'static mut Text),
-        (Without<AutoFarmTitleLabel>, Without<AutoFarmSlotDist>),
+        (
+            Without<AutoFarmTitleLabel>,
+            Without<AutoFarmSlotDist>,
+            Without<AutoFarmCollectLabel>,
+        ),
     >,
     slot_dists: Query<
         'w,
         's,
         (&'static AutoFarmSlotDist, &'static mut Text),
-        (Without<AutoFarmTitleLabel>, Without<AutoFarmSlotName>),
+        (
+            Without<AutoFarmTitleLabel>,
+            Without<AutoFarmSlotName>,
+            Without<AutoFarmCollectLabel>,
+        ),
+    >,
+    collect: Single<
+        'w,
+        's,
+        (&'static RelativeCursorPosition, &'static mut BorderColor),
+        (
+            With<AutoFarmCollectButton>,
+            Without<AutoFarmPanel>,
+            Without<AutoFarmCancelButton>,
+            Without<AutoFarmSlotButton>,
+        ),
+    >,
+    collect_mark: Single<
+        'w,
+        's,
+        &'static mut Node,
+        (
+            With<AutoFarmCollectMark>,
+            Without<AutoFarmPanel>,
+            Without<AutoFarmCancelButton>,
+            Without<AutoFarmSlotButton>,
+        ),
+    >,
+    collect_label: Single<
+        'w,
+        's,
+        &'static mut Text,
+        (
+            With<AutoFarmCollectLabel>,
+            Without<AutoFarmTitleLabel>,
+            Without<AutoFarmSlotName>,
+            Without<AutoFarmSlotDist>,
+        ),
     >,
 }
 
@@ -227,12 +280,74 @@ pub(in crate::game) fn setup(
             ChildOf(card),
         ));
     }
+    collect_toggle(&mut commands, &font, row);
+}
+
+/// A check box card at the end of the strip: when marked, each kill's drops are collected.
+fn collect_toggle(commands: &mut Commands, font: &i18n::UiFont, row: Entity) {
+    let toggle = commands
+        .spawn((
+            AutoFarmCollectButton,
+            RelativeCursorPosition::default(),
+            Node {
+                width: px(75),
+                flex_direction: FlexDirection::Column,
+                align_items: AlignItems::Center,
+                justify_content: JustifyContent::Center,
+                row_gap: px(5),
+                padding: UiRect::all(px(4)),
+                border: UiRect::all(px(1.5)),
+                border_radius: theme::small_radius(),
+                align_self: AlignSelf::Stretch,
+                ..default()
+            },
+            BackgroundColor(CARD_BG),
+            BorderColor::all(BORDER_BRASS),
+            ChildOf(row),
+        ))
+        .id();
+    let check = commands
+        .spawn((
+            Node {
+                width: px(22),
+                height: px(22),
+                align_items: AlignItems::Center,
+                justify_content: JustifyContent::Center,
+                border: UiRect::all(px(1.5)),
+                border_radius: theme::small_radius(),
+                ..default()
+            },
+            BackgroundColor(theme::DEEP),
+            BorderColor::all(BORDER_ACTIVE),
+            ChildOf(toggle),
+        ))
+        .id();
+    commands.spawn((
+        AutoFarmCollectMark,
+        Node {
+            width: px(12),
+            height: px(12),
+            border_radius: theme::small_radius(),
+            display: Display::None,
+            ..default()
+        },
+        BackgroundColor(BORDER_ACTIVE),
+        ChildOf(check),
+    ));
+    commands.spawn((
+        AutoFarmCollectLabel,
+        Text::new(""),
+        i18n::ui_text_font(font, 11.),
+        TextColor(TEXT_IVORY),
+        TextLayout::justify(Justify::Center),
+        ChildOf(toggle),
+    ));
 }
 
 #[derive(Default)]
 pub(in crate::game) struct PanelLabels {
     locale: Option<i18n::Locale>,
-    active_species: Option<String>,
+    hunted: Vec<String>,
     distances: [Option<u32>; MAX_SPECIES_CARDS],
 }
 
@@ -252,32 +367,13 @@ pub(in crate::game) fn update_panel(
 ) {
     let clicked = window.single().is_ok_and(|w| w.focused) && mouse.just_pressed(MouseButton::Left);
     if clicked {
-        if ui.cancel_node.1.display != Display::None && ui.cancel_node.0.cursor_over() {
-            state.cancel();
-            orders.cancel();
-        } else {
-            let clicked_idx = ui
-                .slots
-                .iter()
-                .find(|(_, cursor, node, _)| node.display != Display::None && cursor.cursor_over())
-                .map(|(slot, _, _, _)| slot.0);
-            if let Some(idx) = clicked_idx
-                && let Some(player) = frame.entities.iter().find(|e| e.local)
-                && let Some(species) = state.nearby.get(idx).map(|s| s.key.clone())
-            {
-                let pos = Vec3::new(player.draw_x_cm, 0.0, player.draw_z_cm) * 0.01;
-                orders.cancel_travel();
-                if !state.toggle(&species, pos) {
-                    orders.cancel();
-                }
-            }
-        }
+        click(&mut state, &mut orders, &ui, &frame);
     }
 
     let show_panel = !bag.open
         && !stable.open
         && !settings.open
-        && (!state.nearby.is_empty() || state.active_species.is_some());
+        && (!state.nearby.is_empty() || state.hunting());
     let display = if show_panel {
         Display::Flex
     } else {
@@ -291,28 +387,36 @@ pub(in crate::game) fn update_panel(
     }
 
     let locale = settings.active_locale();
-    let active_key = state.active_species.as_deref();
+    let hunting = state.hunting();
     if labels.locale != Some(locale)
-        || labels.active_species.as_deref() != active_key
+        || !labels.hunted.iter().eq(state.species.iter())
         || ui.title.0.is_added()
     {
-        ui.title.0.0 = match active_key {
-            Some(key) => format!(
-                "{} {}",
-                i18n::tr(locale, i18n::TextKey::AutoFarmActivePrefix),
-                i18n::short_species_label(locale, key),
-            ),
-            None => i18n::tr(locale, i18n::TextKey::AutoFarmHeader).to_owned(),
-        };
-        ui.title.1.set_if_neq(TextColor(if active_key.is_some() {
-            TEXT_GOLD
-        } else {
-            TEXT_MUTED
-        }));
+        ui.title.0.0 = title(locale, &state);
+        ui.title
+            .1
+            .set_if_neq(TextColor(if hunting { TEXT_GOLD } else { TEXT_MUTED }));
+        i18n::tr(locale, i18n::TextKey::AutoFarmCollect).clone_into(&mut ui.collect_label.0);
         labels.locale = Some(locale);
-        labels.active_species = active_key.map(str::to_owned);
+        labels.hunted = state.species.iter().cloned().collect();
     }
-    let cancel_display = if active_key.is_some() {
+    let mark = if state.collect {
+        Display::Flex
+    } else {
+        Display::None
+    };
+    if ui.collect_mark.display != mark {
+        ui.collect_mark.display = mark;
+    }
+    let over = ui.collect.0.cursor_over();
+    ui.collect
+        .1
+        .set_if_neq(BorderColor::all(if state.collect || over {
+            BORDER_ACTIVE
+        } else {
+            BORDER_BRASS
+        }));
+    let cancel_display = if hunting {
         Display::Flex
     } else {
         Display::None
@@ -332,7 +436,7 @@ pub(in crate::game) fn update_panel(
             node.display = display;
         }
         if let Some(entry) = entry {
-            let selected = active_key == Some(entry.key.as_str());
+            let selected = state.species.contains(&entry.key);
             border.set_if_neq(BorderColor::all(if selected || cursor.cursor_over() {
                 BORDER_ACTIVE
             } else {
@@ -366,5 +470,49 @@ pub(in crate::game) fn update_panel(
             text.0 = distance.map_or_else(String::new, |metres| format!("{metres}m"));
             labels.distances[slot.0] = distance;
         }
+    }
+}
+
+/// Route a click: the cancel cross ends the hunt, a card toggles its species, the check box
+/// toggles drop collection.
+fn click(state: &mut AutoFarmState, orders: &mut Orders, ui: &PanelNodes, frame: &GameFrame) {
+    if ui.cancel_node.1.display != Display::None && ui.cancel_node.0.cursor_over() {
+        state.cancel();
+        orders.cancel();
+        return;
+    }
+    if ui.collect.0.cursor_over() {
+        state.collect = !state.collect;
+        return;
+    }
+    let clicked = ui
+        .slots
+        .iter()
+        .find(|(_, cursor, node, _)| node.display != Display::None && cursor.cursor_over())
+        .and_then(|(slot, ..)| state.nearby.get(slot.0))
+        .map(|card| card.key.clone());
+    if let Some(species) = clicked
+        && frame.entities.iter().any(|e| e.local)
+    {
+        orders.cancel_travel();
+        if !state.toggle(&species) {
+            orders.cancel();
+        }
+    }
+}
+
+/// "AUTO FARM" when idle; the hunted species, the first one named and the rest counted.
+fn title(locale: i18n::Locale, state: &AutoFarmState) -> String {
+    let mut hunted = state.species.iter();
+    let Some(first) = hunted.next() else {
+        return i18n::tr(locale, i18n::TextKey::AutoFarmHeader).to_owned();
+    };
+    let more = hunted.count();
+    let name = i18n::short_species_label(locale, first);
+    let prefix = i18n::tr(locale, i18n::TextKey::AutoFarmActivePrefix);
+    if more == 0 {
+        format!("{prefix} {name}")
+    } else {
+        format!("{prefix} {name} +{more}")
     }
 }

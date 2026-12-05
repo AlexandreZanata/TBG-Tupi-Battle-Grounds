@@ -6,7 +6,6 @@ use crate::{
     game::{
         avatar::{AvatarState, AvatarTarget},
         ik::{BoneFrames, apply_writes},
-        mount_profile::MountProfile,
         scene::{Pooled, WorldCamera},
         secondary_motion::AnimLodTier,
         world_dressing::Dressing,
@@ -68,8 +67,7 @@ pub(in crate::game) fn apply(
             gait.follow = Inertia::default();
             continue;
         }
-        let family = MountProfile::for_asset_id(instance.id.as_str()).family;
-        let profile = Contacts::for_family(family);
+        let profile = Contacts::for_asset(instance.id.as_str());
         if matches!(lod, AnimLodTier::Local | AnimLodTier::Near) {
             ground::plant(
                 &mut gait,

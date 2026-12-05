@@ -266,11 +266,9 @@ pub(super) fn drive(
             (state.step_distance, state.speed, 1.0)
         };
         let gait = Gait {
-            contacts: target.saddled.then(|| {
-                contacts::Contacts::for_family(
-                    super::mount_profile::MountProfile::for_asset_id(instance.id.as_str()).family,
-                )
-            }),
+            contacts: target
+                .saddled
+                .then(|| contacts::Contacts::for_asset(instance.id.as_str())),
             rest: state.still_for,
             speed,
             distance,

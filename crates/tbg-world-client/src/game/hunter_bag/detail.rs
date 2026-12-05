@@ -3,7 +3,9 @@
 use super::{
     Action, HunterBagState, Locale,
     catalog::{self, QUESTS, RECIPES, tr},
+    live::{self, ReloadText, WearFill, WearText},
     model::{Entry, read_item},
+    quickbar,
     widgets::{AMBER, Kit, PAPER, abs, anchor},
 };
 use crate::{
@@ -17,6 +19,8 @@ use bevy::prelude::*;
 use tbg_world_protocol::ArsenalView;
 
 const WIDTH: f32 = 332.;
+/// The card docks right after the quick bar.
+const LEFT: f32 = quickbar::WIDTH + 8.;
 
 pub(super) fn paint(
     ui: &mut Kit,
@@ -27,7 +31,7 @@ pub(super) fn paint(
     (active, reloading): (u8, bool),
 ) {
     let l = ui.lang;
-    let panel = ui.frame(root, anchor(422., 0., WIDTH, 114.));
+    let panel = ui.frame(root, anchor(LEFT, 0., WIDTH, 114.));
     let card = match entry {
         Entry::Armed(slot, _) => belt.and_then(|belt| belt.weapons.get(usize::from(*slot))),
         _ => None,
@@ -44,18 +48,18 @@ pub(super) fn paint(
     if let Some(weapon) = entry.weapon().and_then(|id| WEAPONS.get(usize::from(id))) {
         ui.image(panel, weapon.profile_path, abs(9., 28., 94., 46.));
         if let Some(catalog_weapon) = catalog.0.mount().weapon_by_id(weapon.id) {
-            let (damage, range_m, reload) = card.map_or_else(
+            let (damage, range_cm, reload) = card.map_or_else(
                 || {
                     (
                         catalog_weapon.damage_hp(),
-                        catalog_weapon.range_cm() as f32 / 100.,
+                        i64::from(catalog_weapon.range_cm()),
                         catalog_weapon.reload_ticks(),
                     )
                 },
                 |card| {
                     (
                         card.stats.damage,
-                        card.stats.range_cm as f32 / 100.,
+                        i64::from(card.stats.range_cm),
                         card.stats.reload_ticks,
                     )
                 },
@@ -63,32 +67,37 @@ pub(super) fn paint(
             ui.line(
                 panel,
                 format!(
-                    "{} {damage}  ·  {} {range_m:.0} m",
+                    "{} {damage}  ·  {} {}",
                     tr(l, "Dano", "Damage"),
-                    tr(l, "Alcance", "Range")
+                    tr(l, "Alcance", "Range"),
+                    crate::game::workshop::metres(l, range_cm)
                 ),
                 13.,
                 PAPER,
                 abs(112., 36., WIDTH - 123., 19.),
             );
-            let reload = if reloading && equipped {
-                i18n::tr(l, i18n::TextKey::ReloadingSuffix).to_owned()
-            } else {
-                format!(
-                    "{} {}",
-                    tr(l, "Recarga", "Reload"),
-                    crate::game::workshop::seconds(l, reload)
-                )
-            };
-            let color = if reloading && equipped {
-                AMBER
-            } else {
-                theme::SECONDARY
-            };
-            ui.line(panel, reload, 12., color, abs(112., 55., 202., 17.));
+            let idle = format!(
+                "{} {}",
+                tr(l, "Recarga", "Reload"),
+                crate::game::workshop::seconds(l, reload)
+            );
+            let busy = i18n::tr(l, i18n::TextKey::ReloadingSuffix).to_owned();
+            let now = reloading && equipped;
+            let shown = if now { busy.clone() } else { idle.clone() };
+            let line = ui.line(
+                panel,
+                shown,
+                12.,
+                live::reload_color(now),
+                abs(112., 55., 202., 17.),
+            );
+            // Only the weapon in hand reloads; its line follows the reload without a repaint.
+            if equipped {
+                ui.cmds.entity(line).insert(ReloadText { idle, busy });
+            }
         }
-        if let Some(card) = card {
-            wear(ui, panel, card, equip);
+        if let (Some(card), Entry::Armed(slot, _)) = (card, entry) {
+            wear(ui, panel, *slot, card, equip);
         } else if !equipped {
             ui.text(
                 panel,
@@ -129,24 +138,53 @@ pub(super) fn paint(
     }
 }
 
-fn wear(ui: &mut Kit, panel: Entity, card: &tbg_world_protocol::WeaponCard, equip: bool) {
+/// Durability and its bar; both follow each shot in place (`live`), a break repaints the card.
+fn wear(ui: &mut Kit, panel: Entity, slot: u8, card: &tbg_world_protocol::WeaponCard, equip: bool) {
     let l = ui.lang;
-    let color = if card.durability == 0 {
-        theme::DANGER
-    } else {
-        AMBER
-    };
-    let wear = if card.durability == 0 {
+    let color = live::wear_color(card, 0.);
+    let label = if card.durability == 0 {
         tr(l, "Quebrada", "Broken")
     } else {
         tr(l, "Durabilidade", "Durability")
     };
-    let value = format!("{wear} {}/{}", card.durability, card.max_durability);
+    let value = format!("{label} {}/{}", card.durability, card.max_durability);
     let width = if equip { WIDTH - 214. } else { WIDTH - 126. };
-    ui.line(panel, value, 12., color, abs(112., 74., width, 16.));
+    let line = ui.line(panel, value, 12., color, abs(112., 74., width, 16.));
+    ui.cmds.entity(line).insert(WearText { slot, label });
     let track = ui.node(panel, abs(112., 96., width, 5.));
-    let share = f32::from(card.durability) / f32::from(card.max_durability.max(1));
-    ui.bar(track, width, 5., share, color);
+    let fill = ui.bar(track, width, 5., live::share(card), color);
+    ui.cmds.entity(fill).insert(WearFill { slot, warn: 0. });
+}
+
+/// The claw in hand (ADR-0049): only the dinosaur attacks, and the weapon stays on the belt.
+pub(super) fn claw(ui: &mut Kit, root: Entity) {
+    let l = ui.lang;
+    let panel = ui.frame(root, anchor(LEFT, 0., WIDTH, 114.));
+    ui.title(
+        panel,
+        tr(l, "Garra do dinossauro", "Dinosaur claw"),
+        19.,
+        abs(112., 8., WIDTH - 126., 26.),
+    );
+    ui.image(panel, quickbar::CLAW_ICON, abs(20., 16., 65., 65.));
+    ui.text(
+        panel,
+        tr(
+            l,
+            "Só a montaria ataca, ao alcance da mordida. A arma fica guardada no cinto.",
+            "Only your mount attacks, within bite reach. Your weapon stays on the belt.",
+        ),
+        13.,
+        theme::SECONDARY,
+        abs(112., 36., WIDTH - 123., 44.),
+    );
+    ui.line(
+        panel,
+        tr(l, "Equipado", "Equipped"),
+        11.,
+        AMBER,
+        abs(15., 83., 90., 16.),
+    );
 }
 
 fn description(entry: &Entry, locale: Locale, game: &GameCatalog) -> String {
