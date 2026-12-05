@@ -8,6 +8,8 @@ a catalog may append entries but never reorders them, so this table only grows.
 import json
 from pathlib import Path
 
+from generators.identity.wear import catalog as wear_catalog
+
 TEMPLATE = "identity_human_v1"
 MODULE_TEMPLATE = "identity_module_v1"
 FAMILY_ID = "identity_human"
@@ -57,4 +59,5 @@ def module_ids():
             for style in hair_styles() if style not in LAYER_ONLY_HAIR]
     rows += [(f"beard.{style}", f"identity_beard_{style}", "beard", style)
              for style in beard_styles() if style not in LAYER_ONLY_BEARD]
-    return rows
+    # ADR-0048 wear modules whose recipes exist, in visual order (ART-017).
+    return rows + wear_catalog.module_rows()

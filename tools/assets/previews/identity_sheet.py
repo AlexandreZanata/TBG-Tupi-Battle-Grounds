@@ -468,4 +468,5 @@ def main():
     compose(paths, columns, out)
 
 
-main()
+if __name__ == "__main__":
+    main()
