@@ -6316,9 +6316,207 @@
       },
       "type": "creature",
       "visual_review": "pending"
+    },
+    "wear_explorer_backpack": {
+      "attach": {
+        "mode": "skinned",
+        "rigs": [
+          "humanoid_v2"
+        ]
+      },
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 1240832,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/wear_explorer_backpack/lod0.glb",
+          "sha256": "09b6a0880059c66a4c720e4f28f10b642295a294dbfde0b8cbc6bddac3731aae",
+          "triangles": 1888
+        },
+        "lod1": {
+          "bytes": 118396,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/wear_explorer_backpack/lod1.glb",
+          "sha256": "09859d209385d8915ece3c1f7e058810e849038fec7a91a1f8aba5c66c0655cb",
+          "triangles": 480
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "equipment/wear_explorer_backpack/provenance.json",
+        "sha256": "6285819115acab5cdcb32ff9a651da2d00908337f372457a9b16f9695b8a9002"
+      },
+      "type": "equipment",
+      "visual_review": "pending"
+    },
+    "wear_explorer_belt": {
+      "attach": {
+        "mode": "skinned",
+        "rigs": [
+          "humanoid_v2"
+        ]
+      },
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 129368,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/wear_explorer_belt/lod0.glb",
+          "sha256": "e1804cf09dba0de50cd1d2f4891fea9791a1a6579f60de7c6e7282a4e3588458",
+          "triangles": 700
+        },
+        "lod1": {
+          "bytes": 40700,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/wear_explorer_belt/lod1.glb",
+          "sha256": "ab8bcbb54d032c2797fc2b36c5ae903608577b749fcc04eb0db202c87ad39a7f",
+          "triangles": 182
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "equipment/wear_explorer_belt/provenance.json",
+        "sha256": "e7bfc8b5c7c850dec8b70f2b429689a8f7208847b7aead4d1904752ec39e21ff"
+      },
+      "type": "equipment",
+      "visual_review": "pending"
+    },
+    "wear_explorer_boots": {
+      "attach": {
+        "mode": "skinned",
+        "rigs": [
+          "humanoid_v2"
+        ]
+      },
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 398756,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/wear_explorer_boots/lod0.glb",
+          "sha256": "24e01db23090b7e5e65869fc13bf3bd3a6012e2e7e263af16cddf70709a066a5",
+          "triangles": 1552
+        },
+        "lod1": {
+          "bytes": 51288,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/wear_explorer_boots/lod1.glb",
+          "sha256": "125f9addd7e865bda9a345cc87e958cf7dc1384526c11dd72c28a3fe5a5c1831",
+          "triangles": 224
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "equipment/wear_explorer_boots/provenance.json",
+        "sha256": "22e1331ccc2f2081dc8f25338dee390e2e0a1cd696acde6ed981bef04fe03276"
+      },
+      "type": "equipment",
+      "visual_review": "pending"
+    },
+    "wear_explorer_gloves": {
+      "attach": {
+        "mode": "skinned",
+        "rigs": [
+          "humanoid_v2"
+        ]
+      },
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 509368,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/wear_explorer_gloves/lod0.glb",
+          "sha256": "bfda99c71864cbb22139d217585b7067341fb7a9deca0cafc53c3f32612d6247",
+          "triangles": 1176
+        },
+        "lod1": {
+          "bytes": 66532,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/wear_explorer_gloves/lod1.glb",
+          "sha256": "f4d30c9835bf5c2fa1540411b4e2c9483ae56974e63c61b0a5f5f3bb5f51f9f0",
+          "triangles": 224
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "equipment/wear_explorer_gloves/provenance.json",
+        "sha256": "2125cf582bbeb2678f35b485eb75b71024eda43a70cc9319a272bcbe0c2311c9"
+      },
+      "type": "equipment",
+      "visual_review": "pending"
+    },
+    "wear_explorer_trousers": {
+      "attach": {
+        "mode": "skinned",
+        "rigs": [
+          "humanoid_v2"
+        ]
+      },
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 1253868,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/wear_explorer_trousers/lod0.glb",
+          "sha256": "2679f15495c8ad23c94c4d4107c25528bc0a49a1f00e2e786c56e1dec345d629",
+          "triangles": 3072
+        },
+        "lod1": {
+          "bytes": 105292,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/wear_explorer_trousers/lod1.glb",
+          "sha256": "543d89ba765103a1c26448e1518e0cd9870e8a0dfcbff74490522084eef69c7a",
+          "triangles": 498
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "equipment/wear_explorer_trousers/provenance.json",
+        "sha256": "c7fec47cbae84aeba6224f7f511430f674b2b7e342a0a47f8f44320f12311326"
+      },
+      "type": "equipment",
+      "visual_review": "pending"
+    },
+    "wear_explorer_tunic": {
+      "attach": {
+        "mode": "skinned",
+        "rigs": [
+          "humanoid_v2"
+        ]
+      },
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 1593968,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/wear_explorer_tunic/lod0.glb",
+          "sha256": "809ad7282c931949f5ed966d5155f21d8db74e84519d309936e174952228fb47",
+          "triangles": 4324
+        },
+        "lod1": {
+          "bytes": 112804,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/wear_explorer_tunic/lod1.glb",
+          "sha256": "089847893b571c3cdc6b1229a0c6014011eebf06da41408eacff666f11231179",
+          "triangles": 702
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "equipment/wear_explorer_tunic/provenance.json",
+        "sha256": "e10648116f2f49e5d3403d6a81ca900aeca76fb2aaca2d006d8d253ed97b8e1b"
+      },
+      "type": "equipment",
+      "visual_review": "pending"
     }
   },
   "retired": [],
-  "revision": 531,
+  "revision": 537,
   "schema_version": 1
 }
