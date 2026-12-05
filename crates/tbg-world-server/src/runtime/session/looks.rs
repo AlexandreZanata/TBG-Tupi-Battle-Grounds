@@ -70,6 +70,9 @@ impl SessionState {
         looks: &BTreeMap<EntityHandle, Look>,
         now: Instant,
     ) {
+        // Only the published view is owed a look; a later sighting queues an entity again.
+        let view = &self.previous;
+        self.looks.waiting.retain(|handle| view.contains(handle));
         for &handle in &self.previous {
             if self.looks.missing(handle, looks).is_some() && !self.looks.waiting.contains(&handle)
             {
@@ -80,12 +83,7 @@ impl SessionState {
         while sent < MAX_APPEARANCE_NOTICES
             && let Some(&handle) = self.looks.waiting.front()
         {
-            let custom = self
-                .looks
-                .missing(handle, looks)
-                .filter(|_| self.previous.contains(&handle));
-            let Some(custom) = custom else {
-                // It left the view or was delivered; a later sighting queues it again.
+            let Some(custom) = self.looks.missing(handle, looks) else {
                 self.looks.waiting.pop_front();
                 continue;
             };
