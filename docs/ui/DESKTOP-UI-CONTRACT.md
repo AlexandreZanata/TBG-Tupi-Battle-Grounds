@@ -541,3 +541,30 @@ Diagnostic only, off by default: the system returns before drawing anything unti
 |---|---|---|---|---|
 | F8 collision lab over live entities (peer, parked mount, farmer, fauna, Pilot detour) | Colliders, margins, silhouettes, drift and Pilot inflation drawn as gizmo lines at ground level; 285 px lab panel under the minimap | Captures in `docs/evidence/media/origins-body-collision-audit/` | Pending | Pending (web phase deferred) |
 | F8 off (default) | No change to any screen | Unchanged | Pending | Pending (web phase deferred) |
+
+### Dynamic Body Contact presentation (ADR-0044, MOTION11, Proposed)
+
+Living bodies now meet at their visible surfaces, and heavier bodies push lighter ones a few centimetres per tick. All positions stay authoritative. The client shows three things:
+
+- **Prediction.** The local explorer's predicted steps run the shared contact solver against the bodies of the last snapshot. Walking into another body stops or slides at its surface, with no overshoot and snap-back. Authoritative corrections up to 60 cm glide over two ticks.
+- **Contact reactions.** A body carried sideways or backwards by a push leans into a short weight shift and a critically damped spring brings it back to balance.
+  - The lean is at most 4° of roll and 3° of pitch, scaled by intensity and direction.
+  - Mounts react at 65 % and animals at 55 % of an explorer on foot; larger Evolution forms react less.
+  - The tilt is on the root, so the rider's seat, grips, aim and reload ride along unchanged.
+  - Off for the local explorer in first person, for the defeated, and in the `Far` Animation LOD tier. No ragdoll.
+- **F8 lab.**
+  - Every body's contact capsules are drawn in cream, at two heights.
+  - Other bodies get the Pilot's yielding cost band in purple; the legacy fauna boxes are not drawn.
+  - The panel adds the edge-to-edge contact gap to the nearest body.
+  - The Pilot routes around living bodies by cost and pushes through a crowd that closes a passage.
+
+Shared code: `crates/tbg-world-client/src/game/{contact_reaction,avatar,obstacles,collision_debug,diagnostics_overlay}.rs` and `sync/{contact,prediction}.rs`. Evidence: `docs/evidence/ORIGINS-BODY-CONTACT-DYNAMIC.md`.
+
+| Affected case | Shared presentation | Linux reference | Windows | Desktop web |
+|---|---|---|---|---|
+| Explorer on foot walking into a parked raptor's flank, head-on and diagonal | Stops at the flank surface (about 46 cm from the spine) without overshoot or snap-back | Captures and videos in `docs/evidence/media/origins-body-contact/` | Pending | Pending (web phase deferred) |
+| Mounted explorer shouldering a walker aside | The walker is carried a few cm per tick and leans away, then recovers; the mount barely tilts | Same | Pending | Pending (web phase deferred) |
+| Explorer pushed by a heavy animal (toxodon, colossal) | Visible backward or sideways weight shift at most 4°, recovering in about 0.3 s | Same | Pending | Pending (web phase deferred) |
+| First-person explorer bumped | No view or aim tilt; position glides | Same | Pending | Pending (web phase deferred) |
+| F8 lab with contact capsules | Cream capsules per body, purple Pilot cost band, contact gap readout | Same | Pending | Pending (web phase deferred) |
+| Legacy rollback (`contact.mode: legacy`) | MOTION08 circles and the previous F8 drawing; nothing is pushed, a tangential slide may show the same small lean | Unchanged | Pending | Pending (web phase deferred) |

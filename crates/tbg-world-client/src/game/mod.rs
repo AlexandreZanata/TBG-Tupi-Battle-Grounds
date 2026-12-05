@@ -15,6 +15,7 @@ mod city;
 mod collision_capture;
 mod collision_debug;
 mod combat_dispatch;
+mod contact_reaction;
 mod counter_kit;
 mod cues;
 mod diagnostics_overlay;
