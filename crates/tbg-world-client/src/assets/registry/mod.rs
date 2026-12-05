@@ -153,6 +153,9 @@ pub struct Registry {
     pub revision: u64,
     assets: BTreeMap<AssetId, AssetEntry>,
     retired: BTreeSet<String>,
+    /// The asset presenting each definition, by kind then id. Parsing refuses a definition bound
+    /// twice, so this is the one entry a scan of `assets` would find; avatars look it up every frame.
+    presenting: BTreeMap<String, BTreeMap<String, AssetId>>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -204,6 +207,7 @@ impl Registry {
         }
         let mut assets = BTreeMap::new();
         let mut bound = BTreeSet::new();
+        let mut presenting: BTreeMap<String, BTreeMap<String, AssetId>> = BTreeMap::new();
         for (key, entry) in raw.assets.0 {
             let id = AssetId::parse(&key)
                 .ok_or_else(|| RegistryError::new("registry.invalid_id", key.clone()))?;
@@ -218,6 +222,10 @@ impl Registry {
                         format!("{} {} is bound twice", definition.0, definition.1),
                     ));
                 }
+                presenting
+                    .entry(definition.0.clone())
+                    .or_default()
+                    .insert(definition.1.clone(), id.clone());
             }
             assets.insert(id, entry);
         }
@@ -225,6 +233,7 @@ impl Registry {
             revision: raw.revision,
             assets,
             retired,
+            presenting,
         })
     }
 
@@ -246,10 +255,7 @@ impl Registry {
 
     /// The asset bound to a gameplay definition, if any (C014-I06).
     pub fn presenting(&self, kind: &str, id: &str) -> Option<&AssetId> {
-        self.assets
-            .iter()
-            .find(|(_, entry)| entry.definitions.iter().any(|(k, i)| k == kind && i == id))
-            .map(|(asset_id, _)| asset_id)
+        self.presenting.get(kind)?.get(id)
     }
 
     /// Whether `equipment` may be attached to `owner` at `socket` (ART-008-I02).
