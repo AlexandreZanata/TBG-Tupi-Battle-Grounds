@@ -76,12 +76,16 @@ fn shown_at(item: &WearItem, lod: usize) -> bool {
     lod == 0 || !matches!(item.wear.slot.as_str(), "amulet" | "utility")
 }
 
-fn module_ids(look: &CharacterAppearance, attire: &Attire, lod: usize) -> Vec<(String, Paint)> {
+fn module_ids(
+    look: &CharacterAppearance,
+    attire: &Attire,
+    (lod, sidecar): (usize, &Sidecar),
+) -> Vec<(String, Paint)> {
     let catalog = catalog();
     let hair = catalog
         .hair_styles
         .get(usize::from(look.hair_style))
-        .filter(|_| !attire.hides_hair())
+        .filter(|_| !attire.hides_hair(&|id| sidecar.modules.contains_key(id)))
         .map(|style| format!("hair.{}", style.id));
     let beard = (look.beard_style > 0)
         .then(|| catalog.beard_styles.get(usize::from(look.beard_style)))
@@ -170,7 +174,7 @@ fn start_loads(
     assets: &AssetCatalog,
     server: &AssetServer,
 ) -> Vec<Load> {
-    module_ids(&look.look, &look.attire, lod)
+    module_ids(&look.look, &look.attire, (lod, sidecar))
         .into_iter()
         .filter_map(|(id, paint)| {
             let module = sidecar.modules.get(&id)?;

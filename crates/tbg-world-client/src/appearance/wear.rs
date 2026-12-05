@@ -265,13 +265,24 @@ impl Attire {
         self.drawn().next().is_some()
     }
 
-    pub fn hidden_mask(&self) -> u16 {
+    /// The pieces whose module this client has (`has` names a module id): only these hide body
+    /// regions or hair, so a piece that cannot be drawn never opens a hole in the body.
+    fn shown<'a>(
+        &'a self,
+        has: &'a dyn Fn(&str) -> bool,
+    ) -> impl Iterator<Item = &'static WearItem> + 'a {
         self.drawn()
-            .fold(0, |mask, (item, _)| mask | item.hidden_mask())
+            .map(|(item, _)| item)
+            .filter(move |item| item.module().is_some_and(|id| has(&id)))
     }
 
-    pub fn hides_hair(&self) -> bool {
-        self.drawn().any(|(item, _)| item.hides_hair())
+    pub fn hidden_mask(&self, has: &dyn Fn(&str) -> bool) -> u16 {
+        self.shown(has)
+            .fold(0, |mask, item| mask | item.hidden_mask())
+    }
+
+    pub fn hides_hair(&self, has: &dyn Fn(&str) -> bool) -> bool {
+        self.shown(has).any(WearItem::hides_hair)
     }
 }
 
@@ -299,7 +310,12 @@ mod tests {
         let attire =
             Attire::from_pieces([(1, wear.item("herbalist_coat").unwrap().wear.visual, 3)]);
         assert!(attire.visible());
-        assert_ne!(attire.hidden_mask() & region_bit("thighs").unwrap(), 0);
+        assert_ne!(
+            attire.hidden_mask(&|_| true) & region_bit("thighs").unwrap(),
+            0
+        );
+        // A piece whose module this client lacks hides nothing.
+        assert_eq!(attire.hidden_mask(&|_| false), 0);
         assert_eq!(joint_region("index_02_l"), region_bit("hands"));
         assert_eq!(joint_region("head"), None);
         assert!(dye_color(0).is_none() && dye_color(1).is_some());

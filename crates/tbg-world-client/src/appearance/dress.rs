@@ -89,7 +89,9 @@ pub(super) fn dress_bodies(
     };
     for (root, look, mut metrics) in &mut rigged {
         let key = look.look.encode();
-        let mask = look.attire.hidden_mask();
+        let mask = look
+            .attire
+            .hidden_mask(&|id| sidecar.modules.contains_key(id));
         let mut displacements: [Option<Displacement>; LODS] = Default::default();
         for entity in children.iter_descendants(look.scene) {
             let Ok((mesh, material, skin)) = bodies.get(entity) else {
