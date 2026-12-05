@@ -13,7 +13,7 @@ use super::{
     OffhandTarget, RiderIkState,
     arm::{Arm, Grip, Reached, Recall, reach_palm},
     arm_clearance::{ArmGuard, Surroundings},
-    math::compose_to_world,
+    bone_frames::BoneFrames,
     weapon_pose::{arm, body_palm, chest_frame, other, weapon_palm, weapon_socket},
 };
 use crate::assets::{AimBones, ResolvedSockets};
@@ -229,15 +229,10 @@ fn place(
     key: &HandKey,
     role: Role,
     frame: &Frame,
-    parents: &Query<&ChildOf>,
-    transforms: &Query<&mut Transform>,
+    frames: &mut BoneFrames,
 ) -> (Vec3, Option<Quat>) {
     if let Some(name) = key.at.strip_prefix("body.") {
-        let socket = frame
-            .body
-            .entities
-            .get(name)
-            .and_then(|e| compose_to_world(*e, parents, transforms));
+        let socket = frame.body.entities.get(name).and_then(|e| frames.world(*e));
         if let Some(socket) = socket {
             let (_, rotation, at) = socket.to_scale_rotation_translation();
             return (
@@ -246,7 +241,7 @@ fn place(
             );
         }
     }
-    let local = weapon_point(key, role, frame, parents, transforms);
+    let local = weapon_point(key, role, frame, frames);
     let rotation = frame.weapon_world.rotation();
     (
         frame.weapon_world.transform_point(local),
@@ -256,24 +251,10 @@ fn place(
 
 /// A key's palm point in the weapon's asset frame: its socket riding the joint the key follows,
 /// plus its offset. The hand's own grip is its profile palm; another socket is the file's.
-fn weapon_point(
-    key: &HandKey,
-    role: Role,
-    frame: &Frame,
-    parents: &Query<&ChildOf>,
-    transforms: &Query<&mut Transform>,
-) -> Vec3 {
+fn weapon_point(key: &HandKey, role: Role, frame: &Frame, frames: &mut BoneFrames) -> Vec3 {
     let travel = key.follow.map_or(Vec3::ZERO, |joint| (frame.travel)(joint));
     let local = (key.at != role.home())
-        .then(|| {
-            weapon_socket(
-                frame.weapon,
-                frame.weapon_sockets,
-                &key.at,
-                parents,
-                transforms,
-            )
-        })
+        .then(|| weapon_socket(frame.weapon, frame.weapon_sockets, &key.at, frames))
         .flatten()
         .map(|t| t.translation)
         // The primary palm is the weapon's origin when the file has no palm socket.
@@ -291,8 +272,7 @@ pub(super) fn weapon_hold(
     stroke: Option<super::WeaponStroke>,
     role: Role,
     frame: &Frame,
-    parents: &Query<&ChildOf>,
-    transforms: &Query<&mut Transform>,
+    frames: &mut BoneFrames,
 ) -> (Vec3, f32) {
     let Some((from, to, s)) = keyed(profile, stroke, role) else {
         let travel = role
@@ -301,9 +281,9 @@ pub(super) fn weapon_hold(
             .map_or(Vec3::ZERO, |joint| (frame.travel)(joint));
         return (frame.resting.translation + travel, 1.0);
     };
-    let held = |key: &HandKey| {
+    let mut held = |key: &HandKey| {
         (key.contact && !key.at.starts_with("body."))
-            .then(|| weapon_point(key, role, frame, parents, transforms))
+            .then(|| weapon_point(key, role, frame, frames))
     };
     match (held(from), held(to)) {
         (Some(a), Some(b)) => (a.lerp(b, s), 1.0),
@@ -319,8 +299,7 @@ pub(super) fn goal(
     stroke: Option<super::WeaponStroke>,
     role: Role,
     frame: &Frame,
-    parents: &Query<&ChildOf>,
-    transforms: &Query<&mut Transform>,
+    frames: &mut BoneFrames,
 ) -> Goal {
     let Some((from, to, s)) = keyed(profile, stroke, role) else {
         let travel = role
@@ -341,8 +320,8 @@ pub(super) fn goal(
             lift: 0.0,
         };
     };
-    let (a, ra) = place(from, role, frame, parents, transforms);
-    let (b, rb) = place(to, role, frame, parents, transforms);
+    let (a, ra) = place(from, role, frame, frames);
+    let (b, rb) = place(to, role, frame, frames);
     let rotation = match (ra, rb) {
         (Some(ra), Some(rb)) => Some(ra.slerp(rb, s)),
         (Some(r), None) | (None, Some(r)) => Some(r),
@@ -476,8 +455,7 @@ pub(super) fn solve_offhand(
     weapon_world: Option<GlobalTransform>,
     step: f32,
     sockets_q: &Query<&ResolvedSockets>,
-    parents: &Query<&ChildOf>,
-    transforms: &mut Query<&mut Transform>,
+    frames: &mut BoneFrames,
 ) -> Support {
     let side = match ik.offhand_target {
         _ if ik.offhand_weight <= 0.02 => None,
@@ -485,8 +463,9 @@ pub(super) fn solve_offhand(
         OffhandTarget::WeaponForend => Some(other(profile.primary)),
         OffhandTarget::SaddleHorn => Some(rest_side(ik, profile)),
     };
-    let anchor = compose_to_world(bones.pelvis, parents, transforms)
-        .or_else(|| compose_to_world(bones.spine_03, parents, transforms));
+    let anchor = frames
+        .world(bones.pelvis)
+        .or_else(|| frames.world(bones.spine_03));
     let (Some(side), Some(body), Some(anchor)) = (side, body, anchor) else {
         ik.handover.forget();
         return Support::default();
@@ -495,7 +474,7 @@ pub(super) fn solve_offhand(
     if !releasing {
         ik.handover.begin(ik.offhand_target, side);
     }
-    let frame = chest_frame(bones, parents, transforms);
+    let frame = chest_frame(bones, frames);
     let forward = frame.map_or(Vec3::ZERO, |c| c * Vec3::Z);
     let mirror = match side {
         Side::Left => 1.0,
@@ -503,7 +482,7 @@ pub(super) fn solve_offhand(
     };
     let outward = frame.map_or(Vec3::ZERO, |c| c * (Vec3::X * mirror));
     // Measured after the carrying arm moved: the support arm keeps out of it as it is now.
-    let guard = ArmGuard::around(bones, around, side, parents, transforms);
+    let guard = ArmGuard::around(bones, around, side, frames);
     let at = Reach {
         arm: arm(bones, side),
         body,
@@ -515,19 +494,11 @@ pub(super) fn solve_offhand(
         guard: guard.as_ref(),
     };
     if releasing {
-        return release(&at, ik, parents, transforms);
+        return release(&at, ik, frames);
     }
     let support = match ik.offhand_target {
-        OffhandTarget::SaddleHorn => saddle_horn(bones, &at, ik, sockets_q, parents, transforms),
-        _ => forend(
-            &at,
-            ik,
-            profile,
-            weapon_world,
-            sockets_q,
-            parents,
-            transforms,
-        ),
+        OffhandTarget::SaddleHorn => saddle_horn(bones, &at, ik, sockets_q, frames),
+        _ => forend(&at, ik, profile, weapon_world, sockets_q, frames),
     };
     ik.handover.arrived(
         &at.anchor,
@@ -535,7 +506,7 @@ pub(super) fn solve_offhand(
             .as_ref()
             .and_then(|s| s.support.arm.as_ref().map(|arm| (arm, s.pole))),
     );
-    let elbow = compose_to_world(at.arm.lower, parents, transforms).map(|g| g.translation());
+    let elbow = frames.world(at.arm.lower).map(|g| g.translation());
     ik.debug_support_pole = elbow.zip(support.as_ref().map(|s| s.pole));
     support.map_or_else(Support::default, |s| s.support)
 }
@@ -543,16 +514,11 @@ pub(super) fn solve_offhand(
 /// The support hand after its hold ended (a stroke over, the horn let go): the palm it last held,
 /// carried in the pelvis frame, fades back to the clip's own palm with the weight. Dropping the
 /// solve at once would pop the hand to the clip in one frame (measured: 0.75 m in 15 ms).
-fn release(
-    at: &Reach,
-    ik: &mut RiderIkState,
-    parents: &Query<&ChildOf>,
-    transforms: &mut Query<&mut Transform>,
-) -> Support {
+fn release(at: &Reach, ik: &mut RiderIkState, frames: &mut BoneFrames) -> Support {
     let Some(held) = ik.handover.last else {
         return Support::default();
     };
-    let local = body_palm(at.body, &at.arm, parents, transforms);
+    let local = body_palm(at.body, &at.arm, frames);
     let mut palm = at.anchor.mul_transform(held.palm).compute_transform();
     let k = ik.offhand_weight.clamp(0.0, 1.0);
     let mid = 4.0 * k * (1.0 - k);
@@ -571,8 +537,7 @@ fn release(
             step: at.step,
             guard: at.guard,
         }),
-        parents,
-        transforms,
+        frames,
     );
     Support {
         chains: u16::from(reached.is_some()),
@@ -614,10 +579,9 @@ fn reach_support(
     palm: Transform,
     grip: Option<&Grip>,
     pole: Vec3,
-    parents: &Query<&ChildOf>,
-    transforms: &mut Query<&mut Transform>,
+    frames: &mut BoneFrames,
 ) -> (Option<Reached>, f32, Vec3) {
-    let local = body_palm(at.body, &at.arm, parents, transforms);
+    let local = body_palm(at.body, &at.arm, frames);
     let (palm, pole, s) = ik
         .handover
         .along(&at.anchor, at.forward, at.outward, palm, pole);
@@ -633,8 +597,7 @@ fn reach_support(
             step: at.step,
             guard: at.guard,
         }),
-        parents,
-        transforms,
+        frames,
     );
     (reached, s, pole)
 }
@@ -647,11 +610,10 @@ fn forend(
     profile: &Profile,
     weapon_world: Option<GlobalTransform>,
     sockets_q: &Query<&ResolvedSockets>,
-    parents: &Query<&ChildOf>,
-    transforms: &mut Query<&mut Transform>,
+    frames: &mut BoneFrames,
 ) -> Option<Solved> {
     let weapon = ik.weapon_entity?;
-    let weapon_world = weapon_world.or_else(|| compose_to_world(weapon, parents, transforms))?;
+    let weapon_world = weapon_world.or_else(|| frames.world(weapon))?;
     let weapon_sockets = sockets_q.get(weapon).ok();
     let stroke = ik.stroke.filter(|_| !ik.stowed);
     let travel = |joint| joint_travel(profile, stroke, joint);
@@ -665,12 +627,11 @@ fn forend(
             weapon_sockets,
             "hand_support",
             profile.palm_support,
-            parents,
-            transforms,
+            frames,
         ),
         travel: &travel,
     };
-    let goal = goal(profile, stroke, Role::Support, &frame, parents, transforms);
+    let goal = goal(profile, stroke, Role::Support, &frame, frames);
     let aim_pole = weapon_world.rotation() * profile.support_elbow;
     // Blend from the rest elbow pole as pose_weight leaves 0, whether stroke is live or fading
     // out, so entering Aim/Release never snaps the support elbow inward while the weapon still sits across the chest.
@@ -690,9 +651,9 @@ fn forend(
         axis: (weapon_world.rotation() * grip.axis).normalize(),
         roll: grip.roll,
     });
-    let local = body_palm(at.body, &at.arm, parents, transforms);
-    let palm = palm_goal(&at.arm, local, goal.at, goal.rotation, parents, transforms)?;
-    let (reached, s, pole) = reach_support(at, ik, palm, grip.as_ref(), pole, parents, transforms);
+    let local = body_palm(at.body, &at.arm, frames);
+    let palm = palm_goal(&at.arm, local, goal.at, goal.rotation, frames)?;
+    let (reached, s, pole) = reach_support(at, ik, palm, grip.as_ref(), pole, frames);
     // Measured against the palm frame asked for after turning round the grip; on the way there,
     // against the hold itself, so the fingers close only where the palm arrives.
     let miss = reached.map_or(f32::MAX, |r| {
@@ -727,11 +688,10 @@ fn palm_goal(
     local: Option<Transform>,
     at: Vec3,
     rotation: Option<Quat>,
-    parents: &Query<&ChildOf>,
-    transforms: &Query<&mut Transform>,
+    frames: &mut BoneFrames,
 ) -> Option<Transform> {
     let rotation = rotation.or_else(|| {
-        let hand = compose_to_world(arm.hand, parents, transforms)?.rotation();
+        let hand = frames.world(arm.hand)?.rotation();
         Some(hand * local.map_or(Quat::IDENTITY, |l| l.rotation))
     })?;
     Some(Transform::from_translation(at).with_rotation(rotation))
@@ -746,14 +706,11 @@ pub(super) fn place_hand(
     pole: Vec3,
     weight: f32,
     recall: Option<Recall>,
-    parents: &Query<&ChildOf>,
-    transforms: &mut Query<&mut Transform>,
+    frames: &mut BoneFrames,
 ) -> Option<Reached> {
-    let local = body_palm(body, arm, parents, transforms);
-    let palm = palm_goal(arm, local, goal.at, goal.rotation, parents, transforms)?;
-    reach_palm(
-        arm, local, palm, grip, pole, weight, recall, parents, transforms,
-    )
+    let local = body_palm(body, arm, frames);
+    let palm = palm_goal(arm, local, goal.at, goal.rotation, frames)?;
+    reach_palm(arm, local, palm, grip, pole, weight, recall, frames)
 }
 
 /// The elbow's bend while its palm rests on the saddle horn when the riding clip gives none of
@@ -788,11 +745,10 @@ pub(super) fn rest_side(ik: &RiderIkState, profile: &Profile) -> Side {
 pub(super) fn rest_elbow_pole(
     bones: &AimBones,
     arm: &Arm,
-    parents: &Query<&ChildOf>,
-    transforms: &Query<&mut Transform>,
+    frames: &mut BoneFrames,
 ) -> Option<Vec3> {
-    let chest = chest_frame(bones, parents, transforms)?;
-    let at = |e| compose_to_world(e, parents, transforms).map(|g| g.translation());
+    let chest = chest_frame(bones, frames)?;
+    let mut at = |e| frames.world(e).map(|g| g.translation());
     Some(rest_bend(
         chest,
         arm.side,
@@ -829,27 +785,26 @@ fn saddle_horn(
     at: &Reach,
     ik: &mut RiderIkState,
     sockets_q: &Query<&ResolvedSockets>,
-    parents: &Query<&ChildOf>,
-    transforms: &mut Query<&mut Transform>,
+    frames: &mut BoneFrames,
 ) -> Option<Solved> {
     let horn = ik
         .saddle_entity
         .and_then(|saddle| sockets_q.get(saddle).ok())
         .and_then(|sockets| sockets.entities.get("saddle_horn").copied())
-        .and_then(|horn| compose_to_world(horn, parents, transforms))?
+        .and_then(|horn| frames.world(horn))?
         .translation();
-    let pole = rest_elbow_pole(bones, &at.arm, parents, transforms)?;
+    let pole = rest_elbow_pole(bones, &at.arm, frames)?;
     let pole = (pole + at.outward * 0.45 + at.forward * 0.50).normalize_or(pole);
-    let local = body_palm(at.body, &at.arm, parents, transforms);
+    let local = body_palm(at.body, &at.arm, frames);
     let rotation = match at.arm.side {
         Side::Left => None,
         Side::Right => {
             let (normal, fingers) = HORN_PALM_RIGHT;
-            Some(chest_frame(bones, parents, transforms)? * palm_rotation(normal, fingers))
+            Some(chest_frame(bones, frames)? * palm_rotation(normal, fingers))
         }
     };
-    let palm = palm_goal(&at.arm, local, horn, rotation, parents, transforms)?;
-    let (reached, s, pole) = reach_support(at, ik, palm, None, pole, parents, transforms);
+    let palm = palm_goal(&at.arm, local, horn, rotation, frames)?;
+    let (reached, s, pole) = reach_support(at, ik, palm, None, pole, frames);
     let reached = reached?;
     let miss = reached.palm.translation().distance(horn);
     let relaxed = HANDS.pose("RelaxedHand").unwrap_or_default();

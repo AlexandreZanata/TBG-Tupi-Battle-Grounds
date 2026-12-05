@@ -11,10 +11,10 @@
 
 use super::arm::{Arm, ArmMemory, Grip, Reached, Recall, reach_palm};
 use super::arm_clearance::{ArmGuard, Surroundings};
+use super::bone_frames::BoneFrames;
 use super::clearance::push_out;
 use super::hand_ik::{self, ContactPhase, Role};
-use super::math::compose_to_world;
-use super::volumes::{Capsule, Part, VOLUMES, place_body, place_weapon};
+use super::volumes::{Capsule, Part, ProxyFrames, VOLUMES, place_body, place_weapon};
 use crate::{
     assets::{AimBones, ResolvedSockets},
     game::{
@@ -77,12 +77,11 @@ pub(super) fn weapon_socket(
     weapon: Entity,
     sockets: Option<&ResolvedSockets>,
     key: &str,
-    parents: &Query<&ChildOf>,
-    transforms: &Query<&mut Transform>,
+    frames: &mut BoneFrames,
 ) -> Option<Transform> {
     let entity = *sockets?.entities.get(key)?;
-    let weapon_world = compose_to_world(weapon, parents, transforms)?;
-    let socket_world = compose_to_world(entity, parents, transforms)?;
+    let weapon_world = frames.world(weapon)?;
+    let socket_world = frames.world(entity)?;
     Some(socket_world.reparented_to(&weapon_world))
 }
 
@@ -94,10 +93,9 @@ pub(super) fn weapon_palm(
     sockets: Option<&ResolvedSockets>,
     key: &str,
     frame: PalmFrame,
-    parents: &Query<&ChildOf>,
-    transforms: &Query<&mut Transform>,
+    frames: &mut BoneFrames,
 ) -> Transform {
-    let socket = |key| weapon_socket(weapon, sockets, key, parents, transforms);
+    let mut socket = |key| weapon_socket(weapon, sockets, key, frames);
     let at = frame
         .at
         .or_else(|| {
@@ -130,24 +128,19 @@ pub(super) fn grip_world(
 pub(super) fn body_palm(
     sockets: &ResolvedSockets,
     arm: &Arm,
-    parents: &Query<&ChildOf>,
-    transforms: &Query<&mut Transform>,
+    frames: &mut BoneFrames,
 ) -> Option<Transform> {
     let entity = *sockets.entities.get(arm.palm)?;
-    if parents.get(entity).ok()?.parent() != arm.hand {
+    if frames.parent(entity)? != arm.hand {
         return None;
     }
-    transforms.get(entity).ok().copied()
+    frames.local(entity)
 }
 
 /// The chest's frame (+X the body's left, +Y up its spine, +Z forward) from its joints, so a
 /// pose offset turns with the chest whatever the bones' own axis conventions.
-pub(super) fn chest_frame(
-    bones: &AimBones,
-    parents: &Query<&ChildOf>,
-    transforms: &Query<&mut Transform>,
-) -> Option<Quat> {
-    let at = |e| compose_to_world(e, parents, transforms).map(|g| g.translation());
+pub(super) fn chest_frame(bones: &AimBones, frames: &mut BoneFrames) -> Option<Quat> {
+    let mut at = |e| frames.world(e).map(|g| g.translation());
     let up = (at(bones.neck)? - at(bones.spine_03)?).normalize_or(Vec3::Y);
     let across = at(bones.upperarm_l)? - at(bones.upperarm_r)?;
     let left = (across - up * across.dot(up)).normalize_or(Vec3::X);
@@ -254,14 +247,9 @@ impl Plan {
     }
 }
 
-fn trunk_volumes(
-    holder: &Holder,
-    parents: &Query<&ChildOf>,
-    transforms: &Query<&mut Transform>,
-) -> Vec<Capsule> {
-    let world = |bone: super::volumes::Bone| {
-        compose_to_world(bone.entity(holder.bones), parents, transforms)
-    };
+fn trunk_volumes(holder: &Holder, frames: &mut BoneFrames) -> Vec<Capsule> {
+    let proxies = ProxyFrames::compose(holder.bones, frames);
+    let world = |bone: super::volumes::Bone| proxies.bone(bone);
     let mut out: Vec<Capsule> = VOLUMES
         .body(holder.around.body_id)
         .iter()
@@ -281,8 +269,7 @@ pub(super) fn rest_cheek(
     weapon: &GlobalTransform,
     weapon_asset: &str,
     weight: f32,
-    parents: &Query<&ChildOf>,
-    transforms: &mut Query<&mut Transform>,
+    frames: &mut BoneFrames,
 ) {
     if weight <= 1e-4 {
         return;
@@ -298,12 +285,11 @@ pub(super) fn rest_cheek(
         weapon.transform_point(cheek.at),
         cheek.max,
         weight,
-        parents,
-        transforms,
+        frames,
     );
-    let head_overlap = |transforms: &Query<&mut Transform>| {
-        let world =
-            |bone: super::volumes::Bone| compose_to_world(bone.entity(bones), parents, transforms);
+    let head_overlap = |frames: &mut BoneFrames| {
+        let proxies = ProxyFrames::compose(bones, frames);
+        let world = |bone: super::volumes::Bone| proxies.bone(bone);
         let head: Vec<Capsule> = VOLUMES
             .body(around.body_id)
             .iter()
@@ -313,10 +299,10 @@ pub(super) fn rest_cheek(
         push_out(&placed, &head, Vec3::Y).1
     };
     for _ in 0..3 {
-        if head_overlap(transforms) <= CLEAR_DEPTH {
+        if head_overlap(frames) <= CLEAR_DEPTH {
             return;
         }
-        super::stance::unweld(bones, bend, 1.0 / 3.0, parents, transforms);
+        super::stance::unweld(bones, bend, 1.0 / 3.0, frames);
     }
 }
 
@@ -338,22 +324,18 @@ pub(super) fn plan(
     profile: &Profile,
     stroke: WeaponStroke,
     last: &mut LastValid,
-    parents: &Query<&ChildOf>,
-    transforms: &Query<&mut Transform>,
+    frames: &mut BoneFrames,
 ) -> Option<Plan> {
     let primary = arm(holder.bones, profile.primary);
     let attach = *holder.sockets.entities.get(primary.attach)?;
-    if parents.get(held.entity).ok()?.parent() != attach {
+    if frames.parent(held.entity)? != attach {
         return None;
     }
-    let shoulder = compose_to_world(primary.upper, parents, transforms)?.translation();
-    let support_shoulder = compose_to_world(
-        arm(holder.bones, other(profile.primary)).upper,
-        parents,
-        transforms,
-    )?
-    .translation();
-    let chest = chest_frame(holder.bones, parents, transforms)?;
+    let shoulder = frames.world(primary.upper)?.translation();
+    let support_shoulder = frames
+        .world(arm(holder.bones, other(profile.primary)).upper)?
+        .translation();
+    let chest = chest_frame(holder.bones, frames)?;
     let aim = aim_rotation(holder.eye, holder.aim);
     let (offset, turn) = weapon_motion(profile, stroke);
     let ready_rotation = aim * Quat::from_rotation_z(profile.roll);
@@ -363,27 +345,23 @@ pub(super) fn plan(
         held.sockets,
         "hand_primary",
         profile.palm_primary,
-        parents,
-        transforms,
+        frames,
     );
     // Ready: the weapon's contact point on the body point; the choreography then moves the
     // primary palm in the aim basis and turns the weapon about it.
     let point = profile.ready.point.unwrap_or(palm_in_weapon.translation);
     let anchor = match profile.ready.from {
         ReadyFrom::Shoulder => shoulder + chest * profile.ready.at,
-        ReadyFrom::Head => {
-            compose_to_world(holder.bones.head, parents, transforms)?.translation()
-                + aim * profile.ready.at
-        }
+        ReadyFrom::Head => frames.world(holder.bones.head)?.translation() + aim * profile.ready.at,
     };
     let ready_palm = anchor + ready_rotation * (palm_in_weapon.translation - point);
     let palm = ready_palm + aim * offset;
     let mut origin = palm - rotation * palm_in_weapon.translation;
 
-    let scale = compose_to_world(attach, parents, transforms)?.scale();
+    let scale = frames.world(attach)?.scale();
     let weapon_volumes = VOLUMES.weapon(held.asset_id);
-    let body = trunk_volumes(holder, parents, transforms);
-    let body_palm = body_palm(holder.sockets, &primary, parents, transforms);
+    let body = trunk_volumes(holder, frames);
+    let body_palm = body_palm(holder.sockets, &primary, frames);
     let palm_reach = super::anatomy::reach(primary.upper_len, primary.lower_len)
         + body_palm.map_or(0.0, |p| p.translation.length());
     let support_palm = weapon_palm(
@@ -391,8 +369,7 @@ pub(super) fn plan(
         held.sockets,
         "hand_support",
         profile.palm_support,
-        parents,
-        transforms,
+        frames,
     );
     // Off its grip the carrying hand no longer holds the weapon in its reach; the support hand
     // does, in full.
@@ -408,14 +385,8 @@ pub(super) fn plan(
         resting: support_palm,
         travel: &travel,
     };
-    let (support_at, support_holds) = hand_ik::weapon_hold(
-        profile,
-        Some(stroke),
-        Role::Support,
-        &hold_frame,
-        parents,
-        transforms,
-    );
+    let (support_at, support_holds) =
+        hand_ik::weapon_hold(profile, Some(stroke), Role::Support, &hold_frame, frames);
     let mut depth = 0.0;
     for _ in 0..SETTLE_STEPS {
         let world = GlobalTransform::from(
@@ -495,12 +466,11 @@ pub(super) fn apply(
     weight: f32,
     last: &mut LastValid,
     primary_arm: &mut ArmMemory,
-    parents: &Query<&ChildOf>,
-    transforms: &mut Query<&mut Transform>,
+    frames: &mut BoneFrames,
 ) -> Option<Placed> {
-    let planned = plan(holder, held, profile, stroke, last, parents, transforms)?;
+    let planned = plan(holder, held, profile, stroke, last, frames)?;
     let primary = arm(holder.bones, profile.primary);
-    let body_palm = body_palm(holder.sockets, &primary, parents, transforms);
+    let body_palm = body_palm(holder.sockets, &primary, frames);
     let settled = planned.world();
     let target = Transform::from_translation(planned.palm)
         .with_rotation(planned.rotation * planned.palm_in_weapon.rotation);
@@ -511,16 +481,9 @@ pub(super) fn apply(
         &settled,
         held.asset_id,
         weight,
-        parents,
-        transforms,
+        frames,
     );
-    let guard = ArmGuard::around(
-        holder.bones,
-        &holder.around,
-        profile.primary,
-        parents,
-        transforms,
-    );
+    let guard = ArmGuard::around(holder.bones, &holder.around, profile.primary, frames);
     let recall = Recall {
         memory: primary_arm,
         step: holder.step,
@@ -538,9 +501,7 @@ pub(super) fn apply(
             depth: planned.depth,
             valid: planned.valid,
         };
-        return free_hand(
-            &free, profile, stroke, weight, None, recall, parents, transforms,
-        );
+        return free_hand(&free, profile, stroke, weight, None, recall, frames);
     }
     let grip = grip_world(&profile.palm_primary, &planned.palm_in_weapon, &settled);
     let reached = reach_palm(
@@ -551,13 +512,12 @@ pub(super) fn apply(
         planned.pole,
         weight,
         Some(recall),
-        parents,
-        transforms,
+        frames,
     )?;
     // The weapon is carried by the palm the arm reached: it moves with the palm from where the
     // palm was asked to be (turned round its grip), so the grip never slides in the hand. The
     // attach socket hangs from that hand, so it is read again after the arm moved.
-    let attach_world = compose_to_world(planned.attach, parents, transforms)?;
+    let attach_world = frames.world(planned.attach)?;
     let (_, palm_rotation, palm_at) = reached.palm.to_scale_rotation_translation();
     let palm_now =
         GlobalTransform::from(Transform::from_translation(palm_at).with_rotation(palm_rotation));
@@ -566,8 +526,7 @@ pub(super) fn apply(
     // While the pose fades in or out the weapon blends from its carry to the aim.
     let posed = world.reparented_to(&attach_world);
     let local = blend(held.carry, posed, weight);
-    let mut tf = transforms.get_mut(held.entity).ok()?;
-    *tf = local;
+    *frames.local_mut(held.entity)? = local;
     Some(Placed {
         world: attach_world * GlobalTransform::from(local),
         primary: reached,
@@ -591,17 +550,10 @@ pub(super) fn apply_blended_free(
     pose_weight: f32,
     carry_weight: f32,
     primary_arm: &mut ArmMemory,
-    parents: &Query<&ChildOf>,
-    transforms: &mut Query<&mut Transform>,
+    frames: &mut BoneFrames,
 ) -> Option<Placed> {
     let primary = arm(holder.bones, profile.primary);
-    let guard = ArmGuard::around(
-        holder.bones,
-        &holder.around,
-        profile.primary,
-        parents,
-        transforms,
-    );
+    let guard = ArmGuard::around(holder.bones, &holder.around, profile.primary, frames);
     let free = Free {
         holder,
         held,
@@ -625,8 +577,7 @@ pub(super) fn apply_blended_free(
         carry_weight,
         Some((rest_palm, pose_weight)),
         recall,
-        parents,
-        transforms,
+        frames,
     )
 }
 
@@ -656,8 +607,7 @@ fn free_hand(
     weight: f32,
     blend_to_rest: Option<(Transform, f32)>,
     recall: Recall,
-    parents: &Query<&ChildOf>,
-    transforms: &mut Query<&mut Transform>,
+    frames: &mut BoneFrames,
 ) -> Option<Placed> {
     let settled = free.settled;
     let travel = |joint| joint_travel(profile, Some(stroke), joint);
@@ -669,14 +619,7 @@ fn free_hand(
         resting: free.palm,
         travel: &travel,
     };
-    let mut goal = hand_ik::goal(
-        profile,
-        Some(stroke),
-        Role::Primary,
-        &frame,
-        parents,
-        transforms,
-    );
+    let mut goal = hand_ik::goal(profile, Some(stroke), Role::Primary, &frame, frames);
     if let Some((rest_palm, pose_weight)) = blend_to_rest {
         let to_rest = 1.0 - pose_weight.clamp(0.0, 1.0);
         goal.at = goal.at.lerp(rest_palm.translation, to_rest);
@@ -694,18 +637,17 @@ fn free_hand(
         free.pole,
         weight,
         Some(recall),
-        parents,
-        transforms,
+        frames,
     )?;
     let miss = reached
         .palm
         .translation()
         .distance(reached.target.translation);
     // The weapon hangs from the hand's attach socket: read it after the arm moved.
-    let attach_world = compose_to_world(free.attach, parents, transforms)?;
+    let attach_world = frames.world(free.attach)?;
     let posed = settled.reparented_to(&attach_world);
     let local = blend(free.held.carry, posed, weight);
-    *transforms.get_mut(free.held.entity).ok()? = local;
+    *frames.local_mut(free.held.entity)? = local;
     Some(Placed {
         world: attach_world * GlobalTransform::from(local),
         primary: reached,

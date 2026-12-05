@@ -8,7 +8,7 @@ use super::{AimTracker, MAX_AIM_PITCH, MIN_AIM_PITCH};
 use crate::assets::AimBones;
 use crate::game::{
     GameCatalog,
-    ik::{MotionPerfStats, compose_to_world},
+    ik::{BoneFrames, MotionPerfStats, apply_writes},
 };
 
 fn bounded_yaw(world_yaw: f32, body_yaw: f32, previous: f32, limit: f32) -> f32 {
@@ -34,6 +34,7 @@ pub(in crate::game) fn aim_upper_body(
     let blend = 1.0 - (-dt * 13.0).exp();
     let rear = catalog.0.mount().rider().mounted_aim_rear_permille();
     let limit = FRAC_PI_2 + (f32::from(rear) / 1_000.0).atan();
+    let mut frames = BoneFrames::new(&parents, &transforms);
 
     for (bones, mut tracker) in &mut trackers {
         let (goal_yaw, goal_pitch) =
@@ -77,22 +78,22 @@ pub(in crate::game) fn aim_upper_body(
             (bones.head, 0.05, 0.05),
         ];
         let lateral = Quat::from_rotation_y(tracker.owner_yaw + tracker.yaw) * Vec3::X;
+        frames.clear();
         for (bone, yaw, pitch) in chain {
-            let Some(parent) = parents
-                .get(bone)
-                .ok()
-                .and_then(|p| compose_to_world(p.parent(), &parents, &transforms))
-            else {
+            let Some(parent) = frames.parent(bone).and_then(|parent| frames.world(parent)) else {
                 continue;
             };
             let basis = parent.rotation();
             let turn = Quat::from_rotation_y(tracker.yaw * yaw)
                 * Quat::from_axis_angle(lateral, -tracker.pitch * pitch);
-            if let Ok(mut tf) = transforms.get_mut(bone) {
+            if let Some(tf) = frames.local_mut(bone) {
                 tf.rotation = (basis.inverse() * turn * basis * tf.rotation).normalize();
             }
         }
     }
+    let mut writes = Vec::new();
+    frames.take_writes(&mut writes);
+    apply_writes(&mut writes, &mut transforms);
     perf.aim_us = start.elapsed().as_micros() as u32;
 }
 

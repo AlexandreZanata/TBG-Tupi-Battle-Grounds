@@ -3,7 +3,11 @@
 use bevy::prelude::*;
 
 use super::{Living, profile::BOOK};
-use crate::game::{ik::compose_to_world, scene::Pooled, secondary_motion::AnimLodTier};
+use crate::game::{
+    ik::{BoneFrames, apply_writes},
+    scene::Pooled,
+    secondary_motion::AnimLodTier,
+};
 
 pub(super) const SLOTS: usize = 13;
 const BELLY: usize = 0;
@@ -190,11 +194,14 @@ pub(in crate::game) fn apply(
     parents: Query<&ChildOf>,
     mut transforms: Query<&mut Transform>,
 ) {
+    let mut frames = BoneFrames::new(&parents, &transforms);
     for mut body in &mut bodies {
         let body = &mut *body;
         if body.life <= 0.0 || body.activity.tier == AnimLodTier::Far {
             continue;
         }
+        // Each body composes its own frames; writes through them keep them current.
+        frames.clear();
         let offsets = offsets(body);
         let heading = Quat::from_rotation_y(body.activity.yaw);
         let (side, forward) = (heading * Vec3::X, heading * Vec3::Z);
@@ -207,19 +214,21 @@ pub(in crate::game) fn apply(
             let world = Quat::from_axis_angle(Vec3::Y, angles.x)
                 * Quat::from_axis_angle(side, angles.y)
                 * Quat::from_axis_angle(forward, angles.z);
-            let frame = parents
-                .get(bone)
-                .ok()
-                .and_then(|parent| compose_to_world(parent.parent(), &parents, &transforms))
+            let frame = frames
+                .parent(bone)
+                .and_then(|parent| frames.world(parent))
                 .map_or(Quat::IDENTITY, |parent| parent.rotation());
-            let Ok(mut local) = transforms.get_mut(bone) else {
+            let Some(local) = frames.local_mut(bone) else {
                 continue;
             };
             let mark = &mut body.marks[slot];
-            mark.turn(&mut local, frame.inverse() * world * frame);
-            mark.swell(&mut local, offsets.swell[slot]);
+            mark.turn(local, frame.inverse() * world * frame);
+            mark.swell(local, offsets.swell[slot]);
         }
     }
+    let mut writes = Vec::new();
+    frames.take_writes(&mut writes);
+    apply_writes(&mut writes, &mut transforms);
 }
 
 #[cfg(test)]

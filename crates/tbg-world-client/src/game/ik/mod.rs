@@ -11,16 +11,18 @@ mod stance;
 mod weapon_pose;
 pub(in crate::game) use hand_ik::ContactPhase;
 pub(in crate::game) use weapon_pose::WeaponStroke;
+mod bone_frames;
 mod clearance;
 mod leg_ik;
 mod math;
 pub(in crate::game) mod volumes;
-pub(in crate::game) use math::{compose_to_world, compose_to_world_ref, solve_two_bone_positions};
+pub(in crate::game) use bone_frames::{BoneFrames, apply_writes};
+pub(in crate::game) use math::{compose_to_world_ref, solve_two_bone_positions};
 
 #[cfg(test)]
 mod tests;
 
-use bevy::prelude::*;
+use bevy::{prelude::*, utils::Parallel};
 
 use super::{
     mount_profile::MountProfile,
@@ -333,12 +335,48 @@ fn hand_goals(
     goals
 }
 
+/// What one worker gathers while it solves its share of the riders.
+#[derive(Default)]
+pub(in crate::game) struct Tally {
+    /// Riders per LOD tier, in `AnimLodTier` order.
+    lod: [u16; 4],
+    legs: u16,
+    hands: u16,
+    palm_error_mm: Option<f32>,
+    writes: Vec<(Entity, Transform)>,
+}
+
+/// Per-frame inputs every rider's solve reads.
+struct Shared<'a, 'w, 's, 'd, 'iw, 'is, 'id> {
+    dt: f32,
+    blend: f32,
+    frame: u64,
+    look: Option<&'a crate::game::camera_mode::Look>,
+    sockets: &'a Query<'w, 's, &'d ResolvedSockets>,
+    instances: &'a Query<'iw, 'is, &'id AssetInstance>,
+}
+
+/// The rider one solve poses.
+#[derive(Clone, Copy)]
+struct Rider<'a> {
+    entity: Entity,
+    bones: &'a AimBones,
+    aim: &'a crate::game::riders::AimTracker,
+    body_asset: Option<&'a AssetInstance>,
+    living: Option<&'a crate::game::living::Living>,
+}
+
 /// Runs in `PostUpdate` after `aim_upper_body` and before `TransformSystems::Propagate`.
+///
+/// Riders are solved on several threads. Each one writes only its own skeleton and weapon and
+/// reads its own bones and its mount's, which no rider IK writes, so every rider gets the same
+/// pose as in a serial loop. The writes are applied after all solves.
 #[allow(clippy::too_many_arguments)]
 pub(super) fn solve_rider_ik(
     time: Res<Time>,
     look: Option<Res<crate::game::camera_mode::Look>>,
     mut frame_counter: Local<u64>,
+    mut tallies: Local<Parallel<Tally>>,
     mut perf: ResMut<MotionPerfStats>,
     mut riders: Query<(
         Entity,
@@ -356,7 +394,33 @@ pub(super) fn solve_rider_ik(
     let start = web_time::Instant::now();
     *frame_counter = frame_counter.wrapping_add(1);
     let dt = time.delta_secs().min(1.0 / 30.0);
-    let blend = 1.0 - (-dt * 14.0).exp();
+    let shared = Shared {
+        dt,
+        blend: 1.0 - (-dt * 14.0).exp(),
+        frame: *frame_counter,
+        look: look.as_deref(),
+        sockets: &sockets_q,
+        instances: &instances,
+    };
+    riders.par_iter_mut().for_each_init(
+        || {
+            (
+                tallies.borrow_local_mut(),
+                BoneFrames::new(&parents, &transforms),
+            )
+        },
+        |(tally, frames), (entity, bones, mut ik, aim, body_asset, living)| {
+            let rider = Rider {
+                entity,
+                bones,
+                aim,
+                body_asset,
+                living,
+            };
+            solve_rider(&shared, rider, &mut ik, tally, frames);
+            frames.take_writes(&mut tally.writes);
+        },
+    );
 
     perf.lod_local = 0;
     perf.lod_near = 0;
@@ -365,162 +429,260 @@ pub(super) fn solve_rider_ik(
     perf.active_leg_ik = 0;
     perf.active_hand_ik = 0;
     perf.local_palm_error_mm = None;
+    for tally in tallies.iter_mut() {
+        perf.lod_local += tally.lod[AnimLodTier::Local as usize];
+        perf.lod_near += tally.lod[AnimLodTier::Near as usize];
+        perf.lod_mid += tally.lod[AnimLodTier::Mid as usize];
+        perf.lod_far += tally.lod[AnimLodTier::Far as usize];
+        perf.active_leg_ik += tally.legs;
+        perf.active_hand_ik += tally.hands;
+        if let Some(error) = tally.palm_error_mm {
+            perf.local_palm_error_mm = Some(error);
+        }
+        apply_writes(&mut tally.writes, &mut transforms);
+        let writes = std::mem::take(&mut tally.writes);
+        *tally = Tally {
+            writes,
+            ..default()
+        };
+    }
 
-    for (rider_entity, bones, mut ik, aim, body_asset, living) in &mut riders {
-        match ik.lod {
-            AnimLodTier::Local => perf.lod_local += 1,
-            AnimLodTier::Near => perf.lod_near += 1,
-            AnimLodTier::Mid => perf.lod_mid += 1,
-            AnimLodTier::Far => perf.lod_far += 1,
-        }
-        ik.leg_weight += (ik.leg_target_weight - ik.leg_weight) * blend;
-        ik.handover.tick(dt);
-        ik.clock += dt;
-        ik.debug_stirrup_l = None;
-        ik.debug_stirrup_r = None;
-        ik.debug_grip_l = None;
-        ik.debug_support_pole = None;
+    perf.ik_us = start.elapsed().as_micros() as u32;
+}
 
-        let joints = chain(bones);
-        let profile = presentation::profile::for_weapon(ik.weapon_id);
-        let current_weapon = ik.weapon_entity.map(|w| (w, ik.weapon_id));
-        if current_weapon != ik.last_weapon {
-            if let Some((_, prev_id)) = ik.last_weapon
-                && !ik.stowed
-            {
-                ik.carry_t = 0.0;
-                ik.carry_weight = 0.0;
-                ik.pose_t = 0.0;
-                ik.pose_weight = 0.0;
-                ik.last_stroke = None;
-                ik.last_valid = weapon_pose::LastValid::default();
-                ik.primary_arm = arm::ArmMemory::default();
-                ik.support_arm = arm::ArmMemory::default();
-                ik.rest = rest_carry::RestMemory::default();
-                if presentation::profile::for_weapon(prev_id).primary != profile.primary {
-                    ik.handover.forget();
-                }
-            }
-            ik.last_weapon = current_weapon;
-        }
-        let eye = look
-            .as_deref()
-            .filter(|v| v.first && v.human == Some(rider_entity));
-        let live = ik
-            .stroke
-            .filter(|_| !ik.stowed && (eye.is_some() || profile.third_person_pose));
-        if live.is_some() {
-            ik.last_stroke = live;
-        }
-        ik.tick_clocks(profile, live.is_some(), dt);
-        let pose = live.or(ik.last_stroke);
-        let posed_weapon = ik
-            .weapon_entity
-            .zip(pose)
-            .map(|(weapon, _)| (weapon, ik.weapon_id));
-        if posed_weapon != ik.cached_pose_weapon {
-            // A cache taken under the weapon-led pose keeps the right arm's part of it only where
-            // that arm is posed at rest too; a carrying arm the clip owns again returns to it.
-            if ik.cached_pose_weapon.is_some()
-                && !resting_arms(&ik, profile)[1]
-                && let Some(cache) = ik.cached_changes.as_mut()
-            {
-                cache[RIGHT_ARM].fill(Quat::IDENTITY);
-            }
-            ik.cached_pose_weapon = None;
-        }
-        let rest_mode = profile.rest.mode(ik.seated());
-        let rest_weapon = ik
-            .weapon_entity
-            .filter(|_| ik.carry_weight > 0.0 && rest_mode.is_some());
-        let carried = posed_weapon.map(|(entity, _)| entity).or(rest_weapon);
-        if let Some(adjusted) = ik.adjusted_weapon
-            && Some(adjusted) != carried
+/// One rider's legs, stance, weapon and support hand, written into `frames`.
+fn solve_rider(
+    shared: &Shared,
+    rider: Rider,
+    ik: &mut RiderIkState,
+    tally: &mut Tally,
+    frames: &mut BoneFrames,
+) {
+    let (dt, blend) = (shared.dt, shared.blend);
+    let Rider {
+        entity: rider_entity,
+        bones,
+        aim,
+        body_asset,
+        living,
+    } = rider;
+    tally.lod[ik.lod as usize] += 1;
+    ik.leg_weight += (ik.leg_target_weight - ik.leg_weight) * blend;
+    ik.handover.tick(dt);
+    ik.clock += dt;
+    ik.debug_stirrup_l = None;
+    ik.debug_stirrup_r = None;
+    ik.debug_grip_l = None;
+    ik.debug_support_pole = None;
+
+    let joints = chain(bones);
+    let profile = presentation::profile::for_weapon(ik.weapon_id);
+    let current_weapon = ik.weapon_entity.map(|w| (w, ik.weapon_id));
+    if current_weapon != ik.last_weapon {
+        if let Some((_, prev_id)) = ik.last_weapon
+            && !ik.stowed
         {
-            if !ik.stowed
-                && Some(adjusted) == ik.weapon_entity
-                && let Ok(mut transform) = transforms.get_mut(adjusted)
-            {
-                *transform = Transform::IDENTITY;
-            }
-            ik.adjusted_weapon = None;
-            // Another weapon (or none) brings other elbow poles: the arms choose afresh.
+            ik.carry_t = 0.0;
+            ik.carry_weight = 0.0;
+            ik.pose_t = 0.0;
+            ik.pose_weight = 0.0;
+            ik.last_stroke = None;
+            ik.last_valid = weapon_pose::LastValid::default();
             ik.primary_arm = arm::ArmMemory::default();
             ik.support_arm = arm::ArmMemory::default();
             ik.rest = rest_carry::RestMemory::default();
+            if presentation::profile::for_weapon(prev_id).primary != profile.primary {
+                ik.handover.forget();
+            }
         }
-        let goal = if ik.lod == AnimLodTier::Far { 0.0 } else { 1.0 };
-        ik.detail += (goal - ik.detail) * blend;
-        if !ik.lod.run_procedural(*frame_counter) || ik.detail < 0.002 {
-            if let Some(cache) = ik.cached_changes
-                && ik.detail >= 0.002
-            {
-                let count = if ik.cached_pose_weapon.is_some() {
-                    JOINTS
-                } else {
-                    UNPOSED_JOINTS
-                };
-                for (&joint, delta) in joints[..count].iter().zip(cache) {
-                    if let Ok(mut tf) = transforms.get_mut(joint) {
-                        tf.rotation =
-                            (Quat::IDENTITY.slerp(delta, ik.detail) * tf.rotation).normalize();
-                    }
+        ik.last_weapon = current_weapon;
+    }
+    let eye = shared
+        .look
+        .filter(|v| v.first && v.human == Some(rider_entity));
+    let live = ik
+        .stroke
+        .filter(|_| !ik.stowed && (eye.is_some() || profile.third_person_pose));
+    if live.is_some() {
+        ik.last_stroke = live;
+    }
+    ik.tick_clocks(profile, live.is_some(), dt);
+    let pose = live.or(ik.last_stroke);
+    let posed_weapon = ik
+        .weapon_entity
+        .zip(pose)
+        .map(|(weapon, _)| (weapon, ik.weapon_id));
+    if posed_weapon != ik.cached_pose_weapon {
+        // A cache taken under the weapon-led pose keeps the right arm's part of it only where
+        // that arm is posed at rest too; a carrying arm the clip owns again returns to it.
+        if ik.cached_pose_weapon.is_some()
+            && !resting_arms(&ik, profile)[1]
+            && let Some(cache) = ik.cached_changes.as_mut()
+        {
+            cache[RIGHT_ARM].fill(Quat::IDENTITY);
+        }
+        ik.cached_pose_weapon = None;
+    }
+    let rest_mode = profile.rest.mode(ik.seated());
+    let rest_weapon = ik
+        .weapon_entity
+        .filter(|_| ik.carry_weight > 0.0 && rest_mode.is_some());
+    let carried = posed_weapon.map(|(entity, _)| entity).or(rest_weapon);
+    if let Some(adjusted) = ik.adjusted_weapon
+        && Some(adjusted) != carried
+    {
+        if !ik.stowed
+            && Some(adjusted) == ik.weapon_entity
+            && let Some(transform) = frames.local_mut(adjusted)
+        {
+            *transform = Transform::IDENTITY;
+        }
+        ik.adjusted_weapon = None;
+        // Another weapon (or none) brings other elbow poles: the arms choose afresh.
+        ik.primary_arm = arm::ArmMemory::default();
+        ik.support_arm = arm::ArmMemory::default();
+        ik.rest = rest_carry::RestMemory::default();
+    }
+    let goal = if ik.lod == AnimLodTier::Far { 0.0 } else { 1.0 };
+    ik.detail += (goal - ik.detail) * blend;
+    if !ik.lod.run_procedural(shared.frame) || ik.detail < 0.002 {
+        if let Some(cache) = ik.cached_changes
+            && ik.detail >= 0.002
+        {
+            let count = if ik.cached_pose_weapon.is_some() {
+                JOINTS
+            } else {
+                UNPOSED_JOINTS
+            };
+            for (&joint, delta) in joints[..count].iter().zip(cache) {
+                if let Some(tf) = frames.local_mut(joint) {
+                    tf.rotation =
+                        (Quat::IDENTITY.slerp(delta, ik.detail) * tf.rotation).normalize();
                 }
             }
-            if ik.detail < 0.002 {
-                ik.hand_goal = [None, None];
-            }
-            continue;
         }
-        // Original slots are authored in the clip. Only an active socket-driven stroke owns both arms.
-        let count = if posed_weapon.is_some() {
-            JOINTS
+        if ik.detail < 0.002 {
+            ik.hand_goal = [None, None];
+        }
+        return;
+    }
+    // Original slots are authored in the clip. Only an active socket-driven stroke owns both arms.
+    let count = if posed_weapon.is_some() {
+        JOINTS
+    } else {
+        UNPOSED_JOINTS
+    };
+    let joints = &joints[..count];
+    let mut original = [Quat::IDENTITY; JOINTS];
+    for (old, &joint) in original.iter_mut().zip(joints) {
+        *old = frames.local(joint).map_or(Quat::IDENTITY, |tf| tf.rotation);
+    }
+    tally.legs += leg_ik::solve_legs(bones, ik, shared.sockets, frames);
+    let sockets = shared.sockets.get(rider_entity).ok();
+    let around = arm_clearance::Surroundings {
+        body_id: body_asset.map_or("human_base", |a| a.id.as_str()),
+        mount: mount_volumes(&ik, frames),
+    };
+    if ik.pose_weight > 0.0 && posed_weapon.is_some() {
+        stance::apply(bones, profile.stance, ik.pose_weight, aim, frames);
+    }
+    let mut weapon_world = None;
+    let mut free = None;
+    let record_placed = |ik: &mut RiderIkState, weapon: Entity, placed: weapon_pose::Placed| {
+        ik.adjusted_weapon = Some(weapon);
+        ik.report.weapon_depth = placed.depth;
+        ik.report.placement_valid = placed.valid;
+        ik.report.primary_short = placed.primary.short;
+        ik.report.primary_strain = placed.primary.strain;
+        ik.report.primary_phase = placed.free.map_or(ContactPhase::Supporting, |f| f.phase);
+        ik.report.primary_miss = placed.free.map_or(0.0, |f| f.miss);
+        ik.report.primary_contact = placed.free.map_or(1.0, |f| f.contact);
+        let w = placed.primary.wrist;
+        ik.report.wrists[0] = [w.flexion, w.radial, w.twist];
+        (placed.world, placed.free)
+    };
+    if let (Some((weapon, _)), Some(stroke), Some(body)) = (posed_weapon, pose, sockets)
+        && (ik.pose_weight >= 0.999 || rest_mode.is_none() || ik.carry_weight <= 0.0)
+    {
+        // Case A: full weapon-led pose (or a weapon with no rest mode for this posture).
+        let holder = weapon_pose::Holder {
+            bones,
+            sockets: body,
+            around,
+            aim,
+            eye,
+            step: arm::CHOICE_RATE * dt,
+        };
+        let held = weapon_pose::Held {
+            entity: weapon,
+            sockets: shared.sockets.get(weapon).ok(),
+            asset_id: shared.instances.get(weapon).map_or("", |a| a.id.as_str()),
+            carry: Transform::IDENTITY,
+        };
+        let weight = if rest_mode.is_some() {
+            ik.carry_weight
         } else {
-            UNPOSED_JOINTS
+            ik.pose_weight
         };
-        let joints = &joints[..count];
-        let mut original = [Quat::IDENTITY; JOINTS];
-        for (old, &joint) in original.iter_mut().zip(joints) {
-            *old = transforms
-                .get(joint)
-                .map_or(Quat::IDENTITY, |tf| tf.rotation);
+        let ik_ref = &mut *ik;
+        if let Some(placed) = weapon_pose::apply(
+            &holder,
+            &held,
+            profile,
+            stroke,
+            weight,
+            &mut ik_ref.last_valid,
+            &mut ik_ref.primary_arm,
+            frames,
+        ) {
+            let (w, f) = record_placed(ik, weapon, placed);
+            weapon_world = Some(w);
+            free = f;
         }
-        perf.active_leg_ik +=
-            leg_ik::solve_legs(bones, &mut ik, &sockets_q, &parents, &mut transforms);
-        let sockets = sockets_q.get(rider_entity).ok();
-        let around = arm_clearance::Surroundings {
-            body_id: body_asset.map_or("human_base", |a| a.id.as_str()),
-            mount: mount_volumes(&ik, &parents, &transforms),
+    } else if let (Some(mode), Some(weapon), Some(body)) = (rest_mode, rest_weapon, sockets) {
+        let carrier = rest_carry::Carrier {
+            bones,
+            body,
+            weapon,
+            weapon_sockets: shared.sockets.get(weapon).ok(),
+            weapon_asset: shared.instances.get(weapon).map_or("", |a| a.id.as_str()),
+            around,
         };
-        if ik.pose_weight > 0.0 && posed_weapon.is_some() {
-            stance::apply(
-                bones,
-                profile.stance,
-                ik.pose_weight,
-                aim,
-                &parents,
-                &mut transforms,
-            );
-        }
-        let mut weapon_world = None;
-        let mut free = None;
-        let record_placed = |ik: &mut RiderIkState, weapon: Entity, placed: weapon_pose::Placed| {
-            ik.adjusted_weapon = Some(weapon);
-            ik.report.weapon_depth = placed.depth;
-            ik.report.placement_valid = placed.valid;
-            ik.report.primary_short = placed.primary.short;
-            ik.report.primary_strain = placed.primary.strain;
-            ik.report.primary_phase = placed.free.map_or(ContactPhase::Supporting, |f| f.phase);
-            ik.report.primary_miss = placed.free.map_or(0.0, |f| f.miss);
-            ik.report.primary_contact = placed.free.map_or(1.0, |f| f.contact);
-            let w = placed.primary.wrist;
-            ik.report.wrists[0] = [w.flexion, w.radial, w.twist];
-            (placed.world, placed.free)
+        let motion = rest_carry::Motion {
+            gait: ik.gait,
+            breath: living.map_or(0.0, |l| l.breath()),
+            clock: ik.clock,
         };
-        if let (Some((weapon, _)), Some(stroke), Some(body)) = (posed_weapon, pose, sockets)
-            && (ik.pose_weight >= 0.999 || rest_mode.is_none() || ik.carry_weight <= 0.0)
-        {
-            // Case A: full weapon-led pose (or a weapon with no rest mode for this posture).
+        if ik.pose_weight <= 0.001 || posed_weapon.is_none() {
+            // Case B: steady rest carry.
+            let weight = ik.carry_weight;
+            let ik_ref = &mut *ik;
+            if let Some(carried) = rest_carry::apply(
+                &carrier,
+                profile,
+                mode,
+                motion,
+                weight,
+                &mut ik_ref.primary_arm,
+                &mut ik_ref.rest,
+                dt,
+                frames,
+            ) {
+                ik.adjusted_weapon = Some(weapon);
+                ik.report.rest_miss = carried.miss;
+                ik.report.rest_turn = carried.turn;
+                weapon_world = Some(carried.world);
+            }
+        } else if let Some(stroke) = pose {
+            // Case C: smooth unified blend between rest carry and stroke pose without
+            // releasing the carrying arm to the unposed clip mid-transition.
+            let step = 0.12 * dt;
+            let shift = {
+                let s = &mut ik.rest.shift;
+                *s -= s.clamp_length_max(step);
+                *s
+            };
+            let rest_plan = rest_carry::plan(&carrier, profile, mode, motion, shift, frames);
             let holder = weapon_pose::Holder {
                 bones,
                 sockets: body,
@@ -531,273 +693,161 @@ pub(super) fn solve_rider_ik(
             };
             let held = weapon_pose::Held {
                 entity: weapon,
-                sockets: sockets_q.get(weapon).ok(),
-                asset_id: instances.get(weapon).map_or("", |a| a.id.as_str()),
+                sockets: shared.sockets.get(weapon).ok(),
+                asset_id: shared.instances.get(weapon).map_or("", |a| a.id.as_str()),
                 carry: Transform::IDENTITY,
             };
-            let weight = if rest_mode.is_some() {
-                ik.carry_weight
-            } else {
-                ik.pose_weight
-            };
-            let ik_ref = &mut *ik;
-            if let Some(placed) = weapon_pose::apply(
-                &holder,
-                &held,
-                profile,
-                stroke,
-                weight,
-                &mut ik_ref.last_valid,
-                &mut ik_ref.primary_arm,
-                &parents,
-                &mut transforms,
-            ) {
-                let (w, f) = record_placed(&mut ik, weapon, placed);
-                weapon_world = Some(w);
-                free = f;
-            }
-        } else if let (Some(mode), Some(weapon), Some(body)) = (rest_mode, rest_weapon, sockets) {
-            let carrier = rest_carry::Carrier {
-                bones,
-                body,
-                weapon,
-                weapon_sockets: sockets_q.get(weapon).ok(),
-                weapon_asset: instances.get(weapon).map_or("", |a| a.id.as_str()),
-                around,
-            };
-            let motion = rest_carry::Motion {
-                gait: ik.gait,
-                breath: living.map_or(0.0, |l| l.breath()),
-                clock: ik.clock,
-            };
-            if ik.pose_weight <= 0.001 || posed_weapon.is_none() {
-                // Case B: steady rest carry.
-                let weight = ik.carry_weight;
-                let ik_ref = &mut *ik;
-                if let Some(carried) = rest_carry::apply(
-                    &carrier,
-                    profile,
-                    mode,
-                    motion,
-                    weight,
-                    &mut ik_ref.primary_arm,
-                    &mut ik_ref.rest,
-                    dt,
-                    &parents,
-                    &mut transforms,
-                ) {
-                    ik.adjusted_weapon = Some(weapon);
-                    ik.report.rest_miss = carried.miss;
-                    ik.report.rest_turn = carried.turn;
-                    weapon_world = Some(carried.world);
-                }
-            } else if let Some(stroke) = pose {
-                // Case C: smooth unified blend between rest carry and stroke pose without
-                // releasing the carrying arm to the unposed clip mid-transition.
-                let step = 0.12 * dt;
-                let shift = {
-                    let s = &mut ik.rest.shift;
-                    *s -= s.clamp_length_max(step);
-                    *s
+            let stroke_plan =
+                weapon_pose::plan(&holder, &held, profile, stroke, &mut ik.last_valid, frames);
+            if let (Some(r_plan), Some(s_plan)) = (rest_plan, stroke_plan) {
+                let w = ik.pose_weight;
+                let bow = 4.0 * w * (1.0 - w);
+                let chest = weapon_pose::chest_frame(bones, frames).unwrap_or(r_plan.frame);
+                let bow_offset = if ik.seated() && profile.primary == Side::Left {
+                    chest * Vec3::new(0.08, 0.07, 0.05) * bow
+                } else if mode.support == RestSupport::Weapon {
+                    chest * Vec3::new(0.0, 0.02, 0.05) * bow
+                } else {
+                    chest * Vec3::new(-0.04, 0.02, 0.04) * bow
                 };
-                let rest_plan = rest_carry::plan(
-                    &carrier,
-                    profile,
-                    mode,
-                    motion,
-                    shift,
-                    &parents,
-                    &transforms,
-                );
-                let holder = weapon_pose::Holder {
-                    bones,
-                    sockets: body,
-                    around,
-                    aim,
-                    eye,
-                    step: arm::CHOICE_RATE * dt,
-                };
-                let held = weapon_pose::Held {
-                    entity: weapon,
-                    sockets: sockets_q.get(weapon).ok(),
-                    asset_id: instances.get(weapon).map_or("", |a| a.id.as_str()),
-                    carry: Transform::IDENTITY,
-                };
-                let stroke_plan = weapon_pose::plan(
-                    &holder,
-                    &held,
-                    profile,
-                    stroke,
-                    &mut ik.last_valid,
-                    &parents,
-                    &transforms,
-                );
-                if let (Some(r_plan), Some(s_plan)) = (rest_plan, stroke_plan) {
-                    let w = ik.pose_weight;
-                    let bow = 4.0 * w * (1.0 - w);
-                    let chest = weapon_pose::chest_frame(bones, &parents, &transforms)
-                        .unwrap_or(r_plan.frame);
-                    let bow_offset = if ik.seated() && profile.primary == Side::Left {
-                        chest * Vec3::new(0.08, 0.07, 0.05) * bow
-                    } else if mode.support == RestSupport::Weapon {
-                        chest * Vec3::new(0.0, 0.02, 0.05) * bow
-                    } else {
-                        chest * Vec3::new(-0.04, 0.02, 0.04) * bow
-                    };
-                    let mut palm = r_plan.palm.lerp(s_plan.palm, w) + bow_offset;
-                    let rotation = r_plan.rotation.slerp(s_plan.rotation, w).normalize();
-                    let place = |p: Vec3| {
-                        GlobalTransform::from(
-                            Transform::from_translation(
-                                p - rotation * s_plan.palm_in_weapon.translation,
-                            )
-                            .with_rotation(rotation),
+                let mut palm = r_plan.palm.lerp(s_plan.palm, w) + bow_offset;
+                let rotation = r_plan.rotation.slerp(s_plan.rotation, w).normalize();
+                let place = |p: Vec3| {
+                    GlobalTransform::from(
+                        Transform::from_translation(
+                            p - rotation * s_plan.palm_in_weapon.translation,
                         )
-                    };
-                    palm += rest_carry::clear_weapon(
-                        &carrier,
-                        &place(palm),
-                        rest_carry::TRANSITION_PUSH_MAX,
-                        &parents,
-                        &transforms,
-                    );
-                    let primary_bones = weapon_pose::arm(bones, profile.primary);
-                    if let Some(shoulder) =
-                        compose_to_world(primary_bones.upper, &parents, &transforms)
-                    {
-                        let body_palm_len =
-                            weapon_pose::body_palm(body, &primary_bones, &parents, &transforms)
-                                .map_or(0.0, |p| p.translation.length());
-                        let reach =
-                            anatomy::reach(primary_bones.upper_len, primary_bones.lower_len)
-                                + body_palm_len;
-                        palm += weapon_pose::pull_within(shoulder.translation(), palm, reach);
-                    }
-                    let pole = r_plan.pole.lerp(s_plan.pole, w).normalize_or(s_plan.pole);
-                    let blended_world = place(palm);
-                    weapon_pose::rest_cheek(
-                        bones,
-                        &around,
+                        .with_rotation(rotation),
+                    )
+                };
+                palm += rest_carry::clear_weapon(
+                    &carrier,
+                    &place(palm),
+                    rest_carry::TRANSITION_PUSH_MAX,
+                    frames,
+                );
+                let primary_bones = weapon_pose::arm(bones, profile.primary);
+                if let Some(shoulder) = frames.world(primary_bones.upper) {
+                    let body_palm_len = weapon_pose::body_palm(body, &primary_bones, frames)
+                        .map_or(0.0, |p| p.translation.length());
+                    let reach = anatomy::reach(primary_bones.upper_len, primary_bones.lower_len)
+                        + body_palm_len;
+                    palm += weapon_pose::pull_within(shoulder.translation(), palm, reach);
+                }
+                let pole = r_plan.pole.lerp(s_plan.pole, w).normalize_or(s_plan.pole);
+                let blended_world = place(palm);
+                weapon_pose::rest_cheek(
+                    bones,
+                    &around,
+                    profile,
+                    &blended_world,
+                    carrier.weapon_asset,
+                    ((w - 0.4) / 0.6).clamp(0.0, 1.0),
+                    frames,
+                );
+                if s_plan.hold < 1.0 {
+                    let rest_palm = Transform::from_translation(r_plan.palm)
+                        .with_rotation(r_plan.rotation * r_plan.palm_in_weapon.rotation);
+                    if let Some(placed) = weapon_pose::apply_blended_free(
+                        &holder,
+                        &held,
                         profile,
-                        &blended_world,
-                        carrier.weapon_asset,
-                        ((w - 0.4) / 0.6).clamp(0.0, 1.0),
-                        &parents,
-                        &mut transforms,
-                    );
-                    if s_plan.hold < 1.0 {
-                        let rest_palm = Transform::from_translation(r_plan.palm)
-                            .with_rotation(r_plan.rotation * r_plan.palm_in_weapon.rotation);
-                        if let Some(placed) = weapon_pose::apply_blended_free(
-                            &holder,
-                            &held,
-                            profile,
-                            stroke,
-                            &s_plan,
-                            blended_world,
-                            rest_palm,
-                            w,
-                            ik.carry_weight,
-                            &mut ik.primary_arm,
-                            &parents,
-                            &mut transforms,
-                        ) {
-                            let (world, f) = record_placed(&mut ik, weapon, placed);
-                            weapon_world = Some(world);
-                            free = f;
-                        }
-                    } else {
-                        let blended_plan = rest_carry::Plan {
-                            palm,
-                            rotation,
-                            palm_in_weapon: s_plan.palm_in_weapon,
-                            pole,
-                            frame: r_plan.frame,
-                        };
-                        let carry_weight = ik.carry_weight;
-                        if let Some((carried, reached)) = rest_carry::solve_plan(
-                            &carrier,
-                            profile,
-                            &blended_plan,
-                            carry_weight,
-                            Transform::IDENTITY,
-                            &mut ik.primary_arm,
-                            None,
-                            dt,
-                            &parents,
-                            &mut transforms,
-                        ) {
-                            ik.adjusted_weapon = Some(weapon);
-                            ik.report.weapon_depth = s_plan.depth;
-                            ik.report.placement_valid = s_plan.valid;
-                            ik.report.primary_short = reached.short;
-                            ik.report.primary_strain = reached.strain;
-                            ik.report.primary_phase = ContactPhase::Supporting;
-                            ik.report.primary_miss = 0.0;
-                            ik.report.primary_contact = 1.0;
-                            let wr = reached.wrist;
-                            ik.report.wrists[0] = [wr.flexion, wr.radial, wr.twist];
-                            ik.report.rest_miss = carried.miss;
-                            ik.report.rest_turn = carried.turn;
-                            weapon_world = Some(carried.world);
-                        }
+                        stroke,
+                        &s_plan,
+                        blended_world,
+                        rest_palm,
+                        w,
+                        ik.carry_weight,
+                        &mut ik.primary_arm,
+                        frames,
+                    ) {
+                        let (world, f) = record_placed(ik, weapon, placed);
+                        weapon_world = Some(world);
+                        free = f;
+                    }
+                } else {
+                    let blended_plan = rest_carry::Plan {
+                        palm,
+                        rotation,
+                        palm_in_weapon: s_plan.palm_in_weapon,
+                        pole,
+                        frame: r_plan.frame,
+                    };
+                    let carry_weight = ik.carry_weight;
+                    if let Some((carried, reached)) = rest_carry::solve_plan(
+                        &carrier,
+                        profile,
+                        &blended_plan,
+                        carry_weight,
+                        Transform::IDENTITY,
+                        &mut ik.primary_arm,
+                        None,
+                        dt,
+                        frames,
+                    ) {
+                        ik.adjusted_weapon = Some(weapon);
+                        ik.report.weapon_depth = s_plan.depth;
+                        ik.report.placement_valid = s_plan.valid;
+                        ik.report.primary_short = reached.short;
+                        ik.report.primary_strain = reached.strain;
+                        ik.report.primary_phase = ContactPhase::Supporting;
+                        ik.report.primary_miss = 0.0;
+                        ik.report.primary_contact = 1.0;
+                        let wr = reached.wrist;
+                        ik.report.wrists[0] = [wr.flexion, wr.radial, wr.twist];
+                        ik.report.rest_miss = carried.miss;
+                        ik.report.rest_turn = carried.turn;
+                        weapon_world = Some(carried.world);
                     }
                 }
             }
         }
-        let support = hand_ik::solve_offhand(
-            bones,
-            sockets,
-            &around,
-            &mut ik,
-            profile,
-            weapon_world,
-            arm::CHOICE_RATE * dt,
-            &sockets_q,
-            &parents,
-            &mut transforms,
-        );
-        perf.active_hand_ik += support.chains;
-        ik.debug_grip_l = support.goal;
-        ik.report.support_phase = support.phase;
-        ik.report.support_miss = support.miss;
-        ik.report.support_contact = support.contact;
-        if let Some(arm) = support.arm {
-            ik.report.support_short = arm.short;
-            ik.report.support_strain = arm.strain;
-            ik.report.wrists[1] = [arm.wrist.flexion, arm.wrist.radial, arm.wrist.twist];
-        }
-        if ik.lod == AnimLodTier::Local
-            && ik.offhand_target == OffhandTarget::WeaponForend
-            && let (Some(goal), Some(reached)) = (support.goal, support.reached)
-        {
-            perf.local_palm_error_mm = Some(1000.0 * reached.distance(goal));
-        }
-        ik.hand_goal = hand_goals(&ik, profile, free.as_ref(), &support);
-        let mut changes = [Quat::IDENTITY; JOINTS];
-        for (i, &joint) in joints.iter().enumerate() {
-            if let Ok(mut tf) = transforms.get_mut(joint) {
-                changes[i] = (tf.rotation * original[i].inverse()).normalize();
-                tf.rotation = original[i].slerp(tf.rotation, ik.detail);
-            }
-        }
-        ik.cached_changes = Some(changes);
-        ik.cached_pose_weapon = posed_weapon;
     }
-
-    perf.ik_us = start.elapsed().as_micros() as u32;
+    let support = hand_ik::solve_offhand(
+        bones,
+        sockets,
+        &around,
+        ik,
+        profile,
+        weapon_world,
+        arm::CHOICE_RATE * dt,
+        shared.sockets,
+        frames,
+    );
+    tally.hands += support.chains;
+    ik.debug_grip_l = support.goal;
+    ik.report.support_phase = support.phase;
+    ik.report.support_miss = support.miss;
+    ik.report.support_contact = support.contact;
+    if let Some(arm) = support.arm {
+        ik.report.support_short = arm.short;
+        ik.report.support_strain = arm.strain;
+        ik.report.wrists[1] = [arm.wrist.flexion, arm.wrist.radial, arm.wrist.twist];
+    }
+    if ik.lod == AnimLodTier::Local
+        && ik.offhand_target == OffhandTarget::WeaponForend
+        && let (Some(goal), Some(reached)) = (support.goal, support.reached)
+    {
+        tally.palm_error_mm = Some(1000.0 * reached.distance(goal));
+    }
+    ik.hand_goal = hand_goals(&ik, profile, free.as_ref(), &support);
+    let mut changes = [Quat::IDENTITY; JOINTS];
+    for (i, &joint) in joints.iter().enumerate() {
+        if let Some(tf) = frames.local_mut(joint) {
+            changes[i] = (tf.rotation * original[i].inverse()).normalize();
+            tf.rotation = original[i].slerp(tf.rotation, ik.detail);
+        }
+    }
+    ik.cached_changes = Some(changes);
+    ik.cached_pose_weapon = posed_weapon;
 }
 
 /// The mount's torso and neck capsules in world space while the rider sits on it.
-fn mount_volumes(
-    ik: &RiderIkState,
-    parents: &Query<&ChildOf>,
-    transforms: &Query<&mut Transform>,
-) -> [Option<volumes::Capsule>; 2] {
+fn mount_volumes(ik: &RiderIkState, frames: &mut BoneFrames) -> [Option<volumes::Capsule>; 2] {
     let (Some(saddle), Some(profile)) = (ik.saddle_entity, ik.profile) else {
         return [None, None];
     };
-    let Some(frame) = compose_to_world(saddle, parents, transforms) else {
+    let Some(frame) = frames.world(saddle) else {
         return [None, None];
     };
     let scale = frame.scale().x.abs().max(0.1);

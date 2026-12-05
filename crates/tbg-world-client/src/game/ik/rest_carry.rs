@@ -12,10 +12,10 @@ use bevy::prelude::*;
 use super::Gait;
 use super::arm::{ArmMemory, Recall, reach_palm};
 use super::arm_clearance::{ArmGuard, Contact, Surroundings};
+use super::bone_frames::BoneFrames;
 use super::clearance::push_out;
 use super::hand_ik::rest_elbow_pole;
-use super::math::compose_to_world;
-use super::volumes::{Capsule, Part, VOLUMES, place_body, place_weapon};
+use super::volumes::{Capsule, Part, ProxyFrames, VOLUMES, place_body, place_weapon};
 use super::weapon_pose::{arm, blend, body_palm, chest_frame, grip_world, weapon_palm};
 use crate::assets::{AimBones, ResolvedSockets};
 use crate::game::presentation::profile::{Profile, RestCarry, RestMode, Sway};
@@ -92,8 +92,7 @@ pub(super) fn plan(
     mode: &RestMode,
     motion: Motion,
     shift: Vec3,
-    parents: &Query<&ChildOf>,
-    transforms: &Query<&mut Transform>,
+    frames: &mut BoneFrames,
 ) -> Option<Plan> {
     let primary = arm(carrier.bones, profile.primary);
     let palm_in_weapon = weapon_palm(
@@ -101,10 +100,9 @@ pub(super) fn plan(
         carrier.weapon_sockets,
         "hand_primary",
         profile.palm_primary,
-        parents,
-        transforms,
+        frames,
     );
-    let pose = blended(carrier, mode, motion.gait, parents, transforms)?;
+    let pose = blended(carrier, mode, motion.gait, frames)?;
     let mut palm = pose.palm + pose.frame * (sway(&mode.sway, motion) + shift);
     let place = |palm: Vec3| {
         GlobalTransform::from(
@@ -112,10 +110,10 @@ pub(super) fn plan(
                 .with_rotation(pose.rotation),
         )
     };
-    palm += clear_weapon(carrier, &place(palm), WEAPON_PUSH_MAX, parents, transforms);
+    palm += clear_weapon(carrier, &place(palm), WEAPON_PUSH_MAX, frames);
     let pole = match mode.elbow {
         Some(elbow) => pose.frame * elbow,
-        None => rest_elbow_pole(carrier.bones, &primary, parents, transforms)?,
+        None => rest_elbow_pole(carrier.bones, &primary, frames)?,
     };
     Some(Plan {
         palm,
@@ -139,8 +137,7 @@ pub(super) fn solve_plan(
     primary_arm: &mut ArmMemory,
     shift: Option<&mut Vec3>,
     dt: f32,
-    parents: &Query<&ChildOf>,
-    transforms: &mut Query<&mut Transform>,
+    frames: &mut BoneFrames,
 ) -> Option<(Carried, super::arm::Reached)> {
     let primary = arm(carrier.bones, profile.primary);
     let attach = *carrier.body.entities.get(primary.attach)?;
@@ -151,16 +148,10 @@ pub(super) fn solve_plan(
     let target = Transform::from_translation(plan.palm)
         .with_rotation(plan.rotation * plan.palm_in_weapon.rotation);
     let grip = grip_world(&profile.palm_primary, &plan.palm_in_weapon, &placed);
-    let guard = ArmGuard::around(
-        carrier.bones,
-        &carrier.around,
-        primary.side,
-        parents,
-        transforms,
-    );
+    let guard = ArmGuard::around(carrier.bones, &carrier.around, primary.side, frames);
     let reached = reach_palm(
         &primary,
-        body_palm(carrier.body, &primary, parents, transforms),
+        body_palm(carrier.body, &primary, frames),
         target,
         grip.as_ref(),
         plan.pole,
@@ -170,15 +161,14 @@ pub(super) fn solve_plan(
             step: super::arm::CHOICE_RATE * dt,
             guard: guard.as_ref(),
         }),
-        parents,
-        transforms,
+        frames,
     )?;
     if let Some(shift) = shift {
         *shift = shifted(*shift, reached.contact, plan.frame, dt);
     }
     // The weapon is carried by the palm the arm reached, turned round the grip; the attach socket
     // hangs from that hand, so it is read after the arm moved.
-    let attach_world = compose_to_world(attach, parents, transforms)?;
+    let attach_world = frames.world(attach)?;
     let (_, palm_rotation, palm_at) = reached.palm.to_scale_rotation_translation();
     let palm_now =
         GlobalTransform::from(Transform::from_translation(palm_at).with_rotation(palm_rotation));
@@ -189,7 +179,7 @@ pub(super) fn solve_plan(
         world.reparented_to(&attach_world),
         carry_weight,
     );
-    *transforms.get_mut(carrier.weapon).ok()? = local;
+    *frames.local_mut(carrier.weapon)? = local;
     let carried = Carried {
         world: attach_world * GlobalTransform::from(local),
         miss: palm_at.distance(held_target.translation),
@@ -211,18 +201,9 @@ pub(super) fn apply(
     primary_arm: &mut ArmMemory,
     memory: &mut RestMemory,
     dt: f32,
-    parents: &Query<&ChildOf>,
-    transforms: &mut Query<&mut Transform>,
+    frames: &mut BoneFrames,
 ) -> Option<Carried> {
-    let planned = plan(
-        carrier,
-        profile,
-        mode,
-        motion,
-        memory.shift,
-        parents,
-        transforms,
-    )?;
+    let planned = plan(carrier, profile, mode, motion, memory.shift, frames)?;
     solve_plan(
         carrier,
         profile,
@@ -232,8 +213,7 @@ pub(super) fn apply(
         primary_arm,
         Some(&mut memory.shift),
         dt,
-        parents,
-        transforms,
+        frames,
     )
     .map(|(carried, _)| carried)
 }
@@ -252,8 +232,7 @@ fn blended(
     carrier: &Carrier,
     mode: &RestMode,
     gait: Gait,
-    parents: &Query<&ChildOf>,
-    transforms: &Query<&mut Transform>,
+    frames: &mut BoneFrames,
 ) -> Option<Pose> {
     let weights = gait.weights();
     let mut palm = Vec3::ZERO;
@@ -264,7 +243,7 @@ fn blended(
         if weight <= 1e-3 {
             continue;
         }
-        let (at, rotation, socket) = placed(carrier, carry, parents, transforms)?;
+        let (at, rotation, socket) = placed(carrier, carry, frames)?;
         frame.get_or_insert(socket);
         let q = Vec4::from(rotation);
         // Keep every rotation on the first one's hemisphere before summing.
@@ -288,19 +267,14 @@ fn blended(
 fn placed(
     carrier: &Carrier,
     carry: &RestCarry,
-    parents: &Query<&ChildOf>,
-    transforms: &Query<&mut Transform>,
+    frames: &mut BoneFrames,
 ) -> Option<(Vec3, Quat, Quat)> {
     let socket = if carry.at == "pelvis" {
-        let at = compose_to_world(carrier.bones.pelvis, parents, transforms)?.translation();
-        let chest = chest_frame(carrier.bones, parents, transforms)?;
+        let at = frames.world(carrier.bones.pelvis)?.translation();
+        let chest = chest_frame(carrier.bones, frames)?;
         GlobalTransform::from(Transform::from_translation(at).with_rotation(chest))
     } else {
-        compose_to_world(
-            *carrier.body.entities.get(carry.at.as_str())?,
-            parents,
-            transforms,
-        )?
+        frames.world(*carrier.body.entities.get(carry.at.as_str())?)?
     };
     Some((
         socket.transform_point(carry.offset),
@@ -335,8 +309,7 @@ pub(super) fn clear_weapon(
     carrier: &Carrier,
     world: &GlobalTransform,
     max_push: f32,
-    parents: &Query<&ChildOf>,
-    transforms: &Query<&mut Transform>,
+    frames: &mut BoneFrames,
 ) -> Vec3 {
     let weapon: Vec<Capsule> = VOLUMES
         .weapon(carrier.weapon_asset)
@@ -346,8 +319,8 @@ pub(super) fn clear_weapon(
     if weapon.is_empty() {
         return Vec3::ZERO;
     }
-    let bone =
-        |b: super::volumes::Bone| compose_to_world(b.entity(carrier.bones), parents, transforms);
+    let proxies = ProxyFrames::compose(carrier.bones, frames);
+    let bone = |b: super::volumes::Bone| proxies.bone(b);
     let mut body: Vec<Capsule> = VOLUMES
         .body(carrier.around.body_id)
         .iter()
@@ -355,7 +328,7 @@ pub(super) fn clear_weapon(
         .filter_map(|c| place_body(c, bone))
         .collect();
     body.extend(carrier.around.mount.into_iter().flatten());
-    let forward = chest_frame(carrier.bones, parents, transforms).map_or(Vec3::Z, |c| c * Vec3::Z);
+    let forward = chest_frame(carrier.bones, frames).map_or(Vec3::Z, |c| c * Vec3::Z);
     push_out(&weapon, &body, forward)
         .0
         .clamp_length_max(max_push)

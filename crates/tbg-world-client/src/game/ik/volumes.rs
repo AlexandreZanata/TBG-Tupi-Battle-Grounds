@@ -7,6 +7,7 @@ use std::sync::LazyLock;
 use bevy::prelude::*;
 use serde::Deserialize;
 
+use super::bone_frames::BoneFrames;
 use crate::assets::AimBones;
 
 /// A capsule: the segment `a`–`b` swept by radius `r`.
@@ -15,6 +16,31 @@ pub(in crate::game) struct Capsule {
     pub a: Vec3,
     pub b: Vec3,
     pub r: f32,
+}
+
+/// The proxy bones' world transforms, composed once through a solve's bone frames, for the
+/// volume code that reads them through a copyable lookup.
+#[derive(Clone, Copy)]
+pub(in crate::game) struct ProxyFrames([(Entity, Option<GlobalTransform>); 16]);
+
+impl ProxyFrames {
+    pub(in crate::game) fn compose(bones: &AimBones, frames: &mut BoneFrames) -> Self {
+        Self(Bone::ALL.map(|bone| {
+            let entity = bone.entity(bones);
+            (entity, frames.world(entity))
+        }))
+    }
+
+    pub(in crate::game) fn bone(&self, bone: Bone) -> Option<GlobalTransform> {
+        self.0[bone as usize].1
+    }
+
+    pub(in crate::game) fn entity(&self, entity: Entity) -> Option<GlobalTransform> {
+        self.0
+            .iter()
+            .find(|(e, _)| *e == entity)
+            .and_then(|(_, world)| *world)
+    }
 }
 
 /// The bones a body capsule may hang from.
@@ -39,6 +65,25 @@ pub(in crate::game) enum Bone {
 }
 
 impl Bone {
+    pub(in crate::game) const ALL: [Self; 16] = [
+        Self::Pelvis,
+        Self::Spine01,
+        Self::Spine02,
+        Self::Spine03,
+        Self::Neck,
+        Self::Head,
+        Self::UpperarmL,
+        Self::UpperarmR,
+        Self::ForearmL,
+        Self::ForearmR,
+        Self::HandL,
+        Self::HandR,
+        Self::ThighL,
+        Self::ThighR,
+        Self::ShinL,
+        Self::ShinR,
+    ];
+
     fn parse(name: &str) -> Result<Self, String> {
         Ok(match name {
             "pelvis" => Self::Pelvis,

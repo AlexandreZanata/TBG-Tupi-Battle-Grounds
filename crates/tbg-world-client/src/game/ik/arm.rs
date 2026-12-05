@@ -10,7 +10,7 @@ use bevy::prelude::*;
 
 use super::anatomy::{FOREARM_TWIST_SHARE, WRIST, WRIST_PASSIVE, Wrist, fold, reach};
 use super::arm_clearance::{ArmGuard, Contact, penalty};
-use super::math::{compose_to_world, solve_two_bone_positions};
+use super::{bone_frames::BoneFrames, math::solve_two_bone_positions};
 use crate::game::presentation::{profile::Side, timeline::smooth};
 
 /// The bones and sockets of one arm, chosen by side.
@@ -197,14 +197,13 @@ fn rotation(g: &GlobalTransform) -> Quat {
     g.to_scale_rotation_translation().1
 }
 
-fn live(arm: &Arm, parents: &Query<&ChildOf>, transforms: &Query<&mut Transform>) -> Option<Live> {
-    let upper = compose_to_world(arm.upper, parents, transforms)?;
-    let lower = compose_to_world(arm.lower, parents, transforms)?;
-    let hand = compose_to_world(arm.hand, parents, transforms)?;
-    let upper_parent = parents
-        .get(arm.upper)
-        .ok()
-        .and_then(|p| compose_to_world(p.parent(), parents, transforms))
+fn live(arm: &Arm, frames: &mut BoneFrames) -> Option<Live> {
+    let upper = frames.world(arm.upper)?;
+    let lower = frames.world(arm.lower)?;
+    let hand = frames.world(arm.hand)?;
+    let upper_parent = frames
+        .parent(arm.upper)
+        .and_then(|parent| frames.world(parent))
         .map_or(Quat::IDENTITY, |g| rotation(&g));
     let (root, mid, tip) = (upper.translation(), lower.translation(), hand.translation());
     let measured = |a: Vec3, b: Vec3, fallback: f32| {
@@ -421,17 +420,17 @@ fn cheapest(
 
 /// Turns the clavicle by the arm's shrug: the shoulder lifts and comes forward, so the upper arm
 /// leaves the trunk's side where no elbow swivel could clear it. Bone lengths are untouched.
-fn shrug(arm: &Arm, level: f32, parents: &Query<&ChildOf>, transforms: &mut Query<&mut Transform>) {
+fn shrug(arm: &Arm, level: f32, frames: &mut BoneFrames) {
     if level <= 1e-4 {
         return;
     }
-    let Some(parent) = parents.get(arm.clavicle).ok().map(ChildOf::parent) else {
+    let Some(parent) = frames.parent(arm.clavicle) else {
         return;
     };
     let (Some(girdle), Some(clavicle), Some(root)) = (
-        compose_to_world(parent, parents, transforms),
-        compose_to_world(arm.clavicle, parents, transforms),
-        compose_to_world(arm.upper, parents, transforms),
+        frames.world(parent),
+        frames.world(arm.clavicle),
+        frames.world(arm.upper),
     ) else {
         return;
     };
@@ -446,13 +445,13 @@ fn shrug(arm: &Arm, level: f32, parents: &Query<&ChildOf>, transforms: &mut Quer
     let toward = (lateral + up * (SHRUG_RAISE * level) + forward * (SHRUG_FORWARD * level))
         .normalize_or(lateral);
     let turn = Quat::from_rotation_arc(lateral, toward);
-    if let Ok(mut local) = transforms.get_mut(arm.clavicle) {
+    if let Some(local) = frames.local_mut(arm.clavicle) {
         local.rotation = (girdle.rotation().inverse() * turn * clavicle.rotation()).normalize();
     }
 }
 
-fn set_local(entity: Entity, local: Quat, weight: f32, transforms: &mut Query<&mut Transform>) {
-    if let Ok(mut tf) = transforms.get_mut(entity) {
+fn set_local(entity: Entity, local: Quat, weight: f32, frames: &mut BoneFrames) {
+    if let Some(tf) = frames.local_mut(entity) {
         tf.rotation = tf
             .rotation
             .slerp(local.normalize(), weight.clamp(0.0, 1.0))
@@ -475,18 +474,17 @@ pub(super) fn reach_palm(
     pole: Vec3,
     weight: f32,
     recall: Option<Recall>,
-    parents: &Query<&ChildOf>,
-    transforms: &mut Query<&mut Transform>,
+    frames: &mut BoneFrames,
 ) -> Option<Reached> {
     if weight < 0.01 {
         return None;
     }
     if let Some(recall) = recall.as_ref() {
-        shrug(arm, recall.memory.shrug * weight, parents, transforms);
+        shrug(arm, recall.memory.shrug * weight, frames);
     }
-    let live = live(arm, parents, transforms)?;
+    let live = live(arm, frames)?;
     // A rig without palm sockets reaches with its wrist and keeps the clip's hand rotation.
-    let current = compose_to_world(arm.hand, parents, transforms).map(|g| rotation(&g))?;
+    let current = frames.world(arm.hand).map(|g| rotation(&g))?;
     let offset = body_palm.map_or(Vec3::ZERO, |l| l.translation * live.hand_scale);
     // The clip's own palm, where the fade starts from. Fading the joints alone swings the
     // hand along an arc the clip never meant, through the thigh or the trunk (measured at the
@@ -563,19 +561,18 @@ pub(super) fn reach_palm(
         arm.upper,
         live.upper_parent.inverse() * solved.upper,
         joint_weight,
-        transforms,
+        frames,
     );
     set_local(
         arm.lower,
         solved.upper.inverse() * forearm,
         joint_weight,
-        transforms,
+        frames,
     );
     if body_palm.is_some() {
-        set_local(arm.hand, forearm.inverse() * hand, joint_weight, transforms);
+        set_local(arm.hand, forearm.inverse() * hand, joint_weight, frames);
     }
-    let reached = compose_to_world(arm.hand, parents, transforms)?
-        * GlobalTransform::from(body_palm.unwrap_or_default());
+    let reached = frames.world(arm.hand)? * GlobalTransform::from(body_palm.unwrap_or_default());
     Some(Reached {
         palm: reached,
         target,
@@ -622,7 +619,8 @@ mod tests {
         world
             .run_system_once(
                 move |parents: Query<&ChildOf>, mut transforms: Query<&mut Transform>| {
-                    reach_palm(
+                    let mut frames = BoneFrames::new(&parents, &transforms);
+                    let reached = reach_palm(
                         &arm,
                         Some(body_palm),
                         palm,
@@ -630,9 +628,12 @@ mod tests {
                         Vec3::new(-0.6, -0.7, -0.3),
                         1.0,
                         None,
-                        &parents,
-                        &mut transforms,
-                    )
+                        &mut frames,
+                    );
+                    let mut writes = Vec::new();
+                    frames.take_writes(&mut writes);
+                    super::super::apply_writes(&mut writes, &mut transforms);
+                    reached
                 },
             )
             .expect("system ran")
@@ -662,8 +663,9 @@ mod tests {
             .with_rotation(Quat::from_rotation_arc(Vec3::Y, Vec3::X));
         let (clip, reached) = world
             .run_system_once(
-                move |parents: Query<&ChildOf>, mut transforms: Query<&mut Transform>| {
-                    let hand = compose_to_world(arm.hand, &parents, &transforms).expect("posed");
+                move |parents: Query<&ChildOf>, transforms: Query<&mut Transform>| {
+                    let mut frames = BoneFrames::new(&parents, &transforms);
+                    let hand = frames.world(arm.hand).expect("posed");
                     let clip = (hand * GlobalTransform::from(body_palm)).translation();
                     let reached = reach_palm(
                         &arm,
@@ -673,8 +675,7 @@ mod tests {
                         Vec3::new(-0.6, -0.7, -0.3),
                         0.5,
                         None,
-                        &parents,
-                        &mut transforms,
+                        &mut frames,
                     )
                     .expect("arm solved");
                     (clip, reached)
@@ -702,7 +703,8 @@ mod tests {
         let guard = use_guard.then(|| trunk.clone());
         world
             .run_system_once(
-                move |parents: Query<&ChildOf>, mut transforms: Query<&mut Transform>| {
+                move |parents: Query<&ChildOf>, transforms: Query<&mut Transform>| {
+                    let mut frames = BoneFrames::new(&parents, &transforms);
                     let mut memory = ArmMemory::default();
                     let reached = reach_palm(
                         &arm,
@@ -716,15 +718,10 @@ mod tests {
                             step: 10.0,
                             guard: guard.as_ref(),
                         }),
-                        &parents,
-                        &mut transforms,
+                        &mut frames,
                     )
                     .expect("arm solved");
-                    let at = |e| {
-                        compose_to_world(e, &parents, &transforms)
-                            .expect("posed")
-                            .translation()
-                    };
+                    let mut at = |e| frames.world(e).expect("posed").translation();
                     let (shoulder, elbow, wrist) = (at(arm.upper), at(arm.lower), at(arm.hand));
                     let depth = measure.contact(shoulder, elbow, wrist).depth;
                     (

@@ -5,7 +5,7 @@
 
 use bevy::prelude::*;
 
-use super::math::compose_to_world;
+use super::bone_frames::BoneFrames;
 use crate::assets::AimBones;
 use crate::game::{
     presentation::profile::{Side, Stance},
@@ -26,21 +26,15 @@ pub(super) fn budgeted(stance: f32, aim_yaw: f32) -> f32 {
     (aim_yaw + stance).clamp(-limit, limit) - aim_yaw
 }
 
-fn turn(
-    bone: Entity,
-    rotation: Quat,
-    parents: &Query<&ChildOf>,
-    transforms: &mut Query<&mut Transform>,
-) {
-    let Some(basis) = parents
-        .get(bone)
-        .ok()
-        .and_then(|p| compose_to_world(p.parent(), parents, transforms))
+fn turn(bone: Entity, rotation: Quat, frames: &mut BoneFrames) {
+    let Some(basis) = frames
+        .parent(bone)
+        .and_then(|parent| frames.world(parent))
         .map(|g| g.rotation())
     else {
         return;
     };
-    if let Ok(mut tf) = transforms.get_mut(bone) {
+    if let Some(tf) = frames.local_mut(bone) {
         tf.rotation = (basis.inverse() * rotation * basis * tf.rotation).normalize();
     }
 }
@@ -51,8 +45,7 @@ pub(super) fn apply(
     stance: Stance,
     weight: f32,
     aim: &AimTracker,
-    parents: &Query<&ChildOf>,
-    transforms: &mut Query<&mut Transform>,
+    frames: &mut BoneFrames,
 ) {
     let twist = budgeted(stance.twist, aim.yaw) * weight;
     if twist.abs() + stance.nod.abs() * weight < 1e-4 {
@@ -62,25 +55,18 @@ pub(super) fn apply(
         .into_iter()
         .zip(SPINE_SHARE)
     {
-        turn(
-            bone,
-            Quat::from_rotation_y(twist * share),
-            parents,
-            transforms,
-        );
+        turn(bone, Quat::from_rotation_y(twist * share), frames);
     }
     turn(
         bones.neck,
         Quat::from_rotation_y(-twist * stance.head),
-        parents,
-        transforms,
+        frames,
     );
     let lateral = Quat::from_rotation_y(aim.owner_yaw + aim.yaw) * Vec3::X;
     turn(
         bones.head,
         Quat::from_axis_angle(lateral, stance.nod * weight),
-        parents,
-        transforms,
+        frames,
     );
 }
 
@@ -103,13 +89,9 @@ pub(super) fn weld(
     rest: Vec3,
     max: f32,
     weight: f32,
-    parents: &Query<&ChildOf>,
-    transforms: &mut Query<&mut Transform>,
+    frames: &mut BoneFrames,
 ) -> Quat {
-    let (Some(neck), Some(head)) = (
-        compose_to_world(bones.neck, parents, transforms),
-        compose_to_world(bones.head, parents, transforms),
-    ) else {
+    let (Some(neck), Some(head)) = (frames.world(bones.neck), frames.world(bones.head)) else {
         return Quat::IDENTITY;
     };
     let pivot = neck.translation();
@@ -118,20 +100,14 @@ pub(super) fn weld(
     let arc = Quat::from_rotation_arc(from.normalize_or(Vec3::Y), to.normalize_or(Vec3::Y));
     let (axis, angle) = arc.to_axis_angle();
     let bend = Quat::from_axis_angle(axis, angle.min(max) * weight.clamp(0.0, 1.0));
-    turn(bones.neck, bend, parents, transforms);
+    turn(bones.neck, bend, frames);
     bend
 }
 
 /// Take back `share` of a weld's bend.
-pub(super) fn unweld(
-    bones: &AimBones,
-    bend: Quat,
-    share: f32,
-    parents: &Query<&ChildOf>,
-    transforms: &mut Query<&mut Transform>,
-) {
+pub(super) fn unweld(bones: &AimBones, bend: Quat, share: f32, frames: &mut BoneFrames) {
     let back = Quat::IDENTITY.slerp(bend.inverse(), share.clamp(0.0, 1.0));
-    turn(bones.neck, back, parents, transforms);
+    turn(bones.neck, back, frames);
 }
 
 #[cfg(test)]

@@ -7,9 +7,9 @@
 
 use bevy::prelude::*;
 
+use super::bone_frames::BoneFrames;
 use super::clearance::closest_points;
-use super::math::compose_to_world;
-use super::volumes::{BodyCapsule, Bone, Capsule, VOLUMES, place_body};
+use super::volumes::{BodyCapsule, Bone, Capsule, ProxyFrames, VOLUMES, place_body};
 use crate::assets::AimBones;
 use crate::game::presentation::profile::Side;
 
@@ -128,12 +128,11 @@ impl ArmGuard {
         bones: &AimBones,
         around: &Surroundings,
         side: Side,
-        parents: &Query<&ChildOf>,
-        transforms: &Query<&mut Transform>,
+        frames: &mut BoneFrames,
     ) -> Option<Self> {
-        Self::posed(bones, around, side, |e| {
-            compose_to_world(e, parents, transforms)
-        })
+        // `posed` only asks for the proxy bones.
+        let proxies = ProxyFrames::compose(bones, frames);
+        Self::posed(bones, around, side, |entity| proxies.entity(entity))
     }
 
     /// `around`, reading each bone's world transform from `world`.
