@@ -27,6 +27,7 @@ pub mod npc_shop;
 pub mod observability;
 pub mod persistence;
 pub mod pg_store;
+pub mod production;
 pub mod progression;
 pub mod protocol;
 pub mod quests;

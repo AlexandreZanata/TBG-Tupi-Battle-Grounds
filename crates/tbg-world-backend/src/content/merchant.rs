@@ -7,6 +7,7 @@ use std::collections::BTreeSet;
 use serde::{Deserialize, Serialize};
 
 use super::BackendCatalog;
+use super::production::{OrderDef, ProductionDef};
 use super::types::{BindPolicy, ItemCategory, ItemQty};
 use crate::error::{BackendError, BackendResult};
 
@@ -65,6 +66,9 @@ pub struct MerchantDef {
     pub trades: Vec<TradeOfferDef>,
     #[serde(default)]
     pub barters: Vec<BarterOfferDef>,
+    /// ECO07 limited supply orders (the counter's `orders` tab).
+    #[serde(default)]
+    pub orders: Vec<OrderDef>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -82,6 +86,9 @@ pub struct TradeOfferDef {
     pub initial_stock: u32,
     /// The merchant stops buying an item whose stock reached this.
     pub maximum_stock: u32,
+    /// ECO07: the establishment refills (or consumes) this stock with elapsed time.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub production: Option<ProductionDef>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -138,6 +145,9 @@ impl BackendCatalog {
             }
             self.validate_trades(&shop.id, merchant)?;
             self.validate_barters(&shop.id, merchant)?;
+            let mut keys: BTreeSet<String> = merchant.trades.iter().map(|t| t.id.clone()).collect();
+            keys.extend(merchant.barters.iter().map(|b| b.id.clone()));
+            self.validate_orders(&shop.id, merchant, &mut keys)?;
         }
         Ok(())
     }
@@ -185,6 +195,7 @@ impl BackendCatalog {
                     &format!("prices of {} allow arbitrage", trade.id),
                 ));
             }
+            self.validate_production(id, trade)?;
         }
         Ok(())
     }

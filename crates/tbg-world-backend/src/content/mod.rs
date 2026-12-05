@@ -3,6 +3,7 @@
 mod asset_registry;
 mod loader;
 mod merchant;
+mod production;
 mod types;
 mod validation;
 mod workshop;
@@ -13,6 +14,10 @@ use std::collections::BTreeMap;
 pub use merchant::{
     BarterOfferDef, MAX_BARTER_SIDE, MAX_MERCHANT_BARTERS, MAX_MERCHANT_STOCK, MAX_MERCHANT_TRADES,
     MerchantDef, MerchantOwnerType, PricingMode, StockMode, TradeOfferDef,
+};
+pub use production::{
+    MAX_MERCHANT_ORDERS, MAX_ORDER_CYCLE_HOURS, MAX_ORDER_LOTS, MAX_ORDER_REWARD_COINS,
+    MAX_ORDER_REWARD_ITEMS, MAX_PRODUCTION_PER_HOUR, OrderDef, ProductionDef,
 };
 pub use types::{
     AbilityDef, BindPolicy, ContentManifest, ContentManifestFile, CraftingRecipeDef,
