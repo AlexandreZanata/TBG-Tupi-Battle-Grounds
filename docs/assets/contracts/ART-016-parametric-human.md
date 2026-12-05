@@ -2,7 +2,7 @@
 
 **ID** — `ART-016`
 
-**Version** — 0.1.0
+**Version** — 0.2.0
 
 **Status** — Proposed (ADR-0044).
 
@@ -25,10 +25,16 @@ modules. Recipe semantics are in ADR-0044; anatomy ranges in ART-002; the skelet
 | `assets/characters/identity_human/identity.bin` | Shape targets, joint deltas, module anchors (format below). |
 | `assets/characters/identity_human/mask.png` | RGBA8 in `TEXCOORD_0`: R skin weight (1 skin, 0 garment, boot, nail), G iris, B lips, A scalp. |
 | `assets/characters/identity_human/layers.png` | Overlay masks in `TEXCOORD_1`, single channel (8-bit grey), square layers stacked vertically (`width × width·N`). |
-| `assets/characters/identity_modules/<module>/lod0.glb`, `lod1.glb` | One hair or beard style: primitives skinned to `humanoid_v2` joint names, `baseColorTexture` authored near white so the material colour sets the hue. LOD 1 has no strand cards. |
+| `assets/equipment/identity_hair_<style>/lod0.glb`, `lod1.glb` and `assets/equipment/identity_beard_<style>/…` | One hair or beard style: one primitive skinned to `humanoid_v2` joint names (`head`, `neck`, `spine_03` carry weight), one alpha-clipped (`MASK`) single-sided material whose `baseColorTexture` is authored near white so the material colour sets the hue. LOD 1 has no strand cards. |
 
-Registry entries: `identity_human` (type `character`) and one entry per module (type `equipment`, rig
-`humanoid_v2`). Provenance follows ART-014.
+Registry entries: `identity_human` (type `character`) and one entry per module (type `equipment`,
+`attach: {"mode": "skinned", "rigs": ["humanoid_v2"]}`; equipment never sets `rig`). Module files live
+under `equipment/` because the registry path rule is `<type dir>/<id>/lod<N>.glb` and the client loads
+`module.asset` through the registry. Provenance follows ART-014.
+
+Module budgets (Proposed): hair ≤ 6000 triangles at LOD 0, beards ≤ 2500, every module ≤ 800 at LOD 1
+(the ART-010 equipment ceiling). Layer-only styles: hair `shaved` and `buzz`; beards `none`,
+`light_stubble` and `heavy_stubble`.
 
 ## Canonical body
 
@@ -75,8 +81,16 @@ first byte after the padding.
   `+` or `-` for the side of the slider (50 → 100 or 50 → 0). `body.frame+` is the feminine frame.
 - Module anchors are one `u32` per module vertex: the index of the canonical vertex (same LOD) whose
   target displacement the module vertex copies.
+- `layout` is the sha256 of LOD 0's `POSITION` accessor (`f32×3` little endian, vertex order) followed by
+  its indices widened to `u32` little endian.
 - `layers` names every overlay mask by catalog key: `brow.<id>`, `stubble.<id>`, `scalp.<id>`,
-  `freckles`, `wrinkles`, `scar.<id>`, `paint.<id>`, `tattoo.<id>`.
+  `freckles`, `wrinkles`, `scar.<id>`, `paint.<pattern>`, `tattoo.<id>`. Several keys may share one
+  index: every geometry hair style's `scalp.<id>` is the `scalp.hairline` shadow under its module, except
+  `scalp.shaved_sides_braid`, which is `scalp.buzz`.
+- Module anchors are written by the canonical's build from the module files already published: a module
+  vertex above 1.52 m (reference height) copies the nearest head-surface vertex, a lower one the nearest
+  body vertex (eyes, mouth interior and seams excluded). Build order: `identity_human`, then the modules
+  (they fit the published canonical), then `identity_human` again to record their anchors.
 
 ## Invariants
 
@@ -91,6 +105,8 @@ first byte after the padding.
 
 ## Acceptance
 
-The factory validates the layout hash, target bounds (I03), module anchors in range, and renders the
-extreme combinations listed in the evidence. The client test suite loads the sidecar and rejects a
+The factory validates the layout hash, target bounds and bone lengths (I03), layer indices, module
+anchors in range and module vertex counts against their files (`tools/assets/validators/identity.py`, at
+publish and at `validate`), and renders the extreme combinations listed in the evidence
+(`docs/evidence/ORIGINS-LIVING-IDENTITY-FACTORY.md`). The client test suite loads the sidecar and rejects a
 wrong magic, version, layout or out-of-range offset without panicking.
