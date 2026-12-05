@@ -97,7 +97,7 @@ impl Kit<'_, '_, '_> {
         size: f32,
         color: Color,
         slot: Node,
-    ) {
+    ) -> Entity {
         let clip = self.node(
             parent,
             Node {
@@ -105,13 +105,15 @@ impl Kit<'_, '_, '_> {
                 ..slot
             },
         );
-        self.cmds.spawn((
-            Text::new(value),
-            ui_text_font(self.font, size),
-            TextColor(color),
-            TextLayout::default().with_no_wrap(),
-            ChildOf(clip),
-        ));
+        self.cmds
+            .spawn((
+                Text::new(value),
+                ui_text_font(self.font, size),
+                TextColor(color),
+                TextLayout::default().with_no_wrap(),
+                ChildOf(clip),
+            ))
+            .id()
     }
     /// A selection ring and a distinct inset fill keep ownership and focus visible.
     pub fn select(&mut self, slot: Entity) {
@@ -119,7 +121,7 @@ impl Kit<'_, '_, '_> {
             .entity(slot)
             .insert((BorderColor::all(AMBER), BackgroundColor(theme::SELECTED)));
     }
-    pub fn keycap(&mut self, parent: Entity, index: usize, selected: bool, node: Node) {
+    pub fn keycap(&mut self, parent: Entity, label: &str, selected: bool, node: Node) {
         let cap = self
             .cmds
             .spawn((
@@ -137,7 +139,7 @@ impl Kit<'_, '_, '_> {
             .id();
         self.text(
             cap,
-            (index + 1).to_string(),
+            label,
             13.,
             if selected { theme::DEEP } else { PAPER },
             Node::default(),
@@ -194,7 +196,15 @@ impl Kit<'_, '_, '_> {
         );
         id
     }
-    pub fn bar(&mut self, parent: Entity, width: f32, height: f32, fraction: f32, fill: Color) {
+    /// A track and its fill; the fill is returned so a live readout can resize it in place.
+    pub fn bar(
+        &mut self,
+        parent: Entity,
+        width: f32,
+        height: f32,
+        fraction: f32,
+        fill: Color,
+    ) -> Entity {
         let track = self
             .cmds
             .spawn((
@@ -209,15 +219,17 @@ impl Kit<'_, '_, '_> {
                 ChildOf(parent),
             ))
             .id();
-        self.cmds.spawn((
-            Node {
-                width: percent(100. * fraction.clamp(0., 1.)),
-                height: percent(100),
-                ..default()
-            },
-            BackgroundColor(fill),
-            ChildOf(track),
-        ));
+        self.cmds
+            .spawn((
+                Node {
+                    width: percent(100. * fraction.clamp(0., 1.)),
+                    height: percent(100),
+                    ..default()
+                },
+                BackgroundColor(fill),
+                ChildOf(track),
+            ))
+            .id()
     }
 }
 /// Shorten a caption to `max` characters, ending in an ellipsis when it was cut.

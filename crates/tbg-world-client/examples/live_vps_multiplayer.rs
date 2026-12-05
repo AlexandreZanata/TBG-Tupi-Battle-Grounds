@@ -20,8 +20,8 @@ use tbg_world_core::{
 };
 use tbg_world_protocol::{
     ClientMsg, ClientSequence, ClientView, EntityLife, EntityRow, Hello, Intent, IntentKind,
-    MAX_SERVER_FRAME, ResultCode, RewardCommit, RewardPhase, ServerMsg, Snapshot, TransferNotice,
-    TransferPhase, Welcome, decode_server, encode_client,
+    MAX_SERVER_FRAME, ResultCode, RewardCommit, RewardPhase, ServerDecoder, ServerMsg, Snapshot,
+    TransferNotice, TransferPhase, Welcome, encode_client,
 };
 use tokio::{
     net::TcpStream,
@@ -56,6 +56,7 @@ struct ScenarioResult {
 struct LivePlayer {
     name: &'static str,
     socket: Ws,
+    decoder: ServerDecoder,
     seq: ClientSequence,
     view: ClientView,
     welcome: Option<Welcome>,
@@ -98,6 +99,7 @@ impl LivePlayer {
         let mut player = Self {
             name,
             socket,
+            decoder: ServerDecoder::default(),
             seq: ClientSequence::new(),
             view: ClientView::default(),
             welcome: None,
@@ -168,8 +170,10 @@ impl LivePlayer {
         };
         match msg {
             Message::Binary(bytes) => {
-                let server =
-                    decode_server(&bytes).map_err(|e| format!("{}: decode: {e:?}", self.name))?;
+                let server = self
+                    .decoder
+                    .decode(&bytes)
+                    .map_err(|e| format!("{}: decode: {e:?}", self.name))?;
                 self.accept_server(server, catalog).await?;
             }
             Message::Ping(_) => {
@@ -231,7 +235,16 @@ impl LivePlayer {
                 }
                 self.transfers.push(notice);
             }
-            ServerMsg::FarmNotice(_) | ServerMsg::Forage(_) | ServerMsg::Stable(_) => {}
+            ServerMsg::FarmNotice(_)
+            | ServerMsg::Forage(_)
+            | ServerMsg::Stable(_)
+            | ServerMsg::Market(_)
+            | ServerMsg::Workshop(_)
+            | ServerMsg::Arsenal(_)
+            | ServerMsg::Gear(_)
+            | ServerMsg::Life(_)
+            | ServerMsg::Wanted(_)
+            | ServerMsg::Appearance(_) => {}
             ServerMsg::Vault(view) => self.vault = Some(view),
             ServerMsg::RewardNotice(notice) => {
                 if let RewardPhase::Committed(commit) = notice.phase {

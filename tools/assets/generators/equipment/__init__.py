@@ -5,7 +5,8 @@ from math import radians
 import bmesh
 import bpy
 
-from generators import ankylosaurus_family, carnotaurus_family
+from generators import ankylosaurus_family, carnotaurus_family, herbivore_mount_family
+from generators import parasaurolophus_family, triceratops_family
 from generators.sculpt import bake as baking
 
 from . import (alpha_musket, bags, barding, barding_texture, blunderbuss, carbine, crossbow, explorer_bow, saddle,
@@ -128,6 +129,31 @@ def build_ankylosaurus_saddle(recipe):
     _build_rigid(anky_mesh, texture.paint, texture.SIZE,
                  "ankylosaurus_saddle", "Ankylosaurus saddle", "Ankylosaurus saddle", recipe,
                  sockets=saddle.sockets(width, stirrup_x=0.515, tread_z=-0.520, seat_lift=0.060))
+
+
+def _build_mount_saddle(recipe, family, label):
+    """A starter herbivore saddle fitted to the measured back of the form `fit.stage` selects."""
+    fit = family.SADDLE[herbivore_mount_family.stage(recipe)]
+    # The same clearance over the rest barrel as the Ankylosaurus saddle: dorsal flexion and
+    # the rider's thighs must not push the blanket into the hide.
+    fitting = {"width": fit["half_width"] + 0.030, "stirrup_x": fit["stirrup_x"], "tread_z": fit["tread_z"],
+               "seat_lift": fit["seat_lift"]}
+
+    def fitted_mesh():
+        return saddle.mesh(**fitting, upper=fit["upper"] + 0.022, lower=fit["lower"], girth_y=fit["girth_y"])
+
+    _build_rigid(fitted_mesh, texture.paint, texture.SIZE, recipe["id"], label, label, recipe,
+                 sockets=saddle.sockets(**fitting))
+
+
+def build_parasaurolophus_saddle(recipe):
+    """Parasaurolophus saddle: shaped to the young, adult or alpha hadrosaur back."""
+    _build_mount_saddle(recipe, parasaurolophus_family, "Parasaurolophus saddle")
+
+
+def build_triceratops_saddle(recipe):
+    """Triceratops saddle: a broad seat over the ceratopsian withers, behind the frill."""
+    _build_mount_saddle(recipe, triceratops_family, "Triceratops saddle")
 
 
 def build_articulated(recipe, lod=0):

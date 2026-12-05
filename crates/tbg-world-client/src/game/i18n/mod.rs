@@ -162,12 +162,9 @@ pub enum TextKey {
     StableTitle,
     StableSubtitle,
     StableCloseButton,
-    StableRoleAgile,
-    StableRoleHeavy,
-    StableRoleTank,
-    StableSpeedPrefix,
     AutoFarmHeader,
     AutoFarmActivePrefix,
+    AutoFarmCollect,
     SettingsTitle,
     SettingsClose,
     SettingsLanguage,
@@ -266,6 +263,12 @@ pub fn display_name(locale: Locale, key: &str) -> String {
         (Locale::PtBr, "ankylosaurus-moss") => Some("Anquilossauro Musgo"),
         (Locale::PtBr, "ankylosaurus-iron") => Some("Anquilossauro Ferro"),
         (Locale::PtBr, "ankylosaurus-ember") => Some("Anquilossauro Brasa"),
+        (Locale::PtBr, "parasaurolophus") => Some("Parasaurolophus"),
+        (Locale::PtBr, "parasaurolophus-adult") => Some("Parasaurolophus Adulto"),
+        (Locale::PtBr, "parasaurolophus-alpha") => Some("Parasaurolophus Alfa"),
+        (Locale::PtBr, "triceratops") => Some("Triceratops"),
+        (Locale::PtBr, "triceratops-adult") => Some("Triceratops Adulto"),
+        (Locale::PtBr, "triceratops-alpha") => Some("Triceratops Alfa"),
         (Locale::EnUs, "starter-mount") => Some("Forest Raptor"),
         (Locale::EnUs, "starter-mount-adult") => Some("Adult Raptor"),
         (Locale::EnUs, "starter-mount-alpha") => Some("Alpha Raptor"),
@@ -283,6 +286,12 @@ pub fn display_name(locale: Locale, key: &str) -> String {
         (Locale::EnUs, "ankylosaurus-moss") => Some("Moss Ankylosaurus"),
         (Locale::EnUs, "ankylosaurus-iron") => Some("Iron Ankylosaurus"),
         (Locale::EnUs, "ankylosaurus-ember") => Some("Ember Ankylosaurus"),
+        (Locale::EnUs, "parasaurolophus") => Some("Parasaurolophus"),
+        (Locale::EnUs, "parasaurolophus-adult") => Some("Adult Parasaurolophus"),
+        (Locale::EnUs, "parasaurolophus-alpha") => Some("Alpha Parasaurolophus"),
+        (Locale::EnUs, "triceratops") => Some("Triceratops"),
+        (Locale::EnUs, "triceratops-adult") => Some("Adult Triceratops"),
+        (Locale::EnUs, "triceratops-alpha") => Some("Alpha Triceratops"),
         _ => None,
     };
     if let Some(name) = translated {
@@ -312,6 +321,10 @@ pub fn weapon_name(locale: Locale, id: u8) -> &'static str {
         (Locale::EnUs, 5) => "Alpha Hunter Musket",
         (Locale::PtBr, 6) => "Arco de Explorador",
         (Locale::EnUs, 6) => "Explorer's Bow",
+        (Locale::PtBr, 7) => "Besta de Aprendiz",
+        (Locale::EnUs, 7) => "Apprentice Crossbow",
+        (Locale::PtBr, 8) => "Bacamarte de Aprendiz",
+        (Locale::EnUs, 8) => "Apprentice Blunderbuss",
         (Locale::PtBr, _) => "Arma",
         (Locale::EnUs, _) => "Weapon",
     }
@@ -332,6 +345,10 @@ pub fn short_weapon_name(locale: Locale, id: u8) -> &'static str {
         (Locale::EnUs, 5) => "Musket",
         (Locale::PtBr, 6) => "Arco",
         (Locale::EnUs, 6) => "Bow",
+        (Locale::PtBr, 7) => "Besta Apr.",
+        (Locale::EnUs, 7) => "Crossbow",
+        (Locale::PtBr, 8) => "Bacamarte Apr.",
+        (Locale::EnUs, 8) => "Blunderbuss",
         (Locale::PtBr, _) => "Arma",
         (Locale::EnUs, _) => "Weapon",
     }
@@ -341,14 +358,6 @@ pub fn bag_name(locale: Locale, id: u8) -> &'static str {
     match id {
         0 => tr(locale, TextKey::BagTitleHunter),
         _ => tr(locale, TextKey::BagTitleExplorer),
-    }
-}
-
-pub fn stable_role(locale: Locale, family_index: u8) -> &'static str {
-    match family_index {
-        0 => tr(locale, TextKey::StableRoleAgile),
-        1 => tr(locale, TextKey::StableRoleHeavy),
-        _ => tr(locale, TextKey::StableRoleTank),
     }
 }
 
@@ -434,6 +443,9 @@ pub fn weapon_role(locale: Locale, slot: u8) -> &'static str {
             "Perseguição curta",
             "Caçada silenciosa",
             "Impacto de longo alcance",
+            "Arco ágil de iniciante",
+            "Virote firme de iniciante",
+            "Tiro curto e pesado",
         ],
         Locale::EnUs => [
             "Balanced hunting",
@@ -442,6 +454,9 @@ pub fn weapon_role(locale: Locale, slot: u8) -> &'static str {
             "Close pursuit",
             "Quiet hunting",
             "Long-range burst",
+            "Nimble starter bow",
+            "Steady starter bolt",
+            "Short heavy blast",
         ],
     };
     names.get(usize::from(slot)).copied().unwrap_or("")

@@ -1,5 +1,6 @@
-//! Pointer drags and arrow keys on the creator's sliders. They edit the draft without a redraw;
-//! [`super::refresh`] then moves the fills and readouts in place.
+//! Pointer drags and arrow keys on the creator's sliders, and the undo and redo shortcuts. Slider
+//! edits change the draft without a redraw; [`super::refresh`] then moves the fills and readouts
+//! in place.
 
 use bevy::{
     input::{ButtonState, keyboard::KeyboardInput},
@@ -13,7 +14,11 @@ use super::{
     action::{Action, edit_slider},
     edit::Slider,
 };
-use crate::launcher::{Choice, api::Requests, form::Form};
+use crate::launcher::{
+    Choice,
+    api::Requests,
+    form::{Form, Page},
+};
 
 /// Shift multiplies an arrow step by this.
 const COARSE_STEP: i16 = 10;
@@ -29,7 +34,10 @@ pub(in crate::launcher) fn drag(
     mut held: Local<Option<Slider>>,
 ) {
     if !window.focused || requests.busy() || !mouse.pressed(MouseButton::Left) {
-        *held = None;
+        if held.take().is_some() {
+            // The drag is over: it was one history step however far it went.
+            form.bypass_change_detection().onboarding.creator.seal();
+        }
         return;
     }
     if mouse.just_pressed(MouseButton::Left) {
@@ -62,7 +70,8 @@ fn hovered_track(choice: Choice, cursor: &RelativeCursorPosition) -> Option<Slid
 }
 
 /// Left and Right step the keyboard-focused slider by 1, or by 10 with Shift; holding a key
-/// repeats at the system rate.
+/// repeats at the system rate. Ctrl+Z undoes the last look change, Ctrl+Y or Ctrl+Shift+Z
+/// redoes it, unless a text field has the keyboard.
 pub(in crate::launcher) fn keys(
     mut events: MessageReader<KeyboardInput>,
     held: Res<ButtonInput<KeyCode>>,
@@ -73,13 +82,32 @@ pub(in crate::launcher) fn keys(
         Some(Choice::Creator(Action::Track(slider))) if !requests.busy() => Some(slider),
         _ => None,
     };
-    let size = if held.any_pressed([KeyCode::ShiftLeft, KeyCode::ShiftRight]) {
-        COARSE_STEP
-    } else {
-        1
-    };
+    let shift = held.any_pressed([KeyCode::ShiftLeft, KeyCode::ShiftRight]);
+    let control = held.any_pressed([
+        KeyCode::ControlLeft,
+        KeyCode::ControlRight,
+        KeyCode::SuperLeft,
+        KeyCode::SuperRight,
+    ]);
+    let size = if shift { COARSE_STEP } else { 1 };
+    let history = form.page == Page::OnboardExplorer && form.focus.is_none() && !requests.busy();
     for event in events.read() {
-        let Some(slider) = focused.filter(|_| event.state == ButtonState::Pressed) else {
+        if event.state != ButtonState::Pressed {
+            continue;
+        }
+        if control {
+            let action = match event.key_code {
+                KeyCode::KeyZ if shift => Action::Redo,
+                KeyCode::KeyZ => Action::Undo,
+                KeyCode::KeyY => Action::Redo,
+                _ => continue,
+            };
+            if history {
+                super::act(&mut form, action);
+            }
+            continue;
+        }
+        let Some(slider) = focused else {
             continue;
         };
         let delta = match event.key_code {

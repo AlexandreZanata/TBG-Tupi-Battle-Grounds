@@ -36,6 +36,8 @@ WEAPONS = (
     "pistola_silex_dupla",
     "arco_explorador",
     "arco_longo_ipe",
+    "besta_aprendiz",
+    "bacamarte_aprendiz",
 )
 # A body vertex belongs to a capsule when its weights on the capsule's bones sum above this.
 OWNED = 0.5

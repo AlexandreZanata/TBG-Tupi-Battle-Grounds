@@ -14,7 +14,9 @@ mod entitlement;
 mod farmers;
 mod fauna;
 pub(crate) mod mount_individual;
-pub use mount_individual::{MountGrowth, MountIndividual, MountPreview, OwnedMountView};
+pub use mount_individual::{
+    MountGrowth, MountIndividual, MountPreview, OwnedMountView, RosterEntry,
+};
 mod justice;
 mod life;
 mod loadout;
@@ -28,7 +30,7 @@ mod vault;
 mod view;
 
 pub(crate) use arsenal::Arsenal;
-pub use arsenal::{ArmedWeapon, MAX_ARMED, WeaponProfile, upgraded_damage};
+pub use arsenal::{ArmedWeapon, MAX_ARMED, UNARMED, WeaponProfile, upgraded_damage};
 pub(crate) use combat::WeaponRules;
 pub use encounter::EncounterEvent;
 pub use justice::{

@@ -9,6 +9,7 @@ use bevy::{prelude::*, ui::RelativeCursorPosition};
 use super::{
     action::Action,
     names,
+    refresh::HistoryArrow,
     stage::{StageControls, View},
     state::{Creator, Tab},
 };
@@ -153,7 +154,7 @@ pub(in crate::launcher) fn customize_entry(
     );
 }
 
-/// View, framing and comparison buttons over the portrait, with the turn and zoom hint.
+/// History, view, framing and comparison buttons over the portrait, with the turn and zoom hint.
 pub(in crate::launcher) fn toolbar(
     c: &mut Commands,
     root: Entity,
@@ -183,6 +184,7 @@ pub(in crate::launcher) fn toolbar(
             ChildOf(root),
         ))
         .id();
+    history(c, bar, creator, l, f);
     views(c, bar, creator, l, f);
     let compare = row(c, bar);
     let comparing = creator.comparing();
@@ -215,6 +217,44 @@ pub(in crate::launcher) fn toolbar(
         MUTED,
         f,
     );
+}
+
+/// The back and forward arrows through every look built so far. An arrow with nowhere to go is
+/// dimmed; [`super::refresh`] keeps that in step while sliders move.
+fn history(c: &mut Commands, bar: Entity, creator: &Creator, l: Locale, f: &UiFont) {
+    let line = row(c, bar);
+    for (action, caption, available) in [
+        (
+            Action::Undo,
+            w(l, "← Undo", "← Desfazer"),
+            creator.can_undo(),
+        ),
+        (
+            Action::Redo,
+            w(l, "Redo →", "Refazer →"),
+            creator.can_redo(),
+        ),
+    ] {
+        let id = control(
+            c,
+            line,
+            Choice::Creator(action),
+            false,
+            Node {
+                min_height: px(34),
+                padding: UiRect::axes(px(12), px(5)),
+                border: UiRect::all(px(1)),
+                border_radius: frontier_ui::small_radius(),
+                align_items: AlignItems::Center,
+                justify_content: JustifyContent::Center,
+                flex_shrink: 0.,
+                ..default()
+            },
+        );
+        let text = label(c, id, caption, 14., HistoryArrow::color(available), f);
+        c.entity(text).insert(HistoryArrow(action));
+    }
+    label(c, line, "Ctrl+Z · Ctrl+Y", 12., MUTED, f);
 }
 
 fn views(c: &mut Commands, bar: Entity, creator: &Creator, l: Locale, f: &UiFont) {

@@ -184,9 +184,13 @@ pub(super) async fn complete(
         },
         None => None,
     };
-    let (Some(_), true, true) = (
+    let species = starters
+        .mounts
+        .iter()
+        .find(|(mount, _)| *mount == choice.mount);
+    let (Some(_), Some((_, saddle)), true) = (
         weapon,
-        starters.mounts.contains(&choice.mount),
+        species,
         appearance_index(&choice.appearance).is_some(),
     ) else {
         return Ok(Reply::Denied);
@@ -215,9 +219,10 @@ pub(super) async fn complete(
         .await
         .map_err(db)?
         .get(0);
+    super::super::roster::record_arrivals(tx, WORLD, character).await?;
     // ECO05: the starter saddle is one bound instance installed on the dinosaur, never a right
-    // on the animal; the dinosaur wears exactly one.
-    if let Some(saddle) = &starters.saddle {
+    // on the animal; the dinosaur wears exactly one, fitted to its species (ADR-0049).
+    if let Some(saddle) = saddle {
         let installed: Option<String> = tx
             .query_one(
                 "SELECT tbg_origins.install_mount_gear($1, $2, $3, 'saddle', 'starter', true)::text",

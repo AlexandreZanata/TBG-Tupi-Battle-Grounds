@@ -10,7 +10,7 @@ import bpy
 from exporters.gltf import export_glb
 from generators.forest_kit.botanical_atlas import png_rgba_bytes
 
-from . import canonical, lod, mask as tint_mask, seam, targets
+from . import canonical, lod, mask as tint_mask, seam, skin as skin_pass, targets
 
 # The humanoid export: tangents for the normal map, morph positions only, modifiers left to the skin.
 LOD0_EXPORT = {"export_tangents": True, "export_morph": True, "export_apply": False,
@@ -51,6 +51,7 @@ def export(skin, out_dir):
     body, _armature, ground = canonical.finish()
     atlas_mask = tint_mask.atlas_mask(skin)
     seam.match(body, ground, atlas_mask[..., 0])
+    skin_pass.apply(body, atlas_mask)
     reference = reference_colors(_atlas_pixels(body), atlas_mask)
     (out_dir / "mask.png").write_bytes(png_rgba_bytes(atlas_mask))
     applied = export_glb(out_dir / "lod0.glb", LOD0_EXPORT)

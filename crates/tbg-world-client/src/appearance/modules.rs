@@ -23,13 +23,17 @@ use crate::assets::{AssetCatalog, AssetId, AssetInstance};
 #[derive(Component)]
 pub struct ModulesDressed;
 
-/// A spawned hair or beard primitive; despawned with its body scene.
+/// A spawned hair or beard primitive; despawned with its body scene or when its look changes.
 #[derive(Component)]
 pub struct LookModule;
 
-/// Module files a look is waiting for: sidecar module id, LOD and file.
+/// The module files a look wears: sidecar module id, LOD and file. Kept while the look is worn,
+/// so an edited look re-dresses from files already in memory instead of reloading them.
 #[derive(Component)]
-pub struct ModuleLoads(Vec<(String, usize, Handle<Gltf>)>);
+pub struct ModuleLoads {
+    /// Only held: the handles keep the files loaded.
+    _files: Vec<(String, usize, Handle<Gltf>)>,
+}
 
 #[derive(SystemParam)]
 pub(super) struct GltfParts<'w> {
@@ -62,6 +66,23 @@ fn module_ids(look: &CharacterAppearance) -> impl Iterator<Item = String> {
     hair.into_iter().chain(beard)
 }
 
+/// The scene's modules from an earlier look, replaced only once the new ones can spawn.
+#[derive(SystemParam)]
+pub(super) struct WornModules<'w, 's> {
+    children: Query<'w, 's, &'static Children>,
+    modules: Query<'w, 's, (), With<LookModule>>,
+}
+
+impl WornModules<'_, '_> {
+    fn remove(&self, commands: &mut Commands, scene: Entity) {
+        for child in self.children.iter_descendants(scene) {
+            if self.modules.contains(child) {
+                commands.entity(child).despawn();
+            }
+        }
+    }
+}
+
 pub(super) fn dress_modules(
     mut commands: Commands,
     server: Res<AssetServer>,
@@ -69,9 +90,10 @@ pub(super) fn dress_modules(
     family: Option<Res<IdentityFamily>>,
     sidecars: Res<Assets<Sidecar>>,
     roots: Query<
-        (Entity, &RiggedLook, &AssetInstance, Option<&ModuleLoads>),
+        (Entity, &RiggedLook, &AssetInstance),
         (With<BodyDressed>, Without<ModulesDressed>),
     >,
+    worn: WornModules,
     parts: GltfParts,
     mut out: ModuleOutput,
 ) {
@@ -81,20 +103,19 @@ pub(super) fn dress_modules(
     else {
         return;
     };
-    for (root, look, instance, loads) in &roots {
-        let Some(loads) = loads else {
-            let loads = start_loads(&look.look, instance.lod, sidecar, &assets, &server);
-            commands.entity(root).insert(ModuleLoads(loads));
-            continue;
-        };
+    for (root, look, instance) in &roots {
+        // Loading a file the look already holds returns the same handle at once.
+        let loads = start_loads(&look.look, instance.lod, sidecar, &assets, &server);
         let settled = |handle: &Handle<Gltf>| {
             server.is_loaded_with_dependencies(handle) || server.load_state(handle).is_failed()
         };
-        if !loads.0.iter().all(|(_, _, handle)| settled(handle)) {
+        if !loads.iter().all(|(_, _, handle)| settled(handle)) {
+            commands.entity(root).insert(ModuleLoads { _files: loads });
             continue;
         }
+        worn.remove(&mut commands, look.scene);
         let key = look.look.encode();
-        for (id, lod, handle) in &loads.0 {
+        for (id, lod, handle) in &loads {
             let (Some(gltf), Some(module)) = (parts.gltfs.get(handle), sidecar.modules.get(id))
             else {
                 warn!("identity: module {id} is unavailable; the look shows without it");
@@ -117,8 +138,7 @@ pub(super) fn dress_modules(
         }
         commands
             .entity(root)
-            .remove::<ModuleLoads>()
-            .insert(ModulesDressed);
+            .insert((ModuleLoads { _files: loads }, ModulesDressed));
     }
 }
 
@@ -261,6 +281,9 @@ impl ModuleOutput<'_> {
             .and_then(|source| parts.materials.get(source))
             .map(standard_material_from_gltf_material)
             .unwrap_or_default();
+        // The authored alpha mask stays: fur layers pick their hairs by its cutoff, and alpha to
+        // coverage would skip that cutoff and write partial alpha into the creator portrait's
+        // transparent target, so the backdrop showed through hair and beards.
         material.base_color = catalog()
             .hair_colors
             .get(usize::from(hair_color))

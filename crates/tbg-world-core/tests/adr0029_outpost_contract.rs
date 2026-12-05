@@ -31,8 +31,9 @@ fn adr0029_outpost_layout_multi_spawn_and_declarative_structures() {
     let capital = catalog.region("capital").unwrap();
     let extent = catalog.mount().footprint_half_extent_cm();
 
-    // The city expands the outpost along its north, west and south edges.
-    assert_eq!(capital.bounds().min(), Position::new(-5350, -5150));
+    // The city expands the outpost along its north, west and south edges; ADR-0051 extends the
+    // north edge by the Grand Frontier Ranch district (the minimum z is now -9350).
+    assert_eq!(capital.bounds().min(), Position::new(-5350, -9350));
     assert_eq!(capital.bounds().max(), Position::new(3500, 5200));
 
     // Plaza, declarative buildings/fences/props, and reserved expansion clearings.

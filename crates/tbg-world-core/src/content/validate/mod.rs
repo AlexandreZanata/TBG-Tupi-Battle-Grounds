@@ -42,12 +42,14 @@ pub(super) fn validate_definitions(
         .evolution
         .iter()
         .map(|stage| stage.footprint_half_extent_cm)
-        .chain(
-            mount
-                .stable_mounts
-                .iter()
-                .map(|stable| stable.footprint_half_extent_cm),
-        )
+        .chain(mount.stable_mounts.iter().flat_map(|stable| {
+            std::iter::once(stable.footprint_half_extent_cm).chain(
+                stable
+                    .evolution
+                    .iter()
+                    .map(|stage| stage.footprint_half_extent_cm),
+            )
+        }))
         .fold(mount.footprint_half_extent_cm, i32::max);
 
     let mut regions: Vec<_> = regions
@@ -82,12 +84,11 @@ pub(super) fn validate_definitions(
         }
     }
     for stable in &mount.stable_mounts {
-        if !keys.insert(stable.key()) {
-            return Err(invalid(
-                Error::DuplicateDefinition,
-                stable.key(),
-                "stable_mounts.id",
-            ));
+        let line = std::iter::once(stable.key()).chain(stable.evolution.iter().map(|s| s.key()));
+        for key in line {
+            if !keys.insert(key) {
+                return Err(invalid(Error::DuplicateDefinition, key, "stable_mounts.id"));
+            }
         }
     }
     for region in &regions {
@@ -98,6 +99,15 @@ pub(super) fn validate_definitions(
             }
         }
         validate_water(region)?;
+        let supported = |family: super::ExhibitFamily| {
+            family.stable_prefix().is_none_or(|prefix| {
+                mount
+                    .stable_mounts
+                    .iter()
+                    .any(|stable| stable.key().starts_with(prefix))
+            })
+        };
+        super::validate_ranch::validate(region, &supported)?;
     }
     Ok(regions)
 }

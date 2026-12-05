@@ -154,6 +154,14 @@ impl BackendCatalog {
             Some(bytes) => decode_json::<RigsDoc>(bytes, "mount_gear/rigs.json")?.rigs,
             None => BTreeMap::new(),
         };
+        // ADR-0052: every manifest file under `ranch/` holds ranch counters.
+        let mut ranches = Vec::new();
+        for (path, bytes) in verified_files
+            .iter()
+            .filter(|(p, _)| p.starts_with("ranch/"))
+        {
+            ranches.extend(decode_json::<super::ranch::RanchDoc>(bytes, path)?.ranches);
+        }
 
         let catalog = Self {
             revision: manifest.revision,
@@ -170,6 +178,7 @@ impl BackendCatalog {
             territories: index_unique(territories_doc.territories, |d| d.id.clone(), "territory")?,
             progression,
             mount_rigs,
+            ranches: index_unique(ranches, |d| d.id.clone(), "ranch")?,
         };
         catalog.validate_internal()?;
         Ok(catalog)

@@ -8,7 +8,8 @@ use std::sync::{Arc, atomic::Ordering::Relaxed};
 use super::socket::Socket;
 use axum::extract::ws::Message;
 use tbg_world_protocol::{
-    ClientMsg, RegionBegin, ServerMsg, Snapshot, WireError, decode_client, encode_server,
+    ClientMsg, RegionBegin, ServerMsg, Snapshot, SnapshotEncoder, WireError, decode_client,
+    encode_server,
 };
 use tokio::{
     sync::watch,
@@ -39,6 +40,8 @@ pub(super) struct Driver {
     native_controls: Budget,
     outbound: Budget,
     control: Option<PendingControl>,
+    /// ADR-0048: the baseline of the snapshots this connection wrote.
+    snapshots: SnapshotEncoder,
 }
 
 struct Heartbeat {
@@ -80,6 +83,7 @@ impl Driver {
             native_controls: Budget::inbound(now),
             outbound: Budget::reliable(now),
             control: None,
+            snapshots: SnapshotEncoder::default(),
         }
     }
 
@@ -268,6 +272,8 @@ impl Driver {
             AfterSend::Begin(begin) => {
                 self.epoch = begin.region_epoch;
                 self.selected_view = 0;
+                // The peer forgets its baseline on reading the begin.
+                self.snapshots.reset();
                 self.view_deadline.get_or_insert(now + WRITE_TIMEOUT);
             }
         }
@@ -284,10 +290,8 @@ impl Driver {
             return Ok(());
         };
         let view_seq = view.view_seq;
-        let bytes =
-            encode_server(&ServerMsg::Snapshot((*view).clone())).map_err(|_| End::Unavailable)?;
+        let bytes = self.snapshots.encode(view).map_err(|_| End::Unavailable)?;
         let bytes_len = bytes.len();
-        drop(view);
         let started_at = Instant::now();
         let deadline = deadline.min(started_at + WRITE_TIMEOUT);
         self.snapshot_selected(view_seq, started_at, metrics);

@@ -2,7 +2,7 @@
 
 Usage:
   blender --background --factory-startup --python tools/assets/previews/render_icons.py -- \
-      [--gpu] [--size 256]
+      [--gpu] [--size 256] [--field-kit] [--only <name> ...]
 """
 
 import math
@@ -22,6 +22,9 @@ ICONS = [
     ("bag_explorer_pack", "equipment/bag_explorer_pack/lod0.glb", (0.58, -1.0, 0.26), 2.15, 0.02),
     ("besta_tupi", "equipment/besta_tupi/lod0.glb", (-0.82, -0.42, 0.36), 1.95, 0.0),
     ("bacamarte_silex", "equipment/bacamarte_silex/lod0.glb", (-0.88, -0.34, 0.24), 1.88, 0.0),
+    # Starter-path apprentice recolours share their originals' geometry and framing.
+    ("besta_aprendiz", "equipment/besta_aprendiz/lod0.glb", (-0.82, -0.42, 0.36), 1.95, 0.0),
+    ("bacamarte_aprendiz", "equipment/bacamarte_aprendiz/lod0.glb", (-0.88, -0.34, 0.24), 1.88, 0.0),
     ("carabina_explorador", "equipment/carabina_explorador/lod0.glb", (-0.90, -0.30, 0.22), 1.80, 0.0),
     ("pistola_silex_dupla", "equipment/pistola_silex_dupla/lod0.glb", (-0.78, -0.52, 0.32), 1.86, 0.0),
     ("arco_longo_ipe", "equipment/arco_longo_ipe/lod0.glb", (-0.84, -0.44, 0.16), 1.88, 0.0),
@@ -61,6 +64,26 @@ ICONS = [
     ("species_secernosaurus", "creatures/secernosaurus/lod0.glb", (0.84, -0.88, 0.26), 1.66, 0.03),
     ("species_aucasaurus", "creatures/aucasaurus/lod0.glb", (0.84, -0.88, 0.22), 1.64, 0.03),
     ("species_aucasaurus_alpha", "creatures/aucasaurus_alpha/lod0.glb", (0.84, -0.88, 0.22), 1.64, 0.03),
+    # Starter herbivore mounts, one portrait per Evolution form; the crest and the frill need room.
+    ("parasaurolophus_young", "creatures/parasaurolophus_young/lod0.glb", (0.84, -0.88, 0.26), 1.70, 0.04),
+    ("parasaurolophus_adult", "creatures/parasaurolophus_adult/lod0.glb", (0.84, -0.88, 0.26), 1.70, 0.04),
+    ("parasaurolophus_alpha", "creatures/parasaurolophus_alpha/lod0.glb", (0.84, -0.88, 0.26), 1.70, 0.04),
+    ("triceratops_young", "creatures/triceratops_young/lod0.glb", (0.86, -0.86, 0.28), 1.80, 0.04),
+    ("triceratops_adult", "creatures/triceratops_adult/lod0.glb", (0.86, -0.86, 0.28), 1.80, 0.04),
+    ("triceratops_alpha", "creatures/triceratops_alpha/lod0.glb", (0.86, -0.86, 0.28), 1.80, 0.04),
+]
+
+# `--field-kit`: 128 px item icons in assets/ui/field-kit, beside the raptor saddle's.
+FIELD_KIT_OUT = ASSETS / "ui" / "field-kit"
+FIELD_KIT = [
+    ("parasaurolophus_saddle", "equipment/parasaurolophus_saddle/lod0.glb", (0.70, -0.95, 0.42), 1.95, 0.0),
+    ("parasaurolophus_adult_saddle", "equipment/parasaurolophus_adult_saddle/lod0.glb", (0.70, -0.95, 0.42), 1.95,
+     0.0),
+    ("parasaurolophus_alpha_saddle", "equipment/parasaurolophus_alpha_saddle/lod0.glb", (0.70, -0.95, 0.42), 1.95,
+     0.0),
+    ("triceratops_saddle", "equipment/triceratops_saddle/lod0.glb", (0.70, -0.95, 0.42), 1.95, 0.0),
+    ("triceratops_adult_saddle", "equipment/triceratops_adult_saddle/lod0.glb", (0.70, -0.95, 0.42), 1.95, 0.0),
+    ("triceratops_alpha_saddle", "equipment/triceratops_alpha_saddle/lod0.glb", (0.70, -0.95, 0.42), 1.95, 0.0),
 ]
 
 
@@ -115,7 +138,7 @@ def _setup_studio(scene, use_gpu, size):
     return cam
 
 
-def _render_one(scene, cam, name, rel_path, direction, zoom, z_bias):
+def _render_one(scene, cam, name, rel_path, direction, zoom, z_bias, out=OUT):
     glb = ASSETS / rel_path
     before = set(bpy.data.objects)
     bpy.ops.import_scene.gltf(filepath=str(glb))
@@ -141,7 +164,7 @@ def _render_one(scene, cam, name, rel_path, direction, zoom, z_bias):
     cam.data.ortho_scale = extent * (zoom / 1.80)
     cam.location = center + view_dir * max(extent * 4.0, 2.0)
     cam.rotation_euler = quat.to_euler()
-    scene.render.filepath = str(OUT / f"{name}.png")
+    scene.render.filepath = str(out / f"{name}.png")
     bpy.ops.render.render(write_still=True)
 
     for obj in added:
@@ -151,23 +174,25 @@ def _render_one(scene, cam, name, rel_path, direction, zoom, z_bias):
 def main():
     args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     use_gpu = "--gpu" in args
-    size = 256
+    field_kit = "--field-kit" in args
+    catalog, out = (FIELD_KIT, FIELD_KIT_OUT) if field_kit else (ICONS, OUT)
+    size = 128 if field_kit else 256
     if "--size" in args:
         size = int(args[args.index("--size") + 1])
 
     selected = set(args[args.index("--only") + 1:]) if "--only" in args else set()
-    if selected.difference(icon[0] for icon in ICONS):
+    if selected.difference(icon[0] for icon in catalog):
         raise ValueError("unknown icon name")
-    icons = [icon for icon in ICONS if not selected or icon[0] in selected]
+    icons = [icon for icon in catalog if not selected or icon[0] in selected]
 
-    OUT.mkdir(parents=True, exist_ok=True)
+    out.mkdir(parents=True, exist_ok=True)
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
     cam = _setup_studio(scene, use_gpu, size)
     for name, rel_path, direction, zoom, z_bias in icons:
         print(f"Rendering icon {name} from {rel_path}...")
-        _render_one(scene, cam, name, rel_path, direction, zoom, z_bias)
-    print(f"Rendered {len(icons)} UI icons into {OUT}")
+        _render_one(scene, cam, name, rel_path, direction, zoom, z_bias, out)
+    print(f"Rendered {len(icons)} UI icons into {out}")
 
 
 main()

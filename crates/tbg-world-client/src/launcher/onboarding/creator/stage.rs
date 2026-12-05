@@ -1,5 +1,6 @@
 //! The portrait while creating: dragging turns it, the wheel zooms, the view buttons pick a side
-//! or the face, and [`mirror`] eases all of it into the menu scene's [`PortraitLook`].
+//! or the face, and [`mirror`] eases all of it into the menu scene's [`PortraitLook`]. The starter
+//! pages turn and zoom the explorer riding the chosen dinosaur the same way (ADR-0049).
 
 use std::f32::consts::{FRAC_PI_2, PI, TAU};
 
@@ -17,7 +18,7 @@ use crate::{
         Choice,
         form::{Form, Page},
     },
-    menu_scene::{Framing, PortraitLook},
+    menu_scene::{Framing, PortraitLook, Steed},
 };
 
 /// The toolbar drawn over the portrait; presses on it never turn the portrait.
@@ -103,27 +104,55 @@ pub(in crate::launcher) fn steer(
     mut grip: Local<Option<f32>>,
 ) {
     let zoom = wheel_lines(&mut wheel);
-    if form.page != Page::OnboardExplorer || !window.focused {
+    if !(form.page == Page::OnboardExplorer || rides(form.page)) || !window.focused {
         *grip = None;
         return;
     }
     let cursor = window.cursor_position();
     let over_stage = cursor.is_some_and(|at| at.x < window.width() * STAGE_FRACTION)
         && !controls.iter().any(RelativeCursorPosition::cursor_over);
+    let page = form.page;
+    let stage = if rides(page) {
+        &mut form.onboarding.ride
+    } else {
+        &mut form.onboarding.creator.stage
+    };
     if over_stage && zoom != 0. {
         // Rolling forward brings the camera closer.
-        form.onboarding.creator.stage.zoom_by(-zoom);
+        stage.zoom_by(-zoom);
     }
     let held = hold(*grip, &mouse, cursor, over_stage);
     if let (Some(last), Some(at)) = (held, cursor)
         && at.x != last
     {
-        form.onboarding
-            .creator
-            .stage
-            .turn((at.x - last) * TURN_PER_PIXEL);
+        stage.turn((at.x - last) * TURN_PER_PIXEL);
     }
     *grip = held.map(|last| cursor.map_or(last, |at| at.x));
+}
+
+/// The starter pages show the explorer on the chosen dinosaur (ADR-0049).
+fn rides(page: Page) -> bool {
+    matches!(
+        page,
+        Page::OnboardMount | Page::OnboardWeapon | Page::OnboardConfirm | Page::OnboardReceipt
+    )
+}
+
+/// The chosen starter dinosaur with its saddle, and from the weapon page on the chosen weapon.
+fn steed(form: &Form) -> Option<Steed> {
+    let offer = super::super::offer::offer();
+    let mount = offer.mounts.get(form.onboarding.mount)?;
+    let (model, saddle, seat) = crate::game::starter_steed(&mount.key)?;
+    let weapon = (form.page != Page::OnboardMount)
+        .then(|| offer.weapons.get(form.onboarding.weapon))
+        .flatten()
+        .and_then(|weapon| crate::game::held_weapon(&weapon.key));
+    Some(Steed {
+        mount: model,
+        saddle,
+        seat,
+        weapon,
+    })
 }
 
 /// The pointer's last x while a turn is held: a press over the stage starts it, and it then
@@ -175,9 +204,17 @@ fn wanted(form: &Form) -> PortraitLook {
             yaw: creator.stage.yaw,
             zoom: creator.stage.zoom,
             framing: creator.stage.framing,
+            steed: None,
         },
         // The starter pages keep showing who is being created (the receipt, who was recorded),
-        // in the default framing.
+        // riding the chosen dinosaur, turned and zoomed by the player.
+        page if rides(page) => PortraitLook {
+            look: Some(stored(form).unwrap_or(*creator.recipe())),
+            yaw: form.onboarding.ride.yaw,
+            zoom: form.onboarding.ride.zoom,
+            framing: Framing::FullBody,
+            steed: steed(form),
+        },
         page if page.onboarding() => PortraitLook {
             look: Some(stored(form).unwrap_or(*creator.recipe())),
             ..default()

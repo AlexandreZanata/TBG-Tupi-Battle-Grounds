@@ -1,8 +1,9 @@
 //! Resolve a single nearby establishment or working farmer and route its authorized service.
 mod attendants;
-mod forge;
 mod panel;
+mod plumes;
 mod previews;
+mod work_sounds;
 
 use super::{
     ClientStatus, GameCatalog, GameFrame, farmers, i18n::Locale, map::TacticalMap, orders,
@@ -12,12 +13,13 @@ pub(super) use attendants::update as dress;
 use bevy::{
     ecs::system::SystemParam, prelude::*, ui::RelativeCursorPosition, window::PrimaryWindow,
 };
-pub(super) use forge::update as chimney_smoke;
-pub(super) use panel::{Button as CounterButton, paint, setup, text as panel_text};
+pub(super) use panel::{Button as CounterButton, paint, portrait, setup, text as panel_text};
+pub(super) use plumes::update as work_plumes;
 use tbg_world_core::{
     Position, RegionId, Reputation,
-    content::{RegionDefinition, ServiceAvailability, SettlementService},
+    content::{MapPlace, RegionDefinition, ServiceAvailability, SettlementService},
 };
+pub(super) use work_sounds::update as work_sounds;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub(super) enum Target {
@@ -29,7 +31,7 @@ pub(super) enum Handler {
     Bank,
     Stable,
     Farmer(u8),
-    /// ECO02: buy, sell or barter at a merchant counter.
+    /// ECO02: buy, sell or barter at a merchant counter; ECO07 adds supply orders.
     Market,
     /// ECO03: refine, components or recipes at a workshop counter.
     Workshop,
@@ -39,6 +41,8 @@ pub(super) enum Handler {
     Recovery,
     /// ECO06: the wanted board at the explorer lodge.
     Wanted,
+    /// ADR-0052: buy a listed individual dinosaur at the ranch counter.
+    Ranch,
     /// ECO06: an available capability the explorer's reputation bars (ADR-0041 §8).
     Restricted,
     Preview,
@@ -54,6 +58,10 @@ pub(in crate::game) struct ServiceContext {
     pub(in crate::game) reputation: Reputation,
 }
 impl ServiceContext {
+    /// Whether the explorer stands at a counter or a working farmer, which takes the G key.
+    pub(in crate::game) fn engaged(&self) -> bool {
+        self.near.is_some()
+    }
     pub(in crate::game) fn close(&mut self) {
         self.open = false;
         self.tab = 0;
@@ -84,7 +92,8 @@ impl ServiceContext {
             ("mount_stable", "saddles" | "armor") => Handler::Gear,
             (_, "recovery") => Handler::Recovery,
             (_, "wanted") => Handler::Wanted,
-            (_, "buy" | "sell" | "barter") => Handler::Market,
+            (_, "mount_trade") => Handler::Ranch,
+            (_, "buy" | "sell" | "barter" | "orders") => Handler::Market,
             (_, "refine" | "components" | "recipes" | "craft" | "upgrade" | "repair" | "gear") => {
                 Handler::Workshop
             }
@@ -103,6 +112,11 @@ impl ServiceContext {
             .region_by_id(self.region?)?
             .settlement_services()
             .get(i)
+    }
+    /// The map place of the near establishment: its localized name and map icon.
+    pub(in crate::game) fn place<'a>(&self, catalog: &'a GameCatalog) -> Option<&'a MapPlace> {
+        let region = catalog.0.region_by_id(self.region?)?;
+        region.settlement_place(self.building(catalog)?)
     }
     /// The capability of the open tab, e.g. `buy`.
     pub(in crate::game) fn capability<'a>(&self, catalog: &'a GameCatalog) -> Option<&'a str> {

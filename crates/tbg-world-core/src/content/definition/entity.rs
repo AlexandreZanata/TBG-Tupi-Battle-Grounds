@@ -43,6 +43,18 @@ pub struct StableMountDefinition {
     pub(in crate::content) step_cm: i32,
     pub(in crate::content) footprint_half_extent_cm: i32,
     pub(in crate::content) max_hp: u16,
+    /// The species' own natural attack damage; absent keeps the shared mount strike.
+    #[serde(default)]
+    pub(in crate::content) natural_damage_hp: Option<u16>,
+    /// The species' own base defense; absent keeps the shared mount defense.
+    #[serde(default)]
+    pub(in crate::content) defense: Option<u16>,
+    /// Larger forms of this line reached through its own experience (ADR-0049).
+    #[serde(
+        default,
+        deserialize_with = "limited_vec::<_, _, MAX_EVOLUTION_STAGES>"
+    )]
+    pub(in crate::content) evolution: Vec<EvolutionStage>,
 }
 
 impl StableMountDefinition {
@@ -57,6 +69,15 @@ impl StableMountDefinition {
     }
     pub fn max_hp(&self) -> u16 {
         self.max_hp
+    }
+    pub fn natural_damage_hp(&self) -> Option<u16> {
+        self.natural_damage_hp
+    }
+    pub fn defense(&self) -> Option<u16> {
+        self.defense
+    }
+    pub fn evolution(&self) -> &[EvolutionStage] {
+        &self.evolution
     }
 }
 

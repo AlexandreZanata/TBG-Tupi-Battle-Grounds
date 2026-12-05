@@ -19,17 +19,12 @@ use crate::game::{
 
 // Equipment choices are packaged catalogs. Keep the validated IDs borrowed until an instance needs ownership.
 static EQUIPMENT_IDS: LazyLock<BTreeMap<&'static str, AssetId>> = LazyLock::new(|| {
-    let saddles = [
-        MountProfile::RAPTOR,
-        MountProfile::CARNOTAURUS,
-        MountProfile::ANKYLOSAURUS,
-    ];
     crate::game::roster::entries()
         .iter()
         .map(|look| look.id.as_str())
         .chain([crate::appearance::BODY_ASSET])
         .chain(WEAPONS.iter().map(|weapon| weapon.asset_id))
-        .chain(saddles.map(|mount| mount.saddle_asset))
+        .chain(MountProfile::ALL.map(|mount| mount.saddle_asset))
         .chain([
             crate::game::mount_profile::RAPTOR_ADULT_SADDLE,
             crate::game::mount_profile::RAPTOR_ALPHA_SADDLE,

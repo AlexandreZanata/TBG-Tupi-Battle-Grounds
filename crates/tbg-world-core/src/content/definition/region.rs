@@ -11,7 +11,7 @@ pub(in crate::content) const MAX_OBSTACLES: usize = 64;
 pub(in crate::content) const MAX_SPAWN_PADS: usize = 16;
 pub(in crate::content) const MAX_PASSAGES: usize = 8;
 pub(in crate::content) const MAX_WATER: usize = 16;
-pub(in crate::content) const MAX_STRUCTURES: usize = 64;
+pub(in crate::content) const MAX_STRUCTURES: usize = 96;
 pub(in crate::content) const MAX_EXPANSION_PLOTS: usize = 8;
 
 fn default_scale_pct() -> u16 {
@@ -27,6 +27,8 @@ pub enum StructureKind {
     Fence,
     Gate,
     Prop,
+    /// A fenced yard whose footprint is its own obstacle: pens, rings and reserved plots (ADR-0051).
+    Enclosure,
 }
 
 /// One declarative static structure anchored to an authoritative obstacle or
@@ -145,6 +147,9 @@ pub struct RegionSource {
     /// Optional open plots reserved for future buildings (ADR-0029).
     #[serde(default, deserialize_with = "limited_vec::<_, _, MAX_EXPANSION_PLOTS>")]
     pub(in crate::content) expansion_plots: Vec<Bounds>,
+    /// Optional Grand Frontier Ranch pens, display slots and decorative workers (ADR-0051).
+    #[serde(default)]
+    pub(in crate::content) ranch: Option<crate::content::RanchSource>,
 }
 
 /// Region geometry whose references and required spawns passed catalog validation.
@@ -196,6 +201,9 @@ impl RegionDefinition {
     }
     pub fn expansion_plots(&self) -> &[Bounds] {
         &self.source.expansion_plots
+    }
+    pub fn ranch(&self) -> Option<&crate::content::RanchSource> {
+        self.source.ranch.as_ref()
     }
 
     /// Every validated arrival pad center in deterministic order, beginning

@@ -39,7 +39,7 @@ pub struct AuthenticatedCharacter {
     pub carriage_revision: u64,
     pub stabled: Vec<(String, u32)>,
     /// ADR-0035: the owned dinosaurs as individuals; `None` for a pre-genetics catalog.
-    pub roster: Option<Vec<(String, tbg_world_core::MountIndividual)>>,
+    pub roster: Option<Vec<tbg_world_core::RosterEntry>>,
     /// ADR-0035: the weapons this character may carry or store, by catalog ordinal bit.
     pub entitled_weapons: u16,
     /// ECO04: the carried weapon instances, without their profile (the authority fills it);
@@ -84,7 +84,7 @@ async fn stabled_experience(
     // can also prove ownership. A mirrored balance is counted once per coat.
     let grants = if backend {
         " UNION ALL SELECT CASE WHEN mount_id IN
-        ('starter-mount','carnotaurus-forest','carnotaurus-crimson','carnotaurus-obsidian','ankylosaurus-moss','ankylosaurus-iron','ankylosaurus-ember')
+        ('starter-mount','carnotaurus-forest','carnotaurus-crimson','carnotaurus-obsidian','ankylosaurus-moss','ankylosaurus-iron','ankylosaurus-ember','parasaurolophus','triceratops')
         THEN mount_id ELSE species_id END, mount_xp FROM tbg_origins.character_mounts WHERE world_id=$1 AND character_id=$2"
     } else {
         ""

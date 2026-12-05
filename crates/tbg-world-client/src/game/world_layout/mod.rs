@@ -4,6 +4,7 @@ mod flora;
 mod geometry;
 mod habitats;
 mod microhabitats;
+mod ranch;
 mod rims;
 mod terrain_features;
 
@@ -33,6 +34,8 @@ pub(super) struct Layout {
     pub solids: Vec<Rect>,
     pub buildings: Vec<Rect>,
     pub fences: Vec<Rect>,
+    /// Fenced yards: ranch pens, rings and reserved plots (ADR-0051).
+    pub enclosures: Vec<Rect>,
     pub expansion_plots: Vec<Rect>,
     pub paths: Vec<Vec<Vec2>>,
     pub meadows: Vec<Rect>,
@@ -139,6 +142,7 @@ pub(super) fn build(region: &RegionDefinition, catalog: &Catalog) -> Layout {
             solids,
             buildings: Vec::new(),
             fences: Vec::new(),
+            enclosures: Vec::new(),
             expansion_plots,
             paths: paths(region, catalog),
             meadows,
@@ -157,6 +161,7 @@ pub(super) fn build(region: &RegionDefinition, catalog: &Catalog) -> Layout {
         cover_points: Vec::new(),
     };
     structures(&mut builder);
+    ranch::plaques(&mut builder);
     habitats::landmarks(&mut builder);
     obstacles(&mut builder);
     shores(&mut builder);

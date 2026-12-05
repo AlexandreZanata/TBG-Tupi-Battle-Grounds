@@ -6,6 +6,7 @@ import numpy as np
 from scipy import signal
 
 from procedural import dsp, voice
+from . import crest_voice, horned_voice
 
 TAU = 2 * np.pi
 
@@ -185,7 +186,17 @@ def _extended(profile: dict, event: str, count: int, seed: int, rate: int) -> np
     return pressure * float(profile["pressure"]) * (0.60 * voiced + 0.39 * breath * air)
 
 
+# Families whose anatomy needs its own cavity model rather than the shared phrase.
+_DEDICATED = {
+    "crested_hadrosaur": crest_voice.render,
+    "ceratopsian": horned_voice.render,
+}
+
+
 def render(profile: dict, event: str, count: int, seed: int, rate: int) -> np.ndarray:
+    dedicated = _DEDICATED.get(profile["family"])
+    if dedicated is not None:
+        return dedicated(profile, event, count, seed, rate)
     pilot = profile.get("pilot")
     if pilot is not None and event in voice.SPECIES[pilot]:
         # The footprint-compatible take is calculated anew for each variant.

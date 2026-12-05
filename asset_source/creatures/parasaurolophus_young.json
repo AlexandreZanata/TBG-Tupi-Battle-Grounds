@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "id": "parasaurolophus_young",
+  "template": "parasaurolophus_crested_v1",
+  "seed": 5201,
+  "anatomy": {
+    "stage": 0,
+    "length_m": 4.1
+  },
+  "appearance": {
+    "dorsal_r": 0.33,
+    "dorsal_g": 0.39,
+    "dorsal_b": 0.24,
+    "flank_r": 0.56,
+    "flank_g": 0.51,
+    "flank_b": 0.31,
+    "belly_r": 0.86,
+    "belly_g": 0.81,
+    "belly_b": 0.64,
+    "pattern_r": 0.31,
+    "pattern_g": 0.24,
+    "pattern_b": 0.15,
+    "accent_r": 0.72,
+    "accent_g": 0.57,
+    "accent_b": 0.28,
+    "eye_r": 0.82,
+    "eye_g": 0.6,
+    "eye_b": 0.2,
+    "keratin_r": 0.36,
+    "keratin_g": 0.31,
+    "keratin_b": 0.23,
+    "keratin_tip_r": 0.58,
+    "keratin_tip_g": 0.52,
+    "keratin_tip_b": 0.41,
+    "pattern_strength": 0.35,
+    "band_strength": 0.3,
+    "rim_strength": 0.0,
+    "scar_strength": 0.0,
+    "scale_size_mm": 16.0,
+    "scale_relief": 0.8
+  },
+  "placeholder": false,
+  "definitions": [
+    {
+      "kind": "mount",
+      "id": "parasaurolophus"
+    }
+  ]
+}

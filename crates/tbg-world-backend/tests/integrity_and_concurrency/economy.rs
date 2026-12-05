@@ -277,7 +277,7 @@ fn scenario_07_crafting_failure_rolls_back_atomically_and_success_crafts_and_upg
     // Add funds and succeed!
     engine
         .ledger
-        .credit_from_mint(crafter, 100, Uuid128::from_u128(402), "seed", 2_005)
+        .credit_from_mint(crafter, 400, Uuid128::from_u128(402), "seed", 2_005)
         .unwrap();
     let receipt = engine
         .craft_recipe(
@@ -291,7 +291,7 @@ fn scenario_07_crafting_failure_rolls_back_atomically_and_success_crafts_and_upg
     let weapon_id = receipt.output_instance_id.expect("minted frontier_weapon");
     assert_eq!(engine.inventories[&crafter].count_available("wood"), 0);
 
-    // Level up crafter to 2, equip weapon, verify derived stats, wear durability to 0 (stats drop), repair, and upgrade!
+    // Level up crafter to 2, equip weapon, verify derived stats, wear durability to 0 (stats drop; ADR-0049 made the frontier weapon last 1500), repair, and upgrade!
     engine
         .characters
         .get_mut(&crafter)
@@ -301,7 +301,7 @@ fn scenario_07_crafting_failure_rolls_back_atomically_and_success_crafts_and_upg
         .equip_item(crafter, weapon_id, EquipSlot::Weapon)
         .unwrap();
     let intact = engine.derived_stats(crafter).unwrap();
-    engine.equipment[&crafter].apply_wear(&mut engine.items, EquipSlot::Weapon, 150);
+    engine.equipment[&crafter].apply_wear(&mut engine.items, EquipSlot::Weapon, 1_500);
     let broken = engine.derived_stats(crafter).unwrap();
     assert!(broken.attack < intact.attack);
     let repair_fee = engine

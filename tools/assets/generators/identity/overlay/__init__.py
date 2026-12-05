@@ -32,7 +32,7 @@ def plan():
 
     def stubble(surface, style):
         if not regions:
-            regions.update(face_marks.beard_regions(surface))
+            regions.update(face_marks.stubble_regions(surface))
         return face_marks.stubble(surface, *regions[style])
 
     layers += [(f"stubble.{style}", lambda s, style=style: stubble(s, style)) for style in _catalog_ids("beard_styles")]

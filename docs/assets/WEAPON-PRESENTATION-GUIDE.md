@@ -26,7 +26,7 @@ are authoritative and never change here.
      `weapon_left`, everything else to `weapon_right`.
    Build with `python3 tools/assets/cli.py build <id>`, validate with
    `cli.py validate <id>`, rebake the mip tails
-   (`python3 -S tools/assets/world_surfaces/bake.py`, then `--check`).
+   (`python3 tools/assets/world_surfaces/bake.py` — it needs numpy, so no `-S` — then `--check`).
 3. **Profile.** Add the key to `assets/presentation/weapons.json`: pick the
    family (`long`, `sidearm`, `crossbow`, `bow`) and override only what
    differs (sling pose, recoil, third-person posing, reload start cue). A

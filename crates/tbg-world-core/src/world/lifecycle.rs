@@ -155,7 +155,8 @@ impl WorldState {
     }
 
     /// As `spawn_reserved_with_mounts`, with the server's roster of owned dinosaurs
-    /// (ADR-0035). An empty roster admits an explorer on foot with no dinosaur.
+    /// (ADR-0035), each with its own experience (ADR-0052). An empty roster admits an
+    /// explorer on foot with no dinosaur.
     pub fn spawn_reserved_with_roster(
         &mut self,
         reservation: CharacterReservation,
@@ -163,12 +164,21 @@ impl WorldState {
         position: Position,
         experience: u32,
         stabled: &[(String, u32)],
-        roster: &[(String, crate::MountIndividual)],
+        roster: &[crate::RosterEntry],
     ) -> Result<EntityHandle, WorldError> {
         let handle =
             self.spawn_reserved_with_mounts(reservation, revision, position, experience, stabled)?;
         self.owning_region(handle)?.admit_roster(handle, roster)?;
         Ok(handle)
+    }
+
+    /// ADR-0052: a dinosaur the character just acquired joins its live roster, unselected.
+    pub fn admit_individual(
+        &mut self,
+        handle: EntityHandle,
+        entry: &crate::RosterEntry,
+    ) -> Result<(), WorldError> {
+        self.owning_region(handle)?.admit_individual(handle, entry)
     }
 
     pub fn set_effective_threats(

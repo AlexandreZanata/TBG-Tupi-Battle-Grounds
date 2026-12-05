@@ -255,7 +255,12 @@ impl AudioBank {
     /// A weapon's own variants. Handling sounds fall back to the shared `weapon` set, but each
     /// weapon keeps its own shot.
     pub fn weapon_variants(&self, weapon_key: &str, event: &str) -> Vec<usize> {
-        let own = self.sfx_variants(weapon_key, event, "");
+        let mut own = self.sfx_variants(weapon_key, event, "");
+        if own.is_empty()
+            && let Some(original) = recoloured_from(weapon_key)
+        {
+            own = self.sfx_variants(original, event, "");
+        }
         if own.is_empty() && event != "shot" {
             return self.sfx_variants("weapon", event, "");
         }
@@ -317,6 +322,15 @@ impl AudioBank {
     }
 }
 
+/// ADR-0049: an apprentice weapon recolours an original and fires with its sounds.
+fn recoloured_from(weapon_key: &str) -> Option<&'static str> {
+    match weapon_key {
+        "besta-aprendiz" => Some("besta-tupi"),
+        "bacamarte-aprendiz" => Some("bacamarte-silex"),
+        _ => None,
+    }
+}
+
 /// Maps catalog mount/creature variant keys to shared audio family keys.
 pub fn species_family_fallback(entity_key: &str) -> &str {
     if entity_key == "starter-mount" || entity_key.starts_with("raptor") {
@@ -325,6 +339,10 @@ pub fn species_family_fallback(entity_key: &str) -> &str {
         "carnotaurus"
     } else if entity_key.starts_with("ankylosaurus") {
         "ankylosaurus"
+    } else if entity_key.starts_with("parasaurolophus") {
+        "parasaurolophus"
+    } else if entity_key.starts_with("triceratops") {
+        "triceratops"
     } else if entity_key.starts_with("capybara") {
         "capybara"
     } else if entity_key.starts_with("toxodon") {

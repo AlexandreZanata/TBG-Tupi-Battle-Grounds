@@ -1,12 +1,12 @@
-//! Nearest huntable creature species radar for the Auto-Farm strip.
+//! Nearest huntable creature species radar for the Auto-Farm strip, in a click-stable order.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
-use bevy::prelude::*;
+use bevy::{prelude::*, ui::RelativeCursorPosition};
 use tbg_world_core::content::{Catalog, DefinitionKind};
 use tbg_world_protocol::EntityLife;
 
-use super::{AutoFarmState, MAX_SPECIES_CARDS, NearbySpecies};
+use super::{AutoFarmState, MAX_SPECIES_CARDS, NearbySpecies, panel::AutoFarmPanel};
 use crate::game::{GameCatalog, GameFrame};
 
 pub(super) const SPECIES_ICON_PATHS: [&str; 25] = [
@@ -116,14 +116,67 @@ pub(in crate::game) fn scan_species(frame: &GameFrame, catalog: &Catalog) -> Vec
             .total_cmp(&b.nearest_dist_m)
             .then_with(|| a.key.cmp(&b.key))
     });
-    list.truncate(MAX_SPECIES_CARDS);
     list
+}
+
+/// A shown card passes the one before it only when nearer by this much, so two animals at
+/// almost the same distance do not swap cards every frame.
+const REORDER_LEAD_M: f32 = 2.0;
+
+/// The cards to show, nearest first (ADR-0049). Hunted species stay on the strip, and the order
+/// holds while the pointer is over it, so a click lands on the card that was aimed at.
+pub(in crate::game) fn arrange(
+    shown: &[NearbySpecies],
+    mut fresh: Vec<NearbySpecies>,
+    hunted: &BTreeSet<String>,
+    hovered: bool,
+) -> Vec<NearbySpecies> {
+    if hovered && !shown.is_empty() {
+        return shown
+            .iter()
+            .map(|card| {
+                let found = fresh.iter().find(|f| f.key == card.key);
+                found.unwrap_or(card).clone()
+            })
+            .collect();
+    }
+    let rank = |key: &str| shown.iter().position(|card| card.key == key);
+    // Start from the shown order (new species after it, nearest first), then let a card pass
+    // its neighbour when clearly nearer; a newcomer needs no lead.
+    fresh.sort_by_key(|card| rank(&card.key).unwrap_or(usize::MAX));
+    for i in 1..fresh.len() {
+        let mut j = i;
+        while j > 0 {
+            let lead = if rank(&fresh[j].key).is_some() && rank(&fresh[j - 1].key).is_some() {
+                REORDER_LEAD_M
+            } else {
+                0.0
+            };
+            if fresh[j].nearest_dist_m + lead >= fresh[j - 1].nearest_dist_m {
+                break;
+            }
+            fresh.swap(j, j - 1);
+            j -= 1;
+        }
+    }
+    let rest = fresh.split_off(fresh.len().min(MAX_SPECIES_CARDS));
+    for card in rest.into_iter().filter(|card| hunted.contains(&card.key)) {
+        if let Some(slot) = fresh.iter().rposition(|c| !hunted.contains(&c.key)) {
+            fresh[slot] = card;
+        }
+    }
+    fresh
 }
 
 pub(in crate::game) fn scan_nearby(
     frame: Res<GameFrame>,
     catalog: Res<GameCatalog>,
+    strip: Query<(&RelativeCursorPosition, &Node), With<AutoFarmPanel>>,
     mut state: ResMut<AutoFarmState>,
 ) {
-    state.nearby = scan_species(&frame, &catalog.0);
+    let hovered = strip
+        .iter()
+        .any(|(cursor, node)| node.display != Display::None && cursor.cursor_over());
+    let fresh = scan_species(&frame, &catalog.0);
+    state.nearby = arrange(&state.nearby, fresh, &state.species, hovered);
 }

@@ -13,8 +13,9 @@ use tbg_world_backend::{
 use tbg_world_core::{CharacterId, Position, content::Catalog};
 use tbg_world_protocol::{
     ArsenalView, ClientMsg, CraftAction, CraftView, GearAction, GearView, Hello, Intent,
-    IntentKind, LifeAction, LifeView, MarketAction, MarketView, RegionBegin, ResultCode, ServerMsg,
-    StableView, VaultAction, VaultView, decode_server, encode_client,
+    IntentKind, LifeAction, LifeView, MarketAction, MarketView, RanchAction, RanchBoard, RanchView,
+    RegionBegin, ResultCode, ServerDecoder, ServerMsg, StableView, VaultAction, VaultView,
+    encode_client,
 };
 use tbg_world_server::{
     RunningServer, ServerConfig, load_catalog,
@@ -30,7 +31,34 @@ use tokio_tungstenite::{MaybeTlsStream, WebSocketStream, connect_async, tungsten
 
 pub const DEADLINE: Duration = Duration::from_secs(10);
 pub const LIFETIME: Duration = Duration::from_secs(120);
-pub type Socket = WebSocketStream<MaybeTlsStream<TcpStream>>;
+/// A WebSocket and the stream decoder its snapshots need: from wire 1.21 on a snapshot may be
+/// a delta from the previous frame on the same stream (ADR-0048).
+pub struct Socket {
+    inner: WebSocketStream<MaybeTlsStream<TcpStream>>,
+    decoder: ServerDecoder,
+}
+
+impl Socket {
+    fn new(inner: WebSocketStream<MaybeTlsStream<TcpStream>>) -> Self {
+        Self {
+            inner,
+            decoder: ServerDecoder::default(),
+        }
+    }
+}
+
+impl std::ops::Deref for Socket {
+    type Target = WebSocketStream<MaybeTlsStream<TcpStream>>;
+    fn deref(&self) -> &Self::Target {
+        &self.inner
+    }
+}
+
+impl std::ops::DerefMut for Socket {
+    fn deref_mut(&mut self) -> &mut Self::Target {
+        &mut self.inner
+    }
+}
 
 pub fn url(name: &str) -> String {
     env::var(name).unwrap_or_else(|_| panic!("set {name} for the disposable fixture"))
@@ -201,11 +229,14 @@ pub struct WireClient {
     pub stable: Option<StableView>,
     /// ECO06: the latest life view the authority pushed.
     pub life: Option<LifeView>,
+    /// ADR-0052: the latest public ranch board the authority pushed.
+    pub board: Option<RanchBoard>,
 }
 
 impl WireClient {
     pub async fn enter(address: SocketAddr, token: [u8; 32], catalog: &Catalog) -> Self {
-        let (mut socket, _) = connect_async(format!("ws://{address}/ws")).await.unwrap();
+        let (socket, _) = connect_async(format!("ws://{address}/ws")).await.unwrap();
+        let mut socket = Socket::new(socket);
         send(
             &mut socket,
             &ClientMsg::Hello(Hello {
@@ -227,6 +258,7 @@ impl WireClient {
             arsenal: None,
             stable: None,
             life: None,
+            board: None,
         }
     }
 
@@ -249,7 +281,9 @@ impl WireClient {
                     m @ (ServerMsg::Market(_)
                     | ServerMsg::Vault(_)
                     | ServerMsg::Workshop(_)
-                    | ServerMsg::Gear(_)) => private = Some(m),
+                    | ServerMsg::Gear(_)
+                    | ServerMsg::Ranch(_)) => private = Some(m),
+                    ServerMsg::RanchBoard(board) => self.board = Some(board),
                     ServerMsg::Life(view) => {
                         self.life = Some(view.clone());
                         if private
@@ -320,6 +354,7 @@ impl WireClient {
             loop {
                 match receive(&mut self.socket).await {
                     ServerMsg::Life(view) => self.life = Some(view),
+                    ServerMsg::RanchBoard(board) => self.board = Some(board),
                     ServerMsg::RegionBegin(begin) => self.begin = begin,
                     ServerMsg::Arsenal(belt) => self.arsenal = Some(belt),
                     ServerMsg::Stable(view) => self.stable = Some(view),
@@ -328,6 +363,14 @@ impl WireClient {
             }
         })
         .await;
+    }
+
+    /// ADR-0052: a ranch request; the code and the buyer's private view answering it.
+    pub async fn ranch(&mut self, revision: u64, action: RanchAction) -> (ResultCode, RanchView) {
+        match self.request(IntentKind::Ranch { revision, action }).await {
+            (code, Some(ServerMsg::Ranch(view))) => (code, view),
+            other => panic!("expected a ranch view, got {:?}", other.0),
+        }
     }
 
     pub async fn vault(&mut self, revision: u64, action: VaultAction) -> VaultView {
@@ -348,8 +391,8 @@ pub async fn send(socket: &mut Socket, message: &ClientMsg) {
 pub async fn receive(socket: &mut Socket) -> ServerMsg {
     timeout(DEADLINE, async {
         loop {
-            match socket.next().await {
-                Some(Ok(Message::Binary(frame))) => match decode_server(&frame).unwrap() {
+            match socket.inner.next().await {
+                Some(Ok(Message::Binary(frame))) => match socket.decoder.decode(&frame).unwrap() {
                     ServerMsg::Ping { nonce } => send(socket, &ClientMsg::Pong { nonce }).await,
                     message => return message,
                 },

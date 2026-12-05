@@ -34,6 +34,9 @@ pub(crate) const LIFE: u8 = 0x91;
 pub(crate) const WANTED: u8 = 0x92;
 /// ADR-0047 wire 1.20: one entity's appearance recipe at a revision.
 pub(crate) const APPEARANCE: u8 = 0x93;
+/// ADR-0052 wire 1.24: the public ranch stock board and the buyer's private result.
+pub(crate) const RANCH_BOARD: u8 = 0x95;
+pub(crate) const RANCH: u8 = 0x96;
 pub(crate) const STABLE: u8 = 0x8b;
 const MIN_ROW_LEN: usize = 11;
 const MAX_HP: u16 = 10_000;
@@ -63,6 +66,9 @@ pub enum ServerMsg {
     Wanted(crate::WantedView),
     /// A custom-look entity's recipe (1.20, ADR-0047); never part of a snapshot.
     Appearance(AppearanceNotice),
+    /// The ranch's public stock (1.24, ADR-0052).
+    RanchBoard(crate::RanchBoard),
+    Ranch(crate::RanchView),
 }
 
 /// The recipe behind an `APPEARANCE_CUSTOM` row, for the entity its snapshot rows name.
@@ -357,12 +363,14 @@ pub fn encode_server(message: &ServerMsg) -> Result<Vec<u8>, WireError> {
         ServerMsg::FarmNotice(_) => (FARM_NOTICE, MAX_CONTROL_FRAME),
         ServerMsg::RewardNotice(_) => (REWARD_NOTICE, MAX_CONTROL_FRAME),
         ServerMsg::Appearance(_) => (APPEARANCE, MAX_CONTROL_FRAME),
+        ServerMsg::RanchBoard(_) => (RANCH_BOARD, crate::MAX_SERVER_FRAME),
+        ServerMsg::Ranch(_) => (RANCH, MAX_CONTROL_FRAME),
     };
     let mut writer = Writer::new(opcode, limit);
     match message {
         ServerMsg::Welcome(welcome) => writer.append(welcome)?,
         ServerMsg::RegionBegin(begin) => writer.append(begin)?,
-        ServerMsg::Snapshot(snapshot) => encode_snapshot(&mut writer, snapshot)?,
+        ServerMsg::Snapshot(snapshot) => write_snapshot(&mut writer, snapshot)?,
         ServerMsg::IntentResult(result) => {
             writer.append(&(result.client_seq, result.result_code as u8))?;
         }
@@ -385,16 +393,39 @@ pub fn encode_server(message: &ServerMsg) -> Result<Vec<u8>, WireError> {
         ServerMsg::FarmNotice(notice) => writer.append(notice)?,
         ServerMsg::RewardNotice(notice) => notice.encode(&mut writer)?,
         ServerMsg::Appearance(notice) => notice.encode(&mut writer)?,
+        ServerMsg::RanchBoard(board) => board.encode(&mut writer)?,
+        ServerMsg::Ranch(view) => view.encode(&mut writer)?,
     }
     Ok(writer.finish())
 }
 
+/// A full snapshot frame, written from a borrowed view.
+pub(crate) fn encode_snapshot(snapshot: &Snapshot) -> Result<Vec<u8>, WireError> {
+    snapshot.validate()?;
+    let mut writer = Writer::new(SNAPSHOT, MAX_SNAPSHOT_FRAME);
+    write_snapshot(&mut writer, snapshot)?;
+    Ok(writer.finish())
+}
+
+/// Decode one frame on its own. A delta snapshot needs the stream's baseline:
+/// read a connection with [`crate::ServerDecoder`].
 pub fn decode_server(bytes: &[u8]) -> Result<ServerMsg, WireError> {
+    decode_frame(bytes, None)
+}
+
+pub(crate) fn decode_frame(
+    bytes: &[u8],
+    baseline: Option<&crate::delta::Baseline>,
+) -> Result<ServerMsg, WireError> {
     let (opcode, mut reader) = envelope(bytes, Direction::Server)?;
     let message = match opcode {
         WELCOME => ServerMsg::Welcome(reader.take()?),
         REGION_BEGIN => ServerMsg::RegionBegin(reader.take()?),
         SNAPSHOT => ServerMsg::Snapshot(decode_snapshot(&mut reader)?),
+        crate::delta::SNAPSHOT_DELTA => {
+            let base = baseline.ok_or(WireError::UnexpectedMessage)?;
+            ServerMsg::Snapshot(crate::delta::decode(base, &mut reader)?)
+        }
         INTENT_RESULT => {
             let (client_seq, code): (u64, u8) = reader.take()?;
             ServerMsg::IntentResult(IntentResult {
@@ -426,6 +457,8 @@ pub fn decode_server(bytes: &[u8]) -> Result<ServerMsg, WireError> {
         FARM_NOTICE => ServerMsg::FarmNotice(reader.take()?),
         REWARD_NOTICE => ServerMsg::RewardNotice(RewardNotice::decode(&mut reader)?),
         APPEARANCE => ServerMsg::Appearance(AppearanceNotice::decode(&mut reader)?),
+        RANCH_BOARD => ServerMsg::RanchBoard(crate::RanchBoard::decode(&mut reader)?),
+        RANCH => ServerMsg::Ranch(crate::RanchView::decode(&mut reader)?),
         _ => return Err(WireError::UnknownOpcode),
     };
     reader.finish()?;
@@ -444,6 +477,8 @@ impl ServerMsg {
             }
             Self::RewardNotice(notice) => notice.validate(),
             Self::Appearance(notice) => notice.validate(),
+            Self::RanchBoard(board) => board.validate(),
+            Self::Ranch(view) => view.validate(),
             Self::Forage(view) => view.validate(),
             Self::Vault(view) => view.validate(),
             Self::Market(view) => view.validate(),
@@ -578,7 +613,7 @@ fn validate_row_count(count: usize) -> Result<(), WireError> {
     }
 }
 
-fn encode_snapshot(writer: &mut Writer, snapshot: &Snapshot) -> Result<(), WireError> {
+fn write_snapshot(writer: &mut Writer, snapshot: &Snapshot) -> Result<(), WireError> {
     let row_count = u16::try_from(snapshot.rows.len()).map_err(|_| WireError::InvalidCount)?;
     writer.append(&SnapshotHeader {
         region_epoch: snapshot.region_epoch,

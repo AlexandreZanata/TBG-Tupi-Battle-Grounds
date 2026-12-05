@@ -31,7 +31,10 @@ BEGIN
         SELECT o.item_id, d.max_durability, (v.carried & (1 << o.ordinal)) <> 0 AS carried
         FROM tbg_origins.outpost_weapon_ordinals o
         JOIN tbg_origins.item_definitions d USING (item_id)
-        WHERE (v.entitled & (1 << o.ordinal)) <> 0
+        -- Historical masks only ever meant the seven ECO04 weapons (ordinals 0-6; the old
+        -- default 65535 sets every bit): later models such as the ADR-0049 apprentice weapons
+        -- are never a legacy entitlement.
+        WHERE (v.entitled & 127 & (1 << o.ordinal)) <> 0
         ORDER BY 3 DESC, o.ordinal
     LOOP
         CONTINUE WHEN EXISTS (

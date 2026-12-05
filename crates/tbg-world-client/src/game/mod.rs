@@ -30,6 +30,7 @@ pub(crate) mod i18n;
 mod ik;
 pub(crate) mod input;
 mod input_orders;
+mod interfaces;
 pub(crate) mod lab_motion;
 pub(crate) mod lab_mount;
 pub(crate) mod lab_timeline;
@@ -43,6 +44,7 @@ mod market;
 mod motion_trace;
 mod mount_gear;
 mod mount_profile;
+pub(crate) use mount_profile::{held_weapon, starter_steed};
 mod mount_status;
 mod mounting;
 #[cfg(not(target_arch = "wasm32"))]
@@ -53,6 +55,7 @@ mod orders;
 mod pose_order;
 mod presentation;
 mod profiling;
+mod ranch;
 mod riders;
 mod roster;
 mod scene;
@@ -204,6 +207,10 @@ pub(super) struct GameFrame {
     /// ECO05: the stable's gear view and the last gear request's result.
     pub gear: Option<std::sync::Arc<tbg_world_protocol::GearView>>,
     pub gear_result: Option<ResultCode>,
+    /// ADR-0052: the buyer's ranch view, the last ranch request's result and the public board.
+    pub ranch: Option<std::sync::Arc<tbg_world_protocol::RanchView>>,
+    pub ranch_result: Option<ResultCode>,
+    pub ranch_board: Option<std::sync::Arc<tbg_world_protocol::RanchBoard>>,
     /// ECO04: the carried weapon instances, live durability and the armed position.
     pub arsenal: Option<std::sync::Arc<tbg_world_protocol::ArsenalView>>,
     /// ECO06: the owner's life view (both bodies, cooldowns, record, loot, last death) and
@@ -358,6 +365,8 @@ pub fn run(
                 autofarm::setup,
                 stable::setup,
                 city::setup,
+                ranch::inspect_setup,
+                ranch::trade_setup,
                 vault::setup,
                 market::setup,
                 workshop::setup,
@@ -374,20 +383,32 @@ pub fn run(
                 market::update.after(publish).before(hunter_bag::update),
                 workshop::update.after(publish).before(hunter_bag::update),
                 mount_gear::update.after(publish).before(hunter_bag::update),
+                ranch::trade.after(publish).before(hunter_bag::update),
             ),
         )
         // Retire counter actors before the asset systems inspect their sockets and mesh children.
         .add_systems(PreUpdate, city::dress)
+        .init_resource::<ranch::Ranch>()
+        .add_systems(
+            PreUpdate,
+            (ranch::refresh, (ranch::exhibits, ranch::hands)).chain(),
+        )
+        .add_systems(
+            Update,
+            (ranch::inspect.after(city::route), ranch::inspect_card).chain(),
+        )
         .add_systems(Update, city::route.before(map::input))
         .add_systems(
             Update,
             (
-                city::chimney_smoke.after(world_dressing::update),
+                city::work_plumes.after(world_dressing::update),
+                city::work_sounds,
                 city::paint
                     .after(vault::update)
                     .after(market::update)
                     .after(workshop::update)
                     .after(mount_gear::update)
+                    .after(ranch::trade)
                     .after(stable::update)
                     .after(farmers::update),
             ),
@@ -403,6 +424,13 @@ pub fn run(
         .init_resource::<orders::Orders>()
         .init_resource::<mounting::Mounting>()
         .init_resource::<bodies::Bodies>()
+        .init_resource::<scene::FittedMeshes>()
+        .add_systems(
+            Update,
+            (scene::invalidate_pick_rigs, scene::build_pick_rigs)
+                .chain()
+                .after(bodies::update),
+        )
         .init_resource::<effects::ImpactTiming>()
         .init_resource::<cues::PresentationCues>()
         .init_resource::<ik::MotionPerfStats>()
@@ -469,11 +497,11 @@ pub fn run(
                     )
                         .chain(),
                     hud::progress,
-                    hunter_bag::update,
+                    (hunter_bag::update, hunter_bag::refresh_live).chain(),
                     autofarm::scan_nearby,
                     autofarm::update_panel.run_if(map::world_input_enabled),
                     autofarm::drive_autopilot,
-                    stable::update,
+                    (stable::cards, stable::update).chain(),
                     farmers::update,
                     settings::panel::update,
                     (

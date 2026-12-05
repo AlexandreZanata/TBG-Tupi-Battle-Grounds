@@ -4,7 +4,7 @@ use std::collections::BTreeSet;
 
 use super::super::definition::{
     AttackDefinition, CreatureDefinition, PadRole, PassageDefinition, RegionDefinition,
-    RegionSource,
+    RegionSource, StructureKind,
 };
 use super::super::geometry::Area;
 use super::super::{CatalogError, CatalogErrorClass as Error, valid_key};
@@ -109,6 +109,18 @@ fn validate_structures(region: &RegionSource) -> Result<(), CatalogError> {
                 Error::InvalidGeometry,
                 &region.id,
                 "structures.position",
+            ));
+        }
+        // An enclosure's fence is authoritative: its footprint is exactly one obstacle.
+        let enclosed = structure.kind != StructureKind::Enclosure
+            || structure
+                .footprint
+                .is_some_and(|footprint| region.obstacles.contains(&footprint));
+        if !enclosed {
+            return Err(invalid(
+                Error::InvalidGeometry,
+                &region.id,
+                "structures.enclosure",
             ));
         }
         if let Some(footprint) = structure.footprint

@@ -53,6 +53,15 @@ pub(super) fn samples(service: &str, tab: &str, l: Locale) -> Vec<Sample> {
         ("frontier_forge", _) => items(l, &["animal_bone", "frontier_armor", "frontier_weapon"]),
         ("mount_artisan" | "mount_stable", "armor") => Vec::new(),
         ("mount_artisan" | "mount_stable", "accessories") => Vec::new(),
+        ("grand_ranch", "exhibits") => {
+            use tbg_world_core::content::ExhibitFamily as F;
+            let name = |family| super::super::ranch::family_name(l, family);
+            vec![
+                sample("ui/icons/raptor_forest.png", name(F::Raptor)),
+                sample("ui/icons/carnotaurus_forest.png", name(F::Carnotaurus)),
+                sample("ui/icons/ankylosaurus_moss.png", name(F::Ankylosaurus)),
+            ]
+        }
         ("mount_artisan" | "mount_stable", "skins") => vec![
             sample(
                 "ui/icons/carnotaurus_crimson.png",
@@ -65,7 +74,12 @@ pub(super) fn samples(service: &str, tab: &str, l: Locale) -> Vec<Sample> {
         ],
         ("mount_artisan" | "mount_stable", _) => items(
             l,
-            &["raptor_saddle", "carnotaurus_saddle", "ankylosaurus_saddle"],
+            &[
+                "raptor_saddle",
+                "parasaurolophus_saddle",
+                "triceratops_saddle",
+                "carnotaurus_saddle",
+            ],
         ),
         ("explorer_lodge", "available") => super::super::hunter_bag::settlement_quest_names(l)
             .into_iter()
@@ -97,6 +111,15 @@ pub(super) fn samples(service: &str, tab: &str, l: Locale) -> Vec<Sample> {
 /// Explain the selected future capability without projecting a balance, price, queue or outcome.
 pub(super) fn purpose(service: &str, tab: &str, l: Locale) -> &'static str {
     let (pt, en) = match (service, tab) {
+        // ADR-0052: every animal in an exhibit pen is a real individual on sale.
+        ("grand_ranch", "exhibits") => (
+            "Visite os currais: cada animal à venda tem uma placa junto à cerca. Compre com Tainá.",
+            "Visit the pens: every animal on sale has a plaque by the fence. Buy from Tainá.",
+        ),
+        ("grand_ranch", "breeding") => (
+            "O berçário está reservado para a futura criação de montarias.",
+            "The nursery is reserved for future mount breeding.",
+        ),
         ("resource_market", "buy") => (
             "Consulte materiais do comércio da fronteira.",
             "Browse goods from frontier merchants.",

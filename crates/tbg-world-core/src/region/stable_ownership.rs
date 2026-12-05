@@ -44,7 +44,7 @@ impl Character {
 
     pub(super) fn owns_stable_mount(&self, key: &str) -> bool {
         if self.roster {
-            return self.individuals.contains_key(key);
+            return self.individual_of_coat(key).is_some();
         }
         SPECIES
             .iter()
@@ -61,18 +61,14 @@ impl RegionState {
     ) -> Result<Vec<(&'static str, u32)>, WorldError> {
         let character = self.entity(handle)?.character()?;
         if character.roster {
-            // ADR-0035: the server's roster is the ownership; each animal keeps its own XP.
+            // ADR-0035: the server's roster is the ownership. One row per owned coat, with the
+            // experience of the individual a coat choice would take (ADR-0052).
             return Ok(SPECIES
                 .iter()
                 .flat_map(|coats| coats.iter())
-                .filter(|key| character.individuals.contains_key(**key))
-                .map(|key| {
-                    let xp = if *key == character.mount_key {
-                        character.experience
-                    } else {
-                        character.stabled_experience.get(*key).copied().unwrap_or(0)
-                    };
-                    (*key, xp)
+                .filter_map(|key| {
+                    let id = character.individual_of_coat(key)?;
+                    Some((*key, character.experience_of(id)))
                 })
                 .collect());
         }

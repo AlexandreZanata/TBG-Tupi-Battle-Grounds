@@ -1,5 +1,6 @@
 //! The creator's working state: the draft recipe, its starting preset, the open tab, an optional
-//! comparison snapshot and the portrait view. Every edit keeps the draft a valid recipe.
+//! comparison snapshot, the undo and redo history and the portrait view. Every edit keeps the
+//! draft a valid recipe.
 
 use std::time::{SystemTime, UNIX_EPOCH};
 
@@ -54,6 +55,9 @@ impl Tab {
     }
 }
 
+/// How many earlier looks undo can step back through.
+const HISTORY: usize = 64;
+
 #[derive(Clone, Debug)]
 pub(in crate::launcher) struct Creator {
     pub(in crate::launcher) mode: CreatorMode,
@@ -65,6 +69,13 @@ pub(in crate::launcher) struct Creator {
     /// The portrait shows the snapshot instead of the draft.
     before: bool,
     seed: u32,
+    /// Earlier drafts, oldest first; undo returns to the last one.
+    past: Vec<CharacterAppearance>,
+    /// Drafts undone since the last edit, most recently undone last.
+    future: Vec<CharacterAppearance>,
+    /// The slider the current gesture moves: a drag, a held arrow key or repeated − and +
+    /// presses fold into one history step until another control is used or the drag ends.
+    gesture: Option<Slider>,
 }
 
 impl Default for Creator {
@@ -85,6 +96,9 @@ impl Creator {
             snapshot: None,
             before: false,
             seed: clock_seed(),
+            past: Vec::new(),
+            future: Vec::new(),
+            gesture: None,
         }
     }
 
@@ -128,7 +142,7 @@ impl Creator {
             return false;
         };
         *slot = value.min(SLIDER_MAX);
-        self.commit(next)
+        self.commit(next, Some(slider))
     }
 
     pub(in crate::launcher) fn step(&mut self, slider: Slider, delta: i16) -> bool {
@@ -140,14 +154,17 @@ impl Creator {
     pub(in crate::launcher) fn pick(&mut self, feature: Feature, value: u8) -> bool {
         let mut next = self.draft;
         *feature.slot(&mut next) = value;
-        self.commit(next)
+        self.commit(next, None)
     }
 
     pub(in crate::launcher) fn set_frame(&mut self, frame: BodyFrame) -> bool {
-        self.commit(CharacterAppearance {
-            frame,
-            ..self.draft
-        })
+        self.commit(
+            CharacterAppearance {
+                frame,
+                ..self.draft
+            },
+            None,
+        )
     }
 
     /// Starts over from another preset; it also becomes the target of [`Self::restore`].
@@ -156,12 +173,12 @@ impl Creator {
             return false;
         }
         self.preset = preset;
-        self.commit(catalog().preset(usize::from(preset)));
+        self.commit(catalog().preset(usize::from(preset)), None);
         true
     }
 
     pub(in crate::launcher) fn restore(&mut self) -> bool {
-        self.commit(catalog().preset(usize::from(self.preset)))
+        self.commit(catalog().preset(usize::from(self.preset)), None)
     }
 
     /// A plausible random look that keeps the current preset as its provenance.
@@ -174,7 +191,48 @@ impl Creator {
         });
         self.seed = state;
         next.preset = self.preset;
-        self.commit(next)
+        self.commit(next, None)
+    }
+
+    /// Ends the current slider gesture: the next edit starts a new history step.
+    pub(in crate::launcher) fn seal(&mut self) {
+        self.gesture = None;
+    }
+
+    /// Returns to the look before the last edit; `false` when there is none.
+    pub(in crate::launcher) fn undo(&mut self) -> bool {
+        let Some(earlier) = self.past.pop() else {
+            return false;
+        };
+        self.future.push(self.draft);
+        self.revisit(earlier);
+        true
+    }
+
+    /// Reapplies the last undone look; `false` when nothing was undone since the last edit.
+    pub(in crate::launcher) fn redo(&mut self) -> bool {
+        let Some(later) = self.future.pop() else {
+            return false;
+        };
+        self.past.push(self.draft);
+        self.revisit(later);
+        true
+    }
+
+    pub(in crate::launcher) fn can_undo(&self) -> bool {
+        !self.past.is_empty()
+    }
+
+    pub(in crate::launcher) fn can_redo(&self) -> bool {
+        !self.future.is_empty()
+    }
+
+    /// Shows a look from the history; its preset becomes the one Restore returns to.
+    fn revisit(&mut self, recipe: CharacterAppearance) {
+        self.draft = recipe;
+        self.preset = recipe.preset;
+        self.before = false;
+        self.gesture = None;
     }
 
     /// The first press keeps a snapshot of the draft; later presses swap the portrait between
@@ -200,12 +258,24 @@ impl Creator {
     }
 
     /// Accepts only a recipe that validates against the shipped catalog. An edit always shows
-    /// the draft again, so the change is visible. Returns whether anything shown changed.
-    fn commit(&mut self, next: CharacterAppearance) -> bool {
+    /// the draft again, so the change is visible, and is recorded for undo: edits of one slider
+    /// gesture share one step. Returns whether anything shown changed.
+    fn commit(&mut self, next: CharacterAppearance, gesture: Option<Slider>) -> bool {
         if next.validate(&catalog().limits()).is_err() {
             return false;
         }
-        let changed = next != self.draft || self.before;
+        let edited = next != self.draft;
+        if edited {
+            if gesture.is_none() || gesture != self.gesture {
+                if self.past.len() == HISTORY {
+                    self.past.remove(0);
+                }
+                self.past.push(self.draft);
+            }
+            self.future.clear();
+            self.gesture = gesture;
+        }
+        let changed = edited || self.before;
         self.draft = next;
         self.before = false;
         changed
@@ -278,5 +348,38 @@ mod tests {
         assert_eq!(*creator.recipe(), catalog().preset(2));
         assert!(creator.choose_preset(4) && creator.recipe().preset == 4);
         assert!(!creator.choose_preset(6));
+    }
+
+    #[test]
+    fn creator_history_undoes_and_redoes_each_action_and_folds_a_slider_gesture() {
+        let mut creator = Creator::new(CreatorMode::Onboarding, 0);
+        let start = *creator.recipe();
+        assert!(!creator.can_undo() && !creator.undo());
+        // One drag: many values, one step.
+        for value in [60, 70, 80, 90] {
+            creator.set_slider(Slider::Body(2), value);
+        }
+        creator.seal();
+        let dragged = *creator.recipe();
+        creator.pick(Feature::HairStyle, 5);
+        let picked = *creator.recipe();
+        creator.choose_preset(4);
+        let preset = *creator.recipe();
+        assert!(creator.undo());
+        assert_eq!((*creator.recipe(), creator.preset()), (picked, 0));
+        assert!(creator.undo());
+        assert_eq!(*creator.recipe(), dragged);
+        assert!(creator.undo());
+        assert_eq!(*creator.recipe(), start);
+        assert!(!creator.undo());
+        assert!(creator.redo() && creator.redo() && creator.redo());
+        assert_eq!((*creator.recipe(), creator.preset()), (preset, 4));
+        assert!(!creator.can_redo());
+        // A new edit after undo drops the undone looks.
+        creator.undo();
+        creator.step(Slider::Face(0), 5);
+        assert!(!creator.can_redo());
+        creator.undo();
+        assert_eq!(*creator.recipe(), picked);
     }
 }

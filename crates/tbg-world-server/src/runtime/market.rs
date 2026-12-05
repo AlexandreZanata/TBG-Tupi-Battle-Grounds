@@ -45,8 +45,10 @@ fn resolve(
         buy: service.offers("buy"),
         sell: service.offers("sell"),
         barter: service.offers("barter"),
+        orders: service.offers("orders"),
     };
-    (counter.buy || counter.sell || counter.barter).then(|| (merchant.id.clone(), counter))
+    (counter.buy || counter.sell || counter.barter || counter.orders)
+        .then(|| (merchant.id.clone(), counter))
 }
 
 impl Pending {

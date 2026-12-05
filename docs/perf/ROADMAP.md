@@ -35,8 +35,9 @@ server's AOI (C006, 32 m cells, 48 m enter and 56 m exit).
   FPS; main's High ran 17–22 FPS there.
   **Regions alone, met (2026-12-05):** 64.7, 70.1, 69.3 and 70.7 FPS on
   average, and no run below 62.9 FPS. **25 players, not met:** 41.4 FPS,
-  up from 37.4. The next lossless steps are a GPU skin cache and a leaner
-  Low lighting path; each needs its own phase
+  up from 37.4. A GPU skin cache stopped at its payoff probe (PERF14): the
+  depth passes are bound by crowd geometry, not by skinning math. The next
+  lossless step is a leaner Low lighting path, in its own phase
   ([evidence](evidence/CROWDS-AND-SERVER-2026-12-05.md#goal-check-on-the-igpu)).
 - **Full world on one server.** All four regions full (256 players, 64 per
   region), every region crowded into one plaza: **owner tick p99 at most
@@ -108,6 +109,7 @@ Each phase reuses the owning module named below; none duplicates P, AF or SR wor
 | PERF11 | VPS preparation | ADR-0023 | Done |
 | PERF12 | Classic retirement and Origins publication | ADR-0023 | Done (protected preview) |
 | PERF13 | Consolidation and report | Reviewer | After a crowd profile and Windows/web |
+| PERF14 | GPU skin cache: skin each vertex once per frame | Vendored `third_party/bevy_pbr` | Stopped at the SC00 gate 2026-12-05: a no-skinning probe recovered 1.1 ms of the 2.0 ms required at 25 players ([spec](../phases/PERF14-GPU-SKIN-CACHE.md), [report](../phases/PERF14-REPORT.md), [handoff](../phases/PERF14-HANDOFF.md)) |
 
 Optimizations land only with before/after measurements of the same scene,
 resolution, build and machine.

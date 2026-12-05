@@ -22,5 +22,5 @@ pub(in crate::launcher) use names::{height, preset_name};
 pub(in crate::launcher) use refresh::refresh;
 pub(in crate::launcher) use request::{identity, onboard_fields};
 pub(in crate::launcher) use slider_input::{drag, keys};
-pub(in crate::launcher) use stage::{mirror, steer};
+pub(in crate::launcher) use stage::{Stage, mirror, steer};
 pub(in crate::launcher) use state::{Creator, CreatorMode, Tab};

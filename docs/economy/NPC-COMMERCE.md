@@ -193,9 +193,25 @@ After no reply, retrying repeats the same revision, so it is safe. The balance c
 2. **Merchant:** add `content/backend/shops/<merchant>.json` with `merchant.service_id` set to that service, then add the file to `content/backend/manifest.json` (bytes and sha256) and bump the manifest revision. Update the region file's sha256 in `content/catalog.json` if the region changed.
 3. **Prices:** respect ECO02-A1. Start rare goods with tiny stock and a low maximum.
 4. **`migrate`:** it binds the merchant, seeds the stock and funds the treasury once.
-5. **Client:** it finds the counter by capability. A new panel style needs code only when the counter offers something other than buy, sell or barter.
+5. **Client:** it finds the counter by capability. A new panel style needs code only when the counter offers something other than buy, sell, barter or orders.
 
 No Rust change is needed for a new merchant, item or barter.
+
+## Regional production (ECO07)
+
+Implemented and integrated (ADR-0050); values in [`GAME-DESIGN.md`](../GAME-DESIGN.md#backend-economy-and-authority-rules-proposed).
+
+- **Production on the stock row.** A trade's optional `production {per_hour, capacity}` is bound to its `npc_shop_stock` row at `migrate`. Every reader that locks the row applies `min(capacity, previous + elapsed × rate)` in unit-milliseconds with the database clock, writes the remainder and never moves the clock backwards. Consumption (`per_hour` < 0) drains toward zero. A view projects the level without writing it. `produced_total` keeps the stock-versus-history report balanced. A changed rate settles what the old rate earned first.
+- **Orders.** `merchant.orders[]` hold a request (a good the merchant does not trade), `reward_coins` and/or `reward_items` (taken from the shelf), `lots_per_cycle`, `lots_per_character` and `cycle_hours`. A delivery settles in the commerce lock order: stock rows, `merchant_order_cycles`, then the wallet. It writes receipt kind `order` with the cycle, so the per-character count comes from receipts. **ECO07-A3** refuses an order whose rewards are worth more than its request.
+- **Counters.** The Serraria, Pedreira and Mina stand in sanctuaries in their regions; the Curtume, Oficina de Fibras and Zélia's farm counter are in the capital. Their tabs are *Comprar*, *Vender*, *Trocar* and *Encomendas*. The map shows their icons, and the panel shows the NPC portrait, the place title, each good's rate (`+30/h`), lots left, the player's lots and the time to the cycle's end.
+
+## Dinosaur commerce (ADR-0052)
+
+Implemented and integrated ([ADR-0052](../decisions/ADR-0052-dinosaur-commerce.md)). Values are in [`GAME-DESIGN.md`](../GAME-DESIGN.md#proposed--dinosaur-commerce-adr-0052).
+
+- **Goods are individuals.** The ranch sells `mount_instances` rows in custody (`ownership = 'stocked'`), never items. Stock, slots and restock live in `ranch_stock` and `ranch_families`. The policy file is `content/backend/ranch/grand_ranch.json`.
+- **Lock order.** The buyer's `character_progression` row (revision and replay), the family rows in family order (lazy restock), then the stock row and its `mount_instances` row `FOR UPDATE`, the bag slots, and the wallet through `settle_with_merchant` into the `grand_ranch` treasury. One transaction writes the hand-over, the history entry and the `ranch_receipts` row.
+- **Payment.** Coins, feed bundles (burned, never stocked), or half bundles plus the coin remainder. A bundle is never worth less than its coin price, so no buy-and-resell loop exists.
 
 ## Planned extensions (not implemented)
 

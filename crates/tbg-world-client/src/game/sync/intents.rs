@@ -194,6 +194,35 @@ impl ClientSync {
         }))
     }
 
+    /// ADR-0052: inspect the ranch or buy one listed individual at its quoted terms.
+    pub(in crate::game) fn prepare_ranch(
+        &self,
+        revision: u64,
+        action: tbg_world_protocol::RanchAction,
+        now: Duration,
+    ) -> Option<ClientMsg> {
+        self.can_intend(now).then_some(())?;
+        Some(ClientMsg::Intent(Intent {
+            client_seq: self.sequence.next_expected(),
+            region_epoch: self.view.region()?.region_epoch,
+            kind: IntentKind::Ranch { revision, action },
+        }))
+    }
+
+    /// ADR-0052: ride one owned individual, chosen by its MountInstanceId.
+    pub(in crate::game) fn prepare_select_individual(
+        &self,
+        instance_id: u64,
+        now: Duration,
+    ) -> Option<ClientMsg> {
+        self.can_intend(now).then_some(())?;
+        Some(ClientMsg::Intent(Intent {
+            client_seq: self.sequence.next_expected(),
+            region_epoch: self.view.region()?.region_epoch,
+            kind: IntentKind::SelectIndividual { instance_id },
+        }))
+    }
+
     pub(in crate::game) fn prepare_farm(
         &self,
         farmer: u8,
@@ -361,6 +390,24 @@ impl ClientSync {
                     .map_err(|_| SyncError::InvalidSequence)?;
                 self.last_gear = Some(seq);
                 self.gear_result = None;
+            }
+            ClientMsg::Intent(Intent {
+                kind: IntentKind::Ranch { revision, action },
+                ..
+            }) if self.prepare_ranch(*revision, *action, now).as_ref() == Some(message) => {
+                self.sequence
+                    .observe(message)
+                    .map_err(|_| SyncError::InvalidSequence)?;
+                self.last_ranch = Some(seq);
+                self.ranch_result = None;
+            }
+            ClientMsg::Intent(Intent {
+                kind: IntentKind::SelectIndividual { instance_id },
+                ..
+            }) if self.prepare_select_individual(*instance_id, now).as_ref() == Some(message) => {
+                self.sequence
+                    .observe(message)
+                    .map_err(|_| SyncError::InvalidSequence)?;
             }
             ClientMsg::Intent(Intent {
                 kind: IntentKind::Life { revision, action },

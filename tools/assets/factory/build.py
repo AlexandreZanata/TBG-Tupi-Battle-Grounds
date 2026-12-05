@@ -56,12 +56,17 @@ def inspect_lod(recipe, data, lod=0):
     if topology:
         expected["topology_sha256"] = topology
         expected["height_m"] = recipe["sections"]["anatomy"]["height_m"]
-    return glb_validator.inspect(data, expected, CONFIG["budgets"][recipe["type"]], LIMITS, lod)
+    return glb_validator.inspect(data, expected, budget_of(recipe), LIMITS, lod)
+
+
+def budget_of(recipe):
+    """The asset type's budget (ART-010), with any entries its template sets for itself."""
+    return {**CONFIG["budgets"][recipe["type"]], **TEMPLATES[recipe["template"]].get("budget", {})}
 
 
 def asset_size_findings(recipe, total_bytes):
     """All LOD files of one asset share a byte budget (ART-010)."""
-    limit = CONFIG["budgets"][recipe["type"]]["asset_bytes"]
+    limit = budget_of(recipe)["asset_bytes"]
     if total_bytes <= limit:
         return []
     return [{"code": "budget.exceeded", "severity": "error", "hint": "reduce the asset or revise ART-010 with evidence",

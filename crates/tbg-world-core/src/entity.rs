@@ -162,6 +162,29 @@ pub(crate) struct FaunaMember {
     pub(crate) slot: usize,
 }
 
+/// One owned dinosaur in a character's roster: its coat and the individual itself.
+#[derive(Clone, Debug, Eq, PartialEq, serde::Serialize, serde::Deserialize)]
+pub(crate) struct OwnedIndividual {
+    pub(crate) coat: String,
+    pub(crate) individual: crate::region::MountIndividual,
+    /// The coat's primary as the server named it (ADR-0052).
+    pub(crate) primary: bool,
+}
+
+/// Where the authority keeps one owned dinosaur's experience (ADR-0031, ADR-0052).
+#[derive(Clone, Debug, Eq, PartialEq, Ord, PartialOrd, serde::Serialize, serde::Deserialize)]
+pub enum MountLedger {
+    /// A legacy character's coat row.
+    Coat(String),
+    /// One individual. The coat's primary (the individual from before ADR-0052, never a
+    /// bought one) also keeps the coat row.
+    Instance {
+        id: u64,
+        coat: String,
+        primary: bool,
+    },
+}
+
 #[derive(Clone, serde::Serialize, serde::Deserialize)]
 pub(crate) struct Character {
     pub(crate) id: CharacterId,
@@ -189,9 +212,17 @@ pub(crate) struct Character {
     /// The ridden individual's armor; a rider on foot keeps it at zero.
     #[serde(default)]
     pub(crate) defense: u16,
-    /// Owned dinosaurs by coat key (ADR-0035); filled when the server admits a roster.
+    /// Owned dinosaurs by `MountInstanceId` (ADR-0035, ADR-0052); filled when the server
+    /// admits a roster. Two animals of one coat are two entries.
     #[serde(default)]
-    pub(crate) individuals: BTreeMap<String, crate::region::MountIndividual>,
+    pub(crate) individuals: BTreeMap<u64, OwnedIndividual>,
+    /// ADR-0052: the selected individual of a roster character; `mount_key` is its coat.
+    #[serde(default)]
+    pub(crate) mount_instance: Option<u64>,
+    /// ADR-0052: what each other owned individual earned, by instance. The selected one's
+    /// experience is `experience`. Legacy characters without a roster keep `stabled_experience`.
+    #[serde(default)]
+    pub(crate) instance_experience: BTreeMap<u64, u32>,
     /// Whether ownership comes from the server's roster rather than the legacy rules.
     #[serde(default)]
     pub(crate) roster: bool,
@@ -249,6 +280,8 @@ impl Character {
             natural_damage: None,
             defense: 0,
             individuals: BTreeMap::new(),
+            mount_instance: None,
+            instance_experience: BTreeMap::new(),
             roster: false,
             mount_level: 0,
             entitled_weapons: u16::MAX,
@@ -287,6 +320,8 @@ impl Character {
         self.carried_weapons = previous.carried_weapons;
         self.mount_key = previous.mount_key.clone();
         self.individuals = previous.individuals.clone();
+        self.mount_instance = previous.mount_instance;
+        self.instance_experience = previous.instance_experience.clone();
         self.roster = previous.roster;
         self.mount_level = previous.mount_level;
         self.entitled_weapons = previous.entitled_weapons;
@@ -302,14 +337,95 @@ impl Character {
         }
     }
 
-    /// Every mount's experience: the selected mount first, then the others by key.
-    pub(crate) fn mount_experience(&self) -> impl Iterator<Item = (&str, u32)> {
-        std::iter::once((self.mount_key.as_str(), self.experience)).chain(
-            self.stabled_experience
+    /// Every mount's experience: the selected mount first, then the others. A roster
+    /// character's rows name individuals (ADR-0052); a legacy one's name coats.
+    pub(crate) fn mount_experience(&self) -> Vec<(MountLedger, u32)> {
+        if self.roster && !self.individuals.is_empty() {
+            let selected = self.mount_instance.map(|id| (id, self.experience));
+            let others = self
+                .instance_experience
                 .iter()
-                .filter(|(_, experience)| **experience > 0)
-                .map(|(key, experience)| (key.as_str(), *experience)),
-        )
+                .filter(|(id, _)| Some(**id) != self.mount_instance)
+                .map(|(id, xp)| (*id, *xp));
+            return selected
+                .into_iter()
+                .chain(others)
+                .filter_map(|(id, xp)| Some((self.ledger_of(id)?, xp)))
+                .collect();
+        }
+        std::iter::once((MountLedger::Coat(self.mount_key.clone()), self.experience))
+            .chain(
+                self.stabled_experience
+                    .iter()
+                    .filter(|(_, experience)| **experience > 0)
+                    .map(|(key, experience)| (MountLedger::Coat(key.clone()), *experience)),
+            )
+            .collect()
+    }
+
+    /// Where one owned individual's experience is kept. The coat's primary also keeps the
+    /// coat's legacy row, as the only animal of that coat before ADR-0052 did.
+    fn ledger_of(&self, id: u64) -> Option<MountLedger> {
+        let owned = self.individuals.get(&id)?;
+        Some(MountLedger::Instance {
+            id,
+            coat: owned.coat.clone(),
+            primary: owned.primary,
+        })
+    }
+
+    /// The ridden or selected individual (ADR-0052).
+    pub(crate) fn ridden(&self) -> Option<crate::region::MountIndividual> {
+        self.mount_instance
+            .and_then(|id| self.individuals.get(&id))
+            .map(|owned| owned.individual)
+    }
+
+    pub(crate) fn ridden_instance(&self) -> Option<u64> {
+        self.ridden().map(|individual| individual.instance)
+    }
+
+    /// What one owned individual has earned.
+    pub(crate) fn experience_of(&self, id: u64) -> u32 {
+        if self.mount_instance == Some(id) {
+            self.experience
+        } else {
+            self.instance_experience.get(&id).copied().unwrap_or(0)
+        }
+    }
+
+    /// The coat's individual to take when a choice names only a coat: the selected one if
+    /// it has that coat, else the coat's primary, else its lowest instance. A raptor bought
+    /// from older stock never displaces the starter.
+    pub(crate) fn individual_of_coat(&self, coat: &str) -> Option<u64> {
+        if let Some(id) = self.mount_instance
+            && self.individuals.get(&id).is_some_and(|o| o.coat == coat)
+        {
+            return Some(id);
+        }
+        let mut of_coat = self.individuals.iter().filter(|(_, o)| o.coat == coat);
+        let lowest = of_coat.clone().next().map(|(id, _)| *id);
+        of_coat
+            .find(|(_, o)| o.primary)
+            .map(|(id, _)| *id)
+            .or(lowest)
+    }
+
+    /// ADR-0052. Leave the selected individual's experience with it and take up what `id`
+    /// earned. Selecting the selected one changes nothing.
+    pub(crate) fn select_individual(&mut self, id: u64) {
+        if self.mount_instance == Some(id) {
+            return;
+        }
+        let Some(coat) = self.individuals.get(&id).map(|owned| owned.coat.clone()) else {
+            return;
+        };
+        if let Some(previous) = self.mount_instance {
+            self.instance_experience.insert(previous, self.experience);
+        }
+        self.experience = self.instance_experience.remove(&id).unwrap_or(0);
+        self.mount_instance = Some(id);
+        self.mount_key = coat;
     }
 
     pub(crate) fn replace_control(&mut self, lease: Option<ControlLease>) {

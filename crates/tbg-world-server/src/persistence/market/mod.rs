@@ -1,8 +1,11 @@
-//! ECO02 Universal NPC Commerce at a city counter: one PostgreSQL transaction per request,
-//! the character's commerce revision as the operation identity, and a savepoint around every
-//! trade so a refusal changes nothing. The authority supplies the merchant and its reach.
+//! ECO02 Universal NPC Commerce at a counter: one PostgreSQL transaction per request, the
+//! character's commerce revision as the operation identity, and a savepoint around every trade
+//! so a refusal changes nothing. The authority supplies the merchant and its reach. ECO07 adds
+//! elapsed-time production on the stock rows and supply orders on the same settlement.
 mod admin;
 mod deal;
+mod orders;
+mod production;
 mod receipts;
 pub(crate) mod seed;
 mod stock;
@@ -23,6 +26,8 @@ pub(crate) struct Counter {
     pub buy: bool,
     pub sell: bool,
     pub barter: bool,
+    /// ECO07 supply orders.
+    pub orders: bool,
 }
 
 pub(crate) struct Request {
@@ -65,6 +70,8 @@ fn refusal(result: MarketResult) -> Option<&'static str> {
         MarketResult::MissingItems => "missing_items",
         MarketResult::Conflict => "conflict",
         MarketResult::Unavailable => "unavailable",
+        MarketResult::OrderFilled => "order_filled",
+        MarketResult::OrderLimit => "order_limit",
     })
 }
 

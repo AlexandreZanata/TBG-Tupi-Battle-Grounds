@@ -64,6 +64,9 @@ impl Database {
         crate::persistence::workshop::seed::check_bindings(&weapons, &hunting)?;
         crate::persistence::market::seed::seed(&tx, &hunting, i64::from(weapons.revision()))
             .await?;
+        // ADR-0052: every ranch counter has its treasury, restock clocks and first stock, once.
+        crate::persistence::ranch::seed::check_bindings(&weapons, &hunting)?;
+        crate::persistence::ranch::seed::seed(&tx, &weapons, &hunting).await?;
         tracing::info!(
             minted = report.minted,
             migrated = report.migrated,

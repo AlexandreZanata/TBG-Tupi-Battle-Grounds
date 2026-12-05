@@ -1,0 +1,42 @@
+{
+  "shops": [
+    {
+      "id": "frontier_tanner",
+      "name": "Inês, Tanner",
+      "region_id": "capital",
+      "price_revision": 1,
+      "merchant": {
+        "service_id": "frontier_tannery",
+        "owner_type": "system",
+        "owner_id": null,
+        "currency_key": "reward_token",
+        "pricing_mode": "catalog",
+        "stock_mode": "shared",
+        "initial_treasury": 3000,
+        "trades": [
+          { "id": "trade_treated_leather", "item_id": "treated_leather", "merchant_buy_price": 9, "merchant_sell_price": 26, "initial_stock": 10, "maximum_stock": 120, "production": { "per_hour": 8, "capacity": 60 } },
+          { "id": "trade_reinforced_leather", "item_id": "reinforced_leather", "merchant_buy_price": 13, "merchant_sell_price": 37, "initial_stock": 5, "maximum_stock": 80, "production": { "per_hour": 4, "capacity": 40 } },
+          { "id": "trade_fine_leather", "item_id": "fine_leather", "merchant_buy_price": 15, "merchant_sell_price": 44, "initial_stock": 3, "maximum_stock": 40, "production": { "per_hour": 2, "capacity": 16 } },
+          { "id": "trade_leather_strips", "item_id": "leather_strips", "merchant_buy_price": 2, "merchant_sell_price": 8, "initial_stock": 40, "maximum_stock": 300, "production": { "per_hour": 30, "capacity": 160 } },
+          { "id": "trade_leather_components", "item_id": "leather_components", "merchant_buy_price": 6, "merchant_sell_price": 18, "initial_stock": 15, "maximum_stock": 150, "production": { "per_hour": 10, "capacity": 60 } },
+          { "id": "trade_capybara_pelt", "item_id": "capybara_pelt", "merchant_buy_price": 3, "initial_stock": 0, "maximum_stock": 200, "production": { "per_hour": -12 } },
+          { "id": "trade_dinosaur_hide", "item_id": "dinosaur_hide", "merchant_buy_price": 6, "initial_stock": 0, "maximum_stock": 120, "production": { "per_hour": -6 } },
+          { "id": "trade_tree_bark", "item_id": "tree_bark", "merchant_buy_price": 1, "initial_stock": 0, "maximum_stock": 300, "production": { "per_hour": -30 } },
+          { "id": "trade_animal_bone", "item_id": "animal_bone", "merchant_buy_price": 3, "initial_stock": 0, "maximum_stock": 200, "production": { "per_hour": -10 } }
+        ],
+        "barters": [
+          { "id": "bones_for_components", "inputs": [{ "item_id": "animal_bone", "qty": 3 }], "outputs": [{ "item_id": "leather_components", "qty": 1 }] },
+          { "id": "pelt_for_strips", "inputs": [{ "item_id": "capybara_pelt", "qty": 1 }], "outputs": [{ "item_id": "leather_strips", "qty": 1 }] },
+          { "id": "hides_for_reinforced", "inputs": [{ "item_id": "dinosaur_hide", "qty": 3 }], "outputs": [{ "item_id": "reinforced_leather", "qty": 1 }] },
+          { "id": "strips_for_fine", "inputs": [{ "item_id": "leather_strips", "qty": 6 }], "outputs": [{ "item_id": "fine_leather", "qty": 1 }] }
+        ],
+        "orders": [
+          { "id": "tannery_liming", "request": { "item_id": "limestone", "qty": 6 }, "reward_coins": 10, "reward_items": [{ "item_id": "leather_strips", "qty": 2 }], "lots_per_cycle": 25, "lots_per_character": 8, "cycle_hours": 24 },
+          { "id": "tannery_vat_basalt", "request": { "item_id": "basalt_block", "qty": 4 }, "reward_coins": 4, "reward_items": [{ "item_id": "fine_leather", "qty": 1 }], "lots_per_cycle": 10, "lots_per_character": 3, "cycle_hours": 24 },
+          { "id": "tannery_sealing_resin", "request": { "item_id": "plant_resin", "qty": 4 }, "reward_coins": 5, "reward_items": [{ "item_id": "leather_components", "qty": 1 }], "lots_per_cycle": 15, "lots_per_character": 5, "cycle_hours": 24 },
+          { "id": "tannery_toxodon_hides", "request": { "item_id": "toxodon_hide", "qty": 2 }, "reward_coins": 8, "reward_items": [{ "item_id": "treated_leather", "qty": 1 }], "lots_per_cycle": 20, "lots_per_character": 6, "cycle_hours": 24 }
+        ]
+      }
+    }
+  ]
+}

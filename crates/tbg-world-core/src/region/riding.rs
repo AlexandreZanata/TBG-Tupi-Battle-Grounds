@@ -210,7 +210,7 @@ impl RegionState {
         let parked_hp = parked.vitals.hp;
         let (pose, key, profile) = (parked.pose, parked.content_key.clone(), parked.profile);
         if let Ok(actor) = self.entity_mut(handle).and_then(|e| e.character_mut())
-            && let Some(instance) = actor.individuals.get(&actor.mount_key).map(|i| i.instance)
+            && let Some(instance) = actor.ridden_instance()
         {
             actor.mount_health.entry(instance).or_default().hp = Some(parked_hp);
         }
@@ -250,7 +250,7 @@ impl RegionState {
         if let (Some(hp), Ok(actor)) = (
             parked_hp,
             self.entity_mut(handle).and_then(|e| e.character_mut()),
-        ) && let Some(instance) = actor.individuals.get(&actor.mount_key).map(|i| i.instance)
+        ) && let Some(instance) = actor.ridden_instance()
         {
             actor.mount_health.entry(instance).or_default().hp = Some(hp);
         }
@@ -305,17 +305,18 @@ impl RegionState {
         if let Some(mount) = parked {
             let _ = self.despawn(mount);
         }
-        if let Some(stable) = self
+        let stable = self
             .stable_mounts
             .iter()
-            .find(|entry| entry.key == mount_key)
-            .cloned()
-        {
-            if let Ok(entity) = self.entity_mut(handle) {
-                entity.content_key = stable.key;
-                entity.profile = stable.profile;
-                entity.vitals.max_hp = stable.max_hp;
-                entity.vitals.hp = entity.vitals.hp.min(stable.max_hp);
+            .any(|entry| entry.key == mount_key);
+        if stable {
+            if let Some(form) = self.line_form(&mount_key, experience).cloned()
+                && let Ok(entity) = self.entity_mut(handle)
+            {
+                entity.content_key = form.key;
+                entity.profile = form.profile;
+                entity.vitals.max_hp = form.max_hp;
+                entity.vitals.hp = entity.vitals.hp.min(form.max_hp);
             }
             return;
         }

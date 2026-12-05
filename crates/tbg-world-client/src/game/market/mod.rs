@@ -1,6 +1,7 @@
-//! ECO02 merchant counter: buy, sell and barter against the authority's private view. Prices,
-//! stock and balances shown are always the last confirmed ones; a request names the view's
-//! operation revision, so a retry after a lost reply can never pay or deliver twice.
+//! ECO02 merchant counter: buy, sell and barter, and ECO07 supply orders, against the
+//! authority's private view. Prices, stock, production and balances shown are always the last
+//! confirmed ones; a request names the view's operation revision, so a retry after a lost reply
+//! can never pay or deliver twice.
 
 mod layout;
 mod text;
@@ -9,7 +10,7 @@ pub(in crate::game) use text::when;
 use super::{GameCatalog, GameFrame, Link, Session, city, hunter_bag, i18n, send};
 use bevy::{prelude::*, ui::RelativeCursorPosition, window::PrimaryWindow};
 use std::{sync::Arc, time::Duration};
-use tbg_world_protocol::{MarketAction, MarketView, ResultCode};
+use tbg_world_protocol::{MAX_ORDER_LOTS, MarketAction, MarketView, ResultCode};
 
 /// The open tab's capability at the counter.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -18,6 +19,8 @@ pub(super) enum Mode {
     Buy,
     Sell,
     Barter,
+    /// ECO07: deliver goods to a limited supply order.
+    Orders,
 }
 
 impl Mode {
@@ -26,6 +29,7 @@ impl Mode {
             "buy" => Some(Self::Buy),
             "sell" => Some(Self::Sell),
             "barter" => Some(Self::Barter),
+            "orders" => Some(Self::Orders),
             _ => None,
         }
     }
@@ -46,7 +50,7 @@ pub(super) enum MarketButton {
 pub(in crate::game) struct MarketUi {
     pub open: bool,
     mode: Mode,
-    selected: [u8; 3],
+    selected: [u8; 4],
     quantity: u16,
     page: usize,
     history: bool,
@@ -116,6 +120,11 @@ impl MarketUi {
                 };
                 cap(fits(&b.inputs, true).min(fits(&b.outputs, false)).min(99))
             }),
+            Mode::Orders => view.orders.get(pick).map_or(0, |o| {
+                let held = o.owned / u16::from(o.request.quantity.max(1));
+                let mine = o.mine_limit.saturating_sub(o.mine);
+                o.lots_left.min(mine).min(held).min(MAX_ORDER_LOTS)
+            }),
         }
     }
 
@@ -143,6 +152,12 @@ impl MarketUi {
                 (usize::from(offer) < view.barters.len()).then_some(MarketAction::Barter {
                     offer,
                     times: quantity.min(99),
+                })
+            }
+            Mode::Orders => {
+                (usize::from(offer) < view.orders.len()).then_some(MarketAction::Deliver {
+                    order: offer,
+                    lots: quantity.min(MAX_ORDER_LOTS),
                 })
             }
         }

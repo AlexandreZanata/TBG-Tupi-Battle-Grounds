@@ -142,6 +142,8 @@ pub(in crate::game) fn pose(
             crate::game::mount_profile::MountFamily::Raptor => 16.0,
             crate::game::mount_profile::MountFamily::Carnotaurus => 12.0,
             crate::game::mount_profile::MountFamily::Ankylosaurus => 9.0,
+            crate::game::mount_profile::MountFamily::Parasaurolophus => 13.0,
+            crate::game::mount_profile::MountFamily::Triceratops => 10.0,
         };
         secondary.motion = MountMotionState {
             stride_phase: locomotion.stride_phase(),

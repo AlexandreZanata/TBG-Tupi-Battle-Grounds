@@ -40,6 +40,13 @@ impl Dressing {
         self.layout.as_ref().map(|layout| layout.height(at))
     }
 
+    /// Footprints of the dressed region's buildings, in meters.
+    pub(in crate::game) fn buildings(&self) -> &[Rect] {
+        self.layout
+            .as_ref()
+            .map_or(&[], |layout| layout.buildings.as_slice())
+    }
+
     /// Micro-habitats of the dressed region (ENV10), for ambient wildlife and spot ambience.
     pub(in crate::game) fn micro(&self) -> &[world_layout::MicroHabitat] {
         self.layout.as_ref().map_or(&[], |layout| &layout.micro)

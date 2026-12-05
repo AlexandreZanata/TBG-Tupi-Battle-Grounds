@@ -24,14 +24,15 @@ pub(super) async fn insert(
     merchant: &str,
     deal: &deal::Deal<'_>,
     tx_id: Option<&str>,
+    order_cycle: Option<i64>,
 ) -> Result<(), StorageError> {
     let items: Vec<&str> = deal.goods.iter().map(|(id, _)| *id).collect();
     let deltas: Vec<i32> = deal.goods.iter().map(|(_, d)| *d).collect();
     tx.execute(
         "INSERT INTO tbg_origins.merchant_receipts (world_id, character_id, revision, merchant_id,
              kind, offer_id, offer_index, quantity, unit_price, price_revision, item_id, items,
-             item_deltas, coins, tx_id)
-         VALUES (1, $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14::text::uuid)",
+             item_deltas, coins, tx_id, order_cycle)
+         VALUES (1, $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14::text::uuid, $15)",
         &[
             &who,
             &revision,
@@ -47,6 +48,7 @@ pub(super) async fn insert(
             &deltas,
             &deal.coins,
             &tx_id,
+            &order_cycle,
         ],
     )
     .await
@@ -71,6 +73,7 @@ fn view(row: &Row) -> MarketReceipt {
         kind: match row.get::<_, &str>(1) {
             "buy" => 1,
             "sell" => 2,
+            "order" => 4,
             _ => 3,
         },
         merchant: row.get(2),
@@ -133,6 +136,12 @@ pub(super) async fn replay(
         tbg_world_protocol::MarketAction::Barter { offer, times } => {
             Some(("barter", offer, i32::from(times), 0))
         }
+        // ECO07: the reward per lot is the catalog's; a removed order can only conflict.
+        tbg_world_protocol::MarketAction::Deliver { order, lots } => req
+            .shop()
+            .ok()
+            .and_then(|(_, m)| m.orders.get(usize::from(order)))
+            .map(|o| ("order", order, i32::from(lots), o.reward_coins)),
         _ => None,
     };
     let same = terms.is_some_and(|(kind, offer, quantity, price)| {

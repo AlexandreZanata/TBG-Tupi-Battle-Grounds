@@ -1,0 +1,40 @@
+{
+  "shops": [
+    {
+      "id": "basalt_quarryman",
+      "name": "Bruna, Basalt Quarrywoman",
+      "region_id": "river-basin",
+      "price_revision": 1,
+      "merchant": {
+        "service_id": "basalt_quarry",
+        "owner_type": "system",
+        "owner_id": null,
+        "currency_key": "reward_token",
+        "pricing_mode": "catalog",
+        "stock_mode": "shared",
+        "initial_treasury": 3000,
+        "trades": [
+          { "id": "trade_raw_stone", "item_id": "raw_stone", "merchant_buy_price": 1, "merchant_sell_price": 3, "initial_stock": 120, "maximum_stock": 900, "production": { "per_hour": 120, "capacity": 600 } },
+          { "id": "trade_flint", "item_id": "flint", "merchant_buy_price": 3, "merchant_sell_price": 8, "initial_stock": 40, "maximum_stock": 300, "production": { "per_hour": 40, "capacity": 200 } },
+          { "id": "trade_basalt_block", "item_id": "basalt_block", "merchant_buy_price": 5, "merchant_sell_price": 13, "initial_stock": 30, "maximum_stock": 250, "production": { "per_hour": 30, "capacity": 150 } },
+          { "id": "trade_cut_stone", "item_id": "cut_stone", "merchant_buy_price": 4, "merchant_sell_price": 11, "initial_stock": 20, "maximum_stock": 200, "production": { "per_hour": 20, "capacity": 100 } },
+          { "id": "trade_limestone", "item_id": "limestone", "merchant_buy_price": 2, "merchant_sell_price": 6, "initial_stock": 40, "maximum_stock": 300, "production": { "per_hour": 30, "capacity": 160 } },
+          { "id": "trade_mineral_fragments", "item_id": "mineral_fragments", "merchant_buy_price": 2, "merchant_sell_price": 7, "initial_stock": 20, "maximum_stock": 200, "production": { "per_hour": 15, "capacity": 90 } },
+          { "id": "trade_wood", "item_id": "wood", "merchant_buy_price": 2, "initial_stock": 0, "maximum_stock": 300, "production": { "per_hour": -30 } },
+          { "id": "trade_treated_wood", "item_id": "treated_wood", "merchant_buy_price": 4, "initial_stock": 0, "maximum_stock": 120, "production": { "per_hour": -10 } }
+        ],
+        "barters": [
+          { "id": "wood_for_stone", "inputs": [{ "item_id": "wood", "qty": 2 }], "outputs": [{ "item_id": "raw_stone", "qty": 3 }] },
+          { "id": "wood_for_basalt", "inputs": [{ "item_id": "wood", "qty": 3 }], "outputs": [{ "item_id": "basalt_block", "qty": 1 }] },
+          { "id": "planks_for_cut_stone", "inputs": [{ "item_id": "treated_wood", "qty": 1 }], "outputs": [{ "item_id": "cut_stone", "qty": 1 }] },
+          { "id": "stone_for_flint", "inputs": [{ "item_id": "raw_stone", "qty": 4 }], "outputs": [{ "item_id": "flint", "qty": 1 }] }
+        ],
+        "orders": [
+          { "id": "quarry_hoist_rope", "request": { "item_id": "fiber_rope", "qty": 2 }, "reward_coins": 3, "reward_items": [{ "item_id": "basalt_block", "qty": 2 }], "lots_per_cycle": 20, "lots_per_character": 6, "cycle_hours": 24 },
+          { "id": "quarry_iron_wedges", "request": { "item_id": "iron_ingot", "qty": 1 }, "reward_coins": 15, "lots_per_cycle": 15, "lots_per_character": 5, "cycle_hours": 24 },
+          { "id": "quarry_kiln_charcoal", "request": { "item_id": "charcoal", "qty": 4 }, "reward_items": [{ "item_id": "cut_stone", "qty": 1 }, { "item_id": "flint", "qty": 2 }], "lots_per_cycle": 12, "lots_per_character": 4, "cycle_hours": 24 }
+        ]
+      }
+    }
+  ]
+}

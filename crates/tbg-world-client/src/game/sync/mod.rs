@@ -82,6 +82,12 @@ pub(super) struct ClientSync {
     last_gear: Option<u64>,
     gear_result: Option<tbg_world_protocol::ResultCode>,
     gear: Option<std::sync::Arc<tbg_world_protocol::GearView>>,
+    /// ADR-0052: the latest ranch request, its result code, the buyer's private view and the
+    /// public stock board the authority pushes inside the ranch's region.
+    last_ranch: Option<u64>,
+    ranch_result: Option<tbg_world_protocol::ResultCode>,
+    ranch: Option<std::sync::Arc<tbg_world_protocol::RanchView>>,
+    ranch_board: Option<std::sync::Arc<tbg_world_protocol::RanchBoard>>,
     /// ECO04: the carried weapon instances with live durability, pushed by the authority.
     arsenal: Option<std::sync::Arc<tbg_world_protocol::ArsenalView>>,
     /// ECO06: the latest life request, its result code, the owner's life view (pushed by the
@@ -148,6 +154,10 @@ impl ClientSync {
             last_gear: None,
             gear_result: None,
             gear: None,
+            last_ranch: None,
+            ranch_result: None,
+            ranch: None,
+            ranch_board: None,
             arsenal: None,
             last_life: None,
             life_result: None,
@@ -299,6 +309,32 @@ impl ClientSync {
                     self.gear = Some(std::sync::Arc::new(view));
                 }
             }
+            ServerMsg::Ranch(view) => {
+                if self
+                    .view
+                    .region()
+                    .is_some_and(|r| r.region_epoch == view.epoch)
+                {
+                    // Only a confirmed view moves the purse; the client never adds coins.
+                    if self
+                        .wallet
+                        .is_none_or(|(_, revision)| revision <= view.wallet_revision)
+                    {
+                        self.wallet = Some((view.wallet, view.wallet_revision));
+                    }
+                    self.ranch = Some(std::sync::Arc::new(view));
+                }
+            }
+            // The public board is the same for every visitor; a newer revision replaces it.
+            ServerMsg::RanchBoard(board) => {
+                if self
+                    .ranch_board
+                    .as_ref()
+                    .is_none_or(|known| known.revision <= board.revision)
+                {
+                    self.ranch_board = Some(std::sync::Arc::new(board));
+                }
+            }
             ServerMsg::Stable(view) => {
                 self.stable = view.mounts;
                 self.individuals = view.individuals;
@@ -354,6 +390,21 @@ impl ClientSync {
             .back()?
             .rider
             .parked
+    }
+
+    /// The weapon in the explorer's hand, if it can fire: none on the claw slot (ADR-0049) and
+    /// none while the armed instance is broken, whatever the row still shows.
+    pub(in crate::game) fn usable_weapon(&self) -> Option<u8> {
+        let held = self
+            .local_row()
+            .map(|row| row.weapon_id)
+            .filter(|id| *id != tbg_world_core::NO_WEAPON)?;
+        let broken = self.arsenal.as_deref().is_some_and(|belt| {
+            belt.weapons
+                .get(usize::from(belt.armed))
+                .is_some_and(|card| card.durability == 0)
+        });
+        (!broken).then_some(held)
     }
 
     pub(super) fn local_key(&self) -> Option<EntityKey> {
@@ -523,6 +574,9 @@ impl ClientSync {
             workshop_result: self.craft_result,
             gear: self.gear.clone(),
             gear_result: self.gear_result,
+            ranch: self.ranch.clone(),
+            ranch_result: self.ranch_result,
+            ranch_board: self.ranch_board.clone(),
             arsenal: self.arsenal.clone(),
             life: self.life.clone(),
             wanted: self.wanted.clone(),

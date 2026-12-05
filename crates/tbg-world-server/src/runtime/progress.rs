@@ -1,9 +1,10 @@
-//! Durable experience of resident characters (ADR-0024, ADR-0031): one
-//! monotonic write per mount whenever the region's value passes the stored one.
+//! Durable experience of resident characters (ADR-0024, ADR-0031, ADR-0052): one
+//! monotonic write per ledger (an individual, or a coat for legacy characters) whenever
+//! the region's value passes the stored one.
 
 use std::{collections::BTreeMap, time::Duration};
 
-use tbg_world_core::{CharacterId, EntityHandle};
+use tbg_world_core::{CharacterId, EntityHandle, MountLedger};
 use tokio::sync::oneshot::{self, error::TryRecvError};
 use tokio::time::Instant;
 
@@ -12,20 +13,20 @@ use crate::persistence::{Database, StorageError};
 const RETRY_PERIOD: Duration = Duration::from_secs(1);
 
 struct Flight {
-    mount: String,
+    mount: MountLedger,
     experience: u32,
     receiver: oneshot::Receiver<Result<(), StorageError>>,
 }
 
 pub(crate) struct Progress {
-    /// The value PostgreSQL holds for each mount; a mount without a row holds zero.
-    saved: BTreeMap<String, u32>,
+    /// The value PostgreSQL holds for each ledger; a ledger without a row holds zero.
+    saved: BTreeMap<MountLedger, u32>,
     flight: Option<Flight>,
     retry_at: Instant,
 }
 
 impl Progress {
-    pub fn new(saved: impl IntoIterator<Item = (String, u32)>, now: Instant) -> Self {
+    pub fn new(saved: impl IntoIterator<Item = (MountLedger, u32)>, now: Instant) -> Self {
         Self {
             saved: saved.into_iter().collect(),
             flight: None,
@@ -33,37 +34,41 @@ impl Progress {
         }
     }
 
-    fn saved(&self, mount: &str) -> u32 {
+    fn saved(&self, mount: &MountLedger) -> u32 {
         self.saved.get(mount).copied().unwrap_or(0)
     }
 
     /// True once no write is in flight and every mount's value is stored.
-    pub(super) fn settled<'a>(&self, mut mounts: impl Iterator<Item = (&'a str, u32)>) -> bool {
-        self.flight.is_none() && mounts.all(|(mount, experience)| self.saved(mount) == experience)
+    pub(super) fn settled<'a>(
+        &self,
+        mut mounts: impl Iterator<Item = &'a (MountLedger, u32)>,
+    ) -> bool {
+        self.flight.is_none() && mounts.all(|(mount, experience)| self.saved(mount) == *experience)
     }
 
     /// Settle a finished write, then start one for the first mount the region is ahead on.
-    pub fn sync<'a>(
+    pub fn sync(
         &mut self,
         db: &Database,
         character: CharacterId,
         handle: EntityHandle,
-        mut mounts: impl Iterator<Item = (&'a str, u32)>,
+        mounts: &[(MountLedger, u32)],
         now: Instant,
     ) {
         if !self.land(now) || now < self.retry_at {
             return;
         }
-        let Some((mount, experience)) =
-            mounts.find(|(mount, experience)| *experience > self.saved(mount))
+        let Some((mount, experience)) = mounts
+            .iter()
+            .find(|(mount, experience)| *experience > self.saved(mount))
         else {
             return;
         };
-        match db.try_record_experience(handle.world, character, mount, experience) {
+        match db.try_record_experience(handle.world, character, mount.clone(), *experience) {
             Ok(receiver) => {
                 self.flight = Some(Flight {
-                    mount: mount.to_owned(),
-                    experience,
+                    mount: mount.clone(),
+                    experience: *experience,
                     receiver,
                 })
             }
@@ -99,11 +104,15 @@ impl Progress {
 mod tests {
     use super::*;
 
+    fn coat(key: &str) -> MountLedger {
+        MountLedger::Coat(key.to_owned())
+    }
+
     fn flight(mount: &str, experience: u32, outcome: Result<(), StorageError>) -> Flight {
         let (sender, receiver) = oneshot::channel();
         sender.send(outcome).ok();
         Flight {
-            mount: mount.to_owned(),
+            mount: coat(mount),
             experience,
             receiver,
         }
@@ -112,24 +121,27 @@ mod tests {
     #[tokio::test]
     async fn adr0031_every_mount_settles_on_its_own_stored_value() {
         let now = Instant::now();
-        let mut progress = Progress::new([("starter-mount".to_owned(), 120)], now);
-        let starter = [("starter-mount", 120)];
-        let both = [("carnotaurus-forest", 45), ("starter-mount", 120)];
-        assert!(progress.settled(starter.into_iter()));
+        let mut progress = Progress::new([(coat("starter-mount"), 120)], now);
+        let starter = [(coat("starter-mount"), 120)];
+        let both = [
+            (coat("carnotaurus-forest"), 45),
+            (coat("starter-mount"), 120),
+        ];
+        assert!(progress.settled(starter.iter()));
         assert!(
-            progress.settled([("ankylosaurus-moss", 0), ("starter-mount", 120)].into_iter()),
+            progress.settled([(coat("ankylosaurus-moss"), 0), (coat("starter-mount"), 120)].iter()),
             "a mount that never earned anything needs no row"
         );
         assert!(
-            !progress.settled(both.into_iter()),
+            !progress.settled(both.iter()),
             "another mount's unsaved gain keeps the character unsettled"
         );
 
         progress.flight = Some(flight("carnotaurus-forest", 45, Ok(())));
-        assert!(!progress.settled(both.into_iter()), "a write is in flight");
+        assert!(!progress.settled(both.iter()), "a write is in flight");
         assert!(progress.land(now));
-        assert!(progress.settled(both.into_iter()));
-        assert_eq!(progress.saved("starter-mount"), 120);
+        assert!(progress.settled(both.iter()));
+        assert_eq!(progress.saved(&coat("starter-mount")), 120);
 
         progress.flight = Some(flight(
             "carnotaurus-forest",
@@ -138,7 +150,7 @@ mod tests {
         ));
         assert!(progress.land(now));
         assert_eq!(
-            progress.saved("carnotaurus-forest"),
+            progress.saved(&coat("carnotaurus-forest")),
             45,
             "a failed write stores nothing"
         );

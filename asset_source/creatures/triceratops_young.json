@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "id": "triceratops_young",
+  "template": "triceratops_frill_v1",
+  "seed": 5211,
+  "anatomy": {
+    "stage": 0,
+    "length_m": 4.0
+  },
+  "appearance": {
+    "dorsal_r": 0.4,
+    "dorsal_g": 0.31,
+    "dorsal_b": 0.21,
+    "flank_r": 0.47,
+    "flank_g": 0.46,
+    "flank_b": 0.31,
+    "belly_r": 0.84,
+    "belly_g": 0.77,
+    "belly_b": 0.6,
+    "pattern_r": 0.26,
+    "pattern_g": 0.19,
+    "pattern_b": 0.13,
+    "accent_r": 0.7,
+    "accent_g": 0.44,
+    "accent_b": 0.27,
+    "eye_r": 0.78,
+    "eye_g": 0.55,
+    "eye_b": 0.18,
+    "keratin_r": 0.36,
+    "keratin_g": 0.3,
+    "keratin_b": 0.21,
+    "keratin_tip_r": 0.86,
+    "keratin_tip_g": 0.81,
+    "keratin_tip_b": 0.68,
+    "pattern_strength": 0.4,
+    "band_strength": 0.25,
+    "rim_strength": 0.3,
+    "scar_strength": 0.0,
+    "scale_size_mm": 18.0,
+    "scale_relief": 0.85
+  },
+  "placeholder": false,
+  "definitions": [
+    {
+      "kind": "mount",
+      "id": "triceratops"
+    }
+  ]
+}

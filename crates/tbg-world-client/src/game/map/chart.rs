@@ -66,6 +66,44 @@ fn relief(p: Vec2) -> ([u8; 3], f32) {
     )
 }
 
+/// A ranch pen on the chart (ADR-0051): a palisade outline around raked earth.
+fn yard(area: Rect, at: Vec2) -> [u8; 3] {
+    let edge = (at - area.min).min(area.max - at).min_element();
+    let rake = ((at.x + at.y) * 1.6).sin() * 6.;
+    if edge < 0.35 {
+        [92, 66, 40]
+    } else if edge < 0.65 {
+        [178, 141, 92]
+    } else {
+        [(138. + rake) as u8, (117. + rake) as u8, (79. + rake) as u8]
+    }
+}
+
+/// One dot per exhibit slot: filled where an animal is on show, a ring where the pen waits.
+fn exhibit_marks(art: &mut Canvas, region: &tbg_world_core::content::RegionDefinition) {
+    use tbg_world_core::content::PenStatus;
+    let Some(ranch) = region.ranch() else {
+        return;
+    };
+    for pen in ranch.pens() {
+        let open = pen.status() == PenStatus::Open;
+        for slot in pen.slots() {
+            let p = slot.position();
+            let c = Vec2::new(p.x_cm as f32, p.z_cm as f32) * 0.01;
+            art.layer(Rect::from_center_half_size(c, Vec2::splat(1.1)), |at| {
+                let d = at.distance(c);
+                let ink = if open {
+                    [236, 196, 120]
+                } else {
+                    [214, 204, 180]
+                };
+                let alpha = if open || d > 0.45 { (0.9 - d) * 5. } else { 0. };
+                (ink, alpha)
+            });
+        }
+    }
+}
+
 pub(super) fn paint(
     layout: &Layout,
     places: &[Landmark],
@@ -155,6 +193,10 @@ pub(super) fn paint(
     for &area in &layout.fences {
         art.layer(area, |_| ([183, 148, 99], 1.));
     }
+    for &area in &layout.enclosures {
+        art.layer(area, |at| (yard(area, at), 1.));
+    }
+    exhibit_marks(&mut art, region);
     // An outlined shield distinguishes a sanctuary even without the green/red tint.
     for zone in region.safe_zones() {
         let center = crate::game::world_layout::rect(*zone).center();

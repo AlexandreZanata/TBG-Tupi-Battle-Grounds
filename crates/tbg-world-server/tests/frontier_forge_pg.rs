@@ -75,17 +75,15 @@ async fn eco03_forge_refines_once_conserves_goods_and_mints_nothing() {
         (view.station.as_str(), view.revision, view.max_batch),
         ("capital_forge", 1, 20)
     );
-    // ADR-0042 adds the dinosaur hide, osteoderm and shell alternatives to the nine forge recipes.
-    assert_eq!(view.recipes.len(), 12);
+    // ADR-0042 adds the dinosaur hide, osteoderm, shell and tooth alternatives to the nine forge
+    // recipes; ADR-0050 adds copper fittings.
+    assert_eq!(view.recipes.len(), 14);
     let cat = view.catalog;
     let plate = recipe(&view, "bone_plate");
     let rope = recipe(&view, "fiber_rope");
     let ingot = recipe(&view, "iron_ingot");
-    assert_eq!(
-        view.recipes[usize::from(ingot)].status,
-        1,
-        "awaiting an ore source"
-    );
+    // ADR-0050: the Highland Mine is the ore source, so smelting is open.
+    assert_eq!(view.recipes[usize::from(ingot)].status, 0);
     assert_eq!((have(&view, "animal_bone"), view.wallet), (22, 30));
 
     // Refine five plates in one operation: 15 bones out, 5 plates in, no coins.
@@ -143,9 +141,10 @@ async fn eco03_forge_refines_once_conserves_goods_and_mints_nothing() {
         recipe: ingot,
         batch: 1,
     };
+    // Open, but this bag holds no ore.
     assert_eq!(
         alice.craft(2, cat, smelt).await.result,
-        CraftResult::Unavailable
+        CraftResult::MissingItems
     );
     let one = CraftAction::Craft {
         recipe: plate,

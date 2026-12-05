@@ -143,6 +143,8 @@ fn connected(service: &str, capability: &str) -> bool {
             | ("mount_stable", "mounts")
             | ("resource_farm", "farmer")
             | (_, "buy" | "sell" | "barter")
+            // ECO07: supply orders at productive establishments, on the same merchant.
+            | (_, "orders")
             | (_, "refine" | "components" | "recipes")
             | (_, "craft" | "upgrade" | "repair" | "gear")
             // ECO05: the stable installs and removes mount gear through its own service.
@@ -150,6 +152,8 @@ fn connected(service: &str, capability: &str) -> bool {
             // ECO06: the stable and the Botica recover and heal; the lodge pages the board.
             | ("mount_stable" | "frontier_apothecary", "recovery")
             | ("explorer_lodge", "wanted")
+            // ADR-0052: the ranch shows its stock and sells individual dinosaurs.
+            | ("grand_ranch", "exhibits" | "mount_trade")
     )
 }
 

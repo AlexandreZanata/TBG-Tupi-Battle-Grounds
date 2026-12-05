@@ -25,12 +25,26 @@ pub struct MountIndividual {
     pub saddled: bool,
 }
 
-/// The authored base of one owned coat: a stable-mount entry, or the starter line whose
-/// Evolution form follows its own experience.
+/// One owned dinosaur as the server admits it (ADR-0052): its coat, the individual and what
+/// it has earned. A character may own several of one coat.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct RosterEntry {
+    pub coat: String,
+    pub individual: MountIndividual,
+    pub experience: u32,
+    /// The coat's primary, named by the server: the individual that held the coat before
+    /// ADR-0052 and keeps its legacy row. A bought animal never is, whatever its number.
+    pub primary: bool,
+}
+
+/// The authored base of one owned coat: its species' natural attack and defense, and the
+/// (experience, max HP, step) of each form, which follows the coat's own experience.
+/// A species without Evolution forms has one form (ADR-0049).
 #[derive(Clone, Debug)]
-enum CoatBase {
-    Stable { max_hp: u16, step_cm: i32 },
-    Starter { forms: Vec<(u32, u16, i32)> },
+struct CoatBase {
+    damage: u16,
+    defense: u16,
+    forms: Vec<(u32, u16, i32)>,
 }
 
 /// The catalog's growth rules for every owned dinosaur: one canonical computation for the
@@ -40,8 +54,6 @@ pub struct MountGrowth {
     profile: GeneticsProfile,
     curve: GrowthCurve,
     ladder: LevelLadder,
-    defense: u16,
-    damage: u16,
     rarity: RarityThresholds,
     coats: std::collections::BTreeMap<String, CoatBase>,
 }
@@ -61,21 +73,31 @@ impl MountGrowth {
     pub fn from_catalog(catalog: &Catalog) -> Option<Self> {
         let genetics = catalog.genetics()?;
         let mount = catalog.mount();
-        let mut forms = vec![(0, mount.max_hp(), mount.step_cm())];
-        forms.extend(
-            mount
-                .evolution()
-                .iter()
-                .map(|stage| (stage.experience(), stage.max_hp(), mount.step_cm())),
+        let (damage, defense) = (
+            catalog.attack().tuning().damage_hp,
+            genetics.mounts().defense(),
         );
+        let line = |max_hp: u16, step: i32, stages: &[crate::content::EvolutionStage]| {
+            std::iter::once((0, max_hp, step))
+                .chain(stages.iter().map(|s| (s.experience(), s.max_hp(), step)))
+                .collect()
+        };
         let mut coats = std::collections::BTreeMap::new();
-        coats.insert(mount.key().to_owned(), CoatBase::Starter { forms });
+        coats.insert(
+            mount.key().to_owned(),
+            CoatBase {
+                damage,
+                defense,
+                forms: line(mount.max_hp(), mount.step_cm(), mount.evolution()),
+            },
+        );
         for stable in mount.stable_mounts() {
             coats.insert(
                 stable.key().to_owned(),
-                CoatBase::Stable {
-                    max_hp: stable.max_hp(),
-                    step_cm: stable.step_cm(),
+                CoatBase {
+                    damage: stable.natural_damage_hp().unwrap_or(damage),
+                    defense: stable.defense().unwrap_or(defense),
+                    forms: line(stable.max_hp(), stable.step_cm(), stable.evolution()),
                 },
             );
         }
@@ -83,8 +105,6 @@ impl MountGrowth {
             profile: *genetics.mount_profile()?,
             curve: *genetics.mount_curve()?,
             ladder: genetics.mounts().ladder(),
-            defense: genetics.mounts().defense(),
-            damage: catalog.attack().tuning().damage_hp,
             rarity: genetics.rarity(),
             coats,
         })
@@ -105,18 +125,17 @@ impl MountGrowth {
         genetics: CreatureGenetics,
         experience: u32,
     ) -> Option<MountPreview> {
-        let (max_hp, step_cm) = match self.coats.get(key)? {
-            CoatBase::Stable { max_hp, step_cm } => (*max_hp, *step_cm),
-            CoatBase::Starter { forms } => forms
-                .iter()
-                .rev()
-                .find(|(threshold, _, _)| *threshold <= experience)
-                .map(|(_, hp, step)| (*hp, *step))?,
-        };
+        let coat = self.coats.get(key)?;
+        let (max_hp, step_cm) = coat
+            .forms
+            .iter()
+            .rev()
+            .find(|(threshold, _, _)| *threshold <= experience)
+            .map(|(_, hp, step)| (*hp, *step))?;
         let base = BaseStats {
             max_hp,
-            damage: self.damage,
-            defense: self.defense,
+            damage: coat.damage,
+            defense: coat.defense,
             step_cm,
             run_step_cm: step_cm,
         };
@@ -207,15 +226,14 @@ impl RegionState {
     pub fn owned_mounts(&self, handle: EntityHandle) -> Result<Vec<OwnedMountView>, WorldError> {
         let character = self.entity(handle)?.character()?;
         let mut views = Vec::new();
-        for (key, individual) in &character.individuals {
-            let active = *key == character.mount_key && character.riding != Riding::Unmounted;
-            let experience = if *key == character.mount_key {
-                character.experience
-            } else {
-                character.stabled_experience.get(key).copied().unwrap_or(0)
-            };
-            let gear = self.gear_of(handle, individual.instance);
-            if let Some(view) = self.mount_view(key, *individual, experience, (active, gear)) {
+        for (id, owned) in &character.individuals {
+            let active =
+                character.mount_instance == Some(*id) && character.riding != Riding::Unmounted;
+            let experience = character.experience_of(*id);
+            let gear = self.gear_of(handle, *id);
+            if let Some(view) =
+                self.mount_view(&owned.coat, owned.individual, experience, (active, gear))
+            {
                 views.push(view);
             }
         }
@@ -224,35 +242,90 @@ impl RegionState {
     }
 
     /// Admit the server's roster. An empty roster leaves the explorer on foot with no
-    /// dinosaur; a roster without the selected key rides its first animal.
+    /// dinosaur. The spawn coat's primary (the starter itself) is selected, else that coat's
+    /// lowest individual, else the first animal; every individual brings its own experience
+    /// (ADR-0052).
     pub(crate) fn admit_roster(
         &mut self,
         handle: EntityHandle,
-        roster: &[(String, MountIndividual)],
+        roster: &[RosterEntry],
     ) -> Result<(), WorldError> {
-        let known: Vec<(String, MountIndividual)> = roster
+        let known: Vec<&RosterEntry> = roster
             .iter()
-            .filter(|(key, _)| self.is_stable_mount(key))
-            .cloned()
+            .filter(|entry| self.is_stable_mount(&entry.coat))
             .collect();
         let rider = self.rider.clone();
         let entity = self.entity_mut(handle)?;
         let actor = entity.character_mut()?;
         actor.roster = true;
-        actor.individuals = known.into_iter().collect();
-        if actor.individuals.is_empty() {
-            actor.riding = Riding::Unmounted;
-            actor.experience = 0;
-            if let Some(rider) = rider {
-                entity.content_key = rider.key;
-                entity.profile = rider.profile;
+        actor.stabled_experience.clear();
+        actor.mount_instance = None;
+        actor.individuals = known
+            .iter()
+            .map(|entry| {
+                let owned = crate::entity::OwnedIndividual {
+                    coat: entry.coat.clone(),
+                    individual: entry.individual,
+                    primary: entry.primary,
+                };
+                (entry.individual.instance, owned)
+            })
+            .collect();
+        actor.instance_experience = known
+            .iter()
+            .map(|entry| (entry.individual.instance, entry.experience))
+            .collect();
+        let chosen = actor
+            .individual_of_coat(&actor.mount_key.clone())
+            .or_else(|| actor.individuals.keys().next().copied());
+        match chosen {
+            None => {
+                actor.riding = Riding::Unmounted;
+                actor.experience = 0;
+                if let Some(rider) = rider {
+                    entity.content_key = rider.key;
+                    entity.profile = rider.profile;
+                }
             }
-        } else if !actor.individuals.contains_key(&actor.mount_key) {
-            let first = actor.individuals.keys().next().cloned().unwrap_or_default();
-            actor.swap_mount(&first);
+            Some(id) => {
+                actor.experience = actor.instance_experience.remove(&id).unwrap_or(0);
+                actor.mount_key = actor.individuals[&id].coat.clone();
+                actor.mount_instance = Some(id);
+            }
         }
         // ECO06: the pools start full until persistence installs the stored health.
         self.remount(handle);
+        Ok(())
+    }
+
+    /// ADR-0052: a dinosaur this character just acquired joins the live roster, unselected,
+    /// with what it earned before. An explorer on foot for good stays on foot until they
+    /// choose it at the Casa da Montaria. A coat the catalog does not offer is refused.
+    pub fn admit_individual(
+        &mut self,
+        handle: EntityHandle,
+        entry: &RosterEntry,
+    ) -> Result<(), WorldError> {
+        if !self.is_stable_mount(&entry.coat) {
+            return Err(WorldError::InvalidContent);
+        }
+        let actor = self.entity_mut(handle)?.character_mut()?;
+        if !actor.roster {
+            return Err(WorldError::InvalidRide);
+        }
+        let id = entry.individual.instance;
+        if actor.individuals.contains_key(&id) {
+            return Ok(());
+        }
+        actor.individuals.insert(
+            id,
+            crate::entity::OwnedIndividual {
+                coat: entry.coat.clone(),
+                individual: entry.individual,
+                primary: entry.primary,
+            },
+        );
+        actor.instance_experience.insert(id, entry.experience);
         Ok(())
     }
 
@@ -266,20 +339,19 @@ impl RegionState {
             return;
         };
         let ridden = (character.riding == Riding::Mounted)
-            .then(|| character.individuals.get(&character.mount_key))
+            .then(|| character.ridden())
             .flatten()
             .and_then(|individual| {
                 let gear = self.gear_of(handle, individual.instance);
                 self.mount_view(
                     &character.mount_key,
-                    *individual,
+                    individual,
                     character.experience,
                     (true, gear),
                 )
             });
         let mount_level = character
-            .individuals
-            .get(&character.mount_key)
+            .ridden()
             .and(self.mount_rules.as_ref())
             .map_or(0, |rules| rules.ladder().level_for(character.experience).0);
         let extent = entity.profile.half_extent_cm();

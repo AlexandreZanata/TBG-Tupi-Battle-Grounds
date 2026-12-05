@@ -40,6 +40,9 @@ const MOUNT_GEAR: u8 = 0x10;
 const LIFE: u8 = 0x11;
 const FARM: u8 = 0x0b;
 const SELECT_APPEARANCE: u8 = 0x0a;
+/// ADR-0052 wire 1.24: choose an owned individual; trade at the ranch counter.
+const SELECT_INDIVIDUAL: u8 = 0x12;
+const RANCH: u8 = 0x13;
 /// Largest weapon slot ID admitted on the wire before checking catalog membership.
 pub const MAX_WEAPON_ID: u8 = 15;
 /// The largest analog steering component (ADR-0024).
@@ -140,7 +143,8 @@ pub enum IntentKind {
     SelectWeapon {
         weapon_id: u8,
     },
-    /// ECO04: arm the carried weapon instance at belt position `slot` (0 or 1).
+    /// ECO04: arm the carried weapon instance at belt position `slot` (0 or 1), or hold no
+    /// weapon and fight with the dinosaur alone with `UNARMED_SLOT` (1.22, ADR-0049).
     ArmWeapon {
         slot: u8,
     },
@@ -157,6 +161,15 @@ pub enum IntentKind {
     Life {
         revision: u64,
         action: crate::LifeAction,
+    },
+    /// ADR-0052: ride this owned individual at Casa da Montaria.
+    SelectIndividual {
+        instance_id: u64,
+    },
+    /// ADR-0052: `revision` identifies a ranch purchase.
+    Ranch {
+        revision: u64,
+        action: crate::RanchAction,
     },
 }
 
@@ -230,6 +243,11 @@ impl Intent {
             IntentKind::Vault { revision, action } => action.validate(revision),
             IntentKind::MountGear { revision, action } => action.validate(revision),
             IntentKind::Life { revision, action } => action.validate(revision),
+            IntentKind::Ranch { revision, action } => action.validate(revision),
+            IntentKind::SelectIndividual { instance_id } => (instance_id > 0
+                && instance_id <= i64::MAX as u64)
+                .then_some(())
+                .ok_or(WireError::InvalidOrdinal),
             IntentKind::Market {
                 revision,
                 prices,
@@ -284,7 +302,8 @@ impl Intent {
                     Err(WireError::InvalidOrdinal)
                 }
             }
-            IntentKind::ArmWeapon { slot } => (usize::from(slot) < crate::MAX_ARMED_WEAPONS)
+            IntentKind::ArmWeapon { slot } => (usize::from(slot) < crate::MAX_ARMED_WEAPONS
+                || slot == crate::UNARMED_SLOT)
                 .then_some(())
                 .ok_or(WireError::InvalidOrdinal),
             IntentKind::SelectMount { mount_ordinal } => {
@@ -422,6 +441,19 @@ fn encode_intent(writer: &mut Writer, intent: Intent) -> Result<(), WireError> {
             revision,
             action,
         )),
+        IntentKind::SelectIndividual { instance_id } => writer.append(&(
+            intent.client_seq,
+            intent.region_epoch,
+            SELECT_INDIVIDUAL,
+            instance_id,
+        )),
+        IntentKind::Ranch { revision, action } => writer.append(&(
+            intent.client_seq,
+            intent.region_epoch,
+            RANCH,
+            revision,
+            action,
+        )),
     }
 }
 
@@ -504,6 +536,13 @@ fn decode_intent(reader: &mut Reader<'_>) -> Result<Intent, WireError> {
         LIFE => {
             let (revision, action) = reader.take()?;
             IntentKind::Life { revision, action }
+        }
+        SELECT_INDIVIDUAL => IntentKind::SelectIndividual {
+            instance_id: reader.take()?,
+        },
+        RANCH => {
+            let (revision, action) = reader.take()?;
+            IntentKind::Ranch { revision, action }
         }
         _ => return Err(WireError::UnknownOpcode),
     };

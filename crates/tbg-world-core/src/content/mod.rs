@@ -13,15 +13,21 @@ pub use settlement::{
 };
 mod loader;
 mod physics;
+mod ranch;
 pub(crate) use physics::MAX_BODY_REACH_CM;
 pub use physics::{
     BodyPhysicsProfile, ContactMode, ContactTuning, PhysicsDefinition, ServiceTether,
+};
+pub use ranch::{
+    Diet, ExhibitFamily, ExhibitPen, ExhibitSlot, ExhibitState, PenPurpose, PenStatus, RanchSource,
+    RanchWorker, WorkerRole, WorkerStop, WorkerTask,
 };
 mod validate;
 mod validate_appearance;
 mod validate_fauna;
 mod validate_genetics;
 mod validate_physics;
+mod validate_ranch;
 
 use std::fmt;
 
@@ -480,10 +486,16 @@ fn public_definitions(
     public.extend(farm.into_iter().map(|(_, row)| row));
     // ADR-0030: Casa da Montaria unlocked dinosaur mounts append after all
     // earlier ordinals (1..=10) so existing public ordinals never shift.
+    let (released_mounts, starter_lines): (Vec<_>, Vec<_>) =
+        mount.stable_mounts().iter().partition(|entry| {
+            matches!(
+                entry.key().split('-').next(),
+                Some("carnotaurus" | "ankylosaurus")
+            )
+        });
     public.extend(
-        mount
-            .stable_mounts()
-            .iter()
+        released_mounts
+            .into_iter()
             .map(|entry| (DefinitionKind::Mount, entry.key().to_owned())),
     );
     let (roost, frontier): (Vec<_>, Vec<_>) = later
@@ -511,6 +523,12 @@ fn public_definitions(
             .chain(wildlife)
             .map(|(_, row)| row),
     );
+    // Revision 18 starter lines (ADR-0049) append last, each base followed by its forms.
+    public.extend(starter_lines.into_iter().flat_map(|entry| {
+        std::iter::once(entry.key())
+            .chain(entry.evolution().iter().map(|stage| stage.key()))
+            .map(|key| (DefinitionKind::Mount, key.to_owned()))
+    }));
     public
 }
 

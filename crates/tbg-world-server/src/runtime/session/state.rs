@@ -266,6 +266,12 @@ impl SessionState {
                     Operation::MountGear { revision, action }
                 }
                 IntentKind::Life { revision, action } => Operation::Life { revision, action },
+                IntentKind::Ranch { revision, action } => Operation::Ranch { revision, action },
+                // ADR-0052: the stable checks ownership, reach and health when it applies.
+                IntentKind::SelectIndividual { instance_id } => Operation::Loadout {
+                    command: LoadoutCommand::SelectIndividual(instance_id),
+                    epoch: self.epoch,
+                },
                 IntentKind::Farm {
                     farmer,
                     operation,

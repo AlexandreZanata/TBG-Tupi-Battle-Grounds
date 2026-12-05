@@ -26,10 +26,11 @@
     "export_skins": true,
     "export_tangents": false,
     "export_texcoords": true,
+    "export_vertex_color": "ACTIVE",
     "export_yup": true,
     "use_selection": false
   },
-  "generator_sources_sha256": "474f0bae20c551411d918f751455f5831e3986107072c33b3fa7cf12c95fa5ce",
+  "generator_sources_sha256": "a3148d7c277acfd12dea6fc87e81055b7eedfa578d65f14ba7fbe17b70ae3f5d",
   "generator_version": "0.1.0",
   "license": "LicenseRef-TBG-Visible-Attribution-1.0",
   "recipe": {

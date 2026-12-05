@@ -55,6 +55,9 @@ pub struct SkinUniform {
     pub layers_b: IVec4,
     /// freckles, wrinkles, stubble, scalp strengths (0–1).
     pub amounts: Vec4,
+    /// How much of the atlas's sculpted relief shows: `x` normal-map strength, `y` baked occlusion
+    /// strength (1 as published). Soft, heavy bodies show less of the lean canonical's muscle.
+    pub relief: Vec4,
 }
 
 impl MaterialExtension for HumanSkin {
@@ -83,6 +86,12 @@ const SKIN_ABOVE_KNEE: f32 = 0.5;
 const PAINT_OPACITY: f32 = 0.85;
 const TATTOO_INK: Color = Color::srgb(0.16, 0.19, 0.24);
 const TATTOO_OPACITY: f32 = 0.8;
+/// The atlas bakes the lean canonical's muscle, shoulder blades and rib relief into its normals and
+/// occlusion. Body softness (fat, mass and belly above neutral, less what muscle restores) fades
+/// them so a heavy back reads as one soft volume, never as dry shoulder blades under fat.
+const SOFTNESS: [(usize, f32); 4] = [(2, 0.60), (1, 0.30), (6, 0.20), (3, -0.35)];
+const RELIEF_FADE: f32 = 0.6;
+const OCCLUSION_FADE: f32 = 0.5;
 
 /// Compresses a linear skin colour's luminance above [`SKIN_KNEE`]; `w` is kept.
 fn skin_albedo(colour: Vec4) -> Vec4 {
@@ -93,6 +102,25 @@ fn skin_albedo(colour: Vec4) -> Vec4 {
     }
     let wanted = SKIN_KNEE + (luminance - SKIN_KNEE) * SKIN_ABOVE_KNEE;
     (rgb * (wanted / luminance)).extend(colour.w)
+}
+
+/// Normal and occlusion strengths of the baked relief for this recipe's body.
+fn relief(look: &CharacterAppearance) -> Vec4 {
+    let above = |slider: usize| {
+        let value = f32::from(look.body.get(slider).copied().unwrap_or(SLIDER_MAX / 2));
+        ((value - 50.0) / 50.0).max(0.0)
+    };
+    let softness = SOFTNESS
+        .iter()
+        .map(|(slider, share)| above(*slider) * share)
+        .sum::<f32>()
+        .clamp(0.0, 1.0);
+    Vec4::new(
+        1.0 - RELIEF_FADE * softness,
+        1.0 - OCCLUSION_FADE * softness,
+        0.0,
+        0.0,
+    )
 }
 
 /// The overlay slot of a catalog entry, or [`NO_LAYER`] when the family has no mask for it.
@@ -167,12 +195,31 @@ pub fn skin_uniform(look: &CharacterAppearance, sidecar: &Sidecar) -> SkinUnifor
             if stubble == NO_LAYER { 0.0 } else { 1.0 },
             1.0,
         ),
+        relief: relief(look),
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn soft_bodies_fade_the_lean_relief_and_lean_ones_keep_it() {
+        let mut look = CharacterAppearance::default();
+        assert_eq!(relief(&look), Vec4::new(1.0, 1.0, 0.0, 0.0));
+        look.body[2] = 100; // fat
+        look.body[1] = 100; // mass
+        let heavy = relief(&look);
+        assert!(heavy.x < 0.6 && heavy.y < 0.7, "{heavy}");
+        look.body[3] = 100; // muscle gives definition back
+        assert!(relief(&look).x > heavy.x);
+        look.body = [0; 13];
+        assert_eq!(
+            relief(&look).x,
+            1.0,
+            "slight bodies keep the published relief"
+        );
+    }
 
     #[test]
     fn adr0047_light_skin_tones_compress_and_every_tone_keeps_its_order() {

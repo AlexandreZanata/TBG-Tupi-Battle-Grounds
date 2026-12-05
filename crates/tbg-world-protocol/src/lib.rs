@@ -7,8 +7,8 @@ mod client;
 mod forage;
 mod gear;
 pub use armory::{
-    ArsenalView, MAX_ARMED_WEAPONS, MAX_MAKER_NAME, MAX_WEAPON_CARDS, ServiceQuote, WEAPON_IN_BAG,
-    WEAPON_IN_VAULT, WeaponCard, WeaponOffer, WeaponStats,
+    ArsenalView, MAX_ARMED_WEAPONS, MAX_MAKER_NAME, MAX_WEAPON_CARDS, ServiceQuote, UNARMED_SLOT,
+    WEAPON_IN_BAG, WEAPON_IN_VAULT, WeaponCard, WeaponOffer, WeaponStats,
 };
 pub use gear::{
     GEAR_ARMOR_SHIFT, GEAR_IN_BAG, GEAR_IN_VAULT, GEAR_INSTALLED, GEAR_SADDLE_SHIFT, GearAction,
@@ -25,13 +25,20 @@ mod market;
 pub use forage::{ForageView, GroundDrop, InventoryStack, InventoryView, MAX_VISIBLE_DROPS};
 pub use market::{
     BarterGood, MAX_BARTER_GOODS, MAX_BARTER_TIMES, MAX_MARKET_BARTERS, MAX_MARKET_HISTORY,
-    MAX_MARKET_OFFERS, MAX_TRADE_QUANTITY, MarketAction, MarketBarter, MarketOffer, MarketReceipt,
-    MarketResult, MarketView,
+    MAX_MARKET_OFFERS, MAX_MARKET_ORDERS, MAX_ORDER_LOTS, MAX_ORDER_REWARDS, MAX_TRADE_QUANTITY,
+    MarketAction, MarketBarter, MarketOffer, MarketOrder, MarketReceipt, MarketResult, MarketView,
 };
 mod codec;
+mod delta;
+mod ranch;
+pub use ranch::{
+    MAX_RANCH_BUNDLE, MAX_RANCH_FAMILIES, MAX_RANCH_OFFERS, RANCH_RARITIES, RanchAction,
+    RanchBoard, RanchFamily, RanchOffer, RanchPayment, RanchReceipt, RanchResult, RanchView,
+};
 mod reward;
 mod server;
 mod stable;
+mod stream;
 mod vault;
 mod workshop;
 pub use workshop::{
@@ -61,6 +68,7 @@ pub use stable::{
     INSTANCE_ACTIVE, INSTANCE_SADDLED, MAX_STABLE_ROWS, MountExperience, MountInstanceRow,
     StableView,
 };
+pub use stream::{ServerDecoder, SnapshotEncoder};
 pub use view::{ClientSequence, ClientView};
 
 /// Development characters can use their saved local appearance; lower bits always identify the actor to peers.

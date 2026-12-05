@@ -8,7 +8,7 @@ use std::{
 };
 
 use tbg_world_protocol::{
-    AppearanceNotice, ClientMsg, Hello, ServerMsg, Snapshot, decode_server, encode_client,
+    AppearanceNotice, ClientMsg, Hello, ServerDecoder, ServerMsg, Snapshot, encode_client,
 };
 
 #[cfg(any(test, target_arch = "wasm32"))]
@@ -195,6 +195,8 @@ fn active_envelope(message: &ClientMsg) -> Result<Vec<u8>, SendError> {
 
 #[derive(Default)]
 struct Inbox {
+    /// ADR-0048: follows every server frame, so delta snapshots rebuild whole views.
+    decoder: ServerDecoder,
     reliable: VecDeque<ServerMsg>,
     /// Pending look notices by entity lifetime, newest revision only.
     looks: BTreeMap<(u64, u64), AppearanceNotice>,
@@ -207,7 +209,7 @@ struct Inbox {
 
 impl Inbox {
     fn receive(&mut self, bytes: &[u8]) -> Result<(), CloseCause> {
-        let message = decode_server(bytes).map_err(|error| match error {
+        let message = self.decoder.decode(bytes).map_err(|error| match error {
             tbg_world_protocol::WireError::Version => CloseCause::VersionMismatch,
             _ => CloseCause::Protocol,
         })?;

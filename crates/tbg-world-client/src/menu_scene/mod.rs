@@ -5,8 +5,10 @@ mod backdrop;
 pub mod browser;
 pub mod creator_view;
 mod portrait_target;
+mod steed;
 
 pub use creator_view::{Framing, PortraitLook};
+pub use steed::Steed;
 
 use crate::{
     assets::{AssetId, AssetInstance, AssetRegistryPlugin, play_animation, spawn_asset},
@@ -35,7 +37,14 @@ impl Plugin for MenuScenePlugin {
                 Update,
                 (
                     backdrop::fit,
-                    (select, creator_view::wear, creator_view::frame).chain(),
+                    (
+                        select,
+                        steed::ride,
+                        creator_view::wear,
+                        creator_view::reveal,
+                        creator_view::frame,
+                    )
+                        .chain(),
                     portrait_target::resize,
                 ),
             );
@@ -64,7 +73,7 @@ fn stage(
         RenderTarget::Image(target.into()),
         Projection::Perspective(PerspectiveProjection {
             fov: FOV,
-            far: 12.0,
+            far: 18.0,
             ..default()
         }),
         Tonemapping::AcesFitted,
@@ -131,6 +140,13 @@ fn select(
             Transform::from_rotation(Quat::from_rotation_y(creator_view::REST_YAW)),
         );
         commands.entity(entity).insert(Portrait);
+        if view.look.is_some() {
+            // A new parametric body first shows its bind pose and undressed mesh for a frame or
+            // two; it appears once dressed and animated.
+            commands
+                .entity(entity)
+                .insert((Visibility::Hidden, creator_view::Unrevealed::default()));
+        }
         play_animation(&mut commands, entity, "idle");
     }
 }

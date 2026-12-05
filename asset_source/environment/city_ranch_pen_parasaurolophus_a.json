@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "id": "city_ranch_pen_parasaurolophus_a",
+  "template": "env_explorer_city_v1",
+  "seed": 7127,
+  "shape": {
+    "design": 27
+  },
+  "placeholder": false
+}

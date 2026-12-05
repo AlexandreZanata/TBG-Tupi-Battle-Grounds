@@ -12,6 +12,9 @@ pub(super) enum MountFamily {
     Raptor,
     Carnotaurus,
     Ankylosaurus,
+    /// ADR-0049 starter lines: one model, saddle and seat per Evolution form.
+    Parasaurolophus,
+    Triceratops,
 }
 
 pub(super) const RAPTOR_ADULT_SADDLE: &str = "raptor_adult_saddle";
@@ -94,11 +97,179 @@ impl MountProfile {
         turn_lean_gain: 0.62,
     };
 
+    /// One profile per published form of an ADR-0049 line: each form is its own model, so its
+    /// seat, saddle lift and capsules are measured on that model (`socket_rider` height, the
+    /// barrel's widest point plus 6 cm, the neck skin's 88th-percentile radius), never scaled
+    /// from another. Knee poles and gains are tuned by eye.
+    const fn form(
+        family: MountFamily,
+        saddle_asset: &'static str,
+        seat: (f32, f32),
+        torso: (Vec3, Vec3, f32),
+        neck: (Vec3, Vec3, f32),
+        knee_pole_hint: Vec3,
+        gains: (f32, f32),
+    ) -> Self {
+        Self {
+            family,
+            saddle_asset,
+            base_seat_m: seat.0,
+            seat_offset: Vec3::new(0.0, seat.1, 0.0),
+            torso_capsule_a: torso.0,
+            torso_capsule_b: torso.1,
+            torso_capsule_radius: torso.2,
+            neck_capsule_a: neck.0,
+            neck_capsule_b: neck.1,
+            neck_capsule_radius: neck.2,
+            knee_pole_hint,
+            bob_gain: gains.0,
+            turn_lean_gain: gains.1,
+        }
+    }
+
+    pub const PARASAUROLOPHUS_YOUNG: Self = Self::form(
+        MountFamily::Parasaurolophus,
+        "parasaurolophus_saddle",
+        (1.352, 0.025),
+        (
+            Vec3::new(0.0, -0.312, -0.24),
+            Vec3::new(0.0, -0.357, 0.26),
+            0.367,
+        ),
+        (
+            Vec3::new(0.0, -0.355, 0.585),
+            Vec3::new(0.0, -0.152, 1.059),
+            0.171,
+        ),
+        Vec3::new(0.86, 0.06, 0.52),
+        (0.95, 0.9),
+    );
+    pub const PARASAUROLOPHUS_ADULT: Self = Self::form(
+        MountFamily::Parasaurolophus,
+        "parasaurolophus_adult_saddle",
+        (1.508, 0.03),
+        (
+            Vec3::new(0.0, -0.371, -0.24),
+            Vec3::new(0.0, -0.415, 0.26),
+            0.428,
+        ),
+        (
+            Vec3::new(0.0, -0.377, 0.669),
+            Vec3::new(0.0, -0.155, 1.207),
+            0.213,
+        ),
+        Vec3::new(0.88, 0.06, 0.5),
+        (0.92, 0.86),
+    );
+    pub const PARASAUROLOPHUS_ALPHA: Self = Self::form(
+        MountFamily::Parasaurolophus,
+        "parasaurolophus_alpha_saddle",
+        (1.696, 0.035),
+        (
+            Vec3::new(0.0, -0.416, -0.24),
+            Vec3::new(0.0, -0.461, 0.26),
+            0.48,
+        ),
+        (
+            Vec3::new(0.0, -0.405, 0.75),
+            Vec3::new(0.0, -0.156, 1.379),
+            0.254,
+        ),
+        Vec3::new(0.9, 0.07, 0.46),
+        (0.88, 0.8),
+    );
+    pub const TRICERATOPS_YOUNG: Self = Self::form(
+        MountFamily::Triceratops,
+        "triceratops_saddle",
+        (1.438, 0.04),
+        (
+            Vec3::new(0.0, -0.38, -0.24),
+            Vec3::new(0.0, -0.416, 0.26),
+            0.456,
+        ),
+        (
+            Vec3::new(0.0, -0.196, 0.598),
+            Vec3::new(0.0, -0.097, 0.997),
+            0.305,
+        ),
+        Vec3::new(0.92, 0.08, 0.45),
+        (0.8, 0.7),
+    );
+    pub const TRICERATOPS_ADULT: Self = Self::form(
+        MountFamily::Triceratops,
+        "triceratops_adult_saddle",
+        (1.587, 0.045),
+        (
+            Vec3::new(0.0, -0.474, -0.24),
+            Vec3::new(0.0, -0.5, 0.26),
+            0.538,
+        ),
+        (
+            Vec3::new(0.0, -0.224, 0.69),
+            Vec3::new(0.0, -0.118, 1.142),
+            0.362,
+        ),
+        Vec3::new(0.94, 0.1, 0.42),
+        (0.76, 0.66),
+    );
+    pub const TRICERATOPS_ALPHA: Self = Self::form(
+        MountFamily::Triceratops,
+        "triceratops_alpha_saddle",
+        (1.751, 0.05),
+        (
+            Vec3::new(0.0, -0.552, -0.24),
+            Vec3::new(0.0, -0.571, 0.26),
+            0.616,
+        ),
+        (
+            Vec3::new(0.0, -0.247, 0.768),
+            Vec3::new(0.0, -0.14, 1.272),
+            0.445,
+        ),
+        Vec3::new(0.95, 0.11, 0.38),
+        (0.72, 0.62),
+    );
+
+    /// Every family and published form, for saddle preloading and audits.
+    pub const ALL: [Self; 9] = [
+        Self::RAPTOR,
+        Self::CARNOTAURUS,
+        Self::ANKYLOSAURUS,
+        Self::PARASAUROLOPHUS_YOUNG,
+        Self::PARASAUROLOPHUS_ADULT,
+        Self::PARASAUROLOPHUS_ALPHA,
+        Self::TRICERATOPS_YOUNG,
+        Self::TRICERATOPS_ADULT,
+        Self::TRICERATOPS_ALPHA,
+    ];
+
     pub fn for_asset_id(asset_id: &str) -> Self {
+        // Each ADR-0049 form is its own asset (`<line>_young|_adult|_alpha`).
+        let form = |young, adult, alpha| {
+            if asset_id.ends_with("_alpha") {
+                alpha
+            } else if asset_id.ends_with("_adult") {
+                adult
+            } else {
+                young
+            }
+        };
         if asset_id.starts_with("carnotaurus") {
             Self::CARNOTAURUS
         } else if asset_id.starts_with("ankylosaurus") {
             Self::ANKYLOSAURUS
+        } else if asset_id.starts_with("parasaurolophus") {
+            form(
+                Self::PARASAUROLOPHUS_YOUNG,
+                Self::PARASAUROLOPHUS_ADULT,
+                Self::PARASAUROLOPHUS_ALPHA,
+            )
+        } else if asset_id.starts_with("triceratops") {
+            form(
+                Self::TRICERATOPS_YOUNG,
+                Self::TRICERATOPS_ADULT,
+                Self::TRICERATOPS_ALPHA,
+            )
         } else {
             Self::RAPTOR
         }
@@ -154,41 +325,45 @@ pub(super) struct WeaponVisualProfile {
     pub projectile_size: Vec3,
 }
 
-pub(super) const WEAPONS: &[WeaponVisualProfile; 7] = &[
-    WeaponVisualProfile {
-        id: 0,
-        key: "besta-tupi",
-        asset_id: "besta_tupi",
-        display_name: "Besta Tupi",
-        icon_path: "ui/icons/besta_tupi.png",
-        profile_path: "ui/weapon_profiles/besta_tupi.png",
-        pellets: 1,
-        spread_rad: 0.0,
-        projectile_speed_mps: 28.0,
-        muzzle_flash: false,
-        smoke_puff: false,
-        recoil_kick: 0.72,
-        projectile_color: Color::srgb(0.92, 0.78, 0.48),
-        projectile_emissive: LinearRgba::rgb(0.85, 0.58, 0.22),
-        projectile_size: Vec3::new(0.026, 0.026, 0.50),
-    },
-    WeaponVisualProfile {
-        id: 1,
-        key: "bacamarte-silex",
-        asset_id: "bacamarte_silex",
-        display_name: "Bacamarte de Silex",
-        icon_path: "ui/icons/bacamarte_silex.png",
-        profile_path: "ui/weapon_profiles/bacamarte_silex.png",
-        pellets: 4,
-        spread_rad: 0.085,
-        projectile_speed_mps: 34.0,
-        muzzle_flash: true,
-        smoke_puff: true,
-        recoil_kick: 1.35,
-        projectile_color: Color::srgb(1.0, 0.84, 0.44),
-        projectile_emissive: LinearRgba::rgb(2.2, 1.1, 0.25),
-        projectile_size: Vec3::new(0.030, 0.030, 0.22),
-    },
+const BESTA_TUPI: WeaponVisualProfile = WeaponVisualProfile {
+    id: 0,
+    key: "besta-tupi",
+    asset_id: "besta_tupi",
+    display_name: "Besta Tupi",
+    icon_path: "ui/icons/besta_tupi.png",
+    profile_path: "ui/weapon_profiles/besta_tupi.png",
+    pellets: 1,
+    spread_rad: 0.0,
+    projectile_speed_mps: 28.0,
+    muzzle_flash: false,
+    smoke_puff: false,
+    recoil_kick: 0.72,
+    projectile_color: Color::srgb(0.92, 0.78, 0.48),
+    projectile_emissive: LinearRgba::rgb(0.85, 0.58, 0.22),
+    projectile_size: Vec3::new(0.026, 0.026, 0.50),
+};
+
+const BACAMARTE_SILEX: WeaponVisualProfile = WeaponVisualProfile {
+    id: 1,
+    key: "bacamarte-silex",
+    asset_id: "bacamarte_silex",
+    display_name: "Bacamarte de Silex",
+    icon_path: "ui/icons/bacamarte_silex.png",
+    profile_path: "ui/weapon_profiles/bacamarte_silex.png",
+    pellets: 4,
+    spread_rad: 0.085,
+    projectile_speed_mps: 34.0,
+    muzzle_flash: true,
+    smoke_puff: true,
+    recoil_kick: 1.35,
+    projectile_color: Color::srgb(1.0, 0.84, 0.44),
+    projectile_emissive: LinearRgba::rgb(2.2, 1.1, 0.25),
+    projectile_size: Vec3::new(0.030, 0.030, 0.22),
+};
+
+pub(super) const WEAPONS: &[WeaponVisualProfile; 9] = &[
+    BESTA_TUPI,
+    BACAMARTE_SILEX,
     WeaponVisualProfile {
         id: 2,
         key: "carabina-explorador",
@@ -275,7 +450,50 @@ pub(super) const WEAPONS: &[WeaponVisualProfile; 7] = &[
         projectile_emissive: LinearRgba::rgb(0.14, 0.24, 0.16),
         projectile_size: Vec3::new(0.012, 0.012, 0.42),
     },
+    // ADR-0049 apprentice weapons: recoloured models, the originals' projectiles.
+    WeaponVisualProfile {
+        id: 7,
+        key: "besta-aprendiz",
+        asset_id: "besta_aprendiz",
+        display_name: "Apprentice Crossbow",
+        icon_path: "ui/icons/besta_aprendiz.png",
+        profile_path: "ui/weapon_profiles/besta_aprendiz.png",
+        ..BESTA_TUPI
+    },
+    WeaponVisualProfile {
+        id: 8,
+        key: "bacamarte-aprendiz",
+        asset_id: "bacamarte_aprendiz",
+        display_name: "Apprentice Blunderbuss",
+        icon_path: "ui/icons/bacamarte_aprendiz.png",
+        profile_path: "ui/weapon_profiles/bacamarte_aprendiz.png",
+        ..BACAMARTE_SILEX
+    },
 ];
+
+/// The launcher's mounted portrait (ADR-0049): a starter dinosaur's young model, the saddle it is
+/// born wearing and where its rider sits on it, by catalog key.
+pub(crate) fn starter_steed(mount_key: &str) -> Option<(&'static str, &'static str, Vec3)> {
+    let model = match mount_key {
+        "starter-mount" => "raptor_forest",
+        "parasaurolophus" => "parasaurolophus_young",
+        "triceratops" => "triceratops_young",
+        _ => return None,
+    };
+    let profile = MountProfile::for_asset_id(model);
+    Some((
+        model,
+        profile.fitted_saddle(1.0),
+        profile.seat_offset - super::riders::SEAT,
+    ))
+}
+
+/// A weapon's model and the hand socket that carries it, by catalog key.
+pub(crate) fn held_weapon(weapon_key: &str) -> Option<(&'static str, &'static str)> {
+    let weapon = WEAPONS.iter().find(|weapon| weapon.key == weapon_key)?;
+    let carry = super::presentation::profile::for_weapon(weapon.id);
+    Some((weapon.asset_id, carry.primary_socket()))
+}
 
 pub(super) fn weapon_profile(weapon_id: u8) -> &'static WeaponVisualProfile {
     WEAPONS
@@ -322,7 +540,6 @@ pub(super) struct StableMountCard {
     #[allow(dead_code)]
     pub role: &'static str,
     pub icon_path: &'static str,
-    pub speed_label: &'static str,
     #[allow(dead_code)]
     pub hp_label: &'static str,
 }
@@ -333,7 +550,6 @@ pub(super) const STABLE_MOUNTS: &[StableMountCard] = &[
         display_name: "Raptor da Floresta",
         role: "Agil | Evolucao",
         icon_path: "ui/icons/raptor_forest.png",
-        speed_label: "Vel. 3.0 m/s",
         hp_label: "100-160 HP",
     },
     StableMountCard {
@@ -341,7 +557,6 @@ pub(super) const STABLE_MOUNTS: &[StableMountCard] = &[
         display_name: "Carnotauro Verde",
         role: "Lutador Pesado",
         icon_path: "ui/icons/carnotaurus_forest.png",
-        speed_label: "Vel. 2.8 m/s",
         hp_label: "145 HP",
     },
     StableMountCard {
@@ -349,7 +564,6 @@ pub(super) const STABLE_MOUNTS: &[StableMountCard] = &[
         display_name: "Carnotauro Carmesim",
         role: "Lutador Pesado",
         icon_path: "ui/icons/carnotaurus_crimson.png",
-        speed_label: "Vel. 2.8 m/s",
         hp_label: "145 HP",
     },
     StableMountCard {
@@ -357,7 +571,6 @@ pub(super) const STABLE_MOUNTS: &[StableMountCard] = &[
         display_name: "Carnotauro Obsidiana",
         role: "Lutador Pesado",
         icon_path: "ui/icons/carnotaurus_obsidian.png",
-        speed_label: "Vel. 2.8 m/s",
         hp_label: "145 HP",
     },
     StableMountCard {
@@ -365,7 +578,6 @@ pub(super) const STABLE_MOUNTS: &[StableMountCard] = &[
         display_name: "Anquilossauro Musgo",
         role: "Tanque Blindado",
         icon_path: "ui/icons/ankylosaurus_moss.png",
-        speed_label: "Vel. 2.2 m/s",
         hp_label: "185 HP",
     },
     StableMountCard {
@@ -373,7 +585,6 @@ pub(super) const STABLE_MOUNTS: &[StableMountCard] = &[
         display_name: "Anquilossauro Ferro",
         role: "Tanque Blindado",
         icon_path: "ui/icons/ankylosaurus_iron.png",
-        speed_label: "Vel. 2.2 m/s",
         hp_label: "185 HP",
     },
     StableMountCard {
@@ -381,8 +592,21 @@ pub(super) const STABLE_MOUNTS: &[StableMountCard] = &[
         display_name: "Anquilossauro Brasa",
         role: "Tanque Blindado",
         icon_path: "ui/icons/ankylosaurus_ember.png",
-        speed_label: "Vel. 2.2 m/s",
         hp_label: "185 HP",
+    },
+    StableMountCard {
+        catalog_key: "parasaurolophus",
+        display_name: "Parasaurolophus",
+        role: "Explorador | Evolucao",
+        icon_path: "ui/icons/parasaurolophus_young.png",
+        hp_label: "108-173 HP",
+    },
+    StableMountCard {
+        catalog_key: "triceratops",
+        display_name: "Triceratops",
+        role: "Guardiao | Evolucao",
+        icon_path: "ui/icons/triceratops_young.png",
+        hp_label: "115-184 HP",
     },
 ];
 
@@ -405,9 +629,37 @@ mod tests {
             MountProfile::for_asset_id("ankylosaurus_ember").family,
             MountFamily::Ankylosaurus
         );
+        // ADR-0049: each form of a starter line has its own fitted saddle.
+        for (asset, family, saddle) in [
+            (
+                "parasaurolophus_young",
+                MountFamily::Parasaurolophus,
+                "parasaurolophus_saddle",
+            ),
+            (
+                "parasaurolophus_alpha",
+                MountFamily::Parasaurolophus,
+                "parasaurolophus_alpha_saddle",
+            ),
+            (
+                "triceratops_adult",
+                MountFamily::Triceratops,
+                "triceratops_adult_saddle",
+            ),
+        ] {
+            let profile = MountProfile::for_asset_id(asset);
+            assert_eq!(
+                (profile.family, profile.fitted_saddle(1.0)),
+                (family, saddle)
+            );
+        }
         assert_eq!(HUNTER_BAGS.len(), 2);
-        assert_eq!(WEAPONS.len(), 7, "six arsenal weapons and the starter bow");
-        assert_eq!(STABLE_MOUNTS.len(), 7);
+        assert_eq!(
+            WEAPONS.len(),
+            9,
+            "six arsenal weapons and three starter weapons"
+        );
+        assert_eq!(STABLE_MOUNTS.len(), 9);
 
         let assets_root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets");
         for bag in HUNTER_BAGS {

@@ -1,10 +1,14 @@
-//! Proximity species Auto-Farm panel & area-hunt autopilot above the Hunter's Bag (`ADR-0030`).
+//! Proximity species Auto-Farm panel and hunt autopilot above the Hunter's Bag (ADR-0030,
+//! ADR-0049): several species at once, nearest animal first, drops collected on request.
 
 mod autopilot;
+mod hunt;
 mod panel;
 mod radar;
 #[cfg(test)]
 mod tests;
+
+use std::collections::BTreeSet;
 
 use bevy::prelude::*;
 use tbg_world_core::RegionId;
@@ -16,7 +20,9 @@ pub(in crate::game) use radar::scan_nearby;
 pub(in crate::game) use {autopilot::pick_next_target, radar::scan_species};
 
 pub(in crate::game) const MAX_SPECIES_CARDS: usize = 4;
-pub(in crate::game) const DEFAULT_FARM_RADIUS_M: f32 = 28.0;
+/// How far around the explorer the hunt looks for its species. ADR-0049 centres it on the
+/// explorer: a fixed anchor left animals a few metres away unseen once the chase moved on.
+pub(in crate::game) const FARM_RADIUS_M: f32 = 40.0;
 
 #[derive(Clone, Debug, PartialEq)]
 pub(in crate::game) struct NearbySpecies {
@@ -28,42 +34,36 @@ pub(in crate::game) struct NearbySpecies {
     pub count: usize,
 }
 
-/// Runtime Auto-Farm state: active target species, 28 m area anchor, and nearby species radar.
-#[derive(Resource, Debug)]
+/// Runtime Auto-Farm state: the hunted species, the drop toggle and the nearby radar.
+#[derive(Resource, Debug, Default)]
 pub(in crate::game) struct AutoFarmState {
-    pub active_species: Option<String>,
-    pub anchor: Option<Vec3>,
-    pub radius_m: f32,
+    /// Every species being hunted; the nearest live animal of any of them goes first.
+    pub species: BTreeSet<String>,
+    /// Walk over the loot of each kill before the next hunt ("Coletar itens").
+    pub collect: bool,
     pub nearby: Vec<NearbySpecies>,
     pub last_region: Option<RegionId>,
-}
-
-impl Default for AutoFarmState {
-    fn default() -> Self {
-        Self {
-            active_species: None,
-            anchor: None,
-            radius_m: DEFAULT_FARM_RADIUS_M,
-            nearby: Vec::new(),
-            last_region: None,
-        }
-    }
+    hunt: hunt::Hunt,
 }
 
 impl AutoFarmState {
-    pub fn cancel(&mut self) {
-        self.active_species = None;
-        self.anchor = None;
+    pub fn hunting(&self) -> bool {
+        !self.species.is_empty()
     }
 
-    pub fn toggle(&mut self, species_key: &str, player_pos: Vec3) -> bool {
-        if self.active_species.as_deref() == Some(species_key) {
-            self.cancel();
-            false
-        } else {
-            self.active_species = Some(species_key.to_owned());
-            self.anchor = Some(player_pos);
-            true
+    pub fn cancel(&mut self) {
+        self.species.clear();
+        self.hunt = hunt::Hunt::default();
+    }
+
+    /// Add or remove one species; `false` once nothing is left to hunt.
+    pub fn toggle(&mut self, species_key: &str) -> bool {
+        if !self.species.remove(species_key) {
+            self.species.insert(species_key.to_owned());
         }
+        if !self.hunting() {
+            self.cancel();
+        }
+        self.hunting()
     }
 }

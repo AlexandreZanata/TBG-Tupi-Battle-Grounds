@@ -171,7 +171,7 @@ async fn cutover_dry_run_apply_idempotency_server_writes_and_preview_claim() {
             .try_record_experience(
                 preview_char.world,
                 preview_char.character,
-                world_catalog.mount().key(),
+                tbg_world_server::MountLedger::Coat(world_catalog.mount().key().to_owned()),
                 250,
             )
             .unwrap();
