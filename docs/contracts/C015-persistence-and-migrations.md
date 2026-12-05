@@ -153,6 +153,20 @@ durable experience. The runtime writes it with
 outside the revision fence, because experience never decreases. Location
 checkpoints, transfers and their receipts are unchanged.
 
+## Migration 11 (ADR-0044)
+
+`tbg_origins.character_appearance` holds one permanent look per character:
+`recipe bytea` of exactly 48 bytes, `revision integer > 0`, `origin`
+(`onboarding` or `first_customization`) and timestamps, keyed by
+`(world_id, character_id)`. The runtime role may `SELECT` and `INSERT`,
+never `UPDATE` or `DELETE`. `onboard` inserts the row in the onboarding
+transaction; action `identity` inserts it alone for an onboarded explorer.
+Both insert with `ON CONFLICT DO NOTHING` under the account row lock, so a
+retry or a second look returns the stored row unchanged. The server reads
+a stored recipe against the shipped catalog limits and refuses an
+incompatible one as an incompatible schema. No existing table changes; the
+legacy `appearance_id` stays and only stops changing once a row exists.
+
 ## Acceptance and evidence
 
 The prerequisite fixture upgrades an actual v1 database, rejects a migration gap and verifies that a denied statement leaves other storage work available. See [the repair evidence](../evidence/P08-PREDECESSOR-REPAIRS.md).

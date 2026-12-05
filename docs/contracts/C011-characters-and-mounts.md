@@ -72,6 +72,7 @@ footprint, mount reach, climb times and landing offset.
 | `C011-I05` | Reset held direction to neutral on attach, detach, lease replacement, death, respawn and region handoff. A client or stale generation cannot supply a transform, mount definition, facing, HP, speed, reward or revision. |
 | `C011-I06` | Derive facing from the last accepted nonzero displacement with C007's eight-direction convention. A wholly blocked or zero step keeps the previous facing. Use the same movement and facing rules for C009 local prediction. |
 | `C011-I07` | Keep gameplay attributes in versioned content. Appearance changes cannot modify collision, speed, base HP or reward eligibility. The preview exposes no paid or cosmetic progression operation. |
+| `C011-I08` | ADR-0044: an explorer's custom look is one validated 48-byte recipe recorded once, at onboarding or as an existing explorer's first customization, and permanent afterwards. A recorded look replaces the legacy preset for good: the account `appearance` action and the in-game `SelectAppearance` are refused (`RuleRejected` in game). The resident carries the recipe and its revision through reconnection, region passage, respawn and hot handoff; a look recorded while the explorer is online shows from its next admission. |
 
 ## Limits and open decisions
 
