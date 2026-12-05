@@ -1,14 +1,18 @@
-//! Animal bodies as navigation obstacles (ADR-0025, ADR-0026): a box along
-//! one of the eight facings. The server lets characters pass through
-//! animals, so bodies only shape the routes a pilot plans.
+//! Living bodies as navigation obstacles (ADR-0025, ADR-0026, ADR-0044).
+//!
+//! A legacy body is a box along one of the eight facings that the server blocks
+//! rigidly (MOTION08). Under Dynamic Body Contact a body carries its catalog contact
+//! capsules and yields: the server pushes or slides past it, so the pilot prices it
+//! as a cost instead of a wall and only static geometry stays rigid.
 
-use crate::Position;
+use crate::contact::{BodyShape, PlacedBody};
+use crate::{Facing, Position};
 
 /// Axis vectors are scaled to this length; diagonals use 707 per component.
 const AXIS: i64 = 1_000;
 const DIAGONAL: i64 = 707;
 
-/// An oriented animal body.
+/// An oriented living body.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct Body {
     center: Position,
@@ -16,15 +20,30 @@ pub struct Body {
     half_width_cm: i32,
     /// Clockwise eighth turns from positive Z (C007).
     facing: u8,
+    /// The ADR-0044 contact volume, when the catalog defines one.
+    capsules: Option<PlacedBody>,
 }
 
 impl Body {
+    /// A rigid legacy box.
     pub fn new(center: Position, half_length_cm: i32, half_width_cm: i32, facing: u8) -> Self {
         Self {
             center,
             half_length_cm: half_length_cm.max(0),
             half_width_cm: half_width_cm.max(0),
             facing: facing % 8,
+            capsules: None,
+        }
+    }
+
+    /// A yielding body made of its catalog contact capsules.
+    pub fn contact(shape: &BodyShape, center: Position, facing: Facing) -> Self {
+        Self {
+            center,
+            half_length_cm: 0,
+            half_width_cm: 0,
+            facing: facing as u8,
+            capsules: Some(shape.placed(center, facing)),
         }
     }
 
@@ -32,8 +51,21 @@ impl Body {
         self.center
     }
 
+    /// The server resolves contact with this body: plan around it by cost only.
+    pub fn yielding(&self) -> bool {
+        self.capsules.is_some()
+    }
+
     /// Whether a disc of `radius_cm` at `at` touches the body.
     pub fn touches(&self, at: Position, radius_cm: i32) -> bool {
+        let radius = i64::from(radius_cm.max(0));
+        if let Some(placed) = &self.capsules {
+            let point = (i64::from(at.x_cm), i64::from(at.z_cm));
+            return placed
+                .segments()
+                .iter()
+                .any(|segment| segment.surface_distance(point) <= radius);
+        }
         let (forward, side) = self.axes();
         let dx = i64::from(at.x_cm) - i64::from(self.center.x_cm);
         let dz = i64::from(at.z_cm) - i64::from(self.center.z_cm);
@@ -43,12 +75,21 @@ impl Body {
         let width = i64::from(self.half_width_cm);
         let gap_along = along - along.clamp(-length, length);
         let gap_across = across - across.clamp(-width, width);
-        let radius = i64::from(radius_cm.max(0));
         gap_along * gap_along + gap_across * gap_across <= radius * radius
     }
 
-    /// The largest distance from the center to a corner, for cheap culling.
+    /// The largest distance from the center to the body's edge, for cheap culling.
     pub fn reach_cm(&self) -> i32 {
+        if let Some(placed) = &self.capsules {
+            let center = (i64::from(self.center.x_cm), i64::from(self.center.z_cm));
+            let far = |p: (i64, i64)| ((p.0 - center.0).pow(2) + (p.1 - center.1).pow(2)).isqrt();
+            return placed
+                .segments()
+                .iter()
+                .map(|segment| far(segment.a).max(far(segment.b)) + segment.radius)
+                .max()
+                .unwrap_or(0) as i32;
+        }
         let (length, width) = (
             i64::from(self.half_length_cm),
             i64::from(self.half_width_cm),
@@ -84,5 +125,21 @@ mod tests {
         assert!(body.touches(Position::new(60, 60), 10));
         assert!(!body.touches(Position::new(80, -80), 10));
         assert!(body.touches(Position::new(0, 0), 0));
+    }
+
+    #[test]
+    fn a_contact_body_follows_its_capsules_and_yields() {
+        use crate::contact::Capsule;
+        let shape = BodyShape::new(&[Capsule {
+            radius_cm: 30,
+            from_cm: -60,
+            to_cm: 90,
+        }])
+        .unwrap();
+        let body = Body::contact(&shape, Position::new(0, 0), Facing::North);
+        assert!(body.yielding());
+        assert!(body.touches(Position::new(0, 125), 5));
+        assert!(!body.touches(Position::new(40, 0), 5));
+        assert_eq!(body.reach_cm(), 120);
     }
 }

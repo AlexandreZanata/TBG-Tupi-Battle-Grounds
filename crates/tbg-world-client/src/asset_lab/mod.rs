@@ -55,6 +55,23 @@ pub struct LabOptions {
     pub stroke: Option<String>,
     /// Pose Lab: hold both hands in a named `hands.json` pose.
     pub hand_pose: Option<String>,
+    /// Pose Lab: the frozen stroke aims this far above the horizon (radians).
+    pub aim_pitch: f32,
+    /// Pose Lab: seat the subject on this mount, with its fitted saddle, as play does.
+    pub mount: Option<AssetId>,
+    /// Pose Lab seated: keep the support hand off the saddle horn, to show the clip alone.
+    pub bare_offhand: bool,
+    /// Pose Lab: draw the clearance capsules, the saddle horn and the support hand's goal.
+    pub show_volumes: bool,
+    /// Pose Lab: let go of the frozen stroke after this many settled seconds (a fade to rest).
+    pub rest_after: Option<f32>,
+    /// Pose Lab standing: drive the subject's arms and weapon as play does on foot (rest carry,
+    /// support hand, gait from `--animation`).
+    pub play: bool,
+    /// Pose Lab: record one compact pose sample per frame in the report (`motion.trace`).
+    pub trace_frames: bool,
+    /// Pose Lab: a scripted sequence of clip, gait and stroke changes (`game::lab_timeline`).
+    pub timeline: Option<String>,
 }
 
 impl Default for LabOptions {
@@ -81,6 +98,14 @@ impl Default for LabOptions {
             camera_pitch: 0.35,
             stroke: None,
             hand_pose: None,
+            aim_pitch: 0.0,
+            mount: None,
+            bare_offhand: false,
+            show_volumes: false,
+            rest_after: None,
+            play: false,
+            trace_frames: false,
+            timeline: None,
         }
     }
 }
@@ -91,8 +116,15 @@ pub struct AssetLabPlugin {
 
 impl Plugin for AssetLabPlugin {
     fn build(&self, app: &mut App) {
-        if self.options.profile_grip || self.options.hand_pose.is_some() {
+        if self.options.profile_grip
+            || self.options.hand_pose.is_some()
+            || self.options.mount.is_some()
+            || self.options.play
+        {
             crate::game::lab_motion::install(app, &self.options);
+        }
+        if self.options.show_volumes {
+            crate::game::lab_volumes::install(app);
         }
         app.insert_resource(self.options.clone())
             .insert_resource(subject::LabState::from_options(&self.options))
@@ -107,6 +139,7 @@ impl Plugin for AssetLabPlugin {
                     subject::respawn_subjects,
                     subject::drive_animation,
                     subject::measure,
+                    subject::rest,
                     camera::orbit,
                     overlay::draw,
                     overlay::draw_wireframe,

@@ -188,6 +188,9 @@ pub enum TextKey {
     OnFootTag,
     FollowingHint,
     NearbyPlayersSuffix,
+    WeightLabel,
+    WeightWithRider,
+    WeightWithMount,
 }
 
 /// Translate a compile-checked `TextKey` for `locale`.

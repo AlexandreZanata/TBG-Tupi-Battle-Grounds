@@ -226,7 +226,9 @@ impl RegionState {
         if let Mode::Pursuing { focus, aim } = encounter.mode {
             if let Some(target) = self.encounter_target(encounter, focus, tick) {
                 let focus_extent = self.extent(focus);
-                if self.contact_at(initial_pose.position, creature_extent, target, focus_extent) {
+                if self.contact_at(initial_pose.position, creature_extent, target, focus_extent)
+                    || self.contact_reach(handle, initial_pose, focus, self.attack.range_cm)
+                {
                     pose = face(initial_pose, target);
                     encounter.progressed = tick;
                 } else {
@@ -334,6 +336,9 @@ impl RegionState {
     /// C012-I01 with ADR-0024 and ADR-0028: edge-to-edge distance plus clear
     /// line of sight at any melee or ranged weapon reach.
     pub(super) fn in_reach(&self, from: &Entity, to: &Entity, range_cm: i32) -> bool {
+        if self.contact_reach(from.handle, from.pose, to.handle, range_cm) {
+            return true;
+        }
         if let Some(body) = self.colossal_body(to.handle) {
             let (center, radius) = body.nearest_spine(from.pose.position);
             return self.in_reach_at(

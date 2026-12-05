@@ -1,6 +1,6 @@
 //! ADR-0025: species and territories, elite spawns, bodies that never
-//! overlap, the toxodon's counterattack, the ancestral's telegraphed charge
-//! and visible actions.
+//! overlap (measured on ADR-0044 contact volumes), the toxodon's counterattack,
+//! the ancestral's telegraphed charge and visible actions.
 
 #[path = "support/regions.rs"]
 mod regions;
@@ -12,7 +12,8 @@ use sha2::{Digest, Sha256};
 use tbg_world_core::{
     AttackCandidate, AttackOutcome, CharacterId, CharacterRevision, ClientSeq, ControlLease,
     EntityAction, EntityHandle, EntityLife, Position, RegionId, Tick, WorldState,
-    content::{Catalog, CatalogErrorClass, ContentFile, DefinitionKind},
+    contact::separation,
+    content::{Catalog, CatalogErrorClass, ContactMode, ContentFile, DefinitionKind},
 };
 
 const FOREST: &str = "regions/outer-forest.json";
@@ -129,16 +130,15 @@ fn adr0025_animal_bodies_never_overlap_while_they_graze_and_wander() {
         let region = world.region(forest).unwrap();
         let bodies: Vec<_> = animals(&world, forest, viewer)
             .into_iter()
-            .map(|(handle, key, at)| {
-                let facing = region.entity_view(handle).unwrap().pose.facing;
-                (key.clone(), body(&catalog, &key, at, facing))
-            })
+            .map(|(handle, key, at)| (key, at, region.entity_view(handle).unwrap().pose.facing))
             .collect();
-        for (index, (key_a, a)) in bodies.iter().enumerate() {
-            for (key_b, b) in &bodies[index + 1..] {
+        for (index, a) in bodies.iter().enumerate() {
+            for b in &bodies[index + 1..] {
                 assert!(
-                    !overlaps(*a, *b),
-                    "{key_a} and {key_b} overlap at tick {tick}"
+                    apart(&catalog, a, b),
+                    "{} and {} overlap at tick {tick}",
+                    a.0,
+                    b.0
                 );
             }
         }
@@ -147,6 +147,26 @@ fn adr0025_animal_bodies_never_overlap_while_they_graze_and_wander() {
 
 /// A body as (center, half length, half width, unit forward) in centimeters.
 type Body = (f64, f64, f64, f64, (f64, f64));
+
+type Placed = (String, Position, tbg_world_core::Facing);
+
+/// ADR-0044 (amends ADR-0025's boxes): with Dynamic Body Contact the catalog's contact
+/// volumes are the bodies, kept apart within the solver's 2 cm residual; the legacy
+/// rollback mode keeps the oriented boxes.
+fn apart(catalog: &Catalog, a: &Placed, b: &Placed) -> bool {
+    let dynamic = catalog
+        .physics()
+        .filter(|physics| physics.contact().mode == ContactMode::Dynamic);
+    let volumes =
+        dynamic.and_then(|physics| Some((physics.profile(&a.0)?, physics.profile(&b.0)?)));
+    match volumes {
+        Some((pa, pb)) => {
+            let gap = separation(&pa.body.placed(a.1, a.2), &pb.body.placed(b.1, b.2)).gap_cm;
+            gap >= -2
+        }
+        None => !overlaps(body(catalog, &a.0, a.1, a.2), body(catalog, &b.0, b.1, b.2)),
+    }
+}
 
 fn body(catalog: &Catalog, key: &str, at: Position, facing: tbg_world_core::Facing) -> Body {
     let (length, width) = catalog.species(key).map_or_else(

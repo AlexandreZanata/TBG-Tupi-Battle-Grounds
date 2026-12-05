@@ -146,7 +146,7 @@ impl ClientSync {
                     (self.movement_context(catalog), self.motion.as_mut())
             {
                 let previous = *motion;
-                motion.replay(&self.pending_moves, geometry, profile);
+                motion.replay(&self.pending_moves, geometry, profile, &mut self.contacts);
                 motion.reconcile(&previous, now);
                 if self.pending_moves.is_empty() {
                     motion.stop_stride(now);

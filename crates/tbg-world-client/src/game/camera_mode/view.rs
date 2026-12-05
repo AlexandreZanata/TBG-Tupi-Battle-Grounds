@@ -34,6 +34,23 @@ pub(super) struct Follow {
 fn vertical_fov(horizontal_deg: f32, aspect: f32) -> f32 {
     2. * ((horizontal_deg.to_radians() * 0.5).tan() / aspect.max(0.1)).atan()
 }
+/// Record which human entity represents the local explorer before `PostUpdate` IK runs.
+pub(super) fn track_human(
+    mut look: ResMut<Look>,
+    local: Query<(Entity, &AvatarTarget, Option<&Equipped>), Without<Pooled>>,
+) {
+    look.human = local
+        .iter()
+        .find(|(_, a, _)| a.local)
+        .and_then(|(id, a, e)| {
+            if a.on_foot {
+                Some(id)
+            } else {
+                e.and_then(|eq| eq.rider_human)
+            }
+        });
+}
+
 #[allow(clippy::too_many_arguments)]
 pub(super) fn place(
     time: Res<Time>,
@@ -56,7 +73,8 @@ pub(super) fn place(
         Without<Pooled>,
     >,
     rigs: Query<&AimBones>,
-    globals: Query<&GlobalTransform>,
+    parents: Query<&ChildOf>,
+    transforms: Query<&Transform, Without<WorldCamera>>,
     canopies: Query<&crate::scenery::canopy::CanopyGroup>,
     camera: Single<
         (
@@ -153,12 +171,11 @@ pub(super) fn place(
     };
     look.human = human;
     let rig = human.and_then(|h| rigs.get(h).ok());
-    // Global transforms describe the last completed skeleton pose. Rebase its
-    // eye offset onto this frame's interpolated actor root before looking ahead.
+    // `view::place` runs in `PostUpdate` right after `pose_order::pose_chain()` and before
+    // `TransformSystems::Propagate`, so live local transforms hold this frame's solved head pose.
     let head = rig.and_then(|bones| {
-        let head = globals.get(bones.head).ok()?.translation();
-        let evaluated_root = globals.get(id).ok()?.translation();
-        Some(root + (head - evaluated_root))
+        crate::game::ik::compose_to_world_ref(bones.head, &parents, &transforms)
+            .map(|g| g.translation())
     });
     let forward = Quat::from_rotation_y(state.yaw) * Vec3::Z;
     let nominal = if actor.ridden {
@@ -196,6 +213,7 @@ pub(super) fn place(
     } else {
         follow.blend + (goal - follow.blend).clamp(-step, step)
     };
+    look.blend = follow.blend;
     let t = follow.blend * follow.blend * (3. - 2. * follow.blend);
     // Move over the saddle on the way in. At a climb, the head follows the authored side-step.
     let lift = if actor.ridden { 1.4 } else { 0.45 };

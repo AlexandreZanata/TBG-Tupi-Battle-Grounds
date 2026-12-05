@@ -418,12 +418,12 @@ impl RegionState {
             return;
         };
         if tick < creature.vitals.next_attack
-            || !self.contact_at(
+            || !(self.contact_at(
                 creature.pose.position,
                 creature.profile.half_extent_cm(),
                 target_position,
                 self.extent(target),
-            )
+            ) || self.contact_reach(attacker, creature.pose, target, self.attack.range_cm))
         {
             return;
         }

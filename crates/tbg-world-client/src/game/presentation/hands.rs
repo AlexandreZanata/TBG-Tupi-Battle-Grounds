@@ -126,10 +126,9 @@ impl HandRig {
 }
 
 pub(in crate::game) static HANDS: LazyLock<HandRig> = LazyLock::new(|| {
-    HandRig::parse(include_str!(
-        "../../../../../assets/presentation/hands.json"
-    ))
-    .expect("bundled humanoid_v2 hand rig")
+    let bundled = include_str!("../../../../../assets/presentation/hands.json");
+    let text = super::authoring_override("hands.json").unwrap_or_else(|| bundled.to_owned());
+    HandRig::parse(&text).expect("bundled humanoid_v2 hand rig")
 });
 
 #[cfg(test)]

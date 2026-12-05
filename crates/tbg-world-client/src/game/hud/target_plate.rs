@@ -10,7 +10,7 @@ use super::crest::{
 };
 use super::theme::{HP_BG, PANEL_BG, TEXT_IVORY, display_name};
 use crate::game::{
-    GameCatalog, GameFrame,
+    GameCatalog, GameFrame, body_weight,
     i18n::{self, TextKey},
     orders::{Order, Orders},
 };
@@ -300,9 +300,10 @@ pub(super) fn update_target_plate(
         if target_ui.hp_text.0 != hp_str {
             target_ui.hp_text.0 = hp_str;
         }
-        if target_ui.sub_label.1.display != Display::None {
-            target_ui.sub_label.1.display = Display::None;
-        }
+        // ADR-0044: the mass the authority pushes with, the same for every individual of a form.
+        let weight = body_weight::row_kg(&gameplay.0, target.content_ref, target.life)
+            .map(|kg| body_weight::labelled(locale, kg));
+        show_sub_label(target_ui, weight);
         target_ui.plate.0.display = Display::Flex;
         return;
     }
@@ -346,23 +347,39 @@ pub(super) fn update_target_plate(
         if target_ui.hp_text.0 != hp_str {
             target_ui.hp_text.0 = hp_str;
         }
+        let weight = body_weight::row_kg(&gameplay.0, peer.content_ref, peer.life)
+            .map_or_else(String::new, |kg| {
+                format!(" · {}", body_weight::labelled(locale, kg))
+            });
         let sub = format!(
-            "{} · {}",
+            "{}{weight}\n{}",
             i18n::weapon_name(locale, peer.weapon_id),
             i18n::tr(locale, TextKey::FollowingHint)
         );
-        if target_ui.sub_label.0.0 != sub {
-            target_ui.sub_label.0.0 = sub;
-        }
-        if target_ui.sub_label.1.display != Display::Flex {
-            target_ui.sub_label.1.display = Display::Flex;
-        }
+        show_sub_label(target_ui, Some(sub));
         target_ui.plate.0.display = Display::Flex;
         return;
     }
 
     if target_ui.plate.0.display != Display::None {
         target_ui.plate.0.display = Display::None;
+    }
+}
+
+/// Show `text` under the HP bar, or hide the line.
+fn show_sub_label(target_ui: &mut TargetNodes, text: Option<String>) {
+    let display = if text.is_some() {
+        Display::Flex
+    } else {
+        Display::None
+    };
+    if let Some(text) = text
+        && target_ui.sub_label.0.0 != text
+    {
+        target_ui.sub_label.0.0 = text;
+    }
+    if target_ui.sub_label.1.display != display {
+        target_ui.sub_label.1.display = display;
     }
 }
 

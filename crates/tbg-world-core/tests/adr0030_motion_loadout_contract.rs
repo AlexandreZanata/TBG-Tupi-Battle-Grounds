@@ -6,7 +6,8 @@
 #[path = "support/regions.rs"]
 mod regions;
 
-use tbg_world_core::content::{Catalog, DefinitionKind};
+use tbg_world_core::contact::separation;
+use tbg_world_core::content::{Catalog, ContactMode, DefinitionKind};
 use tbg_world_core::{
     AttackCandidate, AttackKind, AttackOutcome, BODY_MARGIN_CM, BodyCollider, CharacterId,
     CharacterRevision, ClientSeq, CollisionCategory, CombatAction, ControlLease, Direction,
@@ -50,6 +51,34 @@ fn pos(world: &WorldState, handle: EntityHandle) -> Position {
         .unwrap()
         .pose
         .position
+}
+
+/// MOTION09 "never overlap": footprint circles in legacy mode; under ADR-0044 Dynamic Body
+/// Contact the contact volumes, within the solver's 2 cm residual.
+fn apart(catalog: &Catalog, world: &WorldState, a: EntityHandle, b: EntityHandle) -> bool {
+    let region = world.region(CAPITAL).unwrap();
+    let (a, b) = (
+        region.entity_view(a).unwrap(),
+        region.entity_view(b).unwrap(),
+    );
+    let physics = catalog
+        .physics()
+        .filter(|physics| physics.contact().mode == ContactMode::Dynamic);
+    if let Some(physics) = physics {
+        let volume = |view: &tbg_world_core::EntityView<'_>| {
+            physics
+                .profile(view.content.key)
+                .unwrap()
+                .body
+                .placed(view.pose.position, view.pose.facing)
+        };
+        return separation(&volume(&a), &volume(&b)).gap_cm >= -2;
+    }
+    let extent = i64::from(catalog.mount().footprint_half_extent_cm());
+    let min_sep = extent * 2 + i64::from(BODY_MARGIN_CM);
+    let dx = i64::from(a.pose.position.x_cm) - i64::from(b.pose.position.x_cm);
+    let dz = i64::from(a.pose.position.z_cm) - i64::from(b.pose.position.z_cm);
+    dx * dx + dz * dz >= min_sep * min_sep
 }
 
 #[test]
@@ -107,9 +136,6 @@ fn motion09_two_mounted_players_never_overlap_and_slide_tangentially() {
     // Open stretch south of plaza, away from spawn pads, obstacles, and farm.
     let (a, lease_a) = spawn_actor(&mut world, CAPITAL, 1, Position::new(-180, 1200));
     let (b, lease_b) = spawn_actor(&mut world, CAPITAL, 2, Position::new(180, 1200));
-    let extent = i64::from(catalog.mount().footprint_half_extent_cm());
-    let min_sep = extent * 2 + i64::from(BODY_MARGIN_CM);
-
     // Walk head-on toward each other for 35 ticks.
     for tick in 1..=35_u64 {
         let seq = ClientSeq::new(tick).unwrap();
@@ -120,16 +146,11 @@ fn motion09_two_mounted_players_never_overlap_and_slide_tangentially() {
             .enqueue_movement(lease_b, seq, Direction::new(-1, 0).unwrap())
             .unwrap();
         world.step(CAPITAL, Tick::new(tick)).unwrap();
-
-        let pos_a = pos(&world, a);
-        let pos_b = pos(&world, b);
-        let dx = i64::from(pos_a.x_cm) - i64::from(pos_b.x_cm);
-        let dz = i64::from(pos_a.z_cm) - i64::from(pos_b.z_cm);
         assert!(
-            dx * dx + dz * dz >= min_sep * min_sep,
-            "tick {tick}: players penetrated! a={pos_a:?}, b={pos_b:?}, dist_sq={} < {}",
-            dx * dx + dz * dz,
-            min_sep * min_sep
+            apart(&catalog, &world, a, b),
+            "tick {tick}: players penetrated! a={:?}, b={:?}",
+            pos(&world, a),
+            pos(&world, b)
         );
     }
 
@@ -142,12 +163,8 @@ fn motion09_two_mounted_players_never_overlap_and_slide_tangentially() {
             .enqueue_movement(lease_a, seq, Direction::new(1, 1).unwrap())
             .unwrap();
         world.step(CAPITAL, Tick::new(tick)).unwrap();
-        let pos_a = pos(&world, a);
-        let pos_b = pos(&world, b);
-        let dx = i64::from(pos_a.x_cm) - i64::from(pos_b.x_cm);
-        let dz = i64::from(pos_a.z_cm) - i64::from(pos_b.z_cm);
         assert!(
-            dx * dx + dz * dz >= min_sep * min_sep,
+            apart(&catalog, &world, a, b),
             "tick {tick}: diagonal slide overlapped!"
         );
     }

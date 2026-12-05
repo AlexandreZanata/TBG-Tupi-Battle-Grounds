@@ -1,5 +1,6 @@
 //! Ordered view application, local prediction, and delayed remote projection.
 
+mod contact;
 mod inbound;
 mod intents;
 mod life;
@@ -49,6 +50,8 @@ pub(super) struct ClientSync {
     pending_moves: VecDeque<PendingMove>,
     last_sample_step: Option<u128>,
     motion: Option<LocalMotion>,
+    /// Snapshot bodies the local prediction resolves contacts against (ADR-0044).
+    contacts: contact::ContactField,
     tracks: BTreeMap<EntityKey, RemoteTrack>,
     anchor: Option<PlaybackClock>,
     server_tick: Option<u64>,
@@ -111,6 +114,7 @@ impl ClientSync {
             pending_moves: VecDeque::new(),
             last_sample_step: None,
             motion: None,
+            contacts: contact::ContactField::default(),
             tracks: BTreeMap::new(),
             anchor: None,
             server_tick: None,
@@ -294,6 +298,10 @@ impl ClientSync {
 
     pub(super) fn local_position(&self) -> Option<Position> {
         self.motion.as_ref().map(|motion| motion.predicted.position)
+    }
+
+    pub(super) fn local_baseline_position(&self) -> Option<Position> {
+        self.motion.as_ref().map(|motion| motion.baseline.position)
     }
 
     pub(super) const fn target(&self) -> Option<EntityKey> {

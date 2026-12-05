@@ -41,6 +41,10 @@ pub(super) struct LabState {
     pub instances: usize,
     pub attach_probe: bool,
     pub subjects: Vec<Entity>,
+    /// Pose Lab seated subjects' mounts; despawning one takes its saddle and rider along.
+    mounts: Vec<Entity>,
+    /// The frozen stroke was let go (`--rest-after`).
+    rested: bool,
     pub focus: Vec3,
     /// Seconds since every subject finished loading; captures wait on it.
     pub settled_seconds: f32,
@@ -70,6 +74,8 @@ impl LabState {
             instances: options.instances,
             attach_probe: options.attach.is_some(),
             subjects: Vec::new(),
+            mounts: Vec::new(),
+            rested: false,
             focus: Vec3::ZERO,
             settled_seconds: 0.0,
             selection_started: 0.0,
@@ -226,13 +232,19 @@ pub(super) fn respawn_subjects(
     state.settled_seconds = 0.0;
     state.selection_started = time.elapsed_secs_f64();
     state.selection_ready_ms = None;
-    for entity in std::mem::take(&mut state.subjects) {
+    let mounts = std::mem::take(&mut state.mounts);
+    let subjects = std::mem::take(&mut state.subjects);
+    for entity in if mounts.is_empty() { subjects } else { mounts } {
         commands.entity(entity).despawn();
     }
     let Some(id) = state.selected_id().cloned() else {
         return;
     };
     let base = simulated_pose(options.position_cm, options.facing);
+    if let Some(mount) = &options.mount {
+        seat_subjects(&mut commands, &options, &mut state, mount, &id, base);
+        return;
+    }
     let side = (state.instances as f32).sqrt().ceil() as usize;
     state.focus = base.translation;
     for index in 0..state.instances {
@@ -246,7 +258,9 @@ pub(super) fn respawn_subjects(
         }
         state.subjects.push(entity);
     }
-    if options.hand_pose.is_some() && !options.profile_grip {
+    if (options.hand_pose.is_some() || (options.play && !state.attach_probe))
+        && !options.profile_grip
+    {
         for &subject in &state.subjects {
             crate::game::lab_motion::enable_hands(&mut commands, subject);
         }
@@ -254,14 +268,65 @@ pub(super) fn respawn_subjects(
     if state.attach_probe
         && let Some((socket, probe)) = attachment(&options, &catalog, &id)
     {
-        if options.profile_grip {
+        if options.profile_grip || options.play {
             for &subject in &state.subjects {
                 let weapon = attach_equipment(&mut commands, subject, &socket, probe.clone());
-                crate::game::lab_motion::enable_grip(&mut commands, subject, weapon, &probe);
+                if options.play {
+                    crate::game::lab_motion::enable_play(
+                        &mut commands,
+                        subject,
+                        weapon,
+                        &probe,
+                        options.animation.as_deref(),
+                    );
+                } else {
+                    crate::game::lab_motion::enable_grip(&mut commands, subject, weapon, &probe);
+                }
             }
         } else {
             attach_equipment(&mut commands, state.subjects[0], &socket, probe);
         }
+    }
+}
+
+/// Pose Lab seated: every instance rides its own mount, holding the `--attach` weapon.
+fn seat_subjects(
+    commands: &mut Commands,
+    options: &LabOptions,
+    state: &mut LabState,
+    mount: &AssetId,
+    rider: &AssetId,
+    base: Transform,
+) {
+    let seating = crate::game::lab_mount::Seating {
+        mount,
+        rider,
+        weapon: options.attach.as_ref(),
+        bare: options.bare_offhand,
+        animation: options.animation.as_deref(),
+    };
+    let side = (state.instances as f32).sqrt().ceil() as usize;
+    // The seated chest sits about two meters up: orbit it rather than the ground.
+    state.focus = base.translation + Vec3::Y;
+    for index in 0..state.instances {
+        let offset =
+            Vec3::new((index % side) as f32, 0.0, (index / side) as f32) * options.spacing_m;
+        let at = base.with_translation(base.translation + offset);
+        if let Some((mount, rider)) = crate::game::lab_mount::seat(commands, &seating, at) {
+            state.mounts.push(mount);
+            state.subjects.push(rider);
+        }
+    }
+}
+
+/// `--rest-after`: let go of the frozen stroke once the subjects have settled that long.
+pub(super) fn rest(mut commands: Commands, options: Res<LabOptions>, mut state: ResMut<LabState>) {
+    if let Some(after) = options.rest_after
+        && !state.rested
+        && state.settled_seconds >= after
+    {
+        state.rested = true;
+        crate::game::lab_motion::release_stroke(&mut commands);
     }
 }
 
@@ -285,6 +350,8 @@ pub(super) fn drive_animation(
     mut state: ResMut<LabState>,
     instances: Query<&AssetInstance>,
     mut requests: Query<&mut AnimationRequest>,
+    mut clock: ResMut<crate::game::lab_motion::LabClock>,
+    timeline: Res<crate::game::lab_motion::LabTimeline>,
 ) {
     let settled = !state.subjects.is_empty()
         && state.subjects.iter().all(|entity| {
@@ -304,8 +371,14 @@ pub(super) fn drive_animation(
     } else {
         0.0
     };
+    clock.0 = state.settled_seconds;
     let states = animation_states(&catalog, &state);
-    let Some(wanted) = states.get(state.animation) else {
+    let scripted = crate::game::lab_timeline::clip_at(&timeline.0, state.settled_seconds);
+    let Some(wanted) = scripted
+        .as_ref()
+        .filter(|name| states.contains(name))
+        .or_else(|| states.get(state.animation))
+    else {
         return;
     };
     for entity in &state.subjects {

@@ -1,152 +1,244 @@
 {
- "schema_version": 1,
- "_frames": "Weapon asset frame (ART-015): +Y up, +Z muzzle, +X weapon-left. Aim basis: +Z along the aim, +Y up, +X the shooter's left. `turn` is (muzzle up, muzzle left, roll) in degrees. Lengths in meters, times normalized to the authoritative phase.",
+ "schema_version": 2,
+ "_frames": "Weapon asset frame (ART-015): +Y up, +Z muzzle, +X weapon-left. Aim basis: +Z along the aim, +Y up, +X the shooter's left. Chest frame: the same axes turned with the chest. `ready` puts a weapon point (asset frame; the primary palm when absent) at a body point: `shoulder` is the primary shoulder joint with the offset in the chest frame, `head` the head with the offset in the aim basis. `stance` twists the chest (degrees, positive turns left), gives `head` of it back at the neck and drops the head by `cheek` degrees. `turn` is (muzzle up, muzzle left, roll) in degrees. A support key may give its palm frame (`normal`, `fingers`) in its reference's frame, says whether the hand holds there (`contact`, default true on the weapon and false on the body) and may ride a joint's travel (`follow`). Lengths in meters, times normalized to the authoritative phase. A weapon's `overrides` merge into its family key by key. A key whose pose is `grip` takes the pose that hand holds this weapon with.",
  "families": {
   "long": {
    "primary_hand": "right",
    "third_person_pose": true,
-   "ready": [0.045, -0.012, 0.18],
-   "sight": [-0.135, -0.115, 0.35],
+   "ready": {"from": "shoulder", "at": [0.08, -0.06, 0.06], "point": [0.012, -0.055, -0.24]},
+   "stance": {"twist": -35.0, "head": 0.8, "nod": 6.0},
+   "cheek": {"at": [0.06, -0.015, -0.13], "max": 24.0},
    "roll": -1.4,
    "primary_elbow": [-0.55, -0.72, -0.26],
    "support_elbow": [0.45, -0.82, -0.35],
-   "grip": {"primary": "SidearmGrip", "fire": "TriggerPull", "support": "LongWeaponSupport"},
+   "grip": {"primary": "StockWristGrip", "fire": "StockWristTrigger", "support": "ForendCradle"},
    "palms": {
-    "primary": {"at": [0.0, 0.0, 0.0], "normal": [1.0, 0.0, 0.0], "fingers": [0.0, -0.31, 0.95]},
-    "support": {"at": "grip_left", "normal": [-0.42, 0.9, 0.0], "fingers": [-0.94, 0.0, 0.34]}
+    "primary": {
+     "at": [-0.014, -0.02, -0.06],
+     "normal": [0.9336, -0.3072, -0.1846],
+     "fingers": [0.0, -0.515, 0.8572],
+     "grip": {"axis": [0.0, 0.2, 1.0], "radius": 0.012, "roll": [-10.0, 10.0]}
+    },
+    "support": {
+     "at": [0.025, -0.026, 0.38],
+     "normal": [0.0, 1.0, 0.0],
+     "fingers": [-0.6428, 0.0, 0.766],
+     "grip": {"axis": [0.0, 0.0, 1.0], "radius": 0.018, "roll": [-6.0, 10.0]}
+    }
    },
    "stow": {"offset": [-0.13, -0.23, 0.0], "direction": [0.39, 0.92, 0.0], "roll": 0.0},
+   "rest": {
+    "standing": {
+     "support": "weapon",
+     "elbow": [-0.35, -0.75, -0.55],
+     "support_elbow": [0.92, -0.35, 0.05],
+     "idle": {"at": "pelvis", "offset": [-0.14, 0.2, 0.22], "direction": [0.887, 0.208, 0.413], "roll": -30.0},
+     "walk": {"at": "pelvis", "offset": [-0.14, 0.21, 0.23], "direction": [0.871, 0.276, 0.406], "roll": -30.0},
+     "run": {"at": "pelvis", "offset": [-0.14, 0.23, 0.25], "direction": [0.803, 0.375, 0.464], "roll": -30.0},
+     "sway": {"breath": 0.005, "step": [0.008, 0.007, 0.01]}
+    },
+    "mounted": {
+     "support": "horn",
+     "elbow": [-0.6, -0.5, -0.55],
+     "idle": {"at": "pelvis", "offset": [-0.24, 0.09, 0.16], "direction": [-0.048, 0.94, 0.339], "roll": -60.0},
+     "run": {"at": "pelvis", "offset": [-0.24, 0.11, 0.14], "direction": [-0.027, 0.966, 0.257], "roll": -60.0},
+     "sway": {"breath": 0.005, "step": [0.006, 0.006, 0.006]}
+    }
+   },
    "joints": {
     "flint_hammer": {"rotate": [1.0, 0.0, 0.0], "degrees": 28.0},
     "flint_frizzen": {"rotate": [1.0, 0.0, 0.0], "degrees": 62.0},
     "ramrod": {"translate": [0.0, 0.0, 0.495]}
    },
    "voice_reload_start": false,
-   "aim": {"settle_s": 0.25, "components": {}},
+   "aim": {
+    "settle_s": 0.25,
+    "components": {}
+   },
    "fire": {
-    "recoil": {"back": 0.10, "lift": 6.0, "roll": 2.0},
+    "recoil": {"back": 0.1, "lift": 6.0, "roll": 2.0},
     "weapon": [],
     "support": [],
-    "components": {
-     "flint_hammer": [[0.0, 0.0], [0.04, 1.0], [1.0, 1.0]],
-     "flint_frizzen": [[0.0, 0.0], [0.02, 0.0], [0.06, 1.0], [1.0, 1.0]]
-    },
+    "components": {"flint_hammer": [[0.0, 0.0], [0.04, 1.0], [1.0, 1.0]], "flint_frizzen": [[0.0, 0.0], [0.02, 0.0], [0.06, 1.0], [1.0, 1.0]]},
     "markers": []
    },
    "reload": {
     "clip_weight": 1.0,
     "weapon": [
-     {"t": 0.0, "offset": [0.0, 0.0, 0.0], "turn": [0.0, 0.0, 0.0]},
-     {"t": 0.18, "offset": [0.02, -0.10, -0.04], "turn": [34.0, -8.0, 14.0]},
-     {"t": 0.62, "offset": [0.03, -0.12, -0.05], "turn": [38.0, -10.0, 16.0]},
-     {"t": 0.74, "offset": [0.01, -0.08, -0.02], "turn": [6.0, -4.0, -10.0]},
-     {"t": 1.0, "offset": [0.0, 0.0, 0.0], "turn": [0.0, 0.0, 0.0]}
+     {"t": 0.0, "offset": [0, 0, 0], "turn": [0, 0, 0]},
+     {"t": 0.08, "offset": [0.06, -0.3, 0.12], "turn": [22.0, 0.0, 0.0]},
+     {"t": 0.17, "offset": [0.16, -0.72, 0.3], "turn": [62.0, 0.0, 0.0]},
+     {"t": 0.29, "offset": [0.147, -1.263, 0.08], "turn": [84.0, 0.0, 0.0]},
+     {"t": 0.5, "offset": [0.147, -1.263, 0.08], "turn": [84.0, 0.0, 0.0]},
+     {"t": 0.59, "offset": [0.12, -0.7, 0.27], "turn": [55.0, 0.0, 0.0]},
+     {"t": 0.65, "offset": [0.1, -0.46, 0.28], "turn": [20.0, 30.0, 15.0]},
+     {"t": 0.71, "offset": [0.07, -0.3, 0.02], "turn": [8.0, 40.0, 30.0]},
+     {"t": 0.86, "offset": [0.07, -0.3, 0.02], "turn": [8.0, 40.0, 30.0]},
+     {"t": 1.0, "offset": [0, 0, 0], "turn": [0, 0, 0]}
     ],
     "support": [
-     {"t": 0.0, "at": "hand_support", "pose": "LongWeaponSupport"},
-     {"t": 0.10, "at": "hand_support", "offset": [0.03, 0.03, -0.05], "pose": "OpenHand"},
-     {"t": 0.22, "at": "body.hip", "offset": [0.0, 0.02, 0.06], "pose": "ReloadInteraction"},
-     {"t": 0.34, "at": "reload_muzzle", "offset": [0.0, 0.05, 0.02], "pose": "ReloadInteraction"},
-     {"t": 0.44, "at": "reload_ramrod", "offset": [0.0, -0.01, 0.0], "pose": "ReloadInteraction"},
-     {"t": 0.54, "at": "reload_ramrod", "offset": [0.0, -0.01, 0.0], "pose": "ReloadInteraction"},
-     {"t": 0.62, "at": "reload_ramrod", "offset": [0.0, -0.01, 0.0], "pose": "PalmPress"},
-     {"t": 0.72, "at": "reload_pan", "offset": [0.01, 0.02, 0.0], "pose": "ReloadInteraction"},
-     {"t": 0.86, "at": "hand_support", "offset": [0.0, 0.02, -0.03], "pose": "OpenHand"},
-     {"t": 1.0, "at": "hand_support", "pose": "LongWeaponSupport"}
+     {"t": 0.0, "at": "hand_support", "pose": "grip"},
+     {"t": 0.08, "at": "hand_support", "pose": "grip"},
+     {"t": 0.24, "at": "reload_muzzle", "offset": [-0.008, -0.033, -0.191], "normal": [0.0449, 0.9848, 0.1677], "fingers": [-0.9659, -0.0, 0.2588], "pose": "BarrelWrap"},
+     {"t": 0.53, "at": "reload_muzzle", "offset": [-0.008, -0.033, -0.191], "normal": [0.0449, 0.9848, 0.1677], "fingers": [-0.9659, -0.0, 0.2588], "pose": "BarrelWrap"},
+     {"t": 0.71, "at": "hand_support", "pose": "grip"},
+     {"t": 1.0, "at": "hand_support", "pose": "grip"}
     ],
-    "components": {
-     "flint_hammer": [[0.0, 1.0], [0.76, 1.0], [0.86, 0.0], [1.0, 0.0]],
-     "flint_frizzen": [[0.0, 1.0], [0.68, 1.0], [0.74, 0.0], [1.0, 0.0]],
-     "ramrod": [[0.0, 0.0], [0.44, 0.0], [0.52, 1.0], [0.56, 0.7], [0.60, 1.0], [0.64, 0.0], [1.0, 0.0]]
-    },
-    "markers": [["contact", 0.20], ["ramrod", 0.48], ["prime", 0.70], ["cock", 0.84], ["mech", 0.93]]
+    "components": {"flint_hammer": [[0.0, 1.0], [0.76, 1.0], [0.86, 0.0], [1.0, 0.0]], "flint_frizzen": [[0.0, 1.0], [0.68, 1.0], [0.74, 0.0], [1.0, 0.0]], "ramrod": [[0.0, 0.0], [0.37, 0.0], [0.405, 0.3], [0.425, 0.15], [0.445, 0.3], [0.49, 0.0], [1.0, 0.0]]},
+    "markers": [["contact", 0.18], ["ramrod", 0.39], ["prime", 0.7], ["cock", 0.84], ["mech", 0.93]],
+    "primary": [
+     {"t": 0.0, "at": "hand_primary", "pose": "grip"},
+     {"t": 0.05, "at": "hand_primary", "pose": "grip"},
+     {"t": 0.12, "at": "body.hip", "offset": [-0.32, 0.06, 0.16], "pose": "RelaxedHand", "contact": false, "normal": [0.0, 0.0, -1.0], "fingers": [0.7071, -0.7071, 0.0]},
+     {"t": 0.18, "at": "body.hip", "offset": [-0.2, 0.02, 0.1], "pose": "ReloadInteraction", "normal": [0.0, 0.0, -1.0], "fingers": [0.7071, -0.7071, 0.0]},
+     {"t": 0.22, "at": "body.hip", "offset": [-0.2, 0.02, 0.1], "pose": "ReloadInteraction", "normal": [0.0, 0.0, -1.0], "fingers": [0.7071, -0.7071, 0.0]},
+     {"t": 0.32, "at": "reload_muzzle", "offset": [0.0, 0.0, 0.05], "pose": "ReloadInteraction", "contact": false},
+     {"t": 0.36, "at": "reload_muzzle", "offset": [0.0, 0.0, 0.03], "pose": "ReloadInteraction", "contact": false},
+     {"t": 0.385, "at": "reload_ramrod", "pose": "ReloadInteraction"},
+     {"t": 0.41, "at": "reload_ramrod", "pose": "ReloadInteraction"},
+     {"t": 0.43, "at": "reload_ramrod", "pose": "PalmPress"},
+     {"t": 0.45, "at": "reload_ramrod", "pose": "ReloadInteraction"},
+     {"t": 0.49, "at": "reload_ramrod", "pose": "ReloadInteraction"},
+     {"t": 0.58, "at": "body.hip", "offset": [-0.26, 0.3, 0.24], "pose": "RelaxedHand", "contact": false, "normal": [0.0, 0.0, -1.0], "fingers": [0.7071, -0.7071, 0.0]},
+     {"t": 0.69, "at": "reload_pan", "offset": [-0.02, 0.03, 0.0], "pose": "ReloadInteraction", "contact": false},
+     {"t": 0.75, "at": "reload_pan", "offset": [-0.0232, 0.017, 0.0013], "pose": "PalmPress"},
+     {"t": 0.8, "at": "reload_hammer", "offset": [0.0039, 0.0233, -0.0179], "pose": "ReloadInteraction"},
+     {"t": 0.86, "at": "reload_hammer", "offset": [0.01, 0.027, -0.0214], "pose": "ReloadInteraction"},
+     {"t": 0.92, "at": "hand_primary", "pose": "grip"},
+     {"t": 1.0, "at": "hand_primary", "pose": "grip"}
+    ]
    }
   },
   "sidearm": {
    "primary_hand": "right",
    "third_person_pose": true,
-   "ready": [0.075, -0.075, 0.34],
-   "sight": [-0.12, -0.12, 0.38],
+   "ready": {"from": "shoulder", "at": [0.075, -0.075, 0.34]},
+   "stance": {"twist": -10.0, "head": 0.8, "nod": 0.0},
    "roll": 4.6,
    "primary_elbow": [-0.55, -0.72, -0.26],
-   "support_elbow": [0.45, -0.82, -0.35],
-   "grip": {"primary": "SidearmGrip", "fire": "TriggerPull", "support": "LongWeaponSupport"},
+   "support_elbow": [0.65, -0.72, -0.22],
+   "grip": {"primary": "SidearmGrip", "fire": "TriggerPull", "support": "PistolForeEndCradle"},
    "palms": {
     "primary": {"at": [0.0, 0.0, 0.0], "normal": [1.0, 0.0, 0.0], "fingers": [0.0, -0.42, 0.91]},
-    "support": {"at": "grip_left", "normal": [-0.5, 0.86, 0.0], "fingers": [-0.9, -0.2, 0.38]}
+    "support": {
+     "at": [0.02, 0.044, 0.29],
+     "normal": [0.0, 1.0, 0.0],
+     "fingers": [-0.6428, 0.0, 0.766],
+     "grip": {"axis": [0.0, 0.0, 1.0], "radius": 0.017, "roll": [-10.0, 10.0]}
+    }
    },
    "stow": {"offset": [-0.17, -0.14, -0.01], "direction": [0.48, 0.88, 0.0], "roll": 0.0},
+   "rest": {
+    "standing": {
+     "support": "free",
+     "elbow": [-0.25, -0.55, -0.8],
+     "idle": {"at": "pelvis", "offset": [-0.24, -0.06, 0.06], "direction": [-0.15, -0.85, 0.5], "roll": 0.0},
+     "walk": {"at": "pelvis", "offset": [-0.24, -0.05, 0.08], "direction": [-0.12, -0.8, 0.58], "roll": 0.0},
+     "run": {"at": "pelvis", "offset": [-0.22, 0.08, 0.14], "direction": [-0.1, -0.5, 0.86], "roll": 0.0},
+     "sway": {"breath": 0.004, "step": [0.01, 0.008, 0.016]}
+    },
+    "mounted": {
+     "support": "horn",
+     "elbow": [-0.85, -0.3, -0.35],
+     "idle": {"at": "pelvis", "offset": [-0.25, 0.05, 0.21], "direction": [-0.583, -0.423, 0.694], "roll": 45.0},
+     "sway": {"breath": 0.004, "step": [0.006, 0.006, 0.008]}
+    }
+   },
    "joints": {
     "flint_hammer": {"rotate": [1.0, 0.0, 0.0], "degrees": 28.0},
     "flint_frizzen": {"rotate": [1.0, 0.0, 0.0], "degrees": 62.0},
     "pistol_barrels": {"rotate": [1.0, 0.0, 0.0], "degrees": 34.0}
    },
    "voice_reload_start": false,
-   "aim": {"settle_s": 0.2, "components": {}},
+   "aim": {
+    "settle_s": 0.2,
+    "components": {}
+   },
    "fire": {
     "recoil": {"back": 0.09, "lift": 11.0, "roll": 10.9},
     "weapon": [],
     "support": [],
-    "components": {
-     "flint_hammer": [[0.0, 0.0], [0.05, 1.0], [1.0, 1.0]],
-     "flint_frizzen": [[0.0, 0.0], [0.02, 0.0], [0.08, 1.0], [1.0, 1.0]]
-    },
+    "components": {"flint_hammer": [[0.0, 0.0], [0.05, 1.0], [1.0, 1.0]], "flint_frizzen": [[0.0, 0.0], [0.02, 0.0], [0.08, 1.0], [1.0, 1.0]]},
     "markers": []
    },
    "reload": {
     "clip_weight": 1.0,
     "weapon": [
      {"t": 0.0, "offset": [0.0, 0.0, 0.0], "turn": [0.0, 0.0, 0.0]},
-     {"t": 0.16, "offset": [0.03, -0.10, -0.08], "turn": [24.0, -10.0, 28.0]},
-     {"t": 0.60, "offset": [0.03, -0.11, -0.09], "turn": [28.0, -12.0, 30.0]},
+     {"t": 0.16, "offset": [0.03, -0.12, -0.16], "turn": [24.0, -10.0, 28.0]},
+     {"t": 0.6, "offset": [0.03, -0.13, -0.17], "turn": [28.0, -12.0, 30.0]},
      {"t": 0.72, "offset": [0.01, -0.06, -0.05], "turn": [-10.0, -4.0, 8.0]},
      {"t": 1.0, "offset": [0.0, 0.0, 0.0], "turn": [0.0, 0.0, 0.0]}
     ],
     "support": [
-     {"t": 0.0, "at": "hand_support", "pose": "LongWeaponSupport"},
-     {"t": 0.12, "at": "reload_breech", "offset": [0.02, 0.03, 0.04], "pose": "PalmPress"},
-     {"t": 0.30, "at": "body.hip", "offset": [0.0, 0.02, 0.06], "pose": "ReloadInteraction"},
-     {"t": 0.46, "at": "reload_breech", "offset": [0.0, 0.03, 0.06], "pose": "ReloadInteraction"},
-     {"t": 0.60, "at": "reload_breech", "offset": [0.0, 0.05, 0.08], "pose": "PalmPress"},
-     {"t": 0.76, "at": "reload_pan", "offset": [0.01, 0.02, 0.0], "pose": "ReloadInteraction"},
-     {"t": 1.0, "at": "hand_support", "pose": "LongWeaponSupport"}
+     {"t": 0.0, "at": "hand_support", "pose": "grip"},
+     {"t": 0.12, "at": "reload_breech", "offset": [0.0267, 0.0424, 0.0452], "pose": "PalmPress"},
+     {"t": 0.3, "at": "body.hip", "offset": [-0.05, 0.1, 0.16], "pose": "RelaxedHand", "normal": [-0.7071, 0, -0.7071], "fingers": [0, -1, 0]},
+     {"t": 0.46, "at": "reload_breech", "offset": [-0.0021, 0.0369, 0.0636], "pose": "ReloadInteraction"},
+     {"t": 0.6, "at": "reload_breech", "offset": [0.0, 0.046, 0.08], "pose": "PalmPress"},
+     {"t": 0.76, "at": "reload_pan", "offset": [-0.0019, 0.0384, -0.0015], "pose": "ReloadInteraction"},
+     {"t": 1.0, "at": "hand_support", "pose": "grip"}
     ],
-    "components": {
-     "flint_hammer": [[0.0, 1.0], [0.80, 1.0], [0.90, 0.0], [1.0, 0.0]],
-     "flint_frizzen": [[0.0, 1.0], [0.72, 1.0], [0.78, 0.0], [1.0, 0.0]],
-     "pistol_barrels": [[0.0, 0.0], [0.08, 0.0], [0.18, 1.0], [0.56, 1.0], [0.62, 0.0], [1.0, 0.0]]
-    },
+    "components": {"flint_hammer": [[0.0, 1.0], [0.8, 1.0], [0.9, 0.0], [1.0, 0.0]], "flint_frizzen": [[0.0, 1.0], [0.72, 1.0], [0.78, 0.0], [1.0, 0.0]], "pistol_barrels": [[0.0, 0.0], [0.08, 0.0], [0.18, 1.0], [0.56, 1.0], [0.62, 0.0], [1.0, 0.0]]},
     "markers": [["contact", 0.14], ["close", 0.62], ["prime", 0.76], ["cock", 0.88]]
    }
   },
   "crossbow": {
    "primary_hand": "right",
    "third_person_pose": true,
-   "ready": [0.045, -0.012, 0.18],
-   "sight": [-0.135, -0.115, 0.35],
+   "ready": {"from": "shoulder", "at": [0.08, -0.06, 0.06], "point": [0.012, -0.06, -0.233]},
+   "stance": {"twist": -30.0, "head": 0.8, "nod": 6.0},
+   "cheek": {"at": [0.057, -0.018, -0.15], "max": 24.0},
    "roll": -1.4,
    "primary_elbow": [-0.55, -0.72, -0.26],
    "support_elbow": [0.45, -0.82, -0.35],
-   "grip": {"primary": "SidearmGrip", "fire": "TriggerPull", "support": "CrossbowSupport"},
+   "grip": {"primary": "StockWristGrip", "fire": "StockWristTrigger", "support": "CrossbowCradle"},
    "palms": {
-    "primary": {"at": [0.0, 0.0, 0.0], "normal": [1.0, 0.0, 0.0], "fingers": [0.0, -0.31, 0.95]},
-    "support": {"at": "grip_left", "normal": [-0.42, 0.9, 0.0], "fingers": [-0.94, 0.0, 0.34]}
+    "primary": {
+     "at": [-0.014, -0.02, -0.06],
+     "normal": [0.9336, -0.3072, -0.1846],
+     "fingers": [0.0, -0.515, 0.8572],
+     "grip": {"axis": [0.0, 0.2, 1.0], "radius": 0.012, "roll": [-10.0, 10.0]}
+    },
+    "support": {
+     "at": [0.015, -0.026, 0.28],
+     "normal": [0.1736, 0.9848, 0.0],
+     "fingers": [-0.633, 0.1116, 0.766],
+     "grip": {"axis": [0.0, 0.0, 1.0], "radius": 0.018, "roll": [-15.0, 15.0]}
+    }
    },
    "stow": {"offset": [-0.13, -0.23, 0.0], "direction": [0.39, 0.92, 0.0], "roll": 0.0},
+   "rest": {
+    "standing": {
+     "support": "weapon",
+     "elbow": [-0.48, -0.68, -0.45],
+     "support_elbow": [0.96, -0.22, 0.05],
+     "idle": {"at": "pelvis", "offset": [-0.14, 0.23, 0.29], "direction": [0.84, 0.139, 0.525], "roll": -32.0},
+     "walk": {"at": "pelvis", "offset": [-0.14, 0.24, 0.29], "direction": [0.83, 0.208, 0.518], "roll": -32.0},
+     "run": {"at": "pelvis", "offset": [-0.14, 0.26, 0.3], "direction": [0.779, 0.309, 0.546], "roll": -32.0},
+     "sway": {"breath": 0.005, "step": [0.008, 0.007, 0.01]}
+    },
+    "mounted": {
+     "support": "horn",
+     "elbow": [-0.5, -0.5, -0.7],
+     "idle": {"at": "pelvis", "offset": [-0.26, 0.07, 0.18], "direction": [-0.62, -0.18, 0.76], "roll": 15.0},
+     "sway": {"breath": 0.005, "step": [0.006, 0.006, 0.006]}
+    }
+   },
    "joints": {
     "crossbow_string": {"translate": [0.0, 0.0, 0.23]},
     "crossbow_bolt": {"hide": true}
    },
    "voice_reload_start": false,
-   "aim": {"settle_s": 0.25, "components": {}},
+   "aim": {
+    "settle_s": 0.25,
+    "components": {}
+   },
    "fire": {
     "recoil": {"back": 0.06, "lift": 3.0, "roll": 1.5},
     "weapon": [],
     "support": [],
-    "components": {
-     "crossbow_string": [[0.0, 0.0], [0.03, 1.0], [1.0, 1.0]],
-     "crossbow_bolt": [[0.0, 0.0], [0.01, 1.0], [1.0, 1.0]]
-    },
+    "components": {"crossbow_string": [[0.0, 0.0], [0.03, 1.0], [1.0, 1.0]], "crossbow_bolt": [[0.0, 0.0], [0.01, 1.0], [1.0, 1.0]]},
     "markers": []
    },
    "reload": {
@@ -159,87 +251,297 @@
      {"t": 1.0, "offset": [0.0, 0.0, 0.0], "turn": [0.0, 0.0, 0.0]}
     ],
     "support": [
-     {"t": 0.0, "at": "hand_support", "pose": "CrossbowSupport"},
-     {"t": 0.14, "at": "reload_string", "offset": [0.0, 0.03, 0.0], "pose": "BowStringGrip"},
-     {"t": 0.48, "at": "reload_latch", "offset": [0.0, 0.03, 0.0], "pose": "BowStringGrip"},
-     {"t": 0.62, "at": "body.hip", "offset": [0.0, 0.02, 0.05], "pose": "ReloadInteraction"},
-     {"t": 0.78, "at": "reload_groove", "offset": [0.0, 0.03, 0.0], "pose": "ReloadInteraction"},
-     {"t": 1.0, "at": "hand_support", "pose": "CrossbowSupport"}
+     {"t": 0.0, "at": "hand_support", "pose": "grip"},
+     {"t": 0.14, "at": "reload_latch", "offset": [0.0004, 0.0356, -0.002], "pose": "BowStringGrip", "follow": "crossbow_string"},
+     {"t": 0.18, "at": "reload_latch", "offset": [0.0003, 0.0316, -0.0015], "pose": "BowStringGrip", "follow": "crossbow_string", "slide": true},
+     {"t": 0.48, "at": "reload_latch", "offset": [0.0, 0.03, 0.0], "pose": "BowStringGrip", "follow": "crossbow_string", "slide": true},
+     {"t": 0.62, "at": "body.hip", "offset": [0.0, 0.02, 0.05], "pose": "RelaxedHand"},
+     {"t": 0.78, "at": "reload_groove", "offset": [0.0074, 0.0365, -0.0018], "pose": "ReloadInteraction"},
+     {"t": 1.0, "at": "hand_support", "pose": "grip"}
     ],
-    "components": {
-     "crossbow_string": [[0.0, 1.0], [0.14, 1.0], [0.48, 0.0], [1.0, 0.0]],
-     "crossbow_bolt": [[0.0, 1.0], [0.76, 1.0], [0.77, 0.0], [1.0, 0.0]]
-    },
-    "markers": [["draw", 0.18], ["latch", 0.48], ["contact", 0.60], ["nock", 0.77], ["mech", 0.94]]
+    "components": {"crossbow_string": [[0.0, 1.0], [0.14, 1.0], [0.48, 0.0], [1.0, 0.0]], "crossbow_bolt": [[0.0, 1.0], [0.76, 1.0], [0.77, 0.0], [1.0, 0.0]]},
+    "markers": [["draw", 0.18], ["latch", 0.48], ["contact", 0.6], ["nock", 0.77], ["mech", 0.94]]
    }
   },
   "bow": {
    "primary_hand": "left",
    "third_person_pose": true,
-   "ready": [-0.06, 0.07, 0.55],
-   "sight": [0.075, -0.07, 0.56],
+   "ready": {"from": "head", "at": [-0.065, -0.03, 0.0]},
+   "stance": {"twist": -65.0, "head": 1.0, "nod": 0.0},
    "roll": 10.0,
    "primary_elbow": [0.62, -0.72, 0.05],
-   "support_elbow": [-0.55, 0.15, -0.82],
-   "grip": {"primary": "BowGrip", "fire": "BowGrip", "support": "BowStringGrip"},
+   "support_elbow": [-0.86, 0.18, -0.48],
+   "grip": {"primary": "BowHandleGrip", "fire": "BowHandleGrip", "support": "BowStringGrip"},
    "palms": {
-    "primary": {"at": [0.0, 0.0, 0.0], "normal": [-0.82, 0.0, 0.57], "fingers": [0.57, 0.0, 0.82]},
-    "support": {"at": "hand_support", "normal": [1.0, 0.0, 0.0], "fingers": [0.0, 0.0, 1.0]}
+    "primary": {
+     "at": [0.0, 0.0, 0.0],
+     "normal": [-0.82, 0.0, 0.57],
+     "fingers": [0.57, 0.0, 0.82],
+     "grip": {"axis": [0.0, 1.0, 0.0], "radius": 0.016, "roll": [-30.0, 30.0]}
+    },
+    "support": {
+     "at": "hand_support",
+     "normal": [0.5, -0.87, 0.0],
+     "fingers": [0.0, 0.0, 1.0],
+     "grip": {"axis": [0.0, 0.0, 1.0], "radius": 0.0, "roll": [-40.0, 40.0]}
+    }
    },
-   "stow": {"offset": [-0.20, -0.08, -0.10], "direction": [0.80, 0.10, 0.0], "roll": 0.70},
+   "stow": {"offset": [-0.2, -0.08, -0.1], "direction": [0.8, 0.1, 0.0], "roll": 0.7},
+   "rest": {
+    "mounted": {
+     "support": "horn",
+     "idle": {"at": "hip", "offset": [0.12, -0.06, 0.26], "direction": [0.0, -0.34, 0.94], "roll": 20.0},
+     "sway": {"breath": 0.005, "step": [0.006, 0.006, 0.008]}
+    },
+    "standing": {
+     "support": "free",
+     "elbow": [0.68, -0.48, -0.35],
+     "idle": {"at": "pelvis", "offset": [0.29, -0.1, 0.09], "direction": [0.05, -0.42, 0.9], "roll": -8.0},
+     "walk": {"at": "pelvis", "offset": [0.31, -0.08, 0.11], "direction": [0.05, -0.48, 0.87], "roll": -8.0},
+     "run": {"at": "pelvis", "offset": [0.25, 0.02, 0.16], "direction": [0.05, -0.65, 0.76], "roll": -8.0},
+     "sway": {"breath": 0.005, "step": [0.01, 0.008, 0.014]}
+    }
+   },
    "joints": {
-    "bow_string": {"translate": [0.0, 0.0, -0.50]},
+    "bow_string": {"translate": [0.0, 0.0, -0.5]},
     "bow_limb_upper": {"rotate": [1.0, 0.0, 0.0], "degrees": -22.88},
     "bow_limb_lower": {"rotate": [1.0, 0.0, 0.0], "degrees": 22.86},
     "bow_arrow": {"hide": true}
    },
    "voice_reload_start": false,
-   "aim": {"settle_s": 0.45, "components": {"bow_string": 1.0, "bow_limb_upper": 1.0, "bow_limb_lower": 1.0}},
+   "aim": {
+    "settle_s": 0.45,
+    "components": {"bow_string": 1.0, "bow_limb_upper": 1.0, "bow_limb_lower": 1.0}
+   },
    "fire": {
     "recoil": {"back": -0.03, "lift": -3.0, "roll": 0.0},
     "weapon": [],
     "support": [
-     {"t": 0.0, "at": "hand_primary", "offset": [-0.02, 0.0, -0.60], "pose": "BowStringGrip"},
-     {"t": 0.05, "at": "hand_primary", "offset": [-0.03, 0.0, -0.64], "pose": "BowRelease"},
-     {"t": 1.0, "at": "hand_primary", "offset": [-0.03, -0.02, -0.64], "pose": "BowRelease"}
+     {"t": 0.0, "offset": [-0.0644, -0.211, -0.0255], "pose": "BowStringGrip", "at": "body.head", "normal": [0.0638, -0.9953, 0.073], "fingers": [-0.2076, 0.0583, 0.9765]},
+     {"t": 0.05, "offset": [-0.09, -0.2, -0.07], "pose": "BowRelease", "at": "body.head", "normal": [0.0638, -0.9953, 0.073], "fingers": [-0.2076, 0.0583, 0.9765]},
+     {"t": 1.0, "offset": [-0.1, -0.22, -0.08], "pose": "BowRelease", "at": "body.head", "normal": [0.0638, -0.9953, 0.073], "fingers": [-0.2076, 0.0583, 0.9765]}
     ],
-    "components": {
-     "bow_string": [[0.0, 1.0], [0.03, 0.0], [1.0, 0.0]],
-     "bow_limb_upper": [[0.0, 1.0], [0.03, 0.0], [0.06, 0.12], [0.1, 0.0], [1.0, 0.0]],
-     "bow_limb_lower": [[0.0, 1.0], [0.03, 0.0], [0.06, 0.12], [0.1, 0.0], [1.0, 0.0]],
-     "bow_arrow": [[0.0, 0.0], [0.01, 1.0], [1.0, 1.0]]
-    },
+    "components": {"bow_string": [[0.0, 1.0], [0.03, 0.0], [1.0, 0.0]], "bow_limb_upper": [[0.0, 1.0], [0.03, 0.0], [0.06, 0.12], [0.1, 0.0], [1.0, 0.0]], "bow_limb_lower": [[0.0, 1.0], [0.03, 0.0], [0.06, 0.12], [0.1, 0.0], [1.0, 0.0]], "bow_arrow": [[0.0, 0.0], [0.01, 1.0], [1.0, 1.0]]},
     "markers": []
    },
    "reload": {
     "clip_weight": 0.12,
     "weapon": [
      {"t": 0.0, "offset": [0.0, 0.0, 0.0], "turn": [0.0, 0.0, 0.0]},
-     {"t": 0.30, "offset": [0.03, -0.06, -0.06], "turn": [-6.0, 4.0, 18.0]},
-     {"t": 0.62, "offset": [0.02, -0.04, -0.04], "turn": [-4.0, 2.0, 14.0]},
+     {"t": 0.3, "offset": [0.03, -0.06, -0.06], "turn": [-6.0, 4.0, 18.0]},
+     {"t": 0.62, "offset": [-0.03, -0.03, -0.08], "turn": [-4.0, 2.0, 14.0]},
      {"t": 1.0, "offset": [0.0, 0.0, 0.0], "turn": [0.0, 0.0, 0.0]}
     ],
     "support": [
-     {"t": 0.0, "at": "hand_primary", "offset": [-0.03, -0.02, -0.64], "pose": "BowRelease"},
-     {"t": 0.26, "at": "body.back", "offset": [-0.06, 0.18, -0.04], "pose": "ReloadInteraction"},
-     {"t": 0.52, "at": "arrow_rest", "offset": [-0.01, 0.0, -0.36], "pose": "ReloadInteraction"},
-     {"t": 0.64, "at": "hand_support", "pose": "ReloadInteraction"},
-     {"t": 1.0, "at": "hand_support", "pose": "BowStringGrip"}
+     {"t": 0.0, "offset": [-0.1, -0.22, -0.08], "pose": "BowRelease", "at": "body.head", "normal": [0.0638, -0.9953, 0.073], "fingers": [-0.2076, 0.0583, 0.9765]},
+     {"t": 0.26, "at": "body.back", "offset": [-0.06, 0.18, -0.04], "pose": "ReloadInteraction", "normal": [0, 0, 1], "fingers": [1, 0, 0]},
+     {"t": 0.52, "at": "arrow_rest", "offset": [-0.01, 0.0, -0.36], "pose": "RelaxedHand", "contact": false},
+     {"t": 0.56, "at": "hand_support", "pose": "grip"},
+     {"t": 1.0, "at": "hand_support", "pose": "grip"}
     ],
-    "components": {
-     "bow_arrow": [[0.0, 1.0], [0.55, 1.0], [0.56, 0.0], [1.0, 0.0]]
-    },
-    "markers": [["contact", 0.24], ["nock", 0.60], ["draw", 0.94]]
+    "components": {"bow_arrow": [[0.0, 1.0], [0.55, 1.0], [0.56, 0.0], [1.0, 0.0]]},
+    "markers": [["contact", 0.24], ["nock", 0.6], ["draw", 0.94]]
    }
   }
  },
  "weapons": {
   "besta-tupi": {"family": "crossbow"},
-  "bacamarte-silex": {"family": "long", "overrides": {"fire_recoil": {"back": 0.12, "lift": 9.0, "roll": 3.0}, "joints": {"ramrod": {"translate": [0.0, 0.0, 0.245]}}}},
-  "carabina-explorador": {"family": "long"},
+  "bacamarte-silex": {
+   "family": "long",
+   "overrides": {
+    "rest": {
+     "standing": {
+      "idle": {"offset": [-0.14, 0.2, 0.23], "direction": [0.847, 0.208, 0.489], "roll": -36.0},
+      "walk": {"offset": [-0.14, 0.21, 0.24], "direction": [0.832, 0.276, 0.481], "roll": -36.0},
+      "sway": {"breath": 0.004, "step": [0.007, 0.007, 0.009]}
+     },
+     "mounted": {
+      "idle": {"offset": [-0.22, 0.06, 0.17], "direction": [-0.082, 0.883, 0.462], "roll": -45.0},
+      "run": {"offset": [-0.22, 0.08, 0.15], "direction": [-0.057, 0.914, 0.403], "roll": -45.0}
+     }
+    },
+    "joints": {
+     "ramrod": {"translate": [0.0, 0.0, 0.245]}
+    },
+    "fire": {
+     "recoil": {"back": 0.12, "lift": 9.0, "roll": 3.0}
+    },
+    "ready": {"point": [0.012, -0.06, -0.223]},
+    "grip": {"support": "BlunderbussCradle"},
+    "palms": {
+     "support": {
+      "at": [0.024, -0.036, 0.36],
+      "normal": [0.0, 1.0, 0.0],
+      "fingers": [-0.6428, 0.0, 0.766],
+      "grip": {"axis": [0.0, 0.0, 1.0], "radius": 0.022, "roll": [-5.0, 5.0]}
+     }
+    },
+    "reload": {
+     "weapon": [
+      {"t": 0.0, "offset": [0, 0, 0], "turn": [0, 0, 0]},
+      {"t": 0.08, "offset": [0.06, -0.3, 0.12], "turn": [22.0, 0.0, 0.0]},
+      {"t": 0.17, "offset": [0.16, -0.36, 0.3], "turn": [62.0, 0.0, 0.0]},
+      {"t": 0.29, "offset": [0.147, -0.663, 0.08], "turn": [84.0, 0.0, 0.0]},
+      {"t": 0.5, "offset": [0.147, -0.663, 0.08], "turn": [84.0, 0.0, 0.0]},
+      {"t": 0.59, "offset": [0.12, -0.34, 0.27], "turn": [55.0, 0.0, 0.0]},
+      {"t": 0.65, "offset": [0.1, -0.46, 0.28], "turn": [20.0, 30.0, 15.0]},
+      {"t": 0.71, "offset": [0.07, -0.3, 0.02], "turn": [8.0, 40.0, 30.0]},
+      {"t": 0.86, "offset": [0.07, -0.3, 0.02], "turn": [8.0, 40.0, 30.0]},
+      {"t": 1.0, "offset": [0, 0, 0], "turn": [0, 0, 0]}
+     ],
+     "support": [
+      {"t": 0.0, "at": "hand_support", "pose": "grip"},
+      {"t": 0.08, "at": "hand_support", "pose": "grip"},
+      {"t": 0.24, "at": "reload_muzzle", "offset": [-0.008, -0.047, -0.191], "normal": [0.0449, 0.9848, 0.1677], "fingers": [-0.9659, -0.0, 0.2588], "pose": "BarrelWrap"},
+      {"t": 0.53, "at": "reload_muzzle", "offset": [-0.008, -0.047, -0.191], "normal": [0.0449, 0.9848, 0.1677], "fingers": [-0.9659, -0.0, 0.2588], "pose": "BarrelWrap"},
+      {"t": 0.71, "at": "hand_support", "pose": "grip"},
+      {"t": 1.0, "at": "hand_support", "pose": "grip"}
+     ],
+     "primary": [
+      {"t": 0.0, "at": "hand_primary", "pose": "grip"},
+      {"t": 0.05, "at": "hand_primary", "pose": "grip"},
+      {"t": 0.12, "at": "body.hip", "offset": [-0.32, 0.06, 0.16], "pose": "RelaxedHand", "contact": false, "normal": [0.0, 0.0, -1.0], "fingers": [0.7071, -0.7071, 0.0]},
+      {"t": 0.18, "at": "body.hip", "offset": [-0.2, 0.02, 0.1], "pose": "ReloadInteraction", "normal": [0.0, 0.0, -1.0], "fingers": [0.7071, -0.7071, 0.0]},
+      {"t": 0.22, "at": "body.hip", "offset": [-0.2, 0.02, 0.1], "pose": "ReloadInteraction", "normal": [0.0, 0.0, -1.0], "fingers": [0.7071, -0.7071, 0.0]},
+      {"t": 0.32, "at": "reload_muzzle", "offset": [0.0, 0.0, 0.05], "pose": "ReloadInteraction", "contact": false},
+      {"t": 0.36, "at": "reload_muzzle", "offset": [0.0, 0.0, 0.03], "pose": "ReloadInteraction", "contact": false},
+      {"t": 0.385, "at": "reload_ramrod", "pose": "ReloadInteraction", "offset": [0.013, -0.011, 0.014]},
+      {"t": 0.41, "at": "reload_ramrod", "pose": "ReloadInteraction", "offset": [0.013, -0.0136, -0.0113]},
+      {"t": 0.43, "at": "reload_ramrod", "pose": "PalmPress", "offset": [0.01, 0.0002, 0.0]},
+      {"t": 0.45, "at": "reload_ramrod", "pose": "ReloadInteraction", "offset": [0.013, -0.0123, 0.0013]},
+      {"t": 0.49, "at": "reload_ramrod", "pose": "ReloadInteraction"},
+      {"t": 0.58, "at": "body.hip", "offset": [-0.26, 0.3, 0.24], "pose": "RelaxedHand", "contact": false, "normal": [0.0, 0.0, -1.0], "fingers": [0.7071, -0.7071, 0.0]},
+      {"t": 0.69, "at": "reload_pan", "offset": [-0.02, 0.03, 0.0], "pose": "ReloadInteraction", "contact": false},
+      {"t": 0.75, "at": "reload_pan", "offset": [-0.0176, 0.0153, -0.0076], "pose": "PalmPress"},
+      {"t": 0.8, "at": "reload_hammer", "offset": [0.0039, 0.0233, -0.0179], "pose": "ReloadInteraction"},
+      {"t": 0.86, "at": "reload_hammer", "offset": [0.01, 0.027, -0.0214], "pose": "ReloadInteraction"},
+      {"t": 0.92, "at": "hand_primary", "pose": "grip"},
+      {"t": 1.0, "at": "hand_primary", "pose": "grip"}
+     ]
+    }
+   }
+  },
+  "carabina-explorador": {
+   "family": "long",
+   "overrides": {
+    "ready": {"point": [0.012, -0.055, -0.233]},
+    "reload": {
+     "weapon": [
+      {"t": 0.0, "offset": [0, 0, 0], "turn": [0, 0, 0]},
+      {"t": 0.08, "offset": [0.06, -0.3, 0.12], "turn": [22.0, 0.0, 0.0]},
+      {"t": 0.17, "offset": [0.16, -0.72, 0.3], "turn": [62.0, 0.0, 0.0]},
+      {"t": 0.29, "offset": [0.147, -1.023, 0.08], "turn": [84.0, 0.0, 0.0]},
+      {"t": 0.5, "offset": [0.147, -1.023, 0.08], "turn": [84.0, 0.0, 0.0]},
+      {"t": 0.59, "offset": [0.12, -0.7, 0.27], "turn": [55.0, 0.0, 0.0]},
+      {"t": 0.65, "offset": [0.1, -0.46, 0.28], "turn": [20.0, 30.0, 15.0]},
+      {"t": 0.71, "offset": [0.07, -0.3, 0.02], "turn": [8.0, 40.0, 30.0]},
+      {"t": 0.86, "offset": [0.07, -0.3, 0.02], "turn": [8.0, 40.0, 30.0]},
+      {"t": 1.0, "offset": [0, 0, 0], "turn": [0, 0, 0]}
+     ]
+    }
+   }
+  },
   "pistola-silex-dupla": {"family": "sidearm"},
-  "arco-longo-ipe": {"family": "bow", "overrides": {"joints": {"bow_string": {"translate": [0.0, 0.0, -0.58]}, "bow_limb_upper": {"rotate": [1.0, 0.0, 0.0], "degrees": -29.89}, "bow_limb_lower": {"rotate": [1.0, 0.0, 0.0], "degrees": 31.09}}}},
-  "mosquete-cacador-alfa": {"family": "long", "overrides": {"stow": {"offset": [-0.20, -0.32, -0.08], "direction": [0.54, 0.84, 0.02], "roll": 0.0}, "fire_recoil": {"back": 0.12, "lift": 8.0, "roll": 2.0}, "joints": {"ramrod": {"translate": [0.0, 0.0, 0.69]}}}},
-  "arco-explorador": {"family": "bow", "overrides": {"voice_reload_start": true, "stow": {"offset": [-0.18, -0.10, -0.10], "direction": [0.78, 0.18, 0.0], "roll": 0.70}}}
+  "arco-longo-ipe": {
+   "family": "bow",
+   "overrides": {
+    "rest": {
+     "standing": {
+      "idle": {"offset": [0.29, -0.06, 0.09], "direction": [0.05, -0.3, 0.95], "roll": -6.0},
+      "walk": {"offset": [0.29, -0.05, 0.11], "direction": [0.05, -0.35, 0.93]},
+      "run": {"offset": [0.25, 0.04, 0.16], "direction": [0.05, -0.5, 0.86]}
+     },
+     "mounted": {
+      "idle": {"offset": [0.18, -0.02, 0.25], "direction": [0.0, -0.34, 0.94], "roll": 14.0}
+     }
+    },
+    "joints": {
+     "bow_string": {"translate": [0.0, 0.0, -0.5]},
+     "bow_limb_upper": {"rotate": [1.0, 0.0, 0.0], "degrees": -25.36},
+     "bow_limb_lower": {"rotate": [1.0, 0.0, 0.0], "degrees": 26.32}
+    },
+    "ready": {"point": [-0.007, 0.027, -0.726]},
+    "palms": {
+     "primary": {
+      "at": [-0.003, -0.02, -0.008],
+      "normal": [-0.7603, -0.0868, 0.6438],
+      "fingers": [0.6379, 0.0872, 0.7652],
+      "grip": {"axis": [0.0, 1.0, 0.0], "radius": 0.016, "roll": [-5.0, 5.0]}
+     }
+    }
+   }
+  },
+  "mosquete-cacador-alfa": {
+   "family": "long",
+   "overrides": {
+    "rest": {
+     "standing": {
+      "idle": {"offset": [-0.14, 0.21, 0.21], "direction": [0.907, 0.208, 0.366]},
+      "walk": {"offset": [-0.14, 0.22, 0.22], "direction": [0.891, 0.276, 0.36]},
+      "run": {"offset": [-0.14, 0.24, 0.24], "direction": [0.819, 0.375, 0.435]},
+      "sway": {"breath": 0.004, "step": [0.006, 0.006, 0.008]}
+     },
+     "mounted": {
+      "idle": {"offset": [-0.22, 0.06, 0.13], "direction": [-0.043, 0.951, 0.306]},
+      "run": {"offset": [-0.22, 0.08, 0.12], "direction": [-0.025, 0.97, 0.241]}
+     }
+    },
+    "stow": {"offset": [-0.2, -0.32, -0.08], "direction": [0.54, 0.84, 0.02], "roll": 0.0},
+    "joints": {
+     "ramrod": {"translate": [0.0, 0.0, 0.69]}
+    },
+    "fire": {
+     "recoil": {"back": 0.12, "lift": 8.0, "roll": 2.0}
+    },
+    "ready": {"point": [0.012, -0.06, -0.249]},
+    "reload": {
+     "primary": [
+      {"t": 0.0, "at": "hand_primary", "pose": "grip"},
+      {"t": 0.05, "at": "hand_primary", "pose": "grip"},
+      {"t": 0.12, "at": "body.hip", "offset": [-0.32, 0.06, 0.16], "pose": "RelaxedHand", "contact": false, "normal": [0.0, 0.0, -1.0], "fingers": [0.7071, -0.7071, 0.0]},
+      {"t": 0.18, "at": "body.hip", "offset": [-0.2, 0.02, 0.1], "pose": "ReloadInteraction", "normal": [0.0, 0.0, -1.0], "fingers": [0.7071, -0.7071, 0.0]},
+      {"t": 0.22, "at": "body.hip", "offset": [-0.2, 0.02, 0.1], "pose": "ReloadInteraction", "normal": [0.0, 0.0, -1.0], "fingers": [0.7071, -0.7071, 0.0]},
+      {"t": 0.32, "at": "reload_muzzle", "offset": [0.0, 0.0, 0.05], "pose": "ReloadInteraction", "contact": false},
+      {"t": 0.36, "at": "reload_muzzle", "offset": [0.0, 0.0, 0.03], "pose": "ReloadInteraction", "contact": false},
+      {"t": 0.385, "at": "reload_ramrod", "pose": "ReloadInteraction", "offset": [-0.0012, 0.001, -0.0013]},
+      {"t": 0.41, "at": "reload_ramrod", "pose": "ReloadInteraction", "offset": [-0.0012, 0.001, -0.0013]},
+      {"t": 0.43, "at": "reload_ramrod", "pose": "PalmPress", "offset": [-0.0012, 0.001, -0.0013]},
+      {"t": 0.45, "at": "reload_ramrod", "pose": "ReloadInteraction", "offset": [-0.0012, 0.001, -0.0013]},
+      {"t": 0.49, "at": "reload_ramrod", "pose": "ReloadInteraction", "offset": [0.0004, -0.0179, 0.0019]},
+      {"t": 0.58, "at": "body.hip", "offset": [-0.26, 0.3, 0.24], "pose": "RelaxedHand", "contact": false, "normal": [0.0, 0.0, -1.0], "fingers": [0.7071, -0.7071, 0.0]},
+      {"t": 0.69, "at": "reload_pan", "offset": [-0.02, 0.03, 0.0], "pose": "ReloadInteraction", "contact": false},
+      {"t": 0.75, "at": "reload_pan", "offset": [-0.01, 0.01, 0.0], "pose": "PalmPress"},
+      {"t": 0.8, "at": "reload_hammer", "offset": [0.0039, 0.0233, -0.0179], "pose": "ReloadInteraction"},
+      {"t": 0.86, "at": "reload_hammer", "offset": [0.01, 0.027, -0.0214], "pose": "ReloadInteraction"},
+      {"t": 0.92, "at": "hand_primary", "pose": "grip"},
+      {"t": 1.0, "at": "hand_primary", "pose": "grip"}
+     ],
+     "support": [
+      {"t": 0.0, "at": "hand_support", "pose": "grip"},
+      {"t": 0.08, "at": "hand_support", "pose": "grip", "offset": [0.0003, -0.0111, -0.0045]},
+      {"t": 0.24, "at": "reload_muzzle", "offset": [-0.0091, -0.0344, -0.1918], "normal": [0.0449, 0.9848, 0.1677], "fingers": [-0.9659, -0.0, 0.2588], "pose": "BarrelWrap"},
+      {"t": 0.53, "at": "reload_muzzle", "offset": [-0.0091, -0.0344, -0.1919], "normal": [0.0449, 0.9848, 0.1677], "fingers": [-0.9659, -0.0, 0.2588], "pose": "BarrelWrap"},
+      {"t": 0.71, "at": "hand_support", "pose": "grip"},
+      {"t": 1.0, "at": "hand_support", "pose": "grip"}
+     ]
+    }
+   }
+  },
+  "arco-explorador": {
+   "family": "bow",
+   "overrides": {
+    "voice_reload_start": true,
+    "stow": {"offset": [-0.18, -0.1, -0.1], "direction": [0.78, 0.18, 0.0], "roll": 0.7},
+    "ready": {"point": [-0.003, 0.028, -0.723]},
+    "palms": {
+     "primary": {
+      "at": [-0.003, -0.02, -0.005],
+      "normal": [-0.7013, -0.0868, 0.7076],
+      "fingers": [0.7022, 0.0872, 0.7066],
+      "grip": {"axis": [0.0, 1.0, 0.0], "radius": 0.016, "roll": [-5.0, 5.0]}
+     }
+    }
+   }
+  }
  }
 }

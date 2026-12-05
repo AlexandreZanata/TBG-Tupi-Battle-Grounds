@@ -4,6 +4,7 @@ use std::collections::BTreeMap;
 
 use crate::collision::{BodyCollider, CollisionCategory, sweep_and_slide};
 use crate::entity::{EntityKind, Riding};
+use crate::step_movement;
 use crate::{ClientSeq, ControlLease, Direction, EntityHandle, IngressOrder, Position, WorldError};
 
 use super::{
@@ -162,17 +163,23 @@ impl RegionState {
                 continue;
             };
             let old_position = old_pose.position;
-            let neighbors = self.blocking_neighbors(handle, old_position, 260);
-            let allow_escape = self.in_anti_blocking_zone(old_position);
-            let next_pose = sweep_and_slide(
-                &self.definition,
-                old_pose,
-                profile,
-                direction,
-                category,
-                &neighbors,
-                allow_escape,
-            );
+            let next_pose = if self.dynamic_contact() {
+                // ADR-0044: propose through static geometry only, exactly as the owner's
+                // prediction does; bodies resolve together after every mover proposed.
+                step_movement(&self.definition, old_pose, profile, direction)
+            } else {
+                let neighbors = self.blocking_neighbors(handle, old_position, 260);
+                let allow_escape = self.in_anti_blocking_zone(old_position);
+                sweep_and_slide(
+                    &self.definition,
+                    old_pose,
+                    profile,
+                    direction,
+                    category,
+                    &neighbors,
+                    allow_escape,
+                )
+            };
             if let Ok(entity) = self.entity_mut(handle) {
                 entity.pose = next_pose;
             }
@@ -249,25 +256,7 @@ impl RegionState {
 
     /// Chokepoint safeguard: passages, arrival pads, and Casa da Montaria yard
     /// allow overlap separation so crowds never deadlock key settlement areas.
-    fn in_anti_blocking_zone(&self, at: Position) -> bool {
-        if self
-            .definition
-            .passages()
-            .iter()
-            .any(|passage| passage.trigger().contains(at))
-        {
-            return true;
-        }
-        if self
-            .definition
-            .stable()
-            .is_some_and(|stable| stable.contains(at))
-        {
-            return true;
-        }
-        self.definition.arrival_positions().iter().any(|pad| {
-            (i64::from(at.x_cm) - i64::from(pad.x_cm)).abs() <= 140
-                && (i64::from(at.z_cm) - i64::from(pad.z_cm)).abs() <= 140
-        })
+    pub(super) fn in_anti_blocking_zone(&self, at: Position) -> bool {
+        self.definition.in_anti_blocking_zone(at)
     }
 }

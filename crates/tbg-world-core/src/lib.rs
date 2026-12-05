@@ -4,6 +4,7 @@
 
 pub mod collision;
 mod combat;
+pub mod contact;
 pub mod content;
 mod entity;
 pub mod genetics;

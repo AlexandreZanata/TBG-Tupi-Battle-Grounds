@@ -3,8 +3,11 @@
 For each weapon and hand, the body's hand is posed with the profile's grip pose exactly as the clips pose it
 (`humanoid/motion.py`, `Rig.turn` and `Rig.hand`: a joint's local rotation becomes rest · Q(second) · Q(flex),
 the anatomical axes mapped through the bone's rest rotation); the rest of the body stays in its A-pose rest.
-A rigid copy of the weapon is placed so its palm frame (`socket_hand_primary` / `socket_hand_support`, or the
-profile's `palms` fallback while the file has no socket) coincides with the body's `socket_palm_<side>`.
+A rigid copy of the weapon is placed so its palm frame coincides with the body's `socket_palm_<side>`. Since
+ART-015 V2 the frame's orientation is always the profile's `palms.<role>` (normal and fingers, authored so a
+real wrist reaches it); its point is the profile's `at` (a point, or the socket it names), else the file's
+`socket_hand_<role>`. `--roll-ends` also measures the hand turned to both ends of the palm's `grip` roll, where the runtime arm
+may hold it.
 Each hand is checked against its own copy; the copy is realised by mapping the hand into the weapon's asset
 frame, which is the same rigid transform inverted.
 
@@ -109,13 +112,22 @@ def correction(tn_mm, tf_mm, roll_deg):
 # ---------------------------------------------------------------- data
 
 
-def profile_table():
+def deep_merge(base, overrides):
+    """The runtime's merge (`profile.rs`): objects merge key by key, anything else replaces."""
+    if isinstance(base, dict) and isinstance(overrides, dict):
+        out = dict(base)
+        for key, value in overrides.items():
+            out[key] = deep_merge(out.get(key), value)
+        return out
+    return base if overrides is None else overrides
+
+
+def profile_table(path=PROFILES):
     """Merged presentation profile (family plus overrides) of every weapon key."""
-    doc = json.loads(PROFILES.read_text())
+    doc = json.loads(path.read_text())
     merged = {}
     for key, entry in doc["weapons"].items():
-        profile = json.loads(json.dumps(doc["families"][entry["family"]]))
-        profile.update(entry.get("overrides", {}))
+        profile = deep_merge(json.loads(json.dumps(doc["families"][entry["family"]])), entry.get("overrides", {}))
         profile["family"] = entry["family"]
         merged[key] = profile
     return merged
@@ -407,15 +419,17 @@ class Surface:
         return result, disagreements
 
 
-def weapon_palm_frame(weapon, profile, role):
-    """The palm frame a hand takes on this weapon (Blender, asset space) and where it came from."""
+def weapon_palm_frame(weapon, profile, role, roll=0.0):
+    """The palm frame a hand takes on this weapon (Blender, asset space) and where it came from: the socket's
+    point (else the profile's `at`) with the profile's orientation, turned `roll` degrees round its grip."""
     to_asset = weapon["root"].matrix_world.inverted()
-    socket = weapon["sockets"].get(f"socket_hand_{role}")
-    if socket is not None:
-        return rigid(to_asset @ socket.matrix_world), f"socket_hand_{role}"
     palm = profile["palms"][role]
+    socket = weapon["sockets"].get(f"socket_hand_{role}")
     at = palm["at"]
-    if isinstance(at, str):
+    if socket is not None and not isinstance(at, (str, list)):
+        origin = (to_asset @ socket.matrix_world).translation
+        source = f"socket_hand_{role} point, profile palms.{role} frame"
+    elif isinstance(at, str):
         anchor = weapon["sockets"].get(at) or weapon["sockets"].get(f"socket_{at}")
         if anchor is None:
             return None, f"no socket_hand_{role}; profile palms.{role}.at names `{at}`, absent from the GLB"
@@ -423,7 +437,15 @@ def weapon_palm_frame(weapon, profile, role):
         source = f"profile palms.{role} at {anchor.name.split('.')[0]}"
     else:
         origin, source = to_blender(at), f"profile palms.{role} at {at}"
-    return palm_matrix(origin, to_blender(palm["normal"]), to_blender(palm["fingers"])), source
+    frame = palm_matrix(origin, to_blender(palm["normal"]), to_blender(palm["fingers"]))
+    grip = palm.get("grip")
+    if grip and roll:
+        axis = to_blender(grip["axis"]).normalized()
+        centre = origin + frame.col[2].xyz * grip["radius"]
+        turn_about = Quaternion(axis, math.radians(roll)).to_matrix().to_4x4()
+        frame = Matrix.Translation(centre) @ turn_about @ Matrix.Translation(-centre) @ frame
+        source += f", rolled {roll:+.0f} deg"
+    return frame, source
 
 
 def in_weapon(local, weapon_frame, delta=None):
@@ -731,11 +753,11 @@ class Gallery:
 # ---------------------------------------------------------------- weapon run
 
 
-def measure_hand(human, weapon, surface, profile, role, options):
+def measure_hand(human, weapon, surface, profile, role, options, roll=0.0):
     """Pose one hand with its grip, place the weapon frame on its palm and measure (optionally search)."""
     primary = profile["primary_hand"][0]
     side = primary if role == "primary" else {"l": "r", "r": "l"}[primary]
-    weapon_frame, source = weapon_palm_frame(weapon, profile, role)
+    weapon_frame, source = weapon_palm_frame(weapon, profile, role, roll)
     pose_name = profile["grip"][role]
     record = {"side": side, "pose": pose_name, "frame_source": source}
     if weapon_frame is None:
@@ -776,6 +798,14 @@ def measure_weapon(human, asset_id, key, path, profile, options, scratch, galler
         if case is not None:
             cases.append({**case, "title": f"{asset_id} {case['title']}"})
         report_line(asset_id, role, record["hands"][role])
+        grip = profile["palms"][role].get("grip")
+        if options.roll_ends and grip and record["hands"][role]["checked"]:
+            ends = {}
+            for roll in grip["roll"]:
+                if roll:
+                    ends[f"{roll:+.0f}"], _ = measure_hand(human, weapon, surface, profile, role, options, roll)
+                    report_line(f"{asset_id} roll {roll:+.0f}", role, ends[f"{roll:+.0f}"])
+            record["hands"][role]["roll_ends"] = ends
     if gallery is not None and cases:
         out = options.render / f"{asset_id}.png" if options.all else options.render
         gallery.sheet(weapon, cases, out, scratch)
@@ -836,6 +866,10 @@ def options_from(argv):
     parser.add_argument("--suggest", action="store_true", help="search a socket correction and flexion scales")
     parser.add_argument("--search-range", type=lambda text: tuple(float(x) for x in text.split(",")),
                         default=(6.0, 8.0), metavar="MM,DEG", help="half-width of the correction grid (6,8)")
+    parser.add_argument("--profiles", type=Path, default=PROFILES, help="weapons.json to read (an authoring draft)")
+    parser.add_argument("--flex-scales", type=lambda text: tuple(float(x) for x in text.split(",")),
+                        default=FLEX_SCALES, metavar="S,...", help="digit flexion scales --suggest tries")
+    parser.add_argument("--roll-ends", action="store_true", help="also measure both ends of each palm's grip roll")
     parser.add_argument("--render", type=Path, help="PNG path (one weapon) or directory (--all)")
     parser.add_argument("--json", type=Path, help="summary JSON path (default: stdout)")
     parser.add_argument("--table", type=Path, help="markdown table path")
@@ -848,8 +882,10 @@ def options_from(argv):
 
 
 def main():
+    global FLEX_SCALES
     options = options_from(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else [])
-    profiles = profile_table()
+    FLEX_SCALES = tuple(sorted({*options.flex_scales, 1.0}))
+    profiles = profile_table(options.profiles)
     wanted = targets(options, profiles)
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scratch = tempfile.mkdtemp(prefix="hand-contact-", dir=options.json.parent if options.json else None)

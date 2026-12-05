@@ -71,6 +71,16 @@ integrates each vector; these rules keep orders smooth and finite.
 
 These rules hold for every Evolution footprint in both preview regions.
 
+## ADR-0044 amendment (Dynamic Body Contact)
+
+With `contact.mode: dynamic`, the server resolves contact between all living bodies, so the pilot receives every visible living body as a *yielding* obstacle made of its catalog contact capsules. Static geometry and legacy boxes stay rigid.
+
+- Each grid cell a yielding body covers costs 30, three straight steps.
+- `C005-N4` holds whenever walking around is cheaper than crossing. Otherwise the order shoulders through and the server pushes or slides.
+- `C005-N5` and `C005-N6` still end every order: through the stuck fallback, on static geometry, or at the goal.
+- Walked legs (`C005-N2`) check static geometry and rigid bodies only.
+- Local prediction resolves simple contacts with the shared solver, so held keys against a body neither jitter nor snap back (`C005-N8`).
+
 ## Acceptance and evidence
 
 P06 fixtures load capital and outer forest, reject invalid references and

@@ -6,7 +6,7 @@ use axum::{Router, extract::State, http::StatusCode, routing::get};
 use tbg_world_core::EncounterEvent;
 
 use crate::{
-    metrics::{Latency, StepTiming},
+    metrics::{ContactTotals, Latency, StepTiming},
     persistence::Database,
     runtime::WorldHandle,
     transport::Transport,
@@ -147,6 +147,9 @@ async fn metrics(State(ops): State<Operations>) -> String {
     for (region, timing) in &world.region_timings {
         write_step_timing(&mut report, region, timing);
     }
+    for ((region, _), totals) in world.region_timings.iter().zip(&world.region_contacts) {
+        write_contact_totals(&mut report, region, totals);
+    }
     write_latency(&mut report, "rtt", &transport.rtt);
     for (operation, stats) in database.operations() {
         write_latency(&mut report, &format!("db_{operation}_wait"), &stats.wait);
@@ -186,6 +189,21 @@ fn write_latency(report: &mut String, family: &str, latency: &Latency) {
     );
     for (percentile, value) in [50, 95, 99].into_iter().zip(latency.percentiles()) {
         let _ = writeln!(report, "tbg_origins_{family}_micros_p{percentile} {value}");
+    }
+}
+
+/// ADR-0044 contact work per region: cumulative counters and maxima.
+fn write_contact_totals(report: &mut String, region: &str, totals: &ContactTotals) {
+    for (name, value) in [
+        ("ticks_total", totals.ticks),
+        ("bodies_max", totals.bodies_max),
+        ("pairs_total", totals.pairs),
+        ("touches_total", totals.contacts),
+        ("swept_total", totals.swept),
+        ("reverted_total", totals.reverted),
+        ("residual_max_cm", totals.residual_max_cm),
+    ] {
+        let _ = writeln!(report, "tbg_origins_{region}_contact_{name} {value}");
     }
 }
 

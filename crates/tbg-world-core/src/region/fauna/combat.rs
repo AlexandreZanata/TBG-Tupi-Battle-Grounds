@@ -211,7 +211,8 @@ impl RegionState {
             || !species
                 .body(next.position, facing)
                 .clear_terrain(&self.definition)
-            || self.overlaps_animal(Some(handle), species.body(next.position, facing))
+            || (!self.dynamic_contact()
+                && self.overlaps_animal(Some(handle), species.body(next.position, facing)))
         {
             next = pose;
         }
@@ -220,7 +221,7 @@ impl RegionState {
             territory,
             slot,
             handle,
-            next.position,
+            next,
             profile.half_extent_cm(),
             charge,
             tick,
@@ -240,14 +241,16 @@ impl RegionState {
         territory: usize,
         slot: usize,
         handle: EntityHandle,
-        at: Position,
+        pose: MovePose,
         extent: i32,
         charge: FaunaCharge,
         tick: Tick,
     ) {
+        let at = pose.position;
         let torso = self
             .colossal_body(handle)
             .map(|body| super::state::BodyBox { center: at, ..body });
+        let charger = self.entity(handle).ok();
         let struck: Vec<EntityHandle> = self
             .spatial
             .candidates(at)
@@ -265,6 +268,11 @@ impl RegionState {
                                 entity.pose.position,
                                 radius + entity.profile.half_extent_cm() + BODY_GAP_CM,
                             )
+                            // ADR-0044: bodies now meet at their surfaces, so a charge also
+                            // strikes whoever its contact volume runs into.
+                            || charger
+                                .and_then(|charger| self.contact_gap(charger, pose, entity))
+                                .is_some_and(|gap| gap <= i64::from(BODY_GAP_CM))
                         }
                 })
             })
