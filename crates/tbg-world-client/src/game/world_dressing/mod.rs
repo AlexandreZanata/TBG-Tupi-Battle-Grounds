@@ -206,13 +206,16 @@ fn retune_props(
     commands: &mut Commands,
     dressing: &mut Dressing,
     props: &mut StaticProps,
-    detail: super::settings::graphics::Detail,
+    detail: super::settings::quality::Detail,
 ) {
     if let Some(previous) = dressing.props_root.take() {
         commands.entity(previous).despawn();
     }
     dressing.detail = detail;
-    props.wind = detail.configuration().vegetation_wind;
+    props.wind = matches!(
+        detail,
+        super::settings::quality::Detail::High | super::settings::quality::Detail::Ultra
+    );
     let Some(root) = dressing.root else {
         return;
     };
@@ -234,7 +237,7 @@ fn retune_props(
 mod tests {
     use super::*;
     use crate::{
-        assets::AssetId, game::settings::graphics::Detail, scenery::statics::PropPresentation,
+        assets::AssetId, game::settings::quality::Detail, scenery::statics::PropPresentation,
     };
     use bevy::ecs::world::CommandQueue;
 
