@@ -362,7 +362,7 @@ pub fn encode_server(message: &ServerMsg) -> Result<Vec<u8>, WireError> {
     match message {
         ServerMsg::Welcome(welcome) => writer.append(welcome)?,
         ServerMsg::RegionBegin(begin) => writer.append(begin)?,
-        ServerMsg::Snapshot(snapshot) => encode_snapshot(&mut writer, snapshot)?,
+        ServerMsg::Snapshot(snapshot) => write_snapshot(&mut writer, snapshot)?,
         ServerMsg::IntentResult(result) => {
             writer.append(&(result.client_seq, result.result_code as u8))?;
         }
@@ -389,12 +389,33 @@ pub fn encode_server(message: &ServerMsg) -> Result<Vec<u8>, WireError> {
     Ok(writer.finish())
 }
 
+/// A full snapshot frame, written from a borrowed view.
+pub(crate) fn encode_snapshot(snapshot: &Snapshot) -> Result<Vec<u8>, WireError> {
+    snapshot.validate()?;
+    let mut writer = Writer::new(SNAPSHOT, MAX_SNAPSHOT_FRAME);
+    write_snapshot(&mut writer, snapshot)?;
+    Ok(writer.finish())
+}
+
+/// Decode one frame on its own. A delta snapshot needs the stream's baseline:
+/// read a connection with [`crate::ServerDecoder`].
 pub fn decode_server(bytes: &[u8]) -> Result<ServerMsg, WireError> {
+    decode_frame(bytes, None)
+}
+
+pub(crate) fn decode_frame(
+    bytes: &[u8],
+    baseline: Option<&crate::delta::Baseline>,
+) -> Result<ServerMsg, WireError> {
     let (opcode, mut reader) = envelope(bytes, Direction::Server)?;
     let message = match opcode {
         WELCOME => ServerMsg::Welcome(reader.take()?),
         REGION_BEGIN => ServerMsg::RegionBegin(reader.take()?),
         SNAPSHOT => ServerMsg::Snapshot(decode_snapshot(&mut reader)?),
+        crate::delta::SNAPSHOT_DELTA => {
+            let base = baseline.ok_or(WireError::UnexpectedMessage)?;
+            ServerMsg::Snapshot(crate::delta::decode(base, &mut reader)?)
+        }
         INTENT_RESULT => {
             let (client_seq, code): (u64, u8) = reader.take()?;
             ServerMsg::IntentResult(IntentResult {
@@ -578,7 +599,7 @@ fn validate_row_count(count: usize) -> Result<(), WireError> {
     }
 }
 
-fn encode_snapshot(writer: &mut Writer, snapshot: &Snapshot) -> Result<(), WireError> {
+fn write_snapshot(writer: &mut Writer, snapshot: &Snapshot) -> Result<(), WireError> {
     let row_count = u16::try_from(snapshot.rows.len()).map_err(|_| WireError::InvalidCount)?;
     writer.append(&SnapshotHeader {
         region_epoch: snapshot.region_epoch,

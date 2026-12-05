@@ -17,8 +17,8 @@ WebSocket message over TCP. The native and browser adapters carry the
 same ordered application protocol. This contract owns transport bounds,
 queue scheduling and connection failure policy. It references session
 identity, world time, replication and durable operations. UDP, QUIC,
-WebTransport, other transports, WebSocket compression and delta views
-are outside the initial profile.
+WebTransport, other transports and WebSocket compression are outside the
+initial profile. Delta views exist from wire 1.21 (ADR-0048).
 
 ## Inputs and outputs
 
@@ -36,7 +36,9 @@ The write adapter takes a reliable FIFO and a single replaceable full-view
 mailbox per active connection. Handshake and region control,
 `IntentResult`, errors, heartbeat and any future nonreplaceable notice
 use the FIFO. Only complete `Snapshot` values use the mailbox. A single
-writer owns serialization, transport send and flush.
+writer owns serialization, transport send and flush. From 1.21 it serializes
+the selected view as a delta from the last view it wrote on that connection
+(ADR-0048), so coalescing still drops whole unsent views and never a delta.
 
 ## Invariants
 
@@ -119,10 +121,14 @@ Browser activity or client timestamps never determine authoritative time.
 Queue items and heartbeat state belong to a connection and disappear
 at its end. If a commit succeeds while a writer fails, a reconnect
 reloads the durable outcome under C015 and C016. Failure to observe a
-receipt is not evidence that a transaction ran or rolled back. A future
-delta protocol needs an acknowledged baseline, explicit resync and
-revised queue rules before it can be admitted. The current request
-recovers with a fresh epoch and a full snapshot through C007.
+receipt is not evidence that a transaction ran or rolled back. The 1.21
+delta protocol (ADR-0048) meets the conditions this contract set for one:
+its baseline is the frame the single writer last wrote on an ordered
+reliable stream, which a lost frame would have closed, so the transport
+acknowledges it; resync is explicit, since every `RegionBegin` drops the
+baseline at both ends and the next snapshot is full; and the queue rules are
+unchanged, because the mailbox still holds complete views. A new connection
+or connection driver starts with a full snapshot.
 
 ## Acceptance and evidence
 

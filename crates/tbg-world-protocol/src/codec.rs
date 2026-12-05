@@ -24,7 +24,8 @@ pub const VERSION_MAJOR: u8 = 1;
 /// upgrades and repairs (ECO04).
 /// 1.18 adds mount gear (ECO05); 1.19 the life view, wanted board and row standing (ECO06).
 /// 1.20 adds the custom look ordinal and per-entity appearance notices (ADR-0047).
-pub const VERSION_MINOR: u8 = 20;
+/// 1.21 adds snapshots written as a delta from the previous one on the stream (ADR-0048).
+pub const VERSION_MINOR: u8 = 21;
 pub const HEADER_LEN: usize = 8;
 pub const MAX_CLIENT_FRAME: usize = 512;
 pub const MAX_CONTROL_FRAME: usize = 1024;
@@ -133,8 +134,10 @@ pub(crate) fn envelope(bytes: &[u8], direction: Direction) -> Result<(u8, Reader
     }
     let opcode = header[6];
     validate_opcode(opcode, direction)?;
-    if matches!(opcode, crate::server::SNAPSHOT | crate::server::FORAGE)
-        && bytes.len() > MAX_SNAPSHOT_FRAME
+    if matches!(
+        opcode,
+        crate::server::SNAPSHOT | crate::server::FORAGE | crate::delta::SNAPSHOT_DELTA
+    ) && bytes.len() > MAX_SNAPSHOT_FRAME
     {
         return Err(WireError::Oversized);
     }
@@ -142,6 +145,7 @@ pub(crate) fn envelope(bytes: &[u8], direction: Direction) -> Result<(u8, Reader
         && !matches!(
             opcode,
             crate::server::SNAPSHOT
+                | crate::delta::SNAPSHOT_DELTA
                 | crate::server::FORAGE
                 | crate::server::VAULT
                 | crate::server::MARKET
@@ -165,9 +169,11 @@ pub(crate) fn envelope(bytes: &[u8], direction: Direction) -> Result<(u8, Reader
 fn validate_opcode(opcode: u8, direction: Direction) -> Result<(), WireError> {
     match (direction, opcode) {
         (Direction::Client, crate::client::HELLO..=crate::client::PONG)
-        | (Direction::Server, crate::server::WELCOME..=crate::server::APPEARANCE) => Ok(()),
+        | (Direction::Server, crate::server::WELCOME..=crate::delta::SNAPSHOT_DELTA) => Ok(()),
         (_, crate::client::HELLO..=crate::client::PONG)
-        | (_, crate::server::WELCOME..=crate::server::APPEARANCE) => Err(WireError::WrongDirection),
+        | (_, crate::server::WELCOME..=crate::delta::SNAPSHOT_DELTA) => {
+            Err(WireError::WrongDirection)
+        }
         _ => Err(WireError::UnknownOpcode),
     }
 }
@@ -190,7 +196,12 @@ pub(crate) struct Reader<'a> {
     remaining: &'a [u8],
 }
 
-impl Reader<'_> {
+impl<'a> Reader<'a> {
+    #[cfg(test)]
+    pub(crate) fn over(remaining: &'a [u8]) -> Self {
+        Self { remaining }
+    }
+
     pub(crate) fn len(&self) -> usize {
         self.remaining.len()
     }
@@ -212,6 +223,16 @@ impl Reader<'_> {
         }
         self.remaining = remaining;
         Ok(value)
+    }
+
+    /// Raw bytes whose layout the caller checks, such as a row bitmap.
+    pub(crate) fn take_bytes(&mut self, len: usize) -> Result<&[u8], WireError> {
+        if len > self.remaining.len() {
+            return Err(WireError::Truncated);
+        }
+        let (bytes, remaining) = self.remaining.split_at(len);
+        self.remaining = remaining;
+        Ok(bytes)
     }
 
     pub(crate) fn finish(self) -> Result<(), WireError> {
@@ -243,6 +264,14 @@ impl Writer {
         Self { bytes, limit }
     }
 
+    /// A part of a body written apart, before the values that precede it are known.
+    pub(crate) fn detached(limit: usize) -> Self {
+        Self {
+            bytes: Vec::new(),
+            limit,
+        }
+    }
+
     pub(crate) fn append<T: Serialize>(&mut self, value: &T) -> Result<(), WireError> {
         let mut scratch = [0; FIXED_GROUP_CAPACITY];
         let body = postcard::to_slice(value, &mut scratch).map_err(|_| WireError::Malformed)?;
@@ -250,6 +279,14 @@ impl Writer {
             return Err(WireError::Oversized);
         }
         self.bytes.extend_from_slice(body);
+        Ok(())
+    }
+
+    pub(crate) fn append_bytes(&mut self, bytes: &[u8]) -> Result<(), WireError> {
+        if bytes.len() > self.limit - self.bytes.len() {
+            return Err(WireError::Oversized);
+        }
+        self.bytes.extend_from_slice(bytes);
         Ok(())
     }
 
