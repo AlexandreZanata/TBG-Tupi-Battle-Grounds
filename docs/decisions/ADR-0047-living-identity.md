@@ -1,4 +1,4 @@
-# ADR-0044: Living Identity — parametric human and character creator
+# ADR-0047: Living Identity — parametric human and character creator
 
 - **Status:** Proposed. Requested by the owner on 2026-12-04 ("TBG Origins — Living Identity, Etapa 1/2").
   Nothing is deployed.

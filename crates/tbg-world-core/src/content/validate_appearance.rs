@@ -1,4 +1,4 @@
-//! Shape, identity and reference checks for the appearance catalog (ADR-0044).
+//! Shape, identity and reference checks for the appearance catalog (ADR-0047).
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -52,7 +52,7 @@ pub(super) fn validate_appearance(definition: &AppearanceDefinition) -> Result<(
     for (field, list) in &lists {
         validate_ids(field, list, key)?;
     }
-    // Index 0 of every optional feature means its absence (ADR-0044 recipe table).
+    // Index 0 of every optional feature means its absence (ADR-0047 recipe table).
     for (field, list) in [
         ("beard_styles", &lists[5].1),
         ("scars", &lists[7].1),

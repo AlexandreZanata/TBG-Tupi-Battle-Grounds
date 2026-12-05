@@ -1,4 +1,4 @@
-// Human skin (ADR-0044, ART-016): recolours the parametric family's neutral atlas through its mask
+// Human skin (ADR-0047, ART-016): recolours the parametric family's neutral atlas through its mask
 // (R skin, G iris, B lips, A scalp) and composes overlay masks from one shared layer array in the
 // overlay UV space (TEXCOORD_1): brows, beard shadow, scalp hair, scars, paint, tattoos, freckles
 // and age lines. Prepass and shadow passes use the standard material unchanged.

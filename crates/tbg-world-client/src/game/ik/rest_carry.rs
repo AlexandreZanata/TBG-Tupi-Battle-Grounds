@@ -303,7 +303,7 @@ fn placed(
         )?
     };
     Some((
-        // A customized body carries at its own size and girth (ADR-0044).
+        // A customized body carries at its own size and girth (ADR-0047).
         socket.transform_point(carry.offset * carrier.around.fit),
         (socket.rotation() * carry.rotation).normalize(),
         socket.rotation(),

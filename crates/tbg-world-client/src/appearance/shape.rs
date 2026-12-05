@@ -1,4 +1,4 @@
-//! Maps a recipe's sliders to sparse target weights and skeleton structure (ADR-0044 §2–3).
+//! Maps a recipe's sliders to sparse target weights and skeleton structure (ADR-0047 §2–3).
 
 use tbg_world_core::{
     BodyFrame, CharacterAppearance,
@@ -116,7 +116,7 @@ mod tests {
     }
 
     #[test]
-    fn adr0044_sliders_select_signed_targets_and_structure() {
+    fn adr0047_sliders_select_signed_targets_and_structure() {
         let sidecar = sidecar_with(&["body.frame+", "body.fat+", "body.fat-", "face.width-"]);
         let catalog = catalog();
         let mut recipe = CharacterAppearance::default();
@@ -143,7 +143,7 @@ mod tests {
     }
 
     #[test]
-    fn adr0044_bulk_extremes_share_one_budget() {
+    fn adr0047_bulk_extremes_share_one_budget() {
         let sidecar = sidecar_with(&["body.mass+", "body.fat+", "body.muscle+", "body.belly+"]);
         let mut recipe = CharacterAppearance::default();
         for slider in [1, 2, 3, 6] {

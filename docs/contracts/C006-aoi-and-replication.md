@@ -31,7 +31,7 @@ The region owner publishes a complete public entity set from one completed tick.
 | `C006-I05` | Keep credentials, inventories and internal state outside public rows. Only C007 recipient-scoped synchronization metadata accompanies the public view. |
 | `C006-I06` | Enforce admission before creating or transferring replicated state. Active, retained, and reserved occupants count against the appropriate limits. A concentrated crowd cannot produce a truncated snapshot or hide an effective attacker by exceeding a view budget. |
 | `C006-I07` | When a complete view cannot be represented, fail closed and expose the fault to operations. Never send a partial set as complete. |
-| `C006-I08` | ADR-0044: a row shows a custom look only as ordinal 3; its 48-byte recipe never rides a snapshot. After each published view, send one C007 `Appearance` notice per custom-look entity in that view and revision the connection has not received in the current epoch, oldest sighting first, at most eight per session per tick, on a notice credit separate from receipts and controls. A view reset forgets what the connection received, as the client drops its recipes with every `RegionBegin`; a new connection starts empty. |
+| `C006-I08` | ADR-0047: a row shows a custom look only as ordinal 3; its 48-byte recipe never rides a snapshot. After each published view, send one C007 `Appearance` notice per custom-look entity in that view and revision the connection has not received in the current epoch, oldest sighting first, at most eight per session per tick, on a notice credit separate from receipts and controls. A view reset forgets what the connection received, as the client drops its recipes with every `RegionBegin`; a new connection starts empty. |
 
 ## Limits and open decisions
 
@@ -43,7 +43,7 @@ The region owner publishes a complete public entity set from one completed tick.
 | Snapshot cadence | One due opportunity every second completed 20 Hz simulation step, nominally 10 Hz. |
 | Region admission | At most 64 resident characters and 128 live replicated entities per region, with reservations charged against the same limits. |
 | Serialized view | Up to 128 rows. Each C007 row is at most 64 encoded bytes and the complete message including headers is at most 9 KiB. |
-| Appearance notices (ADR-0044) | At most eight per session per tick, eight queued; a session remembers up to 512 delivered looks before forgetting those outside its view. |
+| Appearance notices (ADR-0047) | At most eight per session per tick, eight queued; a session remembers up to 512 delivered looks before forgetting those outside its view. |
 
 Compute cell coordinates with floor division, including negative centimeters, and evaluate radius comparisons using widened checked integer arithmetic. Query cells intersecting the outer radius and then apply exact membership rules. Keep an authoritative relevance set for threats that bypass the geometric query. C012 determines specific attack, hazard and encounter eligibility. The 56 m radius retains previous members only, so a newly geometric candidate at 52 m waits until it enters the inner band or becomes gameplay-relevant.
 

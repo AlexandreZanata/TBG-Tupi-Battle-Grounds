@@ -22,7 +22,7 @@ struct Pending {
 pub(super) struct AppearanceState {
     slot: u8,
     credential: Option<[u8; 32]>,
-    /// ADR-0044: the permanent recipe. Once held, rows show the custom ordinal and the legacy
+    /// ADR-0047: the permanent recipe. Once held, rows show the custom ordinal and the legacy
     /// slot can no longer change.
     custom: Option<StoredIdentity>,
     next: Instant,
@@ -106,7 +106,7 @@ impl AppearanceState {
         let Some(id) = appearance_id(slot) else {
             return Started::Immediate(input, ResultCode::InvalidIntent);
         };
-        // ADR-0044: a custom look is permanent; the legacy picker no longer applies.
+        // ADR-0047: a custom look is permanent; the legacy picker no longer applies.
         if self.custom.is_some() {
             return Started::Immediate(input, ResultCode::RuleRejected);
         }

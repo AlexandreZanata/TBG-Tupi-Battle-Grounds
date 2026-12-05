@@ -1,4 +1,4 @@
-//! The appearance catalog (ADR-0044): the creator's options and the identifier counts a stored
+//! The appearance catalog (ADR-0047): the creator's options and the identifier counts a stored
 //! recipe is checked against. Every field is presentation only; none sets a gameplay value.
 
 use std::collections::BTreeMap;

@@ -1,4 +1,4 @@
-//! `HumanSkin`: recolours the neutral family atlas and composes overlay layers (ADR-0044 §4).
+//! `HumanSkin`: recolours the neutral family atlas and composes overlay layers (ADR-0047 §4).
 //!
 //! The extension declares no bindless support, so Bevy keeps both halves of the material on the
 //! plain bind-group path on every platform (see `scenery::wind` for why mixing modes is unsafe).
@@ -72,9 +72,9 @@ pub fn linear(color: Color, w: f32) -> Vec4 {
 /// Linear luminance of the atlas's neutral grey iris (sRGB 128), the reference the iris tint
 /// keeps its painted detail against.
 const IRIS_REFERENCE: f32 = 0.216;
-/// Lips are the skin tone, deeper and rosier (less green than red or blue), so every tone gets a
-/// matching mouth; a smaller blue cut read orange on the lightest tones.
-const LIP_FROM_SKIN: Vec3 = Vec3::new(0.8, 0.5, 0.56);
+/// Lips are the skin tone, deeper and rosier: they keep more blue than green, so the lightest
+/// tones get a rose mouth rather than an orange one.
+const LIP_FROM_SKIN: Vec3 = Vec3::new(0.78, 0.48, 0.62);
 /// Skin luminance above this knee is halved, so the lightest catalog tones stay a plausible skin
 /// albedo: ivory at its swatch value is brighter than real skin and read chalk-white in daylight.
 /// Darker tones are untouched and the order and hue of every tone are kept.
@@ -175,7 +175,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn adr0044_light_skin_tones_compress_and_every_tone_keeps_its_order() {
+    fn adr0047_light_skin_tones_compress_and_every_tone_keeps_its_order() {
         let luminance = |tone: &Colored| {
             skin_albedo(linear(srgb(&tone.srgb), 1.0))
                 .truncate()

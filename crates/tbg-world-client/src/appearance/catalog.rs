@@ -268,7 +268,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn adr0044_shipped_catalog_matches_recipe_limits_and_presets_validate() {
+    fn adr0047_shipped_catalog_matches_recipe_limits_and_presets_validate() {
         let catalog = catalog();
         let limits = catalog.limits();
         assert_eq!(
@@ -308,7 +308,7 @@ mod tests {
     }
 
     #[test]
-    fn adr0044_face_shape_offsets_clamp() {
+    fn adr0047_face_shape_offsets_clamp() {
         let catalog = catalog();
         let mut recipe = catalog.preset(0);
         recipe.face_shape = 1; // round: width 70

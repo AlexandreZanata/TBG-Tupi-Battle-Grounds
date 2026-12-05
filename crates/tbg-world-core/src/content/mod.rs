@@ -49,7 +49,7 @@ use validate::validate_definitions;
 pub const MAX_MANIFEST_BYTES: usize = 256 * 1024;
 pub const MAX_DEFINITION_BYTES: usize = 16 * 1024;
 /// Region files can include an entire settlement and its bilingual service catalogue; the
-/// appearance catalog names every creator option in both locales (ADR-0044).
+/// appearance catalog names every creator option in both locales (ADR-0047).
 pub fn definition_byte_limit(path: &str) -> usize {
     if path.starts_with("regions/") || path.starts_with("appearance/") {
         64 * 1024
@@ -61,7 +61,7 @@ pub fn definition_byte_limit(path: &str) -> usize {
 pub const MANIFEST_PATH: &str = "catalog.json";
 /// The first catalog revision whose creatures and mounts are individuals (ADR-0035).
 pub const GENETICS_REVISION: u32 = 15;
-/// The first catalog revision with the character creator's appearance catalog (ADR-0044).
+/// The first catalog revision with the character creator's appearance catalog (ADR-0047).
 pub const APPEARANCE_REVISION: u32 = 17;
 
 const SCHEMA_VERSION: u16 = 1;
@@ -81,7 +81,7 @@ pub struct ContentFile<'a> {
 #[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq, PartialOrd, Ord)]
 #[serde(rename_all = "snake_case")]
 pub enum DefinitionKind {
-    /// The character creator's options (ADR-0044); never public.
+    /// The character creator's options (ADR-0047); never public.
     Appearance,
     Attack,
     Creature,
@@ -351,7 +351,7 @@ impl Catalog {
         self.onboarding.as_ref()
     }
 
-    /// The character creator's options (ADR-0044); present from `APPEARANCE_REVISION` on.
+    /// The character creator's options (ADR-0047); present from `APPEARANCE_REVISION` on.
     pub fn appearance(&self) -> Option<&AppearanceDefinition> {
         self.appearance.as_ref()
     }

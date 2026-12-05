@@ -1,7 +1,7 @@
 # Living Identity — Stage 2/2: Human equipment, armor and visual progression
 
 **Status** — Queued by the owner on 2026-12-04. Start immediately after stage 1 (the Character
-Creator and human customization, ADR-0044) is complete, without asking the owner again. English
+Creator and human customization, ADR-0047) is complete, without asking the owner again. English
 translation of the owner's brief; the owner's wording governs where they differ.
 
 **Role** — Senior MMORPG engineer: Rust, Bevy, Blender, equipment modeling, virtual economy,

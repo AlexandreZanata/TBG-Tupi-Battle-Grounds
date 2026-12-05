@@ -123,7 +123,7 @@ fn explorer(form: &mut Form, opts: &LauncherOptions, requests: &mut Requests) {
     }
 }
 
-/// ADR-0044 `identity` request: an onboarded explorer's one first customization.
+/// ADR-0047 `identity` request: an onboarded explorer's one first customization.
 fn customization(form: &Form, opts: &LauncherOptions) -> Result<Value, Problem> {
     let token = account::read(&opts.token_file).ok_or(Problem::Storage)?;
     let identity = creator::identity(&form.onboarding.creator).ok_or(Problem::Invalid)?;
@@ -242,7 +242,7 @@ mod tests {
         assert_eq!(body["character"], "7");
         assert_eq!(body["mount"], "starter-mount");
         assert_eq!(body["weapon"], "arco-explorador");
-        // ADR-0044: the recipe travels as 96 lowercase hex digits and decodes to the draft.
+        // ADR-0047: the recipe travels as 96 lowercase hex digits and decodes to the draft.
         let identity = body["identity"].as_str().unwrap();
         let limits = crate::appearance::catalog::catalog().limits();
         assert_eq!(
@@ -286,7 +286,7 @@ mod tests {
     }
 
     #[test]
-    fn adr0044_legacy_explorer_records_its_look_once_and_returns_to_the_account() {
+    fn adr0047_legacy_explorer_records_its_look_once_and_returns_to_the_account() {
         let dir =
             std::env::temp_dir().join(format!("tbg-onboarding-identity-{}", std::process::id()));
         let opts = LauncherOptions {

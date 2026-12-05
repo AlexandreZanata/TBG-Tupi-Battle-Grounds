@@ -47,7 +47,7 @@ pub(super) async fn apply(tx: &Transaction<'_>, req: Request) -> Result<Reply, S
             }
             let n = tx
                 .execute(
-                    // ADR-0035: the human chosen at onboarding is permanent. ADR-0044: so is a
+                    // ADR-0035: the human chosen at onboarding is permanent. ADR-0047: so is a
                     // recorded recipe, which replaces the legacy preset for good.
                     "UPDATE tbg_origins.preview_accounts SET appearance_id=$1
                 WHERE character_id=$2 AND session_digest=$3 AND session_expires>now()

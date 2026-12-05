@@ -1,4 +1,4 @@
--- ADR-0044: an explorer's permanent appearance recipe, chosen at onboarding or once by an
+-- ADR-0047: an explorer's permanent appearance recipe, chosen at onboarding or once by an
 -- existing explorer. No row keeps the legacy baked human (preview_accounts.appearance_id).
 -- Non-destructive: no existing table or column changes.
 CREATE TABLE tbg_origins.character_appearance (

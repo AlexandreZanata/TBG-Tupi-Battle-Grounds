@@ -19,7 +19,7 @@ use tbg_world_core::{
 use tokio::time::Instant;
 
 /// 2: residents carry each mount's own experience (ADR-0031). 4: residents carry their
-/// permanent custom look (ADR-0044). An authority that writes another version hands off
+/// permanent custom look (ADR-0047). An authority that writes another version hands off
 /// through the cold path.
 const VERSION: u8 = 4;
 
@@ -37,7 +37,7 @@ fn mount_experience(
     )
 }
 
-/// ADR-0044: the custom look as its revision and recipe hex; the image is JSON and serde
+/// ADR-0047: the custom look as its revision and recipe hex; the image is JSON and serde
 /// arrays stop at 32 bytes.
 fn custom_image(custom: Option<StoredIdentity>) -> Option<(u32, String)> {
     custom.map(|look| (look.revision, look.recipe.to_hex()))
@@ -85,7 +85,7 @@ pub(super) struct ResidentImage {
     appearance: u8,
     account: Option<[u8; 32]>,
     appearance_cooldown_ms: u64,
-    /// ADR-0044: the permanent look as (revision, recipe hex).
+    /// ADR-0047: the permanent look as (revision, recipe hex).
     custom_look: Option<(u32, String)>,
     retired_ms: Option<u64>,
     combat_ms: Option<u64>,
@@ -352,7 +352,7 @@ mod tests {
 
     #[test]
     fn adr0031_image_carries_every_mount_and_refuses_the_shared_value_shape() {
-        assert_eq!(VERSION, 4, "residents carry their custom look (ADR-0044)");
+        assert_eq!(VERSION, 4, "residents carry their custom look (ADR-0047)");
         let text = serde_json::to_string(&sealed()).unwrap();
         let mounts = r#""mounts":[["carnotaurus-forest",45],["starter-mount",120]]"#;
         assert!(text.contains(mounts), "{text}");
@@ -366,7 +366,7 @@ mod tests {
         assert!(serde_json::from_str::<Image>(&shared).is_err());
     }
     #[test]
-    fn adr0044_image_carries_the_custom_look_and_refuses_one_the_catalog_does_not_know() {
+    fn adr0047_image_carries_the_custom_look_and_refuses_one_the_catalog_does_not_know() {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
         let catalog = crate::load_catalog(&root).unwrap();
         let look = StoredIdentity {

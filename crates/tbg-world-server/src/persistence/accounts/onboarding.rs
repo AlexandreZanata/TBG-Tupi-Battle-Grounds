@@ -30,7 +30,7 @@ pub(crate) struct Onboarding {
     pub(crate) character: i64,
     pub(crate) required: bool,
     pub(crate) receipt: Option<Receipt>,
-    /// ADR-0044: the permanent look, once recorded, and what the launcher may still offer.
+    /// ADR-0047: the permanent look, once recorded, and what the launcher may still offer.
     pub(crate) identity: Option<StoredIdentity>,
     pub(crate) identity_setup: IdentitySetup,
 }
@@ -40,7 +40,7 @@ pub(crate) struct Choice {
     pub(crate) appearance: String,
     pub(crate) mount: String,
     pub(crate) weapon: String,
-    /// ADR-0044: the creator's recipe as 96 lowercase hex digits; older launchers send none.
+    /// ADR-0047: the creator's recipe as 96 lowercase hex digits; older launchers send none.
     pub(crate) identity: Option<String>,
 }
 
@@ -176,7 +176,7 @@ pub(super) async fn complete(
         .iter()
         .find(|(key, _)| *key == choice.weapon)
         .map(|(_, ordinal)| *ordinal);
-    // ADR-0044: a recipe, when sent, must satisfy the shipped catalog like every other choice.
+    // ADR-0047: a recipe, when sent, must satisfy the shipped catalog like every other choice.
     let look = match &choice.identity {
         Some(text) => match identity::chosen(binding, text) {
             Some(recipe) => Some(recipe),

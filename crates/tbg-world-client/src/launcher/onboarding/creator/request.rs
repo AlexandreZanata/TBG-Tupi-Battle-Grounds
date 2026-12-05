@@ -1,4 +1,4 @@
-//! The appearance fields the creator adds to account requests (ADR-0044): `onboard` for a new
+//! The appearance fields the creator adds to account requests (ADR-0047): `onboard` for a new
 //! explorer and `identity` for an existing one. Every key read from the creator is chosen here.
 
 use super::state::Creator;

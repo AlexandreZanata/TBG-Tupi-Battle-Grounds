@@ -1,4 +1,4 @@
-//! The compact, validated explorer appearance recipe (ADR-0044); it never sets a gameplay value.
+//! The compact, validated explorer appearance recipe (ADR-0047); it never sets a gameplay value.
 
 /// Recipe schema this build reads and writes.
 pub const APPEARANCE_SCHEMA: u16 = 1;
@@ -338,7 +338,7 @@ mod tests {
     }
 
     #[test]
-    fn adr0044_recipe_round_trips_through_bytes_and_hex() {
+    fn adr0047_recipe_round_trips_through_bytes_and_hex() {
         let recipe = sample();
         let bytes = recipe.encode();
         assert_eq!(bytes.len(), APPEARANCE_BYTES);
@@ -352,7 +352,7 @@ mod tests {
     }
 
     #[test]
-    fn adr0044_rejects_every_malformed_recipe() {
+    fn adr0047_rejects_every_malformed_recipe() {
         let good = sample().encode();
         let reject = |edit: fn(&mut [u8; APPEARANCE_BYTES]), error| {
             let mut bytes = good;

@@ -96,7 +96,7 @@ function render() {
   document.documentElement.lang = language.value === "pt" ? "pt-BR" : "en";
   const tabs = byId("tabs"), actions = byId("actions"), fields = byId("fields"), submit = byId("submit");
   tabs.replaceChildren(); actions.replaceChildren(); fields.replaceChildren(); byId("status").textContent = "";
-  // ADR-0044: a custom look replaces the preset roster for good, so it offers no picker.
+  // ADR-0047: a custom look replaces the preset roster for good, so it offers no picker.
   const custom = action === "home" && session?.custom_look === true;
   const picker = ["register","key_register","home"].includes(action) && !custom;
   document.body.classList.toggle("with-roster",picker);

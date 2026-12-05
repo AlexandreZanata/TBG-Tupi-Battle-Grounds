@@ -1,4 +1,4 @@
-//! Character creator staging (ADR-0044): the portrait wears the draft recipe, turns with the
+//! Character creator staging (ADR-0047): the portrait wears the draft recipe, turns with the
 //! player's drag and frames the full body, the face or a side or back view under the same light.
 
 use bevy::prelude::*;

@@ -1,4 +1,4 @@
-//! Living identity runtime (ADR-0044): one parametric human family dressed per recipe.
+//! Living identity runtime (ADR-0047): one parametric human family dressed per recipe.
 //!
 //! A look is applied in two steps. When its body scene is bound, [`rig::RigPose`] rewrites the
 //! skeleton's rest translations and inverse binds ([`bind::LookRig`]); then [`dress`] bakes the
@@ -33,7 +33,7 @@ pub use material::SkinMaterial;
 pub struct AppearanceLook(pub CharacterAppearance);
 
 /// Presentation measurements of a dressed body, for cameras, seats and grips. Never read by
-/// collision, hit or movement code (ADR-0044 §7).
+/// collision, hit or movement code (ADR-0047 §7).
 #[derive(Component, Clone, Copy, Debug, PartialEq)]
 pub struct BodyMetrics {
     /// Uniform skeleton scale relative to the canonical 1.75 m body.

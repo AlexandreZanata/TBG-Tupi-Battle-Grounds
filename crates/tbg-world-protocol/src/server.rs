@@ -32,7 +32,7 @@ pub(crate) const GEAR: u8 = 0x90;
 /// ECO06 wire 1.19: the recipient's life and record; a page of the wanted board.
 pub(crate) const LIFE: u8 = 0x91;
 pub(crate) const WANTED: u8 = 0x92;
-/// ADR-0044 wire 1.20: one entity's appearance recipe at a revision.
+/// ADR-0047 wire 1.20: one entity's appearance recipe at a revision.
 pub(crate) const APPEARANCE: u8 = 0x93;
 pub(crate) const STABLE: u8 = 0x8b;
 const MIN_ROW_LEN: usize = 11;
@@ -61,7 +61,7 @@ pub enum ServerMsg {
     Gear(crate::GearView),
     Life(crate::LifeView),
     Wanted(crate::WantedView),
-    /// A custom-look entity's recipe (1.20, ADR-0044); never part of a snapshot.
+    /// A custom-look entity's recipe (1.20, ADR-0047); never part of a snapshot.
     Appearance(AppearanceNotice),
 }
 

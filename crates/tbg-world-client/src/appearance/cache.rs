@@ -1,5 +1,5 @@
 //! Baked meshes and look materials shared by every entity with the same look, kept only while
-//! some entity still holds them (ADR-0044 performance budget).
+//! some entity still holds them (ADR-0047 performance budget).
 
 use std::collections::HashMap;
 use std::sync::Arc;

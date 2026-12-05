@@ -1,4 +1,4 @@
-//! The explorer card's portrait of a custom look (ADR-0044). Legacy humans ship a pre-rendered
+//! The explorer card's portrait of a custom look (ADR-0047). Legacy humans ship a pre-rendered
 //! portrait; a recipe has none, so a hidden copy of the local body is rendered into an image by a
 //! camera that sees only its own layer. Once the render world reports every pipeline compiled for
 //! several frames, the camera sleeps and the copy is despawned; the image keeps the last frame.

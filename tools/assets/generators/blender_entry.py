@@ -106,7 +106,7 @@ BUILDERS.update(ambient_fauna.BUILDERS)
 # ADR-0042 Prehistoric Wildlife exports lod0-lod2 and its paint variants itself.
 SELF_EXPORTING |= set(paleo.BUILDERS)
 BUILDERS.update(paleo.BUILDERS)
-# ADR-0044 Living Identity: the canonical exports both LODs and its sidecar files itself.
+# ADR-0047 Living Identity: the canonical exports both LODs and its sidecar files itself.
 SELF_EXPORTING.add(identity_family.TEMPLATE)
 BUILDERS[identity_family.TEMPLATE] = identity_publish.build
 # Each hair or beard module exports both LODs fitted to the published canonical.

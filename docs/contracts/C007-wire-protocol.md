@@ -289,7 +289,7 @@ version negotiation require a coherent wire revision.
 
 The private Outpost Vault response carries the owner's bag, stored items, wallet and weapon carriage. Forage includes the owner's current carried ordinals, occupied places and revision. Stable rows can represent owned mounts with zero experience. [Personal Outpost Vault](C016-outpost-vault.md) and [canonical 1.13 fixtures](../../crates/tbg-world-protocol/tests/fixtures/v1_13.hex)
 
-### Version 1.20 (ADR-0044)
+### Version 1.20 (ADR-0047)
 
 `EntityRow.appearance` accepts ordinal `3 CUSTOM`, with or without the
 `0x80` local-preference bit; a higher ordinal is `InvalidOrdinal`. A

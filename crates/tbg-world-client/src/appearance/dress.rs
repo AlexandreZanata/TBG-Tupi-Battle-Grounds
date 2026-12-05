@@ -1,5 +1,5 @@
 //! Dresses a rigged body: its shape baked into shared mesh copies and its skin material
-//! (ADR-0044 §2, §4). Runs once per bound scene; a changed recipe respawns the scene.
+//! (ADR-0047 §2, §4). Runs once per bound scene; a changed recipe respawns the scene.
 
 use bevy::{mesh::skinning::SkinnedMesh, prelude::*};
 

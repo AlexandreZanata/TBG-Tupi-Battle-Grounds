@@ -1,4 +1,4 @@
-//! Bakes a look's shape into mesh copies once, on the CPU (ADR-0044 §2): no per-frame morph cost.
+//! Bakes a look's shape into mesh copies once, on the CPU (ADR-0047 §2): no per-frame morph cost.
 
 use bevy::{
     mesh::{VertexAttributeValues, skinning::SkinnedMeshBounds},
@@ -154,7 +154,7 @@ mod tests {
     }
 
     #[test]
-    fn adr0044_bake_applies_weighted_sparse_deltas_and_anchors() {
+    fn adr0047_bake_applies_weighted_sparse_deltas_and_anchors() {
         let delta = |index, x| SparseDelta {
             index,
             position: Vec3::new(x, 0.0, 0.0),
@@ -192,11 +192,11 @@ mod tests {
         assert!(bake_module(&triangle(), &displacement, &[0]).is_none());
     }
 
-    /// ADR-0044 §2 measurement: one look's bake at the family's scale. Run on demand with
-    /// `cargo test --release -p tbg-world-client --lib -- --ignored adr0044_bake_cost`.
+    /// ADR-0047 §2 measurement: one look's bake at the family's scale. Run on demand with
+    /// `cargo test --release -p tbg-world-client --lib -- --ignored adr0047_bake_cost`.
     #[test]
     #[ignore = "measurement"]
-    fn adr0044_bake_cost_at_family_scale() {
+    fn adr0047_bake_cost_at_family_scale() {
         const VERTICES: u32 = 24_000;
         const TARGETS: usize = 62;
         let positions: Vec<[f32; 3]> = (0..VERTICES)

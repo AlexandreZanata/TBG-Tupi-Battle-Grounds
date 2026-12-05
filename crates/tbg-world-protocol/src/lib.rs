@@ -65,6 +65,6 @@ pub use view::{ClientSequence, ClientView};
 
 /// Development characters can use their saved local appearance; lower bits always identify the actor to peers.
 pub const LOCAL_APPEARANCE_PREFERENCE: u8 = 0x80;
-/// ADR-0044 (1.20): the row's look is the recipe of its latest appearance notice. Ordinals
+/// ADR-0047 (1.20): the row's look is the recipe of its latest appearance notice. Ordinals
 /// 0..=2 remain the legacy baked humans; `SelectAppearance` still names only those.
 pub const APPEARANCE_CUSTOM: u8 = 3;

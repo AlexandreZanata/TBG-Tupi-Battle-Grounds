@@ -16,7 +16,7 @@ use bevy::prelude::*;
 pub(super) const SEAT: Vec3 = Vec3::new(-0.006, 0.835, -0.014);
 
 /// A rider's rest seat: the canonical one, raised or lowered with a customized body's pelvis and
-/// widened with its scale (ADR-0044 §3), so every body sits in the saddle and keeps its stirrups.
+/// widened with its scale (ADR-0047 §3), so every body sits in the saddle and keeps its stirrups.
 pub(super) fn seat_for(metrics: Option<&crate::appearance::BodyMetrics>) -> Vec3 {
     metrics.map_or(SEAT, |body| {
         Vec3::new(
@@ -44,7 +44,7 @@ pub(super) struct Equipped {
     /// ECO05: the body armor on `socket_saddle` and the public variant it shows.
     pub armor: Option<Entity>,
     pub armor_visual: u8,
-    /// ADR-0044: the recipe the seated human wears now.
+    /// ADR-0047: the recipe the seated human wears now.
     pub look: Option<tbg_world_core::CharacterAppearance>,
 }
 

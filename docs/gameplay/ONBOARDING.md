@@ -1,6 +1,6 @@
 # Onboarding a new explorer
 
-Implemented by [ADR-0035](../decisions/ADR-0035-genetic-core-and-mount-identity.md). A new account chooses its explorer once, before it can enter the world. Since [ADR-0044](../decisions/ADR-0044-living-identity.md) the explorer is made in the character creator instead of picked from three fixed humans.
+Implemented by [ADR-0035](../decisions/ADR-0035-genetic-core-and-mount-identity.md). A new account chooses its explorer once, before it can enter the world. Since [ADR-0047](../decisions/ADR-0047-living-identity.md) the explorer is made in the character creator instead of picked from three fixed humans.
 
 ## States
 
@@ -16,9 +16,9 @@ Implemented by [ADR-0035](../decisions/ADR-0035-genetic-core-and-mount-identity.
 | --- | --- | --- |
 | `onboarding` | `session`, optional `character` | `{"state":"required"\|"completed","character":"…","receipt":…,"identity":…,"identity_setup":…}` |
 | `onboard` | `session`, optional `character`, `appearance`, `mount`, `weapon`, optional `identity` | the same shape, always `completed` |
-| `identity` | `session`, optional `character`, `identity` | the same shape, always `completed` (ADR-0044) |
+| `identity` | `session`, optional `character`, `identity` | the same shape, always `completed` (ADR-0047) |
 
-`identity` is the ADR-0044 recipe: 48 bytes as 96 lowercase hex digits, validated against the appearance catalog (malformed → 400, refused by the catalog → 401). `appearance` still names a legacy roster human: the creator preset's `legacy_appearance`, or `human_base` for presets without one. The launcher builds both keys in one function (`launcher/onboarding/creator/request.rs`). Replies carry `identity` (`{"recipe":"<hex>","revision":n}` or null) and `identity_setup` (`required`, `available` or `done`).
+`identity` is the ADR-0047 recipe: 48 bytes as 96 lowercase hex digits, validated against the appearance catalog (malformed → 400, refused by the catalog → 401). `appearance` still names a legacy roster human: the creator preset's `legacy_appearance`, or `human_base` for presets without one. The launcher builds both keys in one function (`launcher/onboarding/creator/request.rs`). Replies carry `identity` (`{"recipe":"<hex>","revision":n}` or null) and `identity_setup` (`required`, `available` or `done`).
 
 The server resolves the character from the session. A given `character` must match it. This way a session saved by an older launcher can still complete onboarding without signing in again.
 
@@ -34,7 +34,7 @@ It never contains the seed.
 
 `onboard` runs as one transaction: permanent human, starter dinosaur with server-drawn genes and its saddle, starter weapon as the only carried and entitled weapon, then the receipt. Repeating the request returns the stored receipt and ignores new choices, so a lost reply, a retry, a reconnect or a reopened screen can never reroll.
 
-## Identity (ADR-0044)
+## Identity (ADR-0047)
 
 `identity` is the explorer's permanent custom look: a 48-byte `CharacterAppearance` recipe sent as exactly 96 lowercase hex digits. A text of any other shape answers 400; a recipe the shipped appearance catalog (`content/appearance/catalog.json`) refuses answers 401, like an unknown starter.
 

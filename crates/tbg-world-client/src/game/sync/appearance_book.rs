@@ -1,4 +1,4 @@
-//! ADR-0044: the custom looks the authority sent for this connection's current region epoch.
+//! ADR-0047: the custom looks the authority sent for this connection's current region epoch.
 
 use std::collections::BTreeMap;
 
@@ -75,7 +75,7 @@ mod tests {
     }
 
     #[test]
-    fn adr0044_book_keeps_valid_recipes_by_entity_and_never_goes_back_a_revision() {
+    fn adr0047_book_keeps_valid_recipes_by_entity_and_never_goes_back_a_revision() {
         let catalog = Catalog::shipped().expect("the shipped catalog loads");
         let first = CharacterAppearance {
             skin_tone: 4,

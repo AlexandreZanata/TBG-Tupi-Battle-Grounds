@@ -1,10 +1,10 @@
 # Character Creator
 
-**Status** — Proposed with [ADR-0044](../decisions/ADR-0044-living-identity.md). Not deployed.
+**Status** — Proposed with [ADR-0047](../decisions/ADR-0047-living-identity.md). Not deployed.
 
 **Scope** — How a player shapes their explorer before first entering the world, how existing
 explorers get one customization, and what the look does and does not change. Recipe bytes are in
-ADR-0044. Published files are in
+ADR-0047. Published files are in
 [ART-016](../assets/contracts/ART-016-parametric-human.md). The onboarding sequence is in
 [ONBOARDING.md](ONBOARDING.md).
 
@@ -55,7 +55,7 @@ ADR-0044. Published files are in
 
 ## Fairness
 
-A look never changes gameplay (ADR-0044 §7). The following come from content and are identical
+A look never changes gameplay (ADR-0047 §7). The following come from content and are identical
 for every human, whatever their look:
 
 - collider, hitbox and combat reach;

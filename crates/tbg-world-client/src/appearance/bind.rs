@@ -1,4 +1,4 @@
-//! Applies a look's skeleton to its freshly spawned body scene (ADR-0044 §3), inside scene binding
+//! Applies a look's skeleton to its freshly spawned body scene (ADR-0047 §3), inside scene binding
 //! and before any bone length is measured, so aim, IK and grips see the look's limbs.
 
 use std::collections::HashMap;

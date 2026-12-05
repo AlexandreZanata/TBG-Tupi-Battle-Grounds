@@ -93,7 +93,7 @@ pub(super) struct ClientSync {
     experience: u32,
     stable: Vec<tbg_world_protocol::MountExperience>,
     individuals: Vec<tbg_world_protocol::MountInstanceRow>,
-    /// ADR-0044: custom looks for this region epoch; a new connection starts empty.
+    /// ADR-0047: custom looks for this region epoch; a new connection starts empty.
     appearances: AppearanceBook,
 }
 
@@ -302,7 +302,7 @@ impl ClientSync {
         Ok(())
     }
 
-    /// ADR-0044: the recipes behind rows that show the custom appearance ordinal.
+    /// ADR-0047: the recipes behind rows that show the custom appearance ordinal.
     pub(in crate::game) const fn appearances(&self) -> &AppearanceBook {
         &self.appearances
     }

@@ -64,7 +64,7 @@ pub(super) struct AvatarTarget {
     pub action_seq: u16,
     pub confirmed_shot: Option<ConfirmedShot>,
     pub appearance: u8,
-    /// ADR-0044: the recipe a custom-look explorer wears, once the authority has sent it.
+    /// ADR-0047: the recipe a custom-look explorer wears, once the authority has sent it.
     pub look: Option<tbg_world_core::CharacterAppearance>,
     pub rider: super::RiderFrame,
 }

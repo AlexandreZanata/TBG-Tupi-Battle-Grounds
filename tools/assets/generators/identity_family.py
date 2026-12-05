@@ -1,4 +1,4 @@
-"""Living Identity family constants, importable without Blender (ADR-0044, ART-016).
+"""Living Identity family constants, importable without Blender (ADR-0047, ART-016).
 
 One canonical human (`identity_human`) on `humanoid_v2`, built once at the neutral recipe, and one
 small skinned module per hair or beard style. Catalog ids come from `content/appearance/catalog.json`;

@@ -116,7 +116,7 @@ pub(crate) enum Request {
         character: Option<i64>,
         choice: Choice,
     },
-    /// ADR-0044: an existing explorer's one first customization (96 lowercase hex digits).
+    /// ADR-0047: an existing explorer's one first customization (96 lowercase hex digits).
     Identity {
         session: Hash,
         character: Option<i64>,
@@ -131,7 +131,7 @@ pub(crate) enum Reply {
     SignedIn {
         character: i64,
         appearance: String,
-        /// ADR-0044: the explorer has a permanent recipe; the legacy preset no longer applies.
+        /// ADR-0047: the explorer has a permanent recipe; the legacy preset no longer applies.
         custom_look: bool,
         previous: Option<Hash>,
     },

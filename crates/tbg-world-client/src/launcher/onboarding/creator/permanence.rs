@@ -35,7 +35,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn adr0044_catalog_names_the_groomable_features() {
+    fn adr0047_catalog_names_the_groomable_features() {
         let lists = permanence();
         assert!(lists.permanent.iter().any(|id| id == "face"));
         assert!(lists.groomable.iter().any(|id| id == "hair_style"));

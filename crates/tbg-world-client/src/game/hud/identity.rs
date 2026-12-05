@@ -109,7 +109,7 @@ pub(in crate::game) fn update_explorer_portrait(
     card.into_inner()
         .map_unchanged(|node| &mut node.display)
         .set_if_neq(display);
-    // A recipe has no roster portrait: show the rendered one (ADR-0044).
+    // A recipe has no roster portrait: show the rendered one (ADR-0047).
     if let Some(image) = custom.shown() {
         if portrait.image != *image {
             portrait.image = image.clone();

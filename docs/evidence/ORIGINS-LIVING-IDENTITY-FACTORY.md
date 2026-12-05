@@ -1,6 +1,6 @@
 # Living Identity factory: the `identity_human` family
 
-The Asset Factory now builds the parametric human of the Living Identity track (ADR-0044,
+The Asset Factory now builds the parametric human of the Living Identity track (ADR-0047,
 [ART-016](../assets/contracts/ART-016-parametric-human.md) 0.2.0): one canonical body with shape
 targets, a tint mask, an overlay layer strip and the `identity.bin` sidecar, plus 22 hair and 9 beard
 modules. Everything is procedural Blender 4.5 geometry or CC0 MakeHuman data (MPFB 2.0.17); no image

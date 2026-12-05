@@ -106,7 +106,7 @@ pub(in crate::game) struct Surroundings<'a> {
     /// The mount's torso and neck in world space while seated.
     pub mount: [Option<Capsule>; 2],
     /// Scale of the measured volumes in each bone's frame (+Y along the bone): the body's size,
-    /// with its girth across (ADR-0044), so a heavier or taller look keeps the weapon clear.
+    /// with its girth across (ADR-0047), so a heavier or taller look keeps the weapon clear.
     pub fit: Vec3,
 }
 

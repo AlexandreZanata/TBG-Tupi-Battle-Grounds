@@ -811,7 +811,7 @@ TEMPLATES[humanoid_family.TEMPLATE] = {
     "aabb": None,
 }
 
-# ADR-0044 Living Identity: the one canonical human every customized explorer renders from, with its
+# ADR-0047 Living Identity: the one canonical human every customized explorer renders from, with its
 # shape-target sidecar, tint mask and overlay layers (ART-016). The neutral body is fixed in code; the
 # recipe only chooses the reference colours of the atlas.
 TEMPLATES[identity_family.TEMPLATE] = {

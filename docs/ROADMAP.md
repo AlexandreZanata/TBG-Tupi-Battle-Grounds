@@ -62,7 +62,7 @@ candidate files offline. Owner listening approval opens the catalogue migration.
 ## Living Identity track
 
 Players shape their explorer once, before the first world entry, under
-[ADR-0044](decisions/ADR-0044-living-identity.md): one parametric human
+[ADR-0047](decisions/ADR-0047-living-identity.md): one parametric human
 family, a 48-byte recipe stored and replicated by the server, and the
 [character creator](gameplay/CHARACTER-CREATOR.md) in onboarding.
 

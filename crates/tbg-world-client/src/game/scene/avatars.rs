@@ -215,7 +215,7 @@ pub(in crate::game) fn update(
     }
 }
 
-/// ADR-0044: an on-foot explorer of the parametric family wears its recipe; the runtime re-dresses
+/// ADR-0047: an on-foot explorer of the parametric family wears its recipe; the runtime re-dresses
 /// it when a newer revision arrives.
 fn wear(commands: &mut Commands, root: Entity, look: Option<tbg_world_core::CharacterAppearance>) {
     if let Some(look) = look {

@@ -23,7 +23,7 @@ pub const VERSION_MAJOR: u8 = 1;
 /// 1.17 adds individual weapons: cards, the live belt, arming by position, weapon crafts,
 /// upgrades and repairs (ECO04).
 /// 1.18 adds mount gear (ECO05); 1.19 the life view, wanted board and row standing (ECO06).
-/// 1.20 adds the custom look ordinal and per-entity appearance notices (ADR-0044).
+/// 1.20 adds the custom look ordinal and per-entity appearance notices (ADR-0047).
 pub const VERSION_MINOR: u8 = 20;
 pub const HEADER_LEN: usize = 8;
 pub const MAX_CLIENT_FRAME: usize = 512;
@@ -65,7 +65,7 @@ pub enum WireError {
     UnestablishedEpoch,
     StaleView,
     MissingSelf,
-    /// ADR-0044: an appearance notice's recipe is not a schema 1 recipe.
+    /// ADR-0047: an appearance notice's recipe is not a schema 1 recipe.
     InvalidAppearance,
 }
 

@@ -516,7 +516,7 @@ fn signed_in(
     form.open(Page::Session);
     form.notice = Notice::Saved;
 }
-/// Drop the ADR-0044 look of an account that no longer owns this session.
+/// Drop the ADR-0047 look of an account that no longer owns this session.
 fn forget_identity(form: &mut Form, token_file: &std::path::Path) {
     // A leftover copy is harmless: it is read only with a session and replaced by its reply.
     let _ = onboarding::creator::stored::forget(token_file);

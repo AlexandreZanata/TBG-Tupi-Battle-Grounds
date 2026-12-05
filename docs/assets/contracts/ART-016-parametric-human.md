@@ -4,7 +4,7 @@
 
 **Version** — 0.2.0
 
-**Status** — Proposed (ADR-0044).
+**Status** — Proposed (ADR-0047).
 
 **Owner** — Origins asset pipeline maintainers.
 
@@ -15,7 +15,7 @@
 
 Define the published files of the one human family that renders every customized explorer: the
 canonical mesh, its shape-target sidecar, the tint mask, the overlay layers and the hair and beard
-modules. Recipe semantics are in ADR-0044; anatomy ranges in ART-002; the skeleton in ART-004.
+modules. Recipe semantics are in ADR-0047; anatomy ranges in ART-002; the skeleton in ART-004.
 
 ## Published files
 
@@ -77,7 +77,7 @@ first byte after the padding.
   space. Shape-only targets may give `count: 0`.
 - A target's LOD block is `count` sparse entries of 16 bytes: `u32` vertex index, `i16×3` position
   delta in units of 0.05 mm, `i16×3` normal delta in units of 1/32767.
-- Target names are `<group>.<slider><sign>`: group `body` or `face`, the slider name from ADR-0044, and
+- Target names are `<group>.<slider><sign>`: group `body` or `face`, the slider name from ADR-0047, and
   `+` or `-` for the side of the slider (50 → 100 or 50 → 0). `body.frame+` is the feminine frame.
 - Module anchors are one `u32` per module vertex: the index of the canonical vertex (same LOD) whose
   target displacement the module vertex copies.

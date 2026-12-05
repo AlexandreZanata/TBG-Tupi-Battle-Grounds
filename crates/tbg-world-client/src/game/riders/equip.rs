@@ -69,7 +69,7 @@ pub(in crate::game) fn equip(
     let ids = &*EQUIPMENT_IDS;
     for (owner, target, instance, equipped) in &avatars {
         let look = crate::game::roster::visible(target.appearance, target.local, &settings);
-        // ADR-0044: a custom look rides as the parametric family; its index follows the roster's.
+        // ADR-0047: a custom look rides as the parametric family; its index follows the roster's.
         let (rider_key, choice) = match target.look {
             Some(_) => (
                 crate::appearance::BODY_ASSET,

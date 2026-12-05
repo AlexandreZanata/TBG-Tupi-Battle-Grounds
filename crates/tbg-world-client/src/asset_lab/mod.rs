@@ -73,7 +73,7 @@ pub struct LabOptions {
     pub trace_frames: bool,
     /// Pose Lab: a scripted sequence of clip, gait and stroke changes (`game::lab_timeline`).
     pub timeline: Option<String>,
-    /// ADR-0044: the recipe the parametric family's instances wear.
+    /// ADR-0047: the recipe the parametric family's instances wear.
     pub look: Option<look::LabLook>,
 }
 

@@ -278,7 +278,7 @@ fn onboarding_json(onboarding: &crate::persistence::accounts::Onboarding) -> ser
             "step_cm": stats.step_cm,
         })
     });
-    // ADR-0044: the stored recipe and revision, never a new choice the request carried.
+    // ADR-0047: the stored recipe and revision, never a new choice the request carried.
     let identity = onboarding.identity.map(|identity| {
         serde_json::json!({"recipe": identity.recipe.to_hex(), "revision": identity.revision})
     });

@@ -72,7 +72,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn adr0044_stored_look_survives_a_restart_and_rejects_foreign_values() {
+    fn adr0047_stored_look_survives_a_restart_and_rejects_foreign_values() {
         let dir = std::env::temp_dir().join(format!("tbg-identity-cache-{}", std::process::id()));
         fs::create_dir_all(&dir).unwrap();
         let token = dir.join("credential.token");

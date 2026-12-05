@@ -1,4 +1,4 @@
-//! ADR-0044 wire 1.20: a custom-look row carries only ordinal 3, and its 48-byte recipe travels
+//! ADR-0047 wire 1.20: a custom-look row carries only ordinal 3, and its 48-byte recipe travels
 //! once per entity and revision in a bounded appearance notice.
 
 mod fixtures;
@@ -45,7 +45,7 @@ fn notice(id: u64, generation: u64, revision: u32, recipe: CharacterAppearance) 
 }
 
 #[test]
-fn adr0044_appearance_notices_match_exact_fixtures() {
+fn adr0047_appearance_notices_match_exact_fixtures() {
     assert_eq!(VERSION_MINOR, 20, "appearance notices exist from 1.20 on");
     let samples = [
         (
@@ -71,7 +71,7 @@ fn adr0044_appearance_notices_match_exact_fixtures() {
 }
 
 #[test]
-fn adr0044_malformed_appearance_notices_are_refused() {
+fn adr0047_malformed_appearance_notices_are_refused() {
     let good = fixture("appearance_notice_min");
     // Entity id, generation and revision are one byte each; the recipe starts at offset 11.
     let recipe = HEADER_LEN + 3;
@@ -121,7 +121,7 @@ fn adr0044_malformed_appearance_notices_are_refused() {
 }
 
 #[test]
-fn adr0044_rows_accept_the_custom_ordinal_with_the_local_preference_bit() {
+fn adr0047_rows_accept_the_custom_ordinal_with_the_local_preference_bit() {
     let base = fixture("snapshot_min");
     // A row ends with its appearance, level and standing bytes.
     let appearance = base.len() - 3;

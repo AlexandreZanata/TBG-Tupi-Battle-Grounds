@@ -16,9 +16,9 @@ pub(super) use receipt::{Receipt, Status, status};
 pub(in crate::launcher) struct Draft {
     /// The signed-in character; the account service checks it against the session.
     pub(in crate::launcher) character: Option<String>,
-    /// ADR-0044: the explorer's look being created; its recipe is sent on confirmation.
+    /// ADR-0047: the explorer's look being created; its recipe is sent on confirmation.
     pub(in crate::launcher) creator: creator::Creator,
-    /// ADR-0044: the account's identity state from the latest reply (or the cached look of a
+    /// ADR-0047: the account's identity state from the latest reply (or the cached look of a
     /// saved session); `None` until known or from servers that predate it.
     pub(in crate::launcher) identity: Option<crate::launcher::api::Identity>,
     pub(in crate::launcher) mount: usize,

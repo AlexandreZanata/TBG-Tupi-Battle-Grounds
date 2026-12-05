@@ -1,4 +1,4 @@
-//! ADR-0044 character creator: edits the explorer's 48-byte appearance recipe tab by tab and
+//! ADR-0047 character creator: edits the explorer's 48-byte appearance recipe tab by tab and
 //! shows it live on the launcher portrait.
 //!
 //! The creator lives on the onboarding [`super::Draft`], so the launcher's version-driven redraw

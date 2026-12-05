@@ -26,7 +26,7 @@ pub(crate) use web::Connection;
 const HANDSHAKE_TIMEOUT: Duration = Duration::from_secs(5);
 const WRITE_TIMEOUT: Duration = Duration::from_secs(2);
 const RELIABLE_CAPACITY: usize = 16;
-/// ADR-0044 look notices are state, not events: the newest revision per entity replaces any
+/// ADR-0047 look notices are state, not events: the newest revision per entity replaces any
 /// pending one, so a crowd entering view never fills the reliable queue. A server that names more
 /// distinct entities than this between two frames is misbehaving.
 const PENDING_LOOKS: usize = 1024;
@@ -436,7 +436,7 @@ mod tests {
     }
 
     #[test]
-    fn adr0044_look_notices_coalesce_outside_the_reliable_queue() {
+    fn adr0047_look_notices_coalesce_outside_the_reliable_queue() {
         let mut inbox = Inbox::default();
         let notice = |id, revision| {
             ServerMsg::Appearance(AppearanceNotice {

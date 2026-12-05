@@ -67,7 +67,7 @@ pub(super) enum Form {
         #[serde(default)]
         character: Option<String>,
     },
-    /// ADR-0035: confirm the permanent human, starter dinosaur and starter weapon; ADR-0044:
+    /// ADR-0035: confirm the permanent human, starter dinosaur and starter weapon; ADR-0047:
     /// with the creator's recipe when the launcher has one.
     Onboard {
         session: String,
@@ -79,7 +79,7 @@ pub(super) enum Form {
         #[serde(default)]
         identity: Option<String>,
     },
-    /// ADR-0044: an existing explorer's one first customization.
+    /// ADR-0047: an existing explorer's one first customization.
     Identity {
         session: String,
         #[serde(default)]
@@ -252,7 +252,7 @@ fn positive_id(character: &str) -> Result<i64, Failure> {
         .ok_or(Failure::Invalid)
 }
 
-/// ADR-0044: a recipe is exactly 96 lowercase hex digits; the catalog check happens with the
+/// ADR-0047: a recipe is exactly 96 lowercase hex digits; the catalog check happens with the
 /// stored catalog binding, inside the account transaction.
 fn recipe_hex(text: &str) -> bool {
     text.len() == 2 * tbg_world_core::APPEARANCE_BYTES

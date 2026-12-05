@@ -1,7 +1,7 @@
 # Living Identity MakeHuman source
 
 `identity-makehuman.npz` holds only the CC0 MakeHuman data the `identity_human` shape targets use
-(ADR-0044, ART-016-I06). It was written by
+(ADR-0047, ART-016-I06). It was written by
 `tools/assets/generators/identity/prepare_makehuman.py` from the MPFB 2.0.17 data folder
 (`makehumancommunity/mpfb2`, tag `v2.0.17`, `src/mpfb/data`, release tarball sha256
 `92409ef66fa1108fa13a9b842048e0568a5a7dec5983cc5ccb728e0696195bbe`), the same release the

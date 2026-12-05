@@ -1,4 +1,4 @@
-"""Living Identity canonical human `identity_human` (ADR-0044, ART-016).
+"""Living Identity canonical human `identity_human` (ADR-0047, ART-016).
 
 The neutral survivor is built once and never remeshed per look: LOD 0 keeps the nine expression morphs,
 LOD 1 is the distant tier, `mask.png` tints the neutral atlas, `layers.png` holds the overlay masks and

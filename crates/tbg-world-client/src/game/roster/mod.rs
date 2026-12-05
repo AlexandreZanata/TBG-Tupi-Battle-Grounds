@@ -142,7 +142,7 @@ fn remember_confirmed_appearance(
     }
 }
 
-/// ADR-0044: the recipe a row's explorer wears when the row shows the custom look and the
+/// ADR-0047: the recipe a row's explorer wears when the row shows the custom look and the
 /// authority has sent that recipe. Until it arrives the row shows the first roster human.
 pub(in crate::game) fn custom_look(
     raw: u8,

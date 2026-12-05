@@ -1,4 +1,4 @@
-//! Skeleton structure of a look: joint rest positions and scaled inverse binds (ADR-0044 §3).
+//! Skeleton structure of a look: joint rest positions and scaled inverse binds (ADR-0047 §3).
 //!
 //! Shape targets move joints in canonical mesh space (`p1`). Leg ratio and height then give the
 //! final rest positions (`p2`) and a per-joint scale `S_j` folded into the inverse bind,
@@ -185,7 +185,7 @@ mod tests {
     }
 
     #[test]
-    fn adr0044_neutral_look_keeps_the_canonical_rig() {
+    fn adr0047_neutral_look_keeps_the_canonical_rig() {
         let (sidecar, ib, parents) = toy();
         let rig = RigPose::compute(&sidecar, &ib, &parents, &shape(1.75, 1.0)).unwrap();
         assert!((rig.scale - 1.0).abs() < 1e-6);
@@ -196,7 +196,7 @@ mod tests {
     }
 
     #[test]
-    fn adr0044_height_scales_uniformly_and_legs_keep_ground_contact() {
+    fn adr0047_height_scales_uniformly_and_legs_keep_ground_contact() {
         let (sidecar, ib, parents) = toy();
         let tall = RigPose::compute(&sidecar, &ib, &parents, &shape(2.0, 1.0)).unwrap();
         assert!((tall.scale - 2.0 / 1.75).abs() < 1e-5);
@@ -214,7 +214,7 @@ mod tests {
     }
 
     #[test]
-    fn adr0044_skinning_is_identity_at_rest_for_any_look() {
+    fn adr0047_skinning_is_identity_at_rest_for_any_look() {
         let (sidecar, ib, parents) = toy();
         let rig = RigPose::compute(&sidecar, &ib, &parents, &shape(1.55, 0.95)).unwrap();
         for j in 0..rig.rest.len() {

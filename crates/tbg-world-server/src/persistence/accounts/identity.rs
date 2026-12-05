@@ -1,4 +1,4 @@
-//! The permanent character appearance (ADR-0044): recorded once, at onboarding or as an
+//! The permanent character appearance (ADR-0047): recorded once, at onboarding or as an
 //! existing explorer's first customization, and read back unchanged ever after.
 
 use tbg_world_core::{AppearanceLimits, CharacterAppearance};

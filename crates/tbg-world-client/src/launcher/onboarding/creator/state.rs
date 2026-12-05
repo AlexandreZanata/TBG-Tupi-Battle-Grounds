@@ -11,7 +11,7 @@ use super::{
 };
 use crate::appearance::catalog::catalog;
 
-/// Why the creator runs: a new explorer's onboarding, or the one-time customization ADR-0044
+/// Why the creator runs: a new explorer's onboarding, or the one-time customization ADR-0047
 /// grants an existing explorer that still wears a legacy look.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub(in crate::launcher) enum CreatorMode {
@@ -232,7 +232,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn adr0044_creator_edits_round_trip_through_hex_and_validate() {
+    fn adr0047_creator_edits_round_trip_through_hex_and_validate() {
         let limits = catalog().limits();
         let mut creator = Creator::from_legacy_look(CreatorMode::Onboarding, "relic_scout");
         assert_eq!(creator.preset(), 2);

@@ -59,7 +59,7 @@ Every wild animal and every owned dinosaur is an individual. The server draws fo
 - **Without a dinosaur.** An explorer who owns no dinosaur plays on foot: it walks, uses passages and fights with ranged weapons, and its defeats grant no animal experience. The server never replaces a missing dinosaur.
 - **Characters from before this rule** keep everything. Their coats become individuals once, at their next login.
 
-## Proposed — Living Identity replication (ADR-0044)
+## Proposed — Living Identity replication (ADR-0047)
 
 - **Permanent custom look.** A new explorer records its custom look with its starters; an existing explorer may record one once, changing nothing else it owns. The look never changes gameplay (C011-I07) and, once recorded, replaces the legacy human for good.
 - **Appearance notices.** A client receives each custom look in its view once per entity and revision, at most **eight appearance notices per session per tick**, oldest sighting first; the rest follow on later ticks (**Proposed**, C006-I08).

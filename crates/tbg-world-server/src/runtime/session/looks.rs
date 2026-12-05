@@ -1,4 +1,4 @@
-//! ADR-0044: deliver each custom look in view once per entity and revision, oldest first, on a
+//! ADR-0047: deliver each custom look in view once per entity and revision, oldest first, on a
 //! credit of its own so a crowd of new faces never delays a receipt, transfer or respawn.
 
 use std::collections::{BTreeMap, VecDeque};
@@ -12,7 +12,7 @@ use tokio::time::Instant;
 use super::{SessionState, reserve};
 use crate::persistence::accounts::StoredIdentity;
 
-/// GAME-DESIGN (Proposed, ADR-0044): appearance notices one session receives per tick.
+/// GAME-DESIGN (Proposed, ADR-0047): appearance notices one session receives per tick.
 pub(super) const MAX_APPEARANCE_NOTICES: usize = 8;
 /// ponytail: a connection remembers at most this many delivered looks; past it, the looks of
 /// entities outside the view are forgotten and sent again if they return. Upgrade: evict by

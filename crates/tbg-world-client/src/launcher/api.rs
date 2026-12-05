@@ -44,14 +44,14 @@ pub(super) enum Reply {
     /// Session token, appearance index and the signed-in character id.
     Session(String, Option<usize>, Option<String>),
     /// ADR-0035: whether onboarding is still required, with the receipt once completed, and
-    /// the ADR-0044 identity state (`None` from servers that predate it).
+    /// the ADR-0047 identity state (`None` from servers that predate it).
     Onboarding(super::onboarding::Status, Option<Identity>),
-    /// ADR-0044: the reply to the `identity` action, an onboarding reply with the stored look.
+    /// ADR-0047: the reply to the `identity` action, an onboarding reply with the stored look.
     Identity(super::onboarding::Status, Identity),
     Done,
 }
 
-/// ADR-0044: whether the explorer chooses its look with its starters, may customize once, or
+/// ADR-0047: whether the explorer chooses its look with its starters, may customize once, or
 /// already has its permanent look.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum IdentitySetup {
@@ -60,7 +60,7 @@ pub(super) enum IdentitySetup {
     Done,
 }
 
-/// ADR-0044: `identity_setup` and `identity` of an onboarding, onboard or identity reply.
+/// ADR-0047: `identity_setup` and `identity` of an onboarding, onboard or identity reply.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) struct Identity {
     pub(super) setup: IdentitySetup,
@@ -80,7 +80,7 @@ pub(super) enum Job {
     Logout,
     Onboarding,
     Onboard,
-    /// ADR-0044: an existing explorer's one first customization.
+    /// ADR-0047: an existing explorer's one first customization.
     Identity,
 }
 pub(super) type Result = std::result::Result<Reply, Problem>;
@@ -198,7 +198,7 @@ static LIMITS: LazyLock<Option<AppearanceLimits>> = LazyLock::new(|| {
         .map(|definition| definition.limits())
 });
 
-/// Reads the ADR-0044 identity state; an older server sends none and yields `None`.
+/// Reads the ADR-0047 identity state; an older server sends none and yields `None`.
 pub(super) fn identity(data: &Value) -> Option<Identity> {
     let setup = match data["identity_setup"].as_str()? {
         "required" => IdentitySetup::Required,
@@ -268,7 +268,7 @@ mod tests {
     }
 
     #[test]
-    fn adr0044_identity_is_read_exactly_and_refuses_inconsistent_replies() {
+    fn adr0047_identity_is_read_exactly_and_refuses_inconsistent_replies() {
         use serde_json::json;
         let look = CharacterAppearance {
             // 0x0b and 0x0e give the hex letters the case check below needs.

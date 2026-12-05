@@ -21,7 +21,7 @@ pub(super) enum Page {
     Reset,
     Session,
     /// ADR-0035 onboarding: the permanent human, the starter dinosaur, the starter weapon,
-    /// the confirmation and the receipt the server returns. The human is made in the ADR-0044
+    /// the confirmation and the receipt the server returns. The human is made in the ADR-0047
     /// character creator, whose tabs live on this one page.
     OnboardExplorer,
     OnboardMount,

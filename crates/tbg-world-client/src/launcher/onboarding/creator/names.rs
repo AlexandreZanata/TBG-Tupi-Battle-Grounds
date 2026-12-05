@@ -216,7 +216,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn adr0044_creator_readouts_use_metres_offsets_and_sentence_lists() {
+    fn adr0047_creator_readouts_use_metres_offsets_and_sentence_lists() {
         let mut recipe = CharacterAppearance::default();
         assert_eq!(height(&recipe, Locale::PtBr), "1,75 m");
         recipe.body[0] = 51;

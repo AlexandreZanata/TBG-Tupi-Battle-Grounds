@@ -49,7 +49,7 @@ usage: tbg-world-client --asset-lab [options]
   --timeline SCRIPT        Pose Lab: TIME:ACTION list (clip=NAME, gait=idle|walk|run, aim:S,
                            release:A..B, reload:A..B, rest), e.g. 0:clip=idle,1:aim:2,1.6:rest
   --spacing M              meters between instances, 0.8 to 20 (default 2.5)
-  --look L                 ADR-0044 identity_human instances wear a recipe: 96 hex digits,
+  --look L                 ADR-0047 identity_human instances wear a recipe: 96 hex digits,
                            preset:N, or varied:SEED for a distinct look per instance
 ";
 

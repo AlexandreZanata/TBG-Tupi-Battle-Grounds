@@ -153,7 +153,7 @@ durable experience. The runtime writes it with
 outside the revision fence, because experience never decreases. Location
 checkpoints, transfers and their receipts are unchanged.
 
-## Migration 11 (ADR-0044)
+## Migration 11 (ADR-0047)
 
 `tbg_origins.character_appearance` holds one permanent look per character:
 `recipe bytea` of exactly 48 bytes, `revision integer > 0`, `origin`

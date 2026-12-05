@@ -43,7 +43,7 @@ pub(crate) struct SessionState {
     /// The stable ledger this connection last received (ADR-0032). A new
     /// connection starts from the empty ledger its client also assumes.
     pub(super) stable_sent: tbg_world_protocol::StableView,
-    /// ADR-0044: the custom looks this connection holds for the current region epoch.
+    /// ADR-0047: the custom looks this connection holds for the current region epoch.
     pub(super) looks: LookLedger,
 }
 

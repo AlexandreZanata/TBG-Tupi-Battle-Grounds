@@ -276,7 +276,7 @@ pub(super) fn drive(
             distance,
             stride_factor,
             reversed: state.reversed,
-            // A customized body's stride follows its legs, so its feet do not slide (ADR-0044).
+            // A customized body's stride follows its legs, so its feet do not slide (ADR-0047).
             scale: state.scale.max(0.1) * body.map_or(1.0, |body| body.pelvis_factor),
             walk_mps: speed_of("walk").unwrap_or(DEFAULT_WALK_MPS),
             run_mps: speed_of(run_state),

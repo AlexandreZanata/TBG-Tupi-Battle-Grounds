@@ -1,4 +1,4 @@
-# Origins 1.20 canonical frames inherited from 1.19 (ADR-0044 adds the custom look ordinal 3
+# Origins 1.20 canonical frames inherited from 1.19 (ADR-0047 adds the custom look ordinal 3
 # and the appearance notice; inherited frames differ only in the version byte). The notice
 # sections at the end are new: the entity id, generation and revision varints, then the
 # 48 recipe bytes.

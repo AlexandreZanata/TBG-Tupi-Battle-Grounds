@@ -1,4 +1,4 @@
-//! `--look`: dresses lab instances of the parametric family with a recipe (ADR-0044), one fixed
+//! `--look`: dresses lab instances of the parametric family with a recipe (ADR-0047), one fixed
 //! look for every instance or a distinct reproducible look each, for captures and crowd runs.
 
 use bevy::prelude::*;
@@ -73,7 +73,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn adr0044_lab_looks_parse_and_vary_reproducibly() {
+    fn adr0047_lab_looks_parse_and_vary_reproducibly() {
         let neutral = CharacterAppearance::default().to_hex();
         assert_eq!(
             LabLook::parse(&neutral).unwrap().recipe(3),

@@ -312,7 +312,7 @@ impl WorldHandle {
 pub(super) struct Admission {
     pub peer: Option<cutover::Peer>,
     pub appearance: u8,
-    /// ADR-0044: the permanent custom look, if the explorer has one.
+    /// ADR-0047: the permanent custom look, if the explorer has one.
     pub(super) identity: Option<crate::persistence::accounts::StoredIdentity>,
     pub account_session: Option<[u8; 32]>,
     pub(super) stored: StoredCharacter,

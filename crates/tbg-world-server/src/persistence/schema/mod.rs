@@ -31,7 +31,7 @@ pub(in crate::persistence) struct CatalogBinding {
     /// ADR-0035: the owned-dinosaur growth rules and onboarding starters (revision 15+).
     growth: Option<tbg_world_core::MountGrowth>,
     onboarding: Option<OnboardingBinding>,
-    /// ADR-0044: the identifier counts a stored recipe must fall under (revision 17+).
+    /// ADR-0047: the identifier counts a stored recipe must fall under (revision 17+).
     appearance: Option<tbg_world_core::AppearanceLimits>,
 }
 

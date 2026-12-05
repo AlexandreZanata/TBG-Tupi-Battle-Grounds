@@ -1,4 +1,4 @@
-//! Adapts the clips' pelvis translation to a look's body (ADR-0044 §3).
+//! Adapts the clips' pelvis translation to a look's body (ADR-0047 §3).
 //!
 //! The shared clips store the canonical pelvis height in absolute units. Joints never carry
 //! scale, so a taller or longer-legged look scales that one channel instead: its feet then reach
@@ -30,7 +30,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn adr0044_pelvis_scales_each_sample_once() {
+    fn adr0047_pelvis_scales_each_sample_once() {
         let mut app = App::new();
         app.add_systems(Update, scale_pelvis);
         let pelvis = app

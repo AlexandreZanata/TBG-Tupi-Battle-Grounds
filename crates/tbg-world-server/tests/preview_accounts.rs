@@ -723,7 +723,7 @@ mod contract {
         .await
         .expect("the peer and a wild juvenile capybara are in view with their levels");
     }
-    /// ADR-0044: two valid looks, one recipe outside the shipped catalog and one malformed text.
+    /// ADR-0047: two valid looks, one recipe outside the shipped catalog and one malformed text.
     fn looks() -> (
         tbg_world_core::CharacterAppearance,
         tbg_world_core::CharacterAppearance,
@@ -878,7 +878,7 @@ mod contract {
 
     #[tokio::test]
     #[ignore = "requires scripts/origins-db-fixture.sh"]
-    async fn adr0044_onboarding_records_the_identity_and_peers_receive_it_once() {
+    async fn adr0047_onboarding_records_the_identity_and_peers_receive_it_once() {
         let (host, sql) = Host::start().await;
         let (look, other_look, unknown, malformed) = looks();
         let login = host
@@ -969,7 +969,7 @@ mod contract {
         }
         // The observer keeps its legacy look and has no recipe to send.
         observe_skin(&mut own, peer_begin.self_entity_id, 0).await;
-        // ADR-0044: the in-game picker cannot replace a custom look.
+        // ADR-0047: the in-game picker cannot replace a custom look.
         assert_eq!(
             select_appearance(&mut own, begin.region_epoch, 1).await,
             tbg_world_protocol::ResultCode::RuleRejected
@@ -982,10 +982,10 @@ mod contract {
 
     #[tokio::test]
     #[ignore = "requires scripts/origins-db-fixture.sh"]
-    async fn adr0044_existing_explorers_customize_once_and_keep_everything_else() {
+    async fn adr0047_existing_explorers_customize_once_and_keep_everything_else() {
         let (host, sql) = Host::start().await;
         let (look, other_look, unknown, malformed) = looks();
-        // An explorer onboarded before ADR-0044 owns a Raptor, a saddle and a bow.
+        // An explorer onboarded before ADR-0047 owns a Raptor, a saddle and a bow.
         let login = host
             .post(
                 json!({"action":"key_register","key":secret(),"appearance":"human_base"}),

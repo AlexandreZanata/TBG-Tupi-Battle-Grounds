@@ -1,4 +1,4 @@
-//! ADR-0044 contract: the appearance catalog is a checked catalog kind from revision 17 on, and its
+//! ADR-0047 contract: the appearance catalog is a checked catalog kind from revision 17 on, and its
 //! option counts are the limits every stored or received recipe is validated against.
 
 use serde_json::{Value, json};
@@ -45,7 +45,7 @@ fn class(result: Result<Catalog, CatalogError>) -> CatalogErrorClass {
 }
 
 #[test]
-fn adr0044_shipped_catalog_publishes_the_recipe_limits() {
+fn adr0047_shipped_catalog_publishes_the_recipe_limits() {
     let catalog = Catalog::shipped().unwrap();
     assert!(catalog.revision() >= APPEARANCE_REVISION);
     let appearance = catalog.appearance().expect("revision 17 ships the creator");
@@ -91,7 +91,7 @@ fn adr0044_shipped_catalog_publishes_the_recipe_limits() {
 }
 
 #[test]
-fn adr0044_catalog_rejects_duplicate_ids_bad_colours_and_paints() {
+fn adr0047_catalog_rejects_duplicate_ids_bad_colours_and_paints() {
     assert_eq!(
         class(load_changed(
             |c| c["skin_tones"][1]["id"] = c["skin_tones"][0]["id"].clone()
@@ -144,7 +144,7 @@ fn adr0044_catalog_rejects_duplicate_ids_bad_colours_and_paints() {
 }
 
 #[test]
-fn adr0044_catalog_rejects_unknown_sliders_and_preset_references() {
+fn adr0047_catalog_rejects_unknown_sliders_and_preset_references() {
     assert_eq!(
         class(load_changed(
             |c| c["face_shapes"][1]["face"]["snout"] = json!(50)
@@ -199,7 +199,7 @@ fn adr0044_catalog_rejects_unknown_sliders_and_preset_references() {
 }
 
 #[test]
-fn adr0044_revision_17_requires_the_catalog_and_older_revisions_bind_without_it() {
+fn adr0047_revision_17_requires_the_catalog_and_older_revisions_bind_without_it() {
     let mut catalog = manifest();
     catalog["entries"]
         .as_array_mut()
