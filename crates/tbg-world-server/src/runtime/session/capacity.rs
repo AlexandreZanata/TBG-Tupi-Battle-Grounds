@@ -1,4 +1,5 @@
-//! Measure the owner's per-tick cost for full regions: step, AOI projection and snapshot encoding.
+//! Measure the owner's per-tick cost for full regions: step, AOI projection and snapshot encoding,
+//! and the bytes of full and delta snapshots (ADR-0048), each delta decoded back to its view.
 //!
 //! Run on demand only, in release:
 //! `cargo test --release -p tbg-world-server --lib capacity -- --ignored --nocapture`.
@@ -14,7 +15,9 @@ use tbg_world_core::{
     CharacterId, CharacterRevision, ClientSeq, Direction, MAX_CHARACTERS_PER_REGION, Position,
     RegionId, WorldState, content::Catalog,
 };
-use tbg_world_protocol::{EntityRow, ServerMsg, Snapshot, encode_server};
+use tbg_world_protocol::{
+    EntityRow, ServerDecoder, ServerMsg, Snapshot, SnapshotEncoder, encode_server,
+};
 
 const TICKS: u64 = 600;
 const WARMUP_TICKS: u64 = 40;
@@ -28,6 +31,10 @@ struct Player {
     session: Session,
     seq: u64,
     heading: (i8, i8),
+    /// ADR-0048: one connection's two ends.
+    encoder: SnapshotEncoder,
+    decoder: ServerDecoder,
+    encoder_view: u64,
 }
 
 #[derive(Default)]
@@ -143,6 +150,9 @@ fn populate(catalog: &Catalog, world: &mut WorldState, ring_cm: i32) -> Vec<Play
                 session,
                 seq: 0,
                 heading: (1, 0),
+                encoder: SnapshotEncoder::default(),
+                decoder: ServerDecoder::default(),
+                encoder_view: 0,
             });
         }
     }
@@ -169,6 +179,8 @@ fn run(layout: &str, ring_cm: i32, shared_pass: bool) -> Vec<u64> {
         Samples::default(),
     );
     let (mut bytes, mut frames, mut rows_max, mut bytes_max) = (0_usize, 0_usize, 0, 0);
+    let (mut delta_bytes, mut delta_max) = (0_usize, 0);
+    let mut delta_encode = Samples::default();
     let mut digests = Vec::new();
     for tick in 1..=TICKS {
         let started = StdInstant::now();
@@ -223,6 +235,25 @@ fn run(layout: &str, ring_cm: i32, shared_pass: bool) -> Vec<u64> {
             rows_max = rows_max.max(view.rows.len());
         }
         let encoded = StdInstant::now();
+        for player in &mut players {
+            let Some(view) = player.session.snapshots.borrow().clone() else {
+                continue;
+            };
+            if player.encoder_view == view.view_seq {
+                continue;
+            }
+            player.encoder_view = view.view_seq;
+            let started = StdInstant::now();
+            let frame = player.encoder.encode(Arc::clone(&view)).unwrap();
+            delta_encode.0.push(started.elapsed());
+            assert_eq!(
+                player.decoder.decode(&frame).unwrap(),
+                ServerMsg::Snapshot((*view).clone()),
+                "a delta must decode to exactly its view"
+            );
+            delta_bytes += frame.len();
+            delta_max = delta_max.max(frame.len());
+        }
         if tick > WARMUP_TICKS {
             step.0.push(stepped - started);
             project.0.push(projected - stepped);
@@ -260,6 +291,15 @@ fn run(layout: &str, ring_cm: i32, shared_pass: bool) -> Vec<u64> {
         rows_max,
         bytes as f64 / players.len() as f64 / seconds / 1024.0,
     );
+    println!(
+        "  delta:     avg {} B, max {} B, downstream {:.1} KiB/s per client, {:.1} % of full; \
+         all {frames} views decoded exactly",
+        delta_bytes / frames.max(1),
+        delta_max,
+        delta_bytes as f64 / players.len() as f64 / seconds / 1024.0,
+        100.0 * delta_bytes as f64 / bytes.max(1) as f64,
+    );
+    println!("{}", delta_encode.line("delta enc"));
     digests
 }
 

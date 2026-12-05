@@ -17,9 +17,9 @@ wire DTOs carry values, intentions and authoritative results separately from
 the WebSocket adapter, core state and durable storage. See
 [C003](C003-identity-and-authority.md) for identity,
 [C006](C006-aoi-and-replication.md) for public membership and
-[C008](C008-transport-and-backpressure.md) for transport behavior. Deltas,
-compressed messages, public account login and cross-version negotiation
-are future work.
+[C008](C008-transport-and-backpressure.md) for transport behavior. Snapshot
+deltas exist from 1.21 (ADR-0048). Compressed messages, public account login
+and cross-version negotiation are future work.
 
 ## Inputs and outputs
 
@@ -308,3 +308,35 @@ the view still shows (C006). No client intention changes; the legacy
 layout matches 1.19 with the minor version byte set to 20.
 [Canonical 1.20 fixtures](../../crates/tbg-world-protocol/tests/fixtures/v1_20.hex)
 pin the inherited bytes and the shortest and longest notices.
+
+### Version 1.21 (ADR-0048)
+
+Server opcode `0x94 SnapshotDelta` carries a snapshot as the difference from
+the previous snapshot written on the same connection, the baseline. Its body:
+the baseline's `viewSeq` low byte, then wrapping differences of `viewSeq`,
+`serverTick`, `lastAppliedMoveSeq`, `lastResolvedClientSeq`,
+`selfAttackReadyTick` (`u64` varints) and `selfExperience` (`u32`), then
+`entered: u8`. Then two row sets: the baseline rows that left, and the kept
+rows that changed. A set over `n` rows is a `u8` count followed by, whichever
+is shortest, one byte per member gap, one byte per non-member gap, or a
+`ceil(n/8)`-byte little-endian bitmap; empty when `n` is zero. Each changed row
+has a `u16` field mask (bit 0 `x`, 1 `z`, 2 facing, 3 action, 4 action
+sequence, 5 HP, 6 rider pose, 7 life, 8 weapon, 9 content, 10 maximum HP, 11
+PvP flags, 12 appearance, 13 level, 14 standing) and the flagged fields in bit
+order: positions as `i32` zigzag differences from the predicted position,
+the action sequence as a wrapping `u16` difference, every other field whole.
+The entered rows follow as full `EntityRow` values. Rows match by entity ID
+and generation; the result merges kept and entered rows by ID and must pass
+the full snapshot's validation. The predicted position of a kept row is its
+baseline position plus its last movement scaled by the tick interval, in
+integer arithmetic, and zero movement after a full snapshot. A reader without
+a baseline refuses a delta with `UnexpectedMessage`, a baseline byte that
+differs with `StaleView`, and a non-canonical body (a flagged field that does
+not change, an empty mask, a set not in its shortest form) with
+`NonCanonical`. The frame shares the 9 KiB snapshot ceiling. A writer sends a
+full `0x83` snapshot on a new connection driver, after writing a
+`RegionBegin`, for another epoch, or when the delta would not fit; both ends
+drop the baseline at each `RegionBegin`. Every inherited layout matches 1.20
+with the minor version byte set to 21.
+[Canonical 1.21 fixtures](../../crates/tbg-world-protocol/tests/fixtures/v1_21.hex)
+pin the inherited bytes and a baseline with two deltas.
