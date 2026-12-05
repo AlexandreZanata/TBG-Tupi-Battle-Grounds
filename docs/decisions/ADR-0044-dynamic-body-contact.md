@@ -2,7 +2,7 @@
 
 - **Status:** Proposed. Requested by the owner on 2026-12-04 after the body-collision audit (PR #152). Targeted core checks pass; nothing is deployed.
 - **Date:** 2026-12-04
-- **Amends:** MOTION08–MOTION10 (GAME-DESIGN, authoritative space blocking), ADR-0025 (fauna bodies that never overlap, now measured on contact volumes), ADR-0026 (the click-to-move pilot's body obstacles). Region catalog gains one `physics` definition; wire version and checkpoints are unchanged.
+- **Amends:** MOTION08–MOTION10 (GAME-DESIGN, authoritative space blocking), ADR-0025 (fauna bodies that never overlap, now measured on contact volumes), ADR-0026 (the click-to-move pilot's body obstacles), ADR-0030 MOTION09 (mounted players that never overlap, now measured on contact volumes). Region catalog gains one `physics` definition; wire version and checkpoints are unchanged.
 
 ## Context
 
@@ -103,5 +103,6 @@ The owner asked for the following:
   - c5: determinism;
   - c6: a farmer stays inside its tether;
   - c7: a defensive secernosaurus held at its muzzle still strikes back.
-- ADR-0025's overlap contract is measured on contact volumes.
+- ADR-0025's overlap contract and ADR-0030's MOTION09 head-on contract are measured on contact volumes: two mounted raptors that sidestep pass flank to flank, closer than their footprint circles.
+- Fleeing herds now take other paths, so the ECO04 weapon contract shoots the nearest capybara the mounted rider can aim at, rather than one that may stand behind it.
 - Benchmarks and limits: [`docs/evidence/ORIGINS-BODY-CONTACT-DYNAMIC.md`](../evidence/ORIGINS-BODY-CONTACT-DYNAMIC.md).
