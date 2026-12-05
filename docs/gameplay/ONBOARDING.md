@@ -1,10 +1,10 @@
 # Onboarding a new explorer
 
-Implemented by [ADR-0035](../decisions/ADR-0035-genetic-core-and-mount-identity.md). A new account chooses its explorer once, before it can enter the world.
+Implemented by [ADR-0035](../decisions/ADR-0035-genetic-core-and-mount-identity.md). A new account chooses its explorer once, before it can enter the world. Since [ADR-0044](../decisions/ADR-0044-living-identity.md) the explorer is made in the character creator instead of picked from three fixed humans.
 
 ## States
 
-`required` → (the player chooses a human, a starter dinosaur and a starter weapon, then confirms) → `completed`.
+`required` → (the player creates a human, chooses a starter dinosaur and a starter weapon, then confirms) → `completed`.
 
 - **Required.** The session is valid (`check_session` answers 204), but the world refuses the game socket.
 - **Completed.** The account enters normally. The receipt can be read again at any time.
@@ -15,7 +15,9 @@ Implemented by [ADR-0035](../decisions/ADR-0035-genetic-core-and-mount-identity.
 | Action | Body | Answer |
 | --- | --- | --- |
 | `onboarding` | `session`, optional `character` | `{"state":"required"\|"completed","character":"…","receipt":…}` |
-| `onboard` | `session`, optional `character`, `appearance`, `mount`, `weapon` | the same shape, always `completed` |
+| `onboard` | `session`, optional `character`, `appearance`, `identity`, `mount`, `weapon` | the same shape, always `completed` |
+
+`identity` is the ADR-0044 recipe: 48 bytes as 96 lowercase hex digits, validated against the appearance catalog. `appearance` still names a legacy roster human for older servers: the creator preset's `legacy_appearance`, or `human_base` for presets without one. The launcher builds both keys in one function (`launcher/onboarding/creator/request.rs`) while the server contract settles.
 
 The server resolves the character from the session. A given `character` must match it. This way a session saved by an older launcher can still complete onboarding without signing in again.
 
@@ -33,9 +35,9 @@ It never contains the seed.
 
 ## Choices
 
-- **Human.** `human_base` (Explorador), `frontier_soldier` (Soldado), `relic_scout` (Aventureira).
-  - The choice is permanent: later appearance requests are refused. Future clothing, armor and cosmetics will layer on top of it.
-  - The three humans have no combat differences.
+- **Human.** Made in the character creator from one of the catalog presets (`content/appearance/catalog.json`). The legacy humans `human_base`, `frontier_soldier` and `relic_scout` are presets too, and the look picked at sign-up selects the matching starting preset.
+  - Body and face are permanent. The catalog's `permanence.groomable` features (hairstyle, hair color, beard, brows, face paint) may later change at a barber; nothing changes them yet. Future clothing, armor and cosmetics will layer on top.
+  - Looks have no combat differences (C011-I07).
 - **Starter dinosaur.** Every enabled entry in `content/onboarding/onboarding.json`; today only `starter-mount` (the Raptor).
   - A new entry appears in the launcher automatically.
   - The genes are drawn only after confirmation, so there is nothing to browse and reroll.
@@ -54,7 +56,16 @@ One character per account is unchanged (`preview_accounts.character_id`). There 
 
 The launcher asks `onboarding` after every sign-in and before entering with a saved session. `required` opens five pages:
 
-1. Explorer, with the signup portraits and a note that the choice is permanent.
+1. Character creator. Its tabs are Corpo/Body, Rosto/Face, Cabelo/Hair, Pele/Skin, Identidade/Identity and Confirmação/Confirm; the primary button walks them in order and Back steps back one tab, leaving for the main menu from the first.
+   - **Body:** body frame chips and the 13 body sliders. Height reads in metres (1.50 m + 5 mm per step).
+   - **Face:** 12 face shapes, eye color swatches and the 18 face sliders. The face sliders are offsets from the shape and read as signed numbers around 0.
+   - **Hair:** 24 hairstyles, 12 hair color swatches, 12 beards (the first is none) and 8 brows. No style depends on the frame.
+   - **Skin:** 16 skin tone swatches, freckles and wrinkles sliders, and 13 scars (the first is none).
+   - **Identity:** the 6 presets, 17 face paints and 13 tattoos (the first of each is none), Aleatório/Randomize and Restaurar/Restore (back to the current preset).
+   - **Confirm:** a summary and the permanence notice built from the catalog lists.
+   - Sliders take a click or drag on the track, − and + buttons, and Left/Right (Shift for steps of 10) once the track has focus.
+   - The portrait wears the draft. Dragging on its side of the window turns it and the wheel zooms. Buttons above the footer show the front, side or back, frame the face or the full body, and Comparar/Compare swaps the portrait between the draft and a snapshot taken at the first press.
+   - Every edit is checked against the catalog limits, so the draft is always a valid recipe.
 2. Starter dinosaur, built generically from the catalog.
 3. Starter weapon.
 4. Confirmation; the button is disabled while the request is in flight, and retrying is safe.
