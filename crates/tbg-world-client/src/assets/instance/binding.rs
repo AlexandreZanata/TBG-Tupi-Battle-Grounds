@@ -41,8 +41,9 @@ pub(super) fn bind_scene(
     targets: Query<(&Name, &bevy::animation::AnimationTargetId)>,
     mut graphs: ResMut<Assets<AnimationGraph>>,
     players: Query<(), With<AnimationPlayer>>,
-    transforms: Query<&Transform>,
+    mut transforms: Query<&mut Transform>,
     mut instances: Query<&mut AssetInstance>,
+    mut look_rig: crate::appearance::bind::LookRig,
 ) {
     let scene = ready.entity;
     let Ok(root) = parents.get(scene).map(ChildOf::parent) else {
@@ -56,7 +57,8 @@ pub(super) fn bind_scene(
     };
     let mut by_name = std::collections::HashMap::new();
     let mut player = None;
-    for entity in children.iter_descendants(scene) {
+    let descendants: Vec<Entity> = children.iter_descendants(scene).collect();
+    for &entity in &descendants {
         if let Ok(name) = names.get(entity) {
             by_name.entry(name.as_str()).or_insert(entity);
         }
@@ -74,6 +76,21 @@ pub(super) fn bind_scene(
             None => sockets.missing.push(key.clone()),
         }
     }
+    // A customized look rewrites the rest skeleton before any bone length below is measured.
+    let socket_nodes: Vec<Entity> = sockets.entities.values().copied().collect();
+    look_rig.apply(
+        &mut commands,
+        root,
+        &crate::appearance::bind::SceneNodes {
+            scene,
+            descendants: &descendants,
+            by_name: &by_name,
+            sockets: &socket_nodes,
+        },
+        &parents,
+        &mut transforms,
+    );
+    let transforms = transforms.as_readonly();
     if let (Some(player), Some((graph, nodes))) =
         (player, catalog.graph(&instance.id, instance.lod))
     {
