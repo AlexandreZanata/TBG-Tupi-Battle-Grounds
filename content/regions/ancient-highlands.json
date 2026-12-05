@@ -10,7 +10,9 @@
     "max_x_cm": 4850,
     "max_z_cm": 4600
   },
-  "safe_zones": [],
+  "safe_zones": [
+    {"min_x_cm": -3850, "min_z_cm": 1500, "max_x_cm": -2450, "max_z_cm": 2950}
+  ],
   "map_palette": {
     "safe": [
       103,
@@ -121,6 +123,20 @@
         110,
         100
       ]
+    },
+    {
+      "id": "highland-mine",
+      "icon": "highland_mine",
+      "pt_br": "Mina de Ferro das Terras Altas",
+      "en_us": "Highland Iron Mine",
+      "x_cm": -3150,
+      "z_cm": 1900,
+      "radius_cm": 300,
+      "ink": [
+        196,
+        140,
+        104
+      ]
     }
   ],
   "default_spawn_pad": "basin-arrival",
@@ -172,6 +188,12 @@
       "min_z_cm": 3000,
       "max_x_cm": -2650,
       "max_z_cm": 3730
+    },
+    {
+      "min_x_cm": -3600,
+      "min_z_cm": 2200,
+      "max_x_cm": -2700,
+      "max_z_cm": 2900
     }
   ],
   "spawn_pads": [
@@ -628,6 +650,25 @@
           "count": 1,
           "respawn_ticks": 1400
         }
+      ]
+    }
+  ],
+  "structures": [
+    {"id": "highland-mine", "asset_id": "wild_highland_mine_a", "kind": "building", "x_cm": -3150, "z_cm": 2550, "yaw_deg": 180, "footprint": {"min_x_cm": -3600, "min_z_cm": 2200, "max_x_cm": -2700, "max_z_cm": 2900}}
+  ],
+  "settlement_services": [
+    {
+      "id": "highland_mine",
+      "structure_id": "highland-mine",
+      "marker_id": "highland-mine",
+      "sector": "industry",
+      "description": {"pt_br": "Tobias extrai minério de ferro e cobre, fragmentos minerais e cristais das rochas antigas.", "en_us": "Tobias raises iron and copper ore, mineral fragments and crystals from the ancient rock."},
+      "npc": {"id": "resident-highland-mine", "name": "Tobias", "role": {"pt_br": "Capataz da mina", "en_us": "Mine foreman"}, "model": "frontier_soldier", "animation": "idle", "x_cm": -3050, "z_cm": 2060, "yaw_deg": 180},
+      "capabilities": [
+        {"id": "buy", "label": {"pt_br": "Comprar", "en_us": "Buy"}, "availability": "available"},
+        {"id": "sell", "label": {"pt_br": "Vender", "en_us": "Sell"}, "availability": "available"},
+        {"id": "barter", "label": {"pt_br": "Trocar", "en_us": "Barter"}, "availability": "available"},
+        {"id": "orders", "label": {"pt_br": "Encomendas", "en_us": "Orders"}, "availability": "available"}
       ]
     }
   ]

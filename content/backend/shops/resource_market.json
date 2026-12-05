@@ -4,7 +4,7 @@
       "id": "resource_trader",
       "name": "Davi, Resource Merchant",
       "region_id": "capital",
-      "price_revision": 3,
+      "price_revision": 4,
       "merchant": {
         "service_id": "resource_market",
         "owner_type": "system",
@@ -34,7 +34,15 @@
           { "id": "trade_osteoderm_fragment", "item_id": "osteoderm_fragment", "merchant_buy_price": 7, "merchant_sell_price": 17, "initial_stock": 0, "maximum_stock": 100 },
           { "id": "trade_theropod_feather", "item_id": "theropod_feather", "merchant_buy_price": 9, "merchant_sell_price": 22, "initial_stock": 0, "maximum_stock": 80 },
           { "id": "trade_shell_fragment", "item_id": "shell_fragment", "merchant_buy_price": 6, "merchant_sell_price": 15, "initial_stock": 0, "maximum_stock": 100 },
-          { "id": "trade_predator_tooth", "item_id": "predator_tooth", "merchant_buy_price": 13, "merchant_sell_price": 32, "initial_stock": 0, "maximum_stock": 40 }
+          { "id": "trade_predator_tooth", "item_id": "predator_tooth", "merchant_buy_price": 13, "merchant_sell_price": 32, "initial_stock": 0, "maximum_stock": 40 },
+          { "id": "trade_hardwood", "item_id": "hardwood", "merchant_buy_price": 6, "merchant_sell_price": 24, "initial_stock": 0, "maximum_stock": 60 },
+          { "id": "trade_iron_ore", "item_id": "iron_ore", "merchant_buy_price": 2, "merchant_sell_price": 9, "initial_stock": 0, "maximum_stock": 200 },
+          { "id": "trade_cut_stone", "item_id": "cut_stone", "merchant_buy_price": 3, "merchant_sell_price": 12, "initial_stock": 0, "maximum_stock": 100 },
+          { "id": "trade_charcoal", "item_id": "charcoal", "merchant_buy_price": 2, "merchant_sell_price": 8, "initial_stock": 0, "maximum_stock": 150 },
+          { "id": "trade_rare_minerals", "item_id": "rare_minerals", "merchant_buy_price": 15, "merchant_sell_price": 60, "initial_stock": 0, "maximum_stock": 20 },
+          { "id": "trade_crystal_shard", "item_id": "crystal_shard", "merchant_buy_price": 20, "merchant_sell_price": 80, "initial_stock": 0, "maximum_stock": 10 },
+          { "id": "trade_fine_leather", "item_id": "fine_leather", "merchant_buy_price": 13, "merchant_sell_price": 48, "initial_stock": 0, "maximum_stock": 30 },
+          { "id": "trade_fine_cloth", "item_id": "fine_cloth", "merchant_buy_price": 11, "merchant_sell_price": 44, "initial_stock": 0, "maximum_stock": 30 }
         ],
         "barters": [
           { "id": "wood_for_fiber", "inputs": [{ "item_id": "wood", "qty": 1 }], "outputs": [{ "item_id": "plant_fiber", "qty": 1 }] },

@@ -1,0 +1,39 @@
+{
+  "shops": [
+    {
+      "id": "forest_sawyer",
+      "name": "Caetano, Forest Sawyer",
+      "region_id": "outer-forest",
+      "price_revision": 1,
+      "merchant": {
+        "service_id": "forest_sawmill",
+        "owner_type": "system",
+        "owner_id": null,
+        "currency_key": "reward_token",
+        "pricing_mode": "catalog",
+        "stock_mode": "shared",
+        "initial_treasury": 3000,
+        "trades": [
+          { "id": "trade_wood", "item_id": "wood", "merchant_buy_price": 2, "merchant_sell_price": 6, "initial_stock": 60, "maximum_stock": 600, "production": { "per_hour": 90, "capacity": 400 } },
+          { "id": "trade_treated_wood", "item_id": "treated_wood", "merchant_buy_price": 4, "merchant_sell_price": 11, "initial_stock": 20, "maximum_stock": 200, "production": { "per_hour": 24, "capacity": 120 } },
+          { "id": "trade_hardwood", "item_id": "hardwood", "merchant_buy_price": 7, "merchant_sell_price": 22, "initial_stock": 6, "maximum_stock": 60, "production": { "per_hour": 6, "capacity": 30 } },
+          { "id": "trade_plant_resin", "item_id": "plant_resin", "merchant_buy_price": 2, "merchant_sell_price": 7, "initial_stock": 20, "maximum_stock": 150, "production": { "per_hour": 15, "capacity": 80 } },
+          { "id": "trade_tree_bark", "item_id": "tree_bark", "merchant_buy_price": 1, "merchant_sell_price": 3, "initial_stock": 40, "maximum_stock": 300, "production": { "per_hour": 45, "capacity": 200 } },
+          { "id": "trade_charcoal", "item_id": "charcoal", "merchant_buy_price": 2, "merchant_sell_price": 7, "initial_stock": 20, "maximum_stock": 200, "production": { "per_hour": 18, "capacity": 100 } },
+          { "id": "trade_fiber_rope", "item_id": "fiber_rope", "merchant_buy_price": 6, "initial_stock": 0, "maximum_stock": 120, "production": { "per_hour": -8 } }
+        ],
+        "barters": [
+          { "id": "rope_for_hardwood", "inputs": [{ "item_id": "fiber_rope", "qty": 2 }], "outputs": [{ "item_id": "hardwood", "qty": 1 }] },
+          { "id": "bark_for_resin", "inputs": [{ "item_id": "tree_bark", "qty": 3 }], "outputs": [{ "item_id": "plant_resin", "qty": 1 }] },
+          { "id": "wood_for_charcoal", "inputs": [{ "item_id": "wood", "qty": 2 }], "outputs": [{ "item_id": "charcoal", "qty": 1 }] }
+        ],
+        "orders": [
+          { "id": "sawmill_saw_fittings", "request": { "item_id": "metal_fittings", "qty": 2 }, "reward_coins": 16, "lots_per_cycle": 20, "lots_per_character": 6, "cycle_hours": 24 },
+          { "id": "sawmill_stone_footings", "request": { "item_id": "cut_stone", "qty": 6 }, "reward_coins": 30, "reward_items": [{ "item_id": "hardwood", "qty": 1 }], "lots_per_cycle": 15, "lots_per_character": 5, "cycle_hours": 24 },
+          { "id": "sawmill_strap_pelts", "request": { "item_id": "capybara_pelt", "qty": 2 }, "reward_coins": 3, "reward_items": [{ "item_id": "plant_resin", "qty": 2 }], "lots_per_cycle": 20, "lots_per_character": 6, "cycle_hours": 24 },
+          { "id": "sawmill_ox_feed", "request": { "item_id": "animal_feed", "qty": 4 }, "reward_coins": 6, "reward_items": [{ "item_id": "treated_wood", "qty": 1 }], "lots_per_cycle": 20, "lots_per_character": 6, "cycle_hours": 24 }
+        ]
+      }
+    }
+  ]
+}

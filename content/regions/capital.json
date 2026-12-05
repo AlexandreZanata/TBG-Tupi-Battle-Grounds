@@ -36,7 +36,9 @@
     {"id": "city-ancestral-museum", "icon": "ancestral_museum", "pt_br": "Museu dos Ancestrais", "en_us": "Ancestral Museum", "x_cm": -3945, "z_cm": 2390, "radius_cm": 260, "ink": [132, 199, 186]},
     {"id": "city-explorer-tavern", "icon": "explorer_tavern", "pt_br": "Taverna dos Exploradores", "en_us": "Explorer Tavern", "x_cm": 670, "z_cm": 3845, "radius_cm": 260, "ink": [132, 199, 186]},
     {"id": "city-world-event-center", "icon": "world_event_center", "pt_br": "Centro de Eventos", "en_us": "World Event Center", "x_cm": -680, "z_cm": 3985, "radius_cm": 260, "ink": [184, 166, 225]},
-    {"id": "city-frontier-apothecary", "icon": "frontier_apothecary", "pt_br": "Botica da Fronteira", "en_us": "Frontier Apothecary", "x_cm": -2100, "z_cm": -3765, "radius_cm": 260, "ink": [223, 154, 102]}
+    {"id": "city-frontier-apothecary", "icon": "frontier_apothecary", "pt_br": "Botica da Fronteira", "en_us": "Frontier Apothecary", "x_cm": -2100, "z_cm": -3765, "radius_cm": 260, "ink": [223, 154, 102]},
+    {"id": "city-frontier-tannery", "icon": "frontier_tannery", "pt_br": "Curtume da Fronteira", "en_us": "Frontier Tannery", "x_cm": -3550, "z_cm": -3765, "radius_cm": 260, "ink": [196, 132, 92]},
+    {"id": "city-fiber-workshop", "icon": "fiber_workshop", "pt_br": "Oficina de Fibras", "en_us": "Fiber Workshop", "x_cm": -2665, "z_cm": 4300, "radius_cm": 260, "ink": [205, 186, 132]}
   ],
   "default_spawn_pad": "capital-arrival",
   "plaza": {
@@ -90,7 +92,9 @@
     {"min_x_cm": 160, "min_z_cm": 3745, "max_x_cm": 260, "max_z_cm": 3995},
     {"min_x_cm": -260, "min_z_cm": 3745, "max_x_cm": -160, "max_z_cm": 3995},
     {"min_x_cm": -62, "min_z_cm": 3668, "max_x_cm": 62, "max_z_cm": 3792},
-    {"min_x_cm": -3722, "min_z_cm": -1002, "max_x_cm": -3598, "max_z_cm": -878}
+    {"min_x_cm": -3722, "min_z_cm": -1002, "max_x_cm": -3598, "max_z_cm": -878},
+    {"min_x_cm": -3880, "min_z_cm": -4480, "max_x_cm": -3220, "max_z_cm": -4020},
+    {"min_x_cm": -3380, "min_z_cm": 3970, "max_x_cm": -2920, "max_z_cm": 4630}
   ],
   "spawn_pads": [
     {
@@ -242,6 +246,8 @@
     {"id": "city-explorer-tavern", "asset_id": "city_explorer_tavern_a", "kind": "building", "x_cm": 670, "z_cm": 4330, "yaw_deg": 180, "footprint": {"min_x_cm": 340, "min_z_cm": 4100, "max_x_cm": 1000, "max_z_cm": 4560}},
     {"id": "city-world-event-center", "asset_id": "city_world_event_center_a", "kind": "building", "x_cm": -680, "z_cm": 4470, "yaw_deg": 180, "footprint": {"min_x_cm": -1010, "min_z_cm": 4240, "max_x_cm": -350, "max_z_cm": 4700}},
     {"id": "city-frontier-apothecary", "asset_id": "city_frontier_apothecary_a", "kind": "building", "x_cm": -2100, "z_cm": -4250, "yaw_deg": 0, "footprint": {"min_x_cm": -2430, "min_z_cm": -4480, "max_x_cm": -1770, "max_z_cm": -4020}},
+    {"id": "city-frontier-tannery", "asset_id": "city_frontier_tannery_a", "kind": "building", "x_cm": -3550, "z_cm": -4250, "yaw_deg": 0, "footprint": {"min_x_cm": -3880, "min_z_cm": -4480, "max_x_cm": -3220, "max_z_cm": -4020}},
+    {"id": "city-fiber-workshop", "asset_id": "city_fiber_workshop_a", "kind": "building", "x_cm": -3150, "z_cm": 4300, "yaw_deg": 90, "footprint": {"min_x_cm": -3380, "min_z_cm": 3970, "max_x_cm": -2920, "max_z_cm": 4630}},
     {"id": "assembly-hearth", "asset_id": "outpost_camp_hearth_a", "kind": "prop", "x_cm": -20, "z_cm": 3950, "yaw_deg": 0},
     {"id": "festival-bench-east", "asset_id": "city_plaza_bench_a", "kind": "prop", "x_cm": 210, "z_cm": 3870, "yaw_deg": 90},
     {"id": "festival-bench-west", "asset_id": "city_plaza_bench_a", "kind": "prop", "x_cm": -210, "z_cm": 3870, "yaw_deg": -90},
@@ -389,12 +395,15 @@
       "structure_id": "city-resource-farm",
       "marker_id": "city-resource-farm",
       "sector": "agriculture",
-      "description": {"pt_br": "Encontre Iara, Bento e Rosa na fazenda de caça para trabalhar e trocar materiais.", "en_us": "Meet Iara, Bento and Rosa on the hunting farm for material exchanges."},
+      "description": {"pt_br": "Trabalhe com Iara, Bento e Rosa e negocie fibras, ervas, sementes e ração com Zélia.", "en_us": "Work with Iara, Bento and Rosa and trade fibers, herbs, seeds and feed with Zélia."},
       "npc": {"id": "resident-resource-farm", "name": "Zélia", "role": {"pt_br": "Encarregada da horta", "en_us": "Farm steward"}, "model": "farmer_grower", "animation": "idle", "x_cm": -1720, "z_cm": 3870, "yaw_deg": 90},
       "capabilities": [
         {"id": "farmer", "label": {"pt_br": "Agricultores", "en_us": "Farmers"}, "availability": "available"},
-        {"id": "harvest", "label": {"pt_br": "Coleta", "en_us": "Harvest"}, "availability": "coming_soon"},
-        {"id": "orders", "label": {"pt_br": "Encomendas", "en_us": "Orders"}, "availability": "coming_soon"}
+        {"id": "buy", "label": {"pt_br": "Comprar", "en_us": "Buy"}, "availability": "available"},
+        {"id": "sell", "label": {"pt_br": "Vender", "en_us": "Sell"}, "availability": "available"},
+        {"id": "barter", "label": {"pt_br": "Trocar", "en_us": "Barter"}, "availability": "available"},
+        {"id": "orders", "label": {"pt_br": "Encomendas", "en_us": "Orders"}, "availability": "available"},
+        {"id": "harvest", "label": {"pt_br": "Coleta", "en_us": "Harvest"}, "availability": "coming_soon"}
       ]
     },
     {
@@ -461,6 +470,34 @@
         {"id": "buy", "label": {"pt_br": "Comprar", "en_us": "Buy"}, "availability": "available"},
         {"id": "recipes", "label": {"pt_br": "Preparar", "en_us": "Prepare"}, "availability": "available"},
         {"id": "recovery", "label": {"pt_br": "Recuperação", "en_us": "Recovery"}, "availability": "available"}
+      ]
+    },
+    {
+      "id": "frontier_tannery",
+      "structure_id": "city-frontier-tannery",
+      "marker_id": "city-frontier-tannery",
+      "sector": "crafts",
+      "description": {"pt_br": "Inês curte peles em couro tratado, reforçado e fino, tiras e componentes.", "en_us": "Inês tans hides into treated, reinforced and fine leather, strips and components."},
+      "npc": {"id": "resident-frontier-tannery", "name": "Inês", "role": {"pt_br": "Curtidora", "en_us": "Tanner"}, "model": "human_base", "animation": "idle", "x_cm": -3445, "z_cm": -3930, "yaw_deg": 0},
+      "capabilities": [
+        {"id": "buy", "label": {"pt_br": "Comprar", "en_us": "Buy"}, "availability": "available"},
+        {"id": "sell", "label": {"pt_br": "Vender", "en_us": "Sell"}, "availability": "available"},
+        {"id": "barter", "label": {"pt_br": "Trocar", "en_us": "Barter"}, "availability": "available"},
+        {"id": "orders", "label": {"pt_br": "Encomendas", "en_us": "Orders"}, "availability": "available"}
+      ]
+    },
+    {
+      "id": "fiber_workshop",
+      "structure_id": "city-fiber-workshop",
+      "marker_id": "city-fiber-workshop",
+      "sector": "agriculture",
+      "description": {"pt_br": "Jaci fia cordas e tece panos rústicos e finos com as fibras da fazenda.", "en_us": "Jaci spins rope and weaves rustic and fine cloth from the farm's fibers."},
+      "npc": {"id": "resident-fiber-workshop", "name": "Jaci", "role": {"pt_br": "Tecelã", "en_us": "Weaver"}, "model": "farmer_grower", "animation": "idle", "x_cm": -2830, "z_cm": 4195, "yaw_deg": 90},
+      "capabilities": [
+        {"id": "buy", "label": {"pt_br": "Comprar", "en_us": "Buy"}, "availability": "available"},
+        {"id": "sell", "label": {"pt_br": "Vender", "en_us": "Sell"}, "availability": "available"},
+        {"id": "barter", "label": {"pt_br": "Trocar", "en_us": "Barter"}, "availability": "available"},
+        {"id": "orders", "label": {"pt_br": "Encomendas", "en_us": "Orders"}, "availability": "available"}
       ]
     }
   ]

@@ -370,7 +370,7 @@
       "id": "refine_iron_ingot",
       "name": "Smelt Iron Ingot",
       "category": "refinement",
-      "status": "awaiting_source",
+      "status": "available",
       "required_level": 1,
       "station_id": "capital_forge",
       "inputs": [
@@ -401,7 +401,7 @@
       "id": "component_metal_fittings",
       "name": "Forge Metal Fittings",
       "category": "components",
-      "status": "awaiting_source",
+      "status": "available",
       "required_level": 1,
       "station_id": "capital_forge",
       "inputs": [
@@ -416,7 +416,7 @@
       "id": "component_metal_plate",
       "name": "Hammer Metal Plate",
       "category": "components",
-      "status": "awaiting_source",
+      "status": "available",
       "required_level": 1,
       "station_id": "capital_forge",
       "inputs": [
@@ -425,6 +425,21 @@
       "cost_tokens": 0,
       "output_item_id": "metal_plate",
       "output_qty": 1,
+      "upgrade_target_item_id": null
+    },
+    {
+      "id": "component_copper_fittings",
+      "name": "Forge Copper Fittings",
+      "category": "components",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_forge",
+      "inputs": [
+        { "item_id": "copper_ore", "qty": 3 }
+      ],
+      "cost_tokens": 0,
+      "output_item_id": "metal_fittings",
+      "output_qty": 2,
       "upgrade_target_item_id": null
     },
     {
@@ -465,13 +480,14 @@
       "id": "weapon_bacamarte_silex",
       "name": "Craft Bacamarte de Sílex",
       "category": "weapons",
-      "status": "awaiting_source",
+      "status": "available",
       "required_level": 1,
       "station_id": "capital_armory",
       "inputs": [
         { "item_id": "treated_wood", "qty": 3 },
         { "item_id": "treated_leather", "qty": 2 },
-        { "item_id": "metal_fittings", "qty": 2 }
+        { "item_id": "metal_fittings", "qty": 2 },
+        { "item_id": "flint", "qty": 2 }
       ],
       "cost_tokens": 15,
       "output_item_id": "bacamarte_silex",
@@ -482,13 +498,14 @@
       "id": "weapon_pistola_silex_dupla",
       "name": "Craft Twin-Barrel Flintlock",
       "category": "weapons",
-      "status": "awaiting_source",
+      "status": "available",
       "required_level": 1,
       "station_id": "capital_armory",
       "inputs": [
         { "item_id": "treated_wood", "qty": 2 },
         { "item_id": "metal_fittings", "qty": 2 },
-        { "item_id": "treated_leather", "qty": 1 }
+        { "item_id": "treated_leather", "qty": 1 },
+        { "item_id": "flint", "qty": 2 }
       ],
       "cost_tokens": 15,
       "output_item_id": "pistola_silex_dupla",
@@ -499,13 +516,14 @@
       "id": "weapon_carabina_explorador",
       "name": "Craft Explorer's Carbine",
       "category": "weapons",
-      "status": "awaiting_source",
+      "status": "available",
       "required_level": 1,
       "station_id": "capital_armory",
       "inputs": [
         { "item_id": "treated_wood", "qty": 3 },
         { "item_id": "metal_plate", "qty": 2 },
-        { "item_id": "reinforced_bone_plate", "qty": 1 }
+        { "item_id": "reinforced_bone_plate", "qty": 1 },
+        { "item_id": "crystal_shard", "qty": 1 }
       ],
       "cost_tokens": 20,
       "output_item_id": "carabina_explorador",
@@ -516,7 +534,7 @@
       "id": "weapon_mosquete_cacador_alfa",
       "name": "Craft Alpha Hunter Musket",
       "category": "weapons",
-      "status": "awaiting_source",
+      "status": "available",
       "required_level": 1,
       "station_id": "capital_armory",
       "inputs": [
@@ -635,7 +653,8 @@
       "station_id": "capital_armory",
       "inputs": [
         { "item_id": "reinforced_bone_plate", "qty": 2 },
-        { "item_id": "reinforced_leather", "qty": 1 }
+        { "item_id": "reinforced_leather", "qty": 1 },
+        { "item_id": "rare_minerals", "qty": 1 }
       ],
       "cost_tokens": 12,
       "output_item_id": "mosquete_cacador_alfa",
@@ -769,6 +788,23 @@
       "upgrade_target_item_id": null
     },
     {
+      "id": "gear_raptor_saddle_fine",
+      "name": "Craft Trail Raptor Saddle (fine leather)",
+      "category": "saddles",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_saddlery",
+      "inputs": [
+        { "item_id": "fine_leather", "qty": 1 },
+        { "item_id": "fine_cloth", "qty": 1 },
+        { "item_id": "leather_components", "qty": 1 }
+      ],
+      "cost_tokens": 0,
+      "output_item_id": "raptor_saddle",
+      "output_qty": 1,
+      "upgrade_target_item_id": null
+    },
+    {
       "id": "gear_reinforced_saddle",
       "name": "Craft Reinforced Raptor Saddle",
       "category": "saddles",
@@ -806,7 +842,7 @@
       "id": "gear_ankylosaurus_saddle",
       "name": "Craft Ankylosaurus Fortress Saddle",
       "category": "saddles",
-      "status": "awaiting_source",
+      "status": "available",
       "required_level": 1,
       "station_id": "capital_saddlery",
       "inputs": [
@@ -1201,6 +1237,23 @@
           "item_id": "theropod_feather",
           "qty": 4
         }
+      ],
+      "cost_tokens": 10,
+      "output_item_id": "arco_longo_ipe",
+      "output_qty": 1,
+      "upgrade_target_item_id": null
+    },
+    {
+      "id": "weapon_arco_longo_ipe_hardwood",
+      "name": "Craft Ipê Warbow (hardwood limbs)",
+      "category": "weapons",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_armory",
+      "inputs": [
+        { "item_id": "hardwood", "qty": 2 },
+        { "item_id": "fiber_rope", "qty": 2 },
+        { "item_id": "terror_bird_feather", "qty": 3 }
       ],
       "cost_tokens": 10,
       "output_item_id": "arco_longo_ipe",

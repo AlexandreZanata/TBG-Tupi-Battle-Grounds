@@ -10,7 +10,9 @@
     "max_x_cm": 4850,
     "max_z_cm": 4600
   },
-  "safe_zones": [],
+  "safe_zones": [
+    {"min_x_cm": -2950, "min_z_cm": -150, "max_x_cm": -1550, "max_z_cm": 1250}
+  ],
   "map_palette": {
     "safe": [
       103,
@@ -121,6 +123,20 @@
         132,
         133
       ]
+    },
+    {
+      "id": "basalt-quarry",
+      "icon": "basalt_quarry",
+      "pt_br": "Pedreira do Basalto",
+      "en_us": "Basalt Quarry",
+      "x_cm": -2250,
+      "z_cm": 200,
+      "radius_cm": 300,
+      "ink": [
+        176,
+        186,
+        196
+      ]
     }
   ],
   "default_spawn_pad": "forest-arrival",
@@ -160,6 +176,12 @@
       "min_z_cm": -3540,
       "max_x_cm": 4060,
       "max_z_cm": -2860
+    },
+    {
+      "min_x_cm": -2700,
+      "min_z_cm": 500,
+      "max_x_cm": -1800,
+      "max_z_cm": 1100
     }
   ],
   "spawn_pads": [
@@ -514,6 +536,25 @@
           "count": 2,
           "respawn_ticks": 820
         }
+      ]
+    }
+  ],
+  "structures": [
+    {"id": "basalt-quarry", "asset_id": "wild_basalt_quarry_a", "kind": "building", "x_cm": -2250, "z_cm": 800, "yaw_deg": 180, "footprint": {"min_x_cm": -2700, "min_z_cm": 500, "max_x_cm": -1800, "max_z_cm": 1100}}
+  ],
+  "settlement_services": [
+    {
+      "id": "basalt_quarry",
+      "structure_id": "basalt-quarry",
+      "marker_id": "basalt-quarry",
+      "sector": "industry",
+      "description": {"pt_br": "Bruna corta pedra bruta, basalto, sílex e calcário junto ao Vau de Basalto.", "en_us": "Bruna cuts raw stone, basalt, flint and limestone beside Basalt Ford."},
+      "npc": {"id": "resident-basalt-quarry", "name": "Bruna", "role": {"pt_br": "Mestra canteira", "en_us": "Master quarrier"}, "model": "farmer_carter", "animation": "idle", "x_cm": -2150, "z_cm": 360, "yaw_deg": 180},
+      "capabilities": [
+        {"id": "buy", "label": {"pt_br": "Comprar", "en_us": "Buy"}, "availability": "available"},
+        {"id": "sell", "label": {"pt_br": "Vender", "en_us": "Sell"}, "availability": "available"},
+        {"id": "barter", "label": {"pt_br": "Trocar", "en_us": "Barter"}, "availability": "available"},
+        {"id": "orders", "label": {"pt_br": "Encomendas", "en_us": "Orders"}, "availability": "available"}
       ]
     }
   ]

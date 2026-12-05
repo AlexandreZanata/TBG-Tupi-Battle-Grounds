@@ -27,7 +27,8 @@ fn every_counter_can_be_reached_mounted_from_the_plaza() {
     }
     let grid = NavGrid::build(city, clearance);
     let plaza = city.default_spawn_position();
-    assert_eq!(city.settlement_services().len(), 16);
+    // ADR-0050 adds the Frontier Tannery and the Fiber Workshop to the 16 counters.
+    assert_eq!(city.settlement_services().len(), 18);
     for service in city.settlement_services() {
         let counter = city.settlement_place(service).unwrap().position();
         assert_eq!(
@@ -39,13 +40,15 @@ fn every_counter_can_be_reached_mounted_from_the_plaza() {
         assert!(city.is_safe_zone(counter) && city.is_walkable(counter, clearance));
     }
     assert!(city.settlement_at(Position::new(0, 0)).is_none());
-    assert!(
-        catalog
-            .region("outer-forest")
-            .unwrap()
-            .settlement_services()
-            .is_empty()
-    );
+    // The forest's only counter is the sawmill (ADR-0050).
+    let forest: Vec<_> = catalog
+        .region("outer-forest")
+        .unwrap()
+        .settlement_services()
+        .iter()
+        .map(|s| s.id.as_str())
+        .collect();
+    assert_eq!(forest, ["forest_sawmill"]);
 }
 
 #[test]

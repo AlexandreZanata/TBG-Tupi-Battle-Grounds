@@ -141,14 +141,14 @@ Replaces MOTION08 circles between living bodies when `content/physics/bodies.jso
   - 4 plant fiber → 1 fiber rope;
   - 2 bone plates + 1 fiber rope → 1 reinforced bone plate.
 
-  All cost 0 TC. Metallurgy waits for an ore source: 3 iron ore → 1 ingot; 1 ingot → 2 metal fittings; 2 ingots → 1 metal plate. Refined `base_value` equals its inputs (8, 21, 30, 18, 12, 48; ore 6, ingot 18, fittings 9, plate 36).
+  All cost 0 TC. Metallurgy (opened by ECO07, ADR-0050, with the Highland Mine as the ore source): 3 iron ore → 1 ingot; 1 ingot → 2 metal fittings; 2 ingots → 1 metal plate. Refined `base_value` equals its inputs (8, 21, 30, 18, 12, 48; ore 6, ingot 18, fittings 9, plate 36).
   Davi buys and sells treated wood 5/12, treated leather 14/30, bone plate 12/26 and fiber rope 7/17 TC, with no opening stock and maxima of 40–60. All values are experimental (**Proposed**).
 - **Individual weapons and the Weaponsmith Workshop (ECO04, ADR-0039).** Every weapon is one owned instance:
   - **Belt and wear.** At most two are carried, and the armed one is chosen by belt position. Each applied shot costs it 1 durability point. At 0 it can't fire, but it stays owned and repairable.
   - **Crafting.** Gael crafts one weapon per operation, into the belt or, when it is full, the bank vault:
     - Besta Tupi: 3 treated wood, 2 fiber rope, 2 bone plates, 0 TC.
     - Arco Longo de Ipê: 4 treated wood, 2 fiber rope, 3 terror bird feathers, 10 TC.
-    - Firearms wait for an ore source: Bacamarte 15, Pistola 15, Carabina 20, Mosquete 30 TC, with metal fittings or plates.
+    - Firearms (available since ECO07, ADR-0050): Bacamarte 15, Pistola 15, Carabina 20, Mosquete 30 TC, with metal fittings or plates.
   - **Upgrades.** Up to +3. Each level adds 10% of base damage, rounded up (Besta 8 → 9 → 10 → 11; Mosquete 21 → 24 → 26 → 28), and costs the recipe's materials and coins times the level reached (Besta: 2 bone plates, 1 rope, 5 TC per level).
   - **Repairs.** A repair restores full durability for fixed materials plus 1 TC per 10 missing points. The starter bow repairs for free, with no materials.
   - **Binding.** Starter and converted weapons are bound; `BindOnEquip` models bind on their first worn shot.
@@ -156,13 +156,29 @@ Replaces MOTION08 circles between living bodies when `content/physics/bodies.jso
   All values are experimental (**Proposed**). See `docs/economy/EQUIPMENT.md`.
 - **Mount gear and the Mount Artisan (ECO05, ADR-0040).** Saddles and armor are owned instances installed on one dinosaur, one per slot (saddle, head, body, legs, accessory), at Casa da Montaria, on foot for the ridden one:
   - **Stats.** Natural stats (species, genes, level, Evolution) plus the installed, unbroken pieces' modifiers, once; then the hard limits. Gear changes speed by at most −30 %…+15 %. Equipping never heals.
-  - **Pieces.** Trail raptor saddle +10 HP, +2 defense (180 durability). Reinforced saddle +25 HP, +6 defense, −2 % speed (240, `BindOnEquip`). Carnotaurus war saddle +20 HP, +3 damage, +4 defense, −1 % speed (220, `BindOnEquip`). Raptor bone barding +15 HP, +12 defense, −3 % speed (200). Ankylosaurus saddle +30 HP, +10 defense, −3 % speed (280) awaits metal. Raptor head guard and leg wraps await fitted models.
+  - **Pieces.** Trail raptor saddle +10 HP, +2 defense (180 durability). Reinforced saddle +25 HP, +6 defense, −2 % speed (240, `BindOnEquip`). Carnotaurus war saddle +20 HP, +3 damage, +4 defense, −1 % speed (220, `BindOnEquip`). Raptor bone barding +15 HP, +12 defense, −3 % speed (200). Ankylosaurus saddle +30 HP, +10 defense, −3 % speed (280), craftable since ECO07 (ADR-0050). Raptor head guard and leg wraps await fitted models.
   - **Crafting.** One piece per operation into the bag: trail saddle 2 treated leather, 2 fiber rope, 2 treated wood, 0 TC; reinforced saddle 2 reinforced leather, 2 bone plates, 2 fiber rope, 10 TC; carnotaurus saddle 3 reinforced leather, 2 treated wood, 1 reinforced bone plate, 15 TC; bone barding 2 reinforced leather, 2 reinforced bone plates, 1 fiber rope, 10 TC.
   - **Upgrades.** Up to +3; each level adds 10 % of each positive bonus, rounded up (barding +15/+12 → +17/+14 at +1), for the recipe's materials and coins times the level reached (barding: 1 reinforced bone plate, 1 fiber rope, 6 TC per level).
   - **Wear and repairs.** Each landed hit on a mounted dinosaur costs every ridden piece 1 point. A broken piece gives nothing until repaired; a broken saddle stays structural. A repair restores full durability for fixed materials plus 1 TC per 10 missing points times the recipe rate (trail saddle: 1 fiber rope, free).
   - **Starter.** Onboarding installs one bound trail saddle on the starter raptor; virtual saddles convert once into bound installed instances.
 
   All values are experimental (**Proposed**). See `docs/economy/EQUIPMENT.md#mount-gear-eco05`.
+- **Regional production (ECO07, ADR-0050).** Six productive establishments are ECO02 merchants whose stock refills (or drains) with elapsed database time, computed only when a row is read: `stock = min(capacity, previous + elapsed × per_hour)`, never per tick.
+  - **Serraria da Floresta** (Caetano, Outer Forest, 3,000 TC). Wood 2/6 (+90/h, capacity 400), treated wood 4/11 (+24/120), hardwood 7/22 (+6/30), plant resin 2/7 (+15/80), tree bark 1/3 (+45/200), charcoal 2/7 (+18/100). It buys fiber rope at 6 TC and works through 8 an hour.
+  - **Pedreira do Basalto** (Bruna, River Basin, 3,000 TC). Raw stone 1/3 (+120/h, capacity 600), flint 3/8 (+40/200), basalt block 5/13 (+30/150), cut stone 4/11 (+20/100), limestone 2/6 (+30/160), mineral fragments 2/7 (+15/90). It buys wood (−30/h) and treated wood (−10/h).
+  - **Mina de Ferro das Terras Altas** (Tobias, Ancient Highlands, 4,000 TC). Iron ore 3/8 (+60/300), copper ore 4/11 (+30/150), mineral fragments 2/7 (+25/120), rare minerals 18/52 (+2/12), crystal shard 25/72 (+1/6). It buys hardwood, charcoal and dinosaur hide.
+  - **Curtume da Fronteira** (Inês, capital, 3,000 TC). Treated leather 9/26 (+8/60), reinforced leather 13/37 (+4/40), fine leather 15/44 (+2/16), leather strips 2/8 (+30/160), leather components 6/18 (+10/60). It buys pelts, dinosaur hide, bark and bones.
+  - **Fazenda de Recursos** (Zélia, capital, 2,000 TC). Plant fiber 1/5 (+80/400), healing herb 5/15 (+12/80), seeds 1/3 (+30/160), animal feed 2/6 (+25/150).
+  - **Oficina de Fibras** (Jaci, capital, 2,500 TC). Fiber rope 6/17 (+15/90), rustic cloth 6/18 (+10/60), fine cloth 13/40 (+3/18).
+  - **Barter and orders.** Every counter barters and posts three or four supply orders per 24 h cycle, limited per cycle and per character. Example: Bruna takes 1 iron ingot for 15 TC, at most 15 lots a cycle and 5 per explorer. An order pays at most the base value of what it takes (**ECO07-A3**).
+  - **Davi** also buys and sells hardwood 6/24, iron ore 2/9, cut stone 3/12, charcoal 2/8, rare minerals 15/60, crystal shard 20/80, fine leather 13/48 and fine cloth 11/44, with no opening stock.
+  - **Metallurgy opens.**
+    - Refining: 3 iron ore → 1 ingot; 1 ingot → 2 metal fittings; 2 ingots → 1 metal plate; 3 copper ore → 2 metal fittings.
+    - Firearms: the Bacamarte and the Pistola add 2 flint and the Carabina 1 crystal shard. The Mosquete's upgrade adds 1 rare mineral per level.
+    - New recipes: the hardwood Ipê Warbow (2 hardwood, 2 fiber rope, 3 terror bird feathers, 10 TC) and a fine raptor saddle (fine leather, fine cloth, leather components). The ankylosaurus saddle is available.
+  - **New materials.** Twenty, with these base values (TC): hardwood 16, plant resin 5, tree bark 2, charcoal 5, raw stone 2, cut stone 8, flint 6, basalt block 10, limestone 4, mineral fragments 5, copper ore 8, rare minerals 40, crystal shard 55, fine leather 34, leather strips 6, leather components 14, rustic cloth 14, fine cloth 30, seeds 2, animal feed 4.
+
+  All values are experimental (**Proposed**). See `docs/economy/NPC-COMMERCE.md#regional-production-eco07`.
 
 - **Crafting stations (`BE011-I01`).** Crafting stations are defined in the backend content catalog by region, coordinates and interaction radius, and the server derives which stations are in range from the character's authoritative position (clients never supply a station id). `capital_workbench` sits in `capital` at `(1200, 800)` cm with a **600 cm** (6 m) interaction radius. Recipes with no station id may be crafted anywhere.
 - **Kill reward proximity (`BE006`).** A character is eligible for a creature kill reward only when in the creature's authoritative region and within **2,000 cm** (20 m) of the defeat position.

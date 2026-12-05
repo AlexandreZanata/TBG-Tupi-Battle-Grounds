@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
-  "revision": 11,
+  "revision": 12,
   "files": [
     {
       "path": "items/items.json",
-      "bytes": 29284,
-      "sha256": "0cbe7688dd65d90f1644e651753b6a64239bfbd0dc9963e6acaaaf396abd62f0"
+      "bytes": 40412,
+      "sha256": "27bbd99cb996efe309050c40d85a0fee3052af6ca74e3dd72b8436d3fda842cd"
     },
     {
       "path": "abilities/abilities.json",
@@ -29,8 +29,8 @@
     },
     {
       "path": "shops/resource_market.json",
-      "bytes": 4570,
-      "sha256": "f7a59349dafc6de1ceb2f1663e47185d364a15b66f946f6dc8c81e7a79c6dcf6"
+      "bytes": 5841,
+      "sha256": "0d91cca90cf7a4fe8211e6dc61b09fd0765ba5adaddefbb683ca3f169d2338bf"
     },
     {
       "path": "shops/frontier_apothecary.json",
@@ -38,9 +38,39 @@
       "sha256": "22603964ad3875f8a33ced2f5494de2647efe45deff7aa5b0c0b5a5d0c54383c"
     },
     {
+      "path": "shops/forest_sawmill.json",
+      "bytes": 3240,
+      "sha256": "84a82230679045eefc8d98315f2ce1631e440ff5e682fb1a24e68ac5a894ea1c"
+    },
+    {
+      "path": "shops/basalt_quarry.json",
+      "bytes": 3333,
+      "sha256": "e3954ff1581eb93c0dcf6c3229cac6d7ad124a1365c63cd19c561af026f5602f"
+    },
+    {
+      "path": "shops/highland_mine.json",
+      "bytes": 3504,
+      "sha256": "ffd8c55dee11ba74fa6e6dbec9251026455c18c7bef201bee60ec036d98ff3b3"
+    },
+    {
+      "path": "shops/frontier_tannery.json",
+      "bytes": 3862,
+      "sha256": "8fb15e81d9d4c8c1e8c5018404ef3ef10c8460c38ef95d504e484c78364e912a"
+    },
+    {
+      "path": "shops/resource_farm.json",
+      "bytes": 2628,
+      "sha256": "1c761ac771e16b66af11af4b4dd9902cdfccc3f7e8bfe9038fd37bb30f1db823"
+    },
+    {
+      "path": "shops/fiber_workshop.json",
+      "bytes": 2586,
+      "sha256": "bd3d109b6d49c9aa222ebcf3727cca30f5549ec073d4cf7b815dc3cbe467a981"
+    },
+    {
       "path": "crafting_recipes/recipes.json",
-      "bytes": 34280,
-      "sha256": "8d23c3023e130553cac35d9cff0212d19e76c7b2ab545cb77b30613df13badb7"
+      "bytes": 35905,
+      "sha256": "22601a5d1d3fe04ade546a4a154c3b17f43c6f06f26fbb20036a7fe4d8c046b2"
     },
     {
       "path": "quests/starter_quests.json",

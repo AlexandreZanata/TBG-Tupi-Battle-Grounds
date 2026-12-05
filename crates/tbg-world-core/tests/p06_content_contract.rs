@@ -68,7 +68,8 @@ fn c007_c014_catalog_loads_with_exact_digest_and_public_ordinals() {
     // Revision 16 appends the ten Prehistoric Wildlife species and the Alpha Aucasaurus at
     // 28..=38 (ADR-0042).
     // Revision 17 adds the character creator's appearance catalog, never public (ADR-0047).
-    assert_eq!(catalog.revision(), 17);
+    // Revision 18 adds the productive establishments and their counters (ADR-0050).
+    assert_eq!(catalog.revision(), 18);
     assert_eq!(
         catalog
             .regions()

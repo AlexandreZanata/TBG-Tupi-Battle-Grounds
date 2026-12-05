@@ -65,7 +65,7 @@ async fn eco02_resource_market_trades_once_and_conserves_goods_and_coins() {
             view.wallet,
             view.treasury
         ),
-        ("resource_trader", 2, 1, 0, 5_000)
+        ("resource_trader", 4, 1, 0, 5_000)
     );
     assert_eq!(owned(&view, "wood"), (10, 40));
     let wood = offer(&view, "wood");
@@ -76,7 +76,7 @@ async fn eco02_resource_market_trades_once_and_conserves_goods_and_coins() {
         quantity: 10,
         unit_price: 2,
     };
-    let view = alice.market(1, 2, sell).await;
+    let view = alice.market(1, 4, sell).await;
     assert_eq!(view.result, MarketResult::Applied);
     assert_eq!((view.wallet, view.treasury, view.revision), (20, 4_980, 2));
     assert_eq!(owned(&view, "wood"), (0, 50));
@@ -86,7 +86,7 @@ async fn eco02_resource_market_trades_once_and_conserves_goods_and_coins() {
     );
 
     // A lost reply or a double click repeats the same revision: the receipt, paid once.
-    let view = alice.market(1, 2, sell).await;
+    let view = alice.market(1, 4, sell).await;
     assert_eq!(
         (view.result, view.wallet, view.revision),
         (MarketResult::Applied, 20, 2)
@@ -99,7 +99,7 @@ async fn eco02_resource_market_trades_once_and_conserves_goods_and_coins() {
         unit_price: 2,
     };
     assert_eq!(
-        alice.market(1, 2, other).await.result,
+        alice.market(1, 4, other).await.result,
         MarketResult::Conflict
     );
 
@@ -111,7 +111,7 @@ async fn eco02_resource_market_trades_once_and_conserves_goods_and_coins() {
         unit_price: 4,
     };
     assert_eq!(
-        alice.market(2, 2, stale).await.result,
+        alice.market(2, 4, stale).await.result,
         MarketResult::OfferChanged
     );
     let hide = MarketAction::Buy {
@@ -119,7 +119,7 @@ async fn eco02_resource_market_trades_once_and_conserves_goods_and_coins() {
         quantity: 1,
         unit_price: 22,
     };
-    let view = alice.market(2, 2, hide).await;
+    let view = alice.market(2, 4, hide).await;
     assert_eq!(
         (view.result, view.wallet),
         (MarketResult::InsufficientFunds, 20)
@@ -131,7 +131,7 @@ async fn eco02_resource_market_trades_once_and_conserves_goods_and_coins() {
         quantity: 3,
         unit_price: 5,
     };
-    let view = alice.market(2, 2, buy).await;
+    let view = alice.market(2, 4, buy).await;
     assert_eq!(
         (view.result, view.wallet, view.treasury),
         (MarketResult::Applied, 5, 4_995)
@@ -140,7 +140,7 @@ async fn eco02_resource_market_trades_once_and_conserves_goods_and_coins() {
 
     // Barter three pelts for a toxodon hide: both sides settle, no coins move.
     let barter = MarketAction::Barter { offer: 2, times: 1 };
-    let view = alice.market(3, 2, barter).await;
+    let view = alice.market(3, 4, barter).await;
     assert_eq!((view.result, view.wallet), (MarketResult::Applied, 5));
     assert_eq!(owned(&view, "capybara_pelt"), (0, 23));
     assert_eq!(owned(&view, "toxodon_hide"), (1, 9));
@@ -150,7 +150,7 @@ async fn eco02_resource_market_trades_once_and_conserves_goods_and_coins() {
         unit_price: 2,
     };
     assert_eq!(
-        alice.market(4, 2, missing).await.result,
+        alice.market(4, 4, missing).await.result,
         MarketResult::MissingItems
     );
 
@@ -197,7 +197,7 @@ async fn eco02_resource_market_trades_once_and_conserves_goods_and_coins() {
         quantity: 1,
         unit_price: 9,
     };
-    let view = alice.market(4, 2, sell_hide).await;
+    let view = alice.market(4, 4, sell_hide).await;
     assert_eq!((view.result, view.wallet), (MarketResult::Applied, 14));
 
     // Two players race for the last fossil: exactly one purchase, the other a fresh quote.
@@ -208,7 +208,7 @@ async fn eco02_resource_market_trades_once_and_conserves_goods_and_coins() {
         quantity: 1,
         unit_price: 135,
     };
-    let (left, right) = tokio::join!(alice.market(5, 2, fossil), bruno.market(1, 2, fossil));
+    let (left, right) = tokio::join!(alice.market(5, 4, fossil), bruno.market(1, 4, fossil));
     let mut results = [left.result, right.result];
     results.sort_by_key(|r| *r == MarketResult::Applied);
     assert_eq!(
@@ -251,7 +251,7 @@ async fn eco02_resource_market_trades_once_and_conserves_goods_and_coins() {
         unit_price: 3,
     };
     let revision = bruno.market(0, 0, MarketAction::Inspect).await.revision;
-    let view = bruno.market(revision, 2, bones).await;
+    let view = bruno.market(revision, 4, bones).await;
     assert_eq!(
         (view.result, view.treasury),
         (MarketResult::MerchantNoFunds, 0)
@@ -275,7 +275,7 @@ async fn eco02_resource_market_trades_once_and_conserves_goods_and_coins() {
         quantity: 1,
         unit_price: 6,
     };
-    let view = bruno.market(revision, 2, wood_buy).await;
+    let view = bruno.market(revision, 4, wood_buy).await;
     assert_eq!(view.result, MarketResult::InventoryFull);
     assert_eq!((fx.wallet(b).await, owned(&view, "wood").1), (coins, 50));
 
