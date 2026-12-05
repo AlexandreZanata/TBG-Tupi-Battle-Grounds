@@ -53,9 +53,9 @@ fn overlay_uv(in: VertexOutput) -> vec2<f32> {
 
 // Keeps the painted detail (pores, flush, folds) as a ratio to the reference skin, applied to the
 // chosen tone; the ratio is bounded so a dark tone never blows out and a light one never crushes.
-fn recolor(base: vec3<f32>, reference: vec3<f32>, target: vec3<f32>) -> vec3<f32> {
+fn recolor(base: vec3<f32>, reference: vec3<f32>, wanted: vec3<f32>) -> vec3<f32> {
     let ratio = clamp(base / max(reference, vec3<f32>(1e-3)), vec3<f32>(0.0), vec3<f32>(2.2));
-    return target * ratio;
+    return wanted * ratio;
 }
 
 fn compose(base: vec3<f32>, mask: vec4<f32>, uv: vec2<f32>) -> vec3<f32> {
