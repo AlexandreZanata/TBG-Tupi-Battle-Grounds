@@ -308,7 +308,7 @@ The capital now spans 88.5 × 145.5 m (the northern 42 m since the Grand Frontie
 
 ## Proposed — Grand Frontier Ranch (ADR-0051)
 
-[ADR-0051](decisions/ADR-0051-grand-frontier-ranch.md). A walled mount district north of Explorer City, through a monumental gate on the forge street. Tainá's counter (`grand_ranch`) shows *Exemplares*, *Comércio de montarias* and *Criação* as coming soon; nothing is sold until stage 3.
+[ADR-0051](decisions/ADR-0051-grand-frontier-ranch.md). A walled mount district north of Explorer City, through a monumental gate on the forge street. Tainá's counter (`grand_ranch`) shows *Exemplares*, *Comércio de montarias* and *Criação*; ADR-0052 opens the first two.
 
 - **Pens.** Open exhibits: raptor (3 slots), carnotaurus (2) and ankylosaurus (2). Prepared: parasaurolophus (2) and triceratops (2). A raptor training ring and recovery yard (1 each) and an empty breeding reserve complete the set. Slots carry no individual, genes or price.
 - **RANCH-A1.** Only a family with mount support (the starter raptor, or a Casa da Montaria stable mount of that family) may open a pen; others stay prepared.
@@ -319,6 +319,28 @@ The capital now spans 88.5 × 145.5 m (the northern 42 m since the Grand Frontie
   - Animals drawn at once: 3/5/7/9 by graphics profile, within 60 m.
   - Workers drawn at once: 2/3/5/5, within 55 m.
   - Viewing volume radius: 2.2 m.
+
+All values are experimental (**Proposed**).
+
+## Proposed — Dinosaur commerce (ADR-0052)
+
+[ADR-0052](decisions/ADR-0052-dinosaur-commerce.md). Tainá sells real individuals at the Grand Frontier Ranch (*Exemplares* and *Comércio de montarias* are open; *Criação* stays coming soon). A dinosaur is never a stack. It keeps its MountInstanceId (the registry number), its genes, its experience and its health when it changes hands, and arrives unselected at the Casa da Montaria.
+
+- **Ownership.** An explorer may own up to 16 dinosaurs, several of one family. Experience, selection and checkpoints belong to the individual. The starter raptor and every existing animal keep what they earned.
+- **Stock.** Capacity, initial stock and restock interval per family:
+  - raptor: 6, 4, one every 45 min;
+  - carnotaurus: 4, 2, one every 90 min;
+  - ankylosaurus: 4, 2, one every 120 min.
+
+  Levels are drawn from 1–3 (weights 60/25/15 for raptors, 50/30/20 for the others). Genes are rolled once, at stock entry. Stock persists across restarts and nothing a player does rolls a new animal.
+- **Price.** `ceil(base × min(4×, rarity + 10 % per level above 1))`.
+  - Base: raptor 300, carnotaurus 550, ankylosaurus 650 TC. Parasaurolophus and triceratops are priced at 300 TC but have no stock until they gain mount support.
+  - Rarity: Common 1×, Uncommon 1.4×, Rare 2×, Legendary 3×, Mythic 4×.
+- **Payment.** Coins, materials, or half of each.
+  - One bundle unit (4 wood, 4 capybara pelts, 2 animal bones) is worth 30 TC, at the best price any merchant pays for those goods.
+  - Materials: `ceil(price / 30)` units. Mixed: half those units rounded down, plus the coin remainder.
+  - Coins go to the ranch treasury. Materials are consumed as feed and bedding. Saddles are never included.
+- **Buyback.** Prepared, disabled. It will refuse mounted, incapacitated, reserved and breeding animals.
 
 All values are experimental (**Proposed**).
 

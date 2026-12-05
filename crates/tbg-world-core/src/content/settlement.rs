@@ -152,6 +152,8 @@ fn connected(service: &str, capability: &str) -> bool {
             // ECO06: the stable and the Botica recover and heal; the lodge pages the board.
             | ("mount_stable" | "frontier_apothecary", "recovery")
             | ("explorer_lodge", "wanted")
+            // ADR-0052: the ranch shows its stock and sells individual dinosaurs.
+            | ("grand_ranch", "exhibits" | "mount_trade")
     )
 }
 

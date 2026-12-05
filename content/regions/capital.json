@@ -566,8 +566,8 @@
       "description": {"pt_br": "Tainá recebe visitantes no Grande Criatório, onde montarias são expostas, treinadas e cuidadas.", "en_us": "Tainá welcomes visitors to the Grand Ranch, where mounts are shown, trained and cared for."},
       "npc": {"id": "resident-grand-ranch", "name": "Tainá", "role": {"pt_br": "Comerciante do criatório", "en_us": "Ranch merchant"}, "model": "farmer_storekeeper", "animation": "idle", "x_cm": 0, "z_cm": -7600, "yaw_deg": 0},
       "capabilities": [
-        {"id": "exhibits", "label": {"pt_br": "Exemplares", "en_us": "Animals on show"}, "availability": "coming_soon"},
-        {"id": "mount_trade", "label": {"pt_br": "Comércio de montarias", "en_us": "Mount trade"}, "availability": "coming_soon"},
+        {"id": "exhibits", "label": {"pt_br": "Exemplares", "en_us": "Animals on show"}, "availability": "available"},
+        {"id": "mount_trade", "label": {"pt_br": "Comércio de montarias", "en_us": "Mount trade"}, "availability": "available"},
         {"id": "breeding", "label": {"pt_br": "Criação", "en_us": "Breeding"}, "availability": "coming_soon"}
       ]
     }

@@ -35,6 +35,17 @@ pub enum Diet {
 }
 
 impl ExhibitFamily {
+    /// The catalog key, as content and the ranch commerce policy spell it.
+    pub fn key(self) -> &'static str {
+        match self {
+            Self::Raptor => "raptor",
+            Self::Carnotaurus => "carnotaurus",
+            Self::Ankylosaurus => "ankylosaurus",
+            Self::Parasaurolophus => "parasaurolophus",
+            Self::Triceratops => "triceratops",
+        }
+    }
+
     pub fn diet(self) -> Diet {
         match self {
             Self::Raptor | Self::Carnotaurus => Diet::Predator,

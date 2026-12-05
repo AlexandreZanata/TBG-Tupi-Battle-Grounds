@@ -70,7 +70,7 @@ fn c007_c014_catalog_loads_with_exact_digest_and_public_ordinals() {
     // Revision 17 adds the character creator's appearance catalog, never public (ADR-0047).
     // Revision 18 adds the productive establishments and their counters (ADR-0050).
     // Revision 19 extends Explorer City with the Grand Frontier Ranch district (ADR-0051).
-    assert_eq!(catalog.revision(), 19);
+    assert_eq!(catalog.revision(), 20);
     assert_eq!(
         catalog
             .regions()

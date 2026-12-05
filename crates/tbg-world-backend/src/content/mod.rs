@@ -4,6 +4,7 @@ mod asset_registry;
 mod loader;
 mod merchant;
 mod production;
+mod ranch;
 mod types;
 mod validation;
 mod workshop;
@@ -18,6 +19,10 @@ pub use merchant::{
 pub use production::{
     MAX_MERCHANT_ORDERS, MAX_ORDER_CYCLE_HOURS, MAX_ORDER_LOTS, MAX_ORDER_REWARD_COINS,
     MAX_ORDER_REWARD_ITEMS, MAX_PRODUCTION_PER_HOUR, OrderDef, ProductionDef,
+};
+pub use ranch::{
+    BundleItemDef, BuybackCandidate, BuybackDef, BuybackRefusal, Cost, EquipmentReturn,
+    FamilyStatus, MAX_MULTIPLIER_BPS, Payment, RanchDef, RanchFamilyDef, buyback_eligibility,
 };
 pub use types::{
     AbilityDef, BindPolicy, ContentManifest, ContentManifestFile, CraftingRecipeDef,
@@ -50,6 +55,8 @@ pub struct BackendCatalog {
     pub progression: ProgressionConfig,
     /// ECO05: each mount coat's rig family, which mount gear declares compatibility with.
     pub mount_rigs: BTreeMap<String, String>,
+    /// ADR-0052: ranch counters that sell individual dinosaurs, by service id.
+    pub ranches: BTreeMap<String, RanchDef>,
 }
 
 impl BackendCatalog {

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 19,
+  "revision": 20,
   "entries": [
     {
       "path": "appearance/catalog.json",
@@ -54,7 +54,7 @@
       "path": "regions/capital.json",
       "kind": "region",
       "id": "capital",
-      "sha256": "fd98bfb20396b070d6fa1bbcaac975b820735657272d9235f525abbb687b8463"
+      "sha256": "e5165fefb0a481133c28bdca3bb5b67e944971bfd65dcc8b0c22c233a873b14e"
     },
     {
       "path": "regions/outer-forest.json",
