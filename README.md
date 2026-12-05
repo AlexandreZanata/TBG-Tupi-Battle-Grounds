@@ -47,14 +47,29 @@ archive/           legacy Unity/Nakama/Python project (read-only)
 Requires `rustup`; `rust-toolchain.toml` selects stable and installs the
 `wasm32-unknown-unknown` target.
 
+Local work uses minimal validation per front. Documentation changes need
+`git diff --check`; Rust changes use affected-package formatting and, when
+the existing cache makes it inexpensive, one focused compilation check.
+For example:
+
 ```bash
-cargo fmt --all -- --check
-cargo clippy --workspace -- -D warnings
-cargo test --workspace
-cargo check -p tbg-client -p tbg-core --target wasm32-unknown-unknown
+cargo fmt -p tbg-core -- --check
+flock -n -E 75 "/tmp/tbg-validation-$(id -u).lock" \
+  env CARGO_BUILD_JOBS=2 cargo check -p tbg-core --lib
 ```
 
+Use the package/target actually changed. Tests are batched at consolidation;
+the full suite requires an explicit owner request. All compiling validation
+shares one nonblocking host lock across worktrees. If busy, defer the check
+instead of starting another build. See [AGENTS.md](AGENTS.md#verification)
+and [docs/VALIDATION.md](docs/VALIDATION.md) for the levels, handoff, and
+explicit full-suite commands.
+
 ## Run it locally
+
+These commands start a playable local environment when requested; they are
+not automatic validation for every task. Build under the shared lock and
+reuse existing running instances when possible (see the validation guide).
 
 ```bash
 cargo install --locked trunk                       # once

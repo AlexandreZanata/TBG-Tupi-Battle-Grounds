@@ -6,6 +6,13 @@
 > **reviewer** (a strong model such as Claude or Codex) checks every phase
 > before the next one starts.
 
+**Local validation update (owner, 2026-10-31):** work fronts run only minimal
+checks; one reviewer batches the affected tests when consolidating several
+fronts. The full suite requires an explicit owner request. This overrides
+older phase instructions to run workspace/release checks at every step;
+past reports remain historical evidence. Follow
+[AGENTS.md](../AGENTS.md#verification) and [VALIDATION.md](VALIDATION.md).
+
 ## Order of work
 
 The game must be **playable and online-validated with placeholder visuals
@@ -218,9 +225,10 @@ All code for P1–P8 is implemented and validated on the development PC
 1. Read `AGENTS.md`, then **only** the phase file and the doc sections it
    lists under "Read first".
 2. Create a branch `phase/PN-short-name` from `main`.
-3. Do the steps **in order**. Each step lists files, an exact spec, the
-   check to run, and *Done when*. Do not start step N+1 before step N's
-   check passes.
+3. Do the steps **in order**. Each step lists files, an exact spec, checks,
+   and *Done when*. Run only its minimal work-front checks under the local
+   validation policy. Record broader checks for consolidation; an authorized
+   deferral does not block independent implementation steps.
 4. Commit after each step (`feat(pN): <step title>`). Never push.
 5. Never invent rules, numbers, message types, or dependencies the phase
    file does not name. If the spec is ambiguous, choose the simplest
@@ -229,17 +237,28 @@ All code for P1–P8 is implemented and validated on the development PC
    `> blocked:` note in the phase report (what you tried, the exact error,
    your guess), and continue only with steps that do not depend on it.
 7. At the end, fill in the **Phase report** at the bottom of the phase
-   file (commands run with real output, measurements, deviations,
-   blocked items) and commit it. Then stop and hand over for review.
+   file (validation level, commands run with real output, measurements,
+   deviations, blocked items, and exact deferred consolidation/full-suite
+   checks) and commit it. Then stop and hand over for review.
 
 ## How a phase is reviewed (reviewer agent)
 
 1. Read the phase file including its report, then `git diff main...phase/PN-*`.
-2. Re-run the phase's acceptance commands yourself; never trust the report alone.
+2. Review the implementation and its evidence. At consolidation, one
+   reviewer chooses and runs the union of affected tests on the integrated
+   tree, once under the shared lock; do not repeat broad checks on every
+   source branch. Full-suite or named heavy checks require the owner's
+   explicit request, even during consolidation.
 3. Check the "Reviewer checklist" in the phase file.
 4. Fix small problems directly; send large ones back with exact instructions.
 5. Merge to `main`, mark the phase **Reviewed** in the table above, push
    when the owner has asked for it.
+
+Reports distinguish implementation/review status from deferred acceptance.
+Do not claim full verification or release readiness while relevant checks
+remain pending. New phase specs must split work-front, consolidation, and
+explicit full-suite checks instead of copying a broad verification block
+into every step.
 
 ## Human checkpoints
 
@@ -282,12 +301,16 @@ All code for P1–P8 is implemented and validated on the development PC
 > You are the executor agent for TBG 2.0. Read `AGENTS.md`, then
 > `docs/phases/<PHASE FILE>`, and only the documents that file lists under
 > "Read first". Work on branch `phase/<PN-name>` created from `main`.
-> Follow the steps exactly and in order; run each step's check before
-> moving on; commit after each step; never push. Do not add rules,
+> Follow the steps exactly and in order, applying the minimal work-front
+> validation policy in `AGENTS.md` and `docs/VALIDATION.md`. Queue tests and
+> broader checks for consolidation; use the shared nonblocking host lock
+> and two Cargo jobs for any compiling validation. Do not run the full
+> suite or heavy acceptance commands without an explicit owner request.
+> Commit after each step; never push. Do not add rules,
 > numbers, message types, or dependencies that the phase file does not
 > name. When finished or blocked, fill in the "Phase report" section of
-> the phase file with the real command outputs and measurements, commit
-> it, and stop.
+> the phase file with the validation level, real command outputs,
+> measurements, and exact deferred checks with reasons, commit it, and stop.
 
 ## Owner-requested art follow-ups (2026-10-30)
 

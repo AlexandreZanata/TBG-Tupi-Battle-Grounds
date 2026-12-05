@@ -167,6 +167,14 @@ the decisions in the spec and verifying by commands keeps quality high and
 token cost low.
 **Reopen if** an executor needs more than two review rounds per phase.
 
+**Owner update, 2026-10-31.** Local execution follows
+[VALIDATION.md](VALIDATION.md): minimal checks on each work front, affected
+tests once on the consolidated tree, and the full suite only when explicitly
+requested by the owner. This replaces per-front repetition of acceptance
+commands; review still checks the implementation and records deferred
+acceptance honestly. A shared nonblocking host lock and two Cargo build jobs
+prevent concurrent agents from saturating the development computer.
+
 ## D-17 · Accounts = unique name + generated key; no email or password — 2026-10-28 (planned, P11)
 
 **Decision.** A player chooses a unique `PlayerName` and receives an

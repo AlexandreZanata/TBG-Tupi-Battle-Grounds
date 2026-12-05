@@ -528,23 +528,25 @@ already CDN-ready.
 
 ## 13. Verification commands
 
-```bash
-cargo fmt --all -- --check
-cargo clippy --workspace -- -D warnings
-cargo check --workspace
-cargo test --workspace
-cargo check -p tbg-client -p tbg-core --target wasm32-unknown-unknown
-```
+The owner policy of 2026-10-31 in [AGENTS.md](../AGENTS.md#verification)
+governs local execution, including older phase command blocks:
 
-Balance changes add (release builds, D-33):
+- Individual fronts use static checks and at most one inexpensive,
+  focused compilation check; Rust tests are queued for consolidation.
+- One reviewer consolidates the fronts and runs the affected tests once.
+- The full workspace suite and named heavy checks run only on an explicit
+  owner request, sequentially under a shared host lock with two Cargo jobs.
 
-```bash
-cargo test -p tbg-server --test lab_equivalence -- --ignored   # one 1x match
-cargo run --release -p tbg-balance -- gate --pairs 1000
-```
+[VALIDATION.md](VALIDATION.md) contains the lock command, cache policy,
+handoff requirements, and full-suite reference commands. Do not add a
+redundant workspace `cargo check` when Clippy already covers that build.
+Balance changes still need D-33 evidence before acceptance; queue the release
+lab/gate runs for explicit authorization rather than repeating them per front.
 
 A native check never proves browser compatibility. Rendering claims need
-the Trunk build running in a real browser (P1 device matrix).
+the Trunk build running in a real browser. Deferred browser validation is
+reported as pending; desktop is the current focus unless the task explicitly
+requests mobile.
 
 ## 14. Planned changes (P9–P31)
 
