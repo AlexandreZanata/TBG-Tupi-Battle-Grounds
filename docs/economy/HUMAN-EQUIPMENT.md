@@ -68,8 +68,8 @@ and the Equipment screen alike, so the screen never shows a number the world doe
 
 | Family | Counter | Upgrade per level | Repair |
 |---|---|---|---|
-| cloth, leather, pack, trinket | Ateliê do Explorador | 2–3 TC and cloth, leather, rope or bone plate | 0–1 TC and one material |
-| ceremonial, bone, osteoderm | Armaria Ancestral | 4–8 TC and feathers, bone plate or osteoderm | 1 TC and one material |
+| cloth, leather, pack, trinket | Ateliê do Explorador | 2–3 TC and cloth, leather, rope or bone plate | 1 TC per 10 missing points and one rope or leather; trinkets free |
+| ceremonial, bone, osteoderm | Armaria Ancestral | 4–8 TC and feathers, bone plate or osteoderm | 1 TC per 10 missing points and one cloth, bone plate or reinforced leather |
 | metal | Armaria Ancestral | awaiting a mining source | awaiting a mining source |
 
 ## Crafting (implemented)
