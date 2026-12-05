@@ -235,7 +235,7 @@ fn command(
 #[allow(clippy::too_many_arguments)]
 pub(super) fn fire(
     mut look: ResMut<Look>,
-    frame: Res<GameFrame>,
+    picker: scene::Picker,
     catalog: Res<GameCatalog>,
     cam: Single<(&Camera, &GlobalTransform), With<scene::WorldCamera>>,
     mut session: ResMut<Session>,
@@ -245,6 +245,7 @@ pub(super) fn fire(
 ) {
     if !look.captured || !look.first {
         look.aimed = None;
+        look.aim_valid = false;
         look.queued = None;
         return;
     }
@@ -256,11 +257,10 @@ pub(super) fn fire(
         return;
     };
     let now = session.clock.elapsed();
-    let aimed = camera
-        .viewport_to_world(tf, mid)
-        .ok()
-        .and_then(|ray| scene::reticle_target(&frame, &catalog, ray));
+    let aimed = picker.under_reticle(camera, tf, mid);
     look.aimed = aimed;
+    look.aim_valid =
+        aimed.is_some_and(|(key, creature)| creature && session.sync.can_target(&catalog.0, key));
     let hunting = matches!(orders.order, game::orders::Order::Engage(_));
     if let Some((key, true)) = aimed
         && !hunting
@@ -345,29 +345,48 @@ pub(super) fn reticle(mut commands: Commands) {
         Visibility::Hidden,
     ));
 }
-/// The reticle reads the aim: cream at rest, red over a creature, amber while auto-hunting.
+/// The reticle reads the aim: cream at rest, a red ring over a creature that can be hunted,
+/// muted over one that cannot, amber while auto-hunting, blue over a player.
 pub(super) fn show_reticle(
     look: Res<Look>,
     orders: Res<game::orders::Orders>,
-    reticle: Single<(&mut Visibility, &mut BackgroundColor, &mut Node), With<Reticle>>,
+    reticle: Single<
+        (
+            &mut Visibility,
+            &mut BackgroundColor,
+            &mut BorderColor,
+            &mut Node,
+        ),
+        With<Reticle>,
+    >,
 ) {
-    let (mut v, mut color, mut node) = reticle.into_inner();
+    let (mut v, mut color, mut ring, mut node) = reticle.into_inner();
     v.set_if_neq(if look.first && look.captured {
         Visibility::Visible
     } else {
         Visibility::Hidden
     });
     let hunting = matches!(orders.order, game::orders::Order::Engage(_));
-    let (fill, size) = match look.aimed {
-        Some((_, true)) => (Color::srgb(0.93, 0.33, 0.25), 9.),
-        _ if hunting => (Color::srgb(0.96, 0.71, 0.28), 7.),
-        Some((_, false)) => (Color::srgb(0.55, 0.8, 0.95), 7.),
-        None => (Color::srgb(0.97, 0.91, 0.76), 5.),
+    let dark = Color::srgba(0.08, 0.1, 0.08, 0.9);
+    let (fill, edge, size, border) = match look.aimed {
+        Some((_, true)) if look.aim_valid => (
+            Color::srgb(0.93, 0.27, 0.2),
+            Color::srgba(0.99, 0.95, 0.84, 0.95),
+            11.,
+            2.,
+        ),
+        Some((_, true)) => (Color::srgb(0.62, 0.52, 0.48), dark, 7., 1.),
+        _ if hunting => (Color::srgb(0.96, 0.71, 0.28), dark, 7., 1.),
+        Some((_, false)) => (Color::srgb(0.55, 0.8, 0.95), dark, 7., 1.),
+        None => (Color::srgb(0.97, 0.91, 0.76), dark, 5., 1.),
     };
     color.set_if_neq(BackgroundColor(fill));
-    if node.width != px(size) {
+    ring.set_if_neq(BorderColor::all(edge));
+    if node.width != px(size) || node.border.left != px(border) {
         node.width = px(size);
         node.height = px(size);
+        node.border = UiRect::all(px(border));
+        node.border_radius = BorderRadius::all(px(size / 2.));
         node.margin = UiRect {
             left: px(-size / 2.),
             top: px(-size / 2.),

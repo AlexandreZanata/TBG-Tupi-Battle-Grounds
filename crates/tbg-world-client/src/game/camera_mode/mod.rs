@@ -77,6 +77,8 @@ pub(in crate::game) struct Look {
     latched: bool,
     /// The body under the reticle this frame, and whether it is a creature.
     pub aimed: Option<((u64, u64), bool)>,
+    /// The aimed creature is one the explorer may hunt (safe zones and PvP rules included).
+    aim_valid: bool,
     /// A click that came during the reload fires once the weapon is ready.
     queued: Option<((u64, u64), std::time::Duration)>,
     yaw: f32,

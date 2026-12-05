@@ -404,6 +404,13 @@ pub fn run(
         .init_resource::<orders::Orders>()
         .init_resource::<mounting::Mounting>()
         .init_resource::<bodies::Bodies>()
+        .init_resource::<scene::FittedMeshes>()
+        .add_systems(
+            Update,
+            (scene::invalidate_pick_rigs, scene::build_pick_rigs)
+                .chain()
+                .after(bodies::update),
+        )
         .init_resource::<effects::ImpactTiming>()
         .init_resource::<cues::PresentationCues>()
         .init_resource::<ik::MotionPerfStats>()

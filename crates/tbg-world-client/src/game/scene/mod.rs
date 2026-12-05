@@ -6,6 +6,7 @@ mod avatars;
 pub(super) mod farmers;
 mod look;
 mod markers;
+mod pick;
 mod render_budget;
 mod render_scale;
 mod sky;
@@ -17,7 +18,10 @@ pub(super) use surface::finish as finish_surfaces;
 
 pub(super) use atmosphere::AtmospherePlugin;
 pub(super) use avatars::update;
-pub(super) use markers::{highlight, pointer_target, reticle_target};
+pub(super) use markers::highlight;
+pub(super) use pick::{
+    FittedMeshes, Picker, build as build_pick_rigs, invalidate as invalidate_pick_rigs,
+};
 pub(super) use render_budget::{apply as apply_render_budget, light_shadows};
 pub(super) use render_scale::apply as apply_render_scale;
 

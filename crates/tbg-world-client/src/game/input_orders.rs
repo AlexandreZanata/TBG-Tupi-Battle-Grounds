@@ -3,8 +3,7 @@
 use bevy::{prelude::*, ui::RelativeCursorPosition, window::PrimaryWindow};
 
 use super::{
-    ClientStatus, GameCatalog, GameFrame, Link, Session, bodies, input, orders, profiling, scene,
-    send,
+    ClientStatus, GameCatalog, Link, Session, bodies, input, orders, profiling, scene, send,
 };
 
 /// Scripted profile walk, then movement keys, then mouse orders (ADR-0024).
@@ -61,7 +60,7 @@ pub(super) fn mouse_orders(
     window: Single<&Window, With<PrimaryWindow>>,
     panels: Query<(&RelativeCursorPosition, &ComputedNode, &InheritedVisibility)>,
     camera: Single<(&Camera, &GlobalTransform), With<scene::WorldCamera>>,
-    frame: Res<GameFrame>,
+    picker: scene::Picker,
     catalog: Res<GameCatalog>,
     mut session: ResMut<Session>,
     mut orders: ResMut<orders::Orders>,
@@ -91,7 +90,7 @@ pub(super) fn mouse_orders(
         }
         return;
     }
-    match scene::pointer_target(&frame, &catalog, camera, transform, cursor) {
+    match picker.under_cursor(camera, transform, cursor) {
         Some((key, creature))
             if creature || keys.any_pressed([KeyCode::ShiftLeft, KeyCode::ShiftRight]) =>
         {
