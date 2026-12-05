@@ -20,8 +20,7 @@ const ABDOMEN: [&str; 2] = ["body.fat+", "body.belly+"];
 const ABDOMEN_BUDGET: f32 = 1.5;
 /// The neck carries the trunk's bulk: a heavy or strong torso on the canonical neck reads as a head
 /// set on the body, with a step at the trapezius. Neck weight each bulk target adds on top of the
-/// neck slider, before the neck is clamped to [`NECK_RANGE`]. Slight trunks keep the slider's neck:
-/// `neck-` lifts the body's hidden top through the jaw (ART-016 limitations).
+/// neck slider, before the neck is clamped to [`NECK_RANGE`]. Slight trunks keep the slider's neck.
 const NECK_FOLLOWS: [(&str, f32); 3] = [
     ("body.mass+", 0.45),
     ("body.fat+", 0.55),
