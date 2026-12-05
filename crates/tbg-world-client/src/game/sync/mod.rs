@@ -296,6 +296,10 @@ impl ClientSync {
         self.motion.as_ref().map(|motion| motion.predicted.position)
     }
 
+    pub(super) fn local_baseline_position(&self) -> Option<Position> {
+        self.motion.as_ref().map(|motion| motion.baseline.position)
+    }
+
     pub(super) const fn target(&self) -> Option<EntityKey> {
         self.target
     }

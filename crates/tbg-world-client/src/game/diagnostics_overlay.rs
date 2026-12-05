@@ -2,18 +2,18 @@
 //! stirrups, IK chains, aim rays, projectile origin, stride phase, and animation timings.
 //! Disabled by default during normal play so gameplay visuals stay 100% uncluttered.
 
-use std::f32::consts::FRAC_PI_2;
+use std::fmt::Write as _;
 
 use bevy::{prelude::*, window::PrimaryWindow};
-use tbg_world_core::content::DefinitionKind;
-use tbg_world_protocol::EntityLife;
 
 use super::{
-    GameCatalog, GameFrame,
+    GameCatalog, GameFrame, Session,
     avatar::{AvatarState, AvatarTarget},
-    catalog::footprint,
+    bodies::Bodies,
+    collision_debug,
     ik::{MotionPerfStats, RiderIkState},
     locomotion::Locomotion,
+    orders::Orders,
     riders::{AimTracker, Equipped},
     scene::Pooled,
 };
@@ -28,7 +28,6 @@ pub(super) struct DiagnosticLab {
 pub(super) struct DiagnosticLabel;
 
 pub(super) fn setup(mut commands: Commands) {
-    commands.init_resource::<DiagnosticLab>();
     commands.spawn((
         DiagnosticLabel,
         crate::game::map::GameplayHud,
@@ -39,7 +38,7 @@ pub(super) fn setup(mut commands: Commands) {
             position_type: PositionType::Absolute,
             right: px(16),
             top: px(306),
-            width: px(238),
+            width: px(285),
             padding: UiRect::axes(px(9), px(6)),
             border: UiRect::all(px(1.0)),
             border_radius: BorderRadius::all(px(5)),
@@ -68,6 +67,9 @@ pub(super) fn draw(
     time: Res<Time>,
     frame: Res<GameFrame>,
     catalog: Res<GameCatalog>,
+    session: Res<Session>,
+    orders: Res<Orders>,
+    bodies: Res<Bodies>,
     perf: Res<MotionPerfStats>,
     mut gizmos: Gizmos,
     avatars: Query<
@@ -107,28 +109,10 @@ pub(super) fn draw(
         }
     }
 
-    // 1. Draw authoritative horizontal Space Blocking collision rings for every visible entity.
+    // 1. Draw body collision cylinders, margins, fauna boxes, pilot inflation and visual silhouettes.
+    let readout = collision_debug::draw(&mut gizmos, &frame, &catalog, &session, &orders, &bodies);
     let mut local_phase = 0.0_f32;
     let mut local_speed = 0.0_f32;
-    for entity in &frame.entities {
-        let radius_m = footprint(&catalog.0, entity.content_ref).unwrap_or(35) as f32 * 0.01;
-        let center = Vec3::new(entity.draw_x_cm * 0.01, 0.06, entity.draw_z_cm * 0.01);
-        let kind = catalog.0.definition_id(entity.content_ref).map(|d| d.kind);
-        let color = if entity.local {
-            Color::srgb(0.25, 0.96, 0.86)
-        } else if entity.life == EntityLife::Parked {
-            Color::srgb(0.98, 0.78, 0.25)
-        } else if kind == Some(DefinitionKind::Creature) {
-            Color::srgb(0.96, 0.36, 0.28)
-        } else {
-            Color::srgb(0.45, 0.84, 1.0)
-        };
-        gizmos.circle(
-            Isometry3d::new(center, Quat::from_rotation_x(FRAC_PI_2)),
-            radius_m,
-            color,
-        );
-    }
 
     // 2. Draw sockets (saddle, rider, projectile_origin) and aim rays.
     for (target, state, locomotion, equipped, sockets) in &avatars {
@@ -212,19 +196,33 @@ pub(super) fn draw(
     }
 
     let fps = 1.0 / time.delta_secs().max(0.0001);
-    text.0 = format!(
-        "[F8] MOTION LAB | {fps:.0} FPS\n\
-         Stride {local_phase:.2} ({local_speed:.2} m/s)\n\
-         IK: {}us (L{} H{}) | Aim: {}us | Sec: {}us\n\
-         LOD Local:{} Near:{} Mid:{} Far:{}",
-        perf.ik_us,
-        perf.active_leg_ik,
-        perf.active_hand_ik,
-        perf.aim_us,
-        perf.secondary_us,
-        perf.lod_local,
-        perf.lod_near,
-        perf.lod_mid,
-        perf.lod_far,
+    let mut hud = format!(
+        "[F8] COLLISION & MOTION LAB | {fps:.0} FPS\n\
+         Stride {local_phase:.2} ({local_speed:.2} m/s) | IK {}us Sec {}us\n",
+        perf.ik_us, perf.secondary_us,
     );
+    if let Some(r) = readout {
+        let cm = |value: Option<i32>| value.map_or_else(|| "-".to_owned(), |v| format!("{v}cm"));
+        let _ = writeln!(
+            hud,
+            "Local r={}cm step={}cm drift={}cm\n\
+             Near #{}: shown={}cm server={} block={}cm\n\
+             Mesh touch={} surface gap={}",
+            r.local_radius_cm,
+            r.local_step_cm,
+            r.prediction_drift_cm,
+            r.target_key.0,
+            r.center_dist_cm,
+            cm(r.server_center_cm),
+            r.server_block_cm,
+            cm(r.visual_touch_cm),
+            cm(r.surface_gap_cm),
+        );
+    }
+    hud.push_str(
+        "Cyan/Blue=Auth r | Amber=+4cm | Green=Mesh\n\
+         White=Server pose | Magenta=Drift\n\
+         Yellow=FaunaBox | Orange=Spine | Purple=Pilot",
+    );
+    text.0 = hud;
 }
