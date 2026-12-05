@@ -352,8 +352,9 @@ pub(super) fn drive_animation(
     mut state: ResMut<LabState>,
     instances: Query<&AssetInstance>,
     mut requests: Query<&mut AnimationRequest>,
-    mut clock: ResMut<crate::game::lab_motion::LabClock>,
-    timeline: Res<crate::game::lab_motion::LabTimeline>,
+    // Only the Pose Lab installs the clock and timeline; the plain lab runs without them.
+    clock: Option<ResMut<crate::game::lab_motion::LabClock>>,
+    timeline: Option<Res<crate::game::lab_motion::LabTimeline>>,
 ) {
     let settled = !state.subjects.is_empty()
         && state.subjects.iter().all(|entity| {
@@ -373,9 +374,13 @@ pub(super) fn drive_animation(
     } else {
         0.0
     };
-    clock.0 = state.settled_seconds;
+    if let Some(mut clock) = clock {
+        clock.0 = state.settled_seconds;
+    }
     let states = animation_states(&catalog, &state);
-    let scripted = crate::game::lab_timeline::clip_at(&timeline.0, state.settled_seconds);
+    let scripted = timeline.and_then(|timeline| {
+        crate::game::lab_timeline::clip_at(&timeline.0, state.settled_seconds)
+    });
     let Some(wanted) = scripted
         .as_ref()
         .filter(|name| states.contains(name))
