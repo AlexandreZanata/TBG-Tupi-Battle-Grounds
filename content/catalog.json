@@ -1,7 +1,13 @@
 {
   "schema_version": 1,
-  "revision": 16,
+  "revision": 17,
   "entries": [
+    {
+      "path": "appearance/catalog.json",
+      "kind": "appearance",
+      "id": "appearance",
+      "sha256": "7e18866cb1102647b350cf73fd643acc02132a400a3568f0aa33609c61c3467c"
+    },
     {
       "path": "attacks/contact-strike.json",
       "kind": "attack",

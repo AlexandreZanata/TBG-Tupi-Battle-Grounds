@@ -8,6 +8,7 @@ use serde::de::{self, IgnoredAny, SeqAccess, Visitor};
 use serde::{Deserialize, Deserializer};
 use sha2::{Digest, Sha256};
 
+use super::appearance::AppearanceDefinition;
 use super::definition::{
     AttackDefinition, CreatureDefinition, MountDefinition, RegionSource, RewardDefinition,
 };
@@ -91,9 +92,10 @@ fn validate_manifest(manifest: &Manifest) -> Result<(), CatalogError> {
 
     let (mut attacks, mut creatures, mut mounts, mut regions, mut rewards, mut riders) =
         (0usize, 0usize, 0usize, 0usize, 0usize, 0usize);
-    let (mut genetics, mut onboarding) = (0usize, 0usize);
+    let (mut genetics, mut onboarding, mut appearance) = (0usize, 0usize, 0usize);
     for entry in &manifest.entries {
         match entry.kind {
+            DefinitionKind::Appearance => appearance += 1,
             DefinitionKind::Attack => attacks += 1,
             DefinitionKind::Creature => creatures += 1,
             DefinitionKind::Mount => mounts += 1,
@@ -112,6 +114,7 @@ fn validate_manifest(manifest: &Manifest) -> Result<(), CatalogError> {
         || riders != 0
         || genetics > 1
         || onboarding > 1
+        || appearance > 1
     {
         return Err(CatalogError::new(Error::InvalidTopology, "entries"));
     }
@@ -225,7 +228,8 @@ definition_headers!(
     AttackDefinition,
     RewardDefinition,
     GeneticsDefinition,
-    OnboardingDefinition
+    OnboardingDefinition,
+    AppearanceDefinition
 );
 
 pub(super) fn read_definition<T: for<'de> Deserialize<'de> + DefinitionHeader>(
