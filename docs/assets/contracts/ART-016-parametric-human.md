@@ -25,16 +25,18 @@ modules. Recipe semantics are in ADR-0047; anatomy ranges in ART-002; the skelet
 | `assets/characters/identity_human/identity.bin` | Shape targets, joint deltas, module anchors (format below). |
 | `assets/characters/identity_human/mask.png` | RGBA8 in `TEXCOORD_0`: R skin weight (1 skin, 0 garment, boot, nail), G iris, B lips, A scalp. |
 | `assets/characters/identity_human/layers.png` | Overlay masks in `TEXCOORD_1`, single channel (8-bit grey), square layers stacked vertically (`width × width·N`). |
-| `assets/equipment/identity_hair_<style>/lod0.glb`, `lod1.glb` and `assets/equipment/identity_beard_<style>/…` | One hair or beard style: one primitive skinned to `humanoid_v2` joint names (`head`, `neck`, `spine_03` carry weight), one alpha-clipped (`MASK`) single-sided material whose `baseColorTexture` is authored near white so the material colour sets the hue. LOD 1 has no strand cards. |
+| `assets/equipment/identity_hair_<style>/lod0.glb`, `lod1.glb` and `assets/equipment/identity_beard_<style>/…` | One hair or beard style: up to two primitives skinned to `humanoid_v2` joint names (`head`, `neck`, `spine_03` carry weight), the strand atlas (`identity_hair`) and the fur tile (`identity_fur`) where the style has fur layers; each an alpha-clipped (`MASK`) single-sided material whose `baseColorTexture` is authored near white so the material colour sets the hue, times a vertex colour (`COLOR_0`) whose RGB shades each layer and whose alpha thins it. LOD 1 has no strand cards and no scalp fur. |
 
 Registry entries: `identity_human` (type `character`) and one entry per module (type `equipment`,
 `attach: {"mode": "skinned", "rigs": ["humanoid_v2"]}`; equipment never sets `rig`). Module files live
 under `equipment/` because the registry path rule is `<type dir>/<id>/lod<N>.glb` and the client loads
 `module.asset` through the registry. Provenance follows ART-014.
 
-Module budgets (Proposed): hair ≤ 6000 triangles at LOD 0, beards ≤ 3200 (2500 before the beard
-contour cut of 2026-12-05), every module ≤ 800 at LOD 1 (the ART-010 equipment ceiling). Layer-only
-styles: hair `shaved` and `buzz`; beards `none`, `light_stubble` and `heavy_stubble`.
+Module budgets (Proposed, 2026-12-05 fur layers; before them hair ≤ 6000 and beards ≤ 3200): hair ≤ 50000
+triangles at LOD 0, beards ≤ 22000, every module ≤ 1200 at LOD 1 (above the ART-010 equipment ceiling of
+800: beards keep two fur layers there), at most two materials and two primitives, and 6 MiB for all of a
+module's files. Evidence: [hair and beard fur](../../evidence/ORIGINS-CREATOR-HAIR-FUR-2026-12-05.md).
+Layer-only styles: hair `shaved` and `buzz`; beards `none`, `light_stubble` and `heavy_stubble`.
 
 ## Canonical body
 

@@ -645,7 +645,8 @@ the native targets. Record more sizes if wrapping or layout differs.
 
 [ART-016](../assets/contracts/ART-016-parametric-human.md) · Evidence: [ORIGINS-CREATOR-GROOM-2026-12-05](../evidence/ORIGINS-CREATOR-GROOM-2026-12-05.md)
 
-Same modules, catalog and anchors in the creator portrait, the explorer card portrait and the world.
+Same modules, catalog and anchors in the creator portrait, the explorer card portrait and the world. The
+fur section below supersedes the shell, sheath, tuft and budget details of these rows.
 
 | Affected case | Shared presentation | Linux reference | Windows | Desktop web |
 |---|---|---|---|---|
@@ -655,6 +656,23 @@ Same modules, catalog and anchors in the creator portrait, the explorer card por
 | Beards | Beard shells are cut along the style's contour instead of stopping at whole triangles, thin out toward their edge and end in strand tips, so no jagged or pasted edge shows on the cheek, jaw or neck. The mouth stays clear. Full and short boxed beards carry more tufts, the long beard hangs in a tapering mass, and the sideburns style continues the hairline's sideburn down the front of the ear, narrowing toward the lobe. Under every geometry beard the stubble reaches about 5 mm past it at falling density. LOD 0 budget 3200 triangles (Proposed, ART-016). | Asset Lab captures of the 11 beard styles, front, three-quarter and side | Pending | Pending |
 | Stubble and brows | Light stubble is a sparse shadow of short hairs; heavy stubble a dense, darker growth with a feathered edge and no pale holes at the mouth corners. Brows start thin at the nose and fill out toward the arch, broken into hairs instead of a flat stroke. Both take the hair colour. | Asset Lab beard captures | Pending | Pending |
 | Strand edges | Hair and beard strand cards and tips use alpha to coverage: with multisampling (the creator portrait, the Asset Lab) their edges are smoothed instead of stepped; without it (the world camera) they keep the same alpha cutoff as before. | Asset Lab captures | Pending | Pending (WebGL2 alpha to coverage unverified) |
+
+## Character creator: hair and beard fur (2026-12-05)
+
+[ART-016](../assets/contracts/ART-016-parametric-human.md) · Evidence: [ORIGINS-CREATOR-HAIR-FUR-2026-12-05](../evidence/ORIGINS-CREATOR-HAIR-FUR-2026-12-05.md)
+
+Same modules, catalog and anchors in the creator portrait, the explorer card portrait and the world. Fur
+is thin shells stacked a fraction of a millimetre apart. Each shell samples one tile of clumped hairs
+(`identity_fur`), shaded by its vertex colour and thinned by its vertex alpha under the same alpha cutoff
+and alpha to coverage as the strand cards. Inner layers are dense and dark; outer layers are sparser and
+lighter.
+
+| Affected case | Shared presentation | Linux reference | Windows | Desktop web |
+|---|---|---|---|---|
+| Beards | Every geometry beard is 4–6 fur layers rooted in the skin, cut along the style's contour, thinning toward its edge and leaving the mouth clear: no slab, plate or tuft. The long beard hangs from the whole jaw as a fur lock, its hairs running down it. The stubble under a beard is at full strength. Far LOD: two layers. | Asset Lab captures of the 9 geometry beards, front three-quarter, front, side | Pending | Pending (web phase deferred) |
+| Scalp hair | At full detail each shell is a shadowed base under 4 fur layers. On loose styles the fur is combed toward the hairline; on tied styles it is combed back from it. Near the hairline the layers sink, and a sparse ring continues 3 mm past it at the front, so hair thins out onto the skin. Tied styles carry no combed locks at the forehead. Far LOD: the bare shell. | Asset Lab captures of the 22 geometry hair styles, front three-quarter, side, back | Pending | Pending |
+| Locks, tails and long hair | Hanging locks, ponytails, the wrapped and half-tied tails and the long beard are fur locks: a shadowed core under fur tubes whose hairs run a few centimetres down them. Sections are flattened, locks are thin at the root, and waves and curls stay round. The long-hair sheet is shadowed, with its top edge under the hair. Far LOD: solid masses, as before. | Asset Lab captures, side and back | Pending | Pending |
+| Budgets and loading | Modules carry up to two materials. LOD 0 holds up to 50,000 triangles for hair and 22,000 for beards; LOD 1 holds up to 1,200 (Proposed, ART-016). The same GLBs load on every target. | Factory validation of all 31 modules | Pending (GPU cost and load time unmeasured) | Pending |
 
 ## Render CPU optimizations (2026-12-04)
 
