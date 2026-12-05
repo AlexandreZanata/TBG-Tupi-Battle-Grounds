@@ -3,6 +3,11 @@
 use super::{Hash, Reply, Request, StorageError, appearance_index, db, previous};
 use tokio_postgres::{Row, Transaction};
 
+/// The sign-in columns; `custom_look` tells the portal the explorer has a permanent recipe.
+const SIGNED_IN: &str = "p.character_id, p.appearance_id, p.session_digest,
+    EXISTS (SELECT 1 FROM tbg_origins.character_appearance a
+            WHERE a.world_id = 1 AND a.character_id = p.character_id) AS custom_look";
+
 pub(super) async fn apply(tx: &Transaction<'_>, req: Request) -> Result<Reply, StorageError> {
     match req {
         Request::LoginHash(email) => {
@@ -23,12 +28,12 @@ pub(super) async fn apply(tx: &Transaction<'_>, req: Request) -> Result<Reply, S
             session,
         } => {
             // Recheck the exact PHC after the off-lock Argon2 verification, fencing password resets.
-            let row=tx.query_opt("SELECT character_id,appearance_id,session_digest FROM tbg_origins.preview_accounts WHERE email=$1 AND password_phc=$2 FOR UPDATE",
+            let row=tx.query_opt(&format!("SELECT {SIGNED_IN} FROM tbg_origins.preview_accounts p WHERE email=$1 AND password_phc=$2 FOR UPDATE"),
                 &[&email,&phc]).await.map_err(db)?;
             signin(tx, row, session).await
         }
         Request::KeyLogin { key, session } => {
-            let row=tx.query_opt("SELECT character_id,appearance_id,session_digest FROM tbg_origins.preview_accounts WHERE key_digest=$1 FOR UPDATE",
+            let row=tx.query_opt(&format!("SELECT {SIGNED_IN} FROM tbg_origins.preview_accounts p WHERE key_digest=$1 FOR UPDATE"),
                 &[&&key[..]]).await.map_err(db)?;
             signin(tx, row, session).await
         }
@@ -42,11 +47,14 @@ pub(super) async fn apply(tx: &Transaction<'_>, req: Request) -> Result<Reply, S
             }
             let n = tx
                 .execute(
-                    // ADR-0035: the human chosen at onboarding is permanent.
+                    // ADR-0035: the human chosen at onboarding is permanent. ADR-0047: so is a
+                    // recorded recipe, which replaces the legacy preset for good.
                     "UPDATE tbg_origins.preview_accounts SET appearance_id=$1
                 WHERE character_id=$2 AND session_digest=$3 AND session_expires>now()
                   AND NOT EXISTS (SELECT 1 FROM tbg_origins.character_onboarding o
-                      WHERE o.character_id=$2 AND o.state='completed' AND o.config_version>0)",
+                      WHERE o.character_id=$2 AND o.state='completed' AND o.config_version>0)
+                  AND NOT EXISTS (SELECT 1 FROM tbg_origins.character_appearance a
+                      WHERE a.world_id=1 AND a.character_id=$2)",
                     &[&appearance, &character, &&session[..]],
                 )
                 .await
@@ -100,11 +108,13 @@ async fn signin(
     };
     let character: i64 = row.try_get(0).map_err(db)?;
     let appearance = row.try_get(1).map_err(db)?;
+    let custom_look = row.try_get("custom_look").map_err(db)?;
     tx.execute("UPDATE tbg_origins.preview_accounts SET session_digest=$1,session_expires=now()+interval '8 hours'
         WHERE character_id=$2",&[&&session[..],&character]).await.map_err(db)?;
     Ok(Reply::SignedIn {
         character,
         appearance,
+        custom_look,
         previous: previous(&row)?,
     })
 }

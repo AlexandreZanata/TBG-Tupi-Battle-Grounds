@@ -106,7 +106,8 @@ def bun(p):
 
 
 def build(p, a, style, outfit, field=None):
-    if outfit in (1, 3, 5):
+    # Outfit 6 is the Living Identity canonical: a bald scalp; hair comes from the identity modules.
+    if outfit in (1, 3, 5, 6):
         return
     female = a.get("female", 0.0)
     n = 48

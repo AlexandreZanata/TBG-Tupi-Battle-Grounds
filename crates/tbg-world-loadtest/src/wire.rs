@@ -212,7 +212,8 @@ impl Wire {
             | ServerMsg::Arsenal(_)
             | ServerMsg::Gear(_)
             | ServerMsg::Life(_)
-            | ServerMsg::Wanted(_) => {}
+            | ServerMsg::Wanted(_)
+            | ServerMsg::Appearance(_) => {}
             ServerMsg::RewardNotice(notice) => {
                 if matches!(notice.phase, RewardPhase::Committed(_)) {
                     totals.confirmed_rewards += 1;

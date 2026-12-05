@@ -1,4 +1,4 @@
-/* TBG Origins — Dino Storm Frontier Design Tokens */
+/* TBG Origins landing design tokens. */
 
 @font-face {
   font-family: "BattlegroundDisplay";
@@ -52,35 +52,45 @@
 }
 
 :root {
-  --bg-void: #0b0805;
-  --bg-leather: #140f0a;
-  --bg-panel: rgba(24, 17, 11, 0.92);
-  --bg-panel-solid: #1a130c;
-  --bg-card: #221810;
-  --bg-card-hover: #2c1f14;
+  /* Surfaces: a deep forest night, warmed toward leather. */
+  --bg-void: #090b08;
+  --bg-deep: #0d100c;
+  --bg-leather: #13160f;
+  --bg-panel: rgba(18, 21, 15, 0.86);
+  --bg-panel-solid: #161a12;
+  --bg-card: #1a1e15;
+  --bg-card-hover: #20251a;
 
-  --brass-bright: #ffdd82;
-  --brass-gold: #e4ab3f;
-  --brass-mid: #b37320;
+  /* One amber accent, used sparingly. */
+  --brass-bright: #ffd98a;
+  --brass-gold: #e8b04a;
+  --brass-mid: #b9802a;
   --brass-dark: #5e3c11;
+  --moss: #8fb36a;
   --crimson: #c63d2b;
   --emerald: #3a8b56;
 
-  --text-parchment: #f7edda;
-  --text-warm: #cbb796;
-  --text-muted: #98856b;
+  --text-parchment: #f4ecdb;
+  --text-warm: #cdbfa3;
+  --text-muted: #948a76;
 
-  --border-brass: 1px solid rgba(228, 171, 63, 0.38);
-  --border-brass-strong: 2px solid rgba(228, 171, 63, 0.72);
-  --shadow-deep: 0 24px 60px rgba(0, 0, 0, 0.65);
-  --shadow-gold: 0 0 28px rgba(228, 171, 63, 0.22);
+  --line: rgba(244, 236, 219, 0.08);
+  --line-strong: rgba(244, 236, 219, 0.16);
+  --border-brass: 1px solid rgba(232, 176, 74, 0.38);
+  --border-brass-strong: 2px solid rgba(232, 176, 74, 0.72);
+  --shadow-deep: 0 30px 80px rgba(0, 0, 0, 0.6);
+  --shadow-card: 0 14px 40px rgba(0, 0, 0, 0.45);
+  --shadow-gold: 0 10px 34px rgba(232, 176, 74, 0.28);
 
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
 
   --font-display: "BattlegroundDisplay", Georgia, serif;
   --font-sans: "BattlegroundSans", system-ui, -apple-system, sans-serif;
 
-  --container-max: 1220px;
+  --container-max: 1240px;
+  --header-h: 72px;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }

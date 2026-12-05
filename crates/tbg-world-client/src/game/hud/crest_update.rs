@@ -1,13 +1,14 @@
 //! Runtime updates for the top-left crest, controls drawer, compass, and transient alerts.
 
 use bevy::{prelude::*, ui::RelativeCursorPosition, window::PrimaryWindow};
-use tbg_world_core::RegionId;
+use tbg_world_core::{RegionId, content::DefinitionKind};
 use tbg_world_protocol::{EntityLife, ResultCode, RewardPhase, TransferPhase};
 
 use super::crest::{ControlsDrawer, CrestNodes, HelpToggleButton};
 use super::theme::{READY_FILL, RELOAD_FILL, status_label};
 use super::{ControlsHelpOpen, HudWeaponIcons};
 use crate::assets::{AssetCatalog, AssetInstance, CatalogState, InstanceState};
+use crate::frontier_ui::{HEALTH, MOUNT_HEALTH};
 use crate::game::{ClientStatus, GameCatalog, GameFrame, i18n};
 
 /// Toggle the collapsible `[H]` controls reference card via button or `H` key.
@@ -71,7 +72,7 @@ pub(super) fn update_crest(
             0.0
         };
         let wanted = ratio * 100.0;
-        let previous = match crest.hp_fill.width {
+        let previous = match crest.hp_fill.0.width {
             Val::Percent(value) => value,
             _ => wanted,
         };
@@ -80,7 +81,13 @@ pub(super) fn update_crest(
         } else {
             previous + (wanted - previous) * (1. - (-12. * delta).exp())
         };
-        crest.hp_fill.width = percent(shown);
+        crest.hp_fill.0.width = percent(shown);
+        let mounted = gameplay
+            .0
+            .definition_id(player.content_ref)
+            .is_some_and(|definition| definition.kind == DefinitionKind::Mount);
+        let fill = if mounted { MOUNT_HEALTH } else { HEALTH };
+        crest.hp_fill.1.set_if_neq(BackgroundColor(fill));
         let hp_str = if player.life == EntityLife::Defeated {
             i18n::tr(locale, i18n::TextKey::DefeatedRespawning).to_owned()
         } else {

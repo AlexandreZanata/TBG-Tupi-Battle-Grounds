@@ -59,12 +59,56 @@ Every wild animal and every owned dinosaur is an individual. The server draws fo
 - **Without a dinosaur.** An explorer who owns no dinosaur plays on foot: it walks, uses passages and fights with ranged weapons, and its defeats grant no animal experience. The server never replaces a missing dinosaur.
 - **Characters from before this rule** keep everything. Their coats become individuals once, at their next login.
 
+## Proposed — Living Identity replication (ADR-0047)
+
+- **Permanent custom look.** A new explorer records its custom look with its starters; an existing explorer may record one once, changing nothing else it owns. The look never changes gameplay (C011-I07) and, once recorded, replaces the legacy human for good.
+- **Appearance notices.** A client receives each custom look in its view once per entity and revision, at most **eight appearance notices per session per tick**, oldest sighting first; the rest follow on later ticks (**Proposed**, C006-I08).
+
 ## Proposed — Authoritative Space Blocking & Multi-Ring Dismount (MOTION08–MOTION10)
 
 - **Body separation margin (`BODY_MARGIN_CM`)**: `4 cm` minimum horizontal clearance between blocking body colliders (`MountedPlayer`, `OnFootPlayer`, `ParkedMount`, `FarmCreature`, `HostileCreature`). `DecorativeEntity` never blocks.
 - **Sweep-and-Slide**: Deterministic integer displacement tries full step -> tangential circular slide (`82%` speed) -> axis-aligned slide, guaranteeing zero penetration, zero tunneling, and zero jitter.
 - **Anti-blocking safeguards**: Passage triggers, arrival spawn pads, Casa da Montaria yard, and disconnected characters in disconnect grace never deadlock live player movement.
 - **Multi-ring dismount landing**: Evaluates 8 deterministic directions across two rings (`dismount_offset_cm` and `dismount_offset_cm + 55 cm`), requiring both static walkability and `point_clear_of_bodies` so a dismounting rider never lands inside another player, mount, creature, or obstacle.
+
+## Proposed — Dynamic Body Contact (MOTION11, ADR-0044)
+
+Replaces MOTION08 circles between living bodies when `content/physics/bodies.json` sets `contact.mode` to `dynamic`. `legacy` (or no physics entry) restores MOTION08–09 exactly. All values are experimental (**Proposed**).
+
+- **Contact volumes.** Every living body is one to three capsules along its facing, measured offline from its model. Examples:
+  - Explorer on foot: a 20 cm circle.
+  - Adult Raptor: torso r 29 cm plus head.
+  - Toxodon: torso r 57 cm, 156 cm long, plus head.
+  - Tyrannosaurus Rex: three capsules including the tail.
+- **Mass and mobility.** Mass in kg, mobility, resistance and friction in ‰, and a per-tick push cap. Examples:
+
+  | Body | Mass | Mobility / resistance / friction | Push cap |
+  |---|---|---|---|
+  | Explorer on foot | 80 kg | 1000 / 200 / 300 ‰ | 4 cm |
+  | Starter Raptor (young / adult / alpha) | 250 / 380 / 550 kg | 1000 / 300 / 250 ‰ | 6 cm |
+  | Capybara | 50 kg | | |
+  | Toxodon | 1,100 kg | | |
+  | Tyrannosaurus Rex | 7,000 kg | 500 / 700 / 400 ‰ | 3 cm |
+  | Ancestral Brontosaurus | 15,000 kg | | 2 cm |
+  | Service NPC | 75–85 kg | 300 ‰ mobility | |
+
+  A ridden mount adds the rider's 80 kg. A parked mount is anchored (0 % mobility), so nobody can drag someone else's mount away. Mass never decreases with Evolution, and genes never change any of these values.
+- **Solver.**
+  - Broad-phase cell 256 cm.
+  - 3 iterations with early exit, 2 cm skin.
+  - Push boost up to 3× by mass ratio.
+  - No bounce, sliding allowed, never through walls, never through bodies.
+  - A yielding body pressing into another slides along its surface at up to 82 % of its step, so walkers sidestep each other and round a parked mount as they did under MOTION08.
+  - Fauna still steer around bodies, measured on contact volumes.
+- **Pushing is not combat.** A push never damages, never counts as an attack or a crime, never changes facing and never sends anyone through a passage.
+- **Service NPCs** may be nudged up to 60 cm off their work path and recover 2 cm per tick.
+- **Chokepoints.** Explorers stay ghosts in passages, the stable yard and arrival pads, so nobody can block them.
+- **Reach is unchanged.** An attack also reaches a body pressed against its own contact volume when the gap between the volumes is within its range. A charge hits whatever its body runs into.
+- **Visible weight.** Stat panels show the same profile masses the contact pass uses, so a player can see who will push whom. Weight is display only and never feeds combat, Energy, the shop or rewards.
+  - The target plate shows a creature's weight. For a followed explorer, it shows the weight of the whole set.
+  - The dinosaur attributes panel (K) shows the form's weight and its weight with the rider.
+  - The crest shows the explorer's own 80 kg and, while riding, the weight of the set with the mount.
+  - Every individual of a form weighs the same; genes and rarity never change weight.
 
 ## Proposed — Dual Mounted Combat & Auto-Farm (ADR-0030)
 

@@ -12,6 +12,7 @@ use super::{
     GameCatalog, Link, Session,
     orders::{Order, Orders},
     send,
+    settings::SettingsState,
     sync::ClientSync,
 };
 
@@ -26,14 +27,15 @@ pub(super) fn input(
     keys: Res<ButtonInput<KeyCode>>,
     window: Query<&Window, With<PrimaryWindow>>,
     catalog: Res<GameCatalog>,
+    settings: Res<SettingsState>,
     mut session: ResMut<Session>,
     mut orders: ResMut<Orders>,
     mut mounting: ResMut<Mounting>,
     mut link: NonSendMut<Link>,
 ) {
     let focused = window.single().is_ok_and(|window| window.focused);
-    let pressed =
-        (focused && keys.just_pressed(KeyCode::KeyF)) || std::mem::take(&mut mounting.requested);
+    let pressed = (focused && !settings.open && keys.just_pressed(KeyCode::KeyF))
+        || std::mem::take(&mut mounting.requested);
     let ready = orders.mount_ready && matches!(orders.order, Order::MountAt(_));
     if !pressed && !ready {
         return;

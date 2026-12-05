@@ -11,6 +11,7 @@ use tbg_world_protocol::EntityLife;
 
 use super::{
     ConfirmedShot, PresentedTravel,
+    contact_reaction::{Build, ContactReaction},
     cues::{Cue, CueKind, PresentationCues},
     effects::ImpactTiming,
     locomotion::Locomotion,
@@ -64,6 +65,8 @@ pub(super) struct AvatarTarget {
     pub action_seq: u16,
     pub confirmed_shot: Option<ConfirmedShot>,
     pub appearance: u8,
+    /// ADR-0047: the recipe a custom-look explorer wears, once the authority has sent it.
+    pub look: Option<tbg_world_core::CharacterAppearance>,
     pub rider: super::RiderFrame,
 }
 
@@ -84,6 +87,9 @@ pub(super) struct AvatarState {
     pub yaw: f32,
     pub yaw_rate: f32,
     lean: f32,
+    /// Planar displacement per second this frame, pushes included (ADR-0044).
+    frame_velocity: Vec2,
+    contact: ContactReaction,
     pub scale: f32,
     /// Seconds spent below travelling speed; long rests switch to Graze.
     pub still_for: f32,
@@ -119,6 +125,8 @@ impl AvatarState {
             yaw: target.server_yaw,
             yaw_rate: 0.0,
             lean: 0.0,
+            frame_velocity: Vec2::ZERO,
+            contact: ContactReaction::default(),
             scale: target.scale,
             still_for: 0.0,
             last_hp: target.hp,
@@ -138,6 +146,12 @@ impl AvatarState {
         let prev_speed = self.speed;
         self.discontinuity = self.sampled.cut != target.travel.cut
             || self.shown.distance(target.position) > TELEPORT_M;
+        let moved = target.position - self.shown;
+        self.frame_velocity = if self.discontinuity {
+            Vec2::ZERO
+        } else {
+            Vec2::new(moved.x, moved.z) / dt
+        };
         self.shown = target.position;
         self.reversed = false;
         if self.discontinuity {
@@ -149,6 +163,7 @@ impl AvatarState {
             self.yaw = target.server_yaw;
             self.yaw_rate = 0.0;
             self.lean = 0.0;
+            self.contact.reset();
         } else {
             self.step_distance =
                 (target.travel.distance_m - self.sampled.distance_m).max(0.0) as f32;
@@ -248,6 +263,7 @@ pub(super) fn present(
     impacts: Res<ImpactTiming>,
     look: Res<super::camera_mode::Look>,
     mut cues: ResMut<PresentationCues>,
+    cameras: Query<&Transform, With<WorldCamera>>,
     mut avatars: Query<
         (
             &AvatarTarget,
@@ -264,6 +280,7 @@ pub(super) fn present(
         return;
     }
     let now = time.elapsed_secs();
+    let eye = cameras.iter().next().map(|camera| camera.translation);
     for (target, mut state, mut transform, locomotion) in &mut avatars {
         let was_defeated = state.visual_life == EntityLife::Defeated;
         state.follow(target, dt, impacts.waiting(target.key, now));
@@ -290,7 +307,10 @@ pub(super) fn present(
             state.turn(desired, dt);
         }
         state.scale += (target.scale - state.scale) * (1.0 - (-dt * 2.5).exp());
-        let mut rotation = Quat::from_rotation_y(state.yaw) * Quat::from_rotation_z(state.lean);
+        react_to_contact(&mut state, target, eye, look.first, dt);
+        let mut rotation = Quat::from_rotation_y(state.yaw)
+            * Quat::from_rotation_z(state.lean)
+            * state.contact.rotation();
         // Without an authored Death clip the body still lies down.
         if state.visual_life == EntityLife::Defeated && locomotion.is_some_and(|l| l.fallback_death)
         {
@@ -324,6 +344,37 @@ pub(super) fn present(
             transform.scale.y *= 1.0 - 0.025 * state.load_spring;
         }
     }
+}
+
+/// ADR-0044 contact reaction: off in first person (the view and aim stay level), for
+/// the defeated and beyond the procedural Animation LOD tiers.
+fn react_to_contact(
+    state: &mut AvatarState,
+    target: &AvatarTarget,
+    eye: Option<Vec3>,
+    first_person: bool,
+    dt: f32,
+) {
+    let distance = eye.map_or(0.0, |eye| eye.distance(state.shown));
+    let tier = super::secondary_motion::AnimLodTier::classify(target.local, distance);
+    if (first_person && target.local)
+        || state.visual_life == EntityLife::Defeated
+        || tier == super::secondary_motion::AnimLodTier::Far
+    {
+        state.contact.reset();
+        return;
+    }
+    let build = if target.on_foot {
+        Build::OnFoot
+    } else if target.saddled {
+        Build::Mount
+    } else {
+        Build::Animal
+    };
+    let (velocity, yaw, scale) = (state.frame_velocity, state.yaw, state.scale);
+    state
+        .contact
+        .update(velocity, target.server_yaw, yaw, build, scale, dt);
 }
 
 pub(super) fn follow_transform(local: Vec3) -> Transform {
@@ -362,6 +413,7 @@ mod tests {
             action_seq: 0,
             confirmed_shot: None,
             appearance: 0,
+            look: None,
             rider: Default::default(),
         }
     }

@@ -251,7 +251,7 @@ an owner decision.
   before encoding. A borrowing encoder for the same bytes removes one
   allocation and copy per view per publish. The wire is unchanged, but the
   protocol crate's API changes.
-- **Delta snapshots** (from the crowd-CPU front, in
-  `docs/perf/SNAPSHOT-DELTA-PROPOSAL.md` on `perf/origins-crowd-cpu`):
-  send only what changed since the client's last acknowledged snapshot,
-  for about 60–70 % less egress. This changes the wire.
+- **Delta snapshots** (from the crowd-CPU front,
+  [SNAPSHOT-DELTA-PROPOSAL](../SNAPSHOT-DELTA-PROPOSAL.md)): send only
+  what changed since the last snapshot the same connection wrote, for about
+  60–70 % less egress. This changes the wire.

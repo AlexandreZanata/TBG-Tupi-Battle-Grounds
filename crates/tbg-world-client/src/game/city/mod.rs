@@ -13,7 +13,7 @@ use bevy::{
     ecs::system::SystemParam, prelude::*, ui::RelativeCursorPosition, window::PrimaryWindow,
 };
 pub(super) use forge::update as chimney_smoke;
-pub(super) use panel::{paint, setup, text as panel_text};
+pub(super) use panel::{Button as CounterButton, paint, setup, text as panel_text};
 use tbg_world_core::{
     Position, RegionId, Reputation,
     content::{RegionDefinition, ServiceAvailability, SettlementService},

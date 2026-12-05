@@ -168,18 +168,29 @@ def face_uv(point):
     return (0.5 + atan2(x, 0.004 - y) / tau, max(0.0, min(1.0, (z - 1.50) / 0.255)))
 
 
-def globe(patch, anatomy, side):
+GLOBE_ANGLES = (0.08, 0.25, 0.405, 0.44, 0.70, 1.18, 1.65, 2.37, 3.03)
+GLOBE_SEGMENTS = 22
+
+
+def globe_coords(side):
+    """Source-space rings of one eye's globe, corneal pole first (the Living Identity targets refit them)."""
     center = np.array([side * 0.30775, 7.28415, 1.24535])
-    # Corneal pole, limbus and sclera are independent of both lids.
     rings = []
-    segments = 22
-    for angle in (0.08, 0.25, 0.405, 0.44, 0.70, 1.18, 1.65, 2.37, 3.03):
-        t = np.arange(segments) * tau / segments
+    for angle in GLOBE_ANGLES:
+        t = np.arange(GLOBE_SEGMENTS) * tau / GLOBE_SEGMENTS
         r = 0.141 * sin(angle)
         anterior = 0.147 * cos(angle) + 0.004 * max(0, 1 - angle / 0.48) ** 2
-        coords = center + np.column_stack(
-            (r * np.cos(t), r * np.sin(t), np.full(segments, anterior))
-        )
+        rings.append(center + np.column_stack(
+            (r * np.cos(t), r * np.sin(t), np.full(GLOBE_SEGMENTS, anterior))
+        ))
+    return rings
+
+
+def globe(patch, anatomy, side):
+    # Corneal pole, limbus and sclera are independent of both lids.
+    rings = []
+    segments = GLOBE_SEGMENTS
+    for coords in globe_coords(side):
         rings.append([patch.point(point, "head") for point in fit(coords, anatomy)])
     for j, (a, b) in enumerate(zip(rings, rings[1:])):
         for i in range(segments):

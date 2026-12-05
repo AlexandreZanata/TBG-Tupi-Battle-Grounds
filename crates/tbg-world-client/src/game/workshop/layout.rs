@@ -4,14 +4,14 @@
 use super::{Mode, WorkshopButton, WorkshopUi, armory, held, text};
 use crate::game::{
     GameCatalog, GameFrame, city,
-    counter_kit::{BAD, CARD, GOLD, GOOD, INK, MUTED, PAPER, Ui, rarity},
+    counter_kit::{BAD, CARD, GOLD, GOOD, MUTED, PAPER, Ui, rarity},
     hunter_bag::{item_icon, item_notes, item_title, tr},
     i18n::{Locale, UiFont},
 };
 use bevy::prelude::*;
 use tbg_world_protocol::{CraftReceipt, CraftRecipe, CraftView};
 
-const ROWS: usize = 6;
+const ROWS: usize = 5;
 
 fn inputs(recipe: &CraftRecipe) -> impl Iterator<Item = (&str, u16)> {
     recipe
@@ -24,8 +24,18 @@ fn recipe_line(ui: &mut Ui, parent: Entity, view: &CraftView, i: usize, on: bool
     let l = ui.l;
     let r = &view.recipes[i];
     let line = ui.line(parent, WorkshopButton::Select(i as u8), on);
-    let left = ui.row(line, 8.);
-    ui.image(left, item_icon(&r.output.item_id), 30.);
+    let left = ui.node(
+        line,
+        Node {
+            width: percent(55.),
+            min_width: px(0),
+            align_items: AlignItems::Center,
+            column_gap: px(8),
+            ..default()
+        },
+        Color::NONE,
+    );
+    ui.trade_image(left, item_icon(&r.output.item_id), 44., 2.);
     let names = ui.col(left, 1., Val::Auto);
     let title = format!(
         "{} × {}",
@@ -41,7 +51,7 @@ fn recipe_line(ui: &mut Ui, parent: Entity, view: &CraftView, i: usize, on: bool
         str::to_owned,
     );
     ui.label(names, facts, 11., MUTED);
-    let right = ui.col(line, 2., Val::Auto);
+    let right = ui.col(line, 2., percent(43.));
     let needs = ui.goods(right, inputs(r));
     let ready = r.status == 0
         && r.inputs
@@ -93,7 +103,7 @@ fn ingredients(ui: &mut Ui, parent: Entity, view: &CraftView, recipe: &CraftReci
         let need = u32::from(g.quantity) * u32::from(batch);
         let have = u32::from(held(view, &g.item_id));
         let row = ui.row(parent, 8.);
-        ui.image(row, item_icon(&g.item_id), 24.);
+        ui.trade_image(row, item_icon(&g.item_id), 38., 2.);
         let short = need.saturating_sub(have);
         let caption = if short > 0 {
             format!(
@@ -127,7 +137,7 @@ fn detail(ui: &mut Ui, parent: Entity, state: &WorkshopUi, view: &CraftView, pen
     };
     let product = &recipe.output.item_id;
     let head = ui.row(parent, 10.);
-    ui.image(head, item_icon(product), 52.);
+    ui.trade_image(head, item_icon(product), 92., 5.);
     let names = ui.col(head, 2., Val::Auto);
     ui.label(names, item_title(l, product), 17., GOLD);
     let kind = text::category(l, recipe.category);
@@ -194,7 +204,7 @@ fn receipt_line(ui: &mut Ui, parent: Entity, r: &CraftReceipt) {
     };
     let line = ui.node(parent, node, CARD);
     let left = ui.row(line, 8.);
-    ui.image(left, item_icon(&r.output.item_id), 26.);
+    ui.trade_image(left, item_icon(&r.output.item_id), 40., 2.);
     let names = ui.col(left, 1., Val::Auto);
     // ECO04: a service names what it did to the weapon.
     let made = match r.operation {
@@ -270,7 +280,7 @@ fn produced(ui: &mut Ui, parent: Entity, view: &CraftView) {
             ..default()
         };
         let line = ui.node(parent, node, CARD);
-        armory::render(ui, line, card.weapon_id, 96.);
+        armory::render(ui, line, card.weapon_id, 128., 4.);
         let names = ui.col(line, 2., Val::Auto);
         let level = if card.upgrade > 0 {
             format!(" +{}", card.upgrade)
@@ -302,7 +312,7 @@ fn produced(ui: &mut Ui, parent: Entity, view: &CraftView) {
         ..default()
     };
     let card = ui.node(parent, node, CARD);
-    ui.image(card, item_icon(&r.output.item_id), 40.);
+    ui.trade_image(card, item_icon(&r.output.item_id), 66., 4.);
     let names = ui.col(card, 1., Val::Auto);
     let made = format!(
         "+{} {}",
@@ -340,30 +350,8 @@ pub(super) fn paint(
         assets,
         l,
     };
-    let panel = ui.node(
-        root,
-        Node {
-            width: px(860),
-            max_width: vw(94.),
-            margin: UiRect::top(px(60)),
-            padding: UiRect::all(px(16)),
-            row_gap: px(10),
-            border: UiRect::all(px(1)),
-            flex_direction: FlexDirection::Column,
-            ..default()
-        },
-        INK,
-    );
-    let top = ui.node(
-        panel,
-        Node {
-            width: percent(100),
-            justify_content: JustifyContent::SpaceBetween,
-            align_items: AlignItems::Center,
-            ..default()
-        },
-        Color::NONE,
-    );
+    let panel = crate::game::counter_kit::dialog(ui.cmd, root, 920., 68.);
+    let top = ui.header(panel);
     let heading = ui.row(top, 10.);
     let (icon, name) = if state.artisan {
         (
@@ -383,7 +371,7 @@ pub(super) fn paint(
     };
     ui.image(heading, icon, 30.);
     let names = ui.col(heading, 1., Val::Auto);
-    ui.label(names, name, 21., GOLD);
+    ui.title(names, name);
     let who = context.building(game).map_or_else(String::new, |s| {
         format!("{}  ·  {}", s.npc.name, city::panel_text(l, &s.npc.role))
     });
@@ -398,7 +386,10 @@ pub(super) fn paint(
         tr(l, "Histórico", "History")
     };
     let toggle = WorkshopButton::History(!state.history);
-    ui.button(top, caption, Some(toggle), state.history);
+    let actions = ui.row(top, 7.);
+    ui.button(actions, caption, Some(toggle), state.history);
+    ui.close(actions);
+    let panel = crate::game::counter_kit::dialog_body(ui.cmd, root, panel);
     let view = frame.workshop.as_deref().filter(|v| !v.station.is_empty());
     let Some(view) = view else {
         let wait = if state.artisan {

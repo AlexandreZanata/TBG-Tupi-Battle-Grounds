@@ -8,6 +8,7 @@ complete. Earlier browser measurements and pending columns below are historical.
 
 | Case | Shared presentation | Reference evidence |
 | --- | --- | --- |
+| Illustrated desktop login | The launcher crops the Full HD cover to fill the viewport and centers the menu and sign-in panels on both axes. A neutral gray overlay at 60% opacity sits between the cover and the live portrait and form on the two account registration pages. Later onboarding uses the existing scenery. Asset packages without the cover use the existing launcher layout. Consolidated 0.9.0 with the Ancestral Frontier panels: on the cover the panel keeps the Frontier surface, border and shadow, is centered horizontally and keeps the 44 px clearance above the footer; the Frontier logo and the right-hand darkening appear only over the frontier scenery, never over the cover. | Linux menu checked at 1280 × 720 and 1920 × 1080. Full HD sign-in and registration navigation checked. Windows pending. [Capture and validation evidence](../evidence/ILLUSTRATED-LOGIN.md) |
 | Connection and recovery | HUD shows connecting, region readiness, connection loss and reconnect action. Unknown transport errors use bounded text. | Linux connected HUD and recovery captured. Windows and web pending. |
 | Region and camera | Catalog terrain and static obstacles in centimeters converted to meters. Elevated camera tracks the local actor. | Linux capital, local camera and obstacles captured. Windows and web pending. |
 | Local mounted movement | Placeholder supplied by the asset registry. Shared centimeter prediction uses the core collision rule, with authoritative correction and facing. | Linux two-player keyboard movement captured. Matched timing and other targets pending. |
@@ -470,6 +471,53 @@ Every human is rebuilt on the `humanoid_v2` rig (three joints per digit) and eve
 | First-person framing | The carrying palm stays inside the frame around the sight line during reload and recoil excursions (an auto-hunt aimed off-camera keeps its natural placement), and reload or recoil turns are damped to 40 % so the stock never swings into the eye; a view switch glides between the shoulder and eye placements with the camera. | Live first-person hunt in the evidence document | Pending | Pending (web phase deferred) |
 | LOD | Finger posing and component motion run for local, near and mid bodies; far bodies keep the clip's fingers. | Same | Pending | Pending (web phase deferred) |
 
+### Weapon Contact Solver V2 (ART-015 0.2.0, Proposed)
+
+Holding, aiming, firing and reloading the seven ranged weapons are corrected in the shared client solver and the shared profile data, so every holder (local first person, local third person, remote players, mounted and on foot) changes the same way on every target. Wrists and elbows stay inside anatomical limits, and twist is shared with the forearm. Each arm keeps its elbow configuration from frame to frame. Fingers close only once the palm has reached a contact; a hand moving between two holds rides a short arc off the weapon and opens on the way, except a hand drawing a string, which keeps it; a hand fetching an unmodelled arrow, bolt or cartridge travels relaxed. The long guns are lowered to load with the butt by the feet. The shot's kick builds over the first tenth of the cooldown instead of in one frame. Damage, range, cadence, reload time and every authoritative tick are unchanged. Evidence: `docs/evidence/ORIGINS-WEAPON-CONTACT-V2.md`.
+
+| Affected case | Shared presentation | Linux reference | Windows | Desktop web |
+|---|---|---|---|---|
+| Aim and hold (all seven weapons) | Carrying and support palms meet their grip frames; wrists inside flexion, extension, deviation and twist limits; the bow hand on the riser and the draw hand at the anchor. | Pose Lab sweep and Contact Validator V2 tables in the evidence document | Pending | Pending (web phase deferred) |
+| Shot | Kick builds over 10 % of the cooldown and recovers by its end; the trigger finger squeezes for the first 12 %. | Same | Pending | Pending (web phase deferred) |
+| Reload choreography | Long guns are grounded to load (cartridge at the belt, pour, ram, prime, cock), the crossbow string is spanned and the bolt laid in the groove, the pistol breaks open at the breech with a pouch at the front of the belt, and bows reach to the back and nock on the string. The steps follow the authoritative reload phase, and the foley markers move with their steps. | Same, and live recordings | Pending | Pending (web phase deferred) |
+| First person | Same body and weapon solve as third person; only the eye-relative sight placement and the existing 40 % turn damping differ. | Live first-person recording | Pending | Pending (web phase deferred) |
+| Mounted | Same solve; the weapon is kept out of the rider's body and the mount's torso volume. | Live mounted recording | Pending | Pending (web phase deferred) |
+
+### Mounted rest arms (rider rest fix, ART-015 0.2.0, Proposed)
+
+At mounted rest, the hand on the saddle horn is placed by the same anatomical arm solver as the weapon hands. That solver keeps the wrist in range and remembers the arm's configuration, and the elbow keeps the riding clip's bend, out to the side, so the arm no longer folds into the trunk. When a shot or a reload ends, or an aim starts, the support palm travels between the forend and the horn in 0.32 s instead of jumping in one frame. The hand on the horn is the one not carrying a weapon: beside a bow it is the right hand. A bow rests upright in the left hand, in front of the left thigh (the weapon profile's new `rest` carry), instead of lying across the lap. Long guns, the pistol and the crossbow rest where the riding clip holds them, as before; *Rest poses and arm clearance* below now gives every weapon its own carry. Damage, range, cadence, reload time and every authoritative tick are unchanged. Evidence: `docs/evidence/ORIGINS-RIDER-REST-DIAGNOSIS.md` (*Fix*).
+
+| Affected case | Shared presentation | Linux reference | Windows | Desktop web |
+|---|---|---|---|---|
+| Mounted rest, every weapon and unarmed | Support arm out of the trunk, elbow out at the side, palm on the saddle horn. | Pose Lab rest captures before and after, and the mesh probe, in the evidence document | Pending | Pending (web phase deferred) |
+| Shot or reload ending, aim starting (mounted) | The support palm travels between the forend and the horn in 0.32 s, at most 4 m/s, on a path bowed out in front of the chest; the fingers open on the way and close where the palm arrives. | Pose Lab fade frames before and after | Pending | Pending (web phase deferred) |
+| Bows (mounted) | Right hand on the horn; the bow upright in the left hand in front of the left thigh, clear of the leg and the mount; it eases out as an aim starts and back in after. | Same | Pending | Pending (web phase deferred) |
+| Remote riders | Same solve on their animation LOD cadence. | Not captured | Pending | Pending (web phase deferred) |
+
+### Rest poses and arm clearance (ART-015 0.2.0, Proposed)
+
+Every weapon has its own rest carry, standing and seated, from its presentation profile (`rest`): bows lowered at the left side, away from the trunk, limbs near upright; the crossbow and long guns in both hands on foot at a low port (muzzle across to the left and a little raised, so the stock drops under the carrying forearm); seated, the crossbow on the right thigh with the prod pointing out of the body, and long guns upright on the right thigh, clear of the face and the mount's neck; the pistol at the right side, muzzle to the ground, and seated on the right thigh. Each carry has idle, walk and run variants blended with the gait, a breath lift and a discreet stride sway. Both arms are guarded by capsule volumes (thorax, abdomen, hips, shoulders, neck, head, the other arm, and the mount's torso and neck): the upper arm and forearm, not only the hand, are kept out of them by the elbow swivel, a limited shoulder shrug and a small shift of the carry, with hysteresis and smoothing; hands may rest on the horn, the weapon and the thigh. Shots, reloads, aims, damage, range, cadence and every authoritative tick are unchanged. Evidence: `docs/evidence/ORIGINS-REST-POSES-AND-ARM-CLEARANCE.md`.
+
+| Affected case | Shared presentation | Linux reference | Windows | Desktop web |
+|---|---|---|---|---|
+| On-foot rest, idle, walk and run, every weapon and unarmed | The weapon's standing carry; the support hand on the weapon for long guns and the crossbow, free beside a bow or the pistol. | Pose Lab `--play` captures and the mesh probe in the evidence document | Pending | Pending (web phase deferred) |
+| Mounted rest, idle, walk and run, every weapon and unarmed | The weapon's seated carry; the free hand on the saddle horn. | Pose Lab `--mount` captures and the mesh probe | Pending | Pending (web phase deferred) |
+| Return to rest after an aim (on foot and mounted) | The weapon eases from the aim into its carry; the support palm travels to its rest hold. | Pose Lab fade frames | Pending | Pending (web phase deferred) |
+| Arm clearance (both arms, every holder) | Elbows out of the trunk, forearms outside the body volume, shoulders shrug at most 0.12 rad and settle back once clear. | Pose Lab reports (`arm_clearance`, `shrug`) | Pending | Pending (web phase deferred) |
+| Remote riders and lower animation LODs | Same solve on their LOD cadence; no rest carry at the far LOD. | Not captured | Pending | Pending (web phase deferred) |
+
+### Bone frames and parallel rider IK (crowd CPU, 2026-12-05)
+
+The pose solvers above (rider IK with the weapon contact chain, rest carry, arm clearance and
+stance; the living layer; upper-body aim; mount follow-through and foot planting) compute the
+same bone transforms with less CPU per character. Each solve composes a bone's world frame once
+and recomposes it only after a write to that bone or an ancestor, and riders are solved on
+several threads. Evidence: [POSE-BONE-FRAMES-2026-12-05](../perf/evidence/POSE-BONE-FRAMES-2026-12-05.md).
+
+| Affected case | Shared presentation | Linux reference | Windows | Desktop web |
+|---|---|---|---|---|
+| Every rider, mount and armed or living body, every LOD | Same bone transforms. Frames are multiplied root-down, as a full walk from the root does; versus the former walk up from the bone the order of the products changed once, a rounding shift of about 1e-7 m. Riders write only their own skeleton and weapon, so the parallel solve gives each rider the pose a serial loop gives. | Unit test: frames equal a full walk bit for bit before and after writes; the pose solver's own tests; crowd runs in the evidence document | Pending | Pending (web phase deferred) |
+
 ### Human diversity pass (human family)
 
 The six humans differ in sex, height (1.62 to 1.84 m), build, age, skin, eye and hair colour, hairstyle, facial hair and resting expression, from new `humanoid_base_v1` recipe values (`female`, `age`, `brow_set`, `mouth_set`, `asymmetry`, ART-002 Proposed). Eyes gain lid margins, caruncles, sclera vessels and iris fibres; clothing gains seams, wear and dust. The `humanoid_v2` skeleton, hands, sockets, clip names and timing, gameplay and the place each character is used are unchanged, and every human stays inside the `character` budget. The same GLBs load on every target. Evidence: `docs/evidence/ORIGINS-HUMAN-DIVERSITY.md`.
@@ -488,6 +536,99 @@ F10 sends every root interface node to an inactive camera, so the world renders 
 |---|---|---|---|---|
 | F10 in game | Whole interface hidden, world unchanged; F10 restores it | Landing captures of release 0.8.0 | Pending | Pending (web phase deferred) |
 
+### Pose polish (order, clip clearance, handover & mount volumes)
+
+Eliminates 1-frame weapon attachment and first-person camera eye lag by ordering `AssetSystems::BindAttachments.after(riders::equip)` and `camera_mode::view::place` in `PostUpdate` after `PoseChainSet` and before `TransformSystems::Propagate`; clears the free left hand from the left thigh across all six humanoid rest clips (`humanoid_v2`); unifies pelvis-anchored primary-arm handovers (`HANDOVER_S = 0.45`, `CARRY_IN_S = 0.45`) and removes forend stroke snap; adds `MountProfile::upper_torso_capsule()` for Ankylosaurus carapace arm/weapon clearance while keeping wide flank capsules for leg IK; restores `arco-longo-ipe` seated forward-limb clearance and first-person `Look.blend > 0.75` face culling. Evidence: `docs/evidence/ORIGINS-POSE-POLISH.md`.
+
+| Affected case | Shared presentation | Linux reference | Windows | Desktop web |
+|---|---|---|---|---|
+| Pose chain ordering & first-person eye placement | Attachments and first-person camera read the current frame's solved bones without 1-frame lag; face geometry masked above `Look.blend > 0.75`. | `pose_order::tests` PASS (schedule graph); `camera_mode::body::tests` PASS. | Pending | Pending (web phase deferred) |
+| Standing & seated rest clearance (all 6 humans, 3 mounts, 7 weapons) | `human_base` / `relic_scout` clear body (`<= 5.0 mm`) and mounts (`0.0 mm`), `arco_longo_ipe` seated spot check `0.0 mm` arms / `0.1 mm` body / `0.0 mm` mount on `raptor_forest` and `ankylosaurus_moss`; `frontier_soldier` seated `arm_l` retains `14.9–19.0 mm` cuirass-bulge contact. | `v3-rest` (81 standing, 216 seated) + `arco-spot` summary in evidence doc; 66/66 client unit tests PASS. | Pending | Pending (web phase deferred) |
+| Aim / shot / reload / rest handovers | Unified palm fade and pelvis-anchored curves with `0.0 mm` mount contact and `<= 1.93 mm` palm-to-weapon gap on non-carbine holds. | `v3-transitions` (144 runs) in evidence doc. | Pending | Pending (web phase deferred) |
+
+### Body collision diagnostic overlay (F8, `--diagnostics`, `TBG_DIAGNOSTICS`)
+
+Diagnostic only, off by default: the system returns before drawing anything until F8 is pressed, the game starts with `--diagnostics`, or `TBG_DIAGNOSTICS` is set. Over the real models, the F8 lab draws: each entity's authoritative circle as a two-ring cylinder (cyan local, blue players, amber parked mounts, red creatures), the `BODY_MARGIN_CM` ring (amber), the bone-measured visual silhouette (green), the last server pose of the local character with a magenta drift line to the predicted pose (white), the fauna oriented `BodyBox` and its 10 cm gap box (yellow), the colossal spine capsule (orange), the client Pilot's inflated obstacle box and planned waypoints (purple). The lab panel adds the local radius, step and prediction drift, and the nearest entity's shown and server center distances, server block distance, bone touch distance and surface gap. Shared code in `crates/tbg-world-client/src/game/{collision_debug,diagnostics_overlay}.rs`; the native-only capture helper `collision_capture.rs` runs only when `TBG_COLLISION_SNAP_DIR` is set. Evidence: `docs/evidence/ORIGINS-BODY-COLLISION-AUDIT.md`.
+
+| Affected case | Shared presentation | Linux reference | Windows | Desktop web |
+|---|---|---|---|---|
+| F8 collision lab over live entities (peer, parked mount, farmer, fauna, Pilot detour) | Colliders, margins, silhouettes, drift and Pilot inflation drawn as gizmo lines at ground level; 285 px lab panel under the minimap | Captures in `docs/evidence/media/origins-body-collision-audit/` | Pending | Pending (web phase deferred) |
+| F8 off (default) | No change to any screen | Unchanged | Pending | Pending (web phase deferred) |
+
+### Dynamic Body Contact presentation (ADR-0044, MOTION11, Proposed)
+
+Living bodies now meet at their visible surfaces, and heavier bodies push lighter ones a few centimetres per tick. All positions stay authoritative. The client shows three things:
+
+- **Prediction.** The local explorer's predicted steps run the shared contact solver against the bodies of the last snapshot. Walking into another body slides along its surface, with no overshoot and snap-back; a parked mount is anchored and is rounded, never pushed. Authoritative corrections up to 60 cm glide over two ticks.
+- **Contact reactions.** A body carried sideways or backwards by a push leans into a short weight shift and a critically damped spring brings it back to balance.
+  - The lean is at most 4° of roll and 3° of pitch, scaled by intensity and direction.
+  - Mounts react at 65 % and animals at 55 % of an explorer on foot; larger Evolution forms react less.
+  - The tilt is on the root, so the rider's seat, grips, aim and reload ride along unchanged.
+  - Off for the local explorer in first person, for the defeated, and in the `Far` Animation LOD tier. No ragdoll.
+- **F8 lab.**
+  - Every body's contact capsules are drawn in cream, at two heights.
+  - Other bodies get the Pilot's yielding cost band in purple; the legacy fauna boxes are not drawn.
+  - The panel adds the edge-to-edge contact gap to the nearest body.
+  - The Pilot routes around living bodies by cost and pushes through a crowd that closes a passage.
+
+Shared code: `crates/tbg-world-client/src/game/{contact_reaction,avatar,obstacles,collision_debug,diagnostics_overlay}.rs` and `sync/{contact,prediction}.rs`. Evidence: `docs/evidence/ORIGINS-BODY-CONTACT-DYNAMIC.md`.
+
+| Affected case | Shared presentation | Linux reference | Windows | Desktop web |
+|---|---|---|---|---|
+| Explorer on foot walking into a parked raptor's flank, head-on and diagonal | Meets the flank surface (about 46 cm from the spine), then slides along it without overshoot or snap-back; the raptor does not move | Captures and videos in `docs/evidence/media/origins-body-contact/` | Pending | Pending (web phase deferred) |
+| Mounted explorer shouldering a walker aside | The walker is carried a few cm per tick and leans away, then recovers; the mount barely tilts | Same | Pending | Pending (web phase deferred) |
+| Explorer pushed by a heavy animal (toxodon, colossal) | Visible backward or sideways weight shift at most 4°, recovering in about 0.3 s | Same | Pending | Pending (web phase deferred) |
+| First-person explorer bumped | No view or aim tilt; position glides | Same | Pending | Pending (web phase deferred) |
+| F8 lab with contact capsules | Cream capsules per body, purple Pilot cost band, contact gap readout | Same | Pending | Pending (web phase deferred) |
+| Legacy rollback (`contact.mode: legacy`) | MOTION08 circles and the previous F8 drawing; nothing is pushed, a tangential slide may show the same small lean | Unchanged | Pending | Pending (web phase deferred) |
+
+#### Body weight readouts (ADR-0044, Proposed)
+
+Stat panels show each body's physics profile mass from the shared catalog (`game/body_weight.rs`).
+- Thousands are grouped per locale: "7.000 kg" in pt-BR, "7,000 kg" in en-US.
+- A ridden mount includes its rider's weight.
+- Without a physics catalog entry, every weight readout is hidden.
+
+| Affected case | Shared presentation | Linux reference | Windows | Desktop web |
+|---|---|---|---|---|
+| Target plate on a creature or animal | A 10.5 px sub-line under the HP bar, "Peso 50 kg" / "Weight 50 kg", in the plate's light-blue info colour | Pending capture | Pending | Pending (web phase deferred) |
+| Target plate while following an explorer | Sub-line "{weapon} · Peso 460 kg", then the follow hint on its own line; the plate grows one line | Pending capture | Pending | Pending (web phase deferred) |
+| Dinosaur attributes panel (K) | Sixth line, after quality and rarity: "Peso 380 kg  ·  com explorador 460 kg" | Pending capture | Pending | Pending (web phase deferred) |
+| Crest vitals block | Muted status entry between the combat timer and the healing hints: "Peso 80 kg" on foot, "Peso 80 kg  ·  com montaria 460 kg" while riding; it wraps with the other status entries | Pending capture | Pending | Pending (web phase deferred) |
+
+## Ancestral Frontier UI
+
+[Design system and scope](ANCESTRAL-FRONTIER.md) ·
+[Native validation and captures](../evidence/ANCESTRAL-FRONTIER-UI.md)
+
+| Case | Shared presentation and interaction | Linux reference | Windows |
+| --- | --- | --- | --- |
+| Configuration | A dark modal with side navigation, four direct graphics cards, persistent settings, visible close action and keyboard focus. | Graphics at 720p and 1080p. Audio and camera tabs, Low preference save and closing with Esc exercised at 720p. | Pending. |
+| Field HUD and cartography | Separate health and portrait cards, live experience, actual equipped weapon art, and a north-up minimap and full atlas with the existing region and navigation data. | Capital HUD and atlas observed at 720p and 1080p. Other regions and route execution pending. | Pending. |
+| Field dialogs and inventory | Common field surfaces and control hierarchy for city counters, inventory, mount views and explorer equipment. Merchandise uses white backing with larger icons for selected goods and recipe outputs. | Market purchase and barter panels, Forge recipes, and the satchel observed at 720p. Remaining counters and completed transactions pending. | Pending. |
+| From startup to world entry | Native home, account and first explorer setup share the same palette, typography and shipped preview assets. Existing account state and window actions determine each screen. | Home, sign-in and the unavailable-account state at 720p. Successful registration and first explorer setup pending. | Pending. |
+| Character creator (ADR-0047) | The first onboarding page. A six-tab strip (Corpo, Rosto, Cabelo, Pele, Identidade, Confirmação) stays above the scrolling panel body. Choices are wrapping chips (paints carry a pigment dot), colors are 34 px swatches, and each slider row has its name, −, an 8 px gold-on-border rail, + and a right-aligned readout (metres for height, signed offsets for face sliders). Dragging or arrow keys move the fill and readout in place without redrawing the panel. Over the portrait, a toolbar above the footer holds Frente, Lado, Costas, Rosto, Corpo inteiro, Comparar (with Limpar once a snapshot exists) and a turn-and-zoom hint. The portrait wears the draft from the parametric family; dragging on the left half turns it with eased yaw and the wheel zooms within 0.55–1.35. Confirmação lists the choices and two notices: permanent parts in gold and barber-changeable parts in grey. | Linux is the reference. Capture pending the `identity_human` assets. | Pending verification. |
+| One-time customization and recorded look (ADR-0047) | While the server reports `identity_setup: available`, the account page shows a selectable card, "Personalizar explorador ›" with a one-line note, below Jogar online. It opens the creator titled "Personalize seu explorador"; its last button reads "Salvar minha aparência". A recorded look replaces the roster human on the main menu, settings and account portrait. | Linux is the reference. Capture pending the `identity_human` assets and a server with a legacy account. | Pending verification. |
+
+Capture the configuration tabs, account and explorer flow, counter scrolling
+and both map scales at 1280 × 720 and 1920 × 1080. Compare the same locale,
+aspect ratio, effective graphics profile and authoritative scenario across
+the native targets. Record more sizes if wrapping or layout differs.
+
+## Living identity in the world (ADR-0047)
+
+[Character creator](../gameplay/CHARACTER-CREATOR.md) · [ART-016](../assets/contracts/ART-016-parametric-human.md)
+
+| Case | Shared presentation and interaction | Linux reference | Windows |
+| --- | --- | --- | --- |
+| Custom explorer body | An explorer with a recorded look renders the `identity_human` family. Height scales the whole skeleton from the ground, leg proportion lengthens thighs and shins, and the body and face sliders bake into the mesh once per look. Collider, hitbox, speed and reach stay those of every human. | Pending captures of short, tall, thin, heavy and muscular bodies at 1280 × 720. | Pending verification. |
+| Skin, face and markings | One skin material per look: tone, lip and iris colour from the catalog, and brows, stubble, scalp, scar, paint, tattoo, freckles and wrinkles as layers over the skin. A failed layer texture renders the body without overlays instead of blocking it. | Pending captures of all 16 tones and each layer kind. | Pending verification. |
+| Hair and beard | Hair and beard modules follow the body's joints and take the catalog hair colour. Shaved styles and "no beard" show no module. | Pending captures of the 24 styles and 12 beards. | Pending verification. |
+| Motion and stride | Every clip plays on every body. The pelvis keeps ground contact at any height, and stride scales with leg length so feet do not slide. | Pending walk, run, aim and rest captures on the shortest and tallest bodies. | Pending verification. |
+| Mounted explorer and weapons | The saddle seat, mount and dismount landing, aim origin, weapon rest carries and arm clearance follow the body's size and waist girth. | Pending captures on each mount with each weapon family. | Pending verification. |
+| Other players | Other players' custom looks arrive once per view entry and revision, outside movement snapshots, and render the same way as the local explorer. Without a recorded look the legacy roster human shows. | Two native clients on a loopback world: on foot, mounted, after a client restart and after an authority restart ([live captures](../evidence/media/origins-living-identity/live/)). | Pending verification. |
+| Explorer card portrait | A custom explorer's card shows its own look, rendered once into a 224 × 256 image with the roster portraits' head-and-shoulders three-quarter framing, transparent background, key and fill light and the world camera's ACES tonemapping. Legacy explorers keep their pre-rendered portrait. During a region change the portrait stays until the look is sent again. | First connection, client restart and cold shader cache captured on Linux; light levels lowered after the first capture, recapture pending. | Pending verification. |
+
 ## Render CPU optimizations (2026-12-04)
 
 Presentation is unchanged: these cut CPU work around the same commands, draws and images. Evidence: [GFX-PERF-2026-12-04](../perf/evidence/GFX-PERF-2026-12-04.md).
@@ -498,6 +639,18 @@ Presentation is unchanged: these cut CPU work around the same commands, draws an
 | Every 3D scene (vendored wgpu-core: bind-group registration once per pass, pre-pass barrier buffers only when needed, lock-free texture init check) | Same passes, draws and barriers on the GPU | Same-process stills with each change switched off for one shot: differences at the floor between unchanged shots (below 0.03% of pixels) in explorer-city, outer-forest, city-night and basin-storm | Pending | Pending (web phase deferred; the WebGL2 path uses the same wgpu-core) |
 | Point and spot light shadows (vendored bevy_pbr: one preprocessing pass per stage for all light views) | Same shadow maps; each light view's indirect build still precedes its shadow pass | city-night stills at the floor with the change switched off for one shot | Pending | Pending (web phase deferred) |
 
+## Crowd CPU per remote player (2026-12-05)
+
+Presentation is unchanged: these cut the client's CPU per remote player in a crowd and
+build the same models, plates and effects. The matching change to rider and mount poses
+(bone frames and parallel rider IK) is recorded with the pose solver it changes, under
+*Human hands and weapon presentation*. Evidence:
+[CROWD-CPU-2026-12-05](../perf/evidence/CROWD-CPU-2026-12-05.md).
+
+| Affected case | Shared presentation | Linux reference | Windows | Desktop web |
+|---|---|---|---|---|
+| Avatar models, nameplates, hit effects and rider gear in crowds | Same model per definition, same 16 plates in the same order with the same text, same hit and scale tracking, same gear | Identical by construction (same lookups, same stable sort, same set membership); crowd runs in the evidence document | Pending | Pending (web phase deferred) |
+
 ## Graphics profiles chosen from the hardware (2026-12-04)
 
 [ADR-0044](../decisions/ADR-0044-graphics-profiles-from-hardware.md) gives each profile a
@@ -507,7 +660,7 @@ measurements: [GRAPHICS-PROFILES-2026-12-04](../perf/evidence/GRAPHICS-PROFILES-
 
 | Affected case | Shared presentation | Linux reference | Windows | Desktop web |
 |---|---|---|---|---|
-| Graphics selector | Cycles "Gráficos · Auto (Baixo/Médio/Alto/Ultra)" ("Graphics · Auto (Low/Medium/High/Ultra)"), then Baixo, Médio, Alto, Ultra and back to Auto, which asks the hardware afresh. Auto is the default for a new install and for settings that stored only the former default, Alto. | Unit tests for the cycle and for settings written by older clients; panel capture pending | Pending | Pending (web phase deferred; the browser starts on Alto under Auto) |
+| Graphics selector | Consolidated 0.9.0 with the Ancestral Frontier settings panel: the Graphics page shows five directly selectable cards, "Automático" ("Automatic") first and then Baixo, Médio, Alto and Extra-alto (Low, Medium, High, Ultra). Automatic carries the level bars of the profile the hardware chose and asks the hardware afresh when picked; picking a profile card pins it until Automatic is picked again. Only one card is marked: Automatic while the profile follows the hardware, otherwise the pinned profile. Automatic is the default for a new install and for settings that stored only the former default, Alto. | Unit tests for the card actions and for settings written by older clients; panel capture pending | Pending | Pending (web phase deferred; the browser starts on Alto under Automatic) |
 | Automatic choice at launch and step-down in the world | The profile is chosen once the renderer exists, before the first frame. An automatic profile that stays slow for two 8 s windows after a 20 s settle steps down one level, with the same redress as a manual change, and remembers it for this renderer. | Choice measured on the Intel UHD (Low) and the RTX 4060 (Ultra); step-down covered by unit tests, live run pending | Pending | Pending |
 | Low world image | The world is drawn at 60 % of the window's resolution and stretched over it with bilinear filtering, under an interface still drawn at full resolution. FXAA with a depth prepass, no contact shade, a 1024 sun shadow map and no point or spot light shadows, on top of the ENV16 Low world budget. | Stills of explorer-city and outer-forest | Pending | Pending |
 | Medium world image | The world is drawn at 85 % with TAA, no contact shade, a 2048 sun shadow map and no point or spot light shadows, on top of the ENV16 Medium world budget. | Stills of explorer-city and outer-forest | Pending | Pending |

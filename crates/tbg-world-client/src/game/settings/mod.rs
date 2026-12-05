@@ -5,7 +5,9 @@ use serde::{Deserialize, Serialize};
 
 use super::i18n::{LanguagePreference, Locale};
 
+pub(in crate::game) mod audio;
 pub mod calibrate;
+mod copy;
 pub mod graphics;
 pub mod hardware;
 pub mod panel;
@@ -13,6 +15,7 @@ pub mod quality;
 pub mod storage;
 #[cfg(test)]
 mod tests;
+mod view;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub enum MapButton {
@@ -43,6 +46,8 @@ pub struct SettingsState {
     pub camera: super::camera_mode::CameraPreferences,
     #[serde(skip)]
     pub camera_control: usize,
+    #[serde(skip)]
+    pub(in crate::game) section: panel::Section,
     pub map_button: MapButton,
     pub master_volume: f32,
     pub ambient_volume: f32,
@@ -69,6 +74,7 @@ impl Default for SettingsState {
             passage_energy: true,
             camera: Default::default(),
             camera_control: 0,
+            section: panel::Section::default(),
             map_button: MapButton::default(),
             master_volume: 0.85,
             ambient_volume: 0.65,
@@ -101,6 +107,11 @@ impl SettingsState {
         parsed
     }
 
+    #[cfg(not(target_arch = "wasm32"))]
+    pub(crate) fn updates_visible(&self) -> bool {
+        self.open && self.section == panel::Section::General
+    }
+
     pub(in crate::game) fn persist(&mut self, previous: Locale) {
         self.clamp_all();
         if self.active_locale() != previous {
@@ -114,18 +125,16 @@ impl SettingsState {
         self.detail_auto != Some(false)
     }
 
-    /// Selector order: Automatic, Low, Medium, High, Ultra, then Automatic again, which asks
-    /// the hardware afresh.
-    pub(in crate::game) fn cycle_detail(&mut self) {
-        if self.follows_hardware() {
-            self.detail_auto = Some(false);
-            self.detail = quality::Detail::Low;
-        } else if self.detail == quality::Detail::Ultra {
-            self.detail_auto = Some(true);
-            self.detail = self.recommended_detail;
-        } else {
-            self.detail = self.detail.next();
-        }
+    /// A profile card: the player's choice, kept until they pick Automatic again.
+    pub(in crate::game) fn choose_detail(&mut self, detail: quality::Detail) {
+        self.detail_auto = Some(false);
+        self.detail = detail;
+    }
+
+    /// The Automatic card: the profile the hardware suggests, asked afresh.
+    pub(in crate::game) fn follow_hardware(&mut self) {
+        self.detail_auto = Some(true);
+        self.detail = self.recommended_detail;
     }
 
     pub fn clamp_all(&mut self) {

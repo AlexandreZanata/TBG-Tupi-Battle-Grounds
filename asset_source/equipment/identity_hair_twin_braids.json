@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "id": "identity_hair_twin_braids",
+  "template": "identity_module_v1",
+  "seed": 4513,
+  "module": {
+    "kind": 0,
+    "style": 15
+  },
+  "placeholder": false
+}

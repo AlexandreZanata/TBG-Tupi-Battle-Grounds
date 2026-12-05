@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "id": "identity_beard_sideburns",
+  "template": "identity_module_v1",
+  "seed": 4530,
+  "module": {
+    "kind": 1,
+    "style": 11
+  },
+  "placeholder": false
+}

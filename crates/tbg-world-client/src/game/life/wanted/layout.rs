@@ -8,7 +8,7 @@ use tbg_world_protocol::{WantedRow, WantedView};
 use super::WantedButton;
 use crate::game::{
     GameCatalog, city,
-    counter_kit::{BAD, CARD, GOLD, GOOD, INK, MUTED, PAPER, Ui},
+    counter_kit::{BAD, CARD, GOOD, MUTED, PAPER, Ui},
     hunter_bag::tr,
     i18n::{self, Locale},
     life::{lane::Answer, standing, text},
@@ -100,19 +100,16 @@ fn pages(ui: &mut Ui, parent: Entity, board: &Board, view: &WantedView) {
 
 fn heading(ui: &mut Ui, panel: Entity, game: &GameCatalog, context: &city::ServiceContext) {
     let l = ui.l;
-    let row = ui.row(panel, 10.);
+    let header = ui.header(panel);
+    let row = ui.row(header, 10.);
     ui.image(row, "ui/map_icons/explorer_lodge.png", 30.);
     let names = ui.col(row, 1., Val::Auto);
-    ui.label(
-        names,
-        tr(l, "Mural de Procurados", "Wanted Board"),
-        21.,
-        GOLD,
-    );
+    ui.title(names, tr(l, "Mural de Procurados", "Wanted Board"));
     let who = context.building(game).map_or_else(String::new, |s| {
         format!("{}  ·  {}", s.npc.name, city::panel_text(l, &s.npc.role))
     });
-    ui.label(names, who, 12., MUTED);
+    ui.label(names, who, 13., MUTED);
+    ui.close(header);
 }
 
 pub(super) fn paint(
@@ -123,21 +120,9 @@ pub(super) fn paint(
     context: &city::ServiceContext,
 ) {
     let l = ui.l;
-    let panel = ui.node(
-        root,
-        Node {
-            width: px(760),
-            max_width: vw(94.),
-            margin: UiRect::top(px(60)),
-            padding: UiRect::all(px(16)),
-            row_gap: px(6),
-            border: UiRect::all(px(1)),
-            flex_direction: FlexDirection::Column,
-            ..default()
-        },
-        INK,
-    );
+    let panel = crate::game::counter_kit::dialog(ui.cmd, root, 780., 68.);
     heading(ui, panel, game, context);
+    let panel = crate::game::counter_kit::dialog_body(ui.cmd, root, panel);
     let about = tr(
         l,
         "Bandidos da fronteira por notoriedade. O mural mostra a última região vista, nunca a posição.",

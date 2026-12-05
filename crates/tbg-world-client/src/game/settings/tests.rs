@@ -19,6 +19,7 @@ fn settings_json_roundtrip_preserves_preferences_and_resets_transient_flags() {
             ..Default::default()
         },
         camera_control: 5,
+        section: super::panel::Section::Audio,
         map_button: super::MapButton::Right,
         master_volume: 0.5,
         ambient_volume: 0.4,
@@ -48,6 +49,7 @@ fn settings_json_roundtrip_preserves_preferences_and_resets_transient_flags() {
     );
     assert_eq!(loaded.camera.horizontal_fov_deg, 93.);
     assert_eq!(loaded.camera_control, 0);
+    assert_eq!(loaded.section, super::panel::Section::Graphics);
     assert!(!loaded.open);
     assert_eq!(loaded.locale_changed_seq, 0);
 }
@@ -124,7 +126,7 @@ fn files_from_older_clients_keep_a_chosen_profile_and_automate_the_default() {
 }
 
 #[test]
-fn the_graphics_selector_cycles_through_automatic_and_every_profile() {
+fn the_graphics_cards_pin_a_profile_and_automatic_returns_to_the_hardware() {
     use super::quality::Detail;
     let mut settings = SettingsState {
         detail: Detail::High,
@@ -132,10 +134,12 @@ fn the_graphics_selector_cycles_through_automatic_and_every_profile() {
         ..Default::default()
     };
     let mut seen = Vec::new();
-    for _ in 0..5 {
-        settings.cycle_detail();
+    for detail in [Detail::Low, Detail::Medium, Detail::High, Detail::Ultra] {
+        settings.choose_detail(detail);
         seen.push((settings.follows_hardware(), settings.detail));
     }
+    settings.follow_hardware();
+    seen.push((settings.follows_hardware(), settings.detail));
     assert_eq!(
         seen,
         [

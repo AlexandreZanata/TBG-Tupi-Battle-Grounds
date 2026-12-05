@@ -2,9 +2,12 @@
 //! vector per tick.
 //!
 //! Routes are planned with a margin around static geometry and around
-//! animal bodies, and every leg is walked with the server's own integrator
+//! living bodies, and every leg is walked with the server's own integrator
 //! from the character's actual position before the pilot commits to it, so
-//! the authority never cuts a planned step. Plans are kept until the goal
+//! the authority never cuts a planned step. Rigid (legacy) bodies are walls;
+//! yielding bodies (ADR-0044 Dynamic Body Contact, which the server pushes or
+//! slides past) only add cost to the cells they cover, so a detour is taken
+//! when it is short and a crowd is shouldered through when it is not. Plans are kept until the goal
 //! drifts, a body steps into the leg or a leg ends; they are never chosen
 //! anew each tick, which is what made characters tremble. If the character
 //! still makes no headway, the pilot drops the bodies and finishes on
@@ -19,7 +22,7 @@ use super::{
 };
 use crate::{Direction, MoveProfile, Position, content::RegionDefinition};
 
-/// Space kept from animal bodies when planning.
+/// Space kept from living bodies when planning.
 const BODY_CLEARANCE_CM: i32 = 12;
 /// A moving goal this far from the planned one triggers a new plan.
 const DRIFT_CM: i64 = 60;
@@ -44,7 +47,7 @@ pub struct PilotRequest<'a> {
     /// The predicted position the next step starts from.
     pub from: Position,
     pub goal: Position,
-    /// Animal bodies to plan around; the caller leaves out its target.
+    /// Living bodies to plan around; the caller leaves out its target.
     pub bodies: &'a [Body],
 }
 
@@ -164,9 +167,10 @@ impl Pilot {
                 request.from,
                 request.goal,
                 arrive,
-                &outside(bodies, request),
+                &rigid(bodies, request),
             )
-            .is_some();
+            .is_some()
+                && clear_of_yielding(request, request.goal, bodies);
             if clear {
                 self.route[0] = request.goal;
                 self.planned_goal = Some(request.goal);
@@ -251,7 +255,7 @@ impl Pilot {
             request.from,
             to,
             arrive_cm(request.profile),
-            &outside(bodies, request),
+            &rigid(bodies, request),
         )
         .is_some()
     }
@@ -265,11 +269,12 @@ impl Pilot {
             ..
         } = *request;
         let arrive = arrive_cm(profile);
-        let bodies = outside(bodies, request);
+        let direct = clear_of_yielding(request, goal, bodies);
+        let (bodies, walls) = (outside(bodies, request), rigid(bodies, request));
         self.ticks_since_plan = 0;
         self.planned_goal = Some(goal);
         self.leg_checked = false;
-        if walk(region, profile, from, goal, arrive, &bodies).is_some() {
+        if direct && walk(region, profile, from, goal, arrive, &walls).is_some() {
             self.route = vec![goal];
             self.complete = true;
             self.leg_start = Some(from);
@@ -289,8 +294,10 @@ impl Pilot {
         let Some(grid) = self.grid.as_ref() else {
             return false;
         };
-        let blocked = grid.stamp(&bodies, wide + BODY_CLEARANCE_CM);
-        let walks = |to: Position| walk(region, profile, from, to, arrive, &bodies).is_some();
+        let blocked = grid.stamp(&walls, wide + BODY_CLEARANCE_CM);
+        let yielding: Vec<Body> = bodies.iter().copied().filter(Body::yielding).collect();
+        let tolls = grid.stamp(&yielding, wide + BODY_CLEARANCE_CM);
+        let walks = |to: Position| walk(region, profile, from, to, arrive, &walls).is_some();
         let own = grid
             .cell(from)
             .filter(|cell| grid.is_free(*cell, &blocked) && walks(grid.center(*cell)));
@@ -304,7 +311,7 @@ impl Pilot {
         let Some(target) = grid.goal_cell(goal, start, &blocked) else {
             return false;
         };
-        let path = grid.search(start, target, &blocked, &mut self.buffers);
+        let path = grid.search(start, target, &blocked, &tolls, &mut self.buffers);
         let mut points: Vec<Position> = path.cells.iter().map(|cell| grid.center(*cell)).collect();
         // The goal itself ends the route only where the planning margin fits,
         // so its last leg is as safe as every other.
@@ -337,6 +344,28 @@ enum Leg {
     Next(Position),
     Hold,
     Done,
+}
+
+/// Rigid bodies outside the character: the only bodies a walked leg may not touch.
+fn rigid(bodies: &[Body], request: &PilotRequest<'_>) -> Vec<Body> {
+    let mut walls = outside(bodies, request);
+    walls.retain(|body| !body.yielding());
+    walls
+}
+
+/// No yielding body stands on the straight line to `to`, so a direct leg is natural.
+fn clear_of_yielding(request: &PilotRequest<'_>, to: Position, bodies: &[Body]) -> bool {
+    let mut yielding = outside(bodies, request);
+    yielding.retain(Body::yielding);
+    yielding.is_empty()
+        || line_clear(
+            request.region,
+            0,
+            request.from,
+            to,
+            &yielding,
+            request.profile.half_extent_cm(),
+        )
 }
 
 /// Bodies the character already touches are left out, so it can walk out.

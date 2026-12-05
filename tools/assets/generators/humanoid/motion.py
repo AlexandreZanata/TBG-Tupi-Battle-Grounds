@@ -247,13 +247,23 @@ class Rig:
 
 # ---- on foot (ground space) ------------------------------------------------
 
+def _hand_x(rig, base_x, hip_pad, shoulder_pad):
+    """Lateral wrist offset clearing both the body's hip/thigh width and its shoulder girdle."""
+    s = rig.scale_body
+    hip_l = rig.rest["thigh_l"][0].x
+    shoulder_l = rig.rest["upperarm_l"][0].x
+    return max(base_x * s, hip_l + hip_pad * s, shoulder_l + shoulder_pad * s)
+
+
 def _rest_arms(rig, sway=0.0, lift=0.0):
     hands = {}
     s = rig.scale_body
+    x_l = _hand_x(rig, 0.245, 0.165, 0.065)
+    x_r = -_hand_x(rig, 0.235, 0.155, 0.055)
     # Left arm hangs relaxed; right hand carries Besta Tupi cleanly at low-ready.
-    hands["l"] = Limb(Vector((0.232, 0.028 - sway, 0.880 + lift)) * s,
-                      Vector((0.5, 1.0, 0.0)).normalized(), 8.0, 0.25)
-    hands["r"] = Limb(Vector((-0.235, -0.060 + sway * 0.5, 0.945 + lift)) * s,
+    hands["l"] = Limb(Vector((x_l, (0.028 - sway) * s, (0.880 + lift) * s)),
+                      Vector((0.55, 1.0, 0.0)).normalized(), 8.0, 0.25)
+    hands["r"] = Limb(Vector((x_r, (-0.060 + sway * 0.5) * s, (0.945 + lift) * s)),
                       Vector((-0.55, 0.85, -0.25)).normalized(), 0.0, 0.88,
                       weapon_rot=(32.0, -8.0, -16.0))
     return hands
@@ -277,10 +287,12 @@ def idle(rig, phase, shift=Vector()):
         body.roll -= 1.6
         body.twist += 2.2 + .55 * breath
         body.head = (body.head[0] - .7, 4.2 * look)
-        body.hands["l"].target += Vector((-.008, -.012, -.010))
+        body.hands["l"].target += Vector((0.0, -.012, -.010)) * rig.scale_body
         body.hands["l"].curl = .33
+    pelvis_sway = body.shift.x - shift.x
     for side in SIDES:
         body.hands[side].target += shift
+        body.hands[side].target.x += pelvis_sway
     return body
 
 
@@ -311,6 +323,7 @@ def _gait(rig, phase, frames, speed_mm, duty, clearance):
 
 
 def walk(rig, phase):
+    s = rig.scale_body
     beat = tau * phase
     body = Body(shift=Vector((0.014 * sin(beat + 0.4), 0.0, -0.062 + 0.012 * cos(2 * beat - pi))),
                 yaw=-5.0 * sin(beat), tilt=2.0, lean=3.0, roll=2.5 * sin(beat + 0.4), twist=9.0 * sin(beat),
@@ -318,10 +331,12 @@ def walk(rig, phase):
                 feet=_gait(rig, phase, FRAMES["Walk"], WALK_SPEED_MM_PER_S, WALK_DUTY, 0.10))
     swing_l = cos(beat)
     swing_r = -cos(beat)
+    x_l = _hand_x(rig, 0.242, 0.155, 0.060) + body.shift.x
+    x_r = -_hand_x(rig, 0.235, 0.150, 0.055) + body.shift.x
     body.hands = {
-        "l": Limb(Vector((0.238, 0.03 + 0.17 * swing_l, 0.905 + 0.035 * max(0.0, -swing_l))),
-                  Vector((0.4, 1.0, 0.1)).normalized(), 10.0, 0.3),
-        "r": Limb(Vector((-0.235, -0.075 + 0.065 * swing_r, 0.960 + 0.020 * max(0.0, -swing_r))),
+        "l": Limb(Vector((x_l, (0.03 + 0.17 * swing_l) * s, (0.905 + 0.035 * max(0.0, -swing_l)) * s)),
+                  Vector((0.45, 1.0, 0.1)).normalized(), 10.0, 0.3),
+        "r": Limb(Vector((x_r, (-0.075 + 0.065 * swing_r) * s, (0.960 + 0.020 * max(0.0, -swing_r)) * s)),
                   Vector((-0.55, 0.85, -0.2)).normalized(), 0.0, 0.90,
                   weapon_rot=(28.0 + 4.0 * swing_r, -8.0, -14.0)),
     }
@@ -329,6 +344,7 @@ def walk(rig, phase):
 
 
 def run(rig, phase):
+    s = rig.scale_body
     beat = tau * phase
     body = Body(shift=Vector((0.010 * sin(beat + 0.4), 0.0, -0.080 + 0.035 * cos(2 * beat - pi))),
                 yaw=-7.0 * sin(beat), tilt=6.0, lean=12.0, roll=2.0 * sin(beat + 0.4), twist=14.0 * sin(beat),
@@ -336,10 +352,12 @@ def run(rig, phase):
                 feet=_gait(rig, phase, FRAMES["Run"], RUN_SPEED_MM_PER_S, RUN_DUTY, 0.26))
     swing_l = cos(beat)
     swing_r = -cos(beat)
+    x_l = _hand_x(rig, 0.220, 0.140, 0.050) + body.shift.x
+    x_r = -_hand_x(rig, 0.215, 0.140, 0.050) + body.shift.x
     body.hands = {
-        "l": Limb(Vector((0.20, -0.02 + 0.20 * swing_l, 1.08 + 0.10 * max(0.0, -swing_l))),
-                  Vector((0.2, 1.0, -0.4)).normalized(), 18.0, 0.65),
-        "r": Limb(Vector((-0.21, -0.10 + 0.08 * swing_r, 1.06 + 0.04 * max(0.0, -swing_r))),
+        "l": Limb(Vector((x_l, (-0.02 + 0.20 * swing_l) * s, (1.08 + 0.10 * max(0.0, -swing_l)) * s)),
+                  Vector((0.35, 1.0, -0.35)).normalized(), 18.0, 0.65),
+        "r": Limb(Vector((x_r, (-0.10 + 0.08 * swing_r) * s, (1.06 + 0.04 * max(0.0, -swing_r)) * s)),
                   Vector((-0.45, 0.85, -0.35)).normalized(), 0.0, 0.92,
                   weapon_rot=(22.0 + 5.0 * swing_r, -12.0, -12.0)),
     }

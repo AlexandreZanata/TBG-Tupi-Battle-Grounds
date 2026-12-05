@@ -23,7 +23,7 @@ impl SessionState {
         &mut self,
         region: &RegionState,
         catalog: &Catalog,
-        appearances: &BTreeMap<EntityHandle, u8>,
+        appearances: &BTreeMap<EntityHandle, super::Look>,
         pass: &mut ProjectionPass,
     ) -> Projection {
         let tick = region.tick().get();
@@ -88,7 +88,7 @@ impl SessionState {
 fn public_row(
     region: &RegionState,
     catalog: &Catalog,
-    appearances: &BTreeMap<EntityHandle, u8>,
+    appearances: &BTreeMap<EntityHandle, super::Look>,
     entity: &EntityView<'_>,
 ) -> Option<EntityRow> {
     Some(EntityRow {
@@ -126,7 +126,7 @@ fn public_row(
         rider: None,
         // ECO05: the saddle and armor visuals ride beside the PvP bits.
         pvp_flags: region.player_combat_flags(entity.handle) | region.gear_visuals(entity.handle),
-        appearance: appearances.get(&entity.handle).copied().unwrap_or(0),
+        appearance: appearances.get(&entity.handle).map_or(0, |look| look.wire),
         level: entity.level,
         standing: region.standing_flags(entity.handle),
     })

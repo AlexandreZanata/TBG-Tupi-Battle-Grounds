@@ -147,6 +147,11 @@ pub struct AimBones {
     pub shin_len: f32,
     pub upperarm_len: f32,
     pub forearm_len: f32,
+    /// Each hand's rest rotation relative to its forearm (left, right).
+    pub wrist_rest: [Quat; 2],
+    /// Per arm (left, right), the upper arm's and the forearm's own axis that points where the
+    /// elbow bends at rest (the asset's back): with it a solve keeps the elbow a hinge.
+    pub arm_poles: [[Vec3; 2]; 2],
 }
 
 #[derive(Component)]

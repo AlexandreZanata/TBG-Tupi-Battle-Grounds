@@ -21,6 +21,8 @@ from generators import (ankylosaurus, ankylosaurus_family, blockout, capybara, c
                         theropod, theropod_colossal_family, theropod_sr, toxodon, toxodon_family)
 from generators import ancestral_gateway  # noqa: E402
 from generators import ambient_fauna, paleo, prehistoric_flora  # noqa: E402
+from generators import identity_family  # noqa: E402
+from generators.identity import modules as identity_modules, publish as identity_publish  # noqa: E402
 from generators.explorer_city import buildings as city_buildings  # noqa: E402
 from generators.creature_realism import raptor as realism_raptor  # noqa: E402
 from generators.forest_kit import relics  # noqa: E402
@@ -104,6 +106,12 @@ BUILDERS.update(ambient_fauna.BUILDERS)
 # ADR-0042 Prehistoric Wildlife exports lod0-lod2 and its paint variants itself.
 SELF_EXPORTING |= set(paleo.BUILDERS)
 BUILDERS.update(paleo.BUILDERS)
+# ADR-0047 Living Identity: the canonical exports both LODs and its sidecar files itself.
+SELF_EXPORTING.add(identity_family.TEMPLATE)
+BUILDERS[identity_family.TEMPLATE] = identity_publish.build
+# Each hair or beard module exports both LODs fitted to the published canonical.
+SELF_EXPORTING.add(identity_family.MODULE_TEMPLATE)
+BUILDERS[identity_family.MODULE_TEMPLATE] = identity_modules.build
 # ENV03/ENV09 forest vegetation exports its own LOD chain with woody/canopy metadata.
 SELF_EXPORTING |= set(forest_kit.LOD_BUILDERS)
 BUILDERS.update(forest_kit.LOD_BUILDERS)

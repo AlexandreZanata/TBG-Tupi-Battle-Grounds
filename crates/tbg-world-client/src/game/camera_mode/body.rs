@@ -3,7 +3,7 @@
 use super::Look;
 use crate::{
     assets::AimBones,
-    game::{avatar::AvatarTarget, riders::Equipped, scene::Pooled},
+    game::{avatar::AvatarTarget, riders::Equipped, scene::Pooled, settings::SettingsState},
 };
 use bevy::{
     mesh::{Indices, VertexAttributeValues, skinning::SkinnedMesh},
@@ -23,6 +23,7 @@ pub(super) struct BodyMask {
 pub(super) fn mask(
     mut commands: Commands,
     look: Res<Look>,
+    settings: Res<SettingsState>,
     avatars: Query<(Entity, &AvatarTarget, Option<&Equipped>), Without<Pooled>>,
     bones: Query<&AimBones>,
     new_skins: Query<(), Added<SkinnedMesh>>,
@@ -31,12 +32,17 @@ pub(super) fn mask(
     mut meshes: ResMut<Assets<Mesh>>,
     mut state: Local<BodyMask>,
 ) {
-    if !look.first && state.owner.is_none() {
+    let show_first = if settings.camera.transition_ms <= 0.1 {
+        look.first
+    } else {
+        look.blend > 0.75
+    };
+    if !show_first && state.owner.is_none() {
         return;
     }
     let human = avatars
         .iter()
-        .find(|(_, a, _)| a.local && look.first)
+        .find(|(_, a, _)| a.local && show_first)
         .and_then(|(id, a, e)| {
             if a.on_foot {
                 Some(id)

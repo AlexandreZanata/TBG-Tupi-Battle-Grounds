@@ -1,5 +1,6 @@
 //! Bounded session ingress channels, sequencing validation, and public session handles.
 
+mod looks;
 mod projection;
 mod stable;
 mod state;
@@ -9,6 +10,7 @@ mod capacity;
 #[cfg(test)]
 mod tests;
 
+pub(super) use looks::Look;
 pub(super) use projection::ProjectionPass;
 pub(super) use state::SessionState;
 

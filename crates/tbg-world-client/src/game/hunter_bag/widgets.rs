@@ -1,16 +1,18 @@
-//! Compact Bevy nodes for stamped brass controls, labeled slots and the drawn metal panels.
+//! Shared satchel controls, item slots and equipment readouts.
 
 use super::{Action, Locale};
-use crate::game::{
-    hud::{selector::Choice, theme},
-    i18n::{UiFont, ui_text_font},
+use crate::{
+    frontier_ui as theme,
+    game::{
+        hud::selector::Choice,
+        i18n::{UiFont, ui_text_font},
+    },
 };
 use bevy::{prelude::*, ui::RelativeCursorPosition};
 
-pub(super) const LINE: Color = Color::srgb(0.34, 0.34, 0.28);
-pub(super) const CYAN: Color = Color::srgb(0.36, 0.85, 0.81);
-pub(super) const AMBER: Color = Color::srgb(0.93, 0.69, 0.32);
-pub(super) const PAPER: Color = theme::TEXT_IVORY;
+pub(super) const NAVIGATION: Color = theme::GOLD;
+pub(super) const AMBER: Color = theme::GOLD_BRIGHT;
+pub(super) const PAPER: Color = theme::IVORY;
 
 pub(super) struct Kit<'a, 'w, 's> {
     pub cmds: &'a mut Commands<'w, 's>,
@@ -23,37 +25,51 @@ impl Kit<'_, '_, '_> {
     pub fn node(&mut self, parent: Entity, n: Node) -> Entity {
         self.cmds.spawn((n, ChildOf(parent))).id()
     }
-    /// A flat colored box, such as a durability bar.
-    pub fn fill(&mut self, parent: Entity, n: Node, color: Color) -> Entity {
-        self.cmds
-            .spawn((n, BackgroundColor(color), ChildOf(parent)))
-            .id()
-    }
-    /// An item slot whose frame spans the whole slot. Bevy keeps an image's aspect ratio, so an
-    /// unsliced 82 × 68 skin would shrink to a small box that wide weapon renders overflow.
     pub fn slot(&mut self, parent: Entity, n: Node) -> Entity {
-        let skin = ImageNode::new(self.assets.load("ui/field-kit/slot.png")).with_mode(
-            bevy::ui::widget::NodeImageMode::Sliced(TextureSlicer {
-                border: BorderRect::all(12.),
-                center_scale_mode: SliceScaleMode::Stretch,
-                sides_scale_mode: SliceScaleMode::Stretch,
-                max_corner_scale: 1.,
-            }),
-        );
-        self.cmds
-            .spawn((n, skin, RelativeCursorPosition::default(), ChildOf(parent)))
-            .id()
-    }
-    /// A stamped panel whose corners keep their drawn size at any panel size.
-    pub fn frame(&mut self, parent: Entity, n: Node, skin: &'static str) -> Entity {
         self.cmds
             .spawn((
-                n,
-                crate::game::hud::viewport::sliced_skin(self.assets, skin),
+                Node {
+                    border: UiRect::all(px(1.)),
+                    border_radius: theme::small_radius(),
+                    ..n
+                },
+                BackgroundColor(theme::CARD),
+                BorderColor::all(theme::BORDER),
                 RelativeCursorPosition::default(),
                 ChildOf(parent),
             ))
             .id()
+    }
+    pub fn frame(&mut self, parent: Entity, n: Node) -> Entity {
+        self.cmds
+            .spawn((
+                Node {
+                    border: UiRect::all(px(1.)),
+                    border_radius: theme::radius(),
+                    ..n
+                },
+                BackgroundColor(theme::SURFACE),
+                BorderColor::all(theme::BRONZE),
+                RelativeCursorPosition::default(),
+                ChildOf(parent),
+            ))
+            .id()
+    }
+    pub fn title(&mut self, parent: Entity, value: impl Into<String>, size: f32, slot: Node) {
+        let clip = self.node(
+            parent,
+            Node {
+                overflow: Overflow::clip(),
+                ..slot
+            },
+        );
+        self.cmds.spawn((
+            Text::new(value),
+            TextFont::from_font_size(size).with_font(theme::title_font(self.assets)),
+            TextColor(PAPER),
+            TextLayout::default().with_no_wrap(),
+            ChildOf(clip),
+        ));
     }
     pub fn text(
         &mut self,
@@ -97,22 +113,35 @@ impl Kit<'_, '_, '_> {
             ChildOf(clip),
         ));
     }
-    /// A selection ring drawn over the slot, leaving the stamped slot art where it is.
-    pub fn ring(&mut self, slot: Entity, color: Color, width: f32) {
-        self.cmds.spawn((
-            Node {
-                position_type: PositionType::Absolute,
-                left: px(0),
-                right: px(0),
-                top: px(0),
-                bottom: px(0),
-                border: UiRect::all(px(width)),
-                border_radius: BorderRadius::all(px(5)),
-                ..default()
-            },
-            BorderColor::all(color),
-            ChildOf(slot),
-        ));
+    /// A selection ring and a distinct inset fill keep ownership and focus visible.
+    pub fn select(&mut self, slot: Entity) {
+        self.cmds
+            .entity(slot)
+            .insert((BorderColor::all(AMBER), BackgroundColor(theme::SELECTED)));
+    }
+    pub fn keycap(&mut self, parent: Entity, index: usize, selected: bool, node: Node) {
+        let cap = self
+            .cmds
+            .spawn((
+                Node {
+                    align_items: AlignItems::Center,
+                    justify_content: JustifyContent::Center,
+                    border: UiRect::all(px(1.)),
+                    border_radius: theme::small_radius(),
+                    ..node
+                },
+                BackgroundColor(if selected { AMBER } else { theme::DEEP }),
+                BorderColor::all(if selected { AMBER } else { theme::BRONZE }),
+                ChildOf(parent),
+            ))
+            .id();
+        self.text(
+            cap,
+            (index + 1).to_string(),
+            13.,
+            if selected { theme::DEEP } else { PAPER },
+            Node::default(),
+        );
     }
     pub fn image(&mut self, parent: Entity, path: &'static str, n: Node) {
         self.cmds
@@ -143,15 +172,15 @@ impl Kit<'_, '_, '_> {
                     align_items: AlignItems::Center,
                     justify_content: JustifyContent::Center,
                     border: UiRect::all(px(1)),
-                    border_radius: BorderRadius::all(px(4)),
+                    border_radius: theme::small_radius(),
                     ..default()
                 },
                 BackgroundColor(if selected {
-                    Color::srgb(0.10, 0.22, 0.23)
+                    theme::SELECTED
                 } else {
-                    Color::srgb(0.11, 0.13, 0.13)
+                    theme::CARD
                 }),
-                BorderColor::all(if selected { CYAN } else { LINE }),
+                BorderColor::all(if selected { AMBER } else { theme::BORDER }),
                 ChildOf(parent),
             ))
             .id();
@@ -159,8 +188,8 @@ impl Kit<'_, '_, '_> {
         self.text(
             id,
             label,
-            11.,
-            if selected { Color::WHITE } else { PAPER },
+            13.,
+            if selected { AMBER } else { PAPER },
             Node::default(),
         );
         id
@@ -172,9 +201,11 @@ impl Kit<'_, '_, '_> {
                 Node {
                     width: px(width),
                     height: px(height),
+                    border_radius: theme::small_radius(),
+                    overflow: Overflow::clip(),
                     ..default()
                 },
-                BackgroundColor(Color::srgb(0.035, 0.05, 0.05)),
+                BackgroundColor(theme::ELEVATED),
                 ChildOf(parent),
             ))
             .id();

@@ -7,7 +7,7 @@ use tbg_world_protocol::{LifeView, MountLife};
 use super::{RecoveryButton, standing_mounts};
 use crate::game::{
     GameCatalog, city,
-    counter_kit::{BAD, CARD, GOLD, GOOD, INK, MUTED, PAPER, Ui},
+    counter_kit::{BAD, CARD, GOLD, GOOD, MUTED, PAPER, Ui},
     hunter_bag::{item_icon, item_title, tr},
     life::{bag::Remedy, lane::Answer, text},
     mount_gear::text::coat,
@@ -298,7 +298,8 @@ fn heading(
     context: &city::ServiceContext,
 ) {
     let l = ui.l;
-    let row = ui.row(panel, 10.);
+    let header = ui.header(panel);
+    let row = ui.row(header, 10.);
     let (icon, title) = if page.stable {
         (
             "ui/map_icons/mount_stable.png",
@@ -316,11 +317,12 @@ fn heading(
     };
     ui.image(row, icon, 30.);
     let names = ui.col(row, 1., Val::Auto);
-    ui.label(names, title, 21., GOLD);
+    ui.title(names, title);
     let who = context.building(game).map_or_else(String::new, |s| {
         format!("{}  ·  {}", s.npc.name, city::panel_text(l, &s.npc.role))
     });
-    ui.label(names, who, 12., MUTED);
+    ui.label(names, who, 13., MUTED);
+    ui.close(header);
 }
 
 pub(super) fn paint(
@@ -331,21 +333,9 @@ pub(super) fn paint(
     context: &city::ServiceContext,
 ) {
     let l = ui.l;
-    let panel = ui.node(
-        root,
-        Node {
-            width: px(820),
-            max_width: vw(94.),
-            margin: UiRect::top(px(60)),
-            padding: UiRect::all(px(16)),
-            row_gap: px(8),
-            border: UiRect::all(px(1)),
-            flex_direction: FlexDirection::Column,
-            ..default()
-        },
-        INK,
-    );
+    let panel = crate::game::counter_kit::dialog(ui.cmd, root, 860., 68.);
     heading(ui, panel, page, game, context);
+    let panel = crate::game::counter_kit::dialog_body(ui.cmd, root, panel);
     let Some(view) = page.view else {
         ui.label(panel, tr(l, "Consultando…", "Checking…"), 14., MUTED);
         return;

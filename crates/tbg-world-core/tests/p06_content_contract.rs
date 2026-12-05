@@ -67,7 +67,8 @@ fn c007_c014_catalog_loads_with_exact_digest_and_public_ordinals() {
     // Revision 15 adds the genetics and onboarding catalogs and the starter bow (ADR-0035).
     // Revision 16 appends the ten Prehistoric Wildlife species and the Alpha Aucasaurus at
     // 28..=38 (ADR-0042).
-    assert_eq!(catalog.revision(), 16);
+    // Revision 17 adds the character creator's appearance catalog, never public (ADR-0047).
+    assert_eq!(catalog.revision(), 17);
     assert_eq!(
         catalog
             .regions()
@@ -268,6 +269,9 @@ fn c014_i02_sizes_versions_and_raw_bytes_are_checked_before_publish() {
 
     let oversized = vec![b' '; MAX_DEFINITION_BYTES + 1];
     let mut unhashed = files();
+    // ADR-0047: the appearance catalog sorts first and has the region files' larger limit.
+    assert_eq!(unhashed[0].path, "appearance/catalog.json");
+    unhashed.rotate_left(1);
     unhashed[0].bytes = &oversized;
     assert_eq!(
         Catalog::load(MANIFEST, &unhashed).unwrap_err().class,

@@ -1,6 +1,8 @@
 //! Ordered view application, local prediction, and delayed remote projection.
 
+mod appearance_book;
 mod budget;
+mod contact;
 mod inbound;
 mod intents;
 mod life;
@@ -16,6 +18,7 @@ mod life_tests;
 #[cfg(test)]
 pub(super) mod tests;
 
+pub(crate) use appearance_book::AppearanceBook;
 pub(super) use types::{
     ACTION_DISMOUNTING, ACTION_DUAL_ATTACK, ACTION_MOUNTING, ACTION_RELOAD, ACTION_SHOOT,
     decode_facing,
@@ -53,6 +56,8 @@ pub(super) struct ClientSync {
     pending_moves: VecDeque<PendingMove>,
     last_sample_step: Option<u128>,
     motion: Option<LocalMotion>,
+    /// Snapshot bodies the local prediction resolves contacts against (ADR-0044).
+    contacts: contact::ContactField,
     tracks: BTreeMap<EntityKey, RemoteTrack>,
     anchor: Option<PlaybackClock>,
     server_tick: Option<u64>,
@@ -99,6 +104,8 @@ pub(super) struct ClientSync {
     experience: u32,
     stable: Vec<tbg_world_protocol::MountExperience>,
     individuals: Vec<tbg_world_protocol::MountInstanceRow>,
+    /// ADR-0047: custom looks for this region epoch; a new connection starts empty.
+    appearances: AppearanceBook,
 }
 
 impl Default for ClientSync {
@@ -119,6 +126,7 @@ impl ClientSync {
             pending_moves: VecDeque::new(),
             last_sample_step: None,
             motion: None,
+            contacts: contact::ContactField::default(),
             tracks: BTreeMap::new(),
             anchor: None,
             server_tick: None,
@@ -157,6 +165,7 @@ impl ClientSync {
             experience: 0,
             stable: Vec::new(),
             individuals: Vec::new(),
+            appearances: AppearanceBook::default(),
         }
     }
 
@@ -297,13 +306,27 @@ impl ClientSync {
             ServerMsg::FarmNotice(notice) => self.farm = Some(notice),
             ServerMsg::RewardNotice(notice) => self.reward_notice(notice)?,
             ServerMsg::Ping { .. } => {}
+            ServerMsg::Appearance(notice) => {
+                let tracks = &self.tracks;
+                self.appearances
+                    .record(catalog, notice, |key| tracks.contains_key(key));
+            }
             ServerMsg::ProtocolError(_) => self.close("Server rejected the connection"),
         }
         Ok(())
     }
 
+    /// ADR-0047: the recipes behind rows that show the custom appearance ordinal.
+    pub(in crate::game) const fn appearances(&self) -> &AppearanceBook {
+        &self.appearances
+    }
+
     pub(super) fn local_position(&self) -> Option<Position> {
         self.motion.as_ref().map(|motion| motion.predicted.position)
+    }
+
+    pub(super) fn local_baseline_position(&self) -> Option<Position> {
+        self.motion.as_ref().map(|motion| motion.baseline.position)
     }
 
     pub(super) const fn target(&self) -> Option<EntityKey> {

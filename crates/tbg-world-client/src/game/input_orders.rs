@@ -16,6 +16,7 @@ pub(super) fn send_movement(
     market: Res<super::market::MarketUi>,
     workshop: Res<super::workshop::WorkshopUi>,
     look: Res<super::camera_mode::Look>,
+    settings: Res<super::settings::SettingsState>,
     window: Query<&Window, With<PrimaryWindow>>,
     mut session: ResMut<Session>,
     mut orders: ResMut<orders::Orders>,
@@ -28,7 +29,7 @@ pub(super) fn send_movement(
     };
     let focused = window.single().is_ok_and(|window| window.focused);
     let now = session.clock.elapsed();
-    let keyed = look.steering(input::direction(&keys, focused));
+    let keyed = look.steering(input::direction(&keys, focused && !settings.open));
     if keyed != (0, 0) && !matches!(orders.order, orders::Order::Engage(_)) {
         orders.cancel();
     }

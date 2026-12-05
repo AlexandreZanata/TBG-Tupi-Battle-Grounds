@@ -133,6 +133,7 @@ pub(super) async fn key(
             Reply::SignedIn {
                 character,
                 appearance: appearance.to_owned(),
+                custom_look: false,
                 previous: None,
             }
         } else {

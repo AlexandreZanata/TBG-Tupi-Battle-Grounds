@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "id": "identity_hair_tousled_waves",
+  "template": "identity_module_v1",
+  "seed": 4507,
+  "module": {
+    "kind": 0,
+    "style": 9
+  },
+  "placeholder": false
+}

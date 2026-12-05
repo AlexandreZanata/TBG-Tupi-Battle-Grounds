@@ -6,12 +6,10 @@ use super::crest::{
     AlertBanner, CompassLabel, ControlsDrawer, ControlsHelpText, CooldownFill, HelpToggleButton,
     HpFill, HpText, TokensLabel, UnitLabel, WeaponIcon, WeaponNameLabel,
 };
-use super::theme::{HP_BG, HP_FILL, PANEL_BORDER, READY_FILL, TEXT_GOLD, TEXT_IVORY, TEXT_MUTED};
-use super::viewport::{line, metal_frame};
+use super::theme::{HP_BG, PANEL_BORDER, READY_FILL, TEXT_GOLD, TEXT_IVORY, TEXT_MUTED};
+use super::viewport::line;
+use crate::frontier_ui::{self, BORDER, CARD, DEEP, MOUNT_HEALTH, SURFACE};
 use crate::game::{i18n, settings::panel::SettingsToggleButton};
-
-const KEYCAP_BG: Color = Color::srgba(0.18, 0.14, 0.10, 0.92);
-const GROOVE: Color = Color::srgba(0.86, 0.76, 0.52, 0.16);
 
 /// A brass key cap that toggles one panel; its letter is the keyboard shortcut.
 fn keycap(
@@ -26,8 +24,8 @@ fn keycap(
             toggle,
             RelativeCursorPosition::default(),
             Node {
-                min_width: px(22),
-                height: px(20),
+                min_width: px(28),
+                height: px(26),
                 flex_shrink: 0.,
                 padding: UiRect::horizontal(px(6)),
                 align_items: AlignItems::Center,
@@ -36,7 +34,7 @@ fn keycap(
                 border_radius: BorderRadius::all(px(4)),
                 ..default()
             },
-            BackgroundColor(KEYCAP_BG),
+            BackgroundColor(CARD),
             BorderColor::all(PANEL_BORDER),
             ChildOf(row),
         ))
@@ -44,7 +42,7 @@ fn keycap(
     commands.spawn((
         label,
         Text::new(key),
-        TextFont::from_font_size(11.0),
+        TextFont::from_font_size(13.0),
         TextColor(TEXT_GOLD),
         TextLayout::default().with_no_wrap(),
         ChildOf(cap),
@@ -74,7 +72,7 @@ pub(in crate::game) fn gauge(
                 ..default()
             },
             BackgroundColor(track),
-            BorderColor::all(Color::srgba(0.55, 0.40, 0.22, 0.65)),
+            BorderColor::all(BORDER),
             ChildOf(parent),
         ))
         .id();
@@ -126,7 +124,7 @@ pub(super) fn spawn_crest(
     initial_icon: Handle<Image>,
     locale: i18n::Locale,
     assets: &AssetServer,
-) {
+) -> Entity {
     let root = commands
         .spawn((
             crate::game::hud::viewport::HudDock::TopLeft,
@@ -134,19 +132,16 @@ pub(super) fn spawn_crest(
             crate::game::map::GameplayHud,
             Node {
                 position_type: PositionType::Absolute,
-                left: vw(1.65),
+                left: vw(1.2),
                 top: vh(2.4),
-                width: px(368),
+                width: px(374),
                 flex_direction: FlexDirection::Column,
                 row_gap: px(8),
-                padding: UiRect::axes(px(16), px(13)),
                 ..default()
             },
         ))
         .id();
-    metal_frame(commands, root, assets, "ui/field-kit/crest.png");
-
-    let identity = row(commands, root, 12.);
+    let identity = card(commands, root, FlexDirection::Row, (), Display::Flex);
     super::identity::portrait(commands, identity);
     let vitals = commands
         .spawn((
@@ -172,60 +167,28 @@ pub(super) fn spawn_crest(
         },
         UnitLabel,
         i18n::tr(locale, i18n::TextKey::StatusConnecting),
-        TextFont::from_font_size(15.0),
+        TextFont::from_font_size(23.).with_font(frontier_ui::title_font(assets)),
         TEXT_IVORY,
-    );
-    let keys = commands
-        .spawn((
-            Node {
-                flex_shrink: 0.,
-                align_items: AlignItems::Center,
-                column_gap: px(5),
-                ..default()
-            },
-            ChildOf(head),
-        ))
-        .id();
-    keycap(
-        commands,
-        keys,
-        crate::game::roster::RosterToggle,
-        super::identity::RosterLabel,
-        i18n::tr(locale, i18n::TextKey::RosterButton),
-    );
-    keycap(
-        commands,
-        keys,
-        HelpToggleButton,
-        (),
-        i18n::tr(locale, i18n::TextKey::HelpButton),
-    );
-    keycap(
-        commands,
-        keys,
-        SettingsToggleButton,
-        (),
-        i18n::tr(locale, i18n::TextKey::SettingsButton),
     );
     gauge(
         commands,
         vitals,
-        17.,
+        21.,
         HP_BG,
-        (
-            HpFill,
-            BackgroundColor(HP_FILL),
-            BackgroundGradient::from(LinearGradient::to_top(vec![
-                ColorStop::auto(Color::srgb(0.52, 0.15, 0.11)),
-                ColorStop::auto(Color::srgb(0.77, 0.28, 0.19)),
-                ColorStop::auto(Color::srgb(0.90, 0.41, 0.27)),
-            ])),
-        ),
+        (HpFill, BackgroundColor(MOUNT_HEALTH)),
         HpText,
-        11.5,
+        14.,
     );
     super::progress::spawn_gauge(commands, vitals);
-    // ECO06: the explorer's and the dinosaur's own health, reputation and healing timers.
+    // ECO06 uses the authority's independent life values for this card.
+    let explorer = card(
+        commands,
+        root,
+        FlexDirection::Row,
+        super::identity::ExplorerCard,
+        Display::None,
+    );
+    super::identity::explorer_portrait(commands, explorer, assets);
     commands.spawn((
         super::crest::VitalsSlot,
         Node {
@@ -235,20 +198,11 @@ pub(super) fn spawn_crest(
             display: Display::None,
             ..default()
         },
-        ChildOf(root),
+        ChildOf(explorer),
     ));
 
-    commands.spawn((
-        Node {
-            width: percent(100),
-            height: px(1),
-            ..default()
-        },
-        BackgroundColor(GROOVE),
-        ChildOf(root),
-    ));
-
-    let arms = row(commands, root, 8.);
+    let instruments = card(commands, root, FlexDirection::Column, (), Display::Flex);
+    let arms = row(commands, instruments, 8.);
     let icon_frame = commands
         .spawn((
             Node {
@@ -260,7 +214,7 @@ pub(super) fn spawn_crest(
                 border_radius: BorderRadius::all(px(4)),
                 ..default()
             },
-            BackgroundColor(Color::srgba(0.24, 0.19, 0.14, 0.96)),
+            BackgroundColor(DEEP),
             BorderColor::all(PANEL_BORDER),
             ChildOf(arms),
         ))
@@ -359,7 +313,7 @@ pub(super) fn spawn_crest(
         ChildOf(purse),
     ));
 
-    let navigation = row(commands, root, 10.);
+    let navigation = row(commands, instruments, 10.);
     line(
         commands,
         navigation,
@@ -370,53 +324,118 @@ pub(super) fn spawn_crest(
         },
         CompassLabel,
         "",
-        TextFont::from_font_size(11.5),
+        TextFont::from_font_size(13.),
         TEXT_MUTED,
     );
     super::identity::badge(commands, navigation);
-    // A transient notice may wrap; the sliced frame grows with it.
+    let keys = commands
+        .spawn((
+            Node {
+                flex_shrink: 0.,
+                align_items: AlignItems::Center,
+                column_gap: px(5),
+                ..default()
+            },
+            ChildOf(navigation),
+        ))
+        .id();
+    keycap(
+        commands,
+        keys,
+        crate::game::roster::RosterToggle,
+        super::identity::RosterLabel,
+        i18n::tr(locale, i18n::TextKey::RosterButton),
+    );
+    keycap(
+        commands,
+        keys,
+        HelpToggleButton,
+        (),
+        i18n::tr(locale, i18n::TextKey::HelpButton),
+    );
+    keycap(
+        commands,
+        keys,
+        SettingsToggleButton,
+        (),
+        i18n::tr(locale, i18n::TextKey::SettingsButton),
+    );
+    // The card grows when a connection or passage message wraps.
     commands.spawn((
         AlertBanner,
         Text::new(""),
-        TextFont::from_font_size(11.0),
+        TextFont::from_font_size(13.0),
         TextColor(TEXT_GOLD),
         Node {
             display: Display::None,
             ..default()
         },
-        ChildOf(root),
+        ChildOf(instruments),
     ));
+    root
 }
 
-pub(super) fn spawn_controls_drawer(
+fn card(
     commands: &mut Commands,
-    locale: i18n::Locale,
-    assets: &AssetServer,
-) {
+    root: Entity,
+    direction: FlexDirection,
+    marker: impl Bundle,
+    display: Display,
+) -> Entity {
+    commands
+        .spawn((
+            marker,
+            Node {
+                display,
+                width: percent(100),
+                flex_direction: direction,
+                align_items: if direction == FlexDirection::Row {
+                    AlignItems::Center
+                } else {
+                    AlignItems::Stretch
+                },
+                column_gap: px(12),
+                row_gap: px(6),
+                padding: UiRect::axes(px(10), px(8)),
+                border: UiRect::all(px(1.)),
+                border_radius: frontier_ui::radius(),
+                ..default()
+            },
+            BackgroundColor(SURFACE),
+            BorderColor::all(PANEL_BORDER),
+            ChildOf(root),
+        ))
+        .id()
+}
+
+pub(super) fn spawn_controls_drawer(commands: &mut Commands, locale: i18n::Locale, root: Entity) {
     let help = commands
         .spawn((
             ControlsDrawer,
-            crate::game::hud::viewport::HudDock::TopLeft,
-            crate::game::map::GameplayHud,
             RelativeCursorPosition::default(),
             Node {
                 position_type: PositionType::Absolute,
-                left: vw(1.65),
-                top: vh(29.5),
-                width: px(368),
+                left: px(0),
+                top: percent(100),
+                width: percent(100),
+                margin: UiRect::top(px(8)),
+                border: UiRect::all(px(1.)),
+                border_radius: frontier_ui::radius(),
                 flex_direction: FlexDirection::Column,
                 row_gap: px(3),
                 padding: UiRect::axes(px(16), px(13)),
                 display: Display::None,
                 ..default()
             },
+            BackgroundColor(SURFACE),
+            BorderColor::all(PANEL_BORDER),
+            ChildOf(root),
         ))
         .id();
-    metal_frame(commands, help, assets, "ui/field-kit/detail.png");
     commands.spawn((
         ControlsHelpText,
         Text::new(i18n::tr(locale, i18n::TextKey::ControlsHelpBody)),
-        TextFont::from_font_size(11.5),
+        TextFont::from_font_size(13.),
         TextColor(TEXT_MUTED),
         ChildOf(help),
     ));

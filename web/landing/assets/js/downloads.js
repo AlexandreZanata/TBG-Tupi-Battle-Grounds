@@ -48,12 +48,33 @@ function hydrateCard(platform, asset, tag, recommendedOs) {
   }
 }
 
+// The hero button names the visitor's system once the dictionary and release are known.
+function labelPrimaryCta(os, dict) {
+  const label = document.querySelector("[data-primary-cta-label]");
+  const key = os ? `hero.cta.${os}` : "hero.cta";
+  if (label && dict && Object.hasOwn(dict, key)) {
+    label.textContent = dict[key];
+  }
+}
+
+function showVersion(tag) {
+  const version = /([0-9]+\.[0-9]+\.[0-9]+)/.exec(tag || "")?.[1];
+  if (!version) {
+    return;
+  }
+  document.querySelectorAll("[data-release-version]").forEach((el) => {
+    el.textContent = `v${version}`;
+  });
+}
+
 export async function initDownloads() {
+  const os = detectOs();
+  window.addEventListener("tbg:lang-changed", (event) => labelPrimaryCta(os, event.detail?.dict));
   try {
     const response = await fetch("/downloads.json", { cache: "no-cache" });
     if (response.ok) {
       const release = await response.json();
-      const os = detectOs();
+      showVersion(release.tag);
       for (const platform of ["linux", "windows"]) {
         hydrateCard(platform, release[platform]?.assets?.[0], release.tag, os);
       }

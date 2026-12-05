@@ -138,13 +138,15 @@ pub(super) fn drive(
         &AssetInstance,
         Option<&super::living::Living>,
         Has<super::scene::Pooled>,
+        Option<&crate::appearance::BodyMetrics>,
     )>,
     mut players: Query<(&mut AnimationPlayer, &AnimationGraphHandle)>,
     mut weights: Local<Vec<(AnimationNodeIndex, f32, f32)>>,
 ) {
     let dt = time.delta_secs();
     let now = time.elapsed_secs();
-    for (target, mut state, mut locomotion, binding, instance, living, pooled) in &mut avatars {
+    for (target, mut state, mut locomotion, binding, instance, living, pooled, body) in &mut avatars
+    {
         let Ok((mut player, graph)) = players.get_mut(binding.player()) else {
             continue;
         };
@@ -274,7 +276,8 @@ pub(super) fn drive(
             distance,
             stride_factor,
             reversed: state.reversed,
-            scale: state.scale.max(0.1),
+            // A customized body's stride follows its legs, so its feet do not slide (ADR-0047).
+            scale: state.scale.max(0.1) * body.map_or(1.0, |body| body.pelvis_factor),
             walk_mps: speed_of("walk").unwrap_or(DEFAULT_WALK_MPS),
             run_mps: speed_of(run_state),
             run_state,

@@ -3,7 +3,10 @@
 mod backdrop;
 #[cfg(target_arch = "wasm32")]
 pub mod browser;
+pub mod creator_view;
 mod portrait_target;
+
+pub use creator_view::{Framing, PortraitLook};
 
 use crate::{
     assets::{AssetId, AssetInstance, AssetRegistryPlugin, play_animation, spawn_asset},
@@ -16,11 +19,26 @@ use bevy::{
 
 pub struct MenuScenePlugin;
 
+#[derive(Resource)]
+pub(crate) struct IllustratedLogin;
+
+impl IllustratedLogin {
+    pub(crate) const IMAGE: &str = "ui/main_menu/prehistoric_login_preview.png";
+}
+
 impl Plugin for MenuScenePlugin {
     fn build(&self, app: &mut App) {
         app.add_plugins(AssetRegistryPlugin)
+            .init_resource::<PortraitLook>()
             .add_systems(Startup, (backdrop::setup, stage))
-            .add_systems(Update, (backdrop::fit, select, portrait_target::resize));
+            .add_systems(
+                Update,
+                (
+                    backdrop::fit,
+                    (select, creator_view::wear, creator_view::frame).chain(),
+                    portrait_target::resize,
+                ),
+            );
     }
 }
 
@@ -82,6 +100,8 @@ fn stage(
 fn select(
     mut commands: Commands,
     settings: Res<SettingsState>,
+    view: Res<PortraitLook>,
+    illustration: Option<Res<IllustratedLogin>>,
     #[cfg(not(target_arch = "wasm32"))] form: Option<Res<crate::launcher::form::Form>>,
     portrait: Query<(Entity, &AssetInstance), With<Portrait>>,
 ) {
@@ -89,18 +109,26 @@ fn select(
     let preview = form.as_deref().and_then(|form| form.preview_appearance());
     #[cfg(target_arch = "wasm32")]
     let preview = None;
-    let choice = preview.unwrap_or(&settings.appearance);
+    // The creator's draft wears the parametric family; the illustrated cover shows
+    // no portrait outside registration; otherwise the roster look is shown.
+    let choice = if view.look.is_some() {
+        Some(crate::appearance::BODY_ASSET)
+    } else if illustration.is_some() {
+        preview
+    } else {
+        Some(preview.unwrap_or(&settings.appearance))
+    };
     if let Ok((entity, current)) = portrait.single() {
-        if current.id.as_str() == choice {
+        if Some(current.id.as_str()) == choice {
             return;
         }
         commands.entity(entity).despawn();
     }
-    if let Some(id) = AssetId::parse(choice) {
+    if let Some(id) = choice.and_then(AssetId::parse) {
         let entity = spawn_asset(
             &mut commands,
             id,
-            Transform::from_rotation(Quat::from_rotation_y(0.20)),
+            Transform::from_rotation(Quat::from_rotation_y(creator_view::REST_YAW)),
         );
         commands.entity(entity).insert(Portrait);
         play_animation(&mut commands, entity, "idle");

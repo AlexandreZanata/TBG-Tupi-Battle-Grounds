@@ -295,8 +295,11 @@ def bracers(p, field, skin):
 def build(p, style, outfit, field, skin, anatomy_field):
     if outfit == 0:
         explorer_layers(p, style, field, skin)
+    if outfit == 6:
+        # The Living Identity starter: a plain belted tunic, no strap, pouch or bracers.
+        belt(p, field, skin)
     # Sleeveless tops: the explorer's tunic, the scout's, the grower's shirt and the storekeeper's top.
-    if outfit in (0, 2, 3, 4):
+    if outfit in (0, 2, 3, 4, 6):
         tunic_edges(p, anatomy_field, skin)
     if outfit == 1:
         field_vest(p, field)

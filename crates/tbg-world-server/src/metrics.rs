@@ -57,6 +57,30 @@ impl Latency {
     }
 }
 
+/// ADR-0044 Dynamic Body Contact work in one region, cumulative since start.
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub(crate) struct ContactTotals {
+    pub(crate) ticks: u64,
+    pub(crate) bodies_max: u64,
+    pub(crate) pairs: u64,
+    pub(crate) contacts: u64,
+    pub(crate) swept: u64,
+    pub(crate) reverted: u64,
+    pub(crate) residual_max_cm: u64,
+}
+
+impl ContactTotals {
+    pub(crate) fn record(&mut self, stats: tbg_world_core::contact::ContactStats) {
+        self.ticks = self.ticks.saturating_add(1);
+        self.bodies_max = self.bodies_max.max(u64::from(stats.grid.bodies));
+        self.pairs = self.pairs.saturating_add(u64::from(stats.grid.pairs));
+        self.contacts = self.contacts.saturating_add(u64::from(stats.contacts));
+        self.swept = self.swept.saturating_add(u64::from(stats.swept_pairs));
+        self.reverted = self.reverted.saturating_add(u64::from(stats.reverted));
+        self.residual_max_cm = self.residual_max_cm.max(u64::from(stats.residual_cm));
+    }
+}
+
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 pub(crate) struct StepTiming {
     pub(crate) processing: Latency,

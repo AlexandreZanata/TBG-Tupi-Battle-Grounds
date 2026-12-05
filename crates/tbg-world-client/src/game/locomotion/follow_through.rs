@@ -5,7 +5,7 @@ use crate::{
     assets::{AnimalChain, AssetInstance},
     game::{
         avatar::{AvatarState, AvatarTarget},
-        ik::compose_to_world,
+        ik::{BoneFrames, apply_writes},
         mount_profile::MountProfile,
         scene::{Pooled, WorldCamera},
         secondary_motion::AnimLodTier,
@@ -54,6 +54,7 @@ pub(in crate::game) fn apply(
     mut transforms: Query<&mut Transform>,
 ) {
     let eye = camera.single().ok().map(GlobalTransform::translation);
+    let mut frames = BoneFrames::new(&parents, &transforms);
     for (target, state, chain, instance, mut gait) in &mut animals {
         if !target.saddled || state.visual_life == EntityLife::Defeated || state.discontinuity {
             gait.feet = Default::default();
@@ -77,8 +78,7 @@ pub(in crate::game) fn apply(
                 state,
                 time.delta_secs(),
                 &ground,
-                &parents,
-                &mut transforms,
+                &mut frames,
             );
         } else {
             gait.feet = Default::default();
@@ -98,6 +98,7 @@ pub(in crate::game) fn apply(
             continue;
         }
         let right = Quat::from_rotation_y(state.yaw) * Vec3::X;
+        frames.clear();
         for (bone, flex, turn) in [
             (Some(chain.neck), pitch * 0.62, base * -0.095),
             (Some(chain.head), pitch * -0.35, base * 0.15),
@@ -106,12 +107,15 @@ pub(in crate::game) fn apply(
             (chain.tail_tip, pitch * -0.08, tip * 0.32),
         ] {
             if let Some(bone) = bone
-                && let Ok(parent) = parents.get(bone)
-                && let Some(parent) = compose_to_world(parent.parent(), &parents, &transforms)
+                && let Some(parent) = frames.parent(bone)
+                && let Some(parent) = frames.world(parent)
             {
                 let delta = Quat::from_rotation_y(turn) * Quat::from_axis_angle(right, flex);
-                ground::rotate_in_world(bone, parent.rotation(), delta, &mut transforms);
+                ground::rotate_in_world(bone, parent.rotation(), delta, &mut frames);
             }
         }
     }
+    let mut writes = Vec::new();
+    frames.take_writes(&mut writes);
+    apply_writes(&mut writes, &mut transforms);
 }

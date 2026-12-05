@@ -291,7 +291,7 @@ impl SessionState {
         &mut self,
         region: &RegionState,
         catalog: &Catalog,
-        appearances: &std::collections::BTreeMap<tbg_world_core::EntityHandle, u8>,
+        appearances: &std::collections::BTreeMap<tbg_world_core::EntityHandle, Look>,
     ) -> Projection {
         let tick = region.tick().get();
         if !self.force_view && !tick.is_multiple_of(2) {
@@ -359,7 +359,7 @@ impl SessionState {
                     // ECO05: the saddle and armor visuals ride beside the PvP bits.
                     pvp_flags: region.player_combat_flags(entity.handle)
                         | region.gear_visuals(entity.handle),
-                    appearance: appearances.get(&entity.handle).copied().unwrap_or(0),
+                    appearance: appearances.get(&entity.handle).map_or(0, |look| look.wire),
                     rider: {
                         let hint = tbg_world_protocol::RiderPose {
                             aim_row: entity.aim_target.map_or(0, index),
