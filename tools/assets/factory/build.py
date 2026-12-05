@@ -7,8 +7,6 @@ import os
 import shutil
 
 from validators import glb as glb_validator
-from validators import identity as identity_validator
-from validators import wear as wear_validator
 
 from . import blender, recipes, registry
 from .log import EXIT_DEFERRED, EXIT_REJECTED, FactoryError, emit
@@ -262,9 +260,13 @@ def publish_generated(recipe, out_dir, generated, work):
     findings.extend(asset_size_findings(recipe, sum(record["bytes"] for record in levels.values())))
     if recipe["template"] == "identity_human_v1":
         # ART-016: the sidecar must match the LODs it ships with and the modules already published.
+        from validators import identity as identity_validator  # numpy: only when an identity family is built
+
         findings.extend(identity_validator.inspect(out_dir, ASSETS))
     if recipe["template"] == "identity_wear_v1":
         # ART-017: anchors per vertex, rigid islands, slot budgets, head joints and the dye mask.
+        from validators import wear as wear_validator  # numpy: only when a wear module is built
+
         findings.extend(wear_validator.inspect(out_dir, wear_validator.item_of(recipe)))
     asset_id = recipe["id"]
     if findings:
@@ -299,8 +301,12 @@ def validate_published(asset_id):
                                  "message": f"{key} triangle count differs from the registry"})
     findings += asset_size_findings(recipe, sum(record["bytes"] for record in entry["lods"].values()))
     if recipe["template"] == "identity_human_v1":
+        from validators import identity as identity_validator  # numpy: only when an identity family is validated
+
         findings += identity_validator.inspect(ASSETS / "characters" / asset_id, ASSETS)
     if recipe["template"] == "identity_wear_v1":
+        from validators import wear as wear_validator  # numpy: only when a wear module is validated
+
         findings += wear_validator.inspect(ASSETS / "equipment" / asset_id, wear_validator.item_of(recipe))
     registry_failed = any(item["code"].split(".")[0] in ("registry", "asset") for item in findings)
     checks.update({"registry": "failed" if registry_failed else "passed", "license": "passed",
