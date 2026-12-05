@@ -17,12 +17,22 @@ from exporters.gltf import export_glb  # noqa: E402
 from generators import (ankylosaurus, ankylosaurus_family, blockout, capybara, capybara_family,  # noqa: E402
                         carnotaurus, carnotaurus_family, equipment, forest_kit, humanoid,
                         humanoid_family, irritator, irritator_family, megatherium, megatherium_family,
-                        outpost_kit, probes, terror_bird, terror_bird_family,
-                        theropod, theropod_sr, toxodon, toxodon_family)
+                        outpost_kit, probes, sauropod_colossal_family, terror_bird, terror_bird_family,
+                        theropod, theropod_colossal_family, theropod_sr, toxodon, toxodon_family)
 from generators import ancestral_gateway  # noqa: E402
 from generators.creature_realism import raptor as realism_raptor  # noqa: E402
 from generators.forest_kit import relics  # noqa: E402
 from generators.theropod_family import PILOT_TEMPLATE, REALISM_TEMPLATE, SR_TEMPLATE  # noqa: E402
+
+
+def _build_colossal_brontosaurus(recipe, out_dir=None):
+    from generators.creature_realism import brontosaurus as realism_brontosaurus
+    return realism_brontosaurus.build(recipe, out_dir=out_dir)
+
+
+def _build_colossal_tyrannosaurus(recipe, out_dir=None):
+    from generators.creature_realism import tyrannosaurus as realism_tyrannosaurus
+    return realism_tyrannosaurus.build(recipe, out_dir=out_dir)
 
 # Fixed dispatch: a recipe selects a template by name and can never name code.
 BUILDERS = {
@@ -49,6 +59,8 @@ BUILDERS = {
     megatherium_family.TEMPLATE: megatherium.build,
     capybara_family.TEMPLATE: capybara.build,
     toxodon_family.TEMPLATE: toxodon.build,
+    sauropod_colossal_family.TEMPLATE: _build_colossal_brontosaurus,
+    theropod_colossal_family.TEMPLATE: _build_colossal_tyrannosaurus,
     "equipment_saddle_v1": equipment.build_saddle,
     "equipment_carnotaurus_saddle_v1": equipment.build_carnotaurus_saddle,
     "equipment_ankylosaurus_saddle_v1": equipment.build_ankylosaurus_saddle,
@@ -68,6 +80,7 @@ BUILDERS = {
 # Normal-mapped templates ship MikkTSpace tangents so the runtime matches the bake.
 EXPORT_OVERRIDES = {template: {"export_tangents": True}
                     for template in (SR_TEMPLATE, REALISM_TEMPLATE, carnotaurus_family.TEMPLATE, ankylosaurus_family.TEMPLATE,
+                                     sauropod_colossal_family.TEMPLATE, theropod_colossal_family.TEMPLATE,
                                      terror_bird_family.TEMPLATE, irritator_family.TEMPLATE,
                                      megatherium_family.TEMPLATE, capybara_family.TEMPLATE, toxodon_family.TEMPLATE,
                                      "equipment_saddle_v1", "equipment_carnotaurus_saddle_v1",
@@ -92,8 +105,11 @@ def main():
     scene.unit_settings.system = "METRIC"
     scene.unit_settings.scale_length = 1.0
     scene.render.fps = 30
-    BUILDERS[recipe["template"]](recipe)
-    applied = export_glb(out_dir / "lod0.glb", EXPORT_OVERRIDES.get(recipe["template"]))
+    if recipe["template"] in (sauropod_colossal_family.TEMPLATE, theropod_colossal_family.TEMPLATE):
+        applied = BUILDERS[recipe["template"]](recipe, out_dir=out_dir)
+    else:
+        BUILDERS[recipe["template"]](recipe)
+        applied = export_glb(out_dir / "lod0.glb", EXPORT_OVERRIDES.get(recipe["template"]))
     if recipe["template"] == "env_ancestral_gateway_ruin":
         bpy.ops.wm.read_factory_settings(use_empty=True)
         ancestral_gateway.build(recipe, distant=True)
