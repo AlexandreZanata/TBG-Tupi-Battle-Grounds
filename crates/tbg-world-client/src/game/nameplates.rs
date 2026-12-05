@@ -161,7 +161,13 @@ impl<'a> Candidate<'a> {
         };
         let who = || {
             pick.name.map_or_else(
-                || format!("{} #{}", i18n::tr(locale, TextKey::ExplorerPrefix), entity.id),
+                || {
+                    format!(
+                        "{} #{}",
+                        i18n::tr(locale, TextKey::ExplorerPrefix),
+                        entity.id
+                    )
+                },
                 str::to_owned,
             )
         };

@@ -72,7 +72,7 @@ pub(super) struct ResidentImage {
     carriage_revision: u64,
     appearance: u8,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    identity: Option<(u64, String, String)>,
+    public_identity: Option<(u64, String, String)>,
     account: Option<[u8; 32]>,
     appearance_cooldown_ms: u64,
     /// ADR-0047: the permanent look as (revision, recipe hex).
@@ -128,7 +128,7 @@ impl Owner {
                 wallet_revision: r.wallet.revision,
                 carriage_revision: r.carriage_revision,
                 appearance,
-                identity: r.identity.as_ref().map(|identity| {
+                public_identity: r.public_identity.as_ref().map(|identity| {
                     (
                         identity.revision,
                         identity.profile.display_name.clone(),
@@ -281,7 +281,7 @@ impl Owner {
                     custom_restored(&self.catalog, row.custom_look)?,
                     now,
                 )?,
-                identity: match row.identity {
+                public_identity: match row.public_identity {
                     Some((revision, display_name, player_id)) if revision != 0 => {
                         Some(Arc::new(VersionedIdentity {
                             profile: PlayerIdentity::new(&display_name, &player_id).ok()?,
@@ -358,7 +358,7 @@ mod tests {
                 wallet_revision: 1,
                 carriage_revision: 1,
                 appearance: 0,
-                identity: None,
+                public_identity: None,
                 account: None,
                 appearance_cooldown_ms: 0,
                 custom_look: None,

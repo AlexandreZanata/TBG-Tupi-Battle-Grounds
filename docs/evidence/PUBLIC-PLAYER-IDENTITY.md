@@ -26,9 +26,20 @@ the existing gameplay frames. The player's own nameplate and the existing
 nearby player nameplates use the public name. No email address, session
 credential, or private account identifier is sent to other players.
 
-Migration 0011 adds the public identity registry. Run the normal Origins
-database migration before rolling out account changes. The local branch
-contains no production deployment.
+Server migration 0012 adds the public identity registry (0011 is the ADR-0047
+character appearance). Run the normal Origins database migration before rolling
+out account changes. The branch contains no production deployment.
+
+## Integration with Origins 0.9.1
+
+This front was written against wire 1.19. On the consolidated 0.9.1 main it
+ships as wire 1.25: the opt-in identity frame is server opcode 0x97 (0x93 is the
+appearance notice, 0x94 the delta snapshot, 0x95/0x96 the ranch frames), and the
+canonical frames are `tests/fixtures/v1_25.hex` with a new `player_identities`
+section checked by `player_identity_wire_contract.rs`. The public name rides in
+the session look book beside the ADR-0047 custom look (`Look::public`), and the
+resident, admission and cutover image keep it as `public_identity`, apart from
+the custom look's `identity`/`custom_look` fields.
 
 ## Linux validation
 

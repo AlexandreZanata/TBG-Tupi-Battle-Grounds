@@ -34,7 +34,10 @@ fn view() -> ServerMsg {
 #[test]
 fn identities_are_written_at_their_canonical_octets() {
     assert!(VERSION_MINOR >= 25, "player identities exist from 1.25 on");
-    assert_eq!(encode_server(&view()).unwrap(), fixture("player_identities"));
+    assert_eq!(
+        encode_server(&view()).unwrap(),
+        fixture("player_identities")
+    );
     assert_eq!(PLAYER_IDENTITY_QUERY, "player_identity=1");
 }
 
@@ -56,19 +59,27 @@ fn identities_must_name_ascending_entities() {
         epoch: 3,
         rows: vec![row(9, 1, "Iara", "iara"), row(7, 1, "Jaci", "jaci")],
     });
-    assert_eq!(
-        encode_server(&unordered),
-        Err(WireError::UnorderedEntities)
-    );
+    assert_eq!(encode_server(&unordered), Err(WireError::UnorderedEntities));
 }
 
 #[test]
 fn identities_refuse_bad_names_ids_and_counts() {
-    let bad = |rows| encode_server(&ServerMsg::PlayerIdentities(PlayerIdentities { epoch: 3, rows }));
+    let bad = |rows| {
+        encode_server(&ServerMsg::PlayerIdentities(PlayerIdentities {
+            epoch: 3,
+            rows,
+        }))
+    };
     assert!(bad(vec![row(7, 1, "J", "jaci")]).is_err(), "name too short");
-    assert!(bad(vec![row(7, 1, "Jaci", "Jaci")]).is_err(), "ID is lowercase");
+    assert!(
+        bad(vec![row(7, 1, "Jaci", "Jaci")]).is_err(),
+        "ID is lowercase"
+    );
     assert!(bad(vec![row(7, 1, "Jaci", "ja")]).is_err(), "ID too short");
-    assert!(bad(vec![row(0, 1, "Jaci", "jaci")]).is_err(), "entity is nonzero");
+    assert!(
+        bad(vec![row(0, 1, "Jaci", "jaci")]).is_err(),
+        "entity is nonzero"
+    );
     let crowd = (1..=MAX_PLAYER_IDENTITIES as u64 + 1)
         .map(|entity| row(entity, 1, "Jaci", "jaci"))
         .collect();

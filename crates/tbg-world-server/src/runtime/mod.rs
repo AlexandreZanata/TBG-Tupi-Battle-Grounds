@@ -405,11 +405,11 @@ pub(super) struct Resident {
 impl Resident {
     fn update_player_identity(&mut self, identity: VersionedIdentity) {
         if self
-            .identity
+            .public_identity
             .as_ref()
             .is_none_or(|current| current.revision < identity.revision)
         {
-            self.identity = Some(Arc::new(identity));
+            self.public_identity = Some(Arc::new(identity));
         }
     }
 }
