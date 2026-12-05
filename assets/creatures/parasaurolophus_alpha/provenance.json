@@ -1,0 +1,43 @@
+{
+  "asset_id": "parasaurolophus_alpha",
+  "author": "TBG Asset Factory (procedural, original project work)",
+  "blender_version": "4.5.17 LTS",
+  "export_settings": {
+    "export_all_influences": false,
+    "export_anim_single_armature": true,
+    "export_animation_mode": "ACTIONS",
+    "export_animations": true,
+    "export_apply": true,
+    "export_cameras": false,
+    "export_def_bones": true,
+    "export_draco_mesh_compression_enable": false,
+    "export_extras": false,
+    "export_force_sampling": true,
+    "export_format": "GLB",
+    "export_frame_range": false,
+    "export_frame_step": 1,
+    "export_image_format": "AUTO",
+    "export_lights": false,
+    "export_materials": "EXPORT",
+    "export_morph": false,
+    "export_normals": true,
+    "export_optimize_animation_keep_anim_armature": false,
+    "export_optimize_animation_size": true,
+    "export_skins": true,
+    "export_tangents": true,
+    "export_texcoords": true,
+    "export_yup": true,
+    "use_selection": true
+  },
+  "generator_sources_sha256": "4e9055cb966fdaf6919d45d4f76f0728dd23d0e15fd2a7ea84ed8b4cb27f38a0",
+  "generator_version": "0.1.0",
+  "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+  "recipe": {
+    "path": "asset_source/creatures/parasaurolophus_alpha.json",
+    "sha256": "60b645fd2bea8d2f1412c0d3d86a3ea947a633fff760698fedff44c3b1a4b75b"
+  },
+  "schema_version": 1,
+  "seed": 5203,
+  "template": "parasaurolophus_crested_v1",
+  "third_party_inputs": []
+}

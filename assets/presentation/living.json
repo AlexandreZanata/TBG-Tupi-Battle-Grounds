@@ -23,7 +23,9 @@
     "paleo_stegouros_v1": "paleo_grazer",
     "paleo_secernosaurus_v1": "paleo_grazer",
     "paleo_aucasaurus_v1": "paleo_abelisaur",
-    "paleo_aucasaurus_alpha_v1": "paleo_abelisaur"
+    "paleo_aucasaurus_alpha_v1": "paleo_abelisaur",
+    "parasaurolophus_crested_v1": "parasaurolophus",
+    "triceratops_frill_v1": "triceratops"
   },
   "assets": {
     "farmer_grower": "farmer",
@@ -346,6 +348,35 @@
           { "gesture": "sniff_ground", "clip": "feed", "weight": 14, "seconds": [4.0, 5.8] },
           { "gesture": "jaw_flex", "weight": 12, "seconds": [2.0, 3.0] },
           { "gesture": "tail_adjust", "weight": 12, "seconds": [3.0, 4.4], "amount": 0.7 }
+        ]
+      }
+    },
+    "parasaurolophus": {
+      "breathing": { "cycle_seconds": [5.0, 7.6], "rest": 0.65, "walk": 0.8, "run": 1.1, "combat": 1.0, "recovery_seconds": 12.0, "chest": 0.045, "lift": 0.01 },
+      "idle": {
+        "interval_seconds": [8.0, 20.0],
+        "actions": [
+          { "gesture": "graze", "weight": 28, "seconds": [5.0, 9.0], "amount": 0.55 },
+          { "gesture": "look_left", "weight": 16, "seconds": [3.2, 4.8], "mounted": true, "amount": 0.6 },
+          { "gesture": "look_right", "weight": 16, "seconds": [3.2, 4.8], "mounted": true, "amount": 0.6 },
+          { "gesture": "alert", "weight": 12, "seconds": [2.8, 4.2], "mounted": true },
+          { "gesture": "tail_adjust", "weight": 16, "seconds": [3.0, 4.6], "mounted": true, "amount": 0.6 },
+          { "gesture": "snort", "weight": 8, "seconds": [1.6, 2.2], "mounted": true },
+          { "gesture": "head_shake", "weight": 4, "seconds": [1.2, 1.6], "amount": 0.6 }
+        ]
+      }
+    },
+    "triceratops": {
+      "breathing": { "cycle_seconds": [5.4, 8.0], "rest": 0.65, "walk": 0.8, "run": 1.05, "combat": 1.0, "recovery_seconds": 14.0, "chest": 0.04, "lift": 0.008 },
+      "idle": {
+        "interval_seconds": [9.0, 22.0],
+        "actions": [
+          { "gesture": "graze", "weight": 30, "seconds": [6.0, 10.0], "amount": 0.5 },
+          { "gesture": "look_left", "weight": 12, "seconds": [3.6, 5.2], "mounted": true, "amount": 0.45 },
+          { "gesture": "look_right", "weight": 12, "seconds": [3.6, 5.2], "mounted": true, "amount": 0.45 },
+          { "gesture": "head_shake", "weight": 10, "seconds": [1.4, 1.8], "mounted": true, "amount": 0.5 },
+          { "gesture": "tail_adjust", "weight": 18, "seconds": [3.6, 5.4], "mounted": true, "amount": 0.5 },
+          { "gesture": "snort", "weight": 10, "seconds": [1.6, 2.2], "mounted": true }
         ]
       }
     }

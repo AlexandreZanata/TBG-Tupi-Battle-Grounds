@@ -10,6 +10,7 @@ from generators import (ankylosaurus_family, capybara_family, carnotaurus_family
                         irritator_family, megatherium_family, sauropod_colossal_family,
                         terror_bird_family, theropod_colossal_family, toxodon_family)
 from generators import ambient_fauna_family, identity_family, paleo_family, prehistoric_flora_family
+from generators import parasaurolophus_family, triceratops_family
 
 # Parameter specs are (minimum, maximum, default) in the unit named by the key.
 TEMPLATES = {
@@ -988,3 +989,6 @@ TEMPLATES.update(prehistoric_flora_family.TEMPLATES)
 TEMPLATES.update(ambient_fauna_family.TEMPLATES)
 # ADR-0042 Prehistoric Wildlife: ten species and the Alpha Aucasaurus, one template each.
 TEMPLATES.update(paleo_family.TEMPLATES)
+# Starter herbivore mounts: Parasaurolophus and Triceratops, three forms and a fitted saddle each.
+TEMPLATES.update(parasaurolophus_family.TEMPLATES)
+TEMPLATES.update(triceratops_family.TEMPLATES)
