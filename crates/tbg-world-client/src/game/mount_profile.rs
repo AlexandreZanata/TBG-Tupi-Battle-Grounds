@@ -322,7 +322,6 @@ pub(super) struct StableMountCard {
     #[allow(dead_code)]
     pub role: &'static str,
     pub icon_path: &'static str,
-    pub speed_label: &'static str,
     #[allow(dead_code)]
     pub hp_label: &'static str,
 }
@@ -333,7 +332,6 @@ pub(super) const STABLE_MOUNTS: &[StableMountCard] = &[
         display_name: "Raptor da Floresta",
         role: "Agil | Evolucao",
         icon_path: "ui/icons/raptor_forest.png",
-        speed_label: "Vel. 3.0 m/s",
         hp_label: "100-160 HP",
     },
     StableMountCard {
@@ -341,7 +339,6 @@ pub(super) const STABLE_MOUNTS: &[StableMountCard] = &[
         display_name: "Carnotauro Verde",
         role: "Lutador Pesado",
         icon_path: "ui/icons/carnotaurus_forest.png",
-        speed_label: "Vel. 2.8 m/s",
         hp_label: "145 HP",
     },
     StableMountCard {
@@ -349,7 +346,6 @@ pub(super) const STABLE_MOUNTS: &[StableMountCard] = &[
         display_name: "Carnotauro Carmesim",
         role: "Lutador Pesado",
         icon_path: "ui/icons/carnotaurus_crimson.png",
-        speed_label: "Vel. 2.8 m/s",
         hp_label: "145 HP",
     },
     StableMountCard {
@@ -357,7 +353,6 @@ pub(super) const STABLE_MOUNTS: &[StableMountCard] = &[
         display_name: "Carnotauro Obsidiana",
         role: "Lutador Pesado",
         icon_path: "ui/icons/carnotaurus_obsidian.png",
-        speed_label: "Vel. 2.8 m/s",
         hp_label: "145 HP",
     },
     StableMountCard {
@@ -365,7 +360,6 @@ pub(super) const STABLE_MOUNTS: &[StableMountCard] = &[
         display_name: "Anquilossauro Musgo",
         role: "Tanque Blindado",
         icon_path: "ui/icons/ankylosaurus_moss.png",
-        speed_label: "Vel. 2.2 m/s",
         hp_label: "185 HP",
     },
     StableMountCard {
@@ -373,7 +367,6 @@ pub(super) const STABLE_MOUNTS: &[StableMountCard] = &[
         display_name: "Anquilossauro Ferro",
         role: "Tanque Blindado",
         icon_path: "ui/icons/ankylosaurus_iron.png",
-        speed_label: "Vel. 2.2 m/s",
         hp_label: "185 HP",
     },
     StableMountCard {
@@ -381,7 +374,6 @@ pub(super) const STABLE_MOUNTS: &[StableMountCard] = &[
         display_name: "Anquilossauro Brasa",
         role: "Tanque Blindado",
         icon_path: "ui/icons/ankylosaurus_ember.png",
-        speed_label: "Vel. 2.2 m/s",
         hp_label: "185 HP",
     },
 ];

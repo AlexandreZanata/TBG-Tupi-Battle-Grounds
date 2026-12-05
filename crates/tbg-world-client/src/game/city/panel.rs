@@ -254,6 +254,9 @@ impl Ui<'_, '_, '_> {
             ServiceAvailability::Available if s.id == "resource_farm" && cap.id == "farmer" => {
                 localized(self.l, "Atendimento no campo", "Service in the fields")
             }
+            ServiceAvailability::Available if s.id == "grand_ranch" && cap.id == "exhibits" => {
+                localized(self.l, "Nos currais", "In the pens")
+            }
             ServiceAvailability::TemporarilyUnavailable => localized(
                 self.l,
                 "Temporariamente indisponível",

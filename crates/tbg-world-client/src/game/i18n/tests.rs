@@ -1,8 +1,6 @@
 //! Unit tests for locale tag detection and exhaustive bilingual text translations.
 
-use super::{
-    Locale, TextKey, bag_name, parse_locale_tag, short_species_label, stable_role, tr, weapon_name,
-};
+use super::{Locale, TextKey, bag_name, parse_locale_tag, short_species_label, tr, weapon_name};
 
 #[test]
 fn locale_tag_parser_maps_portuguese_and_defaults_to_english() {
@@ -62,10 +60,6 @@ fn all_text_keys_are_non_empty_in_both_locales() {
         TextKey::StableTitle,
         TextKey::StableSubtitle,
         TextKey::StableCloseButton,
-        TextKey::StableRoleAgile,
-        TextKey::StableRoleHeavy,
-        TextKey::StableRoleTank,
-        TextKey::StableSpeedPrefix,
         TextKey::AutoFarmHeader,
         TextKey::AutoFarmActivePrefix,
         TextKey::SettingsTitle,
@@ -104,7 +98,6 @@ fn all_text_keys_are_non_empty_in_both_locales() {
     }
     assert_ne!(weapon_name(Locale::PtBr, 1), weapon_name(Locale::EnUs, 1));
     assert_ne!(bag_name(Locale::PtBr, 0), bag_name(Locale::EnUs, 0));
-    assert_ne!(stable_role(Locale::PtBr, 0), stable_role(Locale::EnUs, 0));
     assert_ne!(
         short_species_label(Locale::PtBr, "capybara"),
         short_species_label(Locale::EnUs, "capybara")

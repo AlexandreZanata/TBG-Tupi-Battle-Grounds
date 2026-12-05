@@ -162,10 +162,6 @@ pub enum TextKey {
     StableTitle,
     StableSubtitle,
     StableCloseButton,
-    StableRoleAgile,
-    StableRoleHeavy,
-    StableRoleTank,
-    StableSpeedPrefix,
     AutoFarmHeader,
     AutoFarmActivePrefix,
     SettingsTitle,
@@ -341,14 +337,6 @@ pub fn bag_name(locale: Locale, id: u8) -> &'static str {
     match id {
         0 => tr(locale, TextKey::BagTitleHunter),
         _ => tr(locale, TextKey::BagTitleExplorer),
-    }
-}
-
-pub fn stable_role(locale: Locale, family_index: u8) -> &'static str {
-    match family_index {
-        0 => tr(locale, TextKey::StableRoleAgile),
-        1 => tr(locale, TextKey::StableRoleHeavy),
-        _ => tr(locale, TextKey::StableRoleTank),
     }
 }
 

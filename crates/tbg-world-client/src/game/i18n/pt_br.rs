@@ -52,10 +52,6 @@ pub(super) const fn str_for(key: TextKey) -> &'static str {
             "Escolha uma das suas montarias. Cada dinossauro conserva a própria cor."
         }
         TextKey::StableCloseButton => "Fechar [G]",
-        TextKey::StableRoleAgile => "Ágil | Evolução",
-        TextKey::StableRoleHeavy => "Lutador Pesado",
-        TextKey::StableRoleTank => "Tanque Blindado",
-        TextKey::StableSpeedPrefix => "Vel.",
         TextKey::AutoFarmHeader => "AUTO FARM",
         TextKey::AutoFarmActivePrefix => "AUTO:",
         TextKey::SettingsTitle => "Configurações",

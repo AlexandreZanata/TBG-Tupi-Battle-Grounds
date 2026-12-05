@@ -1,6 +1,8 @@
-//! Representative animals in the open pens (ADR-0051): the nearest few within the graphics
-//! profile's cap are drawn, wander inside their slot's area, watch a visitor at the fence and
-//! call now and then. Far ones are released; their wander resumes from where it stopped.
+//! The animals in the pens (ADR-0051, ADR-0052): each exhibit slot shows the listed individual
+//! the authority's board places there, in its own coat, and stands empty without one; working
+//! pens keep their own animal. The nearest few within the graphics profile's cap are drawn,
+//! wander inside their slot's area, watch a visitor at the fence and call now and then. A sold
+//! animal leaves at once; far ones are released and resume their wander where it stopped.
 
 use std::collections::BTreeMap;
 
@@ -11,6 +13,7 @@ use super::{
     Ranch, caps, explorer,
     roam::{Gait, Wander},
     site::Exhibit,
+    stock,
 };
 use crate::assets::{
     AnimationBinding, AssetCatalog, AssetId, play_animation, request_lod, spawn_asset,
@@ -41,7 +44,8 @@ pub(in crate::game) struct ExhibitAnimal {
 #[derive(Default)]
 pub(in crate::game) struct Herd {
     region: Option<RegionId>,
-    drawn: BTreeMap<usize, Entity>,
+    /// The drawn body of each slot and the model it wears.
+    drawn: BTreeMap<usize, (Entity, String)>,
     wander: BTreeMap<usize, Wander>,
     next_call: f32,
     turn: usize,
@@ -91,17 +95,38 @@ fn last_lod(catalog: &AssetCatalog, model: Option<&str>) -> usize {
         .map_or(0, |entry| entry.lods.len().saturating_sub(1))
 }
 
+/// The model each slot shows now: the listed individual's coat in an exhibit slot (none while
+/// the board is unknown or the slot is empty), else the working pen's own animal.
+fn models(
+    exhibits: &[Exhibit],
+    board: Option<&tbg_world_protocol::RanchBoard>,
+) -> Vec<Option<String>> {
+    exhibits
+        .iter()
+        .map(|e| {
+            if e.stocked {
+                board
+                    .and_then(|b| stock::in_slot(b, &e.key))
+                    .map(|offer| stock::coat_model(&offer.coat))
+            } else {
+                e.model.clone()
+            }
+        })
+        .collect()
+}
+
 /// The slots to draw: the nearest shown animals within reach, at most `cap`.
 fn wanted(
     exhibits: &[Exhibit],
-    drawn: &BTreeMap<usize, Entity>,
+    models: &[Option<String>],
+    drawn: &BTreeMap<usize, (Entity, String)>,
     at: Vec2,
     cap: usize,
 ) -> Vec<usize> {
     let mut near: Vec<(f32, usize)> = exhibits
         .iter()
         .enumerate()
-        .filter(|(_, e)| e.model.is_some())
+        .filter(|(i, _)| models.get(*i).is_some_and(Option::is_some))
         .map(|(i, e)| {
             let bonus = if drawn.contains_key(&i) {
                 KEEP_BONUS_M
@@ -135,7 +160,7 @@ pub(in crate::game) fn update(
     )>,
 ) {
     if herd.region != ranch.region {
-        for (_, e) in std::mem::take(&mut herd.drawn) {
+        for (_, (e, _)) in std::mem::take(&mut herd.drawn) {
             commands.entity(e).despawn();
         }
         herd.wander.clear();
@@ -144,22 +169,32 @@ pub(in crate::game) fn update(
     let (Some(site), Some(player)) = (ranch.site.as_ref(), explorer(&frame)) else {
         return;
     };
-    let keep = wanted(&site.exhibits, &herd.drawn, player, caps(settings.detail).0);
-    herd.drawn.retain(|slot, e| {
-        let stay = keep.contains(slot);
+    let models = models(&site.exhibits, frame.ranch_board.as_deref());
+    let keep = wanted(
+        &site.exhibits,
+        &models,
+        &herd.drawn,
+        player,
+        caps(settings.detail).0,
+    );
+    // A slot whose animal was sold or replaced drops its body; the next one spawns below.
+    herd.drawn.retain(|slot, (e, model)| {
+        let stay = keep.contains(slot) && models[*slot].as_deref() == Some(model.as_str());
         if !stay {
             commands.entity(*e).despawn();
         }
         stay
     });
     for &slot in &keep {
-        spawn(
-            &mut commands,
-            &mut herd,
-            &site.exhibits[slot],
-            slot,
-            &ground,
-        );
+        if let Some(model) = models[slot].as_deref() {
+            spawn(
+                &mut commands,
+                &mut herd,
+                (&site.exhibits[slot], model),
+                slot,
+                &ground,
+            );
+        }
     }
     let (now, dt) = (time.elapsed_secs(), time.delta_secs().min(0.1));
     let spots: Vec<(usize, usize, Vec2)> = herd
@@ -169,7 +204,8 @@ pub(in crate::game) fn update(
         .map(|(&slot, w)| (slot, site.exhibits[slot].pen, w.target))
         .collect();
     let Herd { drawn, wander, .. } = &mut *herd;
-    for (&slot, &entity) in drawn.iter() {
+    for (&slot, (entity, model)) in drawn.iter() {
+        let entity = *entity;
         let exhibit = &site.exhibits[slot];
         let Some(w) = wander.get_mut(&slot) else {
             continue;
@@ -202,7 +238,7 @@ pub(in crate::game) fn update(
                 if animal.walking { "walk" } else { "idle" },
             );
         }
-        let wanted_lod = lod(distance, last_lod(&catalog, exhibit.model.as_deref()));
+        let wanted_lod = lod(distance, last_lod(&catalog, Some(model.as_str())));
         if wanted_lod != animal.lod {
             animal.lod = wanted_lod;
             request_lod(&mut commands, entity, wanted_lod);
@@ -226,14 +262,14 @@ pub(in crate::game) fn update(
 fn spawn(
     commands: &mut Commands,
     herd: &mut Herd,
-    exhibit: &Exhibit,
+    (exhibit, model): (&Exhibit, &str),
     slot: usize,
     ground: &Dressing,
 ) {
     if herd.drawn.contains_key(&slot) {
         return;
     }
-    let Some(id) = exhibit.model.as_deref().and_then(AssetId::parse) else {
+    let Some(id) = AssetId::parse(model) else {
         return;
     };
     let w = herd
@@ -255,7 +291,7 @@ fn spawn(
         },
     ));
     play_animation(commands, entity, "idle");
-    herd.drawn.insert(slot, entity);
+    herd.drawn.insert(slot, (entity, model.to_owned()));
 }
 
 /// Now and then the nearest animals take turns calling; the jaw opens with the sound.
@@ -278,7 +314,7 @@ fn call(
     let near: Vec<(usize, Entity, Vec2)> = herd
         .drawn
         .iter()
-        .filter_map(|(&slot, &e)| Some((slot, e, herd.wander.get(&slot)?.at)))
+        .filter_map(|(&slot, (e, _))| Some((slot, *e, herd.wander.get(&slot)?.at)))
         .filter(|(.., at)| at.distance(player) < CALL_REACH_M)
         .collect();
     if near.is_empty() {

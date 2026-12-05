@@ -41,6 +41,8 @@ pub(super) enum Handler {
     Recovery,
     /// ECO06: the wanted board at the explorer lodge.
     Wanted,
+    /// ADR-0052: buy a listed individual dinosaur at the ranch counter.
+    Ranch,
     /// ECO06: an available capability the explorer's reputation bars (ADR-0041 §8).
     Restricted,
     Preview,
@@ -90,6 +92,7 @@ impl ServiceContext {
             ("mount_stable", "saddles" | "armor") => Handler::Gear,
             (_, "recovery") => Handler::Recovery,
             (_, "wanted") => Handler::Wanted,
+            (_, "mount_trade") => Handler::Ranch,
             (_, "buy" | "sell" | "barter" | "orders") => Handler::Market,
             (_, "refine" | "components" | "recipes" | "craft" | "upgrade" | "repair" | "gear") => {
                 Handler::Workshop

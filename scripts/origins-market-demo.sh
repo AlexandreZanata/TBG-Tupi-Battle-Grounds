@@ -26,7 +26,7 @@ case $scene in
     quarry) region=river-basin at_x=-2250 at_z=200 bag="(10, 'wood', 12), (11, 'fiber_rope', 4), (12, 'charcoal', 8)" ;;
     mine) region=ancient-highlands at_x=-3150 at_z=1900 bag="(10, 'treated_wood', 8), (11, 'plant_resin', 6), (12, 'fiber_rope', 4), (13, 'dinosaur_hide', 2)" ;;
     # Between the raptor and ankylosaurus pens, facing the counter down the promenade.
-    ranch) at_x=0 at_z=-6300 bag="(10, 'wood', 4)" ;;
+    ranch) at_x=0 at_z=-6300 bag="(10, 'wood', 100), (11, 'wood', 60), (12, 'capybara_pelt', 50), (13, 'capybara_pelt', 50), (14, 'animal_bone', 100)" ;;
     *) echo "unknown scene $scene" >&2; exit 2 ;;
 esac
 # TBG_DEMO_AT="X Z" moves both explorers elsewhere in the scene's region (capture viewpoints).

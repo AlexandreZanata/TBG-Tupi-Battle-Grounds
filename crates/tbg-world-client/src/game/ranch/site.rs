@@ -1,17 +1,15 @@
-//! The current region's ranch in client terms (ADR-0051): every exhibit slot with the animal it
-//! shows and where it may wander, and every worker's round, in metres.
+//! The current region's ranch in client terms (ADR-0051, ADR-0052): every exhibit slot, whether
+//! it shows the authority's stock or a working pen's own animal, where that animal may wander,
+//! and every worker's round, in metres.
 
 use bevy::prelude::*;
 use tbg_world_core::content::{
-    Catalog, ExhibitFamily, ExhibitPen, PenPurpose, PenStatus, RanchWorker, RegionDefinition,
-    WorkerRole,
+    ExhibitFamily, ExhibitPen, PenPurpose, PenStatus, RanchWorker, RegionDefinition, WorkerRole,
 };
 
 use super::rounds::Stop;
 
 const CM: f32 = 0.01;
-/// The starter mount's coats take turns in the raptor pen.
-const RAPTOR_COATS: [&str; 3] = ["raptor_forest", "raptor_forest_a", "raptor_forest_c"];
 
 pub(super) struct Exhibit {
     pub(super) pen: usize,
@@ -19,8 +17,11 @@ pub(super) struct Exhibit {
     pub(super) family: ExhibitFamily,
     pub(super) purpose: PenPurpose,
     pub(super) status: PenStatus,
-    /// The representative animal; `None` while the pen waits for its family.
+    /// A working pen's own animal (training, recovery). `None` for exhibit pens, which show
+    /// the listed individual standing in the slot, and for pens waiting for their family.
     pub(super) model: Option<String>,
+    /// An open exhibit pen: the slot shows the authority's stock, or stands empty.
+    pub(super) stocked: bool,
     pub(super) home: Vec2,
     pub(super) yaw: f32,
     /// Where the body's centre may stand: the authored roam, shrunk so head and tail stay
@@ -62,26 +63,16 @@ fn reach_m(family: ExhibitFamily) -> f32 {
     }
 }
 
-fn model(catalog: &Catalog, pen: &ExhibitPen, family: ExhibitFamily, n: usize) -> Option<String> {
+/// A working pen's own animal. Exhibit pens never invent one: they show real stock.
+fn model(pen: &ExhibitPen, family: ExhibitFamily) -> Option<String> {
     if pen.status() != PenStatus::Open {
         return None;
     }
-    let model = match (family, pen.purpose()) {
-        (ExhibitFamily::Raptor, PenPurpose::Training) => "raptor_agile".to_owned(),
-        (ExhibitFamily::Raptor, PenPurpose::Recovery) => "raptor_robust".to_owned(),
-        (ExhibitFamily::Raptor, _) => RAPTOR_COATS[n % RAPTOR_COATS.len()].to_owned(),
-        (family, _) => {
-            let prefix = family.stable_prefix()?;
-            let coats: Vec<_> = catalog
-                .mount()
-                .stable_mounts()
-                .iter()
-                .filter(|m| m.key().starts_with(prefix))
-                .collect();
-            coats.get(n % coats.len().max(1))?.key().replace('-', "_")
-        }
-    };
-    Some(model)
+    match (family, pen.purpose()) {
+        (ExhibitFamily::Raptor, PenPurpose::Training) => Some("raptor_agile".to_owned()),
+        (ExhibitFamily::Raptor, PenPurpose::Recovery) => Some("raptor_robust".to_owned()),
+        _ => None,
+    }
 }
 
 fn wander_area(roam: Rect, footprint: Option<Rect>, family: ExhibitFamily, home: Vec2) -> Rect {
@@ -114,7 +105,7 @@ fn hand(worker: &RanchWorker) -> Hand {
     }
 }
 
-pub(super) fn site(region: &RegionDefinition, catalog: &Catalog) -> Option<Site> {
+pub(super) fn site(region: &RegionDefinition) -> Option<Site> {
     let ranch = region.ranch()?;
     let mut exhibits = Vec::new();
     for (index, pen) in ranch.pens().iter().enumerate() {
@@ -129,7 +120,8 @@ pub(super) fn site(region: &RegionDefinition, catalog: &Catalog) -> Option<Site>
         let post = structure
             .filter(|_| pen.purpose() == PenPurpose::Training)
             .map(|s| meters(s.position()));
-        for (n, slot) in pen.slots().iter().enumerate() {
+        let stocked = pen.purpose() == PenPurpose::Exhibit && pen.status() == PenStatus::Open;
+        for slot in pen.slots() {
             let home = meters(slot.position());
             exhibits.push(Exhibit {
                 pen: index,
@@ -137,7 +129,8 @@ pub(super) fn site(region: &RegionDefinition, catalog: &Catalog) -> Option<Site>
                 family,
                 purpose: pen.purpose(),
                 status: pen.status(),
-                model: model(catalog, pen, family, n),
+                model: model(pen, family),
+                stocked,
                 home,
                 yaw: f32::from(slot.yaw_deg()).to_radians(),
                 area: wander_area(rect(slot.roam()), footprint, family, home),
@@ -156,17 +149,21 @@ mod tests {
 
     #[test]
     fn ranch_a3_every_shown_animal_fits_inside_its_fence() {
-        let catalog = Catalog::shipped().unwrap();
+        let catalog = tbg_world_core::content::Catalog::shipped().unwrap();
         let city = catalog.region("capital").unwrap();
-        let site = site(city, &catalog).expect("the capital has the ranch");
-        let shown: Vec<_> = site.exhibits.iter().filter(|e| e.model.is_some()).collect();
-        assert_eq!(
-            shown.len(),
-            9,
-            "raptors, carnotaurs, ankylosaurs, training and recovery"
-        );
+        let site = site(city).expect("the capital has the ranch");
+        let working = site.exhibits.iter().filter(|e| e.model.is_some()).count();
+        assert_eq!(working, 2, "the training and recovery raptors");
+        // ADR-0052: the seven open exhibit slots show only the authority's stock.
+        let stocked: Vec<&str> = site
+            .exhibits
+            .iter()
+            .filter(|e| e.stocked)
+            .map(|e| e.key.as_str())
+            .collect();
+        assert_eq!(stocked.len(), 7, "{stocked:?}");
         for exhibit in &site.exhibits {
-            assert_eq!(exhibit.model.is_some(), exhibit.status == PenStatus::Open);
+            assert!(!(exhibit.stocked && exhibit.model.is_some()));
             assert!(exhibit.area.contains(exhibit.home), "{} home", exhibit.key);
             assert!(
                 exhibit.area.width() >= 1.0,

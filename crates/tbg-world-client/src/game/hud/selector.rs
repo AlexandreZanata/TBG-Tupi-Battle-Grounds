@@ -116,11 +116,7 @@ impl Menus<'_> {
         match choice {
             Choice::Satchel(_, action) => self.bag.action = Some(action),
             Choice::Vault(_, button) => self.vault.activation = Some(button),
-            Choice::Mount(i) => {
-                self.stable.requested_mount = crate::game::mount_profile::STABLE_MOUNTS
-                    .get(i)
-                    .map(|m| m.catalog_key)
-            }
+            Choice::Mount(i) => self.stable.requested_instance = self.stable.cards.get(i).copied(),
             Choice::Farm(i) => {
                 let target = self.farm.nearby.get(i).map(|s| s.key.clone());
                 if let (Some(key), Some(local)) =

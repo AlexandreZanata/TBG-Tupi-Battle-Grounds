@@ -106,14 +106,10 @@ pub(super) fn samples(service: &str, tab: &str, l: Locale) -> Vec<Sample> {
 /// Explain the selected future capability without projecting a balance, price, queue or outcome.
 pub(super) fn purpose(service: &str, tab: &str, l: Locale) -> &'static str {
     let (pt, en) = match (service, tab) {
-        // ADR-0051: the ranch shows its animals now; trade and breeding open in later stages.
+        // ADR-0052: every animal in an exhibit pen is a real individual on sale.
         ("grand_ranch", "exhibits") => (
-            "Visite os currais: cada exemplar tem uma placa e um ponto de observação junto à cerca.",
-            "Visit the pens: every animal has a plaque and a viewing point by the fence.",
-        ),
-        ("grand_ranch", "mount_trade") => (
-            "A compra e a venda de montarias criadas aqui abrirão em uma próxima etapa.",
-            "Buying and selling mounts raised here will open in a later stage.",
+            "Visite os currais: cada animal à venda tem uma placa junto à cerca. Compre com Tainá.",
+            "Visit the pens: every animal on sale has a plaque by the fence. Buy from Tainá.",
         ),
         ("grand_ranch", "breeding") => (
             "O berçário está reservado para a futura criação de montarias.",

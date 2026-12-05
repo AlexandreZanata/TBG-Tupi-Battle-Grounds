@@ -1,9 +1,10 @@
-//! Grand Frontier Ranch presentation (ADR-0051): representative animals in the open pens,
-//! decorative workers on their authored rounds and the exhibit inspection card.
+//! Grand Frontier Ranch presentation (ADR-0051, ADR-0052): the listed individuals standing in
+//! their exhibit slots, decorative workers on their authored rounds, the exhibit inspection
+//! card and the commerce counter.
 //!
-//! Client-only. None of these bodies exists on the server: they cannot be attacked, pushed,
-//! captured or targeted, give no experience or loot, and nothing here sends an intention. The
-//! commercial stage will bind the slots to real stock through the settlement service.
+//! The bodies in the pens are drawn from the authority's public stock board and exist only on
+//! the client: they cannot be attacked, pushed, captured or targeted and give no experience or
+//! loot. Only the counter sends intentions, and the authority decides every purchase.
 
 mod exhibits;
 mod hands;
@@ -11,6 +12,8 @@ mod inspect;
 mod roam;
 mod rounds;
 mod site;
+pub(in crate::game) mod stock;
+mod trade;
 
 use bevy::prelude::*;
 use tbg_world_core::RegionId;
@@ -21,6 +24,7 @@ pub(super) use exhibits::update as exhibits;
 pub(super) use hands::update as hands;
 pub(in crate::game) use inspect::family_name;
 pub(super) use inspect::{paint as inspect_card, route as inspect, setup as inspect_setup};
+pub(super) use trade::{setup as trade_setup, update as trade};
 
 /// The ranch of the region the explorer stands in, rebuilt when the region changes.
 #[derive(Resource, Default)]
@@ -39,7 +43,7 @@ pub(super) fn refresh(frame: Res<GameFrame>, catalog: Res<GameCatalog>, mut ranc
     ranch.region = region;
     ranch.site = region
         .and_then(|id| catalog.0.region_by_id(id))
-        .and_then(|r| site::site(r, &catalog.0));
+        .and_then(site::site);
 }
 
 /// The local explorer's ground position in metres.
