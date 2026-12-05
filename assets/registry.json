@@ -4962,24 +4962,24 @@
       },
       "lods": {
         "lod0": {
-          "bytes": 7114176,
+          "bytes": 7375392,
           "media_type": "model/gltf-binary",
           "path": "characters/identity_human/lod0.glb",
-          "sha256": "1ed00215ab0b5d462ced391f4ce4fa11d92fefc713075fc813bd369bc80547b0",
+          "sha256": "921b86e027a4016ab6236eb2e13660f5dd49ee268fc39c3ebcac0ee1efdd298b",
           "triangles": 21470
         },
         "lod1": {
-          "bytes": 1153500,
+          "bytes": 1153596,
           "media_type": "model/gltf-binary",
           "path": "characters/identity_human/lod1.glb",
-          "sha256": "0f102b9e7ecbb194b38b6205e1e324d147ca3400f5b4040aab2532da363b3121",
+          "sha256": "a3203ac50eb7d4f53c3b0d8eb8b7cba8ce751a8f658d834b70a66e8a84502975",
           "triangles": 4700
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "characters/identity_human/provenance.json",
-        "sha256": "f44f7b24161dd02075e16c04fec10ed66307e6228660d8c557cbddced7cb6ef4"
+        "sha256": "108bbf96398cab23dd25869c2fe6148d28b815563ba5e1aca02c2a1bc2fda372"
       },
       "rig": "humanoid_v2",
       "sockets": {
@@ -6319,6 +6319,6 @@
     }
   },
   "retired": [],
-  "revision": 528,
+  "revision": 531,
   "schema_version": 1
 }

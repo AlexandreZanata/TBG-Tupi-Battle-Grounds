@@ -16,6 +16,8 @@ GREY = np.array([0.60, 0.58, 0.55])
 # Cheek paint strength per outfit: the explorer and scout wear urucum stripes, the farm workers a trace.
 # Outfit 6 (the Living Identity canonical) paints none: paint, freckles, brows and hair are overlay layers.
 PAINT = (0.28, 0.0, 0.24, 0.0, 0.10, 0.0, 0.0)
+# Ear flush of the bare canonical: centre (head angle, height) and radii (radians, metres) on the chart.
+EAR_FLUSH = (np.radians(80.0), 1.645, np.radians(13.0), 0.032)
 
 
 @lru_cache(maxsize=1)
@@ -67,6 +69,13 @@ def _beard(base, relief, rough, x, z, theta, stipple, anatomy, ink, tint):
     return base, relief, rough
 
 
+def _ear_flush(theta, z):
+    """The bare canonical's ear (head angle about 80 degrees, 1.64 m), faded over a third of its size."""
+    reach = np.hypot((np.abs(theta) - EAR_FLUSH[0]) / EAR_FLUSH[2], (z - EAR_FLUSH[1]) / EAR_FLUSH[3])
+    inside = np.clip((1.3 - reach) / 0.3, 0, 1)
+    return inside * inside * (3 - 2 * inside)
+
+
 def _hair_tone(a, anatomy):
     """Hair, brow and stubble pigment, greying from the age of about 50 (recipe `age` 0.55)."""
     hair = np.array([a["hair_" + ch] for ch in "rgb"])
@@ -100,6 +109,9 @@ def paint(u, v, a, anatomy, seed, skin, base, relief, rough, stipple, broad):
     # Ears: thin skin over cartilage reads redder and a little smoother than the cheek.
     ear = np.clip((np.abs(np.sin(theta)) - 0.86) / 0.10, 0, 1) * np.clip((z - 1.622) / 0.008, 0, 1)
     ear *= np.clip((1.712 - z) / 0.010, 0, 1) * (np.cos(theta) > -0.45)
+    if bare:
+        # No hair hides the temple on the bare canonical: flush the ear alone, with a soft rim.
+        ear = _ear_flush(theta, z)
     base = tint(base, 0.24 * ear, skin * np.array([1.12, 0.72, 0.66]))
     rough -= 0.05 * ear
 

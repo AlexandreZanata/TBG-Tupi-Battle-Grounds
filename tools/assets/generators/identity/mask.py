@@ -46,12 +46,21 @@ def scalp_weight(u, v):
     return scalp_at((u - 0.5) * 2 * np.pi, 1.50 + 0.255 * v)
 
 
+def skin_weight(skin_bake):
+    """The body bake's skin weight, scaled so bare skin is exactly 1 like the patch tiles.
+
+    The bake lands a little under 1 on skin (0.97); left so, the client would keep 3 % of the painted base
+    on the body and not on the head patch, a step at the seam under a pale tone."""
+    full = np.median(skin_bake[skin_bake > 0.5]) if (skin_bake > 0.5).any() else 1.0
+    return np.clip(skin_bake / full, 0, 1)
+
+
 def atlas_mask(skin_bake):
     """Bottom-up float RGBA mask of the full atlas from the body square's skin-weight bake."""
     size = skin_bake.shape[0]
     width = size * ATLAS_SQUARES
     mask = np.zeros((size, width, 4), dtype=np.float32)
-    mask[:, :size, 0] = np.clip(skin_bake, 0, 1)
+    mask[:, :size, 0] = skin_weight(skin_bake)
     for tile, (x0, y0, x1, y1) in TILES.items():
         channels = TILE_CHANNELS.get(tile)
         if channels is None:
