@@ -1,5 +1,6 @@
 //! Ordered view application, local prediction, and delayed remote projection.
 
+mod appearance_book;
 mod inbound;
 mod intents;
 mod life;
@@ -13,6 +14,7 @@ mod life_tests;
 #[cfg(test)]
 pub(super) mod tests;
 
+pub(crate) use appearance_book::AppearanceBook;
 pub(super) use types::{
     ACTION_DISMOUNTING, ACTION_DUAL_ATTACK, ACTION_MOUNTING, ACTION_RELOAD, ACTION_SHOOT,
     decode_facing,
@@ -91,6 +93,8 @@ pub(super) struct ClientSync {
     experience: u32,
     stable: Vec<tbg_world_protocol::MountExperience>,
     individuals: Vec<tbg_world_protocol::MountInstanceRow>,
+    /// ADR-0044: custom looks for this region epoch; a new connection starts empty.
+    appearances: AppearanceBook,
 }
 
 impl Default for ClientSync {
@@ -147,6 +151,7 @@ impl ClientSync {
             experience: 0,
             stable: Vec::new(),
             individuals: Vec::new(),
+            appearances: AppearanceBook::default(),
         }
     }
 
@@ -287,11 +292,20 @@ impl ClientSync {
             ServerMsg::FarmNotice(notice) => self.farm = Some(notice),
             ServerMsg::RewardNotice(notice) => self.reward_notice(notice)?,
             ServerMsg::Ping { .. } => {}
-            // ADR-0044: recipes are kept by the appearance book (next change).
-            ServerMsg::Appearance(_) => {}
+            ServerMsg::Appearance(notice) => {
+                let tracks = &self.tracks;
+                self.appearances
+                    .record(catalog, notice, |key| tracks.contains_key(key));
+            }
             ServerMsg::ProtocolError(_) => self.close("Server rejected the connection"),
         }
         Ok(())
+    }
+
+    /// ADR-0044: the recipes behind rows that show the custom appearance ordinal.
+    #[expect(dead_code, reason = "ADR-0044: the avatar dresser reads the book next")]
+    pub(in crate::game) const fn appearances(&self) -> &AppearanceBook {
+        &self.appearances
     }
 
     pub(super) fn local_position(&self) -> Option<Position> {

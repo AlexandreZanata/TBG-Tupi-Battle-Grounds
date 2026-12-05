@@ -32,6 +32,8 @@ impl ClientSync {
             Err(WireError::StaleView) => return Ok(()),
             Err(_) => return Err(SyncError::UnexpectedControl),
         }
+        // ADR-0044: the authority resends every custom look after each region begin.
+        self.appearances.clear();
         self.forage = None;
         self.vault = None;
         self.market = None;
