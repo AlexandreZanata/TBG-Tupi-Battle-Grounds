@@ -154,6 +154,43 @@ fn a_heavy_body_moves_a_light_one_much_more_than_it_recoils() {
 }
 
 #[test]
+fn the_heavier_body_resists_more_and_pushes_the_lighter_one_further() {
+    // ADR-0044 mass rule: equal shapes and tuning, only the mass differs. A walker steps
+    // 12 cm into an idle body standing just beyond the skin.
+    let ball = |at: (i32, i32), to: (i32, i32), mass_kg: u32| ContactBody {
+        start: Position::new(at.0, at.1),
+        start_facing: Facing::North,
+        proposed: Position::new(to.0, to.1),
+        facing: Facing::North,
+        shape: BodyShape::circle(40),
+        extent_cm: 42,
+        physics: physics(mass_kg, 6),
+        ghost: false,
+    };
+    let shove = |walker_kg: u32, idle_kg: u32| {
+        let bodies = [
+            ball((0, -84), (0, -72), walker_kg),
+            ball((0, 0), (0, 0), idle_kg),
+        ];
+        let out = solve(&bodies);
+        assert!(gap(&bodies, &out, 0, 1) >= 0);
+        let idle = &out[1].position;
+        let moved = (i64::from(idle.x_cm).pow(2) + i64::from(idle.z_cm).pow(2)).isqrt();
+        (out[0].position.z_cm + 84, moved)
+    };
+    let (light_progress, heavy_moved) = shove(100, 1_000);
+    let (heavy_progress, light_moved) = shove(1_000, 100);
+    assert!(
+        light_moved > heavy_moved,
+        "pushed {light_moved} vs {heavy_moved}"
+    );
+    assert!(
+        heavy_progress > light_progress,
+        "advanced {heavy_progress} vs {light_progress}"
+    );
+}
+
+#[test]
 fn similar_masses_split_and_a_static_wall_is_never_crossed() {
     // A wall at z = 190 stops the human after 6 cm; the raptor must stop instead.
     let wall = |_: Position, to: Position, extent: i32| to.z_cm + extent <= 190;
