@@ -5,19 +5,19 @@ import numpy as np
 from mathutils import Vector
 
 from .. import garments, shapes
-from ..kit import hands, layers, lower, path, trim, upper
+from ..kit import hands, layers, lower, path, surface, trim, upper
 
 SIDES = ("l", "r")
 
 
 def torso_shell(m, body, part, bottom, top, ease, lod0, dense=(24, 32), coarse=(8, 14), thickness=0.003,
-                folds=None, closing=None):
+                folds=None, closing=None, hang=None):
     """A torso shell between `bottom` and `top` (heights or functions of the column angle)."""
     rows, cols = dense if lod0 else coarse
     low = bottom if callable(bottom) else upper.flat(bottom)
     high = top if callable(top) else upper.flat(top)
     return upper.torso(m, body, part, low, high, lambda z, a: ease(z), rows, cols, thickness,
-                       folds if lod0 else None, closing=closing)
+                       folds if lod0 else None, closing=closing, hang=hang)
 
 
 def sleeves(m, body, part, end, ease, lod0, dense=(10, 14), coarse=(4, 8), start=-0.07, thickness=0.003, folds=None):
@@ -147,3 +147,22 @@ def pouch(m, body, centre, normal, size, part, flap_part, lod0, toggle_part=None
         shapes.lathe(m, tip - side * 0.012, side, normal, [(0.0, 0.0), (0.004, 0.002), (0.005, 0.012),
                                                           (0.004, 0.022), (0.0, 0.024)], 6, toggle_part, island)
     return island
+
+
+def back_point(body, z):
+    hit = body.cast(Vector((0, 0, z)), (0, 1, 0), body.region(*garments.TORSO))
+    return hit[1] if hit else Vector((0, 0.12, z))
+
+
+def pack_straps(m, body, part, lod0, top_z=1.40, bottom_z=1.10, ease=0.024, width=0.036, buckle_part=None):
+    tree = body.region(*garments.TORSO)
+    for sign in (1.0, -1.0):
+        controls = [Vector((0.09 * sign, back_point(body, top_z).y, top_z)), Vector((0.11 * sign, 0.03, 1.505)),
+                    Vector((0.11 * sign, -0.12, 1.37)), Vector((0.13 * sign, -0.11, 1.22)),
+                    Vector((0.17 * sign, 0.0, 1.17)), Vector((0.12 * sign, back_point(body, bottom_z).y, bottom_z))]
+        points, normals = surface.follow(body, controls, ease, 26 if lod0 else 9, tree)
+        trim.strap(m, points, normals, width, 0.004, part)
+        if lod0 and buckle_part is not None:
+            k = 9
+            along = (points[k + 1] - points[k - 1]).normalized()
+            trim.buckle(m, points[k] + normals[k] * 0.004, normals[k], along, (0.042, 0.030), buckle_part, m.island())

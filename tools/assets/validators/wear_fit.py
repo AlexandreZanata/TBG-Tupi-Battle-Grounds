@@ -2,9 +2,11 @@
 
 Penetration of the visible body at the combined extreme bodies (ART-016 combos, both frames): each module
 vertex is baked by its anchor like the client, and the 95th percentile of the depth below the nearest
-visible body surface is taken over the contact band (vertices within 30 mm). Coverage: every hidden
-vertex and every visible one within the 15 mm margin of a hidden one must meet the module along its
-normal. Eye clearance: head pieces keep 40 mm in front of the eyes. Structural findings come from
+visible body surface is taken over the contact band (vertices within 30 mm). A point counts as below only
+when the nearest triangle's face normal and its nearest corner's vertex normal agree: either alone flips in
+the slivers and folds of the extreme looks. Coverage: every hidden vertex and every
+visible one within the 15 mm margin of a hidden one must meet the module along its normal, or be enclosed
+by it. Eye clearance: head pieces keep 40 mm in front of the eyes. Structural findings come from
 `wear.py`. One JSON row per module.
 
 blender --background --factory-startup --python wear_fit.py -- [--dir <build dir>] [<item id> ...]
@@ -15,6 +17,8 @@ import sys
 from pathlib import Path
 
 import numpy as np
+from mathutils import Vector
+from mathutils.bvhtree import BVHTree
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "previews"))
@@ -29,6 +33,7 @@ CONTACT_M = 0.03          # module vertices this close to the visible body form 
 COVER_REACH_M = 0.15      # a covering surface lies within this distance along the body normal
 HOLE_DEPTH_M = 0.02       # a module surface this far under a dropped vertex still closes the hole
 COVER_TOLERANCE = 0.02    # uncovered share allowed for rays lost in crevices and the canonical's tucked straps
+ENCLOSE_M = 0.40          # a skirt, coat or collar encloses a vertex when it lies this close on every side
 IGNORED_TILES = ("eye", "iris", "oral_cavity", "gap")
 
 
@@ -86,15 +91,23 @@ def _nearest(points, targets, chunk=256):
 def penetration(canonical, points, anchors, hidden):
     """{look: (p95 mm, max mm, contact vertices)} of a module's penetration of the visible body."""
     visible = canonical.usable & ~np.isin(canonical.dominant, list(hidden))
-    ids = np.flatnonzero(visible)
+    corners = np.asarray(canonical.lod.triangles).reshape(-1, 3)
+    shown = canonical.usable[corners].all(axis=1) & visible[corners].any(axis=1)
+    faces = corners[shown].tolist()
     out = {}
     for label, weights in _looks().items():
         moved = canonical.lod.points + canonical.displacement(weights)
-        normals = canonical.lod.vertex_normals(moved)
         baked = points + (moved[anchors] - canonical.lod.points[anchors])
-        k, distance = _nearest(baked, moved[ids])
-        near = ids[k]
-        signed = ((baked - moved[near]) * normals[near]).sum(axis=1)
+        tree = BVHTree.FromPolygons([Vector(p) for p in moved], faces)
+        normals = canonical.lod.vertex_normals(moved)
+        signed, distance = np.zeros(len(baked)), np.full(len(baked), np.inf)
+        for i, point in enumerate(baked):
+            location, normal, face, gap = tree.find_nearest(Vector(point), CONTACT_M)
+            if location is None:
+                continue
+            corner = min(faces[face], key=lambda v: (Vector(moved[v]) - location).length)
+            offset = Vector(point) - location
+            signed[i], distance[i] = max(offset.dot(normal), offset.dot(Vector(normals[corner]))), gap
         contact = distance < CONTACT_M
         depth = np.clip(-signed[contact], 0.0, None)
         p95 = float(np.percentile(depth, 95)) * 1000 if len(depth) else 0.0
@@ -127,7 +140,8 @@ def _ray_hits(origins, directions, triangles, reach, chunk=128):
 def coverage(canonical, points, faces, hidden):
     """(uncovered share, checked vertices) at rest. A hidden vertex's triangles are dropped, so the module
     only has to cross its normal line (no see-through hole); a visible vertex within the 15 mm margin of a
-    hidden one must be covered from outside."""
+    hidden one must be covered from outside. Either passes when the module encloses the vertex (the inner
+    thighs under a long coat); skirts are open below, so a view from beneath is not a gameplay view."""
     if not hidden:
         return 0.0, 0
     lod = canonical.lod
@@ -141,10 +155,29 @@ def coverage(canonical, points, faces, hidden):
     triangles = points[faces]
     crossed = _ray_hits(lod.points[inner] - normals[inner] * HOLE_DEPTH_M, normals[inner], triangles,
                         COVER_REACH_M + HOLE_DEPTH_M)
+    crossed[~crossed] = _enclosed(lod, normals, inner[~crossed], triangles)
     covered = _ray_hits(lod.points[border] + normals[border] * 1e-4, normals[border], triangles, COVER_REACH_M)
+    covered[~covered] = _enclosed(lod, normals, border[~covered], triangles)
     misses = (~crossed).sum() + (~covered).sum()
     checked = len(inner) + len(border)
     return round(float(misses / max(checked, 1)), 4), int(checked)
+
+
+def _enclosed(lod, normals, vertices, triangles):
+    """Whether the module surrounds each body vertex: rays along eight horizontal directions and along the
+    horizontal part of the vertex normal all meet it within `ENCLOSE_M` (inside a skirt, coat or collar;
+    a hole the normal faces still shows)."""
+    if not len(vertices):
+        return np.zeros(0, dtype=bool)
+    origins = lod.points[vertices]
+    flat = normals[vertices] * np.array([1.0, 1.0, 0.0])
+    length = np.linalg.norm(flat, axis=1, keepdims=True)
+    own = np.where(length > 0.2, flat / np.maximum(length, 1e-9), np.array([1.0, 0.0, 0.0]))
+    around = _ray_hits(origins, own, triangles, ENCLOSE_M)
+    for angle in np.linspace(0.0, 2 * np.pi, 9)[:-1]:
+        rays = np.repeat(np.array([[np.cos(angle), np.sin(angle), 0.0]]), len(vertices), axis=0)
+        around &= _ray_hits(origins, rays, triangles, ENCLOSE_M)
+    return around
 
 
 def eye_clearance(canonical, points):

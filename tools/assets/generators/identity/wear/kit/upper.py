@@ -31,9 +31,10 @@ def flat(z):
     return lambda angle: z
 
 
-def torso(m, body, part, bottom, top, ease, rows, cols, thickness, folds=None, legs=True, closing=None):
-    """A thick torso shell; `folds(grid)` may displace the grid before the shell is made. Returns the grid."""
-    grid = garments.torso(body, bottom, top, rows, cols, ease, closing=closing or (lambda z: 2), legs=legs)
+def torso(m, body, part, bottom, top, ease, rows, cols, thickness, folds=None, legs=True, closing=None, hang=None):
+    """A thick torso shell; `folds(grid)` may displace the grid before the shell is made; below `hang` the
+    cloth falls straight from the hips (skirts, coats). Returns the grid."""
+    grid = garments.torso(body, bottom, top, rows, cols, ease, closing=closing or (lambda z: 2), legs=legs, hang=hang)
     if folds:
         grid = folds(grid)
     shapes.tube(m, grid, part, thickness, us=garments.ring_us(grid), vs=garments.arc_vs(grid))

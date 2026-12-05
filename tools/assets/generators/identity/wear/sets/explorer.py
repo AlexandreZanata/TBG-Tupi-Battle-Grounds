@@ -5,7 +5,7 @@ import numpy as np
 from mathutils import Vector
 
 from .. import garments, shapes
-from ..kit import hands, layers, lower, path, surface, trim, upper
+from ..kit import hands, layers, lower, path, trim, upper
 from . import common
 
 LINEN = (0.82, 0.76, 0.64)
@@ -168,25 +168,6 @@ def belt(m, body, item):
         trim.strap(m, hang, [normal] * len(hang), 0.026, 0.004, tail, island)
 
 
-def _back(body, z):
-    hit = body.cast(Vector((0, 0, z)), (0, 1, 0), body.region(*garments.TORSO))
-    return hit[1] if hit else Vector((0, 0.12, z))
-
-
-def _pack_straps(m, body, part, lod0, top_z=1.40, bottom_z=1.10, ease=0.024, width=0.036, buckle_part=None):
-    tree = body.region(*garments.TORSO)
-    for sign in (1.0, -1.0):
-        controls = [Vector((0.09 * sign, _back(body, top_z).y, top_z)), Vector((0.11 * sign, 0.03, 1.505)),
-                    Vector((0.11 * sign, -0.12, 1.37)), Vector((0.13 * sign, -0.11, 1.22)),
-                    Vector((0.17 * sign, 0.0, 1.17)), Vector((0.12 * sign, _back(body, bottom_z).y, bottom_z))]
-        points, normals = surface.follow(body, controls, ease, 26 if lod0 else 9, tree)
-        trim.strap(m, points, normals, width, 0.004, part)
-        if lod0 and buckle_part is not None:
-            k = 9
-            along = (points[k + 1] - points[k - 1]).normalized()
-            trim.buckle(m, points[k] + normals[k] * 0.004, normals[k], along, (0.042, 0.030), buckle_part, m.island())
-
-
 def backpack(m, body, item):
     lod0 = m.lod == 0
     sack = m.part("sack", "canvas", (0.80, 0.40), dye=True, base=CANVAS, seams=(0.25, 0.75), grime=(("v1", 0.08),),
@@ -198,7 +179,7 @@ def backpack(m, body, item):
     strap = m.part("strap", "leather", (0.04, 0.30), dye=True, base=SOFT, edge=DARK_SOFT, stitch=("u0", "u1"))
     metal = m.part("buckle", "bronze", (0.04, 0.04))
     island = m.island("spine_03")
-    back = [_back(body, z) for z in (1.08, 1.25, 1.42)]
+    back = [common.back_point(body, z) for z in (1.08, 1.25, 1.42)]
     y0 = max(p.y for p in back)
     rows, cols = (8, 16) if lod0 else (4, 8)
     centre = Vector((0.0, y0 + 0.095, 1.245))
@@ -224,7 +205,7 @@ def backpack(m, body, item):
         for x in (-0.11, 0.11):
             ring = [roll_centre + Vector((x, 0.052 * np.cos(a), 0.052 * np.sin(a))) for a in np.linspace(0, 2 * np.pi, 9)[:-1]]
             trim.band(m, ring, 0.006, 0.003, cord, island)
-    _pack_straps(m, body, strap, lod0, buckle_part=metal)
+    common.pack_straps(m, body, strap, lod0, buckle_part=metal)
 
 
 DESIGNS = {"explorer_tunic": tunic, "explorer_trousers": trousers, "explorer_boots": boots,

@@ -4979,7 +4979,7 @@
       "placeholder": false,
       "provenance": {
         "path": "characters/identity_human/provenance.json",
-        "sha256": "7e56766d0cfae2bbde02dc45a060574cebb09e38592e2fd2f80424c93616e18e"
+        "sha256": "d51a84be17ff19a68c140cf8eb6297ee6ebaeb08dd95438eb025205a906ec3a8"
       },
       "rig": "humanoid_v2",
       "sockets": {
@@ -6515,6 +6515,171 @@
       "type": "equipment",
       "visual_review": "pending"
     },
+    "wear_herbalist_backpack": {
+      "attach": {
+        "mode": "skinned",
+        "rigs": [
+          "humanoid_v2"
+        ]
+      },
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 582680,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/wear_herbalist_backpack/lod0.glb",
+          "sha256": "3c3c5223a9541a98a57a807fdd080d6bdb6761aae18c2e01f40f777a09442cfe",
+          "triangles": 1424
+        },
+        "lod1": {
+          "bytes": 96920,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/wear_herbalist_backpack/lod1.glb",
+          "sha256": "8b3bd2e124006d7927752db0afaf7edd16bbcea02f9e2371bd243166454e759f",
+          "triangles": 392
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "equipment/wear_herbalist_backpack/provenance.json",
+        "sha256": "d163219d66987cfd7405cc1f144eac75829d8492e396c5eecb8b14e8abe55efd"
+      },
+      "type": "equipment",
+      "visual_review": "pending"
+    },
+    "wear_herbalist_belt": {
+      "attach": {
+        "mode": "skinned",
+        "rigs": [
+          "humanoid_v2"
+        ]
+      },
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 155644,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/wear_herbalist_belt/lod0.glb",
+          "sha256": "182e32acc8ca15af81d4d1aa061bb6563651d9bab1a28517e7a419d937098fc5",
+          "triangles": 1108
+        },
+        "lod1": {
+          "bytes": 44676,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/wear_herbalist_belt/lod1.glb",
+          "sha256": "a9360f9bedbc9491c96db356833af0d186f10ae72b00a9fd3bf482bc23b92ea2",
+          "triangles": 246
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "equipment/wear_herbalist_belt/provenance.json",
+        "sha256": "06144e7c84f4c006c7f3dc109369e282517a7951f5758428596a12c257d512aa"
+      },
+      "type": "equipment",
+      "visual_review": "pending"
+    },
+    "wear_herbalist_charms": {
+      "attach": {
+        "mode": "skinned",
+        "rigs": [
+          "humanoid_v2"
+        ]
+      },
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 119084,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/wear_herbalist_charms/lod0.glb",
+          "sha256": "dee42c7b2185d6c785e3613c6076064b4683d9a0285de24694e42632f3072f83",
+          "triangles": 520
+        },
+        "lod1": {
+          "bytes": 35040,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/wear_herbalist_charms/lod1.glb",
+          "sha256": "5b3dfd8410207da96ea89a68f4d0933b40d41712e07eb303c486a9f9a71fb6ec",
+          "triangles": 126
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "equipment/wear_herbalist_charms/provenance.json",
+        "sha256": "3009b7ca08e3ca2aaeae80886241b3529286a5043b110eb2acabf7aa7610b5e8"
+      },
+      "type": "equipment",
+      "visual_review": "pending"
+    },
+    "wear_herbalist_coat": {
+      "attach": {
+        "mode": "skinned",
+        "rigs": [
+          "humanoid_v2"
+        ]
+      },
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 1473872,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/wear_herbalist_coat/lod0.glb",
+          "sha256": "6a8fbb3bbf0b341155bfb16afaca38f1d7b7a43bd3784a3a40a9529d90877110",
+          "triangles": 4248
+        },
+        "lod1": {
+          "bytes": 124868,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/wear_herbalist_coat/lod1.glb",
+          "sha256": "5de39f5cb612bc2f4439bd23fe70cfa093877edccdd9a52e9a6ba3e197e2a5d4",
+          "triangles": 792
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "equipment/wear_herbalist_coat/provenance.json",
+        "sha256": "52944e2358dab157979a856bb13d80ce95104e2dcf0be41f978c37b92b259d43"
+      },
+      "type": "equipment",
+      "visual_review": "pending"
+    },
+    "wear_herbalist_pouches": {
+      "attach": {
+        "mode": "skinned",
+        "rigs": [
+          "humanoid_v2"
+        ]
+      },
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 345324,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/wear_herbalist_pouches/lod0.glb",
+          "sha256": "1914f12cb9df45f65cdb68c1cbe86476b7b7de58bdb30135e9407e1bddf7dc0d",
+          "triangles": 1064
+        },
+        "lod1": {
+          "bytes": 50300,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/wear_herbalist_pouches/lod1.glb",
+          "sha256": "b028691f5913b61681d7e7ad0f11006d1abd1abab19b17abb5826246a7927512",
+          "triangles": 208
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "equipment/wear_herbalist_pouches/provenance.json",
+        "sha256": "b6b8c4fed650e262de0fcafb353f10428b1088455002fedd01faf966e9e44e70"
+      },
+      "type": "equipment",
+      "visual_review": "pending"
+    },
     "wear_hunter_boots": {
       "attach": {
         "mode": "skinned",
@@ -6715,6 +6880,6 @@
     }
   },
   "retired": [],
-  "revision": 544,
+  "revision": 550,
   "schema_version": 1
 }

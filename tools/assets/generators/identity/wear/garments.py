@@ -15,7 +15,7 @@ from .body import fill_ring
 from .shapes import arc
 
 TORSO = ("pelvis", "spine_01", "spine_02", "spine_03", "clavicle_l", "clavicle_r", "neck")
-HIPS = TORSO + ("thigh_l", "thigh_r")
+HIPS = TORSO + ("thigh_l", "thigh_r", "shin_l", "shin_r")   # shins: long coats and robes reach the knee
 
 
 def close_ring(radii, window):
@@ -54,7 +54,7 @@ def torso_section(body, z, cols, tree, closing=2, centre_y=0.0, centre_x=0.0, re
     return centre, close_ring(fill_ring(radii, 0.05), closing)
 
 
-def torso(body, bottom, top, rows, cols, ease, step=0.004, closing=lambda z: 2, legs=True):
+def torso(body, bottom, top, rows, cols, ease, step=0.004, closing=lambda z: 2, legs=True, hang=None):
     """A torso grid between per-column heights `bottom(angle)` and `top(angle)`, rows spaced by arc length
     along the surface. `ease(z, angles)` gives the lift above the body per column."""
     torso_tree, hip_tree = body.region(*TORSO), body.region(*HIPS)
@@ -64,13 +64,14 @@ def torso(body, bottom, top, rows, cols, ease, step=0.004, closing=lambda z: 2, 
         state["y"] = _torso_centre(body, z, torso_tree, state["y"])
         return 0.0, state["y"]
     return stack(body, lambda z: hip_tree if legs and z < 0.98 else torso_tree, centre, bottom, top, rows, cols,
-                 ease, step, closing)
+                 ease, step, closing, hang=hang)
 
 
-def stack(body, tree, centre, bottom, top, rows, cols, ease, step=0.004, closing=lambda z: 2, reach=0.6):
+def stack(body, tree, centre, bottom, top, rows, cols, ease, step=0.004, closing=lambda z: 2, reach=0.6, hang=None):
     """A grid of horizontal rings cast toward a vertical axis: `tree(z)` is the region met, `centre(z)` the
     axis (x, y). Rows run bottom to top between `bottom(angle)` and `top(angle)`, spaced by arc length,
-    and are lifted where a coarse row spacing would cut a convex corner of the dense column."""
+    and are lifted where a coarse row spacing would cut a convex corner of the dense column. Below `hang`
+    (a height) the cloth falls from the widest section above it instead of following the body in."""
     angles, dirs = torso_directions(cols)
     low = min(bottom(a) for a in angles)
     high = max(top(a) for a in angles)
@@ -80,8 +81,14 @@ def stack(body, tree, centre, bottom, top, rows, cols, ease, step=0.004, closing
         x, y = centre(z)
         middle, ring = torso_section(body, z, cols, tree(z), closing(z), y, x, reach)
         middles.append(np.array(middle))
-        radii.append(ring + np.asarray(ease(z, angles), dtype=float))
+        radii.append(ring)
     middles, radii = np.array(middles), np.array(radii)
+    if hang is not None:
+        for i in range(len(heights) - 2, -1, -1):
+            if heights[i] < hang:
+                radii[i] = np.maximum(radii[i], radii[i + 1])
+                middles[i, :2] = middles[i + 1, :2]
+    radii = radii + np.array([np.broadcast_to(np.asarray(ease(z, angles), dtype=float), angles.shape) for z in heights])
     grid = np.zeros((rows, cols, 3))
     for c, angle in enumerate(angles):
         zs, rs = _column(heights, radii[:, c], bottom(angle), top(angle), rows)
