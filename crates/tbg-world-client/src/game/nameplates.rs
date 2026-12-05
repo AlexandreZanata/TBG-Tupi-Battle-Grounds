@@ -1,5 +1,5 @@
 //! Floating nameplates (`ADR-0025`, multiplayer parity): names and health bars
-//! above live remote players, followed peers, parked mounts, mini-bosses, and the
+//! above named local players, live remote players, followed peers, parked mounts, mini-bosses, and the
 //! active target, layered behind HUD panels (`GlobalZIndex(-10)`). Presentation only.
 
 use bevy::prelude::*;
@@ -135,6 +135,8 @@ struct Pick<'a> {
     key: &'a str,
     kind: PlateKind,
     dist_sq: f32,
+    /// Wire 1.25: the explorer's public name, when this connection received one.
+    name: Option<&'a str>,
 }
 
 struct Candidate<'a> {
@@ -157,10 +159,17 @@ impl<'a> Candidate<'a> {
             bar_color,
             standing: None,
         };
-        let explorer = || i18n::tr(locale, TextKey::ExplorerPrefix);
+        let who = || {
+            pick.name.map_or_else(
+                || format!("{} #{}", i18n::tr(locale, TextKey::ExplorerPrefix), entity.id),
+                str::to_owned,
+            )
+        };
         match pick.kind {
             PlateKind::Target { elite, explorer } => {
-                let mut label = display_name(locale, pick.key);
+                let mut label = pick
+                    .name
+                    .map_or_else(|| display_name(locale, pick.key), str::to_owned);
                 if elite {
                     label.push_str("  ♦");
                 }
@@ -176,13 +185,13 @@ impl<'a> Candidate<'a> {
                 }
             }
             PlateKind::Followed => plate(
-                format!("› {} #{}", explorer(), entity.id),
+                format!("› {}", who()),
                 Color::srgb(0.54, 0.94, 1.0),
                 Color::srgb(0.20, 0.62, 0.98),
             )
             .with_standing(locale),
             PlateKind::Explorer => plate(
-                format!("{} #{}", explorer(), entity.id),
+                who(),
                 Color::srgb(0.68, 0.90, 1.0),
                 Color::srgb(0.18, 0.54, 0.92),
             )
@@ -256,11 +265,19 @@ pub(super) fn update(
     let mut picks: Vec<Pick<'_>> = frame
         .entities
         .iter()
-        .filter(|entity| entity.life != EntityLife::Defeated && !entity.local)
+        .filter(|entity| entity.life != EntityLife::Defeated)
         .filter_map(|entity| {
             let id = catalog.0.definition_id(entity.content_ref)?;
             let key_pair = (entity.id, entity.generation);
             let explorer = matches!(id.kind, DefinitionKind::Mount | DefinitionKind::Rider);
+            let public_name = frame
+                .public_identity(entity)
+                .filter(|_| explorer)
+                .map(|identity| identity.display_name.as_str());
+            // The own plate shows only once the explorer has a public name.
+            if entity.local && public_name.is_none() {
+                return None;
+            }
             let elite = id.kind == DefinitionKind::Creature
                 && catalog.0.species(id.key).is_some_and(|(region, species)| {
                     region
@@ -287,6 +304,7 @@ pub(super) fn update(
                 key: id.key,
                 kind,
                 dist_sq,
+                name: public_name,
             })
         })
         .collect();

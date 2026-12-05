@@ -9,7 +9,7 @@ use tbg_world_core::{
 use tbg_world_protocol::ResultCode;
 use tokio::time::Instant;
 
-use crate::persistence::{StoredCharacter, Wallet};
+use crate::persistence::{StoredCharacter, VersionedIdentity, Wallet};
 
 use super::checkpoint::{Completion, Dispatch, Location};
 use super::life::finish_respawn;
@@ -33,6 +33,8 @@ impl Owner {
                 peer,
                 appearance,
                 identity,
+                public_identity,
+                wants_player_identities,
                 account_session,
                 stored,
                 stabled,
@@ -62,6 +64,7 @@ impl Owner {
                     expires_at,
                     now,
                     (appearance, identity),
+                    (public_identity, wants_player_identities),
                     account_session,
                     peer,
                 )
@@ -89,6 +92,7 @@ impl Owner {
         expires_at: CredentialExpiry,
         now: Instant,
         (appearance, identity): (u8, Option<crate::persistence::accounts::StoredIdentity>),
+        (public_identity, wants_player_identities): (Option<VersionedIdentity>, bool),
         account_session: Option<[u8; 32]>,
         peer: Option<super::cutover::Peer>,
     ) -> Result<Session, AdmitError> {
@@ -160,11 +164,13 @@ impl Owner {
             .region(handle.region)
             .and_then(|region| region.character_mount_experience(handle).ok())
             .unwrap_or_default();
+        state.wants_player_identities = wants_player_identities;
         let resident = self
             .residents
             .entry(stored.character)
             .or_insert_with(|| Resident {
                 appearance: super::appearance::AppearanceState::new(now),
+                public_identity: None,
                 farm: None,
                 vault: None,
                 market: None,
@@ -203,6 +209,9 @@ impl Owner {
         resident
             .appearance
             .attach(appearance, account_session, identity);
+        if let Some(identity) = public_identity {
+            resident.update_player_identity(identity);
+        }
         resident.retired_at = None;
         resident.wallet = wallet;
         resident.carriage_revision = resident.carriage_revision.max(carriage_revision);
@@ -654,6 +663,7 @@ impl Owner {
                 let look = super::session::Look {
                     wire: r.appearance.wire(),
                     custom: r.appearance.custom(),
+                    public: r.public_identity.clone(),
                 };
                 (r.handle, look)
             })
@@ -671,6 +681,7 @@ impl Owner {
                     if matches!(projection, Projection::Published(_)) {
                         session.publish_stable(region, &self.catalog, now);
                         session.publish_looks(&appearances, now);
+                        session.publish_player_identities(&appearances, now);
                     }
                     projection
                 }
@@ -691,6 +702,17 @@ impl Owner {
                     pass = super::session::ProjectionPass::default();
                     detach(&mut self.world, resident, now, CloseReason::Detached);
                 }
+            }
+        }
+    }
+
+    pub(super) fn apply_player_identities(&mut self) {
+        for _ in 0..ADMISSIONS {
+            let Ok((character, identity)) = self.identities.try_recv() else {
+                break;
+            };
+            if let Some(resident) = self.residents.get_mut(&character) {
+                resident.update_player_identity(identity);
             }
         }
     }

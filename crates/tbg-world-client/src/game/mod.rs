@@ -189,6 +189,7 @@ pub(super) struct GameFrame {
     pub region_id: Option<RegionId>,
     pub epoch: u64,
     pub entities: Vec<RenderEntity>,
+    pub player_identities: Option<std::sync::Arc<tbg_world_protocol::PlayerIdentities>>,
     pub status: ClientStatus,
     pub server_tick: Option<u64>,
     pub interpolation_underrun: bool,
@@ -227,6 +228,20 @@ pub(super) struct GameFrame {
     pub mount_experience: Vec<tbg_world_protocol::MountExperience>,
     /// The recipient's dinosaurs as individuals, authority-computed (ADR-0035, wire 1.14).
     pub mount_individuals: Vec<tbg_world_protocol::MountInstanceRow>,
+}
+
+impl GameFrame {
+    fn public_identity(
+        &self,
+        entity: &RenderEntity,
+    ) -> Option<&tbg_world_protocol::PlayerIdentityRow> {
+        let rows = &self.player_identities.as_ref()?.rows;
+        let index = rows
+            .binary_search_by_key(&entity.id, |row| row.entity_id)
+            .ok()?;
+        let row = &rows[index];
+        (row.generation == entity.generation).then_some(row)
+    }
 }
 
 #[derive(Resource)]

@@ -18,7 +18,7 @@ use crate::{
 use axum::{
     Router,
     extract::{ConnectInfo, State, WebSocketUpgrade},
-    http::{HeaderMap, StatusCode},
+    http::{HeaderMap, StatusCode, Uri},
     response::{IntoResponse, Response},
     routing::{any, get},
 };
@@ -187,9 +187,11 @@ fn private_parent(path: &Path) -> io::Result<()> {
 async fn upgrade(
     State(edge): State<Shared>,
     ConnectInfo(peer): ConnectInfo<SocketAddr>,
+    uri: Uri,
     headers: HeaderMap,
     ws: WebSocketUpgrade,
 ) -> Response {
+    let player_identities = uri.query() == Some(tbg_world_protocol::PLAYER_IDENTITY_QUERY);
     let ip = match admitted_client(Admission::Preview, peer.ip().to_canonical(), &headers) {
         Ok(ip) => ip,
         Err(status) => return status.into_response(),
@@ -213,7 +215,7 @@ async fn upgrade(
         .write_buffer_size(0)
         .max_write_buffer_size(MAX_WRITE_BUFFER)
         .accept_unmasked_frames(false)
-        .on_upgrade(move |ws| session::run(edge, ws, ip, pending))
+        .on_upgrade(move |ws| session::run(edge, ws, ip, pending, player_identities))
 }
 
 impl Edge {

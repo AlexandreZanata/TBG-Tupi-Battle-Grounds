@@ -1,6 +1,7 @@
 //! Bounded session ingress channels, sequencing validation, and public session handles.
 
 mod looks;
+mod player_identities;
 mod projection;
 mod stable;
 mod state;

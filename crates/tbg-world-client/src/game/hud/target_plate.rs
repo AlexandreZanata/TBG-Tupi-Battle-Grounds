@@ -276,9 +276,14 @@ pub(super) fn update_target_plate(
         } else {
             Visibility::Hidden
         };
-        let name = id.map_or_else(
-            || i18n::tr(locale, TextKey::TargetFallback).to_owned(),
-            |id| display_name(locale, id.key),
+        let name = frame.public_identity(target).map_or_else(
+            || {
+                id.map_or_else(
+                    || i18n::tr(locale, TextKey::TargetFallback).to_owned(),
+                    |id| display_name(locale, id.key),
+                )
+            },
+            |identity| identity.display_name.clone(),
         );
         // ADR-0035: every wild individual shows the level the authority gave it.
         let name = with_level(locale, name, target.level);
@@ -327,16 +332,11 @@ pub(super) fn update_target_plate(
                 _ => display_name(locale, id.key),
             },
         );
-        let title = with_level(
-            locale,
-            format!(
-                "{} #{} · {}",
-                i18n::tr(locale, TextKey::ExplorerPrefix),
-                peer.id,
-                mount_or_on_foot
-            ),
-            peer.level,
+        let name = frame.public_identity(peer).map_or_else(
+            || format!("{} #{}", i18n::tr(locale, TextKey::ExplorerPrefix), peer.id),
+            |identity| identity.display_name.clone(),
         );
+        let title = with_level(locale, format!("{name} · {mount_or_on_foot}"), peer.level);
         if target_ui.name.0 != title {
             target_ui.name.0 = title;
         }

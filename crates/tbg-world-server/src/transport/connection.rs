@@ -41,6 +41,7 @@ pub(super) async fn run(
     state: Arc<Ingress>,
     pending: OwnedSemaphorePermit,
     deadline: Instant,
+    player_identities: bool,
 ) {
     let metrics = Arc::clone(&state.metrics);
     let mut shutdown = state.shutdown.subscribe();
@@ -48,7 +49,7 @@ pub(super) async fn run(
     let opened = tokio::select! {
         biased;
         _ = shutdown.wait_for(|stopping| *stopping) => Err(End::ShuttingDown),
-        outcome = timeout_at(deadline, authenticate(&mut socket, &state)) => {
+        outcome = timeout_at(deadline, authenticate(&mut socket, &state, player_identities)) => {
             outcome.unwrap_or(Err(End::HandshakeTimeout))
         }
     };
@@ -96,7 +97,11 @@ pub(super) async fn account_revoked(
     }
 }
 
-async fn authenticate(socket: &mut WebSocket, state: &Ingress) -> Result<Attached, End> {
+async fn authenticate(
+    socket: &mut WebSocket,
+    state: &Ingress,
+    player_identities: bool,
+) -> Result<Attached, End> {
     let mut socket_control = Budget::inbound(Instant::now());
     let hello = loop {
         match socket.recv().await {
@@ -136,14 +141,18 @@ async fn authenticate(socket: &mut WebSocket, state: &Ingress) -> Result<Attache
         .clone()
         .try_acquire_owned()
         .map_err(|_| End::Pressure)?;
-    let session = state
-        .world
-        .attach(authenticated)
-        .await
-        .map_err(|error| match error {
-            AdmitError::Busy => End::Pressure,
-            AdmitError::Unavailable | AdmitError::InvalidLocation => End::Unavailable,
-        })?;
+    let session = if player_identities {
+        state
+            .world
+            .attach_with_peer(authenticated, None, true)
+            .await
+    } else {
+        state.world.attach(authenticated).await
+    }
+    .map_err(|error| match error {
+        AdmitError::Busy => End::Pressure,
+        AdmitError::Unavailable | AdmitError::InvalidLocation => End::Unavailable,
+    })?;
     Ok(Attached {
         credential: key,
         session,

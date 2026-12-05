@@ -4,6 +4,7 @@ use super::Failure;
 use crate::persistence::credential_digest;
 use serde::Deserialize;
 use sha2::{Digest, Sha256};
+use tbg_world_core::{PlayerIdentity, PlayerIdentityError};
 pub(super) type Hash = [u8; 32];
 
 #[derive(Deserialize)]
@@ -14,6 +15,8 @@ pub(super) enum Form {
         appearance: String,
         email: String,
         password: String,
+        display_name: Option<String>,
+        player_id: Option<String>,
     },
     Verify {
         token: String,
@@ -39,6 +42,8 @@ pub(super) enum Form {
         #[serde(default = "default_appearance")]
         appearance: String,
         key: String,
+        display_name: Option<String>,
+        player_id: Option<String>,
     },
     KeyLogin {
         key: String,
@@ -52,6 +57,16 @@ pub(super) enum Form {
     },
     CheckSession {
         session: String,
+    },
+    GetIdentity {
+        session: String,
+        character: Option<String>,
+    },
+    SetIdentity {
+        session: String,
+        character: Option<String>,
+        display_name: String,
+        player_id: String,
     },
     Logout {
         session: String,
@@ -129,7 +144,11 @@ impl Form {
                     .ok_or(Failure::Invalid)?;
                 session_hash(session)
             }
-            Self::Onboarding { session, character } => {
+            Self::Onboarding { session, character }
+            | Self::GetIdentity { session, character }
+            | Self::SetIdentity {
+                session, character, ..
+            } => {
                 character.as_deref().map(positive_id).transpose()?;
                 session_hash(session)
             }
@@ -168,6 +187,22 @@ impl Form {
             | Self::Logout { session } => session_hash(session),
         }
     }
+}
+
+pub(super) fn registration_identity(
+    display_name: Option<&str>,
+    player_id: Option<&str>,
+) -> Result<Option<PlayerIdentity>, Failure> {
+    match (display_name, player_id) {
+        (None, None) => Ok(None),
+        (Some(name), Some(id)) => player_identity(name, id).map(Some),
+        (None, Some(_)) => Err(Failure::Identity(PlayerIdentityError::DisplayName)),
+        (Some(_), None) => Err(Failure::Identity(PlayerIdentityError::PlayerId)),
+    }
+}
+
+pub(super) fn player_identity(name: &str, id: &str) -> Result<PlayerIdentity, Failure> {
+    PlayerIdentity::new(name, id).map_err(Failure::Identity)
 }
 fn validate_password(password: &str) -> Result<(), Failure> {
     (password.chars().count() >= 12 && password.len() <= 128 && !password.contains('\0'))

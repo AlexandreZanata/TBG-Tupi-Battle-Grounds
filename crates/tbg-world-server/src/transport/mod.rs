@@ -18,7 +18,7 @@ use axum::{
     Router,
     extract::{ConnectInfo, State, WebSocketUpgrade, ws::rejection::WebSocketUpgradeRejection},
     http::{
-        HeaderMap, StatusCode,
+        HeaderMap, StatusCode, Uri,
         header::{HeaderName, ORIGIN},
     },
     response::{IntoResponse, Response},
@@ -115,10 +115,12 @@ pub(crate) fn account_router(transport: Transport) -> Router {
 async fn upgrade(
     State(transport): State<Transport>,
     ConnectInfo(peer): ConnectInfo<SocketAddr>,
+    uri: Uri,
     headers: HeaderMap,
     ws: Result<WebSocketUpgrade, WebSocketUpgradeRejection>,
 ) -> Response {
     let state = &transport.state;
+    let player_identities = uri.query() == Some(tbg_world_protocol::PLAYER_IDENTITY_QUERY);
     let peer = peer.ip().to_canonical();
     let client = match admitted_client(state.admission, peer, &headers) {
         Ok(client) => client,
@@ -163,7 +165,14 @@ async fn upgrade(
         })
         .on_upgrade(move |socket| async move {
             if let Some(state) = connection.upgrade() {
-                connection::run(socket, state, pending, now + HANDSHAKE_TIMEOUT).await;
+                connection::run(
+                    socket,
+                    state,
+                    pending,
+                    now + HANDSHAKE_TIMEOUT,
+                    player_identities,
+                )
+                .await;
             }
         })
 }
