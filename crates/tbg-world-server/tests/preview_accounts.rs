@@ -723,4 +723,354 @@ mod contract {
         .await
         .expect("the peer and a wild juvenile capybara are in view with their levels");
     }
+    /// ADR-0044: two valid looks, one recipe outside the shipped catalog and one malformed text.
+    fn looks() -> (
+        tbg_world_core::CharacterAppearance,
+        tbg_world_core::CharacterAppearance,
+        String,
+        String,
+    ) {
+        use tbg_world_core::{BodyFrame, CharacterAppearance};
+        let first = CharacterAppearance {
+            frame: BodyFrame::Feminine,
+            preset: 1,
+            skin_tone: 5,
+            eye_color: 2,
+            hair_style: 3,
+            hair_color: 4,
+            freckles: 30,
+            ..CharacterAppearance::default()
+        };
+        let second = CharacterAppearance {
+            skin_tone: 9,
+            hair_style: 11,
+            beard_style: 2,
+            ..CharacterAppearance::default()
+        };
+        let unknown = CharacterAppearance {
+            skin_tone: 16,
+            ..CharacterAppearance::default()
+        };
+        (
+            first,
+            second,
+            unknown.to_hex(),
+            first.to_hex().to_uppercase(),
+        )
+    }
+
+    /// Every row the explorer owns besides its look, as text: kit, genes, gear, inventory,
+    /// wallet, experience and onboarding receipt.
+    async fn holdings(sql: &Client, character: i64) -> Vec<String> {
+        let mut all = Vec::new();
+        for (table, filter) in [
+            ("mount_instances", "owner_character_id"),
+            ("item_instances", "owner_character_id"),
+            ("inventory_slots", "character_id"),
+            ("outpost_vaults", "character_id"),
+            ("character_balances", "character_id"),
+            ("wallet_accounts", "character_id"),
+            ("mount_experience", "character_id"),
+            ("character_mounts", "character_id"),
+            ("character_progression", "character_id"),
+            ("character_onboarding", "character_id"),
+            ("characters", "character_id"),
+        ] {
+            let query =
+                format!("SELECT to_jsonb(t)::text FROM tbg_origins.{table} t WHERE {filter} = $1");
+            let mut rows: Vec<String> = sql
+                .query(&query, &[&character])
+                .await
+                .unwrap()
+                .iter()
+                .map(|row| format!("{table}: {}", row.get::<_, String>(0)))
+                .collect();
+            rows.sort();
+            all.extend(rows);
+        }
+        let gear = sql
+            .query(
+                "SELECT to_jsonb(e)::text FROM tbg_origins.mount_equipment e
+                 JOIN tbg_origins.mount_instances m ON m.instance_id = e.mount_instance_id
+                 WHERE m.owner_character_id = $1 ORDER BY 1",
+                &[&character],
+            )
+            .await
+            .unwrap();
+        all.extend(gear.iter().map(|row| row.get::<_, String>(0)));
+        let legacy = sql
+            .query_one(
+                "SELECT appearance_id FROM tbg_origins.preview_accounts WHERE character_id = $1",
+                &[&character],
+            )
+            .await
+            .unwrap();
+        all.push(legacy.get::<_, String>(0));
+        all
+    }
+
+    /// The stored identity rows: recipe, revision and origin.
+    async fn identity_rows(sql: &Client, character: i64) -> Vec<(Vec<u8>, i32, String)> {
+        sql.query(
+            "SELECT recipe, revision, origin FROM tbg_origins.character_appearance
+             WHERE world_id = 1 AND character_id = $1",
+            &[&character],
+        )
+        .await
+        .unwrap()
+        .iter()
+        .map(|row| (row.get(0), row.get(1), row.get(2)))
+        .collect()
+    }
+
+    /// Reads the socket for `window` and returns every appearance notice for `actor`, after
+    /// asserting its row showed the custom ordinal at least once.
+    async fn custom_look(
+        socket: &mut Socket,
+        actor: u64,
+        window: Duration,
+    ) -> Vec<tbg_world_protocol::AppearanceNotice> {
+        let deadline = tokio::time::Instant::now() + window;
+        let (mut notices, mut shown) = (Vec::new(), false);
+        while let Ok(message) = tokio::time::timeout_at(deadline, next_binary(socket)).await {
+            match message {
+                ServerMsg::Appearance(notice) if notice.entity_id == actor => notices.push(notice),
+                ServerMsg::Snapshot(view) => {
+                    shown |= view.rows.iter().any(|row| {
+                        row.entity_id == actor
+                            && row.appearance & 0x7f == tbg_world_protocol::APPEARANCE_CUSTOM
+                    })
+                }
+                _ => {}
+            }
+        }
+        assert!(shown, "the custom ordinal never reached a row");
+        notices
+    }
+
+    /// Sends one SelectAppearance and returns its receipt.
+    async fn select_appearance(
+        socket: &mut Socket,
+        epoch: u64,
+        ordinal: u8,
+    ) -> tbg_world_protocol::ResultCode {
+        let change = ClientMsg::Intent(tbg_world_protocol::Intent {
+            client_seq: 1,
+            region_epoch: epoch,
+            kind: tbg_world_protocol::IntentKind::SelectAppearance { ordinal },
+        });
+        socket
+            .send(Message::Binary(encode_client(&change).unwrap().into()))
+            .await
+            .unwrap();
+        timeout(Duration::from_secs(5), async {
+            loop {
+                if let ServerMsg::IntentResult(result) = next_binary(socket).await
+                    && result.client_seq == 1
+                {
+                    return result.result_code;
+                }
+            }
+        })
+        .await
+        .unwrap()
+    }
+
+    #[tokio::test]
+    #[ignore = "requires scripts/origins-db-fixture.sh"]
+    async fn adr0044_onboarding_records_the_identity_and_peers_receive_it_once() {
+        let (host, sql) = Host::start().await;
+        let (look, other_look, unknown, malformed) = looks();
+        let login = host
+            .post(
+                json!({"action":"key_register","key":secret(),"appearance":"human_base"}),
+                200,
+            )
+            .await;
+        let session = login["session"].as_str().unwrap();
+        let character = login["character"].as_str().unwrap();
+        let id: i64 = character.parse().unwrap();
+        assert_eq!(login["custom_look"], false);
+        let status = host
+            .post(
+                json!({"action":"onboarding","session":session,"character":character}),
+                200,
+            )
+            .await;
+        assert_eq!(status["identity"], Value::Null);
+        assert_eq!(status["identity_setup"], "required");
+        // A new explorer chooses its look with its starters, never through the legacy action.
+        host.post(
+            json!({"action":"identity","session":session,"identity":look.to_hex()}),
+            401,
+        )
+        .await;
+        let onboard_with = |identity: &str| {
+            json!({"action":"onboard","session":session,"character":character,
+                   "appearance":"relic_scout","mount":"starter-mount","weapon":"arco-explorador",
+                   "identity":identity})
+        };
+        host.post(onboard_with(&malformed), 400).await;
+        host.post(onboard_with(&unknown), 401).await;
+        assert_eq!(identity_rows(&sql, id).await, []);
+        let first = host.post(onboard_with(&look.to_hex()), 200).await;
+        assert_eq!(first["state"], "completed");
+        assert_eq!(first["identity"]["recipe"], look.to_hex());
+        assert_eq!(first["identity"]["revision"], 1);
+        assert_eq!(first["identity_setup"], "done");
+        assert_eq!(first["receipt"]["mount"], "starter-mount");
+        // One transaction recorded the explorer and its look; a retry with another look
+        // returns the stored one.
+        let again = host.post(onboard_with(&other_look.to_hex()), 200).await;
+        assert_eq!(again, first, "no second look");
+        let rows = identity_rows(&sql, id).await;
+        assert_eq!(rows, [(look.encode().to_vec(), 1, "onboarding".to_owned())]);
+        let later = host
+            .post(
+                json!({"action":"identity","session":session,"identity":other_look.to_hex()}),
+                200,
+            )
+            .await;
+        assert_eq!(later, first, "the identity is permanent");
+        assert_eq!(identity_rows(&sql, id).await, rows);
+        host.post(
+            json!({"action":"appearance","session":session,"character":character,"appearance":"human_base"}),
+            401,
+        )
+        .await;
+
+        // The explorer's own client and a peer receive the recipe once, beside the custom row.
+        let mut own = host.handshake(session, true).await;
+        let ServerMsg::RegionBegin(begin) = next_binary(&mut own).await else {
+            panic!("expected the first region")
+        };
+        let observer = host
+            .post(
+                json!({"action":"key_register","key":secret(),"appearance":"human_base"}),
+                200,
+            )
+            .await;
+        let observer_id = observer["character"].as_str().unwrap();
+        legacy(&sql, observer_id, 0).await;
+        let mut peer = host
+            .handshake(observer["session"].as_str().unwrap(), true)
+            .await;
+        let ServerMsg::RegionBegin(peer_begin) = next_binary(&mut peer).await else {
+            panic!("expected the observer's region")
+        };
+        let window = Duration::from_millis(1500);
+        let mine = custom_look(&mut own, begin.self_entity_id, window).await;
+        let seen = custom_look(&mut peer, begin.self_entity_id, window).await;
+        for notices in [&mine, &seen] {
+            assert_eq!(notices.len(), 1, "one notice per entity and revision");
+            assert_eq!(notices[0].entity_generation, begin.self_entity_generation);
+            assert_eq!(notices[0].revision, 1);
+            assert_eq!(notices[0].recipe, look.encode());
+        }
+        // The observer keeps its legacy look and has no recipe to send.
+        observe_skin(&mut own, peer_begin.self_entity_id, 0).await;
+        // ADR-0044: the in-game picker cannot replace a custom look.
+        assert_eq!(
+            select_appearance(&mut own, begin.region_epoch, 1).await,
+            tbg_world_protocol::ResultCode::RuleRejected
+        );
+        let after = custom_look(&mut peer, begin.self_entity_id, window).await;
+        assert_eq!(after, [], "the look did not change, so nothing is resent");
+        own.close(None).await.ok();
+        peer.close(None).await.ok();
+    }
+
+    #[tokio::test]
+    #[ignore = "requires scripts/origins-db-fixture.sh"]
+    async fn adr0044_existing_explorers_customize_once_and_keep_everything_else() {
+        let (host, sql) = Host::start().await;
+        let (look, other_look, unknown, malformed) = looks();
+        // An explorer onboarded before ADR-0044 owns a Raptor, a saddle and a bow.
+        let login = host
+            .post(
+                json!({"action":"key_register","key":secret(),"appearance":"human_base"}),
+                200,
+            )
+            .await;
+        let session = login["session"].as_str().unwrap();
+        let character = login["character"].as_str().unwrap();
+        let id: i64 = character.parse().unwrap();
+        let onboarded = onboard(&host, session, character, "relic_scout").await;
+        assert_eq!(onboarded["identity"], Value::Null);
+        assert_eq!(onboarded["identity_setup"], "available");
+        let before = holdings(&sql, id).await;
+        assert!(before.iter().any(|row| row.starts_with("mount_instances:")));
+        assert!(before.iter().any(|row| row.starts_with("item_instances:")));
+        let customize = |identity: &str| json!({"action":"identity","session":session,"character":character,"identity":identity});
+        host.post(customize(&malformed), 400).await;
+        host.post(customize(&unknown), 401).await;
+        let first = host.post(customize(&look.to_hex()), 200).await;
+        assert_eq!(first["identity"]["recipe"], look.to_hex());
+        assert_eq!(first["identity"]["revision"], 1);
+        assert_eq!(first["identity_setup"], "done");
+        assert_eq!(first["receipt"], onboarded["receipt"]);
+        // A retry, or a second look, returns the stored one.
+        assert_eq!(host.post(customize(&look.to_hex()), 200).await, first);
+        assert_eq!(host.post(customize(&other_look.to_hex()), 200).await, first);
+        assert_eq!(
+            identity_rows(&sql, id).await,
+            [(look.encode().to_vec(), 1, "first_customization".to_owned())]
+        );
+        assert_eq!(
+            holdings(&sql, id).await,
+            before,
+            "only the look was written"
+        );
+
+        // A pre-ADR-0035 explorer may still use the legacy picker until it customizes.
+        let older_key = secret();
+        let older = host
+            .post(
+                json!({"action":"key_register","key":older_key,"appearance":"human_base"}),
+                200,
+            )
+            .await;
+        let older_session = older["session"].as_str().unwrap();
+        let older_character = older["character"].as_str().unwrap();
+        legacy(&sql, older_character, 0).await;
+        let picker = json!({"action":"appearance","session":older_session,
+                            "character":older_character,"appearance":"frontier_soldier"});
+        host.post(picker.clone(), 204).await;
+        host.post(
+            json!({"action":"identity","session":older_session,"identity":look.to_hex()}),
+            200,
+        )
+        .await;
+        host.post(picker, 401).await;
+        // Sign-in tells the portal to show the custom look instead of the preset picker.
+        let signed_in = host
+            .post(json!({"action":"key_login","key":older_key}), 200)
+            .await;
+        assert_eq!(signed_in["custom_look"], true);
+        assert_eq!(signed_in["appearance"], "frontier_soldier");
+        // The world shows the custom ordinal and refuses the in-game picker.
+        let mut ws = host
+            .handshake(signed_in["session"].as_str().unwrap(), true)
+            .await;
+        let ServerMsg::RegionBegin(begin) = next_binary(&mut ws).await else {
+            panic!("expected the first region")
+        };
+        let notices = custom_look(&mut ws, begin.self_entity_id, Duration::from_millis(800)).await;
+        assert_eq!(notices.len(), 1);
+        assert_eq!(notices[0].recipe, look.encode());
+        assert_eq!(
+            select_appearance(&mut ws, begin.region_epoch, 2).await,
+            tbg_world_protocol::ResultCode::RuleRejected
+        );
+        ws.close(None).await.ok();
+        let older_id: i64 = older_character.parse().unwrap();
+        let legacy_id = sql
+            .query_one(
+                "SELECT appearance_id FROM tbg_origins.preview_accounts WHERE character_id = $1",
+                &[&older_id],
+            )
+            .await
+            .unwrap();
+        assert_eq!(legacy_id.get::<_, &str>(0), "frontier_soldier");
+    }
 }
