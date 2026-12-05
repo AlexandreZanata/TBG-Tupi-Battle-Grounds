@@ -526,3 +526,19 @@ measurements: [GRAPHICS-PROFILES-2026-12-04](../perf/evidence/GRAPHICS-PROFILES-
 | High world image | Unchanged: native resolution, TAA, contact shade Medium, 2048 sun shadow map, light shadows as authored. | Same passes and per-pass costs as before within the noise; stills | Pending | Pending |
 | Ultra world image | High plus contact shade High and a 4096 sun shadow map, on top of the ENV16 Ultra world budget. | Stills of explorer-city and outer-forest | Pending | Pending |
 | Cursor, nameplates, markers and photo mode below native resolution | The offscreen world keeps the window's logical size, so cursor rays, nameplates and markers land where they do at full resolution. Photo mode hides the interface and keeps the world image. | By construction (logical size equal to the window's); live check pending | Pending | Pending |
+
+## Crowd rendering: faces at rest skip their morph loop (2026-12-05)
+
+Presentation is unchanged. A morphed instance whose current and previous weights are all exactly zero is told it has no targets, so the vertex shaders leave the loop before reading any weight. They add nothing for a zero weight, so every vertex and motion vector is the same. Evidence: [CROWDS-AND-SERVER-2026-12-05](../perf/evidence/CROWDS-AND-SERVER-2026-12-05.md).
+
+| Affected case | Shared presentation | Linux reference | Windows | Desktop web |
+|---|---|---|---|---|
+| Human faces between blinks and expressions (vendored bevy_pbr storage-buffer morph path) | Same vertices, normals, tangents and motion vectors in the prepass, shadow and main passes; blinks and expressions animate as before | Stills on the RTX 4060 (Explorer City 10:00 and Outer Forest 11:00, High and Low): the patched build differs from the unpatched one in 0.7–5.9 % of pixels, as much as the unpatched build differs from itself on a second run (0.8–4.7 %): idle animation, foliage sway and HUD timing. Identical by construction. | Pending | Unaffected path (the WebGL2 uniform path counts targets from its texture and is unchanged); web phase deferred |
+
+## Ground: terrain layer means come from the material uniform (2026-12-05)
+
+The ground looks the same. Each surface layer's mean colour (the 1×1 mip that the contrast gain pivots on) is decoded once on the CPU and read from the terrain uniform, instead of being sampled from the albedo array on every pixel. The CPU decode is exact, and the sampler returned the same texel at its own filtering precision. So some ground pixels move by one 8-bit level, a few by two, with no bias in any channel. Evidence: [CROWDS-AND-SERVER-2026-12-05](../perf/evidence/CROWDS-AND-SERVER-2026-12-05.md#client-where-the-intel-main-pass-goes).
+
+| Affected case | Shared presentation | Linux reference | Windows | Desktop web |
+|---|---|---|---|---|
+| Every terrain layer (turf, forest soil, dirt path, wet soil) in every region, profile and weather | Same contrast gain around the same per-layer mean; ground colour within one 8-bit level of the previous build | Stills on the RTX 4060 and the Intel iGPU (Explorer City 10:00, Outer Forest 11:00, High and Low): 9–23 % of pixels differ, almost all by one level, mean signed difference under 0.05 level per channel. Pixels that differ by four levels or more cover 0.8–1.7 % of the frame, against 0.5–1.7 % for a same-build repeat; they sit on the animated rider, mount, shadows and interface, not on the ground. | Pending | Pending (same shader and uniform; web phase deferred) |
