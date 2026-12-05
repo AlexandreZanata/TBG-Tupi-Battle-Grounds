@@ -14,7 +14,7 @@ use tbg_world_core::{CharacterId, Position, content::Catalog};
 use tbg_world_protocol::{
     ArsenalView, ClientMsg, CraftAction, CraftView, GearAction, GearView, Hello, Intent,
     IntentKind, LifeAction, LifeView, MarketAction, MarketView, RanchAction, RanchBoard, RanchView,
-    RegionBegin, ResultCode, ServerMsg, StableView, VaultAction, VaultView, decode_server,
+    RegionBegin, ResultCode, ServerDecoder, ServerMsg, StableView, VaultAction, VaultView,
     encode_client,
 };
 use tbg_world_server::{
@@ -31,7 +31,34 @@ use tokio_tungstenite::{MaybeTlsStream, WebSocketStream, connect_async, tungsten
 
 pub const DEADLINE: Duration = Duration::from_secs(10);
 pub const LIFETIME: Duration = Duration::from_secs(120);
-pub type Socket = WebSocketStream<MaybeTlsStream<TcpStream>>;
+/// A WebSocket and the stream decoder its snapshots need: from wire 1.21 on a snapshot may be
+/// a delta from the previous frame on the same stream (ADR-0048).
+pub struct Socket {
+    inner: WebSocketStream<MaybeTlsStream<TcpStream>>,
+    decoder: ServerDecoder,
+}
+
+impl Socket {
+    fn new(inner: WebSocketStream<MaybeTlsStream<TcpStream>>) -> Self {
+        Self {
+            inner,
+            decoder: ServerDecoder::default(),
+        }
+    }
+}
+
+impl std::ops::Deref for Socket {
+    type Target = WebSocketStream<MaybeTlsStream<TcpStream>>;
+    fn deref(&self) -> &Self::Target {
+        &self.inner
+    }
+}
+
+impl std::ops::DerefMut for Socket {
+    fn deref_mut(&mut self) -> &mut Self::Target {
+        &mut self.inner
+    }
+}
 
 pub fn url(name: &str) -> String {
     env::var(name).unwrap_or_else(|_| panic!("set {name} for the disposable fixture"))
@@ -208,7 +235,8 @@ pub struct WireClient {
 
 impl WireClient {
     pub async fn enter(address: SocketAddr, token: [u8; 32], catalog: &Catalog) -> Self {
-        let (mut socket, _) = connect_async(format!("ws://{address}/ws")).await.unwrap();
+        let (socket, _) = connect_async(format!("ws://{address}/ws")).await.unwrap();
+        let mut socket = Socket::new(socket);
         send(
             &mut socket,
             &ClientMsg::Hello(Hello {
@@ -363,8 +391,8 @@ pub async fn send(socket: &mut Socket, message: &ClientMsg) {
 pub async fn receive(socket: &mut Socket) -> ServerMsg {
     timeout(DEADLINE, async {
         loop {
-            match socket.next().await {
-                Some(Ok(Message::Binary(frame))) => match decode_server(&frame).unwrap() {
+            match socket.inner.next().await {
+                Some(Ok(Message::Binary(frame))) => match socket.decoder.decode(&frame).unwrap() {
                     ServerMsg::Ping { nonce } => send(socket, &ClientMsg::Pong { nonce }).await,
                     message => return message,
                 },
