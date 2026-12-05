@@ -28,6 +28,9 @@ pub(in crate::launcher) enum Action {
     Track(Slider),
     Randomize,
     Restore,
+    /// The history arrows over the portrait: back to the previous look, or forward again.
+    Undo,
+    Redo,
     View(View),
     Compare,
     ClearCompare,
@@ -38,6 +41,10 @@ pub(in crate::launcher) enum Action {
 /// Applies a pressed creator control. Slider edits refresh in place; the rest redraw the page.
 pub(in crate::launcher) fn act(form: &mut Form, action: Action) {
     let creator = &mut form.onboarding.creator;
+    if !matches!(action, Action::Step(..) | Action::Track(_)) {
+        // Any other control ends a slider gesture, so its next edit is a new history step.
+        creator.seal();
+    }
     let redraw = match action {
         Action::Track(_) => {
             // Arrow keys now step this slider.
@@ -79,6 +86,8 @@ fn edit_recipe(creator: &mut Creator, action: Action) -> bool {
         Action::Preset(preset) => creator.choose_preset(preset),
         Action::Randomize => creator.randomize(),
         Action::Restore => creator.restore(),
+        Action::Undo => creator.undo(),
+        Action::Redo => creator.redo(),
         _ => false,
     }
 }
