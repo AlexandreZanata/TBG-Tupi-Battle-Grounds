@@ -100,6 +100,27 @@ The same change on the older solver (6ac81a07, measured in the crowd-CPU
 evidence) took rider IK from 5.9 to 3.6 % wall share and the main-world
 update p50 from 7.9 to 7.3 ms.
 
+## Where the rider IK time goes now
+
+Stack samples inside `solve_rider` on this commit (352 thread-samples, the
+4 runs above), inclusive:
+
+| Function | Share |
+|---|---|
+| `arm::reach_palm` | 68.5 % |
+| `rest_carry::solve_plan` (the rest carry's arm solve) | 55.7 % |
+| `arm::chain`, the grid of roll and elbow-swivel candidates | 30.7 % |
+| `ArmGuard::contact`, the guard's capsule tests | 16.5 % |
+| Wrist reads | 13.1 % |
+| `BoneFrames::world` | 13.6 % |
+
+The anatomical arm search is now the main cost, mostly in the rest carry
+that every armed rider runs each frame. It already prunes its grid. The
+next cut would run that search at the animation LOD cadence for distant
+riders, as the far LOD already does. That changes what distant riders
+show between solves, so it is a proposal for the owner, not part of this
+change.
+
 ## Checks
 
 - Focused release tests, on this commit, 60 passed and 0 failed:
