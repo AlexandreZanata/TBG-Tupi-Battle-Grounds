@@ -55,7 +55,14 @@ pub(super) fn row(c: &mut Commands, p: Entity) -> Entity {
     .id()
 }
 
-fn control(c: &mut Commands, p: Entity, action: Choice, primary: bool, node: Node) -> Entity {
+/// An interactive surface with button feedback and keyboard order; callers lay out its contents.
+pub(super) fn control(
+    c: &mut Commands,
+    p: Entity,
+    action: Choice,
+    primary: bool,
+    node: Node,
+) -> Entity {
     c.spawn((
         action,
         RelativeCursorPosition::default(),
@@ -123,11 +130,10 @@ pub(super) fn primary(c: &mut Commands, p: Entity, action: Choice, s: &str, f: &
 
 /// A secondary action drawn as text; it gains a surface only under the pointer.
 pub(super) fn link(c: &mut Commands, p: Entity, action: Choice, s: &str, f: &UiFont) {
-    let id = control(
+    let id = flat(
         c,
         p,
         action,
-        false,
         Node {
             padding: UiRect::axes(px(5), px(3)),
             border: UiRect::all(px(1)),
@@ -137,6 +143,12 @@ pub(super) fn link(c: &mut Commands, p: Entity, action: Choice, s: &str, f: &UiF
             ..default()
         },
     );
+    label(c, id, s, 14., GOLD, f);
+}
+
+/// A control without a resting surface or border: it shows only hover and keyboard focus.
+pub(super) fn flat(c: &mut Commands, p: Entity, action: Choice, node: Node) -> Entity {
+    let id = control(c, p, action, false, node);
     c.entity(id).insert((
         ButtonTint {
             primary: false,
@@ -146,7 +158,7 @@ pub(super) fn link(c: &mut Commands, p: Entity, action: Choice, s: &str, f: &UiF
         BackgroundColor(Color::NONE),
         BorderColor::all(Color::NONE),
     ));
-    label(c, id, s, 14., GOLD, f);
+    id
 }
 
 /// Mutually exclusive modes in one full-width strip; the chosen one is filled.
