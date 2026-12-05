@@ -8,11 +8,12 @@ use tokio_postgres::Transaction;
 
 use super::super::roster::birth_seed;
 use super::super::schema::CatalogBinding;
+use super::identity::{self, IdentitySetup, StoredIdentity};
 use super::{Hash, Reply, appearance_index, db};
 use crate::persistence::StorageError;
 
 /// Every preview account lives in world 1 (see `create_character`).
-const WORLD: i64 = 1;
+pub(super) const WORLD: i64 = 1;
 
 /// What a completed onboarding granted, read back from storage.
 pub(crate) struct Receipt {
@@ -29,6 +30,9 @@ pub(crate) struct Onboarding {
     pub(crate) character: i64,
     pub(crate) required: bool,
     pub(crate) receipt: Option<Receipt>,
+    /// ADR-0044: the permanent look, once recorded, and what the launcher may still offer.
+    pub(crate) identity: Option<StoredIdentity>,
+    pub(crate) identity_setup: IdentitySetup,
 }
 
 /// The new explorer's choices; the server validates every one against the catalog.
@@ -36,10 +40,12 @@ pub(crate) struct Choice {
     pub(crate) appearance: String,
     pub(crate) mount: String,
     pub(crate) weapon: String,
+    /// ADR-0044: the creator's recipe as 96 lowercase hex digits; older launchers send none.
+    pub(crate) identity: Option<String>,
 }
 
 /// The live session's character; a given id must match it.
-async fn signed_in(
+pub(super) async fn signed_in(
     tx: &Transaction<'_>,
     session: Hash,
     character: Option<i64>,
@@ -123,10 +129,18 @@ pub(super) async fn status(
     } else {
         receipt(tx, binding, character).await?
     };
+    let identity = identity::stored(tx, binding, character).await?;
+    let identity_setup = match (required, identity) {
+        (true, _) => IdentitySetup::Required,
+        (false, Some(_)) => IdentitySetup::Done,
+        (false, None) => IdentitySetup::Available,
+    };
     Ok(Reply::Onboarding(Onboarding {
         character,
         required,
         receipt,
+        identity,
+        identity_setup,
     }))
 }
 
@@ -162,6 +176,14 @@ pub(super) async fn complete(
         .iter()
         .find(|(key, _)| *key == choice.weapon)
         .map(|(_, ordinal)| *ordinal);
+    // ADR-0044: a recipe, when sent, must satisfy the shipped catalog like every other choice.
+    let look = match &choice.identity {
+        Some(text) => match identity::chosen(binding, text) {
+            Some(recipe) => Some(recipe),
+            None => return Ok(Reply::Denied),
+        },
+        None => None,
+    };
     let (Some(_), true, true) = (
         weapon,
         starters.mounts.contains(&choice.mount),
@@ -268,6 +290,9 @@ pub(super) async fn complete(
     )
     .await
     .map_err(db)?;
+    if let Some(recipe) = &look {
+        identity::record(tx, character, recipe, "onboarding").await?;
+    }
     status(tx, binding, session, Some(character)).await
 }
 
