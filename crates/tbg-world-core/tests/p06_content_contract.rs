@@ -207,7 +207,7 @@ fn c014_climate_bundle_matches_region_keys_and_historical_catalogs_remain_readab
 }
 
 #[test]
-fn c014_lunar_tuning_is_bounded_and_previous_climate_bundle_still_loads() {
+fn c014_lunar_tuning_is_authored_and_bounded() {
     let climate = Catalog::shipped().unwrap();
     let climate = climate.climate().unwrap();
     assert_eq!(climate.lunar_cycle_days(), 8);
@@ -231,10 +231,9 @@ fn c014_lunar_tuning_is_bounded_and_previous_climate_bundle_still_loads() {
         assert_eq!(invalid.field, "climate.lunar");
     }
 
-    let mut predecessor = manifest();
-    predecessor["revision"] = json!(CLIMATE_REVISION);
-    let previous = load_with_manifest(predecessor, "climate/world.json", missing_lunar).unwrap();
-    assert_eq!(previous.climate().unwrap().lunar(), LunarTuning::default());
+    // Climate and lunar tuning share revision 22 on this base, so no earlier climate bundle
+    // without the lunar block exists to stay readable.
+    assert_eq!(CLIMATE_REVISION, LUNAR_REVISION);
 }
 
 #[test]

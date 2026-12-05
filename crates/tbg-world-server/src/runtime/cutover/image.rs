@@ -380,8 +380,8 @@ mod tests {
     #[test]
     fn adr0031_image_carries_every_mount_and_refuses_the_shared_value_shape() {
         assert_eq!(
-            VERSION, 5,
-            "residents carry one ledger per individual (ADR-0052)"
+            VERSION, 6,
+            "residents carry one ledger per individual (ADR-0052) and the image the climate floor"
         );
         let text = serde_json::to_string(&sealed()).unwrap();
         let mounts = r#""mounts":[[{"Coat":"carnotaurus-forest"},45],[{"Instance":{"id":7,"coat":"starter-mount","primary":true}},120]]"#;
