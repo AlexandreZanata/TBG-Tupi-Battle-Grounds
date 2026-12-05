@@ -12,6 +12,9 @@ pub(super) enum MountFamily {
     Raptor,
     Carnotaurus,
     Ankylosaurus,
+    /// ADR-0049 starter lines: one model, saddle and seat per Evolution form.
+    Parasaurolophus,
+    Triceratops,
 }
 
 pub(super) const RAPTOR_ADULT_SADDLE: &str = "raptor_adult_saddle";
@@ -94,11 +97,179 @@ impl MountProfile {
         turn_lean_gain: 0.62,
     };
 
+    /// One profile per published form of an ADR-0049 line: each form is its own model, so its
+    /// seat, saddle lift and capsules are measured on that model (`socket_rider` height, the
+    /// barrel's widest point plus 6 cm, the neck skin's 88th-percentile radius), never scaled
+    /// from another. Knee poles and gains are tuned by eye.
+    const fn form(
+        family: MountFamily,
+        saddle_asset: &'static str,
+        seat: (f32, f32),
+        torso: (Vec3, Vec3, f32),
+        neck: (Vec3, Vec3, f32),
+        knee_pole_hint: Vec3,
+        gains: (f32, f32),
+    ) -> Self {
+        Self {
+            family,
+            saddle_asset,
+            base_seat_m: seat.0,
+            seat_offset: Vec3::new(0.0, seat.1, 0.0),
+            torso_capsule_a: torso.0,
+            torso_capsule_b: torso.1,
+            torso_capsule_radius: torso.2,
+            neck_capsule_a: neck.0,
+            neck_capsule_b: neck.1,
+            neck_capsule_radius: neck.2,
+            knee_pole_hint,
+            bob_gain: gains.0,
+            turn_lean_gain: gains.1,
+        }
+    }
+
+    pub const PARASAUROLOPHUS_YOUNG: Self = Self::form(
+        MountFamily::Parasaurolophus,
+        "parasaurolophus_saddle",
+        (1.352, 0.025),
+        (
+            Vec3::new(0.0, -0.312, -0.24),
+            Vec3::new(0.0, -0.357, 0.26),
+            0.367,
+        ),
+        (
+            Vec3::new(0.0, -0.355, 0.585),
+            Vec3::new(0.0, -0.152, 1.059),
+            0.171,
+        ),
+        Vec3::new(0.86, 0.06, 0.52),
+        (0.95, 0.9),
+    );
+    pub const PARASAUROLOPHUS_ADULT: Self = Self::form(
+        MountFamily::Parasaurolophus,
+        "parasaurolophus_adult_saddle",
+        (1.508, 0.03),
+        (
+            Vec3::new(0.0, -0.371, -0.24),
+            Vec3::new(0.0, -0.415, 0.26),
+            0.428,
+        ),
+        (
+            Vec3::new(0.0, -0.377, 0.669),
+            Vec3::new(0.0, -0.155, 1.207),
+            0.213,
+        ),
+        Vec3::new(0.88, 0.06, 0.5),
+        (0.92, 0.86),
+    );
+    pub const PARASAUROLOPHUS_ALPHA: Self = Self::form(
+        MountFamily::Parasaurolophus,
+        "parasaurolophus_alpha_saddle",
+        (1.696, 0.035),
+        (
+            Vec3::new(0.0, -0.416, -0.24),
+            Vec3::new(0.0, -0.461, 0.26),
+            0.48,
+        ),
+        (
+            Vec3::new(0.0, -0.405, 0.75),
+            Vec3::new(0.0, -0.156, 1.379),
+            0.254,
+        ),
+        Vec3::new(0.9, 0.07, 0.46),
+        (0.88, 0.8),
+    );
+    pub const TRICERATOPS_YOUNG: Self = Self::form(
+        MountFamily::Triceratops,
+        "triceratops_saddle",
+        (1.438, 0.04),
+        (
+            Vec3::new(0.0, -0.38, -0.24),
+            Vec3::new(0.0, -0.416, 0.26),
+            0.456,
+        ),
+        (
+            Vec3::new(0.0, -0.196, 0.598),
+            Vec3::new(0.0, -0.097, 0.997),
+            0.305,
+        ),
+        Vec3::new(0.92, 0.08, 0.45),
+        (0.8, 0.7),
+    );
+    pub const TRICERATOPS_ADULT: Self = Self::form(
+        MountFamily::Triceratops,
+        "triceratops_adult_saddle",
+        (1.587, 0.045),
+        (
+            Vec3::new(0.0, -0.474, -0.24),
+            Vec3::new(0.0, -0.5, 0.26),
+            0.538,
+        ),
+        (
+            Vec3::new(0.0, -0.224, 0.69),
+            Vec3::new(0.0, -0.118, 1.142),
+            0.362,
+        ),
+        Vec3::new(0.94, 0.1, 0.42),
+        (0.76, 0.66),
+    );
+    pub const TRICERATOPS_ALPHA: Self = Self::form(
+        MountFamily::Triceratops,
+        "triceratops_alpha_saddle",
+        (1.751, 0.05),
+        (
+            Vec3::new(0.0, -0.552, -0.24),
+            Vec3::new(0.0, -0.571, 0.26),
+            0.616,
+        ),
+        (
+            Vec3::new(0.0, -0.247, 0.768),
+            Vec3::new(0.0, -0.14, 1.272),
+            0.445,
+        ),
+        Vec3::new(0.95, 0.11, 0.38),
+        (0.72, 0.62),
+    );
+
+    /// Every family and published form, for saddle preloading and audits.
+    pub const ALL: [Self; 9] = [
+        Self::RAPTOR,
+        Self::CARNOTAURUS,
+        Self::ANKYLOSAURUS,
+        Self::PARASAUROLOPHUS_YOUNG,
+        Self::PARASAUROLOPHUS_ADULT,
+        Self::PARASAUROLOPHUS_ALPHA,
+        Self::TRICERATOPS_YOUNG,
+        Self::TRICERATOPS_ADULT,
+        Self::TRICERATOPS_ALPHA,
+    ];
+
     pub fn for_asset_id(asset_id: &str) -> Self {
+        // Each ADR-0049 form is its own asset (`<line>_young|_adult|_alpha`).
+        let form = |young, adult, alpha| {
+            if asset_id.ends_with("_alpha") {
+                alpha
+            } else if asset_id.ends_with("_adult") {
+                adult
+            } else {
+                young
+            }
+        };
         if asset_id.starts_with("carnotaurus") {
             Self::CARNOTAURUS
         } else if asset_id.starts_with("ankylosaurus") {
             Self::ANKYLOSAURUS
+        } else if asset_id.starts_with("parasaurolophus") {
+            form(
+                Self::PARASAUROLOPHUS_YOUNG,
+                Self::PARASAUROLOPHUS_ADULT,
+                Self::PARASAUROLOPHUS_ALPHA,
+            )
+        } else if asset_id.starts_with("triceratops") {
+            form(
+                Self::TRICERATOPS_YOUNG,
+                Self::TRICERATOPS_ADULT,
+                Self::TRICERATOPS_ALPHA,
+            )
         } else {
             Self::RAPTOR
         }
@@ -431,6 +602,22 @@ pub(super) const STABLE_MOUNTS: &[StableMountCard] = &[
         speed_label: "Vel. 2.2 m/s",
         hp_label: "185 HP",
     },
+    StableMountCard {
+        catalog_key: "parasaurolophus",
+        display_name: "Parasaurolophus",
+        role: "Explorador | Evolucao",
+        icon_path: "ui/icons/parasaurolophus_young.png",
+        speed_label: "Vel. 2.8 m/s",
+        hp_label: "108-173 HP",
+    },
+    StableMountCard {
+        catalog_key: "triceratops",
+        display_name: "Triceratops",
+        role: "Guardiao | Evolucao",
+        icon_path: "ui/icons/triceratops_young.png",
+        speed_label: "Vel. 2.6 m/s",
+        hp_label: "115-184 HP",
+    },
 ];
 
 #[cfg(test)]
@@ -452,13 +639,37 @@ mod tests {
             MountProfile::for_asset_id("ankylosaurus_ember").family,
             MountFamily::Ankylosaurus
         );
+        // ADR-0049: each form of a starter line has its own fitted saddle.
+        for (asset, family, saddle) in [
+            (
+                "parasaurolophus_young",
+                MountFamily::Parasaurolophus,
+                "parasaurolophus_saddle",
+            ),
+            (
+                "parasaurolophus_alpha",
+                MountFamily::Parasaurolophus,
+                "parasaurolophus_alpha_saddle",
+            ),
+            (
+                "triceratops_adult",
+                MountFamily::Triceratops,
+                "triceratops_adult_saddle",
+            ),
+        ] {
+            let profile = MountProfile::for_asset_id(asset);
+            assert_eq!(
+                (profile.family, profile.fitted_saddle(1.0)),
+                (family, saddle)
+            );
+        }
         assert_eq!(HUNTER_BAGS.len(), 2);
         assert_eq!(
             WEAPONS.len(),
             9,
             "six arsenal weapons and three starter weapons"
         );
-        assert_eq!(STABLE_MOUNTS.len(), 7);
+        assert_eq!(STABLE_MOUNTS.len(), 9);
 
         let assets_root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets");
         for bag in HUNTER_BAGS {

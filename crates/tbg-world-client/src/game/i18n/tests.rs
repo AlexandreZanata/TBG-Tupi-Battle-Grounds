@@ -65,6 +65,8 @@ fn all_text_keys_are_non_empty_in_both_locales() {
         TextKey::StableRoleAgile,
         TextKey::StableRoleHeavy,
         TextKey::StableRoleTank,
+        TextKey::StableRoleExplorer,
+        TextKey::StableRoleGuardian,
         TextKey::StableSpeedPrefix,
         TextKey::AutoFarmHeader,
         TextKey::AutoFarmActivePrefix,

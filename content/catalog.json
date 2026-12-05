@@ -42,7 +42,7 @@
       "path": "physics/bodies.json",
       "kind": "physics",
       "id": "bodies",
-      "sha256": "79d5cb9be5656396461fb2557f50d179e31bf778f952e5262443fc8b949645fa"
+      "sha256": "cbf1ca9bd93bff0ed36aa552564aac2903f1abd0381bc58a7adb7dd45ea27901"
     },
     {
       "path": "regions/ancient-highlands.json",

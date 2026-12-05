@@ -76,4 +76,6 @@ Separately, a broken weapon stayed in the hand, so a player on Auto-Farm stood s
   whichever merges second renumbers.
 - Casa da Montaria can sell any species line through the existing ownership path; prices are not part
   of this change.
-- Body capsules start provisional and are replaced by the fits of the published models.
+- Body capsules are the `fit_body_capsules` fits of the published models (one per form). Masses stay
+  at 300/450/640 kg and 420/640/900 kg: the model volumes at Ankylosaurus density (up to 2330 kg)
+  would let the Triceratops shove every other body, which the brief rules out.

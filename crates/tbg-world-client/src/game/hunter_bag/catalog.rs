@@ -196,6 +196,8 @@ pub(in crate::game) fn icon(key: &str) -> &'static str {
         "reinforced_saddle" => "ui/field-kit/reinforced_saddle.png",
         "carnotaurus_saddle" => "ui/field-kit/carnotaurus_saddle.png",
         "ankylosaurus_saddle" => "ui/field-kit/ankylosaurus_saddle.png",
+        "parasaurolophus_saddle" => "ui/field-kit/parasaurolophus_saddle.png",
+        "triceratops_saddle" => "ui/field-kit/triceratops_saddle.png",
         "raptor_bone_barding" => "ui/field-kit/raptor_bone_barding.png",
         "mount_healing_balm" => "ui/field-kit/mount_healing_balm.png",
         "mount_restorative_tonic" => "ui/field-kit/mount_restorative_tonic.png",

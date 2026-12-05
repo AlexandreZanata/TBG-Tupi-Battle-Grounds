@@ -72,7 +72,7 @@ pub(super) fn plant(
                 let Some(height) = ground.height_at(tip.xz()) else {
                     continue;
                 };
-                height + contacts.toe_height * state.scale
+                height + contacts.toe_height(i) * state.scale
             }
         };
         let target = gait.feet[i].target(

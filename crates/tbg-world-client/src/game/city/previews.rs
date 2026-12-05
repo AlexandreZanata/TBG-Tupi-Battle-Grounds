@@ -65,7 +65,12 @@ pub(super) fn samples(service: &str, tab: &str, l: Locale) -> Vec<Sample> {
         ],
         ("mount_artisan" | "mount_stable", _) => items(
             l,
-            &["raptor_saddle", "carnotaurus_saddle", "ankylosaurus_saddle"],
+            &[
+                "raptor_saddle",
+                "parasaurolophus_saddle",
+                "triceratops_saddle",
+                "carnotaurus_saddle",
+            ],
         ),
         ("explorer_lodge", "available") => super::super::hunter_bag::settlement_quest_names(l)
             .into_iter()

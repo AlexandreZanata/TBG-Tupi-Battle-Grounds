@@ -55,6 +55,8 @@ pub(super) const fn str_for(key: TextKey) -> &'static str {
         TextKey::StableRoleAgile => "Ágil | Evolução",
         TextKey::StableRoleHeavy => "Lutador Pesado",
         TextKey::StableRoleTank => "Tanque Blindado",
+        TextKey::StableRoleExplorer => "Explorador Versátil",
+        TextKey::StableRoleGuardian => "Guardião de Chifres",
         TextKey::StableSpeedPrefix => "Vel.",
         TextKey::AutoFarmHeader => "AUTO FARM",
         TextKey::AutoFarmActivePrefix => "AUTO:",
