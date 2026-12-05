@@ -19,6 +19,13 @@ use bevy::{
 
 pub struct MenuScenePlugin;
 
+#[derive(Resource)]
+pub(crate) struct IllustratedLogin;
+
+impl IllustratedLogin {
+    pub(crate) const IMAGE: &str = "ui/main_menu/prehistoric_login_preview.png";
+}
+
 impl Plugin for MenuScenePlugin {
     fn build(&self, app: &mut App) {
         app.add_plugins(AssetRegistryPlugin)
@@ -94,6 +101,7 @@ fn select(
     mut commands: Commands,
     settings: Res<SettingsState>,
     view: Res<PortraitLook>,
+    illustration: Option<Res<IllustratedLogin>>,
     #[cfg(not(target_arch = "wasm32"))] form: Option<Res<crate::launcher::form::Form>>,
     portrait: Query<(Entity, &AssetInstance), With<Portrait>>,
 ) {
@@ -101,19 +109,22 @@ fn select(
     let preview = form.as_deref().and_then(|form| form.preview_appearance());
     #[cfg(target_arch = "wasm32")]
     let preview = None;
-    // The creator's draft wears the parametric family; otherwise the roster look is shown.
+    // The creator's draft wears the parametric family; the illustrated cover shows
+    // no portrait outside registration; otherwise the roster look is shown.
     let choice = if view.look.is_some() {
-        crate::appearance::BODY_ASSET
+        Some(crate::appearance::BODY_ASSET)
+    } else if illustration.is_some() {
+        preview
     } else {
-        preview.unwrap_or(&settings.appearance)
+        Some(preview.unwrap_or(&settings.appearance))
     };
     if let Ok((entity, current)) = portrait.single() {
-        if current.id.as_str() == choice {
+        if Some(current.id.as_str()) == choice {
             return;
         }
         commands.entity(entity).despawn();
     }
-    if let Some(id) = AssetId::parse(choice) {
+    if let Some(id) = choice.and_then(AssetId::parse) {
         let entity = spawn_asset(
             &mut commands,
             id,

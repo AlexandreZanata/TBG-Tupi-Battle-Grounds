@@ -20,6 +20,7 @@ use crate::{
         settings::SettingsState,
     },
 };
+use crate::menu_scene::IllustratedLogin;
 use bevy::{
     input::mouse::{MouseScrollUnit, MouseWheel},
     prelude::*,
@@ -40,8 +41,11 @@ pub(super) struct Loading;
 #[derive(Resource)]
 pub(super) struct Version(String);
 
-pub(super) fn setup(mut c: Commands, assets: Res<AssetServer>) {
+pub(super) fn setup(mut c: Commands, assets: Res<AssetServer>, options: Res<LauncherOptions>) {
     c.insert_resource(UiFont(assets.load("ui/fonts/ui_sans.ttf")));
+    if options.asset_root.join(IllustratedLogin::IMAGE).is_file() {
+        c.insert_resource(IllustratedLogin);
+    }
     let version = tbg_origins_updater::Installation::detect()
         .map(|i| i.version.to_string())
         .unwrap_or_else(|_| {
@@ -71,6 +75,7 @@ pub(super) fn rebuild(
     opts: Res<LauncherOptions>,
     font: Res<UiFont>,
     version: Res<Version>,
+    illustration: Option<Res<IllustratedLogin>>,
     old: Query<Entity, With<Root>>,
     old_body: Query<&ScrollPosition, With<PanelBody>>,
     mut previous: Local<Option<(u64, Locale, bool, Page, Tab)>>,
@@ -89,6 +94,11 @@ pub(super) fn rebuild(
     if !fresh && let Ok(position) = old_body.single() {
         scroll.y = position.y;
     }
+    let illustrated = illustration.is_some();
+    let centered = illustrated && form.preview_appearance().is_none();
+    // The approved cover is shown bare (registration adds its own shade), so the
+    // panel-side darkening only lies over the frontier scenery.
+    let cover = illustrated && (centered || form.is_registration());
     for root in &old {
         c.entity(root).despawn();
     }
@@ -98,31 +108,39 @@ pub(super) fn rebuild(
             Node {
                 width: percent(100),
                 height: percent(100),
-                justify_content: JustifyContent::FlexEnd,
+                justify_content: if centered {
+                    JustifyContent::Center
+                } else {
+                    JustifyContent::FlexEnd
+                },
                 align_items: AlignItems::Center,
                 ..default()
             },
-            BackgroundGradient::from(LinearGradient::to_right(vec![
-                ColorStop::auto(Color::NONE),
-                ColorStop::auto(DEEP.with_alpha(0.15)),
-                ColorStop::auto(DEEP.with_alpha(0.82)),
-            ])),
         ))
         .id();
+    if !cover {
+        c.entity(root).insert(BackgroundGradient::from(LinearGradient::to_right(vec![
+            ColorStop::auto(Color::NONE),
+            ColorStop::auto(DEEP.with_alpha(0.15)),
+            ColorStop::auto(DEEP.with_alpha(0.82)),
+        ])));
+    }
     let home = form.page == Page::Home;
-    c.spawn((
-        ImageNode::new(assets.load("branding/logo_menu.png")),
-        Node {
-            position_type: PositionType::Absolute,
-            top: percent(5),
-            left: percent(5),
-            width: percent(23),
-            max_width: px(285),
-            aspect_ratio: Some(720. / 335.),
-            ..default()
-        },
-        ChildOf(root),
-    ));
+    if !illustrated {
+        c.spawn((
+            ImageNode::new(assets.load("branding/logo_menu.png")),
+            Node {
+                position_type: PositionType::Absolute,
+                top: percent(5),
+                left: percent(5),
+                width: percent(23),
+                max_width: px(285),
+                aspect_ratio: Some(720. / 335.),
+                ..default()
+            },
+            ChildOf(root),
+        ));
+    }
     let panel = c
         .spawn((
             Panel,
@@ -132,7 +150,7 @@ pub(super) fn rebuild(
                 max_height: percent(83),
                 min_width: px(if home { 270. } else { 328. }),
                 margin: UiRect {
-                    right: percent(5),
+                    right: percent(if centered { 0. } else { 5. }),
                     bottom: px(44),
                     ..default()
                 },
