@@ -72,11 +72,28 @@ pub fn linear(color: Color, w: f32) -> Vec4 {
 /// Linear luminance of the atlas's neutral grey iris (sRGB 128), the reference the iris tint
 /// keeps its painted detail against.
 const IRIS_REFERENCE: f32 = 0.216;
-/// Lips are the skin tone, slightly deeper and redder, so every tone gets a matching mouth.
-const LIP_FROM_SKIN: Vec3 = Vec3::new(0.82, 0.6, 0.58);
+/// Lips are the skin tone, deeper and rosier (less green than red or blue), so every tone gets a
+/// matching mouth; a smaller blue cut read orange on the lightest tones.
+const LIP_FROM_SKIN: Vec3 = Vec3::new(0.8, 0.5, 0.56);
+/// Skin luminance above this knee is halved, so the lightest catalog tones stay a plausible skin
+/// albedo: ivory at its swatch value is brighter than real skin and read chalk-white in daylight.
+/// Darker tones are untouched and the order and hue of every tone are kept.
+const SKIN_KNEE: f32 = 0.35;
+const SKIN_ABOVE_KNEE: f32 = 0.5;
 const PAINT_OPACITY: f32 = 0.85;
 const TATTOO_INK: Color = Color::srgb(0.16, 0.19, 0.24);
 const TATTOO_OPACITY: f32 = 0.8;
+
+/// Compresses a linear skin colour's luminance above [`SKIN_KNEE`]; `w` is kept.
+fn skin_albedo(colour: Vec4) -> Vec4 {
+    let rgb = colour.truncate();
+    let luminance = rgb.dot(Vec3::new(0.2126, 0.7152, 0.0722));
+    if luminance <= SKIN_KNEE {
+        return colour;
+    }
+    let wanted = SKIN_KNEE + (luminance - SKIN_KNEE) * SKIN_ABOVE_KNEE;
+    (rgb * (wanted / luminance)).extend(colour.w)
+}
 
 /// The overlay slot of a catalog entry, or [`NO_LAYER`] when the family has no mask for it.
 fn slot(layers: &HashMap<String, u32>, key: Option<String>) -> i32 {
@@ -99,7 +116,10 @@ pub fn skin_uniform(look: &CharacterAppearance, sidecar: &Sidecar) -> SkinUnifor
             .get(usize::from(index))
             .map(|item| format!("{group}.{}", item.id))
     };
-    let skin = linear(colour(&catalog.skin_tones, look.skin_tone), IRIS_REFERENCE);
+    let skin = skin_albedo(linear(
+        colour(&catalog.skin_tones, look.skin_tone),
+        IRIS_REFERENCE,
+    ));
     let lip = (skin.truncate() * LIP_FROM_SKIN).extend(1.0);
     let paint = catalog.paint_pigment(look.paint);
     let tattoo = (look.tattoo > 0)
@@ -147,5 +167,35 @@ pub fn skin_uniform(look: &CharacterAppearance, sidecar: &Sidecar) -> SkinUnifor
             if stubble == NO_LAYER { 0.0 } else { 1.0 },
             1.0,
         ),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn adr0044_light_skin_tones_compress_and_every_tone_keeps_its_order() {
+        let luminance = |tone: &Colored| {
+            skin_albedo(linear(srgb(&tone.srgb), 1.0))
+                .truncate()
+                .dot(Vec3::new(0.2126, 0.7152, 0.0722))
+        };
+        let tones: Vec<f32> = catalog().skin_tones.iter().map(luminance).collect();
+        assert_eq!(tones.len(), 16);
+        assert!(
+            tones.windows(2).all(|pair| pair[0] > pair[1]),
+            "the catalog runs light to dark and stays distinct: {tones:?}"
+        );
+        assert!(tones[0] < 0.55, "ivory stays a plausible skin albedo");
+        let darkest = catalog()
+            .skin_tones
+            .last()
+            .map(|tone| linear(srgb(&tone.srgb), 1.0));
+        assert_eq!(
+            darkest.map(skin_albedo),
+            darkest,
+            "dark tones are untouched"
+        );
     }
 }
