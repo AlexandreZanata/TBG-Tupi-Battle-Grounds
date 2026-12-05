@@ -22,6 +22,10 @@ from identity_looks import BODY_SLIDERS, CATALOG, COMBOS, body_mix, face_mix  # 
 
 HAIR = (0.10, 0.065, 0.045)
 INK = (0.12, 0.16, 0.20)
+# The client's lip tone from the skin tone, and its luminance knee for light tones
+# (tbg-world-client appearance/material.rs: LIP_FROM_SKIN, SKIN_KNEE, SKIN_ABOVE_KNEE).
+LIP_FROM_SKIN = (0.8, 0.5, 0.56)
+SKIN_KNEE = (0.35, 0.5)
 LAYER_COLORS = {"brow": HAIR, "stubble": HAIR, "scalp": HAIR, "scar": (0.86, 0.56, 0.50), "paint": (0.55, 0.17, 0.08),
                 "tattoo": INK, "freckles": (0.42, 0.24, 0.14), "wrinkles": (0.30, 0.17, 0.12)}
 
@@ -108,15 +112,66 @@ class Family:
         weight.operation = "MULTIPLY"
         tree.links.new(layer.outputs["Color"], weight.inputs[0])
         tree.links.new(split.outputs["Red"], weight.inputs[1])
+        reference = self.header["reference"]
+        skin = self._recolor(tree, atlas, reference["skin_linear"])
+        lip = self._recolor(tree, atlas, reference["lip_linear"])
+        toned = self._tone_mix(tree, atlas, skin.outputs[0], split.outputs["Red"])
+        toned = self._tone_mix(tree, toned, lip.outputs[0], split.outputs["Blue"])
+        self.tones = (skin, lip)
         mix = tree.nodes.new("ShaderNodeMix")
         mix.data_type = "RGBA"
         mix.name = "overlay_mix"
         tree.links.new(weight.outputs[0], mix.inputs["Factor"])
-        tree.links.new(atlas, mix.inputs["A"])
+        tree.links.new(toned, mix.inputs["A"])
         tree.links.new(mix.outputs["Result"], shader.inputs["Base Color"])
         self.overlay = (layer, mix)
         self._set_layer(None, (0, 0, 0))
         return material
+
+    @staticmethod
+    def _recolor(tree, atlas, reference):
+        """`tone * clamp(atlas / reference, 0, 2.2)` as human_skin.wesl recolours; the tone is set per tile."""
+        node = atlas
+        for operation, value in (("DIVIDE", [max(c, 1e-3) for c in reference]), ("MAXIMUM", (0.0,) * 3),
+                                 ("MINIMUM", (2.2,) * 3), ("MULTIPLY", (1.0,) * 3)):
+            math = tree.nodes.new("ShaderNodeVectorMath")
+            math.operation = operation
+            tree.links.new(node, math.inputs[0])
+            math.inputs[1].default_value = value
+            node = math.outputs[0]
+        return math
+
+    def _tone_mix(self, tree, base, toned, channel):
+        """Mix the recoloured colour in by a mask channel while a tone is set (factor 0 otherwise)."""
+        gate = tree.nodes.new("ShaderNodeMath")
+        gate.operation = "MULTIPLY"
+        gate.name = "tone_gate"
+        tree.links.new(channel, gate.inputs[0])
+        gate.inputs[1].default_value = 0.0
+        mix = tree.nodes.new("ShaderNodeMix")
+        mix.data_type = "RGBA"
+        tree.links.new(gate.outputs[0], mix.inputs["Factor"])
+        tree.links.new(base, mix.inputs["A"])
+        tree.links.new(toned, mix.inputs["B"])
+        self.gates = getattr(self, "gates", []) + [gate]
+        return mix.outputs["Result"]
+
+    def set_tone(self, srgb):
+        """Recolour the skin like the client for a catalog `#rrggbb` tone; None shows the atlas as painted."""
+        if srgb is None:
+            for gate in self.gates:
+                gate.inputs[1].default_value = 0.0
+            return
+        value = [int(srgb[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+        linear = [c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in value]
+        luminance = 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
+        if luminance > SKIN_KNEE[0]:
+            linear = [c * (SKIN_KNEE[0] + (luminance - SKIN_KNEE[0]) * SKIN_KNEE[1]) / luminance for c in linear]
+        skin, lip = self.tones
+        skin.inputs[1].default_value = linear
+        lip.inputs[1].default_value = [c * f for c, f in zip(linear, LIP_FROM_SKIN)]
+        for gate in self.gates:
+            gate.inputs[1].default_value = 1.0
 
     def _layer_image(self, index):
         if self.layer_strip is None:
@@ -290,7 +345,7 @@ def catalog():
 
 
 def tiles_for(sheet):
-    """(view, label, body weights, height, modules, layer) per tile, and the column count."""
+    """(view, label, body weights, height, modules, layer[, skin tone]) per tile, and the column count."""
     data = catalog()
     tiles = []
     if sheet == "neutral":
@@ -374,6 +429,14 @@ def tiles_for(sheet):
             for view in ("face34", "face_side", "head_back"):
                 tiles.append((view, layer, {}, 1.75, (), layer))
         return tiles, 3, (400, 440)
+    if sheet == "skin_tones":
+        # The lightest and darkest catalog tones recoloured like the client, bare and under a buzz cut.
+        tones = data["skin_tones"]
+        for tone in (tones[0], tones[-1]):
+            for layer in (None, "scalp.buzz"):
+                for view in ("face34", "face_side", "head_back"):
+                    tiles.append((view, f"{tone['id']} {layer or 'bare'}", {}, 1.75, (), layer, tone["srgb"]))
+        return tiles, 6, (320, 360)
     if sheet == "skin_layers":
         for layer, view in (("freckles", "face"), ("freckles", "face34"), ("wrinkles", "face"), ("wrinkles", "face34"),
                             ("scalp.shaved", "face34"), ("scalp.buzz", "face34"), ("scalp.hairline", "face34"),
@@ -392,7 +455,9 @@ def main():
     work = out.with_suffix("")
     work.mkdir(parents=True, exist_ok=True)
     paths = []
-    for index, (view, label, weights, height, modules, layer) in enumerate(tiles):
+    for index, tile in enumerate(tiles):
+        view, label, weights, height, modules, layer = tile[:6]
+        family.set_tone(tile[6] if len(tile) > 6 else None)
         family.wear(modules)
         family.shape(weights, height)
         family.set_layer(layer)
