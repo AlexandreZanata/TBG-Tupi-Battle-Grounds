@@ -1,5 +1,7 @@
 //! Hair and beard modules bound to the body's own joints (ART-016-I04): the module file's
 //! primitives are skinned to the look's skeleton and ride its shape through their anchors.
+//! ADR-0048 wear modules (ART-017) bind the same way and take their piece's dye; a worn piece
+//! that hides hair drops the hair module.
 
 use bevy::{
     ecs::system::SystemParam,
@@ -17,19 +19,36 @@ use super::catalog::{catalog, srgb};
 use super::dress::BodyDressed;
 use super::family::IdentityFamily;
 use super::sidecar::{LODS, Sidecar};
+use super::wear::{Attire, WearItem};
+use super::wear_material::{WearMaterial, wear_material};
 use crate::assets::{AssetCatalog, AssetId, AssetInstance};
 
 /// On a look's root once its modules are spawned (or found absent).
 #[derive(Component)]
 pub struct ModulesDressed;
 
-/// A spawned hair or beard primitive; despawned with its body scene.
+/// A spawned hair, beard or wear primitive; despawned with its body scene.
 #[derive(Component)]
 pub struct LookModule;
 
-/// Module files a look is waiting for: sidecar module id, LOD and file.
+/// How a module is coloured: hair modules by the look's hair colour, wear by the piece's dye.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Paint {
+    Hair,
+    Wear(u8),
+}
+
+/// A module file a look is waiting for.
+struct Load {
+    id: String,
+    lod: usize,
+    paint: Paint,
+    file: Handle<Gltf>,
+}
+
+/// Module files a look is waiting for.
 #[derive(Component)]
-pub struct ModuleLoads(Vec<(String, usize, Handle<Gltf>)>);
+pub struct ModuleLoads(Vec<Load>);
 
 #[derive(SystemParam)]
 pub(super) struct GltfParts<'w> {
@@ -44,22 +63,39 @@ pub(super) struct GltfParts<'w> {
 pub(super) struct ModuleOutput<'w> {
     meshes: ResMut<'w, Assets<Mesh>>,
     materials: ResMut<'w, Assets<StandardMaterial>>,
+    wear: ResMut<'w, Assets<WearMaterial>>,
     bindposes: ResMut<'w, Assets<SkinnedMeshInverseBindposes>>,
     cache: ResMut<'w, LookCache>,
 }
 
-/// Sidecar module ids a recipe wears: its hair style, and its beard unless it is "none".
-fn module_ids(look: &CharacterAppearance) -> impl Iterator<Item = String> {
+/// Sidecar module ids a look wears: its hair style unless a worn piece hides it, its beard
+/// unless it is "none", and every visible worn piece with its dye.
+/// ADR-0048: small accessories (an amulet, a pouch) are not drawn on a far body (LOD 1 and
+/// beyond), where they span a pixel or two but still cost a draw.
+fn shown_at(item: &WearItem, lod: usize) -> bool {
+    lod == 0 || !matches!(item.wear.slot.as_str(), "amulet" | "utility")
+}
+
+fn module_ids(look: &CharacterAppearance, attire: &Attire, lod: usize) -> Vec<(String, Paint)> {
     let catalog = catalog();
     let hair = catalog
         .hair_styles
         .get(usize::from(look.hair_style))
+        .filter(|_| !attire.hides_hair())
         .map(|style| format!("hair.{}", style.id));
     let beard = (look.beard_style > 0)
         .then(|| catalog.beard_styles.get(usize::from(look.beard_style)))
         .flatten()
         .map(|style| format!("beard.{}", style.id));
-    hair.into_iter().chain(beard)
+    let wear = attire
+        .drawn()
+        .filter(|(item, _)| shown_at(item, lod))
+        .filter_map(|(item, dye)| Some((item.module()?, Paint::Wear(dye))));
+    hair.into_iter()
+        .chain(beard)
+        .map(|id| (id, Paint::Hair))
+        .chain(wear)
+        .collect()
 }
 
 pub(super) fn dress_modules(
@@ -83,27 +119,32 @@ pub(super) fn dress_modules(
     };
     for (root, look, instance, loads) in &roots {
         let Some(loads) = loads else {
-            let loads = start_loads(&look.look, instance.lod, sidecar, &assets, &server);
+            let loads = start_loads(look, instance.lod, sidecar, &assets, &server);
             commands.entity(root).insert(ModuleLoads(loads));
             continue;
         };
         let settled = |handle: &Handle<Gltf>| {
             server.is_loaded_with_dependencies(handle) || server.load_state(handle).is_failed()
         };
-        if !loads.0.iter().all(|(_, _, handle)| settled(handle)) {
+        if !loads.0.iter().all(|load| settled(&load.file)) {
             continue;
         }
         let key = look.look.encode();
-        for (id, lod, handle) in &loads.0 {
-            let (Some(gltf), Some(module)) = (parts.gltfs.get(handle), sidecar.modules.get(id))
+        for load in &loads.0 {
+            let (Some(gltf), Some(module)) =
+                (parts.gltfs.get(&load.file), sidecar.modules.get(&load.id))
             else {
-                warn!("identity: module {id} is unavailable; the look shows without it");
+                warn!(
+                    "identity: module {} is unavailable; the look shows without it",
+                    load.id
+                );
                 continue;
             };
             let module = Module {
                 key: &key,
-                lod: *lod,
-                anchors: &module.anchors[*lod],
+                lod: load.lod,
+                anchors: &module.anchors[load.lod],
+                paint: load.paint,
             };
             spawn_module(
                 &mut commands,
@@ -123,14 +164,15 @@ pub(super) fn dress_modules(
 }
 
 fn start_loads(
-    look: &CharacterAppearance,
+    look: &RiggedLook,
     lod: usize,
     sidecar: &Sidecar,
     assets: &AssetCatalog,
     server: &AssetServer,
-) -> Vec<(String, usize, Handle<Gltf>)> {
-    module_ids(look)
-        .filter_map(|id| {
+) -> Vec<Load> {
+    module_ids(&look.look, &look.attire, lod)
+        .into_iter()
+        .filter_map(|(id, paint)| {
             let module = sidecar.modules.get(&id)?;
             // A module without anchors at the body's LOD falls back to its full-detail file.
             let lod = Some(lod.min(LODS - 1))
@@ -138,7 +180,12 @@ fn start_loads(
                 .unwrap_or(0);
             let entry = assets.entry(&AssetId::parse(&module.asset)?)?;
             let file = entry.lods.get(lod)?;
-            Some((id, lod, server.load(file.path.clone())))
+            Some(Load {
+                id,
+                lod,
+                paint,
+                file: server.load(file.path.clone()),
+            })
         })
         .collect()
 }
@@ -147,6 +194,7 @@ struct Module<'a> {
     key: &'a LookKey,
     lod: usize,
     anchors: &'a [u32],
+    paint: Paint,
 }
 
 fn spawn_module(
@@ -193,11 +241,9 @@ fn spawn_module(
             else {
                 continue;
             };
-            let material = out.hair(look.look.hair_color, primitive.material.as_ref(), parts);
-            commands.spawn((
+            let mut spawned = commands.spawn((
                 LookModule,
                 Mesh3d(baked),
-                MeshMaterial3d(material),
                 SkinnedMesh {
                     inverse_bindposes: inverse_bindposes.clone(),
                     joints: joints.clone(),
@@ -206,6 +252,15 @@ fn spawn_module(
                 Visibility::default(),
                 ChildOf(look.scene),
             ));
+            let source = primitive.material.as_ref();
+            match module.paint {
+                Paint::Hair => spawned.insert(MeshMaterial3d(out.hair(
+                    look.look.hair_color,
+                    source,
+                    parts,
+                ))),
+                Paint::Wear(dye) => spawned.insert(MeshMaterial3d(out.dyed(dye, source, parts))),
+            };
         }
     }
 }
@@ -237,13 +292,35 @@ impl ModuleOutput<'_> {
         displacement: &Displacement,
         anchors: &[u32],
     ) -> Option<Handle<Mesh>> {
-        if let Some(baked) = self.cache.meshes.get(&(*key, base.id())) {
+        if let Some(baked) = self.cache.meshes.get(&(*key, 0, base.id())) {
             return Some(baked.clone());
         }
         let baked = bake_module(self.meshes.get(base)?, displacement, anchors)?;
         let handle = self.meshes.add(baked);
-        self.cache.meshes.insert((*key, base.id()), handle.clone());
+        self.cache
+            .meshes
+            .insert((*key, 0, base.id()), handle.clone());
         Some(handle)
+    }
+
+    /// ADR-0048: the wear module's authored material with the piece's dye on its mask.
+    fn dyed(
+        &mut self,
+        dye: u8,
+        source: Option<&Handle<GltfMaterial>>,
+        parts: &GltfParts,
+    ) -> Handle<WearMaterial> {
+        let key = (dye, source.map(Handle::id).unwrap_or_default());
+        if let Some(material) = self.cache.wear.get(&key) {
+            return material.clone();
+        }
+        let base = source
+            .and_then(|source| parts.materials.get(source))
+            .map(standard_material_from_gltf_material)
+            .unwrap_or_default();
+        let handle = self.wear.add(wear_material(base, dye));
+        self.cache.wear.insert(key, handle.clone());
+        handle
     }
 
     /// The module's authored material, its near-white albedo tinted by the hair colour.

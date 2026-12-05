@@ -143,7 +143,22 @@ pub(in crate::game) fn update(
                     .as_deref()
                     .and_then(|session| session.sync.appearances().get(key.0, key.1)),
             ),
+            attire: session
+                .as_deref()
+                .and_then(|session| session.sync.attires().get(key.0, key.1))
+                .map(|(_, attire)| attire)
+                .unwrap_or_default(),
             rider: entity.rider,
+        };
+        // ADR-0048: a dressed roster explorer renders as its preset on the parametric body,
+        // the only body the wear modules are fitted to.
+        let target = AvatarTarget {
+            look: target.look.or_else(|| {
+                target.attire.visible().then(|| {
+                    crate::game::roster::dressed_look(entity.appearance, entity.local, &settings)
+                })?
+            }),
+            ..target
         };
         let asset_name = if on_foot && target.look.is_some() {
             Some(crate::appearance::BODY_ASSET)
@@ -160,8 +175,8 @@ pub(in crate::game) fn update(
             // An Evolution keeps the same model and grows it in place.
             if avatar.asset.as_str() == asset_name && avatar.local == entity.local {
                 if let Ok(mut current) = targets.get_mut(avatar.entity) {
-                    if on_foot && current.look != target.look {
-                        wear(&mut commands, avatar.entity, target.look);
+                    if on_foot && (current.look, current.attire) != (target.look, target.attire) {
+                        wear(&mut commands, avatar.entity, &target);
                     }
                     *current = target;
                 }
@@ -192,7 +207,7 @@ pub(in crate::game) fn update(
             .entity(root)
             .insert((target, AvatarState::new(&target), Locomotion::default()));
         if on_foot {
-            wear(&mut commands, root, target.look);
+            wear(&mut commands, root, &target);
         }
         if entity.local {
             commands.spawn((
@@ -215,13 +230,13 @@ pub(in crate::game) fn update(
     }
 }
 
-/// ADR-0047: an on-foot explorer of the parametric family wears its recipe; the runtime re-dresses
-/// it when a newer revision arrives.
-fn wear(commands: &mut Commands, root: Entity, look: Option<tbg_world_core::CharacterAppearance>) {
-    if let Some(look) = look {
+/// ADR-0047/0048: an on-foot explorer of the parametric family wears its recipe and its pieces;
+/// the runtime re-dresses it when a newer revision of either arrives.
+fn wear(commands: &mut Commands, root: Entity, target: &AvatarTarget) {
+    if let Some(look) = target.look {
         commands
             .entity(root)
-            .insert(crate::appearance::AppearanceLook(look));
+            .insert((crate::appearance::AppearanceLook(look), target.attire));
     }
 }
 

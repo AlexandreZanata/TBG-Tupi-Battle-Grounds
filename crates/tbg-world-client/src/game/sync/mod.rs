@@ -1,6 +1,7 @@
 //! Ordered view application, local prediction, and delayed remote projection.
 
 mod appearance_book;
+mod attire_book;
 mod inbound;
 mod intents;
 mod life;
@@ -15,6 +16,7 @@ mod life_tests;
 pub(super) mod tests;
 
 pub(crate) use appearance_book::AppearanceBook;
+pub(crate) use attire_book::AttireBook;
 pub(super) use types::{
     ACTION_DISMOUNTING, ACTION_DUAL_ATTACK, ACTION_MOUNTING, ACTION_RELOAD, ACTION_SHOOT,
     decode_facing,
@@ -95,6 +97,13 @@ pub(super) struct ClientSync {
     individuals: Vec<tbg_world_protocol::MountInstanceRow>,
     /// ADR-0047: custom looks for this region epoch; a new connection starts empty.
     appearances: AppearanceBook,
+    /// ADR-0048: worn pieces of the explorers in view, for the same epoch.
+    attires: AttireBook,
+    /// ADR-0048: the latest outfit request, its result code and the owner's outfit view (also
+    /// pushed after the outfitter changes a piece and when the session attaches).
+    last_outfit: Option<u64>,
+    outfit_result: Option<tbg_world_protocol::ResultCode>,
+    outfit: Option<std::sync::Arc<tbg_world_protocol::OutfitView>>,
 }
 
 impl Default for ClientSync {
@@ -152,6 +161,10 @@ impl ClientSync {
             stable: Vec::new(),
             individuals: Vec::new(),
             appearances: AppearanceBook::default(),
+            attires: AttireBook::default(),
+            last_outfit: None,
+            outfit_result: None,
+            outfit: None,
         }
     }
 
@@ -297,6 +310,13 @@ impl ClientSync {
                 self.appearances
                     .record(catalog, notice, |key| tracks.contains_key(key));
             }
+            ServerMsg::Attire(notice) => {
+                let tracks = &self.tracks;
+                self.attires.record(&notice, |key| tracks.contains_key(key));
+            }
+            // ADR-0048: the outfit follows the character, so a pushed view is kept across
+            // regions; a request's answer replaces it.
+            ServerMsg::Outfit(view) => self.outfit = Some(std::sync::Arc::new(view)),
             ServerMsg::ProtocolError(_) => self.close("Server rejected the connection"),
         }
         Ok(())
@@ -305,6 +325,11 @@ impl ClientSync {
     /// ADR-0047: the recipes behind rows that show the custom appearance ordinal.
     pub(in crate::game) const fn appearances(&self) -> &AppearanceBook {
         &self.appearances
+    }
+
+    /// ADR-0048: what the explorers in view wear.
+    pub(in crate::game) const fn attires(&self) -> &AttireBook {
+        &self.attires
     }
 
     pub(super) fn local_position(&self) -> Option<Position> {
@@ -504,6 +529,8 @@ impl ClientSync {
             workshop_result: self.craft_result,
             gear: self.gear.clone(),
             gear_result: self.gear_result,
+            outfit: self.outfit.clone(),
+            outfit_result: self.outfit_result,
             arsenal: self.arsenal.clone(),
             life: self.life.clone(),
             wanted: self.wanted.clone(),
@@ -563,7 +590,12 @@ impl ClientSync {
         });
         let profile = if on_foot {
             let rider = mount.rider();
-            MoveProfile::new(rider.step_cm(), rider.footprint_half_extent_cm())?
+            // ADR-0048: the outfit's walking step, as the authority computed it.
+            let step = self
+                .outfit
+                .as_ref()
+                .map_or(rider.step_cm(), |view| i32::from(view.step_cm));
+            MoveProfile::new(step, rider.footprint_half_extent_cm())?
         } else if let Some(stable) = row
             .and_then(|r| catalog.definition_id(r.content_ref))
             .filter(|id| id.kind == DefinitionKind::Mount)

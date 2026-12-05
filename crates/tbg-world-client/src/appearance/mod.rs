@@ -4,6 +4,8 @@
 //! skeleton's rest translations and inverse binds ([`bind::LookRig`]); then [`dress`] bakes the
 //! shape into shared mesh copies, swaps the skin material and binds the hair and beard modules
 //! to the body's joints. Nothing here changes a collider, a hitbox or any gameplay value.
+//! ADR-0048 adds worn pieces ([`wear::Attire`]): their modules bind like hair, take their dye
+//! through [`wear_material`], and the body drops the triangles they hide.
 
 pub mod bake;
 pub mod bind;
@@ -17,6 +19,8 @@ pub mod pelvis;
 pub mod rig;
 pub mod shape;
 pub mod sidecar;
+pub mod wear;
+pub mod wear_material;
 
 use bevy::app::AnimationSystems;
 use bevy::pbr::MaterialPlugin;
@@ -26,6 +30,8 @@ use tbg_world_core::CharacterAppearance;
 
 pub use family::{BODY_ASSET, IdentityFamily};
 pub use material::SkinMaterial;
+pub use wear::Attire;
+pub use wear_material::WearMaterial;
 
 /// The recipe an explorer entity wears. Insert it with the `identity_human` asset instance; the
 /// binding and dressing systems read it, and a change re-dresses the body.
@@ -68,6 +74,7 @@ pub(crate) fn install(app: &mut App) {
     app.init_asset::<sidecar::Sidecar>()
         .register_asset_loader(sidecar::SidecarLoader)
         .add_plugins(MaterialPlugin::<SkinMaterial>::default())
+        .add_plugins(MaterialPlugin::<WearMaterial>::default())
         .init_resource::<cache::LookCache>()
         .add_systems(Startup, family::load)
         .add_systems(

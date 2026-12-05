@@ -201,6 +201,9 @@ pub(super) struct GameFrame {
     /// ECO05: the stable's gear view and the last gear request's result.
     pub gear: Option<std::sync::Arc<tbg_world_protocol::GearView>>,
     pub gear_result: Option<ResultCode>,
+    /// ADR-0048: the owner's outfit and the last outfit request's terminal code.
+    pub outfit: Option<std::sync::Arc<tbg_world_protocol::OutfitView>>,
+    pub outfit_result: Option<ResultCode>,
     /// ECO04: the carried weapon instances, live durability and the armed position.
     pub arsenal: Option<std::sync::Arc<tbg_world_protocol::ArsenalView>>,
     /// ECO06: the owner's life view (both bodies, cooldowns, record, loot, last death) and

@@ -1,14 +1,16 @@
 //! Dresses a rigged body: its shape baked into shared mesh copies and its skin material
-//! (ADR-0047 §2, §4). Runs once per bound scene; a changed recipe respawns the scene.
+//! (ADR-0047 §2, §4). Runs once per bound scene; a changed recipe or attire respawns the scene.
+//! ADR-0048: the body drops the triangles its worn pieces cover.
 
 use bevy::{mesh::skinning::SkinnedMesh, prelude::*};
 
-use super::bake::{Displacement, bake_body, slab_extent};
+use super::bake::{Displacement, bake_body, hide_triangles, slab_extent};
 use super::bind::RiggedLook;
 use super::cache::{LookCache, LookKey};
 use super::family::IdentityFamily;
 use super::material::{HumanSkin, SkinMaterial, skin_uniform};
 use super::sidecar::{LODS, Sidecar};
+use super::wear::{Attire, joint_region};
 use super::{AppearanceLook, BodyMetrics};
 use crate::assets::{
     AimBones, AnimationBinding, AssetInstance, AttachedTo, InstanceState, ResolvedSockets,
@@ -18,18 +20,24 @@ use crate::assets::{
 #[derive(Component)]
 pub struct BodyDressed;
 
-/// A recipe changed on a live body: drop the scene so binding reapplies the skeleton, the same
-/// way a LOD switch rebinds (attachments wait hidden until the new sockets resolve).
+/// A recipe or attire changed on a live body: drop the scene so binding reapplies the skeleton,
+/// the same way a LOD switch rebinds (attachments wait hidden until the new sockets resolve).
 pub(super) fn redress_on_change(
     mut commands: Commands,
     mut changed: Query<
-        (Entity, &AppearanceLook, &RiggedLook, &mut AssetInstance),
-        Changed<AppearanceLook>,
+        (
+            Entity,
+            &AppearanceLook,
+            Option<&Attire>,
+            &RiggedLook,
+            &mut AssetInstance,
+        ),
+        Or<(Changed<AppearanceLook>, Changed<Attire>)>,
     >,
     attachments: Query<(Entity, &AttachedTo)>,
 ) {
-    for (entity, look, rigged, mut instance) in &mut changed {
-        if rigged.look == look.0 {
+    for (entity, look, attire, rigged, mut instance) in &mut changed {
+        if rigged.look == look.0 && rigged.attire == attire.copied().unwrap_or_default() {
             continue;
         }
         for (attachment, attached) in &attachments {
@@ -69,7 +77,8 @@ pub(super) fn dress_bodies(
     sidecars: Res<Assets<Sidecar>>,
     mut rigged: Query<(Entity, &RiggedLook, Option<&mut BodyMetrics>), Without<BodyDressed>>,
     children: Query<&Children>,
-    bodies: Query<(&Mesh3d, &MeshMaterial3d<StandardMaterial>), With<SkinnedMesh>>,
+    bodies: Query<(&Mesh3d, &MeshMaterial3d<StandardMaterial>, &SkinnedMesh)>,
+    names: Query<&Name>,
     mut wardrobe: Wardrobe,
 ) {
     let Some(family) = family.filter(|family| family.ready(&sidecars)) else {
@@ -80,13 +89,31 @@ pub(super) fn dress_bodies(
     };
     for (root, look, mut metrics) in &mut rigged {
         let key = look.look.encode();
+        let mask = look.attire.hidden_mask();
         let mut displacements: [Option<Displacement>; LODS] = Default::default();
         for entity in children.iter_descendants(look.scene) {
-            let Ok((mesh, material)) = bodies.get(entity) else {
+            let Ok((mesh, material, skin)) = bodies.get(entity) else {
                 continue;
             };
-            let Some(baked) = wardrobe.body_mesh(&key, &mesh.0, sidecar, look, &mut displacements)
-            else {
+            // The body's own joints, flagged where a worn piece hides their region.
+            let hidden: Vec<bool> = skin
+                .joints
+                .iter()
+                .map(|joint| {
+                    names
+                        .get(*joint)
+                        .ok()
+                        .and_then(|name| joint_region(name.as_str()))
+                        .is_some_and(|bit| mask & bit != 0)
+                })
+                .collect();
+            let Some(baked) = wardrobe.body_mesh(
+                (&key, mask, &hidden),
+                &mesh.0,
+                sidecar,
+                look,
+                &mut displacements,
+            ) else {
                 continue;
             };
             if let Some(metrics) = metrics.as_deref_mut()
@@ -121,16 +148,17 @@ impl Wardrobe<'_> {
         Some(ratio.clamp(GIRTH_RANGE.0, GIRTH_RANGE.1))
     }
 
-    /// The look's copy of a canonical body primitive; `None` for any other skinned primitive.
+    /// The look's copy of a canonical body primitive, without the triangles its attire hides;
+    /// `None` for any other skinned primitive.
     fn body_mesh(
         &mut self,
-        key: &LookKey,
+        (key, mask, hidden): (&LookKey, u16, &[bool]),
         base: &Handle<Mesh>,
         sidecar: &Sidecar,
         look: &RiggedLook,
         displacements: &mut [Option<Displacement>; LODS],
     ) -> Option<Handle<Mesh>> {
-        if let Some(baked) = self.cache.meshes.get(&(*key, base.id())) {
+        if let Some(baked) = self.cache.meshes.get(&(*key, mask, base.id())) {
             return Some(baked.clone());
         }
         let mesh = self.meshes.get(base)?;
@@ -142,8 +170,11 @@ impl Wardrobe<'_> {
         let displacement = displacements[lod]
             .get_or_insert_with(|| Displacement::new(sidecar, &look.shape.weights, lod));
         let baked = bake_body(mesh, displacement)?;
+        let baked = hide_triangles(&baked, hidden).unwrap_or(baked);
         let handle = self.meshes.add(baked);
-        self.cache.meshes.insert((*key, base.id()), handle.clone());
+        self.cache
+            .meshes
+            .insert((*key, mask, base.id()), handle.clone());
         Some(handle)
     }
 

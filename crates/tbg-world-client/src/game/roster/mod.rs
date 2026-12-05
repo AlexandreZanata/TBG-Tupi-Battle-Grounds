@@ -151,6 +151,18 @@ pub(in crate::game) fn custom_look(
     is_custom(raw).then_some(recipe?.1)
 }
 
+/// ADR-0048: the recipe that reproduces a roster look on the parametric body, which a dressed
+/// roster explorer wears; `None` when the look has no preset.
+pub(in crate::game) fn dressed_look(
+    raw: u8,
+    local: bool,
+    settings: &settings::SettingsState,
+) -> Option<tbg_world_core::CharacterAppearance> {
+    let creator = crate::appearance::catalog::catalog();
+    let preset = creator.legacy_preset(&visible(raw, local, settings).id)?;
+    Some(creator.preset(preset))
+}
+
 /// Whether a row's appearance byte says its look comes from an appearance notice.
 pub(in crate::game) fn is_custom(raw: u8) -> bool {
     raw & !tbg_world_protocol::LOCAL_APPEARANCE_PREFERENCE == tbg_world_protocol::APPEARANCE_CUSTOM

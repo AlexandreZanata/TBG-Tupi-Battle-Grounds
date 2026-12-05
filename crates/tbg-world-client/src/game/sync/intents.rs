@@ -193,6 +193,21 @@ impl ClientSync {
         }))
     }
 
+    /// ADR-0048: inspect, wear, remove or dye at the view's outfit revision.
+    pub(in crate::game) fn prepare_outfit(
+        &self,
+        revision: u64,
+        action: tbg_world_protocol::OutfitAction,
+        now: Duration,
+    ) -> Option<ClientMsg> {
+        self.can_act(now).then_some(())?;
+        Some(ClientMsg::Intent(Intent {
+            client_seq: self.sequence.next_expected(),
+            region_epoch: self.view.region()?.region_epoch,
+            kind: IntentKind::Outfit { revision, action },
+        }))
+    }
+
     pub(in crate::game) fn prepare_farm(
         &self,
         farmer: u8,
@@ -359,6 +374,16 @@ impl ClientSync {
                     .map_err(|_| SyncError::InvalidSequence)?;
                 self.last_gear = Some(seq);
                 self.gear_result = None;
+            }
+            ClientMsg::Intent(Intent {
+                kind: IntentKind::Outfit { revision, action },
+                ..
+            }) if self.prepare_outfit(*revision, *action, now).as_ref() == Some(message) => {
+                self.sequence
+                    .observe(message)
+                    .map_err(|_| SyncError::InvalidSequence)?;
+                self.last_outfit = Some(seq);
+                self.outfit_result = None;
             }
             ClientMsg::Intent(Intent {
                 kind: IntentKind::Life { revision, action },

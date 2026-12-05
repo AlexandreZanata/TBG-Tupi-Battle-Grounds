@@ -20,6 +20,23 @@ pub(super) struct BodyMask {
     waiting_for_mesh: bool,
     variants: std::collections::HashMap<AssetId<Mesh>, Handle<Mesh>>,
 }
+/// ADR-0048: whether a part still shows the variant masked from its original. A re-dress (a
+/// piece worn or removed) swaps the part's mesh for a new bake, which is masked afresh; the old
+/// original must never come back over it.
+fn masked(
+    state: &BodyMask,
+    skins: &Query<(&SkinnedMesh, &mut Mesh3d)>,
+    part: Entity,
+    original: &Handle<Mesh>,
+) -> bool {
+    skins.get(part).is_ok_and(|(_, mesh)| {
+        state
+            .variants
+            .get(&original.id())
+            .is_some_and(|variant| variant.id() == mesh.0.id())
+    })
+}
+
 pub(super) fn mask(
     mut commands: Commands,
     look: Res<Look>,
@@ -55,12 +72,18 @@ pub(super) fn mask(
         && !state.parts.is_empty()
         && !state.waiting_for_mesh
         && new_skins.is_empty()
-        && state.parts.iter().all(|(part, _)| skins.contains(*part))
+        && state
+            .parts
+            .iter()
+            .all(|(part, original)| masked(&state, &skins, *part, original))
     {
         return;
     }
     if state.owner != human {
-        for (part, original) in state.parts.drain(..) {
+        for (part, original) in std::mem::take(&mut state.parts) {
+            if !masked(&state, &skins, part, &original) {
+                continue;
+            }
             if let Ok((_, mut handle)) = skins.get_mut(part) {
                 handle.0 = original;
                 commands.entity(part).remove::<FirstPersonSkin>();
@@ -72,7 +95,12 @@ pub(super) fn mask(
         return;
     };
     state.waiting_for_mesh = false;
-    state.parts.retain(|(part, _)| skins.contains(*part));
+    let parts = std::mem::take(&mut state.parts);
+    let kept = parts
+        .into_iter()
+        .filter(|(part, original)| masked(&state, &skins, *part, original))
+        .collect();
+    state.parts = kept;
     for part in children.iter_descendants(owner) {
         if state.parts.iter().any(|(masked, _)| *masked == part) {
             continue;

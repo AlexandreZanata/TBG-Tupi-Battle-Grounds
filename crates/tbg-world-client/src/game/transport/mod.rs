@@ -8,7 +8,8 @@ use std::{
 };
 
 use tbg_world_protocol::{
-    AppearanceNotice, ClientMsg, Hello, ServerMsg, Snapshot, decode_server, encode_client,
+    AppearanceNotice, AttireNotice, ClientMsg, Hello, ServerMsg, Snapshot, decode_server,
+    encode_client,
 };
 
 #[cfg(any(test, target_arch = "wasm32"))]
@@ -30,6 +31,8 @@ const RELIABLE_CAPACITY: usize = 16;
 /// pending one, so a crowd entering view never fills the reliable queue. A server that names more
 /// distinct entities than this between two frames is misbehaving.
 const PENDING_LOOKS: usize = 1024;
+/// ADR-0048 attire notices are held the same way.
+const PENDING_ATTIRES: usize = 1024;
 
 pub(crate) enum Event {
     Message(ServerMsg),
@@ -198,6 +201,8 @@ struct Inbox {
     reliable: VecDeque<ServerMsg>,
     /// Pending look notices by entity lifetime, newest revision only.
     looks: BTreeMap<(u64, u64), AppearanceNotice>,
+    /// Pending attire notices by entity lifetime, newest revision only.
+    attires: BTreeMap<(u64, u64), AttireNotice>,
     latest: Option<Snapshot>,
     region_epoch: Option<u64>,
     welcomed: bool,
@@ -232,6 +237,7 @@ impl Inbox {
                 }
             }
             ServerMsg::Appearance(notice) => self.hold_look(notice)?,
+            ServerMsg::Attire(notice) => self.hold_attire(notice)?,
             message => {
                 if self.reliable.len() >= RELIABLE_CAPACITY {
                     return Err(CloseCause::BufferFull);
@@ -245,6 +251,7 @@ impl Inbox {
                     self.latest = None;
                     // The authority forgets what it sent at a region begin and sends it again.
                     self.looks.clear();
+                    self.attires.clear();
                 }
                 self.welcomed |= matches!(message, ServerMsg::Welcome(_));
                 self.reliable.push_back(message);
@@ -264,6 +271,21 @@ impl Inbox {
             .is_none_or(|held| notice.revision >= held.revision);
         if newer {
             self.looks.insert(key, notice);
+        }
+        Ok(())
+    }
+
+    fn hold_attire(&mut self, notice: AttireNotice) -> Result<(), CloseCause> {
+        let key = (notice.entity_id, notice.entity_generation);
+        if !self.attires.contains_key(&key) && self.attires.len() >= PENDING_ATTIRES {
+            return Err(CloseCause::BufferFull);
+        }
+        if self
+            .attires
+            .get(&key)
+            .is_none_or(|held| notice.revision >= held.revision)
+        {
+            self.attires.insert(key, notice);
         }
         Ok(())
     }
@@ -289,6 +311,9 @@ impl Inbox {
         }
         if let Some((_, notice)) = self.looks.pop_first() {
             return Some(Event::Message(ServerMsg::Appearance(notice)));
+        }
+        if let Some((_, notice)) = self.attires.pop_first() {
+            return Some(Event::Message(ServerMsg::Attire(notice)));
         }
         if let Some(snapshot) = self.latest.take() {
             return Some(Event::Message(ServerMsg::Snapshot(snapshot)));
