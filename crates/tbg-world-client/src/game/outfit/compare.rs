@@ -85,12 +85,21 @@ pub(super) fn target_slot(view: &OutfitView, piece: &WearCard, chosen: Option<u8
         .or_else(|| slots.first().copied())
 }
 
-/// The bag piece as it would be worn, in the slot it would take.
+/// The bag piece as it would be worn, in the slot it would take. Like the authority, a dyeable
+/// piece keeps the dye its slot showed.
 pub(super) fn placed(view: &OutfitView, piece: &WearCard, chosen: Option<u8>) -> Option<WearCard> {
     let slot = target_slot(view, piece, chosen)?;
+    let dyeable = wear_catalog()
+        .item(&piece.item_id)
+        .is_some_and(|item| item.wear.dyeable);
+    let dye = view
+        .worn
+        .iter()
+        .find(|worn| worn.slot == slot && dyeable)
+        .map_or(0, |worn| worn.dye);
     Some(WearCard {
         slot,
-        dye: 0,
+        dye,
         ..piece.clone()
     })
 }
@@ -192,6 +201,10 @@ mod tests {
         let after = after.unwrap();
         assert_eq!((after.max_hp, after.defense, after.step_cm), (122, 1, 11));
         assert_eq!(kept(&view, &view.bag[0], 1).count(), 0);
+        // The dyeable coat keeps the dye the chest slot showed, as the authority writes it.
+        let mut dyed = view.clone();
+        dyed.worn[0].dye = 5;
+        assert_eq!(placed(&dyed, &dyed.bag[0], None).map(|c| c.dye), Some(5));
         let (_, removed) = compare(&view, Change::Remove(1));
         assert_eq!(removed.unwrap().defense, 0);
     }
