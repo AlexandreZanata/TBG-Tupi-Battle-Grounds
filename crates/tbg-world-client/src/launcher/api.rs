@@ -271,10 +271,16 @@ mod tests {
     fn adr0044_identity_is_read_exactly_and_refuses_inconsistent_replies() {
         use serde_json::json;
         let look = CharacterAppearance {
-            skin_tone: 5,
-            hair_style: 3,
+            // 0x0b and 0x0e give the hex letters the case check below needs.
+            skin_tone: 11,
+            hair_style: 14,
             ..CharacterAppearance::default()
         };
+        assert!(
+            look.to_hex()
+                .bytes()
+                .any(|digit| digit.is_ascii_alphabetic())
+        );
         let mut reply = json!({"state":"completed","receipt":null,"identity_setup":"done",
             "identity":{"recipe":look.to_hex(),"revision":1}});
         let done = Identity {
