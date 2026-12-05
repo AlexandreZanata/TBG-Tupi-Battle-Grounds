@@ -498,6 +498,18 @@ Presentation is unchanged: these cut CPU work around the same commands, draws an
 | Every 3D scene (vendored wgpu-core: bind-group registration once per pass, pre-pass barrier buffers only when needed, lock-free texture init check) | Same passes, draws and barriers on the GPU | Same-process stills with each change switched off for one shot: differences at the floor between unchanged shots (below 0.03% of pixels) in explorer-city, outer-forest, city-night and basin-storm | Pending | Pending (web phase deferred; the WebGL2 path uses the same wgpu-core) |
 | Point and spot light shadows (vendored bevy_pbr: one preprocessing pass per stage for all light views) | Same shadow maps; each light view's indirect build still precedes its shadow pass | city-night stills at the floor with the change switched off for one shot | Pending | Pending (web phase deferred) |
 
+## Crowd CPU per remote player (2026-12-05)
+
+Presentation is unchanged: these cut the client's CPU per remote player in a crowd and
+build the same models, plates and effects. The matching change to rider and mount poses
+(bone frames and parallel rider IK) is recorded with the pose solver it changes, under
+*Human hands and weapon presentation*. Evidence:
+[CROWD-CPU-2026-12-05](../perf/evidence/CROWD-CPU-2026-12-05.md).
+
+| Affected case | Shared presentation | Linux reference | Windows | Desktop web |
+|---|---|---|---|---|
+| Avatar models, nameplates, hit effects and rider gear in crowds | Same model per definition, same 16 plates in the same order with the same text, same hit and scale tracking, same gear | Identical by construction (same lookups, same stable sort, same set membership); crowd runs in the evidence document | Pending | Pending (web phase deferred) |
+
 ## Graphics profiles chosen from the hardware (2026-12-04)
 
 [ADR-0044](../decisions/ADR-0044-graphics-profiles-from-hardware.md) gives each profile a
