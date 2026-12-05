@@ -560,3 +560,16 @@ Capture the configuration tabs, account and explorer flow, counter scrolling
 and both map scales at 1280 × 720 and 1920 × 1080. Compare the same locale,
 aspect ratio, effective graphics profile and authoritative scenario across
 the native targets. Record more sizes if wrapping or layout differs.
+
+## Living identity in the world (ADR-0044)
+
+[Character creator](../gameplay/CHARACTER-CREATOR.md) · [ART-016](../assets/contracts/ART-016-parametric-human.md)
+
+| Case | Shared presentation and interaction | Linux reference | Windows |
+| --- | --- | --- | --- |
+| Custom explorer body | An explorer with a recorded look renders the `identity_human` family. Height scales the whole skeleton from the ground, leg proportion lengthens thighs and shins, and the body and face sliders bake into the mesh once per look. Collider, hitbox, speed and reach stay those of every human. | Pending captures of short, tall, thin, heavy and muscular bodies at 1280 × 720. | Pending verification. |
+| Skin, face and markings | One skin material per look: tone, lip and iris colour from the catalog, and brows, stubble, scalp, scar, paint, tattoo, freckles and wrinkles as layers over the skin. A failed layer texture renders the body without overlays instead of blocking it. | Pending captures of all 16 tones and each layer kind. | Pending verification. |
+| Hair and beard | Hair and beard modules follow the body's joints and take the catalog hair colour. Shaved styles and "no beard" show no module. | Pending captures of the 24 styles and 12 beards. | Pending verification. |
+| Motion and stride | Every clip plays on every body. The pelvis keeps ground contact at any height, and stride scales with leg length so feet do not slide. | Pending walk, run, aim and rest captures on the shortest and tallest bodies. | Pending verification. |
+| Mounted explorer and weapons | The saddle seat, mount and dismount landing, aim origin, weapon rest carries and arm clearance follow the body's size and waist girth. | Pending captures on each mount with each weapon family. | Pending verification. |
+| Other players | Other players' custom looks arrive once per view entry and revision, outside movement snapshots, and render the same way as the local explorer. Without a recorded look the legacy roster human shows. | Pending two-client capture. | Pending verification. |
