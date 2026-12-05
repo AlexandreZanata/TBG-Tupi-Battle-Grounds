@@ -518,6 +518,20 @@ several threads. Evidence: [POSE-BONE-FRAMES-2026-12-05](../perf/evidence/POSE-B
 |---|---|---|---|---|
 | Every rider, mount and armed or living body, every LOD | Same bone transforms. Frames are multiplied root-down, as a full walk from the root does; versus the former walk up from the bone the order of the products changed once, a rounding shift of about 1e-7 m. Riders write only their own skeleton and weapon, so the parallel solve gives each rider the pose a serial loop gives. | Unit test: frames equal a full walk bit for bit before and after writes; the pose solver's own tests; crowd runs in the evidence document | Pending | Pending (web phase deferred) |
 
+### Bounded arm search (crowd CPU, 2026-12-05)
+
+Every arm solve (weapon contact, rest carry, two-handed support and hand IK) picks its grip roll
+and elbow swivel from the same 7 × 7 grid with the same costs, and gets the same answer with fewer
+candidate chains solved. What a candidate pays besides its wrist (swivel, roll and memory costs) is
+known before its chain is solved and never exceeds its full cost, so candidates are taken in order
+of that floor and the search stops once the floor reaches the best full cost. Each arm bone's rest
+frame about its pole is built once per solve instead of once per candidate. Evidence:
+[ARM-SEARCH-BOUND-2026-12-05](../perf/evidence/ARM-SEARCH-BOUND-2026-12-05.md).
+
+| Affected case | Shared presentation | Linux reference | Windows | Desktop web |
+|---|---|---|---|---|
+| Every arm solve of every rider and armed body, every LOD | Same roll and swivel, bit for bit, so the same arm, hand and weapon pose. Equal costs go to the lower wrist cost, as the exhaustive search's order gave them. | Unit test: the bounded search equals the former exhaustive search bit for bit on 4,000 random arms, palms, grips, memories and guards; the arm solver's own tests | Pending | Pending (web phase deferred) |
+
 ### Human diversity pass (human family)
 
 The six humans differ in sex, height (1.62 to 1.84 m), build, age, skin, eye and hair colour, hairstyle, facial hair and resting expression, from new `humanoid_base_v1` recipe values (`female`, `age`, `brow_set`, `mouth_set`, `asymmetry`, ART-002 Proposed). Eyes gain lid margins, caruncles, sclera vessels and iris fibres; clothing gains seams, wear and dust. The `humanoid_v2` skeleton, hands, sockets, clip names and timing, gameplay and the place each character is used are unchanged, and every human stays inside the `character` budget. The same GLBs load on every target. Evidence: `docs/evidence/ORIGINS-HUMAN-DIVERSITY.md`.

@@ -191,6 +191,9 @@ struct Live {
     hand_scale: Vec3,
     upper_len: f32,
     lower_len: f32,
+    /// Each arm bone's rest frame about its pole, inverted: the same for every candidate of a
+    /// solve, so it is built once (`hinged`).
+    rest: [Quat; 2],
 }
 
 fn rotation(g: &GlobalTransform) -> Quat {
@@ -220,6 +223,7 @@ fn live(arm: &Arm, frames: &mut BoneFrames) -> Option<Live> {
         hand_scale: hand.scale(),
         upper_len: measured(root, mid, arm.upper_len),
         lower_len: measured(mid, tip, arm.lower_len),
+        rest: arm.poles.map(|pole| frame(Vec3::Y, pole).inverse()),
     })
 }
 
@@ -230,9 +234,10 @@ fn frame(direction: Vec3, pole: Vec3) -> Quat {
     Quat::from_mat3(&Mat3::from_cols(x, y, x.cross(y))).normalize()
 }
 
-/// A bone along `direction` whose rest bend axis (`pole`, its own frame) points to `bend`.
-fn hinged(direction: Vec3, bend: Vec3, pole: Vec3) -> Quat {
-    (frame(direction, bend) * frame(Vec3::Y, pole).inverse()).normalize()
+/// A bone along `direction` whose rest bend axis (its pole, own frame) points to `bend`; `rest` is
+/// `frame(Vec3::Y, pole).inverse()`.
+fn hinged(direction: Vec3, bend: Vec3, rest: Quat) -> Quat {
+    (frame(direction, bend) * rest).normalize()
 }
 
 /// The chain that puts the wrist at `target` with the elbow bent toward `pole`; the target is
@@ -253,8 +258,8 @@ fn chain(arm: &Arm, live: &Live, target: Vec3, pole: Vec3) -> (Chain, f32) {
         let bend = (off - axis * off.dot(axis)).normalize_or(pole);
         return (
             Chain {
-                upper: hinged(mid - live.root, bend, arm.poles[0]),
-                lower: hinged(tip - mid, bend, arm.poles[1]),
+                upper: hinged(mid - live.root, bend, live.rest[0]),
+                lower: hinged(tip - mid, bend, live.rest[1]),
                 elbow: mid,
                 wrist: tip,
             },
@@ -323,12 +328,13 @@ struct Ask<'a> {
 /// The cost of every grid candidate, `f32::MAX` where it was not needed.
 type Grid = [[f32; SWIVELS.len()]; ROLLS];
 
+/// A candidate's wrist cost, and the elbow and wrist points its chain makes.
+type Measured = (f32, (Vec3, Vec3));
+
 /// The roll round the grip and the elbow swivel the arm takes: the best of a small grid, refined
 /// by a soft minimum over its grid neighbours only, so the choice moves continuously within one
 /// arm configuration and never blends two different ones. With a guard, a candidate also pays
-/// for its upper arm and forearm pressing into the body or mount; since that only adds cost, the
-/// candidates are measured cheapest first and the search stops at the first one whose wrist cost
-/// alone cannot win. Deterministic and bounded.
+/// for its upper arm and forearm pressing into the body or mount. Deterministic and bounded.
 fn choose(arm: &Arm, live: &Live, ask: &Ask) -> (f32, f32) {
     let rolls = ask.grip.map_or([0.0; ROLLS], Grip::rolls);
     let rolls = if ask.grip.is_some() {
@@ -336,35 +342,50 @@ fn choose(arm: &Arm, live: &Live, ask: &Ask) -> (f32, f32) {
     } else {
         &rolls[..1]
     };
-    let mut base: Grid = [[f32::MAX; SWIVELS.len()]; ROLLS];
-    let mut joints = [[(Vec3::ZERO, Vec3::ZERO); SWIVELS.len()]; ROLLS];
-    for (i, &roll) in rolls.iter().enumerate() {
+    let aims: [Option<(Aim, Vec3)>; ROLLS] = std::array::from_fn(|i| {
+        let roll = *rolls.get(i)?;
         let turned = ask.grip.map_or(*ask.palm, |g| g.turn(*ask.palm, roll));
         let aim = aim_for(&turned, ask.body_palm, ask.offset, ask.current);
         let axis = (aim.wrist_at - live.root).normalize_or(Vec3::NEG_Y);
-        for (j, &swivel) in SWIVELS.iter().enumerate() {
-            let (solved, _) = chain(
-                arm,
-                live,
-                aim.wrist_at,
-                Quat::from_axis_angle(axis, swivel) * ask.pole,
-            );
-            base[i][j] = discomfort(wrist(arm, solved.lower, aim.hand))
-                + SWIVEL_COST * swivel.abs()
+        Some((aim, axis))
+    });
+    // What a candidate pays besides its wrist: known before its chain is solved.
+    let floors: Grid = std::array::from_fn(|i| {
+        std::array::from_fn(|j| {
+            let (roll, swivel) = (rolls.get(i).copied().unwrap_or(0.0), SWIVELS[j]);
+            SWIVEL_COST * swivel.abs()
                 + ROLL_COST * roll.abs()
                 + ask.last.map_or(0.0, |(r, s)| {
                     MEMORY_COST * ((roll - r).abs() + (swivel - s).abs())
-                });
-            joints[i][j] = (solved.elbow, solved.wrist);
-        }
-    }
-    let clear = |i: usize, j: usize| {
-        let (elbow, wrist) = joints[i][j];
+                })
+        })
+    });
+    let measure = |i: usize, j: usize| -> Measured {
+        let Some((aim, axis)) = &aims[i] else {
+            return (f32::MAX, (Vec3::ZERO, Vec3::ZERO));
+        };
+        let (roll, swivel) = (rolls[i], SWIVELS[j]);
+        let (solved, _) = chain(
+            arm,
+            live,
+            aim.wrist_at,
+            Quat::from_axis_angle(*axis, swivel) * ask.pole,
+        );
+        // The same sum, in the same order, as the floor plus the wrist: the floor never exceeds it.
+        let cost = discomfort(wrist(arm, solved.lower, aim.hand))
+            + SWIVEL_COST * swivel.abs()
+            + ROLL_COST * roll.abs()
+            + ask.last.map_or(0.0, |(r, s)| {
+                MEMORY_COST * ((roll - r).abs() + (swivel - s).abs())
+            });
+        (cost, (solved.elbow, solved.wrist))
+    };
+    let clear = |(elbow, wrist): (Vec3, Vec3)| {
         ask.guard.map_or(0.0, |guard| {
             CLEAR_COST * penalty(guard.contact(live.root, elbow, wrist).depth)
         })
     };
-    let (costs, best) = cheapest(&base, rolls.len(), clear);
+    let (costs, best) = cheapest(&floors, rolls.len(), measure, clear);
     let (mut total, mut roll, mut swivel) = (0.0, 0.0, 0.0);
     for i in best.0.saturating_sub(1)..(best.0 + 2).min(rolls.len()) {
         for j in best.1.saturating_sub(1)..(best.1 + 2).min(SWIVELS.len()) {
@@ -377,41 +398,52 @@ fn choose(arm: &Arm, live: &Live, ask: &Ask) -> (f32, f32) {
     (roll / total, swivel / total)
 }
 
-/// Every candidate's full cost where it can matter, and the best `(roll, swivel, cost)`: the
-/// extra cost `clear` is measured in order of the wrist cost and the search stops where that
-/// alone reaches the best full cost; the best one's grid neighbours are always measured, for the
-/// soft minimum.
+/// The best `(roll, swivel, cost)` of the grid and the full cost of it and its neighbours, for
+/// the soft minimum, solving as few chains as can find it. A candidate's full cost is its wrist
+/// cost (`measure`, which solves its chain) plus its overlap cost (`clear`), and neither part is
+/// negative, so its `floors` entry bounds it from below: candidates are taken cheapest floor
+/// first and the search stops at the first floor that reaches the best full cost. A chain whose
+/// wrist cost alone reaches it skips its overlap test. Equal full costs go to the lower wrist
+/// cost. The result is the exhaustive search's, bit for bit (`tests`).
 fn cheapest(
-    base: &Grid,
+    floors: &Grid,
     rolls: usize,
-    clear: impl Fn(usize, usize) -> f32,
+    measure: impl Fn(usize, usize) -> Measured,
+    clear: impl Fn((Vec3, Vec3)) -> f32,
 ) -> (Grid, (usize, usize, f32)) {
     let mut order = [(f32::MAX, 0_u8, 0_u8); ROLLS * SWIVELS.len()];
     let mut count = 0;
-    for (i, row) in base.iter().enumerate().take(rolls) {
-        for (j, &cost) in row.iter().enumerate() {
-            order[count] = (cost, i as u8, j as u8);
+    for (i, row) in floors.iter().enumerate().take(rolls) {
+        for (j, &floor) in row.iter().enumerate() {
+            order[count] = (floor, i as u8, j as u8);
             count += 1;
         }
     }
     let order = &mut order[..count];
     order.sort_unstable_by(|a, b| a.0.total_cmp(&b.0));
+    let mut measured: [[Option<Measured>; SWIVELS.len()]; ROLLS] = [[None; SWIVELS.len()]; ROLLS];
     let mut costs: Grid = [[f32::MAX; SWIVELS.len()]; ROLLS];
-    let mut best = (0, 0, f32::MAX);
-    for &(cost, i, j) in order.iter() {
-        if cost >= best.2 {
+    let (mut best, mut best_wrist) = ((0, 0, f32::MAX), f32::MAX);
+    for &(floor, i, j) in order.iter() {
+        if floor >= best.2 {
             break;
         }
         let (i, j) = (usize::from(i), usize::from(j));
-        costs[i][j] = cost + clear(i, j);
-        if costs[i][j] < best.2 {
+        let (cost, joints) = *measured[i][j].insert(measure(i, j));
+        if cost >= best.2 {
+            continue;
+        }
+        costs[i][j] = cost + clear(joints);
+        if costs[i][j] < best.2 || (costs[i][j] == best.2 && cost < best_wrist) {
             best = (i, j, costs[i][j]);
+            best_wrist = cost;
         }
     }
     for i in best.0.saturating_sub(1)..(best.0 + 2).min(rolls) {
         for j in best.1.saturating_sub(1)..(best.1 + 2).min(SWIVELS.len()) {
             if costs[i][j] == f32::MAX {
-                costs[i][j] = base[i][j] + clear(i, j);
+                let (cost, joints) = *measured[i][j].get_or_insert_with(|| measure(i, j));
+                costs[i][j] = cost + clear(joints);
             }
         }
     }
@@ -835,28 +867,269 @@ mod tests {
 
     #[test]
     fn the_guarded_search_finds_the_same_best_as_measuring_every_candidate() {
-        // The branch-and-bound only skips candidates whose wrist cost alone cannot win.
+        // The branch-and-bound only skips candidates whose floor or wrist cost alone cannot win.
         let mut base: Grid = [[f32::MAX; SWIVELS.len()]; ROLLS];
-        for (i, row) in base.iter_mut().enumerate() {
-            for (j, cost) in row.iter_mut().enumerate() {
-                *cost = 0.02 * ((i * 7 + j * 3) % 11) as f32;
+        let mut floors: Grid = [[0.0; SWIVELS.len()]; ROLLS];
+        for i in 0..ROLLS {
+            for j in 0..SWIVELS.len() {
+                floors[i][j] = 0.01 * ((i + j) % 4) as f32;
+                base[i][j] = floors[i][j] + 0.02 * ((i * 7 + j * 3) % 11) as f32;
             }
         }
-        let clear = |i: usize, j: usize| {
+        // The joints carry the candidate's place, so the overlap cost can depend on it.
+        let measure =
+            |i: usize, j: usize| (base[i][j], (Vec3::ZERO, Vec3::new(i as f32, j as f32, 0.0)));
+        let clear = |(_, at): (Vec3, Vec3)| {
+            let (i, j) = (at.x as usize, at.y as usize);
             if (i + j) % 3 == 0 {
                 0.3
             } else {
                 0.01 * j as f32
             }
         };
-        let (costs, best) = cheapest(&base, ROLLS, clear);
+        let (costs, best) = cheapest(&floors, ROLLS, measure, clear);
         let brute = (0..ROLLS)
             .flat_map(|i| (0..SWIVELS.len()).map(move |j| (i, j)))
-            .map(|(i, j)| (i, j, base[i][j] + clear(i, j)))
+            .map(|(i, j)| (i, j, base[i][j] + clear(measure(i, j).1)))
             .min_by(|a, b| a.2.total_cmp(&b.2))
             .expect("a grid");
-        assert!((best.2 - brute.2).abs() < 1e-6, "{best:?} vs {brute:?}");
-        assert!((costs[best.0][best.1] - brute.2).abs() < 1e-6);
+        assert_eq!(
+            (best.0, best.1, best.2.to_bits()),
+            (brute.0, brute.1, brute.2.to_bits())
+        );
+        assert_eq!(costs[best.0][best.1].to_bits(), brute.2.to_bits());
+    }
+
+    /// The search as it was before its floors: every candidate's chain solved, then the guarded
+    /// search in order of wrist cost. The bounded search must choose exactly what it chooses.
+    fn exhaustive_choose(arm: &Arm, live: &Live, ask: &Ask) -> (f32, f32) {
+        let rolls = ask.grip.map_or([0.0; ROLLS], Grip::rolls);
+        let rolls = if ask.grip.is_some() {
+            &rolls[..]
+        } else {
+            &rolls[..1]
+        };
+        let mut base: Grid = [[f32::MAX; SWIVELS.len()]; ROLLS];
+        let mut joints = [[(Vec3::ZERO, Vec3::ZERO); SWIVELS.len()]; ROLLS];
+        for (i, &roll) in rolls.iter().enumerate() {
+            let turned = ask.grip.map_or(*ask.palm, |g| g.turn(*ask.palm, roll));
+            let aim = aim_for(&turned, ask.body_palm, ask.offset, ask.current);
+            let axis = (aim.wrist_at - live.root).normalize_or(Vec3::NEG_Y);
+            for (j, &swivel) in SWIVELS.iter().enumerate() {
+                let (solved, _) = chain(
+                    arm,
+                    live,
+                    aim.wrist_at,
+                    Quat::from_axis_angle(axis, swivel) * ask.pole,
+                );
+                base[i][j] = discomfort(wrist(arm, solved.lower, aim.hand))
+                    + SWIVEL_COST * swivel.abs()
+                    + ROLL_COST * roll.abs()
+                    + ask.last.map_or(0.0, |(r, s)| {
+                        MEMORY_COST * ((roll - r).abs() + (swivel - s).abs())
+                    });
+                joints[i][j] = (solved.elbow, solved.wrist);
+            }
+        }
+        let clear = |i: usize, j: usize| {
+            let (elbow, wrist) = joints[i][j];
+            ask.guard.map_or(0.0, |guard| {
+                CLEAR_COST * penalty(guard.contact(live.root, elbow, wrist).depth)
+            })
+        };
+        let mut order = Vec::new();
+        for (i, row) in base.iter().enumerate().take(rolls.len()) {
+            for (j, &cost) in row.iter().enumerate() {
+                order.push((cost, i, j));
+            }
+        }
+        order.sort_unstable_by(|a, b| a.0.total_cmp(&b.0));
+        let mut costs: Grid = [[f32::MAX; SWIVELS.len()]; ROLLS];
+        let mut best = (0, 0, f32::MAX);
+        for &(cost, i, j) in &order {
+            if cost >= best.2 {
+                break;
+            }
+            costs[i][j] = cost + clear(i, j);
+            if costs[i][j] < best.2 {
+                best = (i, j, costs[i][j]);
+            }
+        }
+        for i in best.0.saturating_sub(1)..(best.0 + 2).min(rolls.len()) {
+            for j in best.1.saturating_sub(1)..(best.1 + 2).min(SWIVELS.len()) {
+                if costs[i][j] == f32::MAX {
+                    costs[i][j] = base[i][j] + clear(i, j);
+                }
+            }
+        }
+        let (mut total, mut roll, mut swivel) = (0.0, 0.0, 0.0);
+        for i in best.0.saturating_sub(1)..(best.0 + 2).min(rolls.len()) {
+            for j in best.1.saturating_sub(1)..(best.1 + 2).min(SWIVELS.len()) {
+                let weight = (-(costs[i][j] - best.2) / CHOICE_SPREAD).exp();
+                total += weight;
+                roll += weight * rolls[i];
+                swivel += weight * SWIVELS[j];
+            }
+        }
+        (roll / total, swivel / total)
+    }
+
+    /// Deterministic xorshift in `-1..1`.
+    struct Noise(u64);
+
+    impl Noise {
+        fn next(&mut self) -> f32 {
+            self.0 ^= self.0 << 13;
+            self.0 ^= self.0 >> 7;
+            self.0 ^= self.0 << 17;
+            (self.0 >> 40) as f32 / (1u64 << 23) as f32 - 1.0
+        }
+
+        fn unit(&mut self) -> Vec3 {
+            Vec3::new(self.next(), self.next(), self.next()).normalize_or(Vec3::X)
+        }
+
+        fn turn(&mut self) -> Quat {
+            Quat::from_euler(
+                EulerRot::YXZ,
+                3.0 * self.next(),
+                1.5 * self.next(),
+                3.0 * self.next(),
+            )
+        }
+    }
+
+    /// An arm in a random pose, asked for a random palm, with or without poles, grip, memory
+    /// and guard: the pieces `choose` reads.
+    fn random_case(
+        noise: &mut Noise,
+        case: usize,
+    ) -> (
+        Arm,
+        Live,
+        Transform,
+        Option<Grip>,
+        Option<(f32, f32)>,
+        Quat,
+        Vec3,
+    ) {
+        let poles = if case % 2 == 0 {
+            [Vec3::ZERO; 2]
+        } else {
+            [noise.unit(), noise.unit()]
+        };
+        let arm = Arm {
+            side: if case % 3 == 0 {
+                Side::Left
+            } else {
+                Side::Right
+            },
+            clavicle: Entity::PLACEHOLDER,
+            upper: Entity::PLACEHOLDER,
+            lower: Entity::PLACEHOLDER,
+            hand: Entity::PLACEHOLDER,
+            attach: "weapon_right",
+            palm: "palm_r",
+            wrist_rest: noise.turn(),
+            poles,
+            upper_len: 0.29,
+            lower_len: 0.26,
+        };
+        let root = Vec3::new(-0.19, 1.42, 0.0);
+        let mid = root + noise.unit() * 0.29;
+        let tip = mid + noise.unit() * 0.26;
+        let live = Live {
+            root,
+            mid,
+            tip,
+            upper: Quat::from_rotation_arc(Vec3::Y, (mid - root).normalize()),
+            lower: Quat::from_rotation_arc(Vec3::Y, (tip - mid).normalize()),
+            upper_parent: noise.turn(),
+            hand_scale: Vec3::ONE,
+            upper_len: 0.29,
+            lower_len: 0.26,
+            rest: poles.map(|pole| frame(Vec3::Y, pole).inverse()),
+        };
+        let palm = Transform::from_translation(root + noise.unit() * (0.35 + 0.3 * noise.next()))
+            .with_rotation(noise.turn());
+        let grip = (case % 4 != 1).then(|| Grip {
+            center: palm.translation + noise.unit() * 0.03,
+            axis: noise.unit(),
+            roll: (-1.2 + 0.4 * noise.next(), 1.0 + 0.4 * noise.next()),
+        });
+        let last = (case % 5 != 2).then(|| (noise.next(), noise.next()));
+        (arm, live, palm, grip, last, noise.turn(), noise.unit())
+    }
+
+    #[test]
+    fn the_bounded_search_chooses_bit_for_bit_what_measuring_every_candidate_chooses() {
+        let trunk = trunk();
+        let mut noise = Noise(0x9E37_79B9_7F4A_7C15);
+        let body_palm = Some(Transform::from_xyz(0.0, 0.06, 0.02));
+        for case in 0..4_000 {
+            let (arm, live, palm, grip, last, current, pole) = random_case(&mut noise, case);
+            let ask = Ask {
+                palm: &palm,
+                grip: grip.as_ref(),
+                body_palm,
+                offset: Vec3::new(0.0, 0.06, 0.02),
+                current,
+                pole,
+                last,
+                guard: (case % 3 != 0).then_some(&trunk),
+            };
+            let (roll, swivel) = choose(&arm, &live, &ask);
+            let (want_roll, want_swivel) = exhaustive_choose(&arm, &live, &ask);
+            assert_eq!(
+                (roll.to_bits(), swivel.to_bits()),
+                (want_roll.to_bits(), want_swivel.to_bits()),
+                "case {case}: {roll} {swivel} against {want_roll} {want_swivel}"
+            );
+        }
+    }
+
+    /// The worst case, on demand: random palms are rarely comfortable, so floors seldom reach the
+    /// best cost and the bounded search measures about as many chains as the exhaustive one; this
+    /// shows what its ordering costs then. Game frames hold reachable grips and the last frame's
+    /// choice, where it skips most chains (crowd measurement in the evidence).
+    /// `cargo test --release -p tbg-world-client --lib -- arm::tests::search_cost --ignored --nocapture`.
+    #[test]
+    #[ignore = "timing; run on demand in release"]
+    fn search_cost() {
+        let trunk = trunk();
+        let body_palm = Some(Transform::from_xyz(0.0, 0.06, 0.02));
+        let mut noise = Noise(0xC0FF_EE00_1234_5678);
+        let cases: Vec<_> = (0..2_000)
+            .map(|case| (case, random_case(&mut noise, case)))
+            .collect();
+        let time = |search: fn(&Arm, &Live, &Ask) -> (f32, f32)| {
+            let started = std::time::Instant::now();
+            let mut sink = 0.0;
+            for _ in 0..5 {
+                for (case, (arm, live, palm, grip, last, current, pole)) in &cases {
+                    let ask = Ask {
+                        palm,
+                        grip: grip.as_ref(),
+                        body_palm,
+                        offset: Vec3::new(0.0, 0.06, 0.02),
+                        current: *current,
+                        pole: *pole,
+                        last: *last,
+                        guard: (case % 3 != 0).then_some(&trunk),
+                    };
+                    let (roll, swivel) = search(arm, live, &ask);
+                    sink += roll + swivel;
+                }
+            }
+            (
+                started.elapsed().as_secs_f64() * 1e6 / (5.0 * cases.len() as f64),
+                sink,
+            )
+        };
+        let (bounded, a) = time(choose);
+        let (exhaustive, b) = time(exhaustive_choose);
+        assert_eq!(a.to_bits(), b.to_bits());
+        println!("arm search: bounded {bounded:.2} us, exhaustive {exhaustive:.2} us per solve");
     }
 
     #[test]
