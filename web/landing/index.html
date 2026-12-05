@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title data-i18n="meta.title">TBG Origins — A fronteira pré-histórica</title>
-  <meta name="description" content="Um MMORPG de fronteira pré-histórica para Linux e Windows. Explore florestas vivas, crie e monte seus dinossauros, sobreviva e faça sua reputação." data-i18n-attr="content=meta.description">
-  <meta name="theme-color" content="#0b0805">
+  <title data-i18n="meta.title">TBG Origins — MMORPG de fronteira pré-histórica</title>
+  <meta name="description" content="Cace em primeira pessoa, monte dinossauros com genética própria e faça seu nome numa fronteira pré-histórica viva. Grátis para Linux e Windows." data-i18n-attr="content=meta.description">
+  <meta name="theme-color" content="#090b08">
   <link rel="canonical" href="https://tupibg.com/">
   <link rel="icon" href="/favicon.ico?v=origins-fossil" sizes="any">
   <link rel="icon" href="/media/icon-32.png?v=origins-fossil" type="image/png" sizes="32x32">
@@ -13,166 +13,408 @@
 
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="TBG Origins">
-  <meta property="og:title" content="TBG Origins — A fronteira pré-histórica">
-  <meta property="og:description" content="Explore florestas vivas, crie e monte seus dinossauros, sobreviva e faça sua reputação. Linux e Windows.">
+  <meta property="og:title" content="TBG Origins — MMORPG de fronteira pré-histórica">
+  <meta property="og:description" content="Cace em primeira pessoa, monte dinossauros com genética própria e faça seu nome numa fronteira viva. Grátis para Linux e Windows.">
   <meta property="og:url" content="https://tupibg.com/">
-  <meta property="og:image" content="https://tupibg.com/media/v2/social.jpg">
+  <meta property="og:image" content="https://tupibg.com/media/v3/social.jpg">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:image" content="https://tupibg.com/media/v2/social.jpg">
+  <meta name="twitter:image" content="https://tupibg.com/media/v3/social.jpg">
 
   <link rel="preload" href="/assets/fonts/BattlegroundDisplay.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/media/v3/hero.webp" as="image" type="image/webp">
   <link rel="stylesheet" href="/assets/css/tokens.css">
   <link rel="stylesheet" href="/assets/css/landing.css">
+  <script>document.documentElement.classList.add("js");</script>
   <script type="module" src="/assets/js/main.js"></script>
 </head>
 <body class="home">
   <a class="skip-link" href="#main" data-i18n="nav.skip">Pular para o conteúdo</a>
 
-  <header class="site-header">
+  <header class="site-header" data-site-header>
     <div class="header-inner">
       <a class="brand" href="/" aria-label="TBG Origins — início" data-i18n-attr="aria-label=nav.home">
         <img src="/media/origins-logo-192.webp" width="120" height="40" alt="TBG Origins">
       </a>
       <nav class="nav-links" aria-label="Principal" data-i18n-attr="aria-label=nav.main">
+        <a href="#gameplay" data-i18n="nav.gameplay">Gameplay</a>
         <a href="#world" data-i18n="nav.world">O mundo</a>
-        <a href="#film" data-i18n="nav.film">Vídeos</a>
-        <a href="#download" data-i18n="nav.download">Baixar</a>
+        <a href="#gallery" data-i18n="nav.gallery">Imagens</a>
+        <a href="#news" data-i18n="nav.news">Novidades</a>
+        <a href="#faq" data-i18n="nav.faq">Dúvidas</a>
       </nav>
       <div class="header-actions">
         <div class="lang-switch" role="group" aria-label="Idioma" data-i18n-attr="aria-label=nav.language">
           <button type="button" data-lang="pt-BR" lang="pt-BR" aria-pressed="true" title="Português (Brasil)">PT</button>
           <button type="button" data-lang="en" lang="en" aria-pressed="false" title="English">EN</button>
         </div>
+        <a class="btn btn-primary btn-sm header-cta" href="#download" data-i18n="nav.download">Baixar grátis</a>
       </div>
     </div>
   </header>
 
   <main id="main">
+    <!-- Hero: a real gameplay montage behind the title. -->
     <section class="hero" aria-labelledby="hero-title">
-      <video class="hero-film" autoplay muted loop playsinline preload="metadata" poster="/media/v2/hero.webp" aria-hidden="true">
-        <source src="/media/v2/hero.mp4" type="video/mp4">
+      <video class="hero-film" autoplay muted loop playsinline preload="auto" poster="/media/v3/hero.webp" aria-hidden="true" data-hero-film>
+        <source src="/media/v3/hero.mp4" type="video/mp4">
       </video>
       <div class="hero-shade" aria-hidden="true"></div>
-      <div class="hero-content">
-        <img class="hero-emblem" src="/media/emblem-256.webp" width="96" height="96" alt="">
-        <p class="eyebrow" data-i18n="hero.eyebrow">MMORPG de fronteira pré-histórica</p>
-        <h1 id="hero-title" class="hero-title">TBG Origins</h1>
-        <p class="hero-lead" data-i18n="hero.lead">Florestas vivas, dinossauros com genética própria e uma fronteira onde cada escolha deixa marca.</p>
-        <div class="hero-actions">
-          <a class="btn btn-primary" href="#download" data-primary-release-cta data-i18n="hero.cta">Baixar grátis</a>
-          <a class="btn btn-quiet" href="#film" data-i18n="hero.watch">Assistir</a>
+      <div class="hero-inner">
+        <div class="hero-content">
+          <a class="release-pill" href="#news">
+            <span class="release-pill-tag" data-release-version>v0.9.0</span>
+            <span data-i18n="hero.pill">Novidades da nova versão</span>
+            <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+          <h1 id="hero-title" class="hero-title">
+            <span class="hero-title-small" data-i18n="hero.eyebrow">MMORPG de fronteira pré-histórica</span>
+            TBG Origins
+          </h1>
+          <p class="hero-lead" data-i18n="hero.lead">Cace em primeira pessoa, monte dinossauros com genética própria e faça seu nome numa fronteira viva, onde cada escolha deixa marca.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary btn-lg" href="#download" data-primary-release-cta>
+              <svg class="btn-icon" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M10 3v10m0 0l-4-4m4 4l4-4M4 16h12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span data-primary-cta-label data-i18n="hero.cta">Baixar grátis</span>
+            </a>
+            <a class="btn btn-glass btn-lg" href="#gameplay">
+              <svg class="btn-icon" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M7 4.5v11l9-5.5z" fill="currentColor"/></svg>
+              <span data-i18n="hero.watch">Ver gameplay</span>
+            </a>
+          </div>
+          <ul class="hero-facts" aria-label="Destaques" data-i18n-attr="aria-label=hero.facts">
+            <li data-i18n="hero.fact1">Grátis</li>
+            <li data-i18n="hero.fact2">Linux e Windows</li>
+            <li data-i18n="hero.fact3">Mundo online persistente</li>
+          </ul>
         </div>
-        <p class="hero-note" data-i18n="hero.note">Linux e Windows · Online · Beta aberto</p>
       </div>
-      <a class="scroll-cue" href="#world" aria-label="Continuar" data-i18n-attr="aria-label=hero.scroll"></a>
+      <p class="hero-caption" data-i18n="hero.caption">Imagens reais do jogo, sem cenas pré-renderizadas</p>
+      <a class="scroll-cue" href="#pillars" aria-label="Continuar" data-i18n-attr="aria-label=hero.scroll"></a>
     </section>
 
-    <section id="world" class="world" aria-label="O mundo" data-i18n-attr="aria-label=nav.world">
-      <article class="feature">
-        <figure class="feature-media"><img src="/media/v2/forest.webp" width="1600" height="900" alt="Floresta exterior ao entardecer" data-i18n-attr="alt=world.forest.alt" loading="lazy"></figure>
-        <div class="feature-text">
-          <p class="kicker" data-i18n="world.forest.kicker">Um ecossistema vivo</p>
-          <h2 data-i18n="world.forest.title">A floresta respira</h2>
-          <p data-i18n="world.forest.copy">Samambaias gigantes, coníferas ancestrais e brejos primordiais sob um céu de nuvens altas. Aves cruzam as copas, pequenos animais fogem da sua passagem e o vento move cada folha.</p>
-        </div>
-      </article>
-
-      <article class="feature is-flipped">
-        <figure class="feature-media"><img src="/media/v2/mounts.webp" width="1600" height="900" alt="Explorador montado em um raptor" data-i18n-attr="alt=world.mounts.alt" loading="lazy"></figure>
-        <div class="feature-text">
-          <p class="kicker" data-i18n="world.mounts.kicker">Casa da Montaria</p>
-          <h2 data-i18n="world.mounts.title">Cada dinossauro é único</h2>
-          <p data-i18n="world.mounts.copy">Genes, nível e evolução moldam cada montaria. Equipe selas e armaduras feitas pelo artesão e cuide da saúde dela: uma montaria caída precisa voltar ao estábulo.</p>
-        </div>
-      </article>
-
-      <article class="feature">
-        <figure class="feature-media"><img src="/media/v2/frontier.webp" width="1600" height="900" alt="Confronto na fronteira" data-i18n-attr="alt=world.frontier.alt" loading="lazy"></figure>
-        <div class="feature-text">
-          <p class="kicker" data-i18n="world.frontier.kicker">Lei da fronteira</p>
-          <h2 data-i18n="world.frontier.title">Sobreviva e faça seu nome</h2>
-          <p data-i18n="world.frontier.copy">Fora da cidade, cada ataque tem consequência. Cidadãos se defendem, forasteiros são vigiados e bandidos entram no mural de procurados.</p>
-        </div>
-      </article>
-
-      <article class="feature is-flipped">
-        <figure class="feature-media"><img src="/media/v2/crafts.webp" width="1600" height="900" alt="Oficina da cidade" data-i18n-attr="alt=world.crafts.alt" loading="lazy"></figure>
-        <div class="feature-text">
-          <p class="kicker" data-i18n="world.crafts.kicker">Cidade dos Exploradores</p>
-          <h2 data-i18n="world.crafts.title">Cace, refine, forje</h2>
-          <p data-i18n="world.crafts.copy">Venda recursos no mercado, refine na ferraria, forje armas únicas com o armeiro e prepare remédios na Botica. Tudo o que você fabrica carrega a sua marca.</p>
-        </div>
-      </article>
-    </section>
-
-    <section id="film" class="film" aria-labelledby="film-title">
-      <header class="section-head">
-        <p class="kicker" data-i18n="film.kicker">Capturado do jogo</p>
-        <h2 id="film-title" data-i18n="film.title">Sem cenas pré-renderizadas</h2>
-      </header>
-      <div class="theater">
-        <div class="theater-stage">
-          <video id="theater-video" controls playsinline preload="metadata" poster="/media/v2/reel-world.webp" src="/media/v2/reel-world.mp4"></video>
-        </div>
-        <p id="theater-active-title" class="theater-title" data-i18n="film.reel1">A fronteira viva</p>
-        <div class="theater-reels" role="group" aria-label="Vídeos" data-i18n-attr="aria-label=nav.film">
-          <button type="button" class="reel-btn" aria-pressed="true" data-video-src="/media/v2/reel-world.mp4" data-video-poster="/media/v2/reel-world.webp">
-            <img src="/media/v2/reel-world.webp" width="160" height="90" alt="">
-            <span data-i18n="film.reel1">A fronteira viva</span>
-          </button>
-          <button type="button" class="reel-btn" aria-pressed="false" data-video-src="/media/v2/reel-mounts.mp4" data-video-poster="/media/v2/reel-mounts.webp">
-            <img src="/media/v2/reel-mounts.webp" width="160" height="90" alt="">
-            <span data-i18n="film.reel2">Montarias e caça</span>
-          </button>
-          <button type="button" class="reel-btn" aria-pressed="false" data-video-src="/media/v2/reel-frontier.mp4" data-video-poster="/media/v2/reel-frontier.webp">
-            <img src="/media/v2/reel-frontier.webp" width="160" height="90" alt="">
-            <span data-i18n="film.reel3">Vida e lei na fronteira</span>
-          </button>
-        </div>
+    <!-- Four pillars of play. -->
+    <section id="pillars" class="pillars" aria-label="Como se joga" data-i18n-attr="aria-label=pillars.label">
+      <div class="container pillar-grid">
+        <article class="pillar" data-reveal>
+          <span class="pillar-icon" aria-hidden="true">
+            <svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="10" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="16" cy="16" r="2.5" fill="currentColor"/><path d="M16 2v7M16 23v7M2 16h7M23 16h7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </span>
+          <h3 data-i18n="pillars.hunt.title">Cace</h3>
+          <p data-i18n="pillars.hunt.copy">Mire e dispare em primeira pessoa. Cada animal selvagem tem nível, genes e armadura próprios.</p>
+        </article>
+        <article class="pillar" data-reveal>
+          <span class="pillar-icon" aria-hidden="true">
+            <svg viewBox="0 0 32 32"><path d="M4 22c3-1 5-4 7-8s5-7 9-7c3 0 5 2 6 4l2 1-2 2c0 4-3 7-7 8l-2 4h-3l1-4h-4l-2 4H6l1-4c-1 0-2 0-3 0z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="22" cy="10.5" r="1.3" fill="currentColor"/></svg>
+          </span>
+          <h3 data-i18n="pillars.ride.title">Monte</h3>
+          <p data-i18n="pillars.ride.copy">Sele o seu dinossauro e cruze florestas e brejos. Cada montaria tem genética, evolução e saúde.</p>
+        </article>
+        <article class="pillar" data-reveal>
+          <span class="pillar-icon" aria-hidden="true">
+            <svg viewBox="0 0 32 32"><path d="M6 26l11-11M14 8l4-4 10 10-4 4zM17 11l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 28l3-3" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+          </span>
+          <h3 data-i18n="pillars.craft.title">Forje</h3>
+          <p data-i18n="pillars.craft.copy">Venda no mercado, refine na ferraria e forje armas únicas que carregam a sua marca.</p>
+        </article>
+        <article class="pillar" data-reveal>
+          <span class="pillar-icon" aria-hidden="true">
+            <svg viewBox="0 0 32 32"><path d="M16 3l11 4v8c0 7-5 12-11 14C10 27 5 22 5 15V7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M11 16l4 4 7-8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+          <h3 data-i18n="pillars.survive.title">Sobreviva</h3>
+          <p data-i18n="pillars.survive.copy">Fora da cidade vale a lei da fronteira: forasteiros, bandidos e um mural de procurados.</p>
+        </article>
       </div>
     </section>
 
+    <!-- Gameplay theater: interactive first-person and mounted footage. -->
+    <section id="gameplay" class="gameplay" aria-labelledby="gameplay-title">
+      <div class="container">
+        <header class="section-head" data-reveal>
+          <p class="kicker" data-i18n="gameplay.kicker">Gameplay</p>
+          <h2 id="gameplay-title" data-i18n="gameplay.title">Veja como é jogar</h2>
+          <p class="section-lead" data-i18n="gameplay.lead">Cada trecho foi gravado dentro do jogo, com o controle na mão: andar pela mata, mirar, abater a presa e partir montado.</p>
+        </header>
+
+        <div class="theater" data-theater data-reveal>
+          <div class="theater-stage">
+            <video id="theater-video" muted playsinline preload="metadata" poster="/media/v3/reel-hunt.webp" src="/media/v3/reel-hunt.mp4" aria-describedby="theater-active-desc"></video>
+            <button type="button" class="theater-play" data-theater-play aria-label="Reproduzir" data-i18n-attr="aria-label=gameplay.play">
+              <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>
+            </button>
+            <div class="theater-now">
+              <p id="theater-active-title" class="theater-now-title" data-i18n="gameplay.hunt.title">Caça em primeira pessoa</p>
+              <p id="theater-active-desc" class="theater-now-desc" data-i18n="gameplay.hunt.copy">A pé pela mata: aproxime-se, mire e abata a presa.</p>
+            </div>
+          </div>
+
+          <ol class="chapters" aria-label="Trechos de gameplay" data-i18n-attr="aria-label=gameplay.chapters">
+            <li>
+              <button type="button" class="chapter" aria-pressed="true" data-video-src="/media/v3/reel-hunt.mp4" data-video-poster="/media/v3/reel-hunt.webp">
+                <img src="/media/v3/reel-hunt.webp" width="160" height="90" alt="" loading="lazy">
+                <span class="chapter-text">
+                  <span class="chapter-title" data-i18n="gameplay.hunt.title">Caça em primeira pessoa</span>
+                  <span class="chapter-desc" data-i18n="gameplay.hunt.copy">A pé pela mata: aproxime-se, mire e abata a presa.</span>
+                </span>
+                <span class="chapter-progress" aria-hidden="true"><span></span></span>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="chapter" aria-pressed="false" data-video-src="/media/v3/reel-ride.mp4" data-video-poster="/media/v3/reel-ride.webp">
+                <img src="/media/v3/reel-ride.webp" width="160" height="90" alt="" loading="lazy">
+                <span class="chapter-text">
+                  <span class="chapter-title" data-i18n="gameplay.ride.title">Montado no dinossauro</span>
+                  <span class="chapter-desc" data-i18n="gameplay.ride.copy">Suba na sela e atravesse a fronteira em alta velocidade.</span>
+                </span>
+                <span class="chapter-progress" aria-hidden="true"><span></span></span>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="chapter" aria-pressed="false" data-video-src="/media/v3/reel-forest.mp4" data-video-poster="/media/v3/reel-forest.webp">
+                <img src="/media/v3/reel-forest.webp" width="160" height="90" alt="" loading="lazy">
+                <span class="chapter-text">
+                  <span class="chapter-title" data-i18n="gameplay.forest.title">A floresta viva</span>
+                  <span class="chapter-desc" data-i18n="gameplay.forest.copy">Fauna, vento e luz que mudam a cada passo pela floresta.</span>
+                </span>
+                <span class="chapter-progress" aria-hidden="true"><span></span></span>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="chapter" aria-pressed="false" data-video-src="/media/v3/reel-city.mp4" data-video-poster="/media/v3/reel-city.webp">
+                <img src="/media/v3/reel-city.webp" width="160" height="90" alt="" loading="lazy">
+                <span class="chapter-text">
+                  <span class="chapter-title" data-i18n="gameplay.city.title">Cidade dos Exploradores</span>
+                  <span class="chapter-desc" data-i18n="gameplay.city.copy">Mercado, ferraria, armeiro, Botica e a Casa da Montaria.</span>
+                </span>
+                <span class="chapter-progress" aria-hidden="true"><span></span></span>
+              </button>
+            </li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- The world: four alternating feature panels. -->
+    <section id="world" class="world" aria-labelledby="world-title">
+      <div class="container">
+        <header class="section-head" data-reveal>
+          <p class="kicker" data-i18n="world.kicker">O mundo</p>
+          <h2 id="world-title" data-i18n="world.title">Uma fronteira que reage a você</h2>
+        </header>
+
+        <article class="feature" data-reveal>
+          <figure class="feature-media"><img src="/media/v3/feature-hunt.webp" width="1600" height="900" alt="Manada de Mussaurus vista da sela, em primeira pessoa" data-i18n-attr="alt=world.hunt.alt" loading="lazy"></figure>
+          <div class="feature-text">
+            <span class="feature-index" aria-hidden="true">01</span>
+            <p class="kicker" data-i18n="world.hunt.kicker">Fauna pré-histórica</p>
+            <h3 data-i18n="world.hunt.title">Cada animal é um indivíduo</h3>
+            <p data-i18n="world.hunt.copy">Espécies do Cretáceo, de Gasparinisaura a Austroraptor, e o Alfa Aucasaurus. Cada uma tem nível, genes e armadura, foge, enfrenta ou caça você.</p>
+            <ul class="feature-points">
+              <li data-i18n="world.hunt.p1">Sete armas de longo alcance com peças móveis</li>
+              <li data-i18n="world.hunt.p2">Mãos que seguram, miram, disparam e recarregam</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="feature is-flipped" data-reveal>
+          <figure class="feature-media"><img src="/media/v3/feature-mounts.webp" width="1600" height="900" alt="Dinossauro selado ao lado do explorador" data-i18n-attr="alt=world.mounts.alt" loading="lazy"></figure>
+          <div class="feature-text">
+            <span class="feature-index" aria-hidden="true">02</span>
+            <p class="kicker" data-i18n="world.mounts.kicker">Casa da Montaria</p>
+            <h3 data-i18n="world.mounts.title">Seu dinossauro, sua linhagem</h3>
+            <p data-i18n="world.mounts.copy">Genes, nível e Evolução moldam cada montaria. O artesão faz selas e armaduras sob medida para cada anatomia, e uma montaria caída volta ao estábulo para se recuperar.</p>
+            <ul class="feature-points">
+              <li data-i18n="world.mounts.p1">Saúde separada para você e para a montaria</li>
+              <li data-i18n="world.mounts.p2">Equipamento modular com desgaste e melhorias</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="feature" data-reveal>
+          <figure class="feature-media"><img src="/media/v3/feature-forest.webp" width="1600" height="900" alt="Floresta de coníferas ancestrais sob um céu de nuvens altas" data-i18n-attr="alt=world.forest.alt" loading="lazy"></figure>
+          <div class="feature-text">
+            <span class="feature-index" aria-hidden="true">03</span>
+            <p class="kicker" data-i18n="world.forest.kicker">Um ecossistema vivo</p>
+            <h3 data-i18n="world.forest.title">A floresta respira</h3>
+            <p data-i18n="world.forest.copy">Samambaias gigantes, coníferas ancestrais e brejos primordiais em sete micro-habitats. Aves cruzam as copas, pequenos animais fogem da sua passagem e o vento move cada folha.</p>
+            <ul class="feature-points">
+              <li data-i18n="world.forest.p1">Céu em camadas com atmosfera por região</li>
+              <li data-i18n="world.forest.p2">Copas que se abrem só onde bloqueiam a visão</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="feature is-flipped" data-reveal>
+          <figure class="feature-media"><img src="/media/v3/feature-city.webp" width="1600" height="900" alt="Cidade dos Exploradores com suas oficinas" data-i18n-attr="alt=world.city.alt" loading="lazy"></figure>
+          <div class="feature-text">
+            <span class="feature-index" aria-hidden="true">04</span>
+            <p class="kicker" data-i18n="world.city.kicker">Cidade dos Exploradores</p>
+            <h3 data-i18n="world.city.title">Cace, refine, forje e negocie</h3>
+            <p data-i18n="world.city.copy">Tupi Coins, o Mercado de Recursos, a Forja da Fronteira, o Armeiro e a Botica. Cada arma, sela e armadura é um item único com desgaste, melhorias e a marca de quem fez.</p>
+            <ul class="feature-points">
+              <li data-i18n="world.city.p1">Fora da cidade, ataques têm consequência</li>
+              <li data-i18n="world.city.p2">Bandidos vão para o mural de procurados</li>
+            </ul>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Numbers band. -->
+    <section class="stats" aria-label="TBG Origins em números" data-i18n-attr="aria-label=stats.label">
+      <div class="container stat-grid">
+        <div class="stat" data-reveal><strong>17</strong><span data-i18n="stats.species">espécies selvagens</span></div>
+        <div class="stat" data-reveal><strong>7</strong><span data-i18n="stats.habitats">micro-habitats</span></div>
+        <div class="stat" data-reveal><strong>7</strong><span data-i18n="stats.weapons">armas articuladas</span></div>
+        <div class="stat" data-reveal><strong>31</strong><span data-i18n="stats.explorers">cabelos e barbas</span></div>
+      </div>
+    </section>
+
+    <!-- Screenshot gallery with a lightbox. -->
+    <section id="gallery" class="gallery" aria-labelledby="gallery-title">
+      <div class="container">
+        <header class="section-head" data-reveal>
+          <p class="kicker" data-i18n="gallery.kicker">Imagens</p>
+          <h2 id="gallery-title" data-i18n="gallery.title">Capturado na fronteira</h2>
+        </header>
+        <div class="shot-grid" data-reveal>
+          <button type="button" class="shot-card is-wide" data-shot-src="/media/v3/shot-1.webp"><img src="/media/v3/shot-1.webp" width="1600" height="900" alt="" loading="lazy"><span class="shot-caption" data-i18n="gallery.s1">Mira em primeira pessoa</span></button>
+          <button type="button" class="shot-card" data-shot-src="/media/v3/shot-2.webp"><img src="/media/v3/shot-2.webp" width="1600" height="900" alt="" loading="lazy"><span class="shot-caption" data-i18n="gallery.s2">Montado pela floresta</span></button>
+          <button type="button" class="shot-card" data-shot-src="/media/v3/shot-3.webp"><img src="/media/v3/shot-3.webp" width="1600" height="900" alt="" loading="lazy"><span class="shot-caption" data-i18n="gallery.s3">Fauna do Cretáceo</span></button>
+          <button type="button" class="shot-card" data-shot-src="/media/v3/shot-4.webp"><img src="/media/v3/shot-4.webp" width="1600" height="900" alt="" loading="lazy"><span class="shot-caption" data-i18n="gallery.s4">O Brejo Primordial</span></button>
+          <button type="button" class="shot-card" data-shot-src="/media/v3/shot-5.webp"><img src="/media/v3/shot-5.webp" width="1600" height="900" alt="" loading="lazy"><span class="shot-caption" data-i18n="gallery.s5">Cidade dos Exploradores</span></button>
+          <button type="button" class="shot-card" data-shot-src="/media/v3/shot-6.webp"><img src="/media/v3/shot-6.webp" width="1600" height="900" alt="" loading="lazy"><span class="shot-caption" data-i18n="gallery.s6">Casa da Montaria</span></button>
+        </div>
+      </div>
+      <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" hidden>
+        <button type="button" id="lightbox-close" class="lightbox-btn lightbox-close" aria-label="Fechar" data-i18n-attr="aria-label=gallery.close">×</button>
+        <button type="button" id="lightbox-prev" class="lightbox-btn lightbox-prev" aria-label="Anterior" data-i18n-attr="aria-label=gallery.prev">‹</button>
+        <figure class="lightbox-figure">
+          <img id="lightbox-img" alt="">
+          <figcaption id="lightbox-caption"></figcaption>
+        </figure>
+        <button type="button" id="lightbox-next" class="lightbox-btn lightbox-next" aria-label="Próxima" data-i18n-attr="aria-label=gallery.next">›</button>
+      </div>
+    </section>
+
+    <!-- What is new in this release. -->
+    <section id="news" class="news" aria-labelledby="news-title">
+      <div class="container news-card" data-reveal>
+        <div class="news-head">
+          <p class="kicker" data-i18n="news.kicker">Nova versão</p>
+          <h2 id="news-title"><span data-i18n="news.title">Novidades da</span> <span class="news-version" data-release-version>v0.9.0</span></h2>
+          <p class="section-lead" data-i18n="news.lead">Crie seu explorador, sinta o peso de cada corpo e veja as armas presas às mãos de verdade.</p>
+          <a class="btn btn-quiet" href="https://github.com/AlexandreZanata/TBG-Tupi-Battle-Grounds/blob/main/docs/releases/origins-v0.9.0.md" data-i18n="news.notes">Notas completas da versão</a>
+        </div>
+        <ul class="news-list">
+          <li><strong data-i18n="news.i1.title">Criador de personagem</strong><span data-i18n="news.i1.copy">Altura, porte, proporções, tom de pele, rosto, 22 cabelos e 9 barbas. Seu visual é permanente e todos o veem.</span></li>
+          <li><strong data-i18n="news.i2.title">Corpos com peso</strong><span data-i18n="news.i2.copy">Exploradores, montarias e animais se empurram; os mais pesados resistem e empurram mais longe.</span></li>
+          <li><strong data-i18n="news.i3.title">Armas nas mãos</strong><span data-i18n="news.i3.copy">Punhos e cotovelos anatômicos, mão de apoio em cada recarga e uma pose de descanso por arma na sela.</span></li>
+          <li><strong data-i18n="news.i4.title">Interface Fronteira Ancestral</strong><span data-i18n="news.i4.copy">Todos os painéis redesenhados, login ilustrado e mercadorias destacadas nas trocas.</span></li>
+          <li><strong data-i18n="news.i5.title">Gráficos automáticos</strong><span data-i18n="news.i5.copy">O jogo escolhe o perfil ideal para o seu computador, com menos custo por quadro em multidões.</span></li>
+          <li><strong data-i18n="news.i6.title">Sons das criaturas</strong><span data-i18n="news.i6.copy">Novos chamados procedurais para as criaturas da fronteira.</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Download. -->
     <section id="download" class="download" aria-labelledby="download-title">
-      <header class="section-head">
-        <p class="kicker" data-i18n="download.kicker">Grátis · beta aberto</p>
-        <h2 id="download-title" data-i18n="download.title">Baixe e entre na fronteira</h2>
-        <p class="section-lead" data-i18n="download.lead">Crie sua conta no próprio jogo. Um link de confirmação chega ao seu e-mail e você já pode entrar.</p>
-      </header>
+      <div class="download-bg" aria-hidden="true"></div>
+      <div class="container">
+        <header class="section-head" data-reveal>
+          <p class="kicker" data-i18n="download.kicker">Grátis · beta aberto</p>
+          <h2 id="download-title" data-i18n="download.title">Baixe e entre na fronteira</h2>
+          <p class="section-lead" data-i18n="download.lead">Crie sua conta no próprio jogo. Um link de confirmação chega ao seu e-mail e você já pode entrar.</p>
+        </header>
 
-      <div class="platforms">
-        <article class="platform" data-platform-card="windows">
-          <img class="platform-icon" src="/assets/icons/windows.svg" width="28" height="28" alt="">
-          <div class="platform-body">
-            <h3>Windows <span class="badge" data-recommended-badge hidden data-i18n="download.recommended">Para você</span></h3>
-            <p class="platform-meta"><span data-asset-version>origins</span> · <span data-asset-size>x86_64</span> · <span data-i18n="download.windows.req">Windows 10/11 64-bit</span></p>
-          </div>
-          <a class="btn btn-primary" data-download-link href="https://github.com/AlexandreZanata/TBG-Tupi-Battle-Grounds/releases/latest" data-i18n="download.cta">Baixar</a>
-          <details class="sha-box">
-            <summary data-i18n="download.verify">Verificar arquivo (SHA-256)</summary>
-            <code data-sha-value>pending</code>
-            <button type="button" class="btn btn-quiet btn-xs" data-copy-sha data-copied-label="✓" data-i18n="download.copy">Copiar</button>
-          </details>
-        </article>
+        <div class="platforms" data-reveal>
+          <article class="platform" data-platform-card="windows">
+            <div class="platform-top">
+              <img class="platform-icon" src="/assets/icons/windows.svg" width="32" height="32" alt="">
+              <div class="platform-body">
+                <h3>Windows <span class="badge" data-recommended-badge hidden data-i18n="download.recommended">Para você</span></h3>
+                <p class="platform-meta"><span data-asset-version>origins</span> · <span data-asset-size>x86_64</span></p>
+              </div>
+            </div>
+            <p class="platform-req" data-i18n="download.windows.req">Windows 10 ou 11, 64 bits · DirectX 12 ou Vulkan</p>
+            <a class="btn btn-primary btn-block" data-download-link href="https://github.com/AlexandreZanata/TBG-Tupi-Battle-Grounds/releases/latest" data-i18n="download.cta.windows">Baixar para Windows</a>
+            <details class="sha-box">
+              <summary data-i18n="download.verify">Verificar arquivo (SHA-256)</summary>
+              <code data-sha-value>pending</code>
+              <button type="button" class="btn btn-quiet btn-xs" data-copy-sha data-copied-label="✓" data-i18n="download.copy">Copiar</button>
+            </details>
+          </article>
 
-        <article class="platform" data-platform-card="linux">
-          <img class="platform-icon" src="/assets/icons/linux.svg" width="28" height="28" alt="">
-          <div class="platform-body">
-            <h3>Linux <span class="badge" data-recommended-badge hidden data-i18n="download.recommended">Para você</span></h3>
-            <p class="platform-meta"><span data-asset-version>origins</span> · <span data-asset-size>x86_64</span> · <span data-i18n="download.linux.req">x86_64 · Vulkan</span></p>
-          </div>
-          <a class="btn btn-primary" data-download-link href="https://github.com/AlexandreZanata/TBG-Tupi-Battle-Grounds/releases/latest" data-i18n="download.cta">Baixar</a>
-          <details class="sha-box">
-            <summary data-i18n="download.verify">Verificar arquivo (SHA-256)</summary>
-            <code data-sha-value>pending</code>
-            <button type="button" class="btn btn-quiet btn-xs" data-copy-sha data-copied-label="✓" data-i18n="download.copy">Copiar</button>
-          </details>
-        </article>
+          <article class="platform" data-platform-card="linux">
+            <div class="platform-top">
+              <img class="platform-icon" src="/assets/icons/linux.svg" width="32" height="32" alt="">
+              <div class="platform-body">
+                <h3>Linux <span class="badge" data-recommended-badge hidden data-i18n="download.recommended">Para você</span></h3>
+                <p class="platform-meta"><span data-asset-version>origins</span> · <span data-asset-size>x86_64</span></p>
+              </div>
+            </div>
+            <p class="platform-req" data-i18n="download.linux.req">x86_64 · placa de vídeo com Vulkan</p>
+            <a class="btn btn-primary btn-block" data-download-link href="https://github.com/AlexandreZanata/TBG-Tupi-Battle-Grounds/releases/latest" data-i18n="download.cta.linux">Baixar para Linux</a>
+            <details class="sha-box">
+              <summary data-i18n="download.verify">Verificar arquivo (SHA-256)</summary>
+              <code data-sha-value>pending</code>
+              <button type="button" class="btn btn-quiet btn-xs" data-copy-sha data-copied-label="✓" data-i18n="download.copy">Copiar</button>
+            </details>
+          </article>
+        </div>
+
+        <div class="start" data-reveal>
+          <ol class="steps">
+            <li><span class="step-n">1</span><span data-i18n="download.step1">Baixe e abra o jogo</span></li>
+            <li><span class="step-n">2</span><span data-i18n="download.step2">Crie sua conta e confirme pelo e-mail</span></li>
+            <li><span class="step-n">3</span><span data-i18n="download.step3">Escolha seu explorador e saia da cidade</span></li>
+          </ol>
+          <dl class="controls" aria-label="Controles" data-i18n-attr="aria-label=controls.label">
+            <div><dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd data-i18n="controls.move">Andar</dd></div>
+            <div><dt><kbd data-i18n="controls.click">Clique</kbd></dt><dd data-i18n="controls.shoot">Atirar</dd></div>
+            <div><dt><kbd>F</kbd></dt><dd data-i18n="controls.mount">Montar</dd></div>
+            <div><dt><kbd>V</kbd></dt><dd data-i18n="controls.view">Primeira pessoa</dd></div>
+            <div><dt><kbd>B</kbd></dt><dd data-i18n="controls.bag">Bolsa</dd></div>
+            <div><dt><kbd>F10</kbd></dt><dd data-i18n="controls.photo">Modo foto</dd></div>
+          </dl>
+        </div>
+
+        <p class="download-foot">
+          <span data-i18n="download.update">Novas versões são instaladas pelo botão Atualizar no launcher.</span>
+          <a data-all-releases-link href="https://github.com/AlexandreZanata/TBG-Tupi-Battle-Grounds/releases" data-i18n="download.all">Todas as versões</a>
+        </p>
       </div>
+    </section>
 
-      <p class="download-foot">
-        <span data-i18n="download.gpu">Requer placa de vídeo com Vulkan ou DirectX 12.</span>
-        <a data-all-releases-link href="https://github.com/AlexandreZanata/TBG-Tupi-Battle-Grounds/releases" data-i18n="download.all">Todas as versões</a>
-      </p>
+    <!-- FAQ. -->
+    <section id="faq" class="faq" aria-labelledby="faq-title">
+      <div class="container faq-inner">
+        <header class="section-head section-head-left" data-reveal>
+          <p class="kicker" data-i18n="faq.kicker">Dúvidas</p>
+          <h2 id="faq-title" data-i18n="faq.title">Perguntas frequentes</h2>
+        </header>
+        <div class="faq-list" data-reveal>
+          <details>
+            <summary data-i18n="faq.q1">O jogo é grátis?</summary>
+            <p data-i18n="faq.a1">Sim. O beta aberto é gratuito para baixar e jogar no Linux e no Windows.</p>
+          </details>
+          <details>
+            <summary data-i18n="faq.q2">Como crio minha conta?</summary>
+            <p data-i18n="faq.a2">Dentro do próprio jogo. Informe seu e-mail, clique no link de confirmação que chega na sua caixa de entrada e entre na hora.</p>
+          </details>
+          <details>
+            <summary data-i18n="faq.q3">Preciso estar online para jogar?</summary>
+            <p data-i18n="faq.a3">Sim. TBG Origins é um mundo persistente: o servidor guarda sua conta, seus dinossauros, itens e moedas.</p>
+          </details>
+          <details>
+            <summary data-i18n="faq.q4">Como atualizo para uma nova versão?</summary>
+            <p data-i18n="faq.a4">Use o botão Atualizar no launcher ou abra Configurações durante o jogo. Versões antigas precisam atualizar antes de jogar online.</p>
+          </details>
+          <details>
+            <summary data-i18n="faq.q5">Tem versão para navegador ou celular?</summary>
+            <p data-i18n="faq.a5">Ainda não. O foco atual é o jogo nativo para Linux e Windows.</p>
+          </details>
+        </div>
+      </div>
     </section>
   </main>
 
@@ -180,6 +422,7 @@
     <div class="footer-inner">
       <img class="footer-emblem" src="/media/origins-logo-192.webp" width="120" height="40" alt="" loading="lazy">
       <nav class="footer-links" aria-label="Rodapé" data-i18n-attr="aria-label=footer.nav">
+        <a href="#download" data-i18n="footer.download">Baixar</a>
         <a href="/privacy/" data-i18n="footer.privacy">Privacidade</a>
         <a href="/terms/" data-i18n="footer.terms">Termos</a>
         <a href="/contact/" data-i18n="footer.contact">Contato</a>
