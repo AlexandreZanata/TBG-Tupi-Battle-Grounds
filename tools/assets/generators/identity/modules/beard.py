@@ -29,8 +29,11 @@ STYLES = {
     "mustache_chin": {"thickness": 0.0055, "tufts": 12},
     "chin_strap": {"thickness": 0.0040, "tufts": 0},
     "braided": {"thickness": 0.010, "tufts": 24, "braid": 0.12},
-    "sideburns": {"thickness": 0.0045, "tufts": 0},
+    # Sideburns lie wholly beside the ear, where the region is faint and other beards thin out.
+    "sideburns": {"thickness": 0.0040, "tufts": 0, "threshold": (0.3, 0.2), "ear_thinning": 0.0},
 }
+THRESHOLD = (0.5, 0.3)
+EAR_THINNING = 0.6
 
 
 class VertexSurface:
@@ -68,7 +71,7 @@ def _without_pinches(triangles):
     return triangles
 
 
-def slab(m, lod, region, thickness, threshold=0.5):
+def slab(m, lod, region, thickness, threshold=0.5, ear_thinning=EAR_THINNING):
     """The closed beard slab over welded canonical triangles whose corners all lie in `region`."""
     weld = lod.welded
     strength = np.zeros(len(lod.weld))
@@ -84,9 +87,11 @@ def slab(m, lod, region, thickness, threshold=0.5):
     normals = lod.vertex_normals(lod.points)[lod.weld]
     used = np.unique(chosen)
     face = face_coordinates(points)
-    # Thin at the region's edge and toward the ear, full over the chin and jaw.
-    grow = np.clip((strength - 0.5) / 0.45, 0.06, 1.0) ** 0.8
-    grow *= 1 - 0.6 * np.clip((np.abs(face[:, 0]) - 0.60) / 0.14, 0, 1)
+    # Thin at the region's edge and toward the ear, full where the region peaks (the chin and jaw, or the
+    # middle of a sideburn, whose region the face-front fade keeps faint).
+    peak = max(float(strength[used].max()), 0.5)
+    grow = np.clip((strength / peak - 0.5) / 0.45, 0.06, 1.0) ** 0.8
+    grow *= 1 - ear_thinning * np.clip((np.abs(face[:, 0]) - 0.60) / 0.14, 0, 1)
     outer = {i: Vector(points[i] + normals[i] * thickness * grow[i]) for i in used}
     inner = {i: Vector(points[i] - normals[i] * INSET_M) for i in used}
     uv = {i: (0.5 + 0.5 * float(np.clip((face[i, 0] + 0.8) / 1.6, 0, 1)),
@@ -149,7 +154,8 @@ def build(ctx, style, lod_level, matches=None, model=None):
     m = ModuleMesh()
     rng = rng_for(style)
     # The distant canonical is coarse: a looser threshold keeps thin regions (a mustache) visible.
-    sites = slab(m, lod, region, spec["thickness"], 0.3 if lod_level else 0.5)
+    threshold = spec.get("threshold", THRESHOLD)[1 if lod_level else 0]
+    sites = slab(m, lod, region, spec["thickness"], threshold, spec.get("ear_thinning", EAR_THINNING))
     if not lod_level:
         tufts(m, sites, spec["tufts"], 0.016 + 1.5 * spec["thickness"], rng)
     start = chin_point(lod, region)

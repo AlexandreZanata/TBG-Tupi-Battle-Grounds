@@ -35,6 +35,10 @@ class Family:
         bpy.ops.wm.read_factory_settings(use_empty=True)
         bpy.ops.import_scene.gltf(filepath=str(root / "lod0.glb"))
         self.body = bpy.data.objects["body"]
+        # The expression morphs import as shape keys, whose basis would hide the target positions written
+        # below; at rest every morph weight is zero, so dropping them keeps the rest surface.
+        if self.body.data.shape_keys:
+            self.body.shape_key_clear()
         for obj in bpy.data.objects:
             if obj.type == "ARMATURE":
                 # The importer poses the first clip; looks are judged at rest, as the client bakes them.

@@ -3940,7 +3940,7 @@
       "placeholder": false,
       "provenance": {
         "path": "equipment/identity_beard_braided/provenance.json",
-        "sha256": "3b11436a96b9763f6801d701599b3ffb64fe36d0ee4cf7d16c1a2bc19f19c32b"
+        "sha256": "ab81b12a87543696d67323422bb96fd06546232cf51803b9c232a27f6fdd7da6"
       },
       "type": "equipment",
       "visual_review": "pending"
@@ -3973,7 +3973,7 @@
       "placeholder": false,
       "provenance": {
         "path": "equipment/identity_beard_chin_strap/provenance.json",
-        "sha256": "fdcb5684dec62a1a222bac36d5143177523e5a50ff4671ca2c5e36f85346e856"
+        "sha256": "757a1498c58b3f17724193549a058bb0b04945e62b3d4a808668bb39eac91bd0"
       },
       "type": "equipment",
       "visual_review": "pending"
@@ -4006,7 +4006,7 @@
       "placeholder": false,
       "provenance": {
         "path": "equipment/identity_beard_full/provenance.json",
-        "sha256": "64270995d63b8be475bca033bf1c9847f5c947a39e5863ed28e2930f7d5457af"
+        "sha256": "7fd473735a71446a9d2867d878d5dbf15bb0005c18170e18a418443d119b24bb"
       },
       "type": "equipment",
       "visual_review": "pending"
@@ -4039,7 +4039,7 @@
       "placeholder": false,
       "provenance": {
         "path": "equipment/identity_beard_goatee/provenance.json",
-        "sha256": "918be953d6f9e671ba8735d5a3863d43c575a4ee7f624a065a6e4646270ede5e"
+        "sha256": "c7a9e4c45c164e40c08d08552d7a9d44bd76243ab74cfa731fcaff2cd129b7a5"
       },
       "type": "equipment",
       "visual_review": "pending"
@@ -4072,7 +4072,7 @@
       "placeholder": false,
       "provenance": {
         "path": "equipment/identity_beard_long/provenance.json",
-        "sha256": "92725054bdba1c4ac401da9b50067de731af3ef8534bf09712232edc0019320b"
+        "sha256": "f39c8cb1e03d9c4ff1eedf4079fd446c77b538dd05ca8abcdeb228b1d749777a"
       },
       "type": "equipment",
       "visual_review": "pending"
@@ -4105,7 +4105,7 @@
       "placeholder": false,
       "provenance": {
         "path": "equipment/identity_beard_mustache/provenance.json",
-        "sha256": "bd3aa43eb206b314b2efbbb4902ed2b4267bac087464155e577528c504ff05b3"
+        "sha256": "c13023d1759dc2eebc1eaaffc794329b472a19ada35e7557a728afc230e2c2ac"
       },
       "type": "equipment",
       "visual_review": "pending"
@@ -4138,7 +4138,7 @@
       "placeholder": false,
       "provenance": {
         "path": "equipment/identity_beard_mustache_chin/provenance.json",
-        "sha256": "e281876c3f4dc61cbeb67af4de578b355185caaa39e45f4601abee62a3c8c8ae"
+        "sha256": "1d561b7d5ef0cddbf084a1398fa5a996e7fb5762312906596d93bc352c12846b"
       },
       "type": "equipment",
       "visual_review": "pending"
@@ -4171,7 +4171,7 @@
       "placeholder": false,
       "provenance": {
         "path": "equipment/identity_beard_short_boxed/provenance.json",
-        "sha256": "cd96cef099a41ede6b25955774fdc6dad9eff0ee04559cf6ed6d8e099292d743"
+        "sha256": "5707c48db58059019e2dee14fc2e2bdba4a2db98d748a3cff06feee93f81d6d4"
       },
       "type": "equipment",
       "visual_review": "pending"
@@ -4187,24 +4187,24 @@
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
       "lods": {
         "lod0": {
-          "bytes": 34808,
+          "bytes": 36600,
           "media_type": "model/gltf-binary",
           "path": "equipment/identity_beard_sideburns/lod0.glb",
-          "sha256": "231e3b87a0cf047274eb67916fb17a9dc49f2b948effec3834d699a6223697c0",
-          "triangles": 380
+          "sha256": "6d4e7feeee794a5417f0f311099610b34d0d11ff5c0f369363185d5de69a32ec",
+          "triangles": 436
         },
         "lod1": {
           "bytes": 24996,
           "media_type": "model/gltf-binary",
           "path": "equipment/identity_beard_sideburns/lod1.glb",
-          "sha256": "1e2d8b7712d25e859631f8f00b8906b9b18043b660e133678fa89efa8d6f5f8c",
+          "sha256": "d9e9a6b2fc15c8a1b2be41118f93ecebf9950aadb277d5cd35a227d9c2bbe90b",
           "triangles": 64
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "equipment/identity_beard_sideburns/provenance.json",
-        "sha256": "92307c317a73b8160ff27f993b664c0fd6876995083364c55e3ce2eba943460a"
+        "sha256": "6a41b2eeead57590aea58d29bfff24628a9396057da45b131784035539261be0"
       },
       "type": "equipment",
       "visual_review": "pending"
@@ -4979,7 +4979,7 @@
       "placeholder": false,
       "provenance": {
         "path": "characters/identity_human/provenance.json",
-        "sha256": "598313f23cf44bdbe9fb0633c5830a2f970b4d10708c37bd9b99b1829590b42c"
+        "sha256": "1c94d1c6446b9a8d4a048bf917e8d5f65e491ab1fa50ff587195faed376db05d"
       },
       "rig": "humanoid_v2",
       "sockets": {
@@ -6319,6 +6319,6 @@
     }
   },
   "retired": [],
-  "revision": 516,
+  "revision": 527,
   "schema_version": 1
 }
