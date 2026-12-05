@@ -5,8 +5,8 @@ from math import radians
 import bmesh
 import bpy
 
-from . import commerce, crafts, gathering, landmarks, surfaces
-from .catalog import BUILDINGS, EXTRAS
+from . import armoury, commerce, crafts, gathering, landmarks, surfaces, tailoring
+from .catalog import DESIGNS
 from .joinery import Workshop
 
 MODELS = {
@@ -26,12 +26,14 @@ MODELS = {
     "plaza_beacon": landmarks.beacon,
     "plaza_bench": landmarks.bench,
     "plaza_planter": landmarks.planter,
+    "explorer_outfitter": tailoring.outfitter,
+    "ancestral_armory": armoury.armory,
 }
 
 
 def build(recipe, lod=0):
     params = recipe["sections"]["shape"]
-    kind = (BUILDINGS + EXTRAS)[int(params["design"])]
+    kind = DESIGNS[int(params["design"])]
     shop = Workshop(recipe["seed"], lod)
     MODELS[kind](shop)
     data = shop.finish()

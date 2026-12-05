@@ -878,10 +878,10 @@ _OUTPOST_PALETTE = {
     **_rgb("iron", 0.24, 0.23, 0.22),
 }
 
-from generators.explorer_city.catalog import BUILDINGS as CITY_BUILDINGS, EXTRAS as CITY_EXTRAS
+from generators.explorer_city.catalog import DESIGNS as CITY_DESIGNS
 
 TEMPLATES["env_explorer_city_v1"] = _environment({
-    **dict(_OUTPOST_PALETTE), "design": (0, len(CITY_BUILDINGS + CITY_EXTRAS) - 1, 0),
+    **dict(_OUTPOST_PALETTE), "design": (0, len(CITY_DESIGNS) - 1, 0),
 })
 
 for _outpost_kind in ("lodge", "stable", "fence", "gate_post", "crates", "signpost", "vault"):

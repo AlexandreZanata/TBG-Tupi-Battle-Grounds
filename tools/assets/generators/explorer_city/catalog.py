@@ -15,4 +15,7 @@ BUILDINGS = (
     "frontier_apothecary",
 )
 EXTRAS = ("resource_farm", "plaza_beacon", "plaza_bench", "plaza_planter")
+# ADR-0048 counters follow the extras so every published recipe keeps its design index.
+COUNTERS = ("explorer_outfitter", "ancestral_armory")
+DESIGNS = BUILDINGS + EXTRAS + COUNTERS
 TEMPLATE = "env_explorer_city_v1"
