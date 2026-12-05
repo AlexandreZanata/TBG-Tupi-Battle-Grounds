@@ -1,0 +1,1465 @@
+{
+  "schema_version": 1,
+  "id": "appearance",
+  "recipe_schema": 1,
+  "recipe_bytes": 48,
+  "height_m": {
+    "min": 1.5,
+    "max": 2.0
+  },
+  "body_sliders": [
+    "height",
+    "mass",
+    "fat",
+    "muscle",
+    "shoulders",
+    "chest",
+    "belly",
+    "waist",
+    "hips",
+    "arms",
+    "legs",
+    "neck",
+    "leg_ratio"
+  ],
+  "face_sliders": [
+    "width",
+    "height",
+    "jaw",
+    "chin",
+    "cheekbones",
+    "nose_length",
+    "nose_width",
+    "nose_projection",
+    "eye_height",
+    "eye_spacing",
+    "eye_opening",
+    "brow_height",
+    "lips",
+    "mouth_width",
+    "ear_size",
+    "ear_shape",
+    "expression",
+    "age"
+  ],
+  "permanence": {
+    "permanent": [
+      "frame",
+      "body",
+      "face",
+      "face_shape",
+      "skin_tone",
+      "eye_color",
+      "wrinkles",
+      "freckles",
+      "scar",
+      "tattoo"
+    ],
+    "groomable": [
+      "hair_style",
+      "hair_color",
+      "beard_style",
+      "brow_style",
+      "paint"
+    ]
+  },
+  "face_shapes": [
+    {
+      "id": "oval",
+      "name": {
+        "pt-BR": "Oval",
+        "en-US": "Oval"
+      },
+      "face": {}
+    },
+    {
+      "id": "round",
+      "name": {
+        "pt-BR": "Redondo",
+        "en-US": "Round"
+      },
+      "face": {
+        "width": 70,
+        "height": 38,
+        "jaw": 40,
+        "chin": 38,
+        "cheekbones": 55
+      }
+    },
+    {
+      "id": "square",
+      "name": {
+        "pt-BR": "Quadrado",
+        "en-US": "Square"
+      },
+      "face": {
+        "width": 64,
+        "height": 45,
+        "jaw": 82,
+        "chin": 60,
+        "cheekbones": 52
+      }
+    },
+    {
+      "id": "long",
+      "name": {
+        "pt-BR": "Alongado",
+        "en-US": "Long"
+      },
+      "face": {
+        "width": 36,
+        "height": 76,
+        "jaw": 48,
+        "chin": 62,
+        "nose_length": 62
+      }
+    },
+    {
+      "id": "heart",
+      "name": {
+        "pt-BR": "Coração",
+        "en-US": "Heart"
+      },
+      "face": {
+        "width": 58,
+        "jaw": 30,
+        "chin": 30,
+        "cheekbones": 72,
+        "brow_height": 55
+      }
+    },
+    {
+      "id": "diamond",
+      "name": {
+        "pt-BR": "Diamante",
+        "en-US": "Diamond"
+      },
+      "face": {
+        "width": 46,
+        "jaw": 38,
+        "chin": 44,
+        "cheekbones": 82
+      }
+    },
+    {
+      "id": "triangle",
+      "name": {
+        "pt-BR": "Triangular",
+        "en-US": "Triangle"
+      },
+      "face": {
+        "width": 40,
+        "jaw": 72,
+        "cheekbones": 36
+      }
+    },
+    {
+      "id": "broad",
+      "name": {
+        "pt-BR": "Largo",
+        "en-US": "Broad"
+      },
+      "face": {
+        "width": 80,
+        "jaw": 68,
+        "cheekbones": 64,
+        "nose_width": 62
+      }
+    },
+    {
+      "id": "narrow",
+      "name": {
+        "pt-BR": "Estreito",
+        "en-US": "Narrow"
+      },
+      "face": {
+        "width": 24,
+        "jaw": 34,
+        "cheekbones": 40,
+        "nose_width": 40
+      }
+    },
+    {
+      "id": "angular",
+      "name": {
+        "pt-BR": "Anguloso",
+        "en-US": "Angular"
+      },
+      "face": {
+        "jaw": 74,
+        "chin": 70,
+        "cheekbones": 74,
+        "nose_projection": 62
+      }
+    },
+    {
+      "id": "soft",
+      "name": {
+        "pt-BR": "Suave",
+        "en-US": "Soft"
+      },
+      "face": {
+        "jaw": 30,
+        "chin": 36,
+        "cheekbones": 40,
+        "lips": 60
+      }
+    },
+    {
+      "id": "strong",
+      "name": {
+        "pt-BR": "Marcante",
+        "en-US": "Strong"
+      },
+      "face": {
+        "jaw": 78,
+        "chin": 76,
+        "nose_length": 58,
+        "brow_height": 40
+      }
+    }
+  ],
+  "skin_tones": [
+    {
+      "id": "ivory",
+      "name": {
+        "pt-BR": "Marfim",
+        "en-US": "Ivory"
+      },
+      "srgb": "#f2d6c2"
+    },
+    {
+      "id": "sand",
+      "name": {
+        "pt-BR": "Areia",
+        "en-US": "Sand"
+      },
+      "srgb": "#ead0b4"
+    },
+    {
+      "id": "honey_light",
+      "name": {
+        "pt-BR": "Mel claro",
+        "en-US": "Light honey"
+      },
+      "srgb": "#e0bc9c"
+    },
+    {
+      "id": "olive_light",
+      "name": {
+        "pt-BR": "Oliva clara",
+        "en-US": "Light olive"
+      },
+      "srgb": "#d2a885"
+    },
+    {
+      "id": "dune",
+      "name": {
+        "pt-BR": "Duna",
+        "en-US": "Dune"
+      },
+      "srgb": "#bf9678"
+    },
+    {
+      "id": "olive",
+      "name": {
+        "pt-BR": "Oliva",
+        "en-US": "Olive"
+      },
+      "srgb": "#b98a68"
+    },
+    {
+      "id": "terracotta_light",
+      "name": {
+        "pt-BR": "Terracota clara",
+        "en-US": "Light terracotta"
+      },
+      "srgb": "#ad7052"
+    },
+    {
+      "id": "copper",
+      "name": {
+        "pt-BR": "Cobre",
+        "en-US": "Copper"
+      },
+      "srgb": "#a0704e"
+    },
+    {
+      "id": "cinnamon",
+      "name": {
+        "pt-BR": "Canela",
+        "en-US": "Cinnamon"
+      },
+      "srgb": "#966145"
+    },
+    {
+      "id": "riverbank",
+      "name": {
+        "pt-BR": "Barranco",
+        "en-US": "Riverbank"
+      },
+      "srgb": "#8f5e3d"
+    },
+    {
+      "id": "cedar",
+      "name": {
+        "pt-BR": "Cedro",
+        "en-US": "Cedar"
+      },
+      "srgb": "#825136"
+    },
+    {
+      "id": "chestnut",
+      "name": {
+        "pt-BR": "Castanha",
+        "en-US": "Chestnut"
+      },
+      "srgb": "#744a30"
+    },
+    {
+      "id": "clay",
+      "name": {
+        "pt-BR": "Argila",
+        "en-US": "Clay"
+      },
+      "srgb": "#704530"
+    },
+    {
+      "id": "mahogany",
+      "name": {
+        "pt-BR": "Mogno",
+        "en-US": "Mahogany"
+      },
+      "srgb": "#5e3a26"
+    },
+    {
+      "id": "ebony",
+      "name": {
+        "pt-BR": "Ébano",
+        "en-US": "Ebony"
+      },
+      "srgb": "#4c2f20"
+    },
+    {
+      "id": "night_soil",
+      "name": {
+        "pt-BR": "Terra da noite",
+        "en-US": "Night soil"
+      },
+      "srgb": "#3b2419"
+    }
+  ],
+  "eye_colors": [
+    {
+      "id": "dark_brown",
+      "name": {
+        "pt-BR": "Castanho-escuro",
+        "en-US": "Dark brown"
+      },
+      "srgb": "#3b2314"
+    },
+    {
+      "id": "brown",
+      "name": {
+        "pt-BR": "Castanho",
+        "en-US": "Brown"
+      },
+      "srgb": "#5a3a1e"
+    },
+    {
+      "id": "amber",
+      "name": {
+        "pt-BR": "Âmbar",
+        "en-US": "Amber"
+      },
+      "srgb": "#8a5a1c"
+    },
+    {
+      "id": "hazel",
+      "name": {
+        "pt-BR": "Avelã",
+        "en-US": "Hazel"
+      },
+      "srgb": "#6b5a2a"
+    },
+    {
+      "id": "green_hazel",
+      "name": {
+        "pt-BR": "Verde-avelã",
+        "en-US": "Green hazel"
+      },
+      "srgb": "#5a6a35"
+    },
+    {
+      "id": "green",
+      "name": {
+        "pt-BR": "Verde",
+        "en-US": "Green"
+      },
+      "srgb": "#4b6e3a"
+    },
+    {
+      "id": "grey_green",
+      "name": {
+        "pt-BR": "Cinza-esverdeado",
+        "en-US": "Grey green"
+      },
+      "srgb": "#6f7a6a"
+    },
+    {
+      "id": "grey",
+      "name": {
+        "pt-BR": "Cinza",
+        "en-US": "Grey"
+      },
+      "srgb": "#7d858c"
+    },
+    {
+      "id": "blue_grey",
+      "name": {
+        "pt-BR": "Azul-acinzentado",
+        "en-US": "Blue grey"
+      },
+      "srgb": "#5f7890"
+    },
+    {
+      "id": "blue",
+      "name": {
+        "pt-BR": "Azul",
+        "en-US": "Blue"
+      },
+      "srgb": "#3f6aa0"
+    }
+  ],
+  "hair_colors": [
+    {
+      "id": "black",
+      "name": {
+        "pt-BR": "Preto",
+        "en-US": "Black"
+      },
+      "srgb": "#16110e"
+    },
+    {
+      "id": "soft_black",
+      "name": {
+        "pt-BR": "Preto suave",
+        "en-US": "Soft black"
+      },
+      "srgb": "#241a14"
+    },
+    {
+      "id": "dark_brown",
+      "name": {
+        "pt-BR": "Castanho-escuro",
+        "en-US": "Dark brown"
+      },
+      "srgb": "#3a2618"
+    },
+    {
+      "id": "chestnut",
+      "name": {
+        "pt-BR": "Castanho",
+        "en-US": "Chestnut"
+      },
+      "srgb": "#55311c"
+    },
+    {
+      "id": "medium_brown",
+      "name": {
+        "pt-BR": "Castanho médio",
+        "en-US": "Medium brown"
+      },
+      "srgb": "#6e4a2e"
+    },
+    {
+      "id": "light_brown",
+      "name": {
+        "pt-BR": "Castanho-claro",
+        "en-US": "Light brown"
+      },
+      "srgb": "#8f6a45"
+    },
+    {
+      "id": "auburn",
+      "name": {
+        "pt-BR": "Ruivo-escuro",
+        "en-US": "Auburn"
+      },
+      "srgb": "#7c3b1f"
+    },
+    {
+      "id": "copper",
+      "name": {
+        "pt-BR": "Acobreado",
+        "en-US": "Copper"
+      },
+      "srgb": "#a8562c"
+    },
+    {
+      "id": "dark_blonde",
+      "name": {
+        "pt-BR": "Loiro-escuro",
+        "en-US": "Dark blonde"
+      },
+      "srgb": "#a38455"
+    },
+    {
+      "id": "golden_blonde",
+      "name": {
+        "pt-BR": "Loiro-dourado",
+        "en-US": "Golden blonde"
+      },
+      "srgb": "#c9a56b"
+    },
+    {
+      "id": "ash_grey",
+      "name": {
+        "pt-BR": "Grisalho",
+        "en-US": "Ash grey"
+      },
+      "srgb": "#8c8984"
+    },
+    {
+      "id": "white",
+      "name": {
+        "pt-BR": "Branco",
+        "en-US": "White"
+      },
+      "srgb": "#dcd8cf"
+    }
+  ],
+  "hair_styles": [
+    {
+      "id": "shaved",
+      "name": {
+        "pt-BR": "Raspado",
+        "en-US": "Shaved"
+      },
+      "texture": "none",
+      "length": "shaved"
+    },
+    {
+      "id": "buzz",
+      "name": {
+        "pt-BR": "Máquina",
+        "en-US": "Buzz cut"
+      },
+      "texture": "straight",
+      "length": "buzz"
+    },
+    {
+      "id": "short_crop",
+      "name": {
+        "pt-BR": "Curto",
+        "en-US": "Short crop"
+      },
+      "texture": "straight",
+      "length": "short"
+    },
+    {
+      "id": "swept_knot",
+      "name": {
+        "pt-BR": "Penteado com nó",
+        "en-US": "Swept crop with knot"
+      },
+      "texture": "straight",
+      "length": "short"
+    },
+    {
+      "id": "side_part",
+      "name": {
+        "pt-BR": "Risca lateral",
+        "en-US": "Side part"
+      },
+      "texture": "straight",
+      "length": "short"
+    },
+    {
+      "id": "textured_short",
+      "name": {
+        "pt-BR": "Curto texturizado",
+        "en-US": "Textured short"
+      },
+      "texture": "wavy",
+      "length": "short"
+    },
+    {
+      "id": "short_curls",
+      "name": {
+        "pt-BR": "Cachos curtos",
+        "en-US": "Short curls"
+      },
+      "texture": "curly",
+      "length": "short"
+    },
+    {
+      "id": "short_coils",
+      "name": {
+        "pt-BR": "Crespo curto",
+        "en-US": "Short coils"
+      },
+      "texture": "coily",
+      "length": "short"
+    },
+    {
+      "id": "coily_crown",
+      "name": {
+        "pt-BR": "Coroa crespa",
+        "en-US": "Coily crown"
+      },
+      "texture": "coily",
+      "length": "medium"
+    },
+    {
+      "id": "tousled_waves",
+      "name": {
+        "pt-BR": "Ondulado solto",
+        "en-US": "Tousled waves"
+      },
+      "texture": "wavy",
+      "length": "medium"
+    },
+    {
+      "id": "shoulder_straight",
+      "name": {
+        "pt-BR": "Liso nos ombros",
+        "en-US": "Shoulder-length straight"
+      },
+      "texture": "straight",
+      "length": "medium"
+    },
+    {
+      "id": "long_straight",
+      "name": {
+        "pt-BR": "Liso longo",
+        "en-US": "Long straight"
+      },
+      "texture": "straight",
+      "length": "long"
+    },
+    {
+      "id": "long_waves",
+      "name": {
+        "pt-BR": "Ondulado longo",
+        "en-US": "Long waves"
+      },
+      "texture": "wavy",
+      "length": "long"
+    },
+    {
+      "id": "long_curls",
+      "name": {
+        "pt-BR": "Cacheado longo",
+        "en-US": "Long curls"
+      },
+      "texture": "curly",
+      "length": "long"
+    },
+    {
+      "id": "single_braid",
+      "name": {
+        "pt-BR": "Trança única",
+        "en-US": "Single braid"
+      },
+      "texture": "straight",
+      "length": "long"
+    },
+    {
+      "id": "twin_braids",
+      "name": {
+        "pt-BR": "Duas tranças",
+        "en-US": "Twin braids"
+      },
+      "texture": "straight",
+      "length": "long"
+    },
+    {
+      "id": "row_braids",
+      "name": {
+        "pt-BR": "Tranças rentes",
+        "en-US": "Row braids"
+      },
+      "texture": "coily",
+      "length": "short"
+    },
+    {
+      "id": "locs",
+      "name": {
+        "pt-BR": "Locs",
+        "en-US": "Locs"
+      },
+      "texture": "coily",
+      "length": "long"
+    },
+    {
+      "id": "low_bun",
+      "name": {
+        "pt-BR": "Coque baixo",
+        "en-US": "Low bun"
+      },
+      "texture": "straight",
+      "length": "bun"
+    },
+    {
+      "id": "top_knot",
+      "name": {
+        "pt-BR": "Coque alto",
+        "en-US": "Top knot"
+      },
+      "texture": "straight",
+      "length": "bun"
+    },
+    {
+      "id": "ponytail",
+      "name": {
+        "pt-BR": "Rabo de cavalo",
+        "en-US": "Ponytail"
+      },
+      "texture": "straight",
+      "length": "long"
+    },
+    {
+      "id": "half_tied",
+      "name": {
+        "pt-BR": "Meio preso",
+        "en-US": "Half tied"
+      },
+      "texture": "wavy",
+      "length": "medium"
+    },
+    {
+      "id": "shaved_sides_braid",
+      "name": {
+        "pt-BR": "Laterais raspadas com trança",
+        "en-US": "Shaved sides with braid"
+      },
+      "texture": "straight",
+      "length": "medium"
+    },
+    {
+      "id": "leather_wrapped_tail",
+      "name": {
+        "pt-BR": "Cauda presa em couro",
+        "en-US": "Leather-wrapped tail"
+      },
+      "texture": "wavy",
+      "length": "long"
+    }
+  ],
+  "beard_styles": [
+    {
+      "id": "none",
+      "name": {
+        "pt-BR": "Sem barba",
+        "en-US": "Clean-shaven"
+      }
+    },
+    {
+      "id": "light_stubble",
+      "name": {
+        "pt-BR": "Barba por fazer",
+        "en-US": "Light stubble"
+      }
+    },
+    {
+      "id": "heavy_stubble",
+      "name": {
+        "pt-BR": "Barba rala cerrada",
+        "en-US": "Heavy stubble"
+      }
+    },
+    {
+      "id": "short_boxed",
+      "name": {
+        "pt-BR": "Barba curta aparada",
+        "en-US": "Short boxed beard"
+      }
+    },
+    {
+      "id": "full",
+      "name": {
+        "pt-BR": "Barba cheia",
+        "en-US": "Full beard"
+      }
+    },
+    {
+      "id": "long",
+      "name": {
+        "pt-BR": "Barba longa",
+        "en-US": "Long beard"
+      }
+    },
+    {
+      "id": "goatee",
+      "name": {
+        "pt-BR": "Cavanhaque",
+        "en-US": "Goatee"
+      }
+    },
+    {
+      "id": "mustache",
+      "name": {
+        "pt-BR": "Bigode",
+        "en-US": "Mustache"
+      }
+    },
+    {
+      "id": "mustache_chin",
+      "name": {
+        "pt-BR": "Bigode e queixo",
+        "en-US": "Mustache and chin"
+      }
+    },
+    {
+      "id": "chin_strap",
+      "name": {
+        "pt-BR": "Barba de contorno",
+        "en-US": "Chin strap"
+      }
+    },
+    {
+      "id": "braided",
+      "name": {
+        "pt-BR": "Barba trançada",
+        "en-US": "Braided beard"
+      }
+    },
+    {
+      "id": "sideburns",
+      "name": {
+        "pt-BR": "Costeletas",
+        "en-US": "Sideburns"
+      }
+    }
+  ],
+  "brow_styles": [
+    {
+      "id": "natural",
+      "name": {
+        "pt-BR": "Natural",
+        "en-US": "Natural"
+      }
+    },
+    {
+      "id": "soft_arch",
+      "name": {
+        "pt-BR": "Arco suave",
+        "en-US": "Soft arch"
+      }
+    },
+    {
+      "id": "straight",
+      "name": {
+        "pt-BR": "Reta",
+        "en-US": "Straight"
+      }
+    },
+    {
+      "id": "thick",
+      "name": {
+        "pt-BR": "Grossa",
+        "en-US": "Thick"
+      }
+    },
+    {
+      "id": "thin",
+      "name": {
+        "pt-BR": "Fina",
+        "en-US": "Thin"
+      }
+    },
+    {
+      "id": "bushy",
+      "name": {
+        "pt-BR": "Espessa",
+        "en-US": "Bushy"
+      }
+    },
+    {
+      "id": "angled",
+      "name": {
+        "pt-BR": "Angulada",
+        "en-US": "Angled"
+      }
+    },
+    {
+      "id": "split",
+      "name": {
+        "pt-BR": "Falhada",
+        "en-US": "Split"
+      }
+    }
+  ],
+  "scars": [
+    {
+      "id": "none",
+      "name": {
+        "pt-BR": "Nenhuma",
+        "en-US": "None"
+      }
+    },
+    {
+      "id": "cheek_slash",
+      "name": {
+        "pt-BR": "Corte na bochecha",
+        "en-US": "Cheek slash"
+      }
+    },
+    {
+      "id": "brow_cut",
+      "name": {
+        "pt-BR": "Corte na sobrancelha",
+        "en-US": "Brow cut"
+      }
+    },
+    {
+      "id": "lip_scar",
+      "name": {
+        "pt-BR": "Cicatriz no lábio",
+        "en-US": "Lip scar"
+      }
+    },
+    {
+      "id": "chin_nick",
+      "name": {
+        "pt-BR": "Marca no queixo",
+        "en-US": "Chin nick"
+      }
+    },
+    {
+      "id": "nose_bridge",
+      "name": {
+        "pt-BR": "Ponte do nariz",
+        "en-US": "Nose bridge"
+      }
+    },
+    {
+      "id": "jaw_line",
+      "name": {
+        "pt-BR": "Linha da mandíbula",
+        "en-US": "Jaw line"
+      }
+    },
+    {
+      "id": "forehead_claws",
+      "name": {
+        "pt-BR": "Garras na testa",
+        "en-US": "Forehead claws"
+      }
+    },
+    {
+      "id": "neck_scar",
+      "name": {
+        "pt-BR": "Cicatriz no pescoço",
+        "en-US": "Neck scar"
+      }
+    },
+    {
+      "id": "healed_burn",
+      "name": {
+        "pt-BR": "Queimadura curada",
+        "en-US": "Healed burn"
+      }
+    },
+    {
+      "id": "eye_line",
+      "name": {
+        "pt-BR": "Linha sobre o olho",
+        "en-US": "Line across the eye"
+      }
+    },
+    {
+      "id": "ear_notch",
+      "name": {
+        "pt-BR": "Orelha marcada",
+        "en-US": "Ear notch"
+      }
+    },
+    {
+      "id": "raptor_cheek",
+      "name": {
+        "pt-BR": "Garras de raptor",
+        "en-US": "Raptor claw marks"
+      }
+    }
+  ],
+  "paints": [
+    {
+      "id": "none",
+      "name": {
+        "pt-BR": "Nenhuma",
+        "en-US": "None"
+      }
+    },
+    {
+      "id": "river_line_ochre",
+      "name": {
+        "pt-BR": "Linha do rio — ocre",
+        "en-US": "River line — ochre"
+      },
+      "pattern": "river_line",
+      "pigment": "#9e3b22"
+    },
+    {
+      "id": "river_line_charcoal",
+      "name": {
+        "pt-BR": "Linha do rio — carvão",
+        "en-US": "River line — charcoal"
+      },
+      "pattern": "river_line",
+      "pigment": "#1c1a18"
+    },
+    {
+      "id": "claw_mark_ochre",
+      "name": {
+        "pt-BR": "Marca da garra — ocre",
+        "en-US": "Claw mark — ochre"
+      },
+      "pattern": "claw_mark",
+      "pigment": "#9e3b22"
+    },
+    {
+      "id": "claw_mark_clay",
+      "name": {
+        "pt-BR": "Marca da garra — argila branca",
+        "en-US": "Claw mark — white clay"
+      },
+      "pattern": "claw_mark",
+      "pigment": "#ddd6c8"
+    },
+    {
+      "id": "hunter_band",
+      "name": {
+        "pt-BR": "Faixa do caçador",
+        "en-US": "Hunter band"
+      },
+      "pattern": "hunter_band",
+      "pigment": "#1c1a18"
+    },
+    {
+      "id": "dew_dots",
+      "name": {
+        "pt-BR": "Pontos de orvalho",
+        "en-US": "Dew dots"
+      },
+      "pattern": "dew_dots",
+      "pigment": "#ddd6c8"
+    },
+    {
+      "id": "scale_brow",
+      "name": {
+        "pt-BR": "Escamas na testa",
+        "en-US": "Brow scales"
+      },
+      "pattern": "scale_brow",
+      "pigment": "#c08a2c"
+    },
+    {
+      "id": "half_face",
+      "name": {
+        "pt-BR": "Meia face",
+        "en-US": "Half face"
+      },
+      "pattern": "half_face",
+      "pigment": "#9e3b22"
+    },
+    {
+      "id": "chin_bars",
+      "name": {
+        "pt-BR": "Barras no queixo",
+        "en-US": "Chin bars"
+      },
+      "pattern": "chin_bars",
+      "pigment": "#1c1a18"
+    },
+    {
+      "id": "wing_temples",
+      "name": {
+        "pt-BR": "Asas nas têmporas",
+        "en-US": "Wing temples"
+      },
+      "pattern": "wing_temples",
+      "pigment": "#c08a2c"
+    },
+    {
+      "id": "fern_frond",
+      "name": {
+        "pt-BR": "Fronde de samambaia",
+        "en-US": "Fern frond"
+      },
+      "pattern": "fern_frond",
+      "pigment": "#3f5a2a"
+    },
+    {
+      "id": "ash_smudge",
+      "name": {
+        "pt-BR": "Cinza de fogueira",
+        "en-US": "Campfire ash"
+      },
+      "pattern": "ash_smudge",
+      "pigment": "#5a5752"
+    },
+    {
+      "id": "mud_stripes",
+      "name": {
+        "pt-BR": "Barro do rio",
+        "en-US": "River mud"
+      },
+      "pattern": "mud_stripes",
+      "pigment": "#6b4a30"
+    },
+    {
+      "id": "raptor_eyes",
+      "name": {
+        "pt-BR": "Olhos de raptor",
+        "en-US": "Raptor eyes"
+      },
+      "pattern": "raptor_eyes",
+      "pigment": "#1c1a18"
+    },
+    {
+      "id": "star_trail",
+      "name": {
+        "pt-BR": "Trilha de estrelas",
+        "en-US": "Star trail"
+      },
+      "pattern": "star_trail",
+      "pigment": "#ddd6c8"
+    },
+    {
+      "id": "crescent_brow",
+      "name": {
+        "pt-BR": "Crescente na testa",
+        "en-US": "Brow crescent"
+      },
+      "pattern": "crescent_brow",
+      "pigment": "#c08a2c"
+    }
+  ],
+  "tattoos": [
+    {
+      "id": "none",
+      "name": {
+        "pt-BR": "Nenhuma",
+        "en-US": "None"
+      }
+    },
+    {
+      "id": "raptor_track",
+      "name": {
+        "pt-BR": "Pegada de raptor",
+        "en-US": "Raptor track"
+      }
+    },
+    {
+      "id": "fern_spiral",
+      "name": {
+        "pt-BR": "Espiral de samambaia",
+        "en-US": "Fern spiral"
+      }
+    },
+    {
+      "id": "carnotaur_teeth",
+      "name": {
+        "pt-BR": "Dentes de carnotauro",
+        "en-US": "Carnotaur teeth"
+      }
+    },
+    {
+      "id": "ankylo_plates",
+      "name": {
+        "pt-BR": "Placas de anquilossauro",
+        "en-US": "Ankylosaur plates"
+      }
+    },
+    {
+      "id": "crossing_stars",
+      "name": {
+        "pt-BR": "Estrelas da travessia",
+        "en-US": "Crossing stars"
+      }
+    },
+    {
+      "id": "braided_river",
+      "name": {
+        "pt-BR": "Rio trançado",
+        "en-US": "Braided river"
+      }
+    },
+    {
+      "id": "ipe_blossom",
+      "name": {
+        "pt-BR": "Flor de ipê",
+        "en-US": "Ipê blossom"
+      }
+    },
+    {
+      "id": "terror_bird_feather",
+      "name": {
+        "pt-BR": "Pena de ave-do-terror",
+        "en-US": "Terror bird feather"
+      }
+    },
+    {
+      "id": "amber_drop",
+      "name": {
+        "pt-BR": "Gota de âmbar",
+        "en-US": "Amber drop"
+      }
+    },
+    {
+      "id": "frontier_chevrons",
+      "name": {
+        "pt-BR": "Divisas da fronteira",
+        "en-US": "Frontier chevrons"
+      }
+    },
+    {
+      "id": "vine_ring",
+      "name": {
+        "pt-BR": "Anel de cipó",
+        "en-US": "Vine ring"
+      }
+    },
+    {
+      "id": "hunting_moon",
+      "name": {
+        "pt-BR": "Lua de caça",
+        "en-US": "Hunting moon"
+      }
+    }
+  ],
+  "presets": [
+    {
+      "id": "explorer",
+      "name": {
+        "pt-BR": "Explorador",
+        "en-US": "Explorer"
+      },
+      "legacy_appearance": "human_base",
+      "frame": "masculine",
+      "body": {
+        "height": 52,
+        "muscle": 58,
+        "fat": 45,
+        "shoulders": 53,
+        "chest": 52,
+        "belly": 45,
+        "arms": 52,
+        "legs": 52,
+        "neck": 52
+      },
+      "face": {
+        "jaw": 60,
+        "nose_length": 56,
+        "expression": 58,
+        "age": 40
+      },
+      "face_shape": "oval",
+      "skin_tone": "riverbank",
+      "eye_color": "dark_brown",
+      "hair_style": "swept_knot",
+      "hair_color": "black",
+      "beard_style": "light_stubble",
+      "brow_style": "natural",
+      "wrinkles": 15,
+      "freckles": 0,
+      "scar": "none",
+      "paint": "none",
+      "tattoo": "none"
+    },
+    {
+      "id": "soldier",
+      "name": {
+        "pt-BR": "Soldado",
+        "en-US": "Soldier"
+      },
+      "legacy_appearance": "frontier_soldier",
+      "frame": "masculine",
+      "body": {
+        "height": 68,
+        "mass": 68,
+        "muscle": 70,
+        "shoulders": 66,
+        "chest": 64,
+        "arms": 62,
+        "legs": 60,
+        "neck": 64
+      },
+      "face": {
+        "width": 58,
+        "jaw": 70,
+        "nose_length": 60,
+        "expression": 32,
+        "brow_height": 40,
+        "age": 55
+      },
+      "face_shape": "square",
+      "skin_tone": "dune",
+      "eye_color": "green_hazel",
+      "hair_style": "short_crop",
+      "hair_color": "dark_brown",
+      "beard_style": "heavy_stubble",
+      "brow_style": "straight",
+      "wrinkles": 30,
+      "freckles": 0,
+      "scar": "brow_cut",
+      "paint": "none",
+      "tattoo": "none"
+    },
+    {
+      "id": "adventurer",
+      "name": {
+        "pt-BR": "Aventureira",
+        "en-US": "Adventurer"
+      },
+      "legacy_appearance": "relic_scout",
+      "frame": "feminine",
+      "body": {
+        "height": 30,
+        "mass": 44,
+        "muscle": 42,
+        "shoulders": 38,
+        "waist": 40,
+        "hips": 64,
+        "arms": 44,
+        "legs": 46,
+        "neck": 42
+      },
+      "face": {
+        "width": 45,
+        "jaw": 40,
+        "nose_length": 44,
+        "expression": 54,
+        "age": 30
+      },
+      "face_shape": "oval",
+      "skin_tone": "terracotta_light",
+      "eye_color": "hazel",
+      "hair_style": "single_braid",
+      "hair_color": "auburn",
+      "beard_style": "none",
+      "brow_style": "soft_arch",
+      "wrinkles": 5,
+      "freckles": 30,
+      "scar": "none",
+      "paint": "none",
+      "tattoo": "none"
+    },
+    {
+      "id": "river_elder",
+      "name": {
+        "pt-BR": "Anciã do rio",
+        "en-US": "River elder"
+      },
+      "legacy_appearance": null,
+      "frame": "feminine",
+      "body": {
+        "height": 20,
+        "mass": 52,
+        "fat": 60,
+        "muscle": 34,
+        "belly": 58,
+        "hips": 60,
+        "neck": 44
+      },
+      "face": {
+        "cheekbones": 60,
+        "lips": 44,
+        "expression": 62,
+        "age": 88
+      },
+      "face_shape": "heart",
+      "skin_tone": "clay",
+      "eye_color": "dark_brown",
+      "hair_style": "low_bun",
+      "hair_color": "white",
+      "beard_style": "none",
+      "brow_style": "thin",
+      "wrinkles": 80,
+      "freckles": 10,
+      "scar": "none",
+      "paint": "dew_dots",
+      "tattoo": "vine_ring"
+    },
+    {
+      "id": "hauler",
+      "name": {
+        "pt-BR": "Carregador",
+        "en-US": "Hauler"
+      },
+      "legacy_appearance": null,
+      "frame": "masculine",
+      "body": {
+        "height": 56,
+        "mass": 86,
+        "fat": 78,
+        "muscle": 62,
+        "chest": 70,
+        "belly": 80,
+        "waist": 74,
+        "arms": 72,
+        "legs": 70,
+        "neck": 72
+      },
+      "face": {
+        "width": 66,
+        "jaw": 64,
+        "nose_width": 64,
+        "lips": 60,
+        "expression": 50,
+        "age": 48
+      },
+      "face_shape": "broad",
+      "skin_tone": "ebony",
+      "eye_color": "brown",
+      "hair_style": "short_coils",
+      "hair_color": "black",
+      "beard_style": "full",
+      "brow_style": "thick",
+      "wrinkles": 25,
+      "freckles": 0,
+      "scar": "none",
+      "paint": "none",
+      "tattoo": "none"
+    },
+    {
+      "id": "tracker",
+      "name": {
+        "pt-BR": "Rastreadora",
+        "en-US": "Tracker"
+      },
+      "legacy_appearance": null,
+      "frame": "feminine",
+      "body": {
+        "height": 80,
+        "mass": 30,
+        "fat": 28,
+        "muscle": 56,
+        "shoulders": 46,
+        "leg_ratio": 62
+      },
+      "face": {
+        "width": 38,
+        "cheekbones": 70,
+        "nose_projection": 56,
+        "eye_opening": 44,
+        "expression": 46,
+        "age": 34
+      },
+      "face_shape": "long",
+      "skin_tone": "mahogany",
+      "eye_color": "amber",
+      "hair_style": "locs",
+      "hair_color": "soft_black",
+      "beard_style": "none",
+      "brow_style": "angled",
+      "wrinkles": 10,
+      "freckles": 0,
+      "scar": "raptor_cheek",
+      "paint": "river_line_ochre",
+      "tattoo": "raptor_track"
+    }
+  ]
+}
