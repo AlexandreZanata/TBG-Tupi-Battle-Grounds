@@ -44,6 +44,8 @@ pub(super) struct Equipped {
     /// ECO05: the body armor on `socket_saddle` and the public variant it shows.
     pub armor: Option<Entity>,
     pub armor_visual: u8,
+    /// ADR-0044: the recipe the seated human wears now.
+    pub look: Option<tbg_world_core::CharacterAppearance>,
 }
 
 impl Equipped {

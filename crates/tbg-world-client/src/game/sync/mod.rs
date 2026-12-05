@@ -303,7 +303,6 @@ impl ClientSync {
     }
 
     /// ADR-0044: the recipes behind rows that show the custom appearance ordinal.
-    #[expect(dead_code, reason = "ADR-0044: the avatar dresser reads the book next")]
     pub(in crate::game) const fn appearances(&self) -> &AppearanceBook {
         &self.appearances
     }

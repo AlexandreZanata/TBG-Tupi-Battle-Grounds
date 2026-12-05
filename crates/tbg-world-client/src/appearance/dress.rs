@@ -10,23 +10,34 @@ use super::family::IdentityFamily;
 use super::material::{HumanSkin, SkinMaterial, skin_uniform};
 use super::sidecar::{LODS, Sidecar};
 use super::{AppearanceLook, BodyMetrics};
-use crate::assets::{AssetInstance, InstanceState};
+use crate::assets::{
+    AimBones, AnimationBinding, AssetInstance, AttachedTo, InstanceState, ResolvedSockets,
+};
 
 /// On a look's root once its body meshes and skin material are in place.
 #[derive(Component)]
 pub struct BodyDressed;
 
-/// A recipe changed on a live body: drop the scene so binding reapplies the skeleton.
+/// A recipe changed on a live body: drop the scene so binding reapplies the skeleton, the same
+/// way a LOD switch rebinds (attachments wait hidden until the new sockets resolve).
 pub(super) fn redress_on_change(
     mut commands: Commands,
     mut changed: Query<
         (Entity, &AppearanceLook, &RiggedLook, &mut AssetInstance),
         Changed<AppearanceLook>,
     >,
+    attachments: Query<(Entity, &AttachedTo)>,
 ) {
     for (entity, look, rigged, mut instance) in &mut changed {
         if rigged.look == look.0 {
             continue;
+        }
+        for (attachment, attached) in &attachments {
+            if attached.owner == entity {
+                commands
+                    .entity(attachment)
+                    .insert((ChildOf(entity), Visibility::Hidden));
+            }
         }
         commands.entity(rigged.scene).despawn();
         commands.entity(entity).remove::<(
@@ -34,6 +45,10 @@ pub(super) fn redress_on_change(
             BodyDressed,
             BodyMetrics,
             super::modules::ModulesDressed,
+            super::modules::ModuleLoads,
+            AnimationBinding,
+            ResolvedSockets,
+            AimBones,
         )>();
         instance.state = InstanceState::Loading;
     }

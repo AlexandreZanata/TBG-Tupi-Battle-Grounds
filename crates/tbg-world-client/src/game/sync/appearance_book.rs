@@ -20,10 +20,6 @@ pub(crate) struct AppearanceBook {
 
 impl AppearanceBook {
     /// The newest recipe for the entity of an `EntityRow`, if the authority sent one.
-    #[cfg_attr(
-        not(test),
-        expect(dead_code, reason = "ADR-0044: the avatar dresser reads the book next")
-    )]
     pub(crate) fn get(
         &self,
         entity_id: u64,
