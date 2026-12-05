@@ -161,6 +161,7 @@ async fn key_or_session(state: &Accounts, db: &Database, form: Form) -> Result<R
             appearance,
             mount,
             weapon,
+            identity,
         } => Request::Onboard {
             session: input::session_hash(&session)?,
             character: optional_id(character)?,
@@ -168,7 +169,17 @@ async fn key_or_session(state: &Accounts, db: &Database, form: Form) -> Result<R
                 appearance,
                 mount,
                 weapon,
+                identity,
             },
+        },
+        Form::Identity {
+            session,
+            character,
+            identity,
+        } => Request::Identity {
+            session: input::session_hash(&session)?,
+            character: optional_id(character)?,
+            identity,
         },
         _ => return Err(Failure::Invalid),
     };
@@ -224,13 +235,15 @@ fn finish(state: &Accounts, reply: Reply, session: Option<String>) -> Result<Res
         Reply::SignedIn {
             character,
             appearance,
+            custom_look,
             previous,
         } => {
             let session = session.ok_or(Failure::Unavailable)?;
             (
                 json(
                     StatusCode::OK,
-                    serde_json::json!({"session":session,"appearance":appearance,"character":character.to_string()}),
+                    serde_json::json!({"session":session,"appearance":appearance,
+                        "character":character.to_string(),"custom_look":custom_look}),
                 ),
                 previous,
             )
@@ -265,10 +278,16 @@ fn onboarding_json(onboarding: &crate::persistence::accounts::Onboarding) -> ser
             "step_cm": stats.step_cm,
         })
     });
+    // ADR-0047: the stored recipe and revision, never a new choice the request carried.
+    let identity = onboarding.identity.map(|identity| {
+        serde_json::json!({"recipe": identity.recipe.to_hex(), "revision": identity.revision})
+    });
     serde_json::json!({
         "state": if onboarding.required { "required" } else { "completed" },
         "character": onboarding.character.to_string(),
         "receipt": receipt,
+        "identity": identity,
+        "identity_setup": onboarding.identity_setup.key(),
     })
 }
 

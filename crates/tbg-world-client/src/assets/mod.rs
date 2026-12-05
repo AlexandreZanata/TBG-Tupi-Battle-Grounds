@@ -34,6 +34,7 @@ pub struct AssetRegistryPlugin;
 impl Plugin for AssetRegistryPlugin {
     fn build(&self, app: &mut App) {
         surfaces::install(app);
+        crate::appearance::install(app);
         app.init_asset::<catalog::RegistryAsset>()
             .add_systems(Update, (blink::bind, blink::animate).chain())
             .init_asset_loader::<catalog::RegistryLoader>()

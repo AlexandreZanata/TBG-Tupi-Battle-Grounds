@@ -1,16 +1,13 @@
-//! Shared Frontier HUD color tokens and i18n formatting bridges (`ADR-0030`).
+//! Shared HUD palette and i18n formatting bridges.
 
 use bevy::prelude::*;
 
 use crate::game::{ClientStatus, i18n};
 
-pub(in crate::game) const PANEL_BG: Color = Color::srgba(0.066, 0.085, 0.076, 0.96);
-pub(in crate::game) const CARD_BG: Color = Color::srgb(0.15, 0.17, 0.14);
-pub(in crate::game) const PANEL_BORDER: Color = Color::srgb(0.60, 0.49, 0.32);
-pub(in crate::game) const TEXT_IVORY: Color = Color::srgb(0.96, 0.93, 0.84);
-pub(in crate::game) const TEXT_MUTED: Color = Color::srgb(0.76, 0.77, 0.69);
-pub(in crate::game) const TEXT_GOLD: Color = Color::srgb(0.98, 0.80, 0.46);
-pub(super) const HP_FILL: Color = Color::srgb(0.68, 0.20, 0.15);
+pub(in crate::game) use crate::frontier_ui::{
+    BRONZE as PANEL_BORDER, CARD as CARD_BG, GOLD_BRIGHT as TEXT_GOLD, IVORY as TEXT_IVORY,
+    SECONDARY as TEXT_MUTED, SURFACE as PANEL_BG,
+};
 pub(super) const HP_BG: Color = Color::srgb(0.20, 0.12, 0.10);
 pub(super) const READY_FILL: Color = Color::srgb(0.45, 0.77, 0.64);
 pub(super) const RELOAD_FILL: Color = Color::srgb(0.90, 0.66, 0.33);

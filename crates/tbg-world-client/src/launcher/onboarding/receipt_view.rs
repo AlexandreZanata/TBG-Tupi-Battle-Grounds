@@ -11,9 +11,6 @@ use crate::{
 };
 use bevy::prelude::*;
 
-const GENE_TRACK: Color = Color::srgb(0.18, 0.15, 0.12);
-const GENE_FILL: Color = Color::srgb(0.50, 0.74, 0.56);
-
 /// Draw the receipt; returns the caption of the button that continues to the session page.
 pub(super) fn draw(
     c: &mut Commands,
@@ -27,6 +24,7 @@ pub(super) fn draw(
         for (name, value) in text::genes(l).into_iter().zip(receipt.genes) {
             gene(c, p, name, value, f);
         }
+        divider(c, p);
         stats(c, p, receipt, l, f);
     }
     w(l, "Continue", "Continuar")
@@ -65,9 +63,9 @@ fn gene(c: &mut Commands, p: Entity, name: &str, value: u8, f: &UiFont) {
             ChildOf(p),
         ))
         .id();
-    let caption = label(c, line, name, 13., INK, f);
+    let caption = label(c, line, name, 14., INK, f);
     c.entity(caption).insert(Node {
-        width: px(104),
+        width: px(114),
         flex_shrink: 0.,
         ..default()
     });
@@ -75,12 +73,12 @@ fn gene(c: &mut Commands, p: Entity, name: &str, value: u8, f: &UiFont) {
         .spawn((
             Node {
                 flex_grow: 1.,
-                height: px(8),
+                height: px(9),
                 overflow: Overflow::clip(),
                 border_radius: BorderRadius::all(px(4)),
                 ..default()
             },
-            BackgroundColor(GENE_TRACK),
+            BackgroundColor(FIELD),
             ChildOf(line),
         ))
         .id();
@@ -91,10 +89,10 @@ fn gene(c: &mut Commands, p: Entity, name: &str, value: u8, f: &UiFont) {
             border_radius: BorderRadius::all(px(4)),
             ..default()
         },
-        BackgroundColor(GENE_FILL),
+        BackgroundColor(SUCCESS),
         ChildOf(track),
     ));
-    let number = label(c, line, &value.to_string(), 13., MUTED, f);
+    let number = label(c, line, &value.to_string(), 14., INK, f);
     c.entity(number).insert(Node {
         width: px(30),
         flex_shrink: 0.,
@@ -122,8 +120,8 @@ fn stats(c: &mut Commands, p: Entity, r: &Receipt, l: Locale, f: &UiFont) {
     ] {
         let line_row = row(c, p);
         for (caption, value) in line {
-            label(c, line_row, caption, 12., MUTED, f);
-            label(c, line_row, &value, 14., INK, f);
+            label(c, line_row, caption, 14., MUTED, f);
+            label(c, line_row, &value, 16., INK, f);
         }
     }
     if let Some(look) = r.appearance.and_then(|i| LOOKS.get(i)) {

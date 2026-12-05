@@ -32,6 +32,8 @@ pub(crate) const GEAR: u8 = 0x90;
 /// ECO06 wire 1.19: the recipient's life and record; a page of the wanted board.
 pub(crate) const LIFE: u8 = 0x91;
 pub(crate) const WANTED: u8 = 0x92;
+/// ADR-0047 wire 1.20: one entity's appearance recipe at a revision.
+pub(crate) const APPEARANCE: u8 = 0x93;
 pub(crate) const STABLE: u8 = 0x8b;
 const MIN_ROW_LEN: usize = 11;
 const MAX_HP: u16 = 10_000;
@@ -59,6 +61,60 @@ pub enum ServerMsg {
     Gear(crate::GearView),
     Life(crate::LifeView),
     Wanted(crate::WantedView),
+    /// A custom-look entity's recipe (1.20, ADR-0047); never part of a snapshot.
+    Appearance(AppearanceNotice),
+}
+
+/// The recipe behind an `APPEARANCE_CUSTOM` row, for the entity its snapshot rows name.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct AppearanceNotice {
+    pub entity_id: u64,
+    pub entity_generation: u64,
+    /// Starts at 1 and grows when the stored look changes.
+    pub revision: u32,
+    /// A schema 1 `CharacterAppearance`, checked structurally; the catalog limits are the
+    /// receiver's to apply.
+    pub recipe: [u8; tbg_world_core::APPEARANCE_BYTES],
+}
+
+/// Postcard serializes arrays of at most 32 elements; the recipe travels as two fixed groups.
+const RECIPE_HEAD: usize = 32;
+
+impl AppearanceNotice {
+    fn encode(&self, writer: &mut Writer) -> Result<(), WireError> {
+        writer.append(&(self.entity_id, self.entity_generation, self.revision))?;
+        let mut head = [0; RECIPE_HEAD];
+        let mut tail = [0; tbg_world_core::APPEARANCE_BYTES - RECIPE_HEAD];
+        head.copy_from_slice(&self.recipe[..RECIPE_HEAD]);
+        tail.copy_from_slice(&self.recipe[RECIPE_HEAD..]);
+        writer.append(&head)?;
+        writer.append(&tail)
+    }
+
+    fn decode(reader: &mut Reader<'_>) -> Result<Self, WireError> {
+        let (entity_id, entity_generation, revision): (u64, u64, u32) = reader.take()?;
+        let head: [u8; RECIPE_HEAD] = reader.take()?;
+        let tail: [u8; tbg_world_core::APPEARANCE_BYTES - RECIPE_HEAD] = reader.take()?;
+        let mut recipe = [0; tbg_world_core::APPEARANCE_BYTES];
+        recipe[..RECIPE_HEAD].copy_from_slice(&head);
+        recipe[RECIPE_HEAD..].copy_from_slice(&tail);
+        Ok(Self {
+            entity_id,
+            entity_generation,
+            revision,
+            recipe,
+        })
+    }
+
+    fn validate(&self) -> Result<(), WireError> {
+        require_nonzero(&[self.entity_id, self.entity_generation])?;
+        if self.revision == 0 {
+            return Err(WireError::InvalidAppearance);
+        }
+        tbg_world_core::CharacterAppearance::decode(&self.recipe)
+            .map(|_| ())
+            .map_err(|_| WireError::InvalidAppearance)
+    }
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
@@ -125,6 +181,8 @@ pub struct EntityRow {
     /// Bits 0–1 PvP state; ECO05 bits 2–4 the ridden or parked dinosaur's saddle visual and
     /// bits 5–7 its body armor visual (0 none).
     pub pvp_flags: u8,
+    /// 0..=2 a legacy baked human, 3 (`APPEARANCE_CUSTOM`, 1.20) a recipe from an appearance
+    /// notice; bit 0x80 lets a development character use its saved local look.
     pub appearance: u8,
     /// A creature's or ridden dinosaur's level; zero when none is shown (ADR-0035).
     pub level: u16,
@@ -298,6 +356,7 @@ pub fn encode_server(message: &ServerMsg) -> Result<Vec<u8>, WireError> {
         ServerMsg::Stable(_) => (STABLE, MAX_CONTROL_FRAME),
         ServerMsg::FarmNotice(_) => (FARM_NOTICE, MAX_CONTROL_FRAME),
         ServerMsg::RewardNotice(_) => (REWARD_NOTICE, MAX_CONTROL_FRAME),
+        ServerMsg::Appearance(_) => (APPEARANCE, MAX_CONTROL_FRAME),
     };
     let mut writer = Writer::new(opcode, limit);
     match message {
@@ -325,6 +384,7 @@ pub fn encode_server(message: &ServerMsg) -> Result<Vec<u8>, WireError> {
         ServerMsg::Stable(view) => view.encode(&mut writer)?,
         ServerMsg::FarmNotice(notice) => writer.append(notice)?,
         ServerMsg::RewardNotice(notice) => notice.encode(&mut writer)?,
+        ServerMsg::Appearance(notice) => notice.encode(&mut writer)?,
     }
     Ok(writer.finish())
 }
@@ -365,6 +425,7 @@ pub fn decode_server(bytes: &[u8]) -> Result<ServerMsg, WireError> {
         STABLE => ServerMsg::Stable(crate::StableView::decode(&mut reader)?),
         FARM_NOTICE => ServerMsg::FarmNotice(reader.take()?),
         REWARD_NOTICE => ServerMsg::RewardNotice(RewardNotice::decode(&mut reader)?),
+        APPEARANCE => ServerMsg::Appearance(AppearanceNotice::decode(&mut reader)?),
         _ => return Err(WireError::UnknownOpcode),
     };
     reader.finish()?;
@@ -382,6 +443,7 @@ impl ServerMsg {
                 require_nonzero(&[notice.source_epoch, notice.destination_region_id])
             }
             Self::RewardNotice(notice) => notice.validate(),
+            Self::Appearance(notice) => notice.validate(),
             Self::Forage(view) => view.validate(),
             Self::Vault(view) => view.validate(),
             Self::Market(view) => view.validate(),
@@ -484,7 +546,7 @@ impl EntityRow {
         if self.action > MAX_ACTION {
             return Err(WireError::InvalidAction);
         }
-        if (self.appearance & 0x7f) > 2
+        if (self.appearance & !crate::LOCAL_APPEARANCE_PREFERENCE) > crate::APPEARANCE_CUSTOM
             || (self.weapon_id > crate::client::MAX_WEAPON_ID && self.weapon_id != u8::MAX)
         {
             return Err(WireError::InvalidOrdinal);

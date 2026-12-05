@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "id": "identity_hair_short_curls",
+  "template": "identity_module_v1",
+  "seed": 4504,
+  "module": {
+    "kind": 0,
+    "style": 6
+  },
+  "placeholder": false
+}

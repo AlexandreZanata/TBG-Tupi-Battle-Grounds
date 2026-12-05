@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "id": "identity_hair_ponytail",
+  "template": "identity_module_v1",
+  "seed": 4518,
+  "module": {
+    "kind": 0,
+    "style": 20
+  },
+  "placeholder": false
+}

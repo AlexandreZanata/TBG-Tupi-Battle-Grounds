@@ -244,8 +244,11 @@ def _folds(n, x, y, z, marks):
     return n.math("ADD", belt_folds, creases)
 
 
-def skin_material(appearance, marks, seed):
-    """`marks` holds warped landmark heights and points (see __init__._landmarks)."""
+def skin_material(appearance, marks, seed, skin_weight=False):
+    """`marks` holds warped landmark heights and points (see __init__._landmarks).
+
+    `skin_weight` bakes the skin weight instead of the colour: 1 on skin, 0 on cloth and leather (ART-016 mask).
+    Outfit 6, the Living Identity starter, is a plain belted tunic over trousers and boots."""
     material = bpy.data.materials.new("Human SR sculpt")
     material.use_nodes = True
     n = Nodes(material)
@@ -282,7 +285,7 @@ def skin_material(appearance, marks, seed):
                                                              n.math("MULTIPLY", n.math("SUBTRACT", zr, 1.21), 0.55)),
                                           0.02))
     # The scout (outfit 2) wears no chest strap: a strap between the breasts is the cliche she avoids.
-    strap = 0.0 if outfit == 2 else 1.0
+    strap = 0.0 if outfit in (2, 6) else 1.0
     bandolier = n.math("MULTIPLY", n.math("MULTIPLY", tunic, n.ramp(diag_dist, 0.028, 0.020)), strap)
     # Lower hip-wrap skirt cloth with distinct darker weathered earth tone below belt.
     wrap = n.math("MULTIPLY", tunic, n.ramp(z, marks["belt_z"], marks["belt_z"] - 0.015))
@@ -345,6 +348,9 @@ def skin_material(appearance, marks, seed):
     skin = _color(appearance, "skin")
     base = n.mix(n.math("MULTIPLY", blotch, 0.22), skin, tuple(v * 0.84 for v in skin[:3]) + (1.0,))
     base = n.mix(n.math("MULTIPLY", pores, 0.10), base, tuple(v * 0.90 for v in skin[:3]) + (1.0,))
+    if outfit == 6:
+        # The plain starter has no shin wraps, bracers, arm band or face paint (paint is an overlay layer).
+        shins = bracers = armband = cheeks = 0.0
     base = n.mix(n.math("MULTIPLY", cheeks, 0.85), base, _color(appearance, "paint"))
     base = n.mix(n.math("MULTIPLY", armband, 0.82), base, _color(appearance, "paint"))
 
@@ -383,11 +389,12 @@ def skin_material(appearance, marks, seed):
     base, fabric, hide = wardrobe.surface(n, outfit, base, coords, xr, yr, zr, appearance, reference, bandolier,
                                           cloth_grain)
     base, wear, legwear = _legwear(n, base, xr, yr, zr, reference, outfit, coords, offset)
-    n.link(base, shader.inputs["Base Color"])
-
     cloth = n.math("MAXIMUM", n.math("MAXIMUM", tunic, n.math("MAXIMUM", hem, neckline)), fabric)
     worn = n.math("MAXIMUM", n.math("MAXIMUM", n.math("MAXIMUM", belt, bandolier), hide),
                   n.math("MAXIMUM", bracers, n.math("MAXIMUM", shins, sandals)))
+    if skin_weight:
+        base = n.math("SUBTRACT", 1.0, n.math("MAXIMUM", cloth, worn))
+    n.link(base, shader.inputs["Base Color"])
     # Calibrated non-plastic PBR roughness: skin with a soft sheen (0.62-0.70), matte woven cloth and
     # cotton (0.84-0.94), oiled and worn leather (0.48-0.66), silky matte hair (0.68), glossy cornea (0.08).
     rough = n.math("MULTIPLY_ADD", pores, 0.08, 0.62)

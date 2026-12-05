@@ -594,3 +594,36 @@ Stat panels show each body's physics profile mass from the shared catalog (`game
 | Target plate while following an explorer | Sub-line "{weapon} · Peso 460 kg", then the follow hint on its own line; the plate grows one line | Pending capture | Pending | Pending (web phase deferred) |
 | Dinosaur attributes panel (K) | Sixth line, after quality and rarity: "Peso 380 kg  ·  com explorador 460 kg" | Pending capture | Pending | Pending (web phase deferred) |
 | Crest vitals block | Muted status entry between the combat timer and the healing hints: "Peso 80 kg" on foot, "Peso 80 kg  ·  com montaria 460 kg" while riding; it wraps with the other status entries | Pending capture | Pending | Pending (web phase deferred) |
+
+## Ancestral Frontier UI
+
+[Design system and scope](ANCESTRAL-FRONTIER.md) ·
+[Native validation and captures](../evidence/ANCESTRAL-FRONTIER-UI.md)
+
+| Case | Shared presentation and interaction | Linux reference | Windows |
+| --- | --- | --- | --- |
+| Configuration | A dark modal with side navigation, four direct graphics cards, persistent settings, visible close action and keyboard focus. | Graphics at 720p and 1080p. Audio and camera tabs, Low preference save and closing with Esc exercised at 720p. | Pending. |
+| Field HUD and cartography | Separate health and portrait cards, live experience, actual equipped weapon art, and a north-up minimap and full atlas with the existing region and navigation data. | Capital HUD and atlas observed at 720p and 1080p. Other regions and route execution pending. | Pending. |
+| Field dialogs and inventory | Common field surfaces and control hierarchy for city counters, inventory, mount views and explorer equipment. Merchandise uses white backing with larger icons for selected goods and recipe outputs. | Market purchase and barter panels, Forge recipes, and the satchel observed at 720p. Remaining counters and completed transactions pending. | Pending. |
+| From startup to world entry | Native home, account and first explorer setup share the same palette, typography and shipped preview assets. Existing account state and window actions determine each screen. | Home, sign-in and the unavailable-account state at 720p. Successful registration and first explorer setup pending. | Pending. |
+| Character creator (ADR-0047) | The first onboarding page. A six-tab strip (Corpo, Rosto, Cabelo, Pele, Identidade, Confirmação) stays above the scrolling panel body. Choices are wrapping chips (paints carry a pigment dot), colors are 34 px swatches, and each slider row has its name, −, an 8 px gold-on-border rail, + and a right-aligned readout (metres for height, signed offsets for face sliders). Dragging or arrow keys move the fill and readout in place without redrawing the panel. Over the portrait, a toolbar above the footer holds Frente, Lado, Costas, Rosto, Corpo inteiro, Comparar (with Limpar once a snapshot exists) and a turn-and-zoom hint. The portrait wears the draft from the parametric family; dragging on the left half turns it with eased yaw and the wheel zooms within 0.55–1.35. Confirmação lists the choices and two notices: permanent parts in gold and barber-changeable parts in grey. | Linux is the reference. Capture pending the `identity_human` assets. | Pending verification. |
+| One-time customization and recorded look (ADR-0047) | While the server reports `identity_setup: available`, the account page shows a selectable card, "Personalizar explorador ›" with a one-line note, below Jogar online. It opens the creator titled "Personalize seu explorador"; its last button reads "Salvar minha aparência". A recorded look replaces the roster human on the main menu, settings and account portrait. | Linux is the reference. Capture pending the `identity_human` assets and a server with a legacy account. | Pending verification. |
+
+Capture the configuration tabs, account and explorer flow, counter scrolling
+and both map scales at 1280 × 720 and 1920 × 1080. Compare the same locale,
+aspect ratio, effective graphics profile and authoritative scenario across
+the native targets. Record more sizes if wrapping or layout differs.
+
+## Living identity in the world (ADR-0047)
+
+[Character creator](../gameplay/CHARACTER-CREATOR.md) · [ART-016](../assets/contracts/ART-016-parametric-human.md)
+
+| Case | Shared presentation and interaction | Linux reference | Windows |
+| --- | --- | --- | --- |
+| Custom explorer body | An explorer with a recorded look renders the `identity_human` family. Height scales the whole skeleton from the ground, leg proportion lengthens thighs and shins, and the body and face sliders bake into the mesh once per look. Collider, hitbox, speed and reach stay those of every human. | Pending captures of short, tall, thin, heavy and muscular bodies at 1280 × 720. | Pending verification. |
+| Skin, face and markings | One skin material per look: tone, lip and iris colour from the catalog, and brows, stubble, scalp, scar, paint, tattoo, freckles and wrinkles as layers over the skin. A failed layer texture renders the body without overlays instead of blocking it. | Pending captures of all 16 tones and each layer kind. | Pending verification. |
+| Hair and beard | Hair and beard modules follow the body's joints and take the catalog hair colour. Shaved styles and "no beard" show no module. | Pending captures of the 24 styles and 12 beards. | Pending verification. |
+| Motion and stride | Every clip plays on every body. The pelvis keeps ground contact at any height, and stride scales with leg length so feet do not slide. | Pending walk, run, aim and rest captures on the shortest and tallest bodies. | Pending verification. |
+| Mounted explorer and weapons | The saddle seat, mount and dismount landing, aim origin, weapon rest carries and arm clearance follow the body's size and waist girth. | Pending captures on each mount with each weapon family. | Pending verification. |
+| Other players | Other players' custom looks arrive once per view entry and revision, outside movement snapshots, and render the same way as the local explorer. Without a recorded look the legacy roster human shows. | Two native clients on a loopback world: on foot, mounted, after a client restart and after an authority restart ([live captures](../evidence/media/origins-living-identity/live/)). | Pending verification. |
+| Explorer card portrait | A custom explorer's card shows its own look, rendered once into a 224 × 256 image with the roster portraits' head-and-shoulders three-quarter framing, transparent background, key and fill light and the world camera's ACES tonemapping. Legacy explorers keep their pre-rendered portrait. During a region change the portrait stays until the look is sent again. | First connection, client restart and cold shader cache captured on Linux; light levels lowered after the first capture, recapture pending. | Pending verification. |

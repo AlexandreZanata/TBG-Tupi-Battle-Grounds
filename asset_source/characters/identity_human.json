@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "id": "identity_human",
+  "template": "identity_human_v1",
+  "seed": 4401,
+  "placeholder": false,
+  "definitions": []
+}

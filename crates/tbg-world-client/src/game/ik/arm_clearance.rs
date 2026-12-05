@@ -105,6 +105,16 @@ pub(in crate::game) struct Surroundings<'a> {
     pub body_id: &'a str,
     /// The mount's torso and neck in world space while seated.
     pub mount: [Option<Capsule>; 2],
+    /// Scale of the measured volumes in each bone's frame (+Y along the bone): the body's size,
+    /// with its girth across (ADR-0047), so a heavier or taller look keeps the weapon clear.
+    pub fit: Vec3,
+}
+
+impl Surroundings<'_> {
+    /// A bone's world frame with the volumes' fit folded in, for `place_body`.
+    pub(in crate::game) fn frame(&self, bone: GlobalTransform) -> GlobalTransform {
+        bone * Transform::from_scale(self.fit)
+    }
 }
 
 impl ArmGuard {
@@ -143,7 +153,7 @@ impl ArmGuard {
         world: impl Fn(Entity) -> Option<GlobalTransform> + Copy,
     ) -> Option<Self> {
         let body = VOLUMES.body(around.body_id);
-        let world = |bone: Bone| world(bone.entity(bones));
+        let world = |bone: Bone| world(bone.entity(bones)).map(|g| around.frame(g));
         let named = |name: &str| body.iter().find(|c| c.name == name);
         let (own, other) = match side {
             Side::Left => ("_l", "_r"),

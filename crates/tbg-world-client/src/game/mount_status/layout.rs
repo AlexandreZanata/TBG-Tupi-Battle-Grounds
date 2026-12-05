@@ -1,18 +1,12 @@
 //! Draw the attributes panel from the ridden individual's ledger row.
 
+use crate::frontier_ui as theme;
 use bevy::prelude::*;
 use tbg_world_core::content::ContentId;
 use tbg_world_protocol::{INSTANCE_ACTIVE, INSTANCE_SADDLED, MountInstanceRow};
 
 use super::MountStatusState;
 use crate::game::{GameCatalog, GameFrame, body_weight, i18n, settings::SettingsState};
-
-const PANEL: Color = Color::srgba(0.07, 0.06, 0.05, 0.92);
-const BORDER: Color = Color::srgb(0.55, 0.43, 0.25);
-const IVORY: Color = Color::srgb(0.93, 0.89, 0.80);
-const MUTED: Color = Color::srgb(0.70, 0.65, 0.56);
-const GENE_BG: Color = Color::srgb(0.18, 0.15, 0.12);
-const GENE_FILL: Color = Color::srgb(0.50, 0.74, 0.56);
 
 #[derive(Component)]
 pub(super) struct StatusPanel;
@@ -31,41 +25,45 @@ pub(super) struct GeneLabel(usize);
 
 const LINES: usize = 6;
 
-pub(super) fn setup(mut commands: Commands) {
+pub(super) fn setup(mut commands: Commands, assets: Res<AssetServer>, font: Res<i18n::UiFont>) {
     let panel = commands
         .spawn((
             StatusPanel,
             crate::game::map::GameplayHud,
             Node {
                 position_type: PositionType::Absolute,
-                top: px(96),
-                right: px(18),
-                width: px(300),
+                top: vh(43.),
+                right: vw(1.65),
+                width: px(320),
                 flex_direction: FlexDirection::Column,
-                row_gap: px(5),
+                row_gap: px(6),
                 padding: UiRect::axes(px(14), px(12)),
                 border: UiRect::all(px(1.5)),
-                border_radius: BorderRadius::all(px(6)),
+                border_radius: theme::radius(),
                 display: Display::None,
                 ..default()
             },
-            BackgroundColor(PANEL),
-            BorderColor::all(BORDER),
+            BackgroundColor(theme::SURFACE),
+            BorderColor::all(theme::BRONZE),
         ))
         .id();
     commands.spawn((
         StatusTitle,
         Text::new(""),
-        TextFont::from_font_size(15.0),
-        TextColor(IVORY),
+        TextFont::from_font_size(22.).with_font(theme::title_font(&assets)),
+        TextColor(theme::IVORY),
         ChildOf(panel),
     ));
     for line in 0..LINES {
         commands.spawn((
             StatusLine(line),
             Text::new(""),
-            TextFont::from_font_size(12.5),
-            TextColor(if line == 0 { MUTED } else { IVORY }),
+            i18n::ui_text_font(&font, 14.),
+            TextColor(if line == 0 {
+                theme::SECONDARY
+            } else {
+                theme::IVORY
+            }),
             ChildOf(panel),
         ));
     }
@@ -73,19 +71,19 @@ pub(super) fn setup(mut commands: Commands) {
         commands.spawn((
             GeneLabel(gene),
             Text::new(""),
-            TextFont::from_font_size(11.5),
-            TextColor(MUTED),
+            i18n::ui_text_font(&font, 13.),
+            TextColor(theme::SECONDARY),
             ChildOf(panel),
         ));
         let track = commands
             .spawn((
                 Node {
                     width: percent(100),
-                    height: px(6),
+                    height: px(7),
                     border_radius: BorderRadius::all(px(3)),
                     ..default()
                 },
-                BackgroundColor(GENE_BG),
+                BackgroundColor(theme::ELEVATED),
                 ChildOf(panel),
             ))
             .id();
@@ -97,7 +95,7 @@ pub(super) fn setup(mut commands: Commands) {
                 border_radius: BorderRadius::all(px(3)),
                 ..default()
             },
-            BackgroundColor(GENE_FILL),
+            BackgroundColor(theme::SUCCESS),
             ChildOf(track),
         ));
     }
@@ -224,16 +222,16 @@ pub(super) fn update(
     frame: Res<GameFrame>,
     catalog: Res<GameCatalog>,
     settings: Res<SettingsState>,
-    mut panel: Query<(&mut Node, &mut BorderColor), With<StatusPanel>>,
-    mut title: Query<
-        (&mut Text, &mut TextColor),
-        (With<StatusTitle>, Without<StatusLine>, Without<GeneLabel>),
+    mut panel: Query<&mut Node, With<StatusPanel>>,
+    mut title: Query<&mut Text, (With<StatusTitle>, Without<StatusLine>, Without<GeneLabel>)>,
+    mut lines_ui: Query<
+        (&StatusLine, &mut Text, &mut TextColor),
+        (Without<StatusTitle>, Without<GeneLabel>),
     >,
-    mut lines_ui: Query<(&StatusLine, &mut Text), (Without<StatusTitle>, Without<GeneLabel>)>,
     mut labels: Query<(&GeneLabel, &mut Text), (Without<StatusTitle>, Without<StatusLine>)>,
     mut bars: Query<(&GeneBar, &mut Node), Without<StatusPanel>>,
 ) {
-    let Ok((mut node, mut border)) = panel.single_mut() else {
+    let Ok(mut node) = panel.single_mut() else {
         return;
     };
     let row = ridden(&frame).filter(|_| state.open);
@@ -246,20 +244,21 @@ pub(super) fn update(
         return;
     };
     let pt = settings.active_locale() == i18n::Locale::PtBr;
-    *border = BorderColor::all(rarity_color(row.rarity));
-    if let Ok((mut text, mut color)) = title.single_mut() {
+    if let Ok(mut text) = title.single_mut() {
         let heading = if pt {
-            "Atributos do dinossauro"
+            "Atributos do dinossauro [K]"
         } else {
-            "Dinosaur attributes"
+            "Dinosaur attributes [K]"
         };
         if text.0 != heading {
             text.0 = heading.to_owned();
         }
-        color.0 = rarity_color(row.rarity);
     }
     let texts = lines(&frame, &catalog, pt, &row);
-    for (line, mut text) in &mut lines_ui {
+    for (line, mut text, mut color) in &mut lines_ui {
+        if line.0 == LINES - 1 {
+            color.set_if_neq(TextColor(rarity_color(row.rarity)));
+        }
         if text.0 != texts[line.0] {
             text.0 = texts[line.0].clone();
         }

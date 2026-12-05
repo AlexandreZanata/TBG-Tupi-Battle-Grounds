@@ -4,6 +4,10 @@ use super::ContentFile;
 
 pub const SHIPPED_DEFINITIONS: &[ContentFile<'static>] = &[
     ContentFile {
+        path: "appearance/catalog.json",
+        bytes: include_bytes!("appearance/catalog.json"),
+    },
+    ContentFile {
         path: "attacks/contact-strike.json",
         bytes: include_bytes!("attacks/contact-strike.json"),
     },

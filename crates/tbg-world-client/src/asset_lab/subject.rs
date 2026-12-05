@@ -253,6 +253,7 @@ pub(super) fn respawn_subjects(
         let centered = offset - Vec3::new(1.0, 0.0, 1.0) * (side as f32 - 1.0) * spacing * 0.5;
         let transform = base.with_translation(base.translation + centered);
         let entity = spawn_asset(&mut commands, id.clone(), transform);
+        super::look::wear(&mut commands, entity, options.look, index);
         if state.lod != 0 {
             request_lod(&mut commands, entity, state.lod);
         }
@@ -313,6 +314,7 @@ fn seat_subjects(
             Vec3::new((index % side) as f32, 0.0, (index / side) as f32) * options.spacing_m;
         let at = base.with_translation(base.translation + offset);
         if let Some((mount, rider)) = crate::game::lab_mount::seat(commands, &seating, at) {
+            super::look::wear(commands, rider, options.look, index);
             state.mounts.push(mount);
             state.subjects.push(rider);
         }
@@ -350,8 +352,9 @@ pub(super) fn drive_animation(
     mut state: ResMut<LabState>,
     instances: Query<&AssetInstance>,
     mut requests: Query<&mut AnimationRequest>,
-    mut clock: ResMut<crate::game::lab_motion::LabClock>,
-    timeline: Res<crate::game::lab_motion::LabTimeline>,
+    // Only the Pose Lab installs the clock and timeline; the plain lab runs without them.
+    clock: Option<ResMut<crate::game::lab_motion::LabClock>>,
+    timeline: Option<Res<crate::game::lab_motion::LabTimeline>>,
 ) {
     let settled = !state.subjects.is_empty()
         && state.subjects.iter().all(|entity| {
@@ -371,9 +374,13 @@ pub(super) fn drive_animation(
     } else {
         0.0
     };
-    clock.0 = state.settled_seconds;
+    if let Some(mut clock) = clock {
+        clock.0 = state.settled_seconds;
+    }
     let states = animation_states(&catalog, &state);
-    let scripted = crate::game::lab_timeline::clip_at(&timeline.0, state.settled_seconds);
+    let scripted = timeline.and_then(|timeline| {
+        crate::game::lab_timeline::clip_at(&timeline.0, state.settled_seconds)
+    });
     let Some(wanted) = scripted
         .as_ref()
         .filter(|name| states.contains(name))
@@ -408,7 +415,11 @@ pub(super) fn measure(
     options: Res<LabOptions>,
     children: Query<&Children>,
     meshes: Res<Assets<Mesh>>,
-    rendered: Query<(&Mesh3d, Option<&MeshMaterial3d<StandardMaterial>>)>,
+    rendered: Query<(
+        &Mesh3d,
+        Option<&MeshMaterial3d<StandardMaterial>>,
+        Option<&MeshMaterial3d<crate::appearance::SkinMaterial>>,
+    )>,
     skinned: Query<&SkinnedMesh>,
 ) {
     let smoothed = |path| {
@@ -443,9 +454,12 @@ pub(super) fn measure(
             if let Ok(skin) = skinned.get(entity) {
                 joints.extend(skin.joints.iter().copied());
             }
-            if let Ok((mesh, material)) = rendered.get(entity) {
+            if let Ok((mesh, material, skin)) = rendered.get(entity) {
                 if let Some(material) = material {
-                    materials.insert(material.0.id());
+                    materials.insert(material.0.id().untyped());
+                }
+                if let Some(skin) = skin {
+                    materials.insert(skin.0.id().untyped());
                 }
                 if let Some(mesh) = meshes.get(&mesh.0) {
                     observed.mesh_primitives += 1;

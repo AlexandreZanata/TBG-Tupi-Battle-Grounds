@@ -1,18 +1,16 @@
 //! Reusable launcher controls, typography and interaction feedback.
 
 use super::{Choice, account::wording as w, form::Form};
-use crate::game::i18n::{self, UiFont};
+use crate::{
+    frontier_ui::{self, CARD, ELEVATED, SELECTED},
+    game::i18n::{self, UiFont},
+};
 use bevy::{prelude::*, ui::RelativeCursorPosition};
 
-pub(super) const INK: Color = Color::srgb(0.95, 0.91, 0.84);
-pub(super) const MUTED: Color = Color::srgb(0.72, 0.74, 0.68);
-pub(super) const GOLD: Color = Color::srgb(0.84, 0.71, 0.47);
-pub(super) const EDGE: Color = Color::srgb(0.43, 0.35, 0.23);
-const SURFACE: Color = Color::srgb(0.115, 0.15, 0.12);
-const PRIMARY: Color = Color::srgb(0.17, 0.31, 0.19);
-pub(super) const FIELD: Color = Color::srgb(0.055, 0.077, 0.064);
-pub(super) const DANGER: Color = Color::srgb(1., 0.70, 0.48);
-pub(super) const SUCCESS: Color = Color::srgb(0.62, 0.86, 0.58);
+pub(super) use crate::frontier_ui::{
+    BORDER, BRONZE as EDGE, DANGER, DEEP as FIELD, GOLD, GOLD_BRIGHT, IVORY as INK,
+    SECONDARY as MUTED, SUCCESS,
+};
 
 #[derive(Component)]
 pub(super) struct Tooltip;
@@ -46,7 +44,7 @@ pub(super) fn row(c: &mut Commands, p: Entity) -> Entity {
     c.spawn((
         Node {
             width: percent(100),
-            column_gap: px(8),
+            column_gap: px(10),
             flex_wrap: FlexWrap::Wrap,
             row_gap: px(5),
             align_items: AlignItems::Center,
@@ -57,7 +55,14 @@ pub(super) fn row(c: &mut Commands, p: Entity) -> Entity {
     .id()
 }
 
-fn control(c: &mut Commands, p: Entity, action: Choice, primary: bool, node: Node) -> Entity {
+/// An interactive surface with button feedback and keyboard order; callers lay out its contents.
+pub(super) fn control(
+    c: &mut Commands,
+    p: Entity,
+    action: Choice,
+    primary: bool,
+    node: Node,
+) -> Entity {
     c.spawn((
         action,
         RelativeCursorPosition::default(),
@@ -67,8 +72,8 @@ fn control(c: &mut Commands, p: Entity, action: Choice, primary: bool, node: Nod
             intensity: 0.,
         },
         node,
-        BorderColor::all(if primary { GOLD } else { EDGE }),
-        BackgroundColor(if primary { PRIMARY } else { SURFACE }),
+        BorderColor::all(if primary { GOLD } else { BORDER }),
+        BackgroundColor(if primary { SELECTED } else { CARD }),
         ChildOf(p),
     ))
     .id()
@@ -88,16 +93,17 @@ pub(super) fn button(
         action,
         primary,
         Node {
-            min_height: px(28),
-            padding: UiRect::axes(px(10), px(4)),
+            min_height: px(34),
+            padding: UiRect::axes(px(12), px(5)),
             border: UiRect::all(px(1)),
+            border_radius: frontier_ui::small_radius(),
             align_items: AlignItems::Center,
             justify_content: JustifyContent::Center,
             flex_shrink: 0.,
             ..default()
         },
     );
-    label(c, id, s, 13., if primary { INK } else { MUTED }, f);
+    label(c, id, s, 14., if primary { GOLD_BRIGHT } else { INK }, f);
 }
 
 /// The page's main action: full width, taller and louder than anything else on the panel.
@@ -109,33 +115,40 @@ pub(super) fn primary(c: &mut Commands, p: Entity, action: Choice, s: &str, f: &
         true,
         Node {
             width: percent(100),
-            min_height: px(42),
+            min_height: px(48),
             margin: UiRect::top(px(6)),
             border: UiRect::all(px(1)),
+            border_radius: frontier_ui::small_radius(),
             align_items: AlignItems::Center,
             justify_content: JustifyContent::Center,
             flex_shrink: 0.,
             ..default()
         },
     );
-    label(c, id, s, 16., INK, f);
+    label(c, id, s, 17., GOLD_BRIGHT, f);
 }
 
 /// A secondary action drawn as text; it gains a surface only under the pointer.
 pub(super) fn link(c: &mut Commands, p: Entity, action: Choice, s: &str, f: &UiFont) {
-    let id = control(
+    let id = flat(
         c,
         p,
         action,
-        false,
         Node {
-            padding: UiRect::axes(px(4), px(3)),
+            padding: UiRect::axes(px(5), px(3)),
             border: UiRect::all(px(1)),
+            border_radius: frontier_ui::small_radius(),
             align_items: AlignItems::Center,
             flex_shrink: 0.,
             ..default()
         },
     );
+    label(c, id, s, 14., GOLD, f);
+}
+
+/// A control without a resting surface or border: it shows only hover and keyboard focus.
+pub(super) fn flat(c: &mut Commands, p: Entity, action: Choice, node: Node) -> Entity {
+    let id = control(c, p, action, false, node);
     c.entity(id).insert((
         ButtonTint {
             primary: false,
@@ -145,7 +158,7 @@ pub(super) fn link(c: &mut Commands, p: Entity, action: Choice, s: &str, f: &UiF
         BackgroundColor(Color::NONE),
         BorderColor::all(Color::NONE),
     ));
-    label(c, id, s, 13., GOLD, f);
+    id
 }
 
 /// Mutually exclusive modes in one full-width strip; the chosen one is filled.
@@ -157,10 +170,11 @@ pub(super) fn segmented(c: &mut Commands, p: Entity, items: &[(Choice, &str, boo
                 padding: UiRect::all(px(3)),
                 column_gap: px(3),
                 border: UiRect::all(px(1)),
+                border_radius: frontier_ui::small_radius(),
                 flex_shrink: 0.,
                 ..default()
             },
-            BorderColor::all(EDGE),
+            BorderColor::all(BORDER),
             BackgroundColor(FIELD),
             ChildOf(p),
         ))
@@ -174,14 +188,21 @@ pub(super) fn segmented(c: &mut Commands, p: Entity, items: &[(Choice, &str, boo
             Node {
                 flex_grow: 1.,
                 flex_basis: px(0),
-                min_height: px(30),
+                min_height: px(36),
+                padding: UiRect::axes(px(4), px(3)),
                 border: UiRect::all(px(1)),
+                border_radius: frontier_ui::small_radius(),
                 align_items: AlignItems::Center,
                 justify_content: JustifyContent::Center,
                 ..default()
             },
         );
-        label(c, id, s, 13., if *on { INK } else { MUTED }, f);
+        let caption = if *on {
+            format!("● {s}")
+        } else {
+            (*s).to_owned()
+        };
+        label(c, id, &caption, 14., if *on { GOLD_BRIGHT } else { INK }, f);
     }
 }
 
@@ -206,9 +227,9 @@ pub(super) fn notice(c: &mut Commands, p: Entity, s: &str, color: Color, f: &UiF
         .spawn((
             Node {
                 width: percent(100),
-                padding: UiRect::axes(px(10), px(7)),
-                margin: UiRect::top(px(4)),
+                padding: UiRect::axes(px(12), px(8)),
                 border: UiRect::left(px(3)),
+                border_radius: frontier_ui::small_radius(),
                 flex_shrink: 0.,
                 ..default()
             },
@@ -217,7 +238,7 @@ pub(super) fn notice(c: &mut Commands, p: Entity, s: &str, color: Color, f: &UiF
             ChildOf(p),
         ))
         .id();
-    label(c, id, s, 13., color, f);
+    label(c, id, s, 14., color, f);
 }
 
 /// A selectable panel the caller fills with its own lines; it shares button feedback and
@@ -231,9 +252,10 @@ pub(super) fn card(c: &mut Commands, p: Entity, action: Choice, selected: bool) 
         Node {
             width: percent(100),
             padding: UiRect::axes(px(12), px(7)),
-            row_gap: px(3),
+            column_gap: px(12),
             border: UiRect::all(px(1)),
-            flex_direction: FlexDirection::Column,
+            border_radius: frontier_ui::small_radius(),
+            align_items: AlignItems::Center,
             flex_shrink: 0.,
             ..default()
         },
@@ -256,17 +278,21 @@ pub(super) fn navigation(
         primary,
         Node {
             width: percent(100),
-            min_height: px(if primary { 54 } else { 41 }),
+            min_height: px(if primary { 56 } else { 44 }),
             padding: UiRect::axes(px(14), px(6)),
             column_gap: px(13),
             border: UiRect::all(px(1)),
+            border_radius: frontier_ui::small_radius(),
             align_items: AlignItems::Center,
             flex_shrink: 0.,
             ..default()
         },
     );
     c.spawn((
-        ImageNode::new(icon),
+        ImageNode {
+            color: if primary { GOLD_BRIGHT } else { GOLD },
+            ..ImageNode::new(icon)
+        },
         Node {
             width: px(20),
             height: px(20),
@@ -275,7 +301,14 @@ pub(super) fn navigation(
         },
         ChildOf(id),
     ));
-    label(c, id, s, if primary { 20. } else { 16. }, INK, f)
+    label(
+        c,
+        id,
+        s,
+        if primary { 20. } else { 16. },
+        if primary { GOLD_BRIGHT } else { INK },
+        f,
+    )
 }
 
 pub(super) fn hover(
@@ -292,7 +325,8 @@ pub(super) fn hover(
 ) {
     let step = 1. - (-18. * time.delta_secs()).exp();
     for (choice, mut tint, cursor, mut surface, mut border) in &mut items {
-        let active = cursor.cursor_over() || form.keyboard == Some(*choice);
+        let focused = form.keyboard == Some(*choice);
+        let active = cursor.cursor_over() || focused;
         let target = if cursor.cursor_over() && mouse.pressed(MouseButton::Left) {
             1.
         } else if active {
@@ -307,20 +341,28 @@ pub(super) fn hover(
             tint.intensity += delta * step;
         }
         if tint.flat {
-            let shade = Color::srgb(0.34, 0.43, 0.27).with_alpha(0.55 * tint.intensity);
-            surface.set_if_neq(BackgroundColor(shade));
-            border.set_if_neq(BorderColor::all(Color::NONE));
+            surface.set_if_neq(BackgroundColor(ELEVATED.with_alpha(tint.intensity)));
+            border.set_if_neq(BorderColor::all(if focused {
+                GOLD_BRIGHT
+            } else {
+                Color::NONE
+            }));
             continue;
         }
-        let base = if tint.primary { PRIMARY } else { SURFACE };
-        surface.set_if_neq(BackgroundColor(
-            base.mix(&Color::srgb(0.34, 0.43, 0.27), tint.intensity),
-        ));
-        border.set_if_neq(BorderColor::all(if active || tint.primary {
+        let (base, hover) = if tint.primary {
+            (SELECTED, ELEVATED.mix(&SELECTED, 0.5))
+        } else {
+            (CARD, ELEVATED)
+        };
+        surface.set_if_neq(BackgroundColor(base.mix(&hover, tint.intensity)));
+        let stroke = if focused {
+            GOLD_BRIGHT
+        } else if active || tint.primary {
             GOLD
         } else {
-            EDGE
-        }));
+            BORDER
+        };
+        border.set_if_neq(BorderColor::all(stroke));
     }
 }
 

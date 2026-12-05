@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "id": "identity_beard_long",
+  "template": "identity_module_v1",
+  "seed": 4524,
+  "module": {
+    "kind": 1,
+    "style": 5
+  },
+  "placeholder": false
+}

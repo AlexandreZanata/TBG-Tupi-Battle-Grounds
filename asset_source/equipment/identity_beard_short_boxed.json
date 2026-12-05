@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "id": "identity_beard_short_boxed",
+  "template": "identity_module_v1",
+  "seed": 4522,
+  "module": {
+    "kind": 1,
+    "style": 3
+  },
+  "placeholder": false
+}

@@ -16,6 +16,7 @@ fn settings_json_roundtrip_preserves_preferences_and_resets_transient_flags() {
             ..Default::default()
         },
         camera_control: 5,
+        section: super::panel::Section::Audio,
         map_button: super::MapButton::Right,
         master_volume: 0.5,
         ambient_volume: 0.4,
@@ -43,6 +44,7 @@ fn settings_json_roundtrip_preserves_preferences_and_resets_transient_flags() {
     );
     assert_eq!(loaded.camera.horizontal_fov_deg, 93.);
     assert_eq!(loaded.camera_control, 0);
+    assert_eq!(loaded.section, super::panel::Section::Graphics);
     assert!(!loaded.open);
     assert_eq!(loaded.locale_changed_seq, 0);
 }

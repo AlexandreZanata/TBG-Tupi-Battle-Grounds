@@ -300,6 +300,7 @@ impl WorldHandle {
                 entitled_weapons: authenticated.entitled_weapons,
                 carriage_revision: authenticated.carriage_revision,
                 appearance: authenticated.appearance,
+                identity: authenticated.identity,
                 account_session: authenticated.account_session,
                 wallet: authenticated.wallet,
                 expires_at,
@@ -316,6 +317,8 @@ impl WorldHandle {
 pub(super) struct Admission {
     pub peer: Option<cutover::Peer>,
     pub appearance: u8,
+    /// ADR-0047: the permanent custom look, if the explorer has one.
+    pub(super) identity: Option<crate::persistence::accounts::StoredIdentity>,
     pub account_session: Option<[u8; 32]>,
     pub(super) stored: StoredCharacter,
     /// ADR-0031: experience of the mounts other than the starter.

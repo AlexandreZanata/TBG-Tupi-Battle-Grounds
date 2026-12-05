@@ -2,6 +2,7 @@
 
 #![forbid(unsafe_code)]
 
+pub mod appearance;
 pub mod collision;
 mod combat;
 pub mod contact;
@@ -19,6 +20,10 @@ mod rng;
 mod spatial;
 mod world;
 
+pub use appearance::{
+    APPEARANCE_BYTES, APPEARANCE_SCHEMA, AppearanceError, AppearanceLimits, BodyFrame,
+    CharacterAppearance,
+};
 pub use collision::{
     BODY_MARGIN_CM, BodyCollider, CollisionCategory, clear_of_bodies, point_clear_of_bodies,
     sweep_and_slide,

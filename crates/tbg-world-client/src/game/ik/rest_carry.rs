@@ -277,7 +277,8 @@ fn placed(
         frames.world(*carrier.body.entities.get(carry.at.as_str())?)?
     };
     Some((
-        socket.transform_point(carry.offset),
+        // A customized body carries at its own size and girth (ADR-0047).
+        socket.transform_point(carry.offset * carrier.around.fit),
         (socket.rotation() * carry.rotation).normalize(),
         socket.rotation(),
     ))
@@ -320,7 +321,7 @@ pub(super) fn clear_weapon(
         return Vec3::ZERO;
     }
     let proxies = ProxyFrames::compose(carrier.bones, frames);
-    let bone = |b: super::volumes::Bone| proxies.bone(b);
+    let bone = |b: super::volumes::Bone| proxies.bone(b).map(|g| carrier.around.frame(g));
     let mut body: Vec<Capsule> = VOLUMES
         .body(carrier.around.body_id)
         .iter()

@@ -6,6 +6,7 @@
 
 mod camera;
 mod capture;
+pub mod look;
 mod overlay;
 mod panel;
 mod subject;
@@ -72,6 +73,8 @@ pub struct LabOptions {
     pub trace_frames: bool,
     /// Pose Lab: a scripted sequence of clip, gait and stroke changes (`game::lab_timeline`).
     pub timeline: Option<String>,
+    /// ADR-0047: the recipe the parametric family's instances wear.
+    pub look: Option<look::LabLook>,
 }
 
 impl Default for LabOptions {
@@ -106,6 +109,7 @@ impl Default for LabOptions {
             play: false,
             trace_frames: false,
             timeline: None,
+            look: None,
         }
     }
 }

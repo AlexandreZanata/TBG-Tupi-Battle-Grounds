@@ -32,6 +32,7 @@ impl Owner {
             let Admission {
                 peer,
                 appearance,
+                identity,
                 account_session,
                 stored,
                 stabled,
@@ -60,7 +61,7 @@ impl Owner {
                     wallet,
                     expires_at,
                     now,
-                    appearance,
+                    (appearance, identity),
                     account_session,
                     peer,
                 )
@@ -87,7 +88,7 @@ impl Owner {
         wallet: Wallet,
         expires_at: CredentialExpiry,
         now: Instant,
-        appearance: u8,
+        (appearance, identity): (u8, Option<crate::persistence::accounts::StoredIdentity>),
         account_session: Option<[u8; 32]>,
         peer: Option<super::cutover::Peer>,
     ) -> Result<Session, AdmitError> {
@@ -190,13 +191,16 @@ impl Owner {
         {
             return Err(AdmitError::InvalidLocation);
         }
-        // A new session receives the belt on its first tick.
+        // A new session receives the belt and the life view on its first tick.
         resident.armory.forget_sent();
+        resident.life.forget_sent();
         let character = stored.character;
         if let Some(previous) = resident.session.replace(state) {
             previous.revoke(CloseReason::Superseded);
         }
-        resident.appearance.attach(appearance, account_session);
+        resident
+            .appearance
+            .attach(appearance, account_session, identity);
         resident.retired_at = None;
         resident.wallet = wallet;
         resident.carriage_revision = resident.carriage_revision.max(carriage_revision);
@@ -623,7 +627,13 @@ impl Owner {
         let appearances = self
             .residents
             .values()
-            .map(|r| (r.handle, r.appearance.wire()))
+            .map(|r| {
+                let look = super::session::Look {
+                    wire: r.appearance.wire(),
+                    custom: r.appearance.custom(),
+                };
+                (r.handle, look)
+            })
             .collect();
         for resident in self.residents.values_mut() {
             let Some(session) = resident.session.as_mut() else {
@@ -634,6 +644,7 @@ impl Owner {
                     let projection = session.publish(region, &self.catalog, &appearances);
                     if matches!(projection, Projection::Published(_)) {
                         session.publish_stable(region, &self.catalog, now);
+                        session.publish_looks(&appearances, now);
                     }
                     projection
                 }

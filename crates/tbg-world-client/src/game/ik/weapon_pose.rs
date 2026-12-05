@@ -249,7 +249,7 @@ impl Plan {
 
 fn trunk_volumes(holder: &Holder, frames: &mut BoneFrames) -> Vec<Capsule> {
     let proxies = ProxyFrames::compose(holder.bones, frames);
-    let world = |bone: super::volumes::Bone| proxies.bone(bone);
+    let world = |bone: super::volumes::Bone| proxies.bone(bone).map(|g| holder.around.frame(g));
     let mut out: Vec<Capsule> = VOLUMES
         .body(holder.around.body_id)
         .iter()
@@ -289,7 +289,7 @@ pub(super) fn rest_cheek(
     );
     let head_overlap = |frames: &mut BoneFrames| {
         let proxies = ProxyFrames::compose(bones, frames);
-        let world = |bone: super::volumes::Bone| proxies.bone(bone);
+        let world = |bone: super::volumes::Bone| proxies.bone(bone).map(|g| around.frame(g));
         let head: Vec<Capsule> = VOLUMES
             .body(around.body_id)
             .iter()

@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "id": "identity_hair_top_knot",
+  "template": "identity_module_v1",
+  "seed": 4517,
+  "module": {
+    "kind": 0,
+    "style": 19
+  },
+  "placeholder": false
+}

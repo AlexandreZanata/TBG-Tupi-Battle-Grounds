@@ -203,6 +203,8 @@ fn snapshot(
         let around = ik::arm_clearance::Surroundings {
             body_id: asset.map_or("human_base", |a| a.id.as_str()),
             mount: volumes,
+            // The motion lab measures the published bodies at their authored size.
+            fit: Vec3::ONE,
         };
         let clearance = bones
             .map(|b| [Side::Left, Side::Right].map(|side| arm_contact(b, &around, side, &globals)));

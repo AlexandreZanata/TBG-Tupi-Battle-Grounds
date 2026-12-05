@@ -8,7 +8,7 @@ use tbg_world_protocol::{DeathSummary, EntityLife};
 use super::text;
 use crate::game::{
     GameFrame,
-    counter_kit::{BAD, INK, MUTED, PAPER, Ui},
+    counter_kit::{BAD, MUTED, PAPER, Ui, dialog},
     hunter_bag::tr,
     i18n::{Locale, UiFont},
     settings::SettingsState,
@@ -76,27 +76,18 @@ pub(super) fn setup(mut commands: Commands) {
 
 fn paint(ui: &mut Ui, root: Entity, death: &DeathSummary) {
     let l = ui.l;
-    let card = ui.node(
-        root,
-        Node {
-            width: px(470),
-            max_width: vw(90.),
-            padding: UiRect::all(px(14)),
-            row_gap: px(6),
-            border: UiRect::all(px(1)),
-            flex_direction: FlexDirection::Column,
-            ..default()
-        },
-        INK,
-    );
+    let card = dialog(ui.cmd, root, 510., 0.);
+    let header = ui.header(card);
+    ui.title(header, tr(l, "Você caiu", "You fell"));
+    ui.button(header, tr(l, "Fechar", "Close"), Some(Dismiss), false);
     let by = if death.by.is_empty() {
         tr(l, "derrotado pela natureza", "brought down by the wild").to_owned()
     } else {
         format!("{} {}", tr(l, "derrotado por", "brought down by"), death.by)
     };
     let title = format!(
-        "{} {}) — {by}.",
-        tr(l, "Você caiu (vida", "You fell (life"),
+        "{} {} · {by}.",
+        tr(l, "Vida", "Life"),
         // The life that ended, counted from 1 as players do.
         death.life.saturating_add(1)
     );
@@ -118,7 +109,6 @@ fn paint(ui: &mut Ui, root: Entity, death: &DeathSummary) {
         "Your weapons lost durability. Your dinosaurs keep the health they had.",
     );
     ui.label(card, note, 11.5, MUTED);
-    ui.button(card, tr(l, "Fechar", "Close"), Some(Dismiss), false);
 }
 
 #[allow(clippy::too_many_arguments)]

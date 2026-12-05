@@ -364,6 +364,7 @@ struct Rider<'a> {
     aim: &'a crate::game::riders::AimTracker,
     body_asset: Option<&'a AssetInstance>,
     living: Option<&'a crate::game::living::Living>,
+    metrics: Option<&'a crate::appearance::BodyMetrics>,
 }
 
 /// Runs in `PostUpdate` after `aim_upper_body` and before `TransformSystems::Propagate`.
@@ -385,6 +386,7 @@ pub(super) fn solve_rider_ik(
         &crate::game::riders::AimTracker,
         Option<&AssetInstance>,
         Option<&crate::game::living::Living>,
+        Option<&crate::appearance::BodyMetrics>,
     )>,
     instances: Query<&AssetInstance>,
     sockets_q: Query<&ResolvedSockets>,
@@ -409,13 +411,14 @@ pub(super) fn solve_rider_ik(
                 BoneFrames::new(&parents, &transforms),
             )
         },
-        |(tally, frames), (entity, bones, mut ik, aim, body_asset, living)| {
+        |(tally, frames), (entity, bones, mut ik, aim, body_asset, living, metrics)| {
             let rider = Rider {
                 entity,
                 bones,
                 aim,
                 body_asset,
                 living,
+                metrics,
             };
             solve_rider(&shared, rider, &mut ik, tally, frames);
             frames.take_writes(&mut tally.writes);
@@ -465,6 +468,7 @@ fn solve_rider(
         aim,
         body_asset,
         living,
+        metrics,
     } = rider;
     tally.lod[ik.lod as usize] += 1;
     ik.leg_weight += (ik.leg_target_weight - ik.leg_weight) * blend;
@@ -582,6 +586,10 @@ fn solve_rider(
     let around = arm_clearance::Surroundings {
         body_id: body_asset.map_or("human_base", |a| a.id.as_str()),
         mount: mount_volumes(&ik, frames),
+        fit: metrics.map_or(Vec3::ONE, |body| {
+            let across = body.scale * body.girth;
+            Vec3::new(across, body.scale, across)
+        }),
     };
     if ik.pose_weight > 0.0 && posed_weapon.is_some() {
         stance::apply(bones, profile.stance, ik.pose_weight, aim, frames);

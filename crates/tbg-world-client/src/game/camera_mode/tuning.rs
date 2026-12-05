@@ -1,15 +1,17 @@
 //! A compact bilingual selector for the seven first-person comfort controls.
 
 use super::CameraPreferences;
+use crate::frontier_ui as ui;
 use crate::game::{
-    hud::{selector::Choice, theme},
+    hud::selector::Choice,
     i18n::{Locale, UiFont, ui_text_font},
-    settings::SettingsState,
+    settings::{
+        SettingsState,
+        panel::{PointerChoice, Section},
+    },
 };
 use bevy::{prelude::*, ui::RelativeCursorPosition};
 
-#[derive(Component)]
-pub(super) struct Control(i8);
 #[derive(Component)]
 pub(super) struct Readout;
 const EN: [&str; 8] = [
@@ -89,20 +91,21 @@ pub(in crate::game) fn row(
     for action in [0, -1, 1] {
         let button = commands
             .spawn((
-                Control(action),
+                PointerChoice,
                 Choice::CameraAdjust(action),
                 RelativeCursorPosition::default(),
                 Node {
                     justify_content: JustifyContent::Center,
                     align_items: AlignItems::Center,
-                    min_width: px(if action == 0 { 203. } else { 33. }),
-                    padding: UiRect::axes(px(8), px(4)),
+                    min_width: px(if action == 0 { 235. } else { 36. }),
+                    min_height: px(36),
+                    padding: UiRect::axes(px(12), px(6)),
                     border: UiRect::all(px(1)),
-                    border_radius: BorderRadius::all(px(4)),
+                    border_radius: ui::small_radius(),
                     ..default()
                 },
-                BorderColor::all(theme::PANEL_BORDER),
-                BackgroundColor(theme::CARD_BG),
+                BorderColor::all(ui::BORDER),
+                BackgroundColor(ui::CARD),
                 ChildOf(row),
             ))
             .id();
@@ -112,8 +115,8 @@ pub(in crate::game) fn row(
                 -1 => "−".into(),
                 _ => "+".into(),
             }),
-            ui_text_font(font, 11.5),
-            TextColor(theme::TEXT_IVORY),
+            ui_text_font(font, ui::TEXT_SIZE),
+            TextColor(ui::IVORY),
             ChildOf(button),
         ));
         if action == 0 {
@@ -121,23 +124,11 @@ pub(in crate::game) fn row(
         }
     }
 }
-pub(super) fn update(
-    mouse: Res<ButtonInput<MouseButton>>,
-    mut prefs: ResMut<SettingsState>,
-    controls: Query<(&Control, &RelativeCursorPosition)>,
-    mut text: Single<&mut Text, With<Readout>>,
-) {
-    if !prefs.open {
-        return;
-    }
-    if mouse.just_pressed(MouseButton::Left)
-        && let Some((control, _)) = controls.iter().find(|(_, c)| c.cursor_over())
-    {
-        adjust(&mut prefs, control.0);
-        crate::game::settings::storage::save(&prefs);
-    }
-    let copy = label(&prefs);
-    if text.0 != copy {
-        text.0 = copy;
+pub(super) fn update(settings: Res<SettingsState>, mut text: Single<&mut Text, With<Readout>>) {
+    if settings.open && settings.section == Section::Controls {
+        let copy = label(&settings);
+        if text.0 != copy {
+            text.0 = copy;
+        }
     }
 }

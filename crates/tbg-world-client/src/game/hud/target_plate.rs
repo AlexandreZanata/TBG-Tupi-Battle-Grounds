@@ -9,14 +9,15 @@ use super::crest::{
     UnitLabel, WeaponNameLabel,
 };
 use super::theme::{HP_BG, PANEL_BG, TEXT_IVORY, display_name};
+use crate::frontier_ui::{self, DANGER, HEALTH};
 use crate::game::{
     GameCatalog, GameFrame, body_weight,
     i18n::{self, TextKey},
     orders::{Order, Orders},
 };
 
-const CREATURE_BORDER: Color = Color::srgb(0.76, 0.34, 0.22);
-const CREATURE_FILL: Color = Color::srgb(0.86, 0.24, 0.18);
+const CREATURE_BORDER: Color = DANGER;
+const CREATURE_FILL: Color = HEALTH;
 const PEER_BORDER: Color = Color::srgb(0.24, 0.68, 0.96);
 const PEER_FILL: Color = Color::srgb(0.18, 0.56, 0.96);
 
@@ -124,7 +125,7 @@ pub(in crate::game) struct TargetNodes<'w, 's> {
     >,
 }
 
-pub(super) fn spawn_target_plate(commands: &mut Commands) {
+pub(super) fn spawn_target_plate(commands: &mut Commands, assets: &AssetServer) {
     let target_plate = commands
         .spawn((
             TargetPlate,
@@ -139,7 +140,7 @@ pub(super) fn spawn_target_plate(commands: &mut Commands) {
                 row_gap: px(4),
                 padding: UiRect::axes(px(10), px(6)),
                 border: UiRect::all(px(1.5)),
-                border_radius: BorderRadius::all(px(6)),
+                border_radius: frontier_ui::radius(),
                 display: Display::None,
                 ..default()
             },
@@ -192,7 +193,7 @@ pub(super) fn spawn_target_plate(commands: &mut Commands) {
     commands.spawn((
         TargetNameLabel,
         Text::new("Target"),
-        TextFont::from_font_size(12.5),
+        TextFont::from_font_size(19.).with_font(frontier_ui::title_font(assets)),
         TextColor(TEXT_IVORY),
         ChildOf(target_plate),
     ));
@@ -201,7 +202,7 @@ pub(super) fn spawn_target_plate(commands: &mut Commands) {
         .spawn((
             Node {
                 width: percent(100),
-                height: px(14),
+                height: px(19),
                 align_items: AlignItems::Center,
                 justify_content: JustifyContent::Center,
                 border_radius: BorderRadius::all(px(3)),
@@ -228,14 +229,18 @@ pub(super) fn spawn_target_plate(commands: &mut Commands) {
     commands.spawn((
         TargetHpText,
         Text::new(""),
-        TextFont::from_font_size(10.5),
+        TextFont::from_font_size(13.),
         TextColor(Color::WHITE),
+        TextShadow {
+            offset: Vec2::splat(1.),
+            color: frontier_ui::DEEP,
+        },
         ChildOf(target_track),
     ));
     commands.spawn((
         TargetSubLabel,
         Text::new(""),
-        TextFont::from_font_size(10.5),
+        TextFont::from_font_size(13.),
         TextColor(Color::srgb(0.68, 0.88, 1.0)),
         Node {
             display: Display::None,

@@ -309,7 +309,11 @@ pub fn run(
         .add_plugins(AssetRegistryPlugin)
         .add_plugins(roster::RosterPlugin)
         .add_plugins(mount_status::MountStatusPlugin)
-        .add_systems(Update, settings::quality::update)
+        .add_systems(
+            Update,
+            settings::audio::update.after(settings::panel::update),
+        )
+        .add_systems(Update, counter_kit::scroll)
         .add_plugins(MaterialPlugin::<crate::scenery::wind::Foliage>::default())
         .add_plugins(scene::AtmospherePlugin)
         .add_plugins(ambient_life::AmbientLifePlugin)
@@ -439,7 +443,15 @@ pub fn run(
                     scene::finish_surfaces,
                     scene::highlight,
                     hud::toggle_help.run_if(map::world_input_enabled),
-                    (hud::update, hud::identity::update).chain(),
+                    (
+                        hud::look_portrait::stage,
+                        hud::look_portrait::layer,
+                        hud::look_portrait::settle,
+                        hud::update,
+                        hud::identity::update,
+                        hud::identity::update_explorer_portrait,
+                    )
+                        .chain(),
                     hud::progress,
                     hunter_bag::update,
                     autofarm::scan_nearby,
@@ -447,7 +459,7 @@ pub fn run(
                     autofarm::drive_autopilot,
                     stable::update,
                     farmers::update,
-                    settings::panel::update.run_if(map::world_input_enabled),
+                    settings::panel::update,
                     (
                         map::populate_places,
                         map::update_legend,
@@ -501,6 +513,7 @@ pub fn run(
                     .before(avatar::present),
             );
     }
+    hud::look_portrait::install(&mut app);
     if let Some(profile) = options.profile {
         crate::profile::install(&mut app, "online-preview", profile);
         app.add_systems(Update, (profiling::mark_ready, profiling::walk));
