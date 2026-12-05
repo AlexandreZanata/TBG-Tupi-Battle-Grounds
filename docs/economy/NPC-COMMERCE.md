@@ -205,6 +205,14 @@ Implemented and integrated (ADR-0050); values in [`GAME-DESIGN.md`](../GAME-DESI
 - **Orders.** `merchant.orders[]` hold a request (a good the merchant does not trade), `reward_coins` and/or `reward_items` (taken from the shelf), `lots_per_cycle`, `lots_per_character` and `cycle_hours`. A delivery settles in the commerce lock order: stock rows, `merchant_order_cycles`, then the wallet. It writes receipt kind `order` with the cycle, so the per-character count comes from receipts. **ECO07-A3** refuses an order whose rewards are worth more than its request.
 - **Counters.** The Serraria, Pedreira and Mina stand in sanctuaries in their regions; the Curtume, Oficina de Fibras and Zélia's farm counter are in the capital. Their tabs are *Comprar*, *Vender*, *Trocar* and *Encomendas*. The map shows their icons, and the panel shows the NPC portrait, the place title, each good's rate (`+30/h`), lots left, the player's lots and the time to the cycle's end.
 
+## Dinosaur commerce (ADR-0052)
+
+Implemented and integrated ([ADR-0052](../decisions/ADR-0052-dinosaur-commerce.md)). Values are in [`GAME-DESIGN.md`](../GAME-DESIGN.md#proposed--dinosaur-commerce-adr-0052).
+
+- **Goods are individuals.** The ranch sells `mount_instances` rows in custody (`ownership = 'stocked'`), never items. Stock, slots and restock live in `ranch_stock` and `ranch_families`. The policy file is `content/backend/ranch/grand_ranch.json`.
+- **Lock order.** The buyer's `character_progression` row (revision and replay), the family rows in family order (lazy restock), then the stock row and its `mount_instances` row `FOR UPDATE`, the bag slots, and the wallet through `settle_with_merchant` into the `grand_ranch` treasury. One transaction writes the hand-over, the history entry and the `ranch_receipts` row.
+- **Payment.** Coins, feed bundles (burned, never stocked), or half bundles plus the coin remainder. A bundle is never worth less than its coin price, so no buy-and-resell loop exists.
+
 ## Planned extensions (not implemented)
 
 - **Player or clan owners.** `owner_type` and `owner_id` are already stored, and every settlement already goes through the owner-neutral treasury account. Still to do:
