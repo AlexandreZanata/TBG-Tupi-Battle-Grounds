@@ -115,11 +115,14 @@ Stack samples inside `solve_rider` on this commit (352 thread-samples, the
 | `BoneFrames::world` | 13.6 % |
 
 The anatomical arm search is now the main cost, mostly in the rest carry
-that every armed rider runs each frame. It already prunes its grid. The
-next cut would run that search at the animation LOD cadence for distant
-riders, as the far LOD already does. That changes what distant riders
-show between solves, so it is a proposal for the owner, not part of this
-change.
+that every armed rider runs. It already prunes its grid, and the LOD
+already sets its cadence: near riders solve every frame, mid riders every
+second frame (cached deltas in between), far riders never.
+
+The next cut would be a sparser cadence for remote near and mid riders, or
+reusing their last arm choice between full searches. Either changes what
+those riders show between solves, so it is a proposal for the owner, not
+part of this change.
 
 ## Checks
 
