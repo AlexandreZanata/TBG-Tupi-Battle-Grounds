@@ -1,8 +1,9 @@
 //! Persistent graphics profile (Low, Medium, High, Ultra) and its bilingual selector (ENV16).
 //!
-//! The profile changes presentation only: vegetation range and density, wind, sky clouds and
-//! ambient wildlife caps. Navigation, collision, combat and every authoritative entity are
-//! identical on every profile.
+//! The profile changes presentation only: vegetation range and density, wind, sky clouds,
+//! ambient wildlife caps and the render budget (`graphics`). Navigation, collision, combat and
+//! every authoritative entity are identical on every profile. Until the player picks one, the
+//! profile follows the hardware (`hardware`, `calibrate`).
 
 use super::SettingsState;
 use crate::game::{
@@ -31,17 +32,30 @@ impl Detail {
         }
     }
 
-    fn caption(self, language: Locale) -> &'static str {
+    fn name(self, language: Locale) -> &'static str {
         match (language, self) {
-            (Locale::PtBr, Self::Low) => "Gráficos   ·   Baixo",
-            (Locale::PtBr, Self::Medium) => "Gráficos   ·   Médio",
-            (Locale::PtBr, Self::High) => "Gráficos   ·   Alto",
-            (Locale::PtBr, Self::Ultra) => "Gráficos   ·   Ultra",
-            (Locale::EnUs, Self::Low) => "Graphics   ·   Low",
-            (Locale::EnUs, Self::Medium) => "Graphics   ·   Medium",
-            (Locale::EnUs, Self::High) => "Graphics   ·   High",
-            (Locale::EnUs, Self::Ultra) => "Graphics   ·   Ultra",
+            (Locale::PtBr, Self::Low) => "Baixo",
+            (Locale::PtBr, Self::Medium) => "Médio",
+            (Locale::PtBr, Self::High) => "Alto",
+            (Locale::EnUs, Self::Low) => "Low",
+            (Locale::EnUs, Self::Medium) => "Medium",
+            (Locale::EnUs, Self::High) => "High",
+            (_, Self::Ultra) => "Ultra",
         }
+    }
+}
+
+fn caption(settings: &SettingsState) -> String {
+    let language = settings.active_locale();
+    let label = match language {
+        Locale::PtBr => "Gráficos",
+        Locale::EnUs => "Graphics",
+    };
+    let name = settings.detail.name(language);
+    if settings.follows_hardware() {
+        format!("{label}   ·   Auto ({name})")
+    } else {
+        format!("{label}   ·   {name}")
     }
 }
 
@@ -86,7 +100,7 @@ pub(super) fn row(
         .with_children(|p| {
             p.spawn((
                 DetailLabel,
-                Text::new(settings.detail.caption(settings.active_locale())),
+                Text::new(caption(settings)),
                 ui_text_font(font, 11.5),
                 TextColor(theme::TEXT_IVORY),
             ));
@@ -103,12 +117,12 @@ pub(in crate::game) fn update(
         return;
     }
     if mouse.just_pressed(MouseButton::Left) && button.cursor_over() {
-        settings.detail = settings.detail.next();
+        settings.cycle_detail();
         super::storage::save(&settings);
     }
-    let caption = settings.detail.caption(settings.active_locale());
+    let caption = caption(&settings);
     if text.0 != caption {
-        text.0 = caption.to_owned();
+        text.0 = caption;
     }
 }
 

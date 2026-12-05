@@ -129,7 +129,7 @@ impl Menus<'_> {
                     Choice::CameraAdjust(action) => {
                         crate::game::camera_mode::tuning::adjust(&mut self.settings, action)
                     }
-                    Choice::Detail => self.settings.detail = self.settings.detail.next(),
+                    Choice::Detail => self.settings.cycle_detail(),
                     Choice::Mute => self.settings.muted = !self.settings.muted,
                     Choice::Barks => self.settings.periodic_barks = !self.settings.periodic_barks,
                     _ => return,

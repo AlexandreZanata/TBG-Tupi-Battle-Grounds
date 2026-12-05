@@ -304,6 +304,18 @@ pub fn run(
         .add_plugins(roster::RosterPlugin)
         .add_plugins(mount_status::MountStatusPlugin)
         .add_systems(Update, settings::quality::update)
+        // The renderer exists by now and the world camera is built in Startup.
+        .add_systems(PreStartup, settings::hardware::resolve)
+        .add_systems(
+            Update,
+            (
+                settings::calibrate::calibrate
+                    .run_if(not(resource_exists::<crate::profile::ProfileRun>)),
+                scene::apply_render_budget,
+                scene::light_shadows,
+                scene::apply_render_scale,
+            ),
+        )
         .add_plugins(MaterialPlugin::<crate::scenery::wind::Foliage>::default())
         .add_plugins(scene::AtmospherePlugin)
         .add_plugins(ambient_life::AmbientLifePlugin)
