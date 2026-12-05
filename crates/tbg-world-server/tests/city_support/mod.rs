@@ -13,8 +13,9 @@ use tbg_world_backend::{
 use tbg_world_core::{CharacterId, Position, content::Catalog};
 use tbg_world_protocol::{
     ArsenalView, ClientMsg, CraftAction, CraftView, GearAction, GearView, Hello, Intent,
-    IntentKind, LifeAction, LifeView, MarketAction, MarketView, RegionBegin, ResultCode, ServerMsg,
-    StableView, VaultAction, VaultView, decode_server, encode_client,
+    IntentKind, LifeAction, LifeView, MarketAction, MarketView, RanchAction, RanchBoard, RanchView,
+    RegionBegin, ResultCode, ServerMsg, StableView, VaultAction, VaultView, decode_server,
+    encode_client,
 };
 use tbg_world_server::{
     RunningServer, ServerConfig, load_catalog,
@@ -201,6 +202,8 @@ pub struct WireClient {
     pub stable: Option<StableView>,
     /// ECO06: the latest life view the authority pushed.
     pub life: Option<LifeView>,
+    /// ADR-0052: the latest public ranch board the authority pushed.
+    pub board: Option<RanchBoard>,
 }
 
 impl WireClient {
@@ -227,6 +230,7 @@ impl WireClient {
             arsenal: None,
             stable: None,
             life: None,
+            board: None,
         }
     }
 
@@ -249,7 +253,9 @@ impl WireClient {
                     m @ (ServerMsg::Market(_)
                     | ServerMsg::Vault(_)
                     | ServerMsg::Workshop(_)
-                    | ServerMsg::Gear(_)) => private = Some(m),
+                    | ServerMsg::Gear(_)
+                    | ServerMsg::Ranch(_)) => private = Some(m),
+                    ServerMsg::RanchBoard(board) => self.board = Some(board),
                     ServerMsg::Life(view) => {
                         self.life = Some(view.clone());
                         if private
@@ -320,6 +326,7 @@ impl WireClient {
             loop {
                 match receive(&mut self.socket).await {
                     ServerMsg::Life(view) => self.life = Some(view),
+                    ServerMsg::RanchBoard(board) => self.board = Some(board),
                     ServerMsg::RegionBegin(begin) => self.begin = begin,
                     ServerMsg::Arsenal(belt) => self.arsenal = Some(belt),
                     ServerMsg::Stable(view) => self.stable = Some(view),
@@ -328,6 +335,14 @@ impl WireClient {
             }
         })
         .await;
+    }
+
+    /// ADR-0052: a ranch request; the code and the buyer's private view answering it.
+    pub async fn ranch(&mut self, revision: u64, action: RanchAction) -> (ResultCode, RanchView) {
+        match self.request(IntentKind::Ranch { revision, action }).await {
+            (code, Some(ServerMsg::Ranch(view))) => (code, view),
+            other => panic!("expected a ranch view, got {:?}", other.0),
+        }
     }
 
     pub async fn vault(&mut self, revision: u64, action: VaultAction) -> VaultView {

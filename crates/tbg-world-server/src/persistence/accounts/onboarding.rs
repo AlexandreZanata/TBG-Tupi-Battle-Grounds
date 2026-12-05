@@ -215,6 +215,7 @@ pub(super) async fn complete(
         .await
         .map_err(db)?
         .get(0);
+    super::super::roster::record_arrivals(tx, WORLD, character).await?;
     // ECO05: the starter saddle is one bound instance installed on the dinosaur, never a right
     // on the animal; the dinosaur wears exactly one.
     if let Some(saddle) = &starters.saddle {

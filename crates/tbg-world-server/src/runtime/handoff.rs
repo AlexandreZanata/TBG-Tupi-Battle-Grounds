@@ -327,7 +327,7 @@ impl Owner {
         &mut self,
         stored: &StoredCharacter,
         stabled: &[(String, u32)],
-        roster: Option<&[(String, tbg_world_core::MountIndividual)]>,
+        roster: Option<&[tbg_world_core::RosterEntry]>,
         now: Instant,
     ) -> Result<(), AdmitError> {
         let Some(resident) = self.residents.get_mut(&stored.character) else {

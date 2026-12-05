@@ -15,6 +15,7 @@ mod loop_tick;
 mod market;
 mod mount_gear;
 mod progress;
+mod ranch;
 mod reward;
 mod session;
 mod vault;
@@ -215,6 +216,7 @@ impl WorldHandle {
             rewards: Vec::new(),
             ground: hunting::GroundState::new()?,
             life_settlement: Default::default(),
+            ranch: Default::default(),
             gate: Arc::clone(&gate),
             admissions: admission_rx,
             ingress,
@@ -325,7 +327,7 @@ pub(super) struct Admission {
     pub(super) carriage_revision: u64,
     pub(super) stabled: Vec<(String, u32)>,
     /// ADR-0035: the owned dinosaurs as individuals and the owned weapons.
-    pub(super) roster: Option<Vec<(String, tbg_world_core::MountIndividual)>>,
+    pub(super) roster: Option<Vec<tbg_world_core::RosterEntry>>,
     /// ECO04: the carried weapon instances; `None` keeps the legacy masks.
     pub(super) belt: Option<Vec<tbg_world_protocol::WeaponCard>>,
     /// ECO05: the gear installed on the owned dinosaurs, without catalog stats.
@@ -345,6 +347,9 @@ pub(super) struct Resident {
     vault: Option<vault::Pending>,
     market: Option<market::Pending>,
     workshop: Option<workshop::Pending>,
+    /// ADR-0052: the ranch request in flight and the board revision this session holds.
+    ranch: Option<ranch::Pending>,
+    ranch_board: Option<(tbg_world_core::SessionBinding, u64)>,
     carriage_revision: u64,
     pub(super) handle: EntityHandle,
     pub(super) location: Location,
@@ -382,6 +387,8 @@ pub(super) struct Owner {
     ground: hunting::GroundState,
     /// ECO06: deaths being settled and the loot expiry sweep.
     life_settlement: life_service::Settlement,
+    /// ADR-0052: the public ranch board and its off-tick refresh.
+    ranch: ranch::BoardState,
     pub(super) gate: Arc<AdmissionGate>,
     pub(super) admissions: mpsc::Receiver<Admission>,
     pub(super) ingress: mpsc::Sender<QueuedInput>,
@@ -397,7 +404,7 @@ pub(super) fn spawn_admitted(
     world: &mut WorldState,
     stored: &StoredCharacter,
     stabled: &[(String, u32)],
-    roster: Option<&[(String, tbg_world_core::MountIndividual)]>,
+    roster: Option<&[tbg_world_core::RosterEntry]>,
 ) -> Result<EntityHandle, AdmitError> {
     let reservation = world
         .reserve_character(stored.region, stored.character)

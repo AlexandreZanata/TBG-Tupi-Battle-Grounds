@@ -13,28 +13,22 @@ use std::{
     time::{Duration, SystemTime, UNIX_EPOCH},
 };
 use tbg_world_core::{
-    CharacterAppearance, CharacterId, CharacterRevision, ControlLease, EntityHandle, Tick,
-    content::Catalog,
+    CharacterAppearance, CharacterId, CharacterRevision, ControlLease, EntityHandle, MountLedger,
+    Tick, content::Catalog,
 };
 use tokio::time::Instant;
 
 /// 2: residents carry each mount's own experience (ADR-0031). 4: residents carry their
-/// permanent custom look (ADR-0047). An authority that writes another version hands off
-/// through the cold path.
-const VERSION: u8 = 4;
+/// permanent custom look (ADR-0047). 5: experience is per individual (ADR-0052). An
+/// authority that writes another version hands off through the cold path.
+const VERSION: u8 = 5;
 
-/// Each mount's experience as the region holds it, the selected mount first.
+/// Each ledger's experience as the region holds it, the selected individual first.
 fn mount_experience(
     region: &tbg_world_core::RegionState,
     handle: EntityHandle,
-) -> Option<Vec<(String, u32)>> {
-    Some(
-        region
-            .character_mount_experience(handle)
-            .ok()?
-            .map(|(mount, experience)| (mount.to_owned(), experience))
-            .collect(),
-    )
+) -> Option<Vec<(MountLedger, u32)>> {
+    region.character_mount_experience(handle).ok()
 }
 
 /// ADR-0047: the custom look as its revision and recipe hex; the image is JSON and serde
@@ -56,12 +50,6 @@ fn custom_restored(
     (revision > 0).then_some(Some(StoredIdentity { recipe, revision }))
 }
 
-fn borrowed(mounts: &[(String, u32)]) -> impl Iterator<Item = (&str, u32)> {
-    mounts
-        .iter()
-        .map(|(mount, experience)| (mount.as_str(), *experience))
-}
-
 #[derive(Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct Image {
@@ -77,8 +65,8 @@ pub(super) struct ResidentImage {
     character: CharacterId,
     entity: EntityHandle,
     revision: CharacterRevision,
-    /// ADR-0031: every mount's experience, the selected mount first.
-    mounts: Vec<(String, u32)>,
+    /// ADR-0031, ADR-0052: every ledger's experience, the selected individual first.
+    mounts: Vec<(MountLedger, u32)>,
     balance: u64,
     wallet_revision: u64,
     carriage_revision: u64,
@@ -114,7 +102,7 @@ impl Owner {
             let revision = r.location.settled_revision()?;
             let mounts = mount_experience(region, r.handle)?;
             if r.location.unconfirmed(actor.pose.position)
-                || !r.progress.settled(borrowed(&mounts))
+                || !r.progress.settled(mounts.iter())
                 || !r.armory.settled(region, r.handle)
                 || region.character_revision(r.handle).ok()? != revision
             {
@@ -285,6 +273,8 @@ impl Owner {
                 farm: None,
                 vault: None,
                 market: None,
+                ranch: None,
+                ranch_board: None,
                 workshop: None,
                 carriage_revision: row.carriage_revision,
                 handle,
@@ -333,8 +323,15 @@ mod tests {
                 },
                 revision: CharacterRevision::FIRST,
                 mounts: vec![
-                    ("carnotaurus-forest".to_owned(), 45),
-                    ("starter-mount".to_owned(), 120),
+                    (MountLedger::Coat("carnotaurus-forest".to_owned()), 45),
+                    (
+                        MountLedger::Instance {
+                            id: 7,
+                            coat: "starter-mount".to_owned(),
+                            primary: true,
+                        },
+                        120,
+                    ),
                 ],
                 balance: 12,
                 wallet_revision: 1,
@@ -352,9 +349,12 @@ mod tests {
 
     #[test]
     fn adr0031_image_carries_every_mount_and_refuses_the_shared_value_shape() {
-        assert_eq!(VERSION, 4, "residents carry their custom look (ADR-0047)");
+        assert_eq!(
+            VERSION, 5,
+            "residents carry one ledger per individual (ADR-0052)"
+        );
         let text = serde_json::to_string(&sealed()).unwrap();
-        let mounts = r#""mounts":[["carnotaurus-forest",45],["starter-mount",120]]"#;
+        let mounts = r#""mounts":[[{"Coat":"carnotaurus-forest"},45],[{"Instance":{"id":7,"coat":"starter-mount","primary":true}},120]]"#;
         assert!(text.contains(mounts), "{text}");
         let restored: Image = serde_json::from_str(&text).expect("the current shape decodes");
         assert_eq!(restored.version, VERSION);

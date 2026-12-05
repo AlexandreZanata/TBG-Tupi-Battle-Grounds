@@ -14,6 +14,7 @@ pub(crate) mod market;
 #[cfg(test)]
 mod mount_experience_pg_test;
 pub(crate) mod mount_gear;
+pub(crate) mod ranch;
 mod reward;
 mod roster;
 mod schema;
@@ -352,6 +353,26 @@ impl Database {
         self.submit_identity(IdentityRequest::Market(request, complete))?;
         Ok(result)
     }
+    /// ADR-0052: a ranch request at a counter the authority found in reach.
+    pub(crate) fn try_ranch(
+        &self,
+        request: ranch::Request,
+    ) -> Result<oneshot::Receiver<Result<ranch::Outcome, StorageError>>, StorageError> {
+        let (complete, result) = oneshot::channel();
+        self.submit_identity(IdentityRequest::Ranch(request, complete))?;
+        Ok(result)
+    }
+    /// ADR-0052: restock what elapsed time allows and read the public board, off the tick.
+    pub(crate) fn try_ranch_refresh(
+        &self,
+        hunting: Arc<ground::rules::Hunting>,
+        ranch: String,
+    ) -> Result<oneshot::Receiver<Result<tbg_world_protocol::RanchBoard, StorageError>>, StorageError>
+    {
+        let (complete, result) = oneshot::channel();
+        self.submit_identity(IdentityRequest::RanchRefresh(hunting, ranch, complete))?;
+        Ok(result)
+    }
     pub(crate) fn try_workshop(
         &self,
         request: workshop::Request,
@@ -439,20 +460,20 @@ impl Database {
         Ok(result)
     }
 
-    /// Submit a monotonic write of one mount's experience on the location
-    /// writer (ADR-0024, ADR-0031).
+    /// Submit a monotonic write of one ledger's experience on the location
+    /// writer (ADR-0024, ADR-0031, ADR-0052).
     pub fn try_record_experience(
         &self,
         world: WorldId,
         character: CharacterId,
-        mount: &str,
+        mount: tbg_world_core::MountLedger,
         experience: u32,
     ) -> Result<Received<()>, StorageError> {
         let (completion, result) = oneshot::channel();
         self.submit_checkpoint(CheckpointRequest::Experience {
             world: checkpoint::bigint(world.get())?,
             character: checkpoint::bigint(character.get())?,
-            mount: mount.to_owned(),
+            mount,
             experience: i64::from(experience),
             completion,
         })?;

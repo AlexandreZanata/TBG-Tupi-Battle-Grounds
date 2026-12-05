@@ -46,6 +46,13 @@ pub(super) enum IdentityRequest {
         super::workshop::Request,
         Completion<tbg_world_protocol::CraftView>,
     ),
+    /// ADR-0052: a ranch purchase or view, and the off-tick restock pass with its board.
+    Ranch(super::ranch::Request, Completion<super::ranch::Outcome>),
+    RanchRefresh(
+        Arc<super::ground::rules::Hunting>,
+        String,
+        Completion<tbg_world_protocol::RanchBoard>,
+    ),
     /// ECO05: a stable gear request.
     MountGear(
         super::mount_gear::Request,
@@ -68,6 +75,8 @@ impl IdentityRequest {
             | Self::Farmer(..)
             | Self::Market(..)
             | Self::Workshop(..)
+            | Self::Ranch(..)
+            | Self::RanchRefresh(..)
             | Self::MountGear(..)
             | Self::Belt(..)
             | Self::Wanted(..)
@@ -99,7 +108,7 @@ pub(super) enum CheckpointRequest {
     Experience {
         world: i64,
         character: i64,
-        mount: String,
+        mount: tbg_world_core::MountLedger,
         experience: i64,
         completion: Completion<()>,
     },
@@ -201,6 +210,24 @@ pub(super) async fn identity_worker(
                         completion,
                         StorageError::UnknownOutcome,
                         super::market::perform(&mut client, request),
+                    )
+                    .await
+            }
+            IdentityRequest::Ranch(request, completion) => {
+                attempt
+                    .finish(
+                        completion,
+                        StorageError::UnknownOutcome,
+                        super::ranch::perform(&mut client, &binding, request),
+                    )
+                    .await
+            }
+            IdentityRequest::RanchRefresh(hunting, ranch, completion) => {
+                attempt
+                    .finish(
+                        completion,
+                        StorageError::UnknownOutcome,
+                        super::ranch::refresh(&mut client, &binding, &hunting, &ranch),
                     )
                     .await
             }

@@ -76,7 +76,7 @@ impl Owner {
         &mut self,
         stored: StoredCharacter,
         stabled: &[(String, u32)],
-        roster: Option<&[(String, tbg_world_core::MountIndividual)]>,
+        roster: Option<&[tbg_world_core::RosterEntry]>,
         (belt, gear, carried_weapons, entitled_weapons): (
             Option<Vec<tbg_world_protocol::WeaponCard>>,
             Vec<tbg_world_protocol::GearCard>,
@@ -154,7 +154,12 @@ impl Owner {
             self.ingress.clone(),
         );
         state.hot_peer = peer;
-        let starter = self.catalog.mount().key().to_owned();
+        // ADR-0031, ADR-0052: what the region holds at admission is what PostgreSQL holds.
+        let stored_experience = self
+            .world
+            .region(handle.region)
+            .and_then(|region| region.character_mount_experience(handle).ok())
+            .unwrap_or_default();
         let resident = self
             .residents
             .entry(stored.character)
@@ -163,6 +168,8 @@ impl Owner {
                 farm: None,
                 vault: None,
                 market: None,
+                ranch: None,
+                ranch_board: None,
                 workshop: None,
                 carriage_revision,
                 handle,
@@ -175,12 +182,7 @@ impl Owner {
                 combat_retained_until: None,
                 respawn_control: None,
                 respawn_reservation: None,
-                // ADR-0031: the login rides the starter mount; the rest stay stabled.
-                progress: Progress::new(
-                    std::iter::once((starter.clone(), stored.experience))
-                        .chain(stabled.iter().cloned()),
-                    now,
-                ),
+                progress: Progress::new(stored_experience, now),
                 armory: Default::default(),
                 gear: Default::default(),
                 life: Default::default(),
@@ -244,6 +246,7 @@ impl Owner {
         self.finish_farmers(now);
         self.finish_vaults(now);
         self.finish_markets(now);
+        self.finish_ranches(now);
         self.finish_workshops(now);
         self.finish_gear(now);
         let mut staged = Vec::new();
@@ -267,6 +270,7 @@ impl Owner {
             if resident.farm.is_some()
                 || resident.vault.is_some()
                 || resident.market.is_some()
+                || resident.ranch.is_some()
                 || resident.workshop.is_some()
                 || resident.gear.pending.is_some()
                 || resident.life.holds_input()
@@ -394,6 +398,24 @@ impl Owner {
                         (revision, prices, action),
                     ) {
                         Ok(p) => resident.market = Some(p),
+                        Err((input, result)) => staged.push(Staged {
+                            input,
+                            operation: Operation::Resolve(result),
+                            route,
+                        }),
+                    }
+                    *count += 1;
+                    continue;
+                }
+                if let Operation::Ranch { revision, action } = operation {
+                    match super::ranch::Pending::start(
+                        &self.db,
+                        session,
+                        input,
+                        (self.world.region(route.entity().region), &self.ground),
+                        (revision, action),
+                    ) {
+                        Ok(p) => resident.ranch = Some(p),
                         Err((input, result)) => staged.push(Staged {
                             input,
                             operation: Operation::Resolve(result),
@@ -605,6 +627,7 @@ impl Owner {
                 | Operation::Farm { .. }
                 | Operation::Vault { .. }
                 | Operation::Market { .. }
+                | Operation::Ranch { .. }
                 | Operation::MountGear { .. }
                 | Operation::Life { .. }
                 | Operation::Craft { .. } => None,
@@ -726,7 +749,7 @@ impl Owner {
             if let Ok(mounts) = region.character_mount_experience(resident.handle) {
                 resident
                     .progress
-                    .sync(&self.db, character, resident.handle, mounts, now);
+                    .sync(&self.db, character, resident.handle, &mounts, now);
             }
             let position = entity.pose.position;
             let defeated = entity.life == EntityLife::Defeated;

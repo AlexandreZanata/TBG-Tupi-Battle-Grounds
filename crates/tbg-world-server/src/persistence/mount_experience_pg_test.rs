@@ -95,7 +95,12 @@ async fn adr0031_backfill_then_each_mount_is_stored_and_restored_on_its_own() {
         ("carnotaurus-forest", 10),
     ] {
         authority
-            .try_record_experience(issued.world, issued.character, mount, experience)
+            .try_record_experience(
+                issued.world,
+                issued.character,
+                tbg_world_core::MountLedger::Coat(mount.to_owned()),
+                experience,
+            )
             .unwrap()
             .await
             .unwrap()
