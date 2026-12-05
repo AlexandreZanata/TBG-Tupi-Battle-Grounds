@@ -68,7 +68,7 @@ family, a 48-byte recipe stored and replicated by the server, and the
 
 | Stage | Work | State |
 | --- | --- | --- |
-| 1 | Character creator, parametric body and face, skin, hair and markings, legacy one-time customization, replication | Implemented on the branch; captures and crowd measurements pending |
+| 1 | Character creator, parametric body and face, skin, hair and markings, legacy one-time customization, replication | Implemented and validated on Linux ([evidence](evidence/ORIGINS-LIVING-IDENTITY.md)); owner look sign-off and Windows pending |
 | [2](phases/LIVING-IDENTITY-02-EQUIPMENT.md) | Human equipment, armour sets, crafting chain, equipment UI | Queued after stage 1 |
 
 ## Asset Factory track
