@@ -12,7 +12,7 @@ import subprocess
 import sys
 import tempfile
 import time
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -67,7 +67,9 @@ def arguments():
     run.add_argument("--assets", type=Path, default=ROOT / "assets")
     run.add_argument("--content", type=Path, default=ROOT / "content")
     run.add_argument("--scenario", choices=tuple(SCENARIOS), required=True)
-    run.add_argument("--preset", choices=("Low", "Medium", "High", "Extra-High"), default="High")
+    run.add_argument(
+        "--preset", choices=("Low", "Medium", "High", "Extra-High", "Auto"), default="High"
+    )
     run.add_argument("--resolution", choices=("1920x1080", "1280x720"), default="1920x1080")
     run.add_argument("--duration", type=bounded_integer(1, 120), default=60)
     run.add_argument("--warmup", type=bounded_integer(1, 120))
@@ -76,6 +78,13 @@ def arguments():
         "--revision", help="source commit corresponding to the supplied release client"
     )
     run.add_argument("--adapter", help="optional case-sensitive wgpu adapter selector")
+    run.add_argument(
+        "--crowd",
+        type=bounded_integer(0, 25),
+        default=0,
+        help="loopback load-test bots patrolling in view during the capture",
+    )
+    run.add_argument("--loadtest", type=Path, help="tbg-world-loadtest binary for --crowd")
     run.add_argument("--walk", action="store_true", help="use the built-in scripted walk")
     run.add_argument(
         "--still",
@@ -194,6 +203,7 @@ def run(options):
         "still": options.still,
         "audio": "muted",
         "capture_mode": options.capture_mode,
+        "crowd": options.crowd,
         **(
             {
                 "vsync": options.vsync,
@@ -223,6 +233,7 @@ def run(options):
             **match,
             "legacy": options.legacy,
             "adapter": options.adapter,
+            "loadtest": str(options.loadtest.resolve(strict=True)) if options.crowd else None,
             "out": str(folder),
         }
         with tempfile.TemporaryDirectory(prefix="tbg-perf-plan-") as temp:
@@ -304,14 +315,16 @@ def fixture_container(docker_env):
 def seed_world(plan, container, docker_env):
     scene = plan["scenario"]
     x, z = scene["position_cm"]
-    query = """
-BEGIN;
+    # Legacy (main-line) servers have no Living Skies clock, so their sky is not pinned.
+    climate = "" if plan["legacy"] else """
 WITH anchor AS (SELECT (EXTRACT(EPOCH FROM clock_timestamp()) * 1000)::bigint AS clock_ms)
 UPDATE tbg_origins.world_climate
 SET clock_epoch_utc_ms = anchor.clock_ms, world_epoch_utc_ms = anchor.clock_ms,
     clock_phase_virtual_ms = :'phase'::bigint, climate_seed = decode(:'seed', 'hex')
 FROM anchor
 WHERE world_id = 1;
+"""
+    query = "BEGIN;" + climate + """
 UPDATE tbg_origins.character_locations
 SET region_id = (SELECT region_id FROM tbg_origins.regions
                  WHERE world_id = 1 AND region_content_id = :'region'),
@@ -344,7 +357,9 @@ COMMIT;
         f"z={z}",
     ]
     result = subprocess.check_output(command, input=query, text=True, env=docker_env)
-    if result.splitlines() != ["BEGIN", "UPDATE 1", "UPDATE 1", "COMMIT"]:
+    actors = f"UPDATE {1 + plan.get('crowd', 0)}"
+    updates = [actors] if plan["legacy"] else ["UPDATE 1", actors]
+    if result.splitlines() != ["BEGIN", *updates, "COMMIT"]:
         raise ValueError("expected one fixture world and one actor")
 
 
@@ -416,6 +431,17 @@ def fixture(plan_path):
             check=True,
             stdout=subprocess.DEVNULL,
         )
+        bots = Path(temp) / "bots"
+        if plan.get("crowd"):
+            bots.mkdir(mode=0o700)
+            for ordinal in range(1, plan["crowd"] + 1):
+                subprocess.run(
+                    [plan["server"], "issue", "--dev", bots / f"{ordinal}.hex"],
+                    cwd=ROOT,
+                    env=env,
+                    check=True,
+                    stdout=subprocess.DEVNULL,
+                )
         seed_world(plan, container, docker_env)
         private_plan = Path(temp) / "launch.json"
         write_json(private_plan, {**plan, "token": str(token), "game_port": game})
@@ -426,21 +452,43 @@ def fixture(plan_path):
             (out / "display.log").open("w") as display,
         ):
             wait_for_authority(authority, ops)
-            subprocess.run(
-                [
-                    sys.executable,
-                    SCRIPTS / "origins-private-display.py",
-                    sys.executable,
-                    __file__,
-                    "_capture",
-                    private_plan,
-                ],
-                cwd=ROOT,
-                check=True,
-                env=display_env,
-                stdout=display,
-                stderr=subprocess.STDOUT,
+            crowd = (
+                process(
+                    [
+                        plan["loadtest"],
+                        "--endpoint",
+                        f"127.0.0.1:{game}",
+                        "--token-dir",
+                        str(bots),
+                        "--clients",
+                        str(plan["crowd"]),
+                        "--seconds",
+                        "60",
+                        "--scenario",
+                        "concentrated",
+                    ],
+                    out / "crowd.log",
+                    env,
+                )
+                if plan.get("crowd")
+                else nullcontext()
             )
+            with crowd:
+                subprocess.run(
+                    [
+                        sys.executable,
+                        SCRIPTS / "origins-private-display.py",
+                        sys.executable,
+                        __file__,
+                        "_capture",
+                        private_plan,
+                    ],
+                    cwd=ROOT,
+                    check=True,
+                    env=display_env,
+                    stdout=display,
+                    stderr=subprocess.STDOUT,
+                )
 
 
 def capture(plan_path):
@@ -460,7 +508,11 @@ def capture(plan_path):
     preset = plan["preset"]
     if preset == "Extra-High":
         preset = "Ultra" if plan["legacy"] else "ExtraHigh"
-    stored = {"detail": preset, "language": "EnUs", "muted": True}
+    # Clients that detect a profile on their own must keep the one the capture asks for;
+    # `Auto` stores none, as on a first launch, so the client picks it from the hardware.
+    stored = {"language": "EnUs", "muted": True}
+    if preset != "Auto":
+        stored.update(detail=preset, detail_auto=False)
     if plan["capture_mode"] == "presented":
         limit = next(name for name, fps in FRAME_LIMITS.values() if fps == plan["frame_limit"])
         stored["display"] = {
