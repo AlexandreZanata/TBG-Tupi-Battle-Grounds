@@ -33,6 +33,8 @@ def _merge_two_mats(bm_wood, bm_fol, mat_bark, mat_fol, asset_id):
     bm_all.free()
     for poly in mesh.polygons:
         poly.use_smooth = True
+    ba.declare_part(mat_bark, "structure")
+    ba.declare_part(mat_fol, "foliage")
     mesh.materials.append(mat_bark)
     mesh.materials.append(mat_fol)
 

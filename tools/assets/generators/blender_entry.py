@@ -81,6 +81,11 @@ EXPORT_OVERRIDES = {template: {"export_tangents": True}
                                      "env_cecropia_v1", "env_parana_pine_v1", "env_ancestral_gateway_ruin",
                                      "env_tree_v1", "env_rock_v1", "env_log_v1", "env_shrub_v1",
                                      *(f"env_{kind}_v1" for kind in outpost_kit.KINDS))}
+# Botanical assets declare their parts as material extras (generators.forest_kit.botanical_atlas.declare_part).
+BOTANICAL_TEMPLATES = ("env_tree_v1", "env_cecropia_v1", "env_parana_pine_v1", "env_tree_fern_v1",
+                       "env_shrub_v1", "env_fern_v1")
+for _template in BOTANICAL_TEMPLATES:
+    EXPORT_OVERRIDES.setdefault(_template, {})["export_extras"] = True
 
 
 def main():

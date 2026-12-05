@@ -257,6 +257,8 @@ def build(recipe, distant=False):
     fol_arrays = ba.paint_botanical_atlas("broadleaf_spray", seed=seed + 29, size=tex_size, palette=pal)
     fol_imgs = ba.build_blender_maps(fol_arrays, rgba_keys=("color",))
     mat_fol = ba.mask_material(fol_imgs, name=f"{recipe['id']} Foliage", cutoff=0.45)
+    ba.declare_part(mat_bark, "structure")
+    ba.declare_part(mat_fol, "foliage")
 
     # Combine into ONE mesh object with 2 material slots (slot 0: bark OPAQUE, slot 1: foliage MASK)!
     # Combine safely by tagging material_index per face on merged BMesh!

@@ -160,6 +160,22 @@ def mask_material(images, name="Botanical Foliage", cutoff=0.45):
     return mat
 
 
+PARTS = ("structure", "twig", "foliage")
+
+
+def declare_part(material, part):
+    """Declare what a primitive is, as glTF material extras the client reads (never inferred from names).
+
+    structure: roots, main trunk, structural and secondary branches (the camera never hides it).
+    twig: fine shoots that may be hidden where they block the view.
+    foliage: leaves and fronds (hidden where they block the view).
+    """
+    if part not in PARTS:
+        raise ValueError(f"unknown botanical part {part!r}")
+    material["tbg_part"] = part
+    return material
+
+
 def opaque_material(images, name="Rainforest Bark"):
     """Single-sided glTF `OPAQUE` PBR material."""
     mat = sculpting_bake.runtime_material(images)
