@@ -6,8 +6,8 @@ use serde::{Deserialize, Serialize};
 use super::i18n::{LanguagePreference, Locale};
 
 pub(in crate::game) mod audio;
-mod copy;
 pub mod calibrate;
+mod copy;
 pub mod graphics;
 pub mod hardware;
 pub mod panel;

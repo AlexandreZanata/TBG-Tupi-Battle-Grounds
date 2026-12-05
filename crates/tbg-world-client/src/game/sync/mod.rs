@@ -1,8 +1,8 @@
 //! Ordered view application, local prediction, and delayed remote projection.
 
+mod appearance_book;
 mod budget;
 mod contact;
-mod appearance_book;
 mod inbound;
 mod intents;
 mod life;

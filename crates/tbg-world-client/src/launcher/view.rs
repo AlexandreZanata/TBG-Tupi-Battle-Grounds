@@ -13,6 +13,7 @@ use super::{
         creator::{self, CreatorMode, Tab},
     },
 };
+use crate::menu_scene::IllustratedLogin;
 use crate::{
     frontier_ui::{self, DEEP, SURFACE, TITLE_SIZE},
     game::{
@@ -20,7 +21,6 @@ use crate::{
         settings::SettingsState,
     },
 };
-use crate::menu_scene::IllustratedLogin;
 use bevy::{
     input::mouse::{MouseScrollUnit, MouseWheel},
     prelude::*,
@@ -119,11 +119,12 @@ pub(super) fn rebuild(
         ))
         .id();
     if !cover {
-        c.entity(root).insert(BackgroundGradient::from(LinearGradient::to_right(vec![
-            ColorStop::auto(Color::NONE),
-            ColorStop::auto(DEEP.with_alpha(0.15)),
-            ColorStop::auto(DEEP.with_alpha(0.82)),
-        ])));
+        c.entity(root)
+            .insert(BackgroundGradient::from(LinearGradient::to_right(vec![
+                ColorStop::auto(Color::NONE),
+                ColorStop::auto(DEEP.with_alpha(0.15)),
+                ColorStop::auto(DEEP.with_alpha(0.82)),
+            ])));
     }
     let home = form.page == Page::Home;
     if !illustrated {
