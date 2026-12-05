@@ -16,6 +16,11 @@ const HEURISTIC_DIVISOR: u32 = 1;
 /// A goal on an obstacle snaps to the nearest open cell within this ring.
 const SNAP_CELLS: i32 = 48;
 
+/// Extra cost of entering a cell a yielding body covers (ADR-0044): three straight
+/// steps, so a short detour around a body is preferred but a crowd that closes a
+/// passage is pushed through instead of treated as a wall.
+const YIELDING_CELL_COST: u32 = 30;
+
 const NEIGHBORS: [(i32, i32, u32); 8] = [
     (1, 0, 10),
     (-1, 0, 10),
@@ -112,6 +117,7 @@ impl NavGrid {
         start: (i32, i32),
         goal: (i32, i32),
         blocked: &[u32],
+        yielding: &[u32],
         buffers: &mut SearchBuffers,
     ) -> CellPath {
         buffers.begin(self.open.len());
@@ -156,7 +162,12 @@ impl NavGrid {
                     continue;
                 }
                 let next_index = self.index(next);
-                let next_cost = buffers.cost[index].saturating_add(step);
+                let toll = if yielding.binary_search(&(next_index as u32)).is_ok() {
+                    YIELDING_CELL_COST
+                } else {
+                    0
+                };
+                let next_cost = buffers.cost[index].saturating_add(step + toll);
                 if buffers.improve(next_index, next_cost, index as u32) {
                     buffers.frontier.push(Reverse((
                         next_cost + heuristic(next, goal),
