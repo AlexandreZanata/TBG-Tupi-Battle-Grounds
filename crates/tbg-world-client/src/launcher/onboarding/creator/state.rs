@@ -242,12 +242,20 @@ mod tests {
         creator.set_slider(Slider::Body(12), 250);
         assert!(creator.pick(Feature::HairStyle, 23));
         assert!(!creator.pick(Feature::HairStyle, 24), "outside the catalog");
-        assert!(creator.pick(Feature::Beard, 0));
+        assert!(creator.pick(Feature::Beard, 4));
+        assert!(
+            !creator.pick(Feature::Beard, 4),
+            "no change, nothing to redraw"
+        );
         assert!(creator.pick(Feature::Tattoo, 12));
         creator.set_frame(BodyFrame::Masculine);
         let recipe = *creator.recipe();
         assert_eq!(recipe.height_mm(), 2000);
         assert_eq!((recipe.face[3], recipe.body[12]), (0, SLIDER_MAX));
+        assert_eq!(
+            (recipe.hair_style, recipe.beard_style, recipe.tattoo),
+            (23, 4, 12)
+        );
         assert_eq!(recipe.preset, 2);
         let hex = recipe.to_hex();
         assert_eq!(hex.len(), 96);
