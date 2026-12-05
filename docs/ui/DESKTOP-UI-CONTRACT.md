@@ -487,3 +487,13 @@ F10 sends every root interface node to an inactive camera, so the world renders 
 | Affected case | Shared presentation | Linux reference | Windows | Desktop web |
 |---|---|---|---|---|
 | F10 in game | Whole interface hidden, world unchanged; F10 restores it | Landing captures of release 0.8.0 | Pending | Pending (web phase deferred) |
+
+## Render CPU optimizations (2026-12-04)
+
+Presentation is unchanged: these cut CPU work around the same commands, draws and images. Evidence: [GFX-PERF-2026-12-04](../perf/evidence/GFX-PERF-2026-12-04.md).
+
+| Affected case | Shared presentation | Linux reference | Windows | Desktop web |
+|---|---|---|---|---|
+| World nameplates | Text, color and position written only when the value changes; same nameplates every frame | UI nodes changed per frame 32 -> 15; stills unchanged within the measured floor | Pending | Pending (web phase deferred) |
+| Every 3D scene (vendored wgpu-core: bind-group registration once per pass, pre-pass barrier buffers only when needed, lock-free texture init check) | Same passes, draws and barriers on the GPU | Same-process stills with each change switched off for one shot: differences at the floor between unchanged shots (below 0.03% of pixels) in explorer-city, outer-forest, city-night and basin-storm | Pending | Pending (web phase deferred; the WebGL2 path uses the same wgpu-core) |
+| Point and spot light shadows (vendored bevy_pbr: one preprocessing pass per stage for all light views) | Same shadow maps; each light view's indirect build still precedes its shadow pass | city-night stills at the floor with the change switched off for one shot | Pending | Pending (web phase deferred) |
