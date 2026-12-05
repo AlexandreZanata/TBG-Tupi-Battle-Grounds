@@ -18,8 +18,9 @@ use crate::{
     launcher::{
         Choice,
         account::wording as w,
+        api::IdentitySetup,
         components::{
-            BORDER, EDGE, FIELD, GOLD_BRIGHT, INK, MUTED, button, control, label, link, row,
+            BORDER, EDGE, FIELD, GOLD_BRIGHT, INK, MUTED, button, card, control, label, link, row,
         },
         form::Form,
     },
@@ -102,6 +103,54 @@ pub(in crate::launcher) fn draw(
         Tab::Confirm => summary::draw(c, body, &x),
     }
     names::primary(creator, l)
+}
+
+/// The account page's one-time customization entry, shown while the server reports that this
+/// onboarded explorer has no recorded look yet.
+pub(in crate::launcher) fn customize_entry(
+    c: &mut Commands,
+    body: Entity,
+    form: &Form,
+    l: Locale,
+    f: &UiFont,
+) {
+    let setup = form.onboarding.identity.map(|identity| identity.setup);
+    if setup != Some(IdentitySetup::Available) {
+        return;
+    }
+    let entry = card(c, body, Choice::Creator(Action::Customize), false);
+    let copy = c
+        .spawn((
+            Node {
+                min_width: px(0),
+                flex_grow: 1.,
+                flex_direction: FlexDirection::Column,
+                row_gap: px(3),
+                ..default()
+            },
+            ChildOf(entry),
+        ))
+        .id();
+    label(
+        c,
+        copy,
+        w(l, "Customize explorer ›", "Personalizar explorador ›"),
+        17.,
+        GOLD_BRIGHT,
+        f,
+    );
+    label(
+        c,
+        copy,
+        w(
+            l,
+            "Once only: shape body, face and features. Gear, dinosaurs and progress stay as they are.",
+            "Uma única vez: molde corpo, rosto e traços. Equipamento, dinossauros e progresso não mudam.",
+        ),
+        13.,
+        MUTED,
+        f,
+    );
 }
 
 /// View, framing and comparison buttons over the portrait, with the turn and zoom hint.

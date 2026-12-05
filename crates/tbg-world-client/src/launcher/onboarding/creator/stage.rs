@@ -10,6 +10,8 @@ use bevy::{
     window::PrimaryWindow,
 };
 
+use tbg_world_core::CharacterAppearance;
+
 use crate::{
     launcher::{
         Choice,
@@ -151,8 +153,9 @@ fn wheel_lines(wheel: &mut MessageReader<MouseWheel>) -> f32 {
         .sum()
 }
 
-/// Dresses the portrait in the creator's look on every onboarding page and returns it to the
-/// roster portrait (`look: None`) everywhere else.
+/// Dresses the portrait in the creator's look on every onboarding page and in the signed-in
+/// account's recorded look on the menu pages; otherwise it keeps the roster portrait
+/// (`look: None`).
 pub(in crate::launcher) fn mirror(
     time: Res<Time>,
     form: Res<Form>,
@@ -173,13 +176,26 @@ fn wanted(form: &Form) -> PortraitLook {
             zoom: creator.stage.zoom,
             framing: creator.stage.framing,
         },
-        // The starter pages keep showing who is being created, in the default framing.
+        // The starter pages keep showing who is being created (the receipt, who was recorded),
+        // in the default framing.
         page if page.onboarding() => PortraitLook {
-            look: Some(*creator.recipe()),
+            look: Some(stored(form).unwrap_or(*creator.recipe())),
+            ..default()
+        },
+        Page::Home | Page::Session | Page::Settings if form.signed_in => PortraitLook {
+            look: stored(form),
             ..default()
         },
         _ => PortraitLook::default(),
     }
+}
+
+/// The account's recorded look, once a reply (or the cached copy) reports one.
+fn stored(form: &Form) -> Option<CharacterAppearance> {
+    form.onboarding
+        .identity
+        .and_then(|identity| identity.stored)
+        .map(|(_, recipe)| recipe)
 }
 
 fn wrap(angle: f32) -> f32 {

@@ -84,6 +84,17 @@ pub(super) fn hint(page: Page, l: Locale) -> &'static str {
         _ => "",
     }
 }
+/// Title and hint of the creator when it runs as an existing explorer's one-time customization.
+pub(super) fn customization(l: Locale) -> (&'static str, &'static str) {
+    (
+        w(l, "Customize your explorer", "Personalize seu explorador"),
+        w(
+            l,
+            "Once only: your look changes, nothing else does.",
+            "Uma única vez: muda a aparência, e nada mais.",
+        ),
+    )
+}
 pub(super) fn field(f: Field, l: Locale) -> &'static str {
     match f {
         Field::Email => w(l, "Email", "E-mail"),

@@ -43,10 +43,10 @@ pub(super) enum Reply {
     Options(bool),
     /// Session token, appearance index and the signed-in character id.
     Session(String, Option<usize>, Option<String>),
-    /// ADR-0035: whether onboarding is still required, with the receipt once completed.
-    Onboarding(super::onboarding::Status),
+    /// ADR-0035: whether onboarding is still required, with the receipt once completed, and
+    /// the ADR-0044 identity state (`None` from servers that predate it).
+    Onboarding(super::onboarding::Status, Option<Identity>),
     /// ADR-0044: the reply to the `identity` action, an onboarding reply with the stored look.
-    #[expect(dead_code, reason = "ADR-0044: the creator flow reads it next")]
     Identity(super::onboarding::Status, Identity),
     Done,
 }
@@ -81,7 +81,6 @@ pub(super) enum Job {
     Onboarding,
     Onboard,
     /// ADR-0044: an existing explorer's one first customization.
-    #[expect(dead_code, reason = "ADR-0044: the creator flow sends it next")]
     Identity,
 }
 pub(super) type Result = std::result::Result<Reply, Problem>;
@@ -162,9 +161,12 @@ fn request(base: &str, job: Job, payload: Value) -> Result {
                 .ok_or(Problem::Offline)?,
         )),
         Job::Login | Job::KeyRegister => session(&body(&mut response)?),
-        Job::Onboarding | Job::Onboard => super::onboarding::status(&body(&mut response)?)
-            .map(Reply::Onboarding)
-            .ok_or(Problem::Offline),
+        Job::Onboarding | Job::Onboard => {
+            let data = body(&mut response)?;
+            super::onboarding::status(&data)
+                .map(|status| Reply::Onboarding(status, identity(&data)))
+                .ok_or(Problem::Offline)
+        }
         Job::Identity => {
             let data = body(&mut response)?;
             super::onboarding::status(&data)
@@ -180,9 +182,10 @@ fn request(base: &str, job: Job, payload: Value) -> Result {
 fn legacy(job: Job) -> Option<Reply> {
     match job {
         Job::Check => Some(Reply::Done),
-        Job::Onboarding => Some(Reply::Onboarding(super::onboarding::Status::Completed(
+        Job::Onboarding => Some(Reply::Onboarding(
+            super::onboarding::Status::Completed(None),
             None,
-        ))),
+        )),
         _ => None,
     }
 }

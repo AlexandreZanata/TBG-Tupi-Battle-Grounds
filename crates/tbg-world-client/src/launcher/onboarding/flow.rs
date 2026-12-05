@@ -9,11 +9,12 @@ use crate::{
     game::settings::{self, SettingsState},
     launcher::{
         LauncherOptions, account,
-        api::{self, Job, Problem, Reply, Requests},
+        api::{self, Identity, Job, Problem, Reply, Requests},
         form::{Form, LOOKS, Notice, Page},
     },
 };
 use serde_json::{Value, json};
+use std::path::Path;
 
 /// Where Back leads from an onboarding page; the first step returns to the main menu.
 pub(in crate::launcher) fn previous(page: Page) -> Page {
@@ -27,17 +28,22 @@ pub(in crate::launcher) fn previous(page: Page) -> Page {
 }
 
 /// Back inside the creator returns to its previous tab and keeps the page (`None`); from the
-/// creator's first tab and from every other page it leads to [`previous`].
+/// creator's first tab and from every other page it leads to [`previous`]. The one-time
+/// customization was opened from the account page and returns there.
 pub(in crate::launcher) fn back(form: &mut Form) -> Option<Page> {
     let creator = &mut form.onboarding.creator;
-    if form.page == Page::OnboardExplorer
-        && let Some(tab) = creator.tab.previous()
-    {
+    if form.page != Page::OnboardExplorer {
+        return Some(previous(form.page));
+    }
+    if let Some(tab) = creator.tab.previous() {
         creator.tab = tab;
         form.changed();
         return None;
     }
-    Some(previous(form.page))
+    Some(match creator.mode {
+        CreatorMode::Onboarding => previous(form.page),
+        CreatorMode::LegacyOnce => Page::Session,
+    })
 }
 
 /// Ask whether the signed-in explorer must still choose before entering the world. The
@@ -74,7 +80,7 @@ pub(in crate::launcher) fn advance(
 ) {
     let offer = offer();
     match form.page {
-        Page::OnboardExplorer => explorer(form),
+        Page::OnboardExplorer => explorer(form, opts, requests),
         Page::OnboardMount if form.onboarding.mount < offer.mounts.len() => {
             form.open(Page::OnboardWeapon)
         }
@@ -98,8 +104,9 @@ fn fail(form: &mut Form, problem: Problem) {
     form.changed();
 }
 
-/// The creator's primary button walks its tabs; its last tab leads on to the starter dinosaur.
-fn explorer(form: &mut Form) {
+/// The creator's primary button walks its tabs. Its last tab leads a new explorer on to the
+/// starter dinosaur and records an existing explorer's one-time look.
+fn explorer(form: &mut Form, opts: &LauncherOptions, requests: &mut Requests) {
     let creator = &mut form.onboarding.creator;
     if let Some(tab) = creator.tab.next() {
         creator.tab = tab;
@@ -108,11 +115,24 @@ fn explorer(form: &mut Form) {
     }
     match creator.mode {
         CreatorMode::Onboarding => form.open(Page::OnboardMount),
-        // ponytail: the one-time customization of an existing explorer needs the account
-        // service's `identity` action and its `Job` in api.rs (ADR-0044); until both exist it
-        // cannot be confirmed from here.
-        CreatorMode::LegacyOnce => fail(form, Problem::Invalid),
+        // A retry after a lost reply is safe: the server returns the look it stored.
+        CreatorMode::LegacyOnce => match customization(form, opts) {
+            Ok(body) => requests.submit(&opts.endpoint, Job::Identity, body),
+            Err(problem) => fail(form, problem),
+        },
     }
+}
+
+/// ADR-0044 `identity` request: an onboarded explorer's one first customization.
+fn customization(form: &Form, opts: &LauncherOptions) -> Result<Value, Problem> {
+    let token = account::read(&opts.token_file).ok_or(Problem::Storage)?;
+    let identity = creator::identity(&form.onboarding.creator).ok_or(Problem::Invalid)?;
+    let mut body = json!({"action":"identity","session":token,"identity":identity});
+    let known = form.onboarding.character.clone();
+    if let Some(character) = known.or_else(|| character::read(&opts.token_file)) {
+        body["character"] = Value::from(character);
+    }
+    Ok(body)
 }
 
 fn confirmation(form: &Form, opts: &LauncherOptions) -> Result<Value, Problem> {
@@ -139,21 +159,25 @@ fn confirmation(form: &Form, opts: &LauncherOptions) -> Result<Value, Problem> {
     Ok(body)
 }
 
-/// Apply an onboarding reply. Returns true when the explorer may enter the world now.
+/// Apply an onboarding or identity reply. Returns true when the explorer may enter the world now.
 pub(in crate::launcher) fn reply(
     job: Job,
     result: api::Result,
     form: &mut Form,
     settings: &mut SettingsState,
+    token_file: &Path,
 ) -> bool {
+    if let Ok(Reply::Onboarding(_, Some(identity)) | Reply::Identity(_, identity)) = &result {
+        remember(form, token_file, *identity);
+    }
     match (job, result) {
-        (Job::Onboarding, Ok(Reply::Onboarding(Status::Required))) => {
+        (Job::Onboarding, Ok(Reply::Onboarding(Status::Required, _))) => {
             form.play_after = false;
             let look = LOOKS.get(form.appearance).unwrap_or(&LOOKS[0]).0;
             form.onboarding.restart(look);
             form.open(Page::OnboardExplorer);
         }
-        (Job::Onboarding, Ok(Reply::Onboarding(Status::Completed(_)))) => {
+        (Job::Onboarding, Ok(Reply::Onboarding(Status::Completed(_), _))) => {
             if form.play_after {
                 form.play_after = false;
                 return true;
@@ -161,14 +185,25 @@ pub(in crate::launcher) fn reply(
             form.open(Page::Session);
             form.notice = Notice::Saved;
         }
-        (Job::Onboard, Ok(Reply::Onboarding(Status::Completed(Some(receipt))))) => {
+        (Job::Onboard, Ok(Reply::Onboarding(Status::Completed(Some(receipt)), _))) => {
             received(form, settings, receipt)
+        }
+        // The look is recorded; the account page no longer offers the customization. The
+        // action is refused while onboarding is required, so any other state is malformed.
+        (Job::Identity, Ok(Reply::Identity(Status::Completed(_), _))) => {
+            form.open(Page::Session);
+            form.notice = Notice::Saved;
         }
         (_, Err(Problem::Denied)) => form.notice = Notice::Refused,
         (_, Err(problem)) => form.notice = Notice::Failure(problem),
         _ => form.notice = Notice::Failure(Problem::Offline),
     }
     false
+}
+/// Keeps the account's identity state for the account page and the main-menu portrait.
+fn remember(form: &mut Form, token_file: &Path, identity: Identity) {
+    creator::stored::remember(token_file, &identity);
+    form.onboarding.identity = Some(identity);
 }
 fn received(form: &mut Form, settings: &mut SettingsState, receipt: Receipt) {
     // The server's stored human wins over the local selection.
@@ -225,16 +260,22 @@ mod tests {
 
     #[test]
     fn onboarding_creator_walks_its_tabs_before_the_starters_and_back() {
+        let opts = LauncherOptions {
+            endpoint: "invalid".into(),
+            token_file: "unused".into(),
+            asset_root: "unused".into(),
+        };
+        let mut requests = Requests::default();
         let mut form = Form::new(true);
         form.onboarding.restart("human_base");
         form.open(Page::OnboardExplorer);
         for _ in 1..creator::Tab::ALL.len() {
-            explorer(&mut form);
+            explorer(&mut form, &opts, &mut requests);
             assert!(form.page == Page::OnboardExplorer);
         }
         assert_eq!(form.onboarding.creator.tab, creator::Tab::Confirm);
-        explorer(&mut form);
-        assert!(form.page == Page::OnboardMount);
+        explorer(&mut form, &opts, &mut requests);
+        assert!(form.page == Page::OnboardMount && !requests.busy());
         assert!(back(&mut form) == Some(Page::OnboardExplorer));
         form.open(Page::OnboardExplorer);
         // Back steps through the tabs, then leaves the creator for the main menu.
@@ -242,5 +283,60 @@ mod tests {
         assert_eq!(steps, creator::Tab::ALL.len() - 1);
         assert_eq!(form.onboarding.creator.tab, creator::Tab::Body);
         assert!(back(&mut form) == Some(Page::Home));
+    }
+
+    #[test]
+    fn adr0044_legacy_explorer_records_its_look_once_and_returns_to_the_account() {
+        let dir =
+            std::env::temp_dir().join(format!("tbg-onboarding-identity-{}", std::process::id()));
+        let opts = LauncherOptions {
+            endpoint: "invalid".into(),
+            token_file: dir.join("credential.token"),
+            asset_root: "unused".into(),
+        };
+        account::save(&opts.token_file, &"d".repeat(64)).unwrap();
+        let mut form = Form::new(true);
+        form.onboarding.character = Some("9".into());
+        form.onboarding.creator =
+            creator::Creator::from_legacy_look(CreatorMode::LegacyOnce, "frontier_soldier");
+        let body = customization(&form, &opts).unwrap();
+        assert_eq!(body["action"], "identity");
+        assert_eq!(body["character"], "9");
+        let hex = body["identity"].as_str().unwrap();
+        assert_eq!(
+            Some(hex.to_owned()),
+            creator::identity(&form.onboarding.creator)
+        );
+        assert!(body.get("appearance").is_none() && body.get("mount").is_none());
+        // Back from the first tab returns to the account page that offered it.
+        form.open(Page::OnboardExplorer);
+        assert!(back(&mut form) == Some(Page::Session));
+
+        let mut settings = SettingsState::default();
+        let recorded = Identity {
+            setup: api::IdentitySetup::Done,
+            stored: Some((1, *form.onboarding.creator.recipe())),
+        };
+        let reply = Ok(Reply::Identity(Status::Completed(None), recorded));
+        assert!(!super::reply(
+            Job::Identity,
+            reply,
+            &mut form,
+            &mut settings,
+            &opts.token_file
+        ));
+        assert!(form.page == Page::Session && form.notice == Notice::Saved);
+        assert_eq!(form.onboarding.identity, Some(recorded));
+        assert_eq!(creator::stored::read(&opts.token_file), Some(recorded));
+        let refused = Err(Problem::Denied);
+        super::reply(
+            Job::Identity,
+            refused,
+            &mut form,
+            &mut settings,
+            &opts.token_file,
+        );
+        assert!(form.notice == Notice::Refused);
+        std::fs::remove_dir_all(dir).unwrap();
     }
 }

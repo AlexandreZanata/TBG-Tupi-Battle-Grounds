@@ -94,6 +94,10 @@ pub fn run(options: LauncherOptions) -> AppExit {
     let locale = settings.active_locale();
     let mut form = Form::new(account::read(&options.token_file).is_some());
     form.appearance = form::look_index(&settings.appearance).unwrap_or(0);
+    // ADR-0044: a saved session shows its recorded look before any request.
+    if form.signed_in {
+        form.onboarding.identity = onboarding::creator::stored::read(&options.token_file);
+    }
     App::new()
         .add_plugins(
             DefaultPlugins

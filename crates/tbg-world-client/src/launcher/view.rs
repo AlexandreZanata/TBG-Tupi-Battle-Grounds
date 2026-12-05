@@ -10,7 +10,7 @@ use super::{
     labels,
     onboarding::{
         self,
-        creator::{self, Tab},
+        creator::{self, CreatorMode, Tab},
     },
 };
 use crate::{
@@ -151,7 +151,11 @@ pub(super) fn rebuild(
     if entrance {
         c.entity(panel).insert(Entrance(0.));
     }
-    panel_heading(&mut c, panel, form.page, l, &font, &assets);
+    let (title, hint) = match (form.page, form.onboarding.creator.mode) {
+        (Page::OnboardExplorer, CreatorMode::LegacyOnce) => labels::customization(l),
+        (page, _) => (labels::title(page, l), labels::hint(page, l)),
+    };
+    panel_heading(&mut c, panel, title, hint, &font, &assets);
     divider(&mut c, panel);
     request_status(&mut c, panel, &form, l, requests.busy(), &font);
     if form.page == Page::OnboardExplorer {
@@ -183,19 +187,22 @@ pub(super) fn rebuild(
         }
         _ => account_view::account(&mut c, body, &form, l, &font),
     }
+    if form.page == Page::Session {
+        creator::view::customize_entry(&mut c, body, &form, l, &font);
+    }
     footer(&mut c, root, l, &settings, &form, &version.0, &font);
 }
 
 fn panel_heading(
     c: &mut Commands,
     panel: Entity,
-    page: Page,
-    locale: Locale,
+    title: &str,
+    hint: &str,
     font: &UiFont,
     assets: &AssetServer,
 ) {
     c.spawn((
-        Text::new(labels::title(page, locale)),
+        Text::new(title),
         TextFont::from_font_size(TITLE_SIZE).with_font(frontier_ui::title_font(assets)),
         TextColor(INK),
         Node {
@@ -204,7 +211,6 @@ fn panel_heading(
         },
         ChildOf(panel),
     ));
-    let hint = labels::hint(page, locale);
     if !hint.is_empty() {
         let text = label(c, panel, hint, 15., MUTED, font);
         c.entity(text).insert(Node {

@@ -18,6 +18,9 @@ pub(in crate::launcher) struct Draft {
     pub(in crate::launcher) character: Option<String>,
     /// ADR-0044: the explorer's look being created; its recipe is sent on confirmation.
     pub(in crate::launcher) creator: creator::Creator,
+    /// ADR-0044: the account's identity state from the latest reply (or the cached look of a
+    /// saved session); `None` until known or from servers that predate it.
+    pub(in crate::launcher) identity: Option<crate::launcher::api::Identity>,
     pub(in crate::launcher) mount: usize,
     pub(in crate::launcher) weapon: usize,
     pub(in crate::launcher) receipt: Option<Receipt>,

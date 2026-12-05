@@ -361,6 +361,7 @@ pub(super) fn controls(
                 form.signed_in = false;
                 form.onboarding.character = None;
                 character::forget(&opts.token_file);
+                forget_identity(&mut form, &opts.token_file);
                 form.open(Page::Home);
             }
         }
@@ -451,8 +452,8 @@ pub(super) fn poll(
         }
         (Job::Logout, Ok(Reply::Done) | Err(Problem::Denied))
         | (Job::Check | Job::Onboarding, Err(Problem::Denied)) => signed_out(&mut form, &opts, job),
-        (Job::Onboarding | Job::Onboard, result) => {
-            if onboarding::flow::reply(job, result, &mut form, &mut settings) {
+        (Job::Onboarding | Job::Onboard | Job::Identity, result) => {
+            if onboarding::flow::reply(job, result, &mut form, &mut settings, &opts.token_file) {
                 enter(&mut form, &opts, &mut exit);
             }
         }
@@ -502,6 +503,8 @@ fn signed_in(
         }
         None => character::forget(&opts.token_file),
     }
+    // The signed-in account may differ; the onboarding check that follows reports its look.
+    forget_identity(form, &opts.token_file);
     form.onboarding.character = id;
     if let Some(i) = appearance
         && let Some(look) = LOOKS.get(i)
@@ -512,6 +515,12 @@ fn signed_in(
     }
     form.open(Page::Session);
     form.notice = Notice::Saved;
+}
+/// Drop the ADR-0044 look of an account that no longer owns this session.
+fn forget_identity(form: &mut Form, token_file: &std::path::Path) {
+    // A leftover copy is harmless: it is read only with a session and replaced by its reply.
+    let _ = onboarding::creator::stored::forget(token_file);
+    form.onboarding.identity = None;
 }
 /// The session ended (sign-out) or was refused (expired, revoked or not this character's).
 fn signed_out(form: &mut Form, opts: &LauncherOptions, job: Job) {
@@ -524,6 +533,7 @@ fn signed_out(form: &mut Form, opts: &LauncherOptions, job: Job) {
         }
     }
     character::forget(&opts.token_file);
+    forget_identity(form, &opts.token_file);
     form.onboarding.character = None;
     form.signed_in = false;
     let expired = job != Job::Logout;
@@ -550,6 +560,7 @@ pub(super) fn dropped(
             if account::import(path_buf, &opts.token_file).is_ok() {
                 // The imported session may belong to another account.
                 character::forget(&opts.token_file);
+                forget_identity(&mut form, &opts.token_file);
                 form.onboarding.character = None;
                 form.signed_in = true;
                 form.open(Page::Session);

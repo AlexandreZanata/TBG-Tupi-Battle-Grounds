@@ -5,9 +5,13 @@ use tbg_world_core::BodyFrame;
 use super::{
     edit::{Feature, Slider},
     stage::View,
-    state::{Creator, Tab},
+    state::{Creator, CreatorMode, Tab},
 };
-use crate::launcher::{Choice, form::Form};
+use crate::launcher::{
+    Choice,
+    api::IdentitySetup,
+    form::{Form, LOOKS, Page},
+};
 
 /// One creator control. It rides in [`Choice::Creator`], so it shares the launcher's hover,
 /// click, sound and keyboard order.
@@ -27,6 +31,8 @@ pub(in crate::launcher) enum Action {
     View(View),
     Compare,
     ClearCompare,
+    /// The account page's one-time customization of an explorer without a recorded look.
+    Customize,
 }
 
 /// Applies a pressed creator control. Slider edits refresh in place; the rest redraw the page.
@@ -39,6 +45,7 @@ pub(in crate::launcher) fn act(form: &mut Form, action: Action) {
             false
         }
         Action::Step(slider, delta) => return edit_slider(form, |c| c.step(slider, delta.into())),
+        Action::Customize => return customize(form),
         Action::Tab(tab) => {
             creator.tab = tab;
             true
@@ -51,6 +58,18 @@ pub(in crate::launcher) fn act(form: &mut Form, action: Action) {
     if redraw {
         form.changed();
     }
+}
+
+/// Opens the creator for the one-time customization, starting from the preset of the legacy
+/// look the explorer wears now. Only an account the server reports as `available` may.
+fn customize(form: &mut Form) {
+    let available = form.onboarding.identity.map(|identity| identity.setup);
+    if available != Some(IdentitySetup::Available) {
+        return;
+    }
+    let look = LOOKS.get(form.appearance).unwrap_or(&LOOKS[0]).0;
+    form.onboarding.creator = Creator::from_legacy_look(CreatorMode::LegacyOnce, look);
+    form.open(Page::OnboardExplorer);
 }
 
 fn edit_recipe(creator: &mut Creator, action: Action) -> bool {
