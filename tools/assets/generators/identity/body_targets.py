@@ -41,14 +41,16 @@ WARPS = {
 FRAME = ({"female": 1.0}, {"shoulder_scale": 0.91, "hip_scale": 1.07})
 # Muscle: the survivor sculpt at another muscularity, with MakeHuman's muscle macro for definition.
 MUSCLE = {"muscle+": ({"muscularity": 0.85}, {"macro_maxmuscle": 1.8}),
-          "muscle-": ({"muscularity": 0.22}, {"macro_minmuscle": 1.3})}
+          "muscle-": ({"muscularity": 0.22}, {"macro_minmuscle": 1.0})}
 # Tissue targets: (MakeHuman body targets with weights, MakeHuman head targets with weights). MakeHuman's
-# measured targets are gentle; the weights carry them to extremes that still read at game distance.
+# measured targets are gentle; the weights carry them to extremes that still read at game distance. Limb and
+# hip weights stay lower: sliders combine, and stacked limb targets (pear, frail) must not balloon the
+# thighs or collapse the arms.
 TISSUE = {
     "fat+": ({"macro_maxweight": 3.4, "belly_incr": 0.45, "upperarm_fat_incr": 1.0, "lowerarm_fat_incr": 0.7,
-              "upperleg_fat_incr": 1.0, "lowerleg_fat_incr": 0.6, "buttocks_incr": 0.5},
+              "upperleg_fat_incr": 0.7, "lowerleg_fat_incr": 0.6, "buttocks_incr": 0.5},
              {"head_fat_incr": 1.0, "neck_double_incr": 1.0}),
-    "fat-": ({"macro_minweight": 2.4, "upperarm_fat_decr": 0.8, "upperleg_fat_decr": 0.7},
+    "fat-": ({"macro_minweight": 2.4, "upperarm_fat_decr": 0.5, "upperleg_fat_decr": 0.5},
              {"head_fat_decr": 0.9, "neck_double_decr": 0.6}),
     "chest+": ({"bust_incr": 1.6, "pectoral_incr": 0.9}, {}),
     "chest-": ({"bust_decr": 1.3, "pectoral_decr": 0.9}, {}),
@@ -56,12 +58,12 @@ TISSUE = {
     "belly-": ({"belly_decr": 1.0, "waist_decr": 0.5}, {}),
     "waist+": ({"waist_incr": 2.0}, {}),
     "waist-": ({"waist_decr": 1.7}, {}),
-    "hips+": ({"hips_incr": 1.3, "buttocks_incr": 0.9}, {}),
+    "hips+": ({"hips_incr": 0.9, "buttocks_incr": 0.7}, {}),
     "hips-": ({"hips_decr": 1.1, "buttocks_decr": 0.8}, {}),
-    "arms+": ({"upperarm_incr": 2.4, "lowerarm_muscle_incr": 1.5, "lowerarm_fat_incr": 0.6}, {}),
-    "arms-": ({"upperarm_decr": 2.0, "lowerarm_muscle_decr": 1.3, "lowerarm_fat_decr": 0.7}, {}),
-    "legs+": ({"thigh_incr": 2.2, "calf_incr": 1.8}, {}),
-    "legs-": ({"thigh_decr": 1.9, "calf_decr": 1.6}, {}),
+    "arms+": ({"upperarm_incr": 1.8, "lowerarm_muscle_incr": 1.1, "lowerarm_fat_incr": 0.5}, {}),
+    "arms-": ({"upperarm_decr": 1.2, "lowerarm_muscle_decr": 0.8, "lowerarm_fat_decr": 0.4}, {}),
+    "legs+": ({"thigh_incr": 1.5, "calf_incr": 1.3}, {}),
+    "legs-": ({"thigh_decr": 1.2, "calf_decr": 1.0}, {}),
     "neck+": ({"neck_incr": 2.4}, {"neck_incr": 2.4}),
     "neck-": ({"neck_decr": 2.0}, {"neck_decr": 2.0}),
 }

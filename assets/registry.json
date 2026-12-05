@@ -4979,7 +4979,7 @@
       "placeholder": false,
       "provenance": {
         "path": "characters/identity_human/provenance.json",
-        "sha256": "1c94d1c6446b9a8d4a048bf917e8d5f65e491ab1fa50ff587195faed376db05d"
+        "sha256": "f44f7b24161dd02075e16c04fec10ed66307e6228660d8c557cbddced7cb6ef4"
       },
       "rig": "humanoid_v2",
       "sockets": {
@@ -6319,6 +6319,6 @@
     }
   },
   "retired": [],
-  "revision": 527,
+  "revision": 528,
   "schema_version": 1
 }
