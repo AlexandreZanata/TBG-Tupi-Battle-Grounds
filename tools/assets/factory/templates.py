@@ -9,8 +9,8 @@ from generators.theropod_family import (CLIPS, FAMILY, LOOPS, PARENTS, PILOT_TEM
 from generators import (ankylosaurus_family, capybara_family, carnotaurus_family, humanoid_family,
                         irritator_family, megatherium_family, sauropod_colossal_family,
                         terror_bird_family, theropod_colossal_family, toxodon_family)
-from generators import ambient_fauna_family, identity_family, paleo_family, prehistoric_flora_family
-from generators import parasaurolophus_family, triceratops_family
+from generators import ambient_fauna_family, identity_family, lightgear_spec, paleo_family
+from generators import parasaurolophus_family, prehistoric_flora_family, triceratops_family
 
 # Parameter specs are (minimum, maximum, default) in the unit named by the key.
 TEMPLATES = {
@@ -891,6 +891,27 @@ TEMPLATES["env_explorer_city_v1"] = _environment({
 
 for _outpost_kind in ("lodge", "stable", "fence", "gate_post", "crates", "signpost", "vault"):
     TEMPLATES[f"env_outpost_{_outpost_kind}_v1"] = _environment(dict(_OUTPOST_PALETTE))
+
+
+def _portable_light(template, socket=None, rigs=()):
+    props = _environment(dict(_OUTPOST_PALETTE))
+    props["sockets"] = {name: "asset_root" for name in ("attachment_origin", "flame_origin")}
+    props["markers"] = {
+        "socket_attachment_origin": (0.0, 0.0, 0.0),
+        "socket_flame_origin": lightgear_spec.FLAME_ANCHORS[template],
+    }
+    if socket:
+        props["type"] = "equipment"
+        props["attach"] = {"mode": "socket", "rigs": list(rigs), "socket": socket}
+    TEMPLATES[template] = props
+
+
+_portable_light("equipment_explorer_torch_v1", "weapon_right", _WEAPON_RIGS)
+_portable_light("equipment_resin_torch_v1", "weapon_right", _WEAPON_RIGS)
+_portable_light("equipment_clay_oil_lamp_v1", "weapon_right", _WEAPON_RIGS)
+_portable_light("equipment_frontier_belt_lantern_v1", "hip", _WEAPON_RIGS)
+_portable_light("equipment_saddle_lantern_v1", "saddle", (FAMILY, carnotaurus_family.FAMILY, ankylosaurus_family.FAMILY))
+_portable_light("env_portable_campfire_v1")
 
 
 # Static, verified glTF-space attachment points for the runtime field and localized plaque.

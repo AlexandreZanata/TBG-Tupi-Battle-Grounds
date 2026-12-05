@@ -51,6 +51,8 @@ pub(crate) struct Wire {
     view: ClientView,
     inflight: Option<u64>,
     snapshot: Option<Snapshot>,
+    climate_revision: Option<u64>,
+    lunar_phase_offset_turns: Option<u16>,
     transfer_pending: bool,
     pub welcome: Option<Welcome>,
     pub traffic: Traffic,
@@ -92,6 +94,8 @@ impl Wire {
             view: ClientView::default(),
             inflight: None,
             snapshot: None,
+            climate_revision: None,
+            lunar_phase_offset_turns: None,
             transfer_pending: false,
             welcome: None,
             traffic: Traffic::default(),
@@ -101,7 +105,9 @@ impl Wire {
             dev_credential: credential,
         });
         wire.send(&hello, deadline, totals).await?;
-        while wire.snapshot.is_none() {
+        while wire.snapshot.is_none()
+            || (catalog.climate().is_some() && wire.climate_revision.is_none())
+        {
             let packet = timeout_at(deadline, wire.read())
                 .await
                 .map_err(|_| Fault::Timeout)??;
@@ -191,9 +197,29 @@ impl Wire {
                 }
                 self.view.begin(begin).map_err(|_| Fault::Protocol)?;
                 self.snapshot = None;
+                self.climate_revision = None;
                 self.transfer_pending = false;
             }
             ServerMsg::Snapshot(snapshot) => self.observe_snapshot(snapshot, catalog, totals)?,
+            ServerMsg::ClimateSync(sample) => {
+                let region = self.view.region().ok_or(Fault::Protocol)?;
+                if self
+                    .welcome
+                    .is_none_or(|welcome| welcome.world_id != sample.world_id)
+                    || sample.region_id != region.region_id
+                    || sample.region_epoch != region.region_epoch
+                    || self
+                        .climate_revision
+                        .is_some_and(|previous| sample.revision <= previous)
+                    || self
+                        .lunar_phase_offset_turns
+                        .is_some_and(|offset| offset != sample.lunar_phase_offset_turns)
+                {
+                    return Err(Fault::Protocol);
+                }
+                self.climate_revision = Some(sample.revision);
+                self.lunar_phase_offset_turns = Some(sample.lunar_phase_offset_turns);
+            }
             ServerMsg::IntentResult(result) if self.inflight == Some(result.client_seq) => {
                 self.inflight = None;
                 if result.result_code == ResultCode::Accepted {

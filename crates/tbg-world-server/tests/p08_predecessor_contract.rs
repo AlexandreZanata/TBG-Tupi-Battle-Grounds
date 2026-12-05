@@ -38,7 +38,7 @@ async fn c014_c015_c018_upgrade_rebind_and_recover_from_a_single_rejected_write(
     check_runtime_grants(&sql).await;
     assert_eq!(location(&sql, existing).await, (1, 180, 0, 4));
     sql.batch_execute(
-        "INSERT INTO tbg_origins.schema_migrations VALUES (7, decode(repeat('00',32), 'hex'))",
+        "INSERT INTO tbg_origins.schema_migrations VALUES (12, decode(repeat('00',32), 'hex'))",
     )
     .await
     .unwrap();
@@ -46,7 +46,7 @@ async fn c014_c015_c018_upgrade_rebind_and_recover_from_a_single_rejected_write(
         Database::migrate(&migrator, &baseline).await,
         Err(StorageError::Incompatible)
     );
-    sql.batch_execute("DELETE FROM tbg_origins.schema_migrations WHERE version = 7")
+    sql.batch_execute("DELETE FROM tbg_origins.schema_migrations WHERE version = 12")
         .await
         .unwrap();
 
@@ -137,7 +137,7 @@ fn predecessor_catalog() -> Catalog {
     entries.retain(|entry| {
         !matches!(
             entry["id"].as_str(),
-            Some("river-basin" | "ancient-highlands")
+            Some("river-basin" | "ancient-highlands" | "world-climate")
         )
     });
     let mut files: Vec<_> = SHIPPED_DEFINITIONS
@@ -223,8 +223,7 @@ async fn check_migration_history(sql: &Client) {
         rows.iter()
             .map(|row| row.get::<_, i32>(0))
             .collect::<Vec<_>>(),
-        // Progression, verified accounts, signup appearance and private barter are durable.
-        [1, 2, 3, 4, 5, 6]
+        (1..=11).collect::<Vec<_>>()
     );
     assert_eq!(
         rows[0].get::<_, &[u8]>(1),

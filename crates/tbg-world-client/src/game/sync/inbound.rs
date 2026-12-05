@@ -34,6 +34,7 @@ impl ClientSync {
         }
         // ADR-0047: the authority resends every custom look after each region begin.
         self.appearances.clear();
+        self.climate.change_region();
         self.forage = None;
         self.vault = None;
         self.market = None;

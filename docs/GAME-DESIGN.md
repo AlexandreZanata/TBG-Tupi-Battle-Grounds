@@ -2,6 +2,18 @@
 
 This file tracks **Proposed** gameplay rules and tuning parameters introduced alongside Origins architectural decisions until promoted into full canon.
 
+## Proposed — Living Skies (ADR-0053)
+
+- **World time.** One real 90-minute cycle represents a 24-hour virtual day. The world clock advances without players and through server downtime. An eight-day virtual lunar cycle drives future night presentation.
+- **Regional weather.** Explorer City, Outer Forest, River Basin and Ancient Highlands share one moving weather field with different local climates. The initial authoring uses ten-minute weather windows and 90-second transitions, with cloud, rain, fog, wind, storm and wetness expressed as concurrent intensities.
+- **Environmental scope.** Clock and climate drive the presentation of the world and its decorative fauna. Climate leaves combat, creature availability, economy and PvP under their established rules. [Living Skies contract](contracts/C029-living-skies.md)
+
+## Proposed — Lunar Frontier (ADR-0054)
+
+- **Lunar calendar.** One lunar cycle lasts eight virtual days, or 12 real hours at the initial rate. The durable celestial seed determines the starting phase. New Moon has no directional contribution. The configured maximum is 780 rendered lux, attenuated by phase, elevation and weather. The lunar shadow threshold is 140 rendered lux.
+- **Civic lighting.** Existing exterior lamps and hearths fade in around dusk and out around dawn. The initial Low, Medium, High and Ultra artificial light budgets are 4, 8, 12 and 24 point lights. Their shadow budgets are 0, 0, 1 and 2 respectively.
+- **Expedition equipment.** Proposed portable lights use individual ownership, physical slots and real-time fuel. The initial useful ranges and full fuel times are 8 m / 15 min for an Explorer Torch, 12 m / 30 min for a resin torch, 10 m / 45 min for a clay lamp, 14 m / 60 min for a belt lantern, 18 m / 90 min for a saddle lantern, and 22 m / 30 min for a campfire. Portable lights extinguish when their owner leaves the world. Stationary campfires expire during downtime. [Lunar Frontier contract](contracts/C030-lunar-frontier.md)
+
 ## Proposed — Hunter's Bag Arsenal (ADR-0030)
 
 Players carry weapons inside their equipped Hunter's Bag (1 equipped weapon slot active at a time; bags determine inventory capacity) and switch weapons authoritatively via `IntentKind::SelectWeapon`:

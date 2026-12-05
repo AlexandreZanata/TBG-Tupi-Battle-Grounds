@@ -188,6 +188,14 @@ pub enum TextKey {
     WeightLabel,
     WeightWithRider,
     WeightWithMount,
+    MoonNew,
+    MoonWaxingCrescent,
+    MoonFirstQuarter,
+    MoonWaxingGibbous,
+    MoonFull,
+    MoonWaningGibbous,
+    MoonLastQuarter,
+    MoonWaningCrescent,
 }
 
 /// Translate a compile-checked `TextKey` for `locale`.

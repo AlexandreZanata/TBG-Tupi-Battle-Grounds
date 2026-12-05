@@ -196,3 +196,26 @@ fn overwriting_unsent_watch_value_does_not_replace_writer_held_view() {
     assert_eq!(metrics.snapshots_sent.load(Relaxed), 2);
     assert_eq!(metrics.snapshots_replaced.load(Relaxed), 1);
 }
+
+#[test]
+fn c029_climate_requires_a_flushed_epoch_and_a_newer_revision() {
+    let now = Instant::now();
+    let mut driver = Driver::new(1, now);
+    assert!(driver.climate_eligible(1, 1));
+    assert!(!driver.climate_eligible(2, 1));
+    driver.selected_climate = 7;
+    assert!(!driver.climate_eligible(1, 7));
+
+    driver.control_flushed(
+        AfterSend::Begin(RegionBegin {
+            region_epoch: 2,
+            region_id: 2,
+            self_entity_id: 1,
+            self_entity_generation: 1,
+            begin_tick: 20,
+        }),
+        now,
+    );
+    assert!(!driver.climate_eligible(1, 8));
+    assert!(driver.climate_eligible(2, 8));
+}

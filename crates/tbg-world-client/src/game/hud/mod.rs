@@ -5,6 +5,7 @@ mod crest_layout;
 mod crest_update;
 pub(super) mod identity;
 pub(in crate::game) mod look_portrait;
+pub(in crate::game) mod lunar;
 mod progress;
 pub(in crate::game) mod selector;
 mod target_plate;

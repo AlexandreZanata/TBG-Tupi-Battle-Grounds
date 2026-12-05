@@ -2247,6 +2247,84 @@
       "type": "environment",
       "visual_review": "pending"
     },
+    "clay_oil_lamp": {
+      "attach": {
+        "mode": "socket",
+        "rigs": [
+          "humanoid_v1",
+          "humanoid_v2"
+        ],
+        "socket": "weapon_right"
+      },
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 151648,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/clay_oil_lamp/lod0.glb",
+          "sha256": "bec5df00978c08e8228af871a809ce7e96771dbfc0ac8df0724325d074f1d804",
+          "triangles": 688
+        },
+        "lod1": {
+          "bytes": 55948,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/clay_oil_lamp/lod1.glb",
+          "sha256": "0adead1a1a47383a136de00ec0f57b54b6939073c6575a9e8f8d14cb5376cd66",
+          "triangles": 388
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "equipment/clay_oil_lamp/provenance.json",
+        "sha256": "e870686b3444a0f542c8e0d34d265795cbf3357eb4e738fb2eb6a757c2730516"
+      },
+      "sockets": {
+        "attachment_origin": "socket_attachment_origin",
+        "flame_origin": "socket_flame_origin"
+      },
+      "type": "equipment",
+      "visual_review": "pending"
+    },
+    "explorer_torch": {
+      "attach": {
+        "mode": "socket",
+        "rigs": [
+          "humanoid_v1",
+          "humanoid_v2"
+        ],
+        "socket": "weapon_right"
+      },
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 147388,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/explorer_torch/lod0.glb",
+          "sha256": "e15a3ada0e90f9c3a6feaf368e4283eefd92ab9b732ee98544db77b0b97453dd",
+          "triangles": 730
+        },
+        "lod1": {
+          "bytes": 53224,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/explorer_torch/lod1.glb",
+          "sha256": "1edc7287328de71116f0e892266a504e13b473f09d7affc1762820b986f3453d",
+          "triangles": 302
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "equipment/explorer_torch/provenance.json",
+        "sha256": "26d464ef75bf8ac37cf95f870d701e724874f0cca56791db975f9c494613a29d"
+      },
+      "sockets": {
+        "attachment_origin": "socket_attachment_origin",
+        "flame_origin": "socket_flame_origin"
+      },
+      "type": "equipment",
+      "visual_review": "pending"
+    },
     "farmer_carter": {
       "animations": {
         "aim": "Aim",
@@ -4294,6 +4372,45 @@
         "sha256": "4f45e94657f138a912d9648a3def8ba9f244fe6c3b06631492eef3fbe5772e20"
       },
       "type": "environment",
+      "visual_review": "pending"
+    },
+    "frontier_belt_lantern": {
+      "attach": {
+        "mode": "socket",
+        "rigs": [
+          "humanoid_v1",
+          "humanoid_v2"
+        ],
+        "socket": "hip"
+      },
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 141240,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/frontier_belt_lantern/lod0.glb",
+          "sha256": "d8105afbcba71ad7a05754411da537f2213c425c90fddd648d5d62b5adb62642",
+          "triangles": 462
+        },
+        "lod1": {
+          "bytes": 59792,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/frontier_belt_lantern/lod1.glb",
+          "sha256": "7604ad727a3cc9406512581237e0ef6ae2e7d34ee8d291ae4127005e1cdc5a3c",
+          "triangles": 306
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "equipment/frontier_belt_lantern/provenance.json",
+        "sha256": "11197425b7ddecbf3dd6b5c4dcde53ad67230134590c89be277a37dd99919461"
+      },
+      "sockets": {
+        "attachment_origin": "socket_attachment_origin",
+        "flame_origin": "socket_flame_origin"
+      },
+      "type": "equipment",
       "visual_review": "pending"
     },
     "frontier_soldier": {
@@ -6442,6 +6559,37 @@
       "type": "creature",
       "visual_review": "pending"
     },
+    "portable_campfire": {
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 166404,
+          "media_type": "model/gltf-binary",
+          "path": "environment/portable_campfire/lod0.glb",
+          "sha256": "ba774d2167efc14838bc243a0da565efcb08e9c0ad3f1a59ba769d0a18769443",
+          "triangles": 796
+        },
+        "lod1": {
+          "bytes": 68008,
+          "media_type": "model/gltf-binary",
+          "path": "environment/portable_campfire/lod1.glb",
+          "sha256": "1137d5af85982257a0a3b03c2c587164e2b9013638f6b812e5888d33020d01b0",
+          "triangles": 424
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "environment/portable_campfire/provenance.json",
+        "sha256": "fa49a8ed22e08014d317acbb1497af4d48c7dafd72dd2cbd2a4808fecb6b0d29"
+      },
+      "sockets": {
+        "attachment_origin": "socket_attachment_origin",
+        "flame_origin": "socket_flame_origin"
+      },
+      "type": "environment",
+      "visual_review": "pending"
+    },
     "raptor_adult_saddle": {
       "attach": {
         "mode": "socket",
@@ -6801,6 +6949,85 @@
         "weapon_right": "socket_weapon_right"
       },
       "type": "character",
+      "visual_review": "pending"
+    },
+    "resin_torch": {
+      "attach": {
+        "mode": "socket",
+        "rigs": [
+          "humanoid_v1",
+          "humanoid_v2"
+        ],
+        "socket": "weapon_right"
+      },
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 152208,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/resin_torch/lod0.glb",
+          "sha256": "7d336a65b1cd649b0b0b990df58472e88b2801a9dad24776f1e13cc19d979e71",
+          "triangles": 798
+        },
+        "lod1": {
+          "bytes": 54104,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/resin_torch/lod1.glb",
+          "sha256": "6b1e169a5cfc643f2d57d5309f23b0fd5e6f4c16297e4cd88eafaf88b46c1630",
+          "triangles": 362
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "equipment/resin_torch/provenance.json",
+        "sha256": "12d2c31c8c1297255fa1b362904f85f8c6cd0443407b22cb3d59016997aa64bd"
+      },
+      "sockets": {
+        "attachment_origin": "socket_attachment_origin",
+        "flame_origin": "socket_flame_origin"
+      },
+      "type": "equipment",
+      "visual_review": "pending"
+    },
+    "saddle_lantern": {
+      "attach": {
+        "mode": "socket",
+        "rigs": [
+          "theropod_light_v1",
+          "carnotaurus_heavy_v1",
+          "ankylosaurus_tank_v1"
+        ],
+        "socket": "saddle"
+      },
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 148208,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/saddle_lantern/lod0.glb",
+          "sha256": "2ce4ebccbd8f20cb7384ca1d378415a02d009b04be4a658e408e0f200e0e12f6",
+          "triangles": 594
+        },
+        "lod1": {
+          "bytes": 61772,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/saddle_lantern/lod1.glb",
+          "sha256": "c3eb397668e879a55b74dac0e76974d6cb97761c1ddc44c57a7e27e420e59820",
+          "triangles": 358
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "equipment/saddle_lantern/provenance.json",
+        "sha256": "455217d99b4f48265e1f203490cfa4f84ad2d4295092d2916783e1a8f563fc4a"
+      },
+      "sockets": {
+        "attachment_origin": "socket_attachment_origin",
+        "flame_origin": "socket_flame_origin"
+      },
+      "type": "equipment",
       "visual_review": "pending"
     },
     "secernosaurus": {
@@ -7530,6 +7757,6 @@
     }
   },
   "retired": [],
-  "revision": 768,
+  "revision": 769,
   "schema_version": 1
 }

@@ -1,0 +1,43 @@
+{
+  "asset_id": "clay_oil_lamp",
+  "author": "TBG Asset Factory (procedural, original project work)",
+  "blender_version": "4.5.17 LTS",
+  "export_settings": {
+    "export_all_influences": false,
+    "export_anim_single_armature": true,
+    "export_animation_mode": "ACTIONS",
+    "export_animations": true,
+    "export_apply": true,
+    "export_cameras": false,
+    "export_def_bones": true,
+    "export_draco_mesh_compression_enable": false,
+    "export_extras": false,
+    "export_force_sampling": true,
+    "export_format": "GLB",
+    "export_frame_range": false,
+    "export_frame_step": 1,
+    "export_image_format": "AUTO",
+    "export_lights": false,
+    "export_materials": "EXPORT",
+    "export_morph": false,
+    "export_normals": true,
+    "export_optimize_animation_keep_anim_armature": false,
+    "export_optimize_animation_size": true,
+    "export_skins": true,
+    "export_tangents": true,
+    "export_texcoords": true,
+    "export_yup": true,
+    "use_selection": false
+  },
+  "generator_sources_sha256": "fd9a5aa877971b5853fb8a9461a874aea5b8fe29adc832e806b096bc00bf8fd5",
+  "generator_version": "0.1.0",
+  "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+  "recipe": {
+    "path": "asset_source/equipment/clay_oil_lamp.json",
+    "sha256": "94fba3756fe50854decff5b806527051bbbe8dd8add063ee625648455beef4cb"
+  },
+  "schema_version": 1,
+  "seed": 35103,
+  "template": "equipment_clay_oil_lamp_v1",
+  "third_party_inputs": []
+}

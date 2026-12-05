@@ -30,7 +30,9 @@ pub const VERSION_MAJOR: u8 = 1;
 /// 1.23 adds production rates and supply orders to the market view (ECO07, ADR-0050); 1.24 the
 /// ranch (individual selection, ranch intent, public board and buyer view, ADR-0052).
 /// 1.25 adds the opt-in public player identities (`player_identity=1`, display name and ID).
-pub const VERSION_MINOR: u8 = 25;
+/// 1.26 adds region-scoped climate synchronization with the public Lunar Frontier calendar
+/// offset (ADR-0053, C029).
+pub const VERSION_MINOR: u8 = 26;
 pub const HEADER_LEN: usize = 8;
 pub const MAX_CLIENT_FRAME: usize = 512;
 pub const MAX_CONTROL_FRAME: usize = 1024;
@@ -39,9 +41,8 @@ pub const MAX_SNAPSHOT_FRAME: usize = 9 * 1024;
 pub const MAX_SNAPSHOT_ROWS: usize = 128;
 pub const MAX_ENTITY_ROW: usize = 64;
 
-// The largest fixed group is the 1.3 snapshot header: six u64 varints, one
-// u32 varint and the row count reach 68 bytes (ADR-0024).
-const FIXED_GROUP_CAPACITY: usize = 72;
+// ClimateSync stays within its own frame limit. Other fixed groups are smaller.
+const FIXED_GROUP_CAPACITY: usize = crate::MAX_CLIMATE_FRAME - HEADER_LEN;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum WireError {
@@ -61,6 +62,7 @@ pub enum WireError {
     InvalidAction,
     InvalidHealth,
     InvalidEconomy,
+    InvalidClimate,
     InvalidOrdinal,
     InvalidCount,
     UnorderedEntities,
@@ -94,6 +96,9 @@ impl fmt::Display for WireError {
             Self::InvalidAction => f.write_str("entity action is outside its range"),
             Self::InvalidHealth => f.write_str("HP does not match entity health and life bounds"),
             Self::InvalidEconomy => f.write_str("wallet or receipt is outside its durable bounds"),
+            Self::InvalidClimate => {
+                f.write_str("climate parameters or timing are outside their bounds")
+            }
             Self::InvalidOrdinal => f.write_str("invalid public content ordinal"),
             Self::InvalidCount => f.write_str("snapshot entity count is outside its range"),
             Self::UnorderedEntities => f.write_str("snapshot entity IDs are not strictly ordered"),
@@ -139,6 +144,9 @@ pub(crate) fn envelope(bytes: &[u8], direction: Direction) -> Result<(u8, Reader
     }
     let opcode = header[6];
     validate_opcode(opcode, direction)?;
+    if opcode == crate::server::CLIMATE_SYNC && bytes.len() > crate::MAX_CLIMATE_FRAME {
+        return Err(WireError::Oversized);
+    }
     if matches!(
         opcode,
         crate::server::SNAPSHOT | crate::server::FORAGE | crate::delta::SNAPSHOT_DELTA
@@ -175,9 +183,9 @@ pub(crate) fn envelope(bytes: &[u8], direction: Direction) -> Result<(u8, Reader
 fn validate_opcode(opcode: u8, direction: Direction) -> Result<(), WireError> {
     match (direction, opcode) {
         (Direction::Client, crate::client::HELLO..=crate::client::PONG)
-        | (Direction::Server, crate::server::WELCOME..=crate::server::PLAYER_IDENTITIES) => Ok(()),
+        | (Direction::Server, crate::server::WELCOME..=crate::server::CLIMATE_SYNC) => Ok(()),
         (_, crate::client::HELLO..=crate::client::PONG)
-        | (_, crate::server::WELCOME..=crate::server::PLAYER_IDENTITIES) => {
+        | (_, crate::server::WELCOME..=crate::server::CLIMATE_SYNC) => {
             Err(WireError::WrongDirection)
         }
         _ => Err(WireError::UnknownOpcode),

@@ -17,6 +17,7 @@ pub(super) mod web_sharpening;
 pub(super) use surface::finish as finish_surfaces;
 
 pub(super) use atmosphere::AtmospherePlugin;
+pub(in crate::game) use atmosphere::CelestialLight;
 pub(super) use avatars::update;
 pub(super) use markers::highlight;
 pub(super) use pick::{

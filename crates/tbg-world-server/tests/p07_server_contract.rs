@@ -80,8 +80,7 @@ async fn c007_c008_c010_c015_c018_real_admission_movement_and_checkpoints() {
         )
         .await
         .unwrap();
-    // ADR-0024 adds migration 3 (durable experience).
-    assert_eq!(history.get::<_, Vec<i32>>(0), [1, 2, 3, 4, 5, 6]);
+    assert_eq!(history.get::<_, Vec<i32>>(0), (1..=11).collect::<Vec<_>>());
 
     let token = issue_with_cli(&runtime_url);
     let repository = Database::open(&runtime, &catalog).await.unwrap();
@@ -638,7 +637,7 @@ async fn snapshot_at(socket: &mut Socket, begin: RegionBegin, sequence: u64) -> 
                     snapshot.check_content_ordinals(definitions).unwrap();
                     return snapshot;
                 }
-                ServerMsg::Snapshot(_) => {}
+                ServerMsg::Snapshot(_) | ServerMsg::ClimateSync(_) => {}
                 ServerMsg::Ping { nonce } => send(socket, &ClientMsg::Pong { nonce }).await,
                 _ => panic!("unexpected message awaiting authoritative snapshot"),
             }
@@ -714,7 +713,7 @@ async fn expect_accepted(socket: &mut Socket, seq: u64) {
                     assert_eq!(result.result_code, ResultCode::Accepted);
                     return;
                 }
-                ServerMsg::Snapshot(_) => {}
+                ServerMsg::Snapshot(_) | ServerMsg::ClimateSync(_) => {}
                 ServerMsg::Ping { nonce } => send(socket, &ClientMsg::Pong { nonce }).await,
                 _ => panic!("unexpected message awaiting intent result"),
             }

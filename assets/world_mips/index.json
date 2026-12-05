@@ -11545,6 +11545,60 @@
    }
   ]
  },
+ "environment/portable_campfire/lod0.glb": {
+  "file": "bb7a446029dfe13a95c1518c.png",
+  "recipe": "aef95d217982ee90ad8d7e04bf2aeddfde7981fff5f554a760fd5e84f9848cfb",
+  "textures": [
+   {
+    "height": 128,
+    "index": 0,
+    "role": "normal",
+    "stamp": 3488907264,
+    "width": 128
+   },
+   {
+    "height": 128,
+    "index": 1,
+    "role": "orm",
+    "stamp": 867104056,
+    "width": 128
+   },
+   {
+    "height": 256,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 4138635284,
+    "width": 256
+   }
+  ]
+ },
+ "environment/portable_campfire/lod1.glb": {
+  "file": "9176d5ea58f546c20ba69565.png",
+  "recipe": "44ca9489caca8fd6ace72e780a5cf33d8f9ac043bdd9d0d164458e6d3b2c8e20",
+  "textures": [
+   {
+    "height": 64,
+    "index": 0,
+    "role": "normal",
+    "stamp": 3807730223,
+    "width": 64
+   },
+   {
+    "height": 64,
+    "index": 1,
+    "role": "orm",
+    "stamp": 2386612871,
+    "width": 64
+   },
+   {
+    "height": 128,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 2925729523,
+    "width": 128
+   }
+  ]
+ },
  "environment/wild_basalt_quarry_a/lod0.glb": {
   "file": "b8e8acaccdce78929065d444.png",
   "recipe": "743e5452d1f5fb90b808b344ac2d84c4c22f80d961c9fe7bd02e59f3762a7e93",
@@ -12334,6 +12388,168 @@
     "role": "albedo",
     "stamp": 2218337363,
     "width": 256
+   }
+  ]
+ },
+ "equipment/clay_oil_lamp/lod0.glb": {
+  "file": "bb7a446029dfe13a95c1518c.png",
+  "recipe": "aef95d217982ee90ad8d7e04bf2aeddfde7981fff5f554a760fd5e84f9848cfb",
+  "textures": [
+   {
+    "height": 128,
+    "index": 0,
+    "role": "normal",
+    "stamp": 3488907264,
+    "width": 128
+   },
+   {
+    "height": 128,
+    "index": 1,
+    "role": "orm",
+    "stamp": 867104056,
+    "width": 128
+   },
+   {
+    "height": 256,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 4138635284,
+    "width": 256
+   }
+  ]
+ },
+ "equipment/clay_oil_lamp/lod1.glb": {
+  "file": "9176d5ea58f546c20ba69565.png",
+  "recipe": "44ca9489caca8fd6ace72e780a5cf33d8f9ac043bdd9d0d164458e6d3b2c8e20",
+  "textures": [
+   {
+    "height": 64,
+    "index": 0,
+    "role": "normal",
+    "stamp": 3807730223,
+    "width": 64
+   },
+   {
+    "height": 64,
+    "index": 1,
+    "role": "orm",
+    "stamp": 2386612871,
+    "width": 64
+   },
+   {
+    "height": 128,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 2925729523,
+    "width": 128
+   }
+  ]
+ },
+ "equipment/explorer_torch/lod0.glb": {
+  "file": "bb7a446029dfe13a95c1518c.png",
+  "recipe": "aef95d217982ee90ad8d7e04bf2aeddfde7981fff5f554a760fd5e84f9848cfb",
+  "textures": [
+   {
+    "height": 128,
+    "index": 0,
+    "role": "normal",
+    "stamp": 3488907264,
+    "width": 128
+   },
+   {
+    "height": 128,
+    "index": 1,
+    "role": "orm",
+    "stamp": 867104056,
+    "width": 128
+   },
+   {
+    "height": 256,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 4138635284,
+    "width": 256
+   }
+  ]
+ },
+ "equipment/explorer_torch/lod1.glb": {
+  "file": "9176d5ea58f546c20ba69565.png",
+  "recipe": "44ca9489caca8fd6ace72e780a5cf33d8f9ac043bdd9d0d164458e6d3b2c8e20",
+  "textures": [
+   {
+    "height": 64,
+    "index": 0,
+    "role": "normal",
+    "stamp": 3807730223,
+    "width": 64
+   },
+   {
+    "height": 64,
+    "index": 1,
+    "role": "orm",
+    "stamp": 2386612871,
+    "width": 64
+   },
+   {
+    "height": 128,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 2925729523,
+    "width": 128
+   }
+  ]
+ },
+ "equipment/frontier_belt_lantern/lod0.glb": {
+  "file": "bb7a446029dfe13a95c1518c.png",
+  "recipe": "aef95d217982ee90ad8d7e04bf2aeddfde7981fff5f554a760fd5e84f9848cfb",
+  "textures": [
+   {
+    "height": 128,
+    "index": 0,
+    "role": "normal",
+    "stamp": 3488907264,
+    "width": 128
+   },
+   {
+    "height": 128,
+    "index": 1,
+    "role": "orm",
+    "stamp": 867104056,
+    "width": 128
+   },
+   {
+    "height": 256,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 4138635284,
+    "width": 256
+   }
+  ]
+ },
+ "equipment/frontier_belt_lantern/lod1.glb": {
+  "file": "9176d5ea58f546c20ba69565.png",
+  "recipe": "44ca9489caca8fd6ace72e780a5cf33d8f9ac043bdd9d0d164458e6d3b2c8e20",
+  "textures": [
+   {
+    "height": 64,
+    "index": 0,
+    "role": "normal",
+    "stamp": 3807730223,
+    "width": 64
+   },
+   {
+    "height": 64,
+    "index": 1,
+    "role": "orm",
+    "stamp": 2386612871,
+    "width": 64
+   },
+   {
+    "height": 128,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 2925729523,
+    "width": 128
    }
   ]
  },
@@ -13605,6 +13821,114 @@
     "role": "albedo",
     "stamp": 1313160136,
     "width": 256
+   }
+  ]
+ },
+ "equipment/resin_torch/lod0.glb": {
+  "file": "bb7a446029dfe13a95c1518c.png",
+  "recipe": "aef95d217982ee90ad8d7e04bf2aeddfde7981fff5f554a760fd5e84f9848cfb",
+  "textures": [
+   {
+    "height": 128,
+    "index": 0,
+    "role": "normal",
+    "stamp": 3488907264,
+    "width": 128
+   },
+   {
+    "height": 128,
+    "index": 1,
+    "role": "orm",
+    "stamp": 867104056,
+    "width": 128
+   },
+   {
+    "height": 256,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 4138635284,
+    "width": 256
+   }
+  ]
+ },
+ "equipment/resin_torch/lod1.glb": {
+  "file": "9176d5ea58f546c20ba69565.png",
+  "recipe": "44ca9489caca8fd6ace72e780a5cf33d8f9ac043bdd9d0d164458e6d3b2c8e20",
+  "textures": [
+   {
+    "height": 64,
+    "index": 0,
+    "role": "normal",
+    "stamp": 3807730223,
+    "width": 64
+   },
+   {
+    "height": 64,
+    "index": 1,
+    "role": "orm",
+    "stamp": 2386612871,
+    "width": 64
+   },
+   {
+    "height": 128,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 2925729523,
+    "width": 128
+   }
+  ]
+ },
+ "equipment/saddle_lantern/lod0.glb": {
+  "file": "bb7a446029dfe13a95c1518c.png",
+  "recipe": "aef95d217982ee90ad8d7e04bf2aeddfde7981fff5f554a760fd5e84f9848cfb",
+  "textures": [
+   {
+    "height": 128,
+    "index": 0,
+    "role": "normal",
+    "stamp": 3488907264,
+    "width": 128
+   },
+   {
+    "height": 128,
+    "index": 1,
+    "role": "orm",
+    "stamp": 867104056,
+    "width": 128
+   },
+   {
+    "height": 256,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 4138635284,
+    "width": 256
+   }
+  ]
+ },
+ "equipment/saddle_lantern/lod1.glb": {
+  "file": "9176d5ea58f546c20ba69565.png",
+  "recipe": "44ca9489caca8fd6ace72e780a5cf33d8f9ac043bdd9d0d164458e6d3b2c8e20",
+  "textures": [
+   {
+    "height": 64,
+    "index": 0,
+    "role": "normal",
+    "stamp": 3807730223,
+    "width": 64
+   },
+   {
+    "height": 64,
+    "index": 1,
+    "role": "orm",
+    "stamp": 2386612871,
+    "width": 64
+   },
+   {
+    "height": 128,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 2925729523,
+    "width": 128
    }
   ]
  },

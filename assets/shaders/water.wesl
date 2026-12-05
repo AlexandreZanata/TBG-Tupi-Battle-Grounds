@@ -18,6 +18,10 @@ struct WaterParams {
     shallow_color: vec4<f32>,
     // Reflected zenith sky tint (rgb) + cloud reflection strength (a).
     sky_color: vec4<f32>,
+    // Shared celestial directions and transmitted normalized strengths.
+    sun: vec4<f32>,
+    moon: vec4<f32>,
+    moon_color: vec4<f32>,
 }
 
 @group(constants::MATERIAL_BIND_GROUP) @binding(100) var<uniform> water: WaterParams;
@@ -77,7 +81,7 @@ fn fragment(
     let cb = cos(c_uv.y * 2.9 - cos(c_uv.x * 2.3 - t * 0.72) * 1.3 - t * 0.52);
     let caustic_web = pow(clamp(1.0 - abs(ca + cb) * 0.52, 0.0, 1.0), 4.5);
     let shallow_vis = smoothstep(0.02, 0.14, depth) * (1.0 - smoothstep(0.18, 0.66, depth));
-    body += vec3<f32>(0.24, 0.27, 0.13) * caustic_web * shallow_vis * 0.45;
+    body += vec3<f32>(0.24, 0.27, 0.13) * caustic_web * shallow_vis * (0.45 * water.sun.w);
 
     // Fresnel sky + warm sunlit cumulus reflection + deep lush overhanging canopy reflection near shore.
     let v = normalize(pbr_input.V);
@@ -108,11 +112,18 @@ fn fragment(
     // Soft shore feathering so the lagoon merges organically into wet_soil mud & reeds.
     let alpha = smoothstep(0.0, 0.14, depth) * mix(0.76, 0.96, depth);
 
-    // Crisp finite warm solar glint avoiding flat milky dielectric haze at grazing angles.
-    let sun = normalize(vec3<f32>(-0.48, 0.73, 0.49));
-    let glint = pow(max(dot(refl_dir, sun), 0.0), 86.0) * (0.22 + depth * 0.32);
     let bank_light = 0.70 + 0.30 * shoreline;
-    let radiance = surface_color * bank_light + vec3<f32>(1.0, 0.80, 0.46) * glint;
+    let daylight = smoothstep(-0.15, 0.16, water.sun.y);
+    let water_fill = mix(0.23 + 0.16 * water.moon.w, 1.0, daylight);
+    var radiance = surface_color * bank_light * water_fill;
+    if water.sun.w > 0.0 {
+        let glint = pow(max(dot(refl_dir, water.sun.xyz), 0.0), 86.0);
+        radiance += vec3<f32>(1.0, 0.80, 0.46) * glint * (0.22 + depth * 0.32) * water.sun.w;
+    }
+    if water.moon.w > 0.0 {
+        let glint = pow(max(dot(refl_dir, water.moon.xyz), 0.0), 52.0);
+        radiance += water.moon_color.rgb * glint * (0.12 + depth * 0.19) * water.moon.w;
+    }
 
     var out: FragmentOutput;
     out.color = main_pass_post_lighting_processing(pbr_input, vec4<f32>(radiance, alpha));

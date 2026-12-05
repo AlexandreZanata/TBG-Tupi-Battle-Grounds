@@ -394,6 +394,8 @@ pub async fn receive(socket: &mut Socket) -> ServerMsg {
             match socket.inner.next().await {
                 Some(Ok(Message::Binary(frame))) => match socket.decoder.decode(&frame).unwrap() {
                     ServerMsg::Ping { nonce } => send(socket, &ClientMsg::Pong { nonce }).await,
+                    // The climate sample is presentation data no city scenario waits for.
+                    ServerMsg::ClimateSync(_) => {}
                     message => return message,
                 },
                 Some(Ok(_)) => {}

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 21,
+  "revision": 22,
   "entries": [
     {
       "path": "appearance/catalog.json",
@@ -13,6 +13,12 @@
       "kind": "attack",
       "id": "contact-strike",
       "sha256": "08bf74f0dd3a9dfd0bc666be5b887ba6510ff01a345f89fd62ed15813301df83"
+    },
+    {
+      "path": "climate/world.json",
+      "kind": "climate",
+      "id": "world-climate",
+      "sha256": "f606ea22d769670db5905fb38615960e37026401aaddb747760897946c196ced"
     },
     {
       "path": "creatures/forest-creature.json",

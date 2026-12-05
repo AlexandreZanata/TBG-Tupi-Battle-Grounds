@@ -3,8 +3,8 @@
 use serde::{Deserialize, Serialize};
 
 use crate::{
-    MAX_CONTROL_FRAME, MAX_ENTITY_ROW, MAX_SNAPSHOT_FRAME, MAX_SNAPSHOT_ROWS, RewardNotice,
-    WireError,
+    ClimateSync, MAX_CLIMATE_FRAME, MAX_CONTROL_FRAME, MAX_ENTITY_ROW, MAX_SNAPSHOT_FRAME,
+    MAX_SNAPSHOT_ROWS, RewardNotice, WireError,
     codec::{Direction, Reader, Writer, envelope, require_bigint, require_nonzero},
 };
 
@@ -39,6 +39,8 @@ pub(crate) const RANCH_BOARD: u8 = 0x95;
 pub(crate) const RANCH: u8 = 0x96;
 /// Wire 1.25: public player names, sent only when the WebSocket explicitly opts in.
 pub(crate) const PLAYER_IDENTITIES: u8 = 0x97;
+/// ADR-0053 wire 1.26: the region's climate sample and public lunar calendar offset.
+pub(crate) const CLIMATE_SYNC: u8 = 0x98;
 pub(crate) const STABLE: u8 = 0x8b;
 const MIN_ROW_LEN: usize = 11;
 const MAX_HP: u16 = 10_000;
@@ -73,6 +75,8 @@ pub enum ServerMsg {
     Ranch(crate::RanchView),
     /// Public names of the players in the recipient's area (1.25, opt-in).
     PlayerIdentities(crate::PlayerIdentities),
+    /// Region-scoped climate sample (1.26, ADR-0053).
+    ClimateSync(ClimateSync),
 }
 
 /// The recipe behind an `APPEARANCE_CUSTOM` row, for the entity its snapshot rows name.
@@ -363,6 +367,7 @@ pub fn encode_server(message: &ServerMsg) -> Result<Vec<u8>, WireError> {
         ServerMsg::Life(_) => (LIFE, crate::MAX_SERVER_FRAME),
         ServerMsg::Wanted(_) => (WANTED, crate::MAX_SERVER_FRAME),
         ServerMsg::PlayerIdentities(_) => (PLAYER_IDENTITIES, crate::MAX_SERVER_FRAME),
+        ServerMsg::ClimateSync(_) => (CLIMATE_SYNC, MAX_CLIMATE_FRAME),
         ServerMsg::Forage(_) => (FORAGE, MAX_SNAPSHOT_FRAME),
         ServerMsg::Stable(_) => (STABLE, MAX_CONTROL_FRAME),
         ServerMsg::FarmNotice(_) => (FARM_NOTICE, MAX_CONTROL_FRAME),
@@ -394,6 +399,7 @@ pub fn encode_server(message: &ServerMsg) -> Result<Vec<u8>, WireError> {
         ServerMsg::Life(view) => view.encode(&mut writer)?,
         ServerMsg::Wanted(view) => view.encode(&mut writer)?,
         ServerMsg::PlayerIdentities(view) => view.encode(&mut writer)?,
+        ServerMsg::ClimateSync(sample) => writer.append(sample)?,
         ServerMsg::Forage(view) => view.encode(&mut writer)?,
         ServerMsg::Stable(view) => view.encode(&mut writer)?,
         ServerMsg::FarmNotice(notice) => writer.append(notice)?,
@@ -461,6 +467,7 @@ pub(crate) fn decode_frame(
         PLAYER_IDENTITIES => {
             ServerMsg::PlayerIdentities(crate::PlayerIdentities::decode(&mut reader)?)
         }
+        CLIMATE_SYNC => ServerMsg::ClimateSync(reader.take()?),
         FORAGE => ServerMsg::Forage(crate::ForageView::decode(&mut reader)?),
         STABLE => ServerMsg::Stable(crate::StableView::decode(&mut reader)?),
         FARM_NOTICE => ServerMsg::FarmNotice(reader.take()?),
@@ -497,6 +504,7 @@ impl ServerMsg {
             Self::Life(view) => view.validate(),
             Self::Wanted(view) => view.validate(),
             Self::PlayerIdentities(view) => view.validate(),
+            Self::ClimateSync(sample) => sample.validate(),
             Self::Stable(view) => view.validate(),
             Self::FarmNotice(v) => ((1..=3).contains(&v.farmer)
                 && v.result <= 5
