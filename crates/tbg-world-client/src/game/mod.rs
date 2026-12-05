@@ -442,6 +442,9 @@ pub fn run(
                     scene::highlight,
                     hud::toggle_help.run_if(map::world_input_enabled),
                     (
+                        hud::look_portrait::stage,
+                        hud::look_portrait::layer,
+                        hud::look_portrait::settle,
                         hud::update,
                         hud::identity::update,
                         hud::identity::update_explorer_portrait,
@@ -508,6 +511,7 @@ pub fn run(
                     .before(avatar::present),
             );
     }
+    hud::look_portrait::install(&mut app);
     if let Some(profile) = options.profile {
         crate::profile::install(&mut app, "online-preview", profile);
         app.add_systems(Update, (profiling::mark_ready, profiling::walk));

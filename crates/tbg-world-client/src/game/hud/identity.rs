@@ -1,4 +1,5 @@
-//! The explorer crest displays the accepted mount portrait, on-foot state and nearby count.
+//! The explorer crest displays the accepted mount portrait, on-foot state and nearby count; the
+//! explorer card shows the roster portrait, or the rendered one of a custom look.
 
 use crate::frontier_ui;
 
@@ -95,6 +96,7 @@ pub(in crate::game) fn update_explorer_portrait(
     frame: Res<GameFrame>,
     settings: Res<SettingsState>,
     assets: Res<AssetServer>,
+    custom: Res<super::look_portrait::LookPortrait>,
     mut shown: Local<Option<&'static str>>,
     mut portrait: Single<&mut ImageNode, With<ExplorerPortrait>>,
     card: Single<&mut Node, With<ExplorerCard>>,
@@ -107,6 +109,14 @@ pub(in crate::game) fn update_explorer_portrait(
     card.into_inner()
         .map_unchanged(|node| &mut node.display)
         .set_if_neq(display);
+    // A recipe has no roster portrait: show the rendered one (ADR-0044).
+    if let Some(image) = custom.shown() {
+        if portrait.image != *image {
+            portrait.image = image.clone();
+            *shown = None;
+        }
+        return;
+    }
     let look = frame
         .entities
         .iter()
