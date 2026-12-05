@@ -72,9 +72,11 @@ The owner asked for:
    - **Repair and upgrade.** Done at the workshop, with the repair generation (`maintenance`)
      guarding live wear writes. Removing and wearing a piece again never restores durability.
 6. **One atomic workshop.**
-   - A new counter, the **Ateliê do Explorador** (`explorer_outfitter`, station `capital_outfitter`),
-     stands on a free plot of the capital. It offers craft, upgrade and repair through the ECO03
-     transaction:
+   - Two new counters stand on free plots of the capital: the **Ateliê do Explorador**
+     (`explorer_outfitter`, station `capital_outfitter`: cloth, leather, packs and trinkets) and
+     the **Armaria Ancestral** (`ancestral_armory`, station `capital_ancestral_armory`: ceremonial,
+     bone, osteoderm and metal). Each offers craft, upgrade and repair through the ECO03
+     transaction, plus a read-only fitting tab:
      - progression lock;
      - wear flush;
      - revision;
@@ -128,14 +130,14 @@ The owner asked for:
 10. **Where and when.**
     - Wearing, removing and dyeing need the explorer alive, on foot, not climbing and not flagged
       for combat. No counter is needed.
-    - Crafting, repair and upgrade need the Ateliê counter.
+    - Crafting, repair and upgrade need the counter that services the piece's family.
 
 ## Consequences
 
 - **Crowd cost:** each visible piece is one more skinned draw.
   - Small accessories (rings) have no mesh.
-  - Utility items hang from the hip socket as rigid attachments.
-  - Pieces switch to LOD 1 with the body.
+  - Pieces switch to LOD 1 with the body; amulets and utility pieces are not drawn on a far
+    body.
   - Covered body triangles are not drawn.
 - **Legacy looks:** an explorer who has never customized looks like their legacy preset as soon
   as they wear a visible piece.

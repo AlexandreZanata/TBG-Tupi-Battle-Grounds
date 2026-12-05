@@ -27,7 +27,7 @@ A saddle was a right on the animal (`mount_instances.saddle_item_id`) that chang
    - `MountGear` intent (0x10) with `Inspect`, `Equip` and `Unequip`;
    - the private `Gear` view (0x90): every dinosaur's natural stats and pieces, and up to 16 bag pieces with their fit;
    - saddle and armor recipes (categories 4, 5) with their piece and the coats they fit;
-   - gear offers at the artisan (never on a history page, so every view fits one 20 KiB frame);
+   - gear offers at the artisan (never on a history page, so every view fits one 20 KiB frame; 32 KiB since wire 1.21, ADR-0048);
    - gear receipts and the row flags' visual bits.
 
 ## Consequences
