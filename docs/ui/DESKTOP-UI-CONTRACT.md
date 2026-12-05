@@ -505,6 +505,18 @@ Every weapon has its own rest carry, standing and seated, from its presentation 
 | Arm clearance (both arms, every holder) | Elbows out of the trunk, forearms outside the body volume, shoulders shrug at most 0.12 rad and settle back once clear. | Pose Lab reports (`arm_clearance`, `shrug`) | Pending | Pending (web phase deferred) |
 | Remote riders and lower animation LODs | Same solve on their LOD cadence; no rest carry at the far LOD. | Not captured | Pending | Pending (web phase deferred) |
 
+### Bone frames and parallel rider IK (crowd CPU, 2026-12-05)
+
+The pose solvers above (rider IK with the weapon contact chain, rest carry, arm clearance and
+stance; the living layer; upper-body aim; mount follow-through and foot planting) compute the
+same bone transforms with less CPU per character. Each solve composes a bone's world frame once
+and recomposes it only after a write to that bone or an ancestor, and riders are solved on
+several threads. Evidence: [POSE-BONE-FRAMES-2026-12-05](../perf/evidence/POSE-BONE-FRAMES-2026-12-05.md).
+
+| Affected case | Shared presentation | Linux reference | Windows | Desktop web |
+|---|---|---|---|---|
+| Every rider, mount and armed or living body, every LOD | Same bone transforms. Frames are multiplied root-down, as a full walk from the root does; versus the former walk up from the bone the order of the products changed once, a rounding shift of about 1e-7 m. Riders write only their own skeleton and weapon, so the parallel solve gives each rider the pose a serial loop gives. | Unit test: frames equal a full walk bit for bit before and after writes; the pose solver's own tests; crowd runs in the evidence document | Pending | Pending (web phase deferred) |
+
 ### Human diversity pass (human family)
 
 The six humans differ in sex, height (1.62 to 1.84 m), build, age, skin, eye and hair colour, hairstyle, facial hair and resting expression, from new `humanoid_base_v1` recipe values (`female`, `age`, `brow_set`, `mouth_set`, `asymmetry`, ART-002 Proposed). Eyes gain lid margins, caruncles, sclera vessels and iris fibres; clothing gains seams, wear and dust. The `humanoid_v2` skeleton, hands, sockets, clip names and timing, gameplay and the place each character is used are unchanged, and every human stays inside the `character` budget. The same GLBs load on every target. Evidence: `docs/evidence/ORIGINS-HUMAN-DIVERSITY.md`.
