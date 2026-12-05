@@ -27,7 +27,8 @@ fn every_counter_can_be_reached_mounted_from_the_plaza() {
     }
     let grid = NavGrid::build(city, clearance);
     let plaza = city.default_spawn_position();
-    assert_eq!(city.settlement_services().len(), 16);
+    // ADR-0048 adds the Explorer's Outfitter and the Ancestral Armoury to the crafts row.
+    assert_eq!(city.settlement_services().len(), 18);
     for service in city.settlement_services() {
         let counter = city.settlement_place(service).unwrap().position();
         assert_eq!(

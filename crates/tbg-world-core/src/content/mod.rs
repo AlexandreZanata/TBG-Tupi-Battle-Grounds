@@ -23,7 +23,7 @@ use serde::Deserialize;
 
 pub use appearance::{
     AppearanceDefinition, AppearanceName, AppearanceOption, AppearancePreset, AppearanceSwatch,
-    FacePaint, FaceShape, HairStyle,
+    Dye, FacePaint, FaceShape, HairStyle, MAX_DYES,
 };
 pub use definition::{
     AttackDefinition, AttackTuning, CreatureDefinition, CreatureTuning, EvolutionStage,

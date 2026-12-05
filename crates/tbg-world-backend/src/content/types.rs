@@ -144,6 +144,9 @@ pub struct ItemDef {
     /// ECO05: the public visual variant within its slot (0 shows nothing of its own).
     #[serde(default)]
     pub gear_visual: u8,
+    /// ADR-0048: how an explorer wears the item; absent on everything else.
+    #[serde(default)]
+    pub wear: Option<super::wear::WearDef>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -274,6 +277,9 @@ pub struct CraftingRecipeDef {
     pub category: Option<super::workshop::RecipeCategory>,
     #[serde(default)]
     pub status: super::workshop::RecipeStatus,
+    /// ADR-0048: an upgrade or repair of every wearable of this family, instead of one model.
+    #[serde(default)]
+    pub service_family: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
-  "revision": 17,
+  "revision": 18,
   "entries": [
     {
       "path": "appearance/catalog.json",
       "kind": "appearance",
       "id": "appearance",
-      "sha256": "6865278c01ddd7221604c17e20ff33dcd3b9e2f9ff3aef6a92cddbd84457fdfc"
+      "sha256": "e36b3fc2893ddabc33cc442db3b9662fc4531ba7a723fb3c7a9e7fa9b62fe061"
     },
     {
       "path": "attacks/contact-strike.json",
@@ -48,7 +48,7 @@
       "path": "regions/capital.json",
       "kind": "region",
       "id": "capital",
-      "sha256": "7d02bc1b8354190846d3d8bb2fd2fcfa0e605816840ea92190d3a474221da31f"
+      "sha256": "6a81155126431c61b5bfbe5cc793c553fa4c3763bbcee716ac661a33907d7af1"
     },
     {
       "path": "regions/outer-forest.json",

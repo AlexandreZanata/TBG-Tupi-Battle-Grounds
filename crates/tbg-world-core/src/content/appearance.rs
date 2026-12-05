@@ -147,6 +147,23 @@ pub struct AppearanceDefinition {
     pub tattoos: Vec<AppearanceOption>,
     #[serde(deserialize_with = "limited_vec::<_, _, MAX_OPTIONS>")]
     pub presets: Vec<AppearancePreset>,
+    /// ADR-0048: cloth and leather dyes for worn pieces; the first, `natural`, keeps the
+    /// authored colour and has no swatch.
+    #[serde(default, deserialize_with = "limited_vec::<_, _, MAX_DYES>")]
+    pub dyes: Vec<Dye>,
+}
+
+/// Most dyes a worn piece can name (`explorer_outfit.dye` is checked below this).
+pub const MAX_DYES: usize = 64;
+
+/// A dye for worn pieces; `srgb` is `#rrggbb`, absent only on `natural`.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Dye {
+    pub id: String,
+    pub name: AppearanceName,
+    #[serde(default)]
+    pub srgb: Option<String>,
 }
 
 impl AppearanceDefinition {
@@ -167,5 +184,10 @@ impl AppearanceDefinition {
             paints: count(self.paints.len()),
             tattoos: count(self.tattoos.len()),
         }
+    }
+
+    /// How many dyes a worn piece may name.
+    pub fn dye_count(&self) -> u8 {
+        u8::try_from(self.dyes.len()).unwrap_or(u8::MAX)
     }
 }

@@ -43,6 +43,24 @@
       "service_id": "frontier_apothecary",
       "max_batch": 10,
       "fee_sink": "system_fee"
+    },
+    {
+      "id": "capital_outfitter",
+      "name": "Explorer's Outfitter",
+      "region_id": "capital",
+      "service_id": "explorer_outfitter",
+      "max_batch": 1,
+      "max_upgrade": 3,
+      "fee_sink": "system_fee"
+    },
+    {
+      "id": "capital_ancestral_armory",
+      "name": "Ancestral Armoury",
+      "region_id": "capital",
+      "service_id": "ancestral_armory",
+      "max_batch": 1,
+      "max_upgrade": 3,
+      "fee_sink": "system_fee"
     }
   ],
   "recipes": [
@@ -1206,6 +1224,1541 @@
       "output_item_id": "arco_longo_ipe",
       "output_qty": 1,
       "upgrade_target_item_id": null
+    },
+    {
+      "id": "refine_woven_cloth",
+      "name": "Weave Plant Fibre",
+      "category": "refinement",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_forge",
+      "inputs": [
+        {
+          "item_id": "plant_fiber",
+          "qty": 4
+        }
+      ],
+      "cost_tokens": 0,
+      "output_item_id": "woven_cloth",
+      "output_qty": 1,
+      "upgrade_target_item_id": null
+    },
+    {
+      "id": "wear_explorer_tunic",
+      "name": "Craft Explorer Tunic",
+      "category": "wear",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_outfitter",
+      "inputs": [
+        {
+          "item_id": "woven_cloth",
+          "qty": 3
+        },
+        {
+          "item_id": "fiber_rope",
+          "qty": 1
+        }
+      ],
+      "cost_tokens": 2,
+      "output_item_id": "explorer_tunic",
+      "output_qty": 1,
+      "upgrade_target_item_id": null
+    },
+    {
+      "id": "wear_explorer_trousers",
+      "name": "Craft Canvas Trousers",
+      "category": "wear",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_outfitter",
+      "inputs": [
+        {
+          "item_id": "woven_cloth",
+          "qty": 2
+        },
+        {
+          "item_id": "fiber_rope",
+          "qty": 1
+        }
+      ],
+      "cost_tokens": 1,
+      "output_item_id": "explorer_trousers",
+      "output_qty": 1,
+      "upgrade_target_item_id": null
+    },
+    {
+      "id": "wear_explorer_boots",
+      "name": "Craft Leather Boots",
+      "category": "wear",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_outfitter",
+      "inputs": [
+        {
+          "item_id": "treated_leather",
+          "qty": 2
+        },
+        {
+          "item_id": "fiber_rope",
+          "qty": 1
+        }
+      ],
+      "cost_tokens": 2,
+      "output_item_id": "explorer_boots",
+      "output_qty": 1,
+      "upgrade_target_item_id": null
+    },
+    {
+      "id": "wear_explorer_gloves",
+      "name": "Craft Simple Gloves",
+      "category": "wear",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_outfitter",
+      "inputs": [
+        {
+          "item_id": "treated_leather",
+          "qty": 1
+        }
+      ],
+      "cost_tokens": 1,
+      "output_item_id": "explorer_gloves",
+      "output_qty": 1,
+      "upgrade_target_item_id": null
+    },
+    {
+      "id": "wear_explorer_belt",
+      "name": "Craft Handmade Belt",
+      "category": "wear",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_outfitter",
+      "inputs": [
+        {
+          "item_id": "treated_leather",
+          "qty": 1
+        },
+        {
+          "item_id": "fiber_rope",
+          "qty": 1
+        }
+      ],
+      "cost_tokens": 1,
+      "output_item_id": "explorer_belt",
+      "output_qty": 1,
+      "upgrade_target_item_id": null
+    },
+    {
+      "id": "wear_explorer_backpack",
+      "name": "Craft Exploration Backpack",
+      "category": "wear",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_outfitter",
+      "inputs": [
+        {
+          "item_id": "treated_leather",
+          "qty": 2
+        },
+        {
+          "item_id": "woven_cloth",
+          "qty": 2
+        },
+        {
+          "item_id": "fiber_rope",
+          "qty": 2
+        }
+      ],
+      "cost_tokens": 4,
+      "output_item_id": "explorer_backpack",
+      "output_qty": 1,
+      "upgrade_target_item_id": null
+    },
+    {
+      "id": "wear_hunter_jerkin",
+      "name": "Craft Treated-Leather Jerkin",
+      "category": "wear",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_outfitter",
+      "inputs": [
+        {
+          "item_id": "treated_leather",
+          "qty": 4
+        },
+        {
+          "item_id": "fiber_rope",
+          "qty": 1
+        }
+      ],
+      "cost_tokens": 5,
+      "output_item_id": "hunter_jerkin",
+      "output_qty": 1,
+      "upgrade_target_item_id": null
+    },
+    {
+      "id": "wear_hunter_hood",
+      "name": "Craft Hunter's Hood",
+      "category": "wear",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_outfitter",
+      "inputs": [
+        {
+          "item_id": "treated_leather",
+          "qty": 2
+        }
+      ],
+      "cost_tokens": 3,
+      "output_item_id": "hunter_hood",
+      "output_qty": 1,
+      "upgrade_target_item_id": null
+    },
+    {
+      "id": "wear_hunter_trousers",
+      "name": "Craft Reinforced Trousers",
+      "category": "wear",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_outfitter",
+      "inputs": [
+        {
+          "item_id": "treated_leather",
+          "qty": 3
+        },
+        {
+          "item_id": "woven_cloth",
+          "qty": 1
+        }
+      ],
+      "cost_tokens": 4,
+      "output_item_id": "hunter_trousers",
+      "output_qty": 1,
+      "upgrade_target_item_id": null
+    },
+    {
+      "id": "wear_hunter_gloves",
+      "name": "Craft Hunting Gloves",
+      "category": "wear",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_outfitter",
+      "inputs": [
+        {
+          "item_id": "treated_leather",
+          "qty": 1
+        },
+        {
+          "item_id": "fiber_rope",
+          "qty": 1
+        }
+      ],
+      "cost_tokens": 2,
+      "output_item_id": "hunter_gloves",
+      "output_qty": 1,
+      "upgrade_target_item_id": null
+    },
+    {
+      "id": "wear_hunter_boots",
+      "name": "Craft Sturdy Boots",
+      "category": "wear",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_outfitter",
+      "inputs": [
+        {
+          "item_id": "reinforced_leather",
+          "qty": 1
+        },
+        {
+          "item_id": "treated_leather",
+          "qty": 1
+        }
+      ],
+      "cost_tokens": 3,
+      "output_item_id": "hunter_boots",
+      "output_qty": 1,
+      "upgrade_target_item_id": null
+    },
+    {
+      "id": "wear_hunter_pouch",
+      "name": "Craft Utility Pouch",
+      "category": "wear",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_outfitter",
+      "inputs": [
+        {
+          "item_id": "treated_leather",
+          "qty": 1
+        },
+        {
+          "item_id": "fiber_rope",
+          "qty": 1
+        }
+      ],
+      "cost_tokens": 2,
+      "output_item_id": "hunter_pouch",
+      "output_qty": 1,
+      "upgrade_target_item_id": null
+    },
+    {
+      "id": "wear_herbalist_coat",
+      "name": "Craft Herbalist's Coat",
+      "category": "wear",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_outfitter",
+      "inputs": [
+        {
+          "item_id": "woven_cloth",
+          "qty": 4
+        },
+        {
+          "item_id": "treated_leather",
+          "qty": 1
+        }
+      ],
+      "cost_tokens": 3,
+      "output_item_id": "herbalist_coat",
+      "output_qty": 1,
+      "upgrade_target_item_id": null
+    },
+    {
+      "id": "wear_herbalist_pouches",
+      "name": "Craft Medicine Pouches",
+      "category": "wear",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_outfitter",
+      "inputs": [
+        {
+          "item_id": "woven_cloth",
+          "qty": 1
+        },
+        {
+          "item_id": "treated_leather",
+          "qty": 1
+        }
+      ],
+      "cost_tokens": 2,
+      "output_item_id": "herbalist_pouches",
+      "output_qty": 1,
+      "upgrade_target_item_id": null
+    },
+    {
+      "id": "wear_herbalist_belt",
+      "name": "Craft Container Belt",
+      "category": "wear",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_outfitter",
+      "inputs": [
+        {
+          "item_id": "treated_leather",
+          "qty": 1
+        },
+        {
+          "item_id": "fiber_rope",
+          "qty": 1
+        },
+        {
+          "item_id": "treated_wood",
+          "qty": 1
+        }
+      ],
+      "cost_tokens": 2,
+      "output_item_id": "herbalist_belt",
+      "output_qty": 1,
+      "upgrade_target_item_id": null
+    },
+    {
+      "id": "wear_herbalist_backpack",
+      "name": "Craft Herb Backpack",
+      "category": "wear",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_outfitter",
+      "inputs": [
+        {
+          "item_id": "woven_cloth",
+          "qty": 2
+        },
+        {
+          "item_id": "treated_wood",
+          "qty": 2
+        },
+        {
+          "item_id": "fiber_rope",
+          "qty": 2
+        }
+      ],
+      "cost_tokens": 4,
+      "output_item_id": "herbalist_backpack",
+      "output_qty": 1,
+      "upgrade_target_item_id": null
+    },
+    {
+      "id": "wear_herbalist_charms",
+      "name": "Craft Handmade Charms",
+      "category": "wear",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_outfitter",
+      "inputs": [
+        {
+          "item_id": "plant_fiber",
+          "qty": 2
+        },
+        {
+          "item_id": "animal_bone",
+          "qty": 1
+        }
+      ],
+      "cost_tokens": 1,
+      "output_item_id": "herbalist_charms",
+      "output_qty": 1,
+      "upgrade_target_item_id": null
+    },
+    {
+      "id": "wear_guardian_vestment",
+      "name": "Craft Ceremonial Vestment",
+      "category": "wear",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_ancestral_armory",
+      "inputs": [
+        {
+          "item_id": "woven_cloth",
+          "qty": 3
+        },
+        {
+          "item_id": "treated_leather",
+          "qty": 1
+        },
+        {
+          "item_id": "terror_bird_feather",
+          "qty": 2
+        }
+      ],
+      "cost_tokens": 6,
+      "output_item_id": "guardian_vestment",
+      "output_qty": 1,
+      "upgrade_target_item_id": null
+    },
+    {
+      "id": "wear_guardian_mantle",
+      "name": "Craft Ancestral Mantle",
+      "category": "wear",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_ancestral_armory",
+      "inputs": [
+        {
+          "item_id": "woven_cloth",
+          "qty": 2
+        },
+        {
+          "item_id": "terror_bird_feather",
+          "qty": 3
+        }
+      ],
+      "cost_tokens": 5,
+      "output_item_id": "guardian_mantle",
+      "output_qty": 1,
+      "upgrade_target_item_id": null
+    },
+    {
+      "id": "wear_guardian_headdress",
+      "name": "Craft Bronze-Banded Headdress",
+      "category": "wear",
+      "status": "awaiting_source",
+      "required_level": 1,
+      "station_id": "capital_ancestral_armory",
+      "inputs": [
+        {
+          "item_id": "metal_fittings",
+          "qty": 1
+        },
+        {
+          "item_id": "terror_bird_feather",
+          "qty": 2
+        },
+        {
+          "item_id": "animal_bone",
+          "qty": 2
+        }
+      ],
+      "cost_tokens": 8,
+      "output_item_id": "guardian_headdress",
+      "output_qty": 1,
+      "upgrade_target_item_id": null
+    },
+    {
+      "id": "wear_guardian_bone_collar",
+      "name": "Craft Ancestral Bone Collar",
+      "category": "wear",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_ancestral_armory",
+      "inputs": [
+        {
+          "item_id": "bone_plate",
+          "qty": 2
+        },
+        {
+          "item_id": "fiber_rope",
+          "qty": 1
+        },
+        {
+          "item_id": "shell_fragment",
+          "qty": 2
+        }
+      ],
+      "cost_tokens": 5,
+      "output_item_id": "guardian_bone_collar",
+      "output_qty": 1,
+      "upgrade_target_item_id": null
+    },
+    {
+      "id": "wear_guardian_armbands",
+      "name": "Craft Bronze Armbands",
+      "category": "wear",
+      "status": "awaiting_source",
+      "required_level": 1,
+      "station_id": "capital_ancestral_armory",
+      "inputs": [
+        {
+          "item_id": "metal_fittings",
+          "qty": 1
+        },
+        {
+          "item_id": "treated_leather",
+          "qty": 1
+        }
+      ],
+      "cost_tokens": 6,
+      "output_item_id": "guardian_armbands",
+      "output_qty": 1,
+      "upgrade_target_item_id": null
+    },
+    {
+      "id": "wear_guardian_sash",
+      "name": "Craft Ceremonial Sash",
+      "category": "wear",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_ancestral_armory",
+      "inputs": [
+        {
+          "item_id": "woven_cloth",
+          "qty": 2
+        },
+        {
+          "item_id": "shell_fragment",
+          "qty": 1
+        }
+      ],
+      "cost_tokens": 3,
+      "output_item_id": "guardian_sash",
+      "output_qty": 1,
+      "upgrade_target_item_id": null
+    },
+    {
+      "id": "wear_bone_helmet",
+      "name": "Craft Bone Helmet",
+      "category": "wear",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_ancestral_armory",
+      "inputs": [
+        {
+          "item_id": "bone_plate",
+          "qty": 2
+        },
+        {
+          "item_id": "treated_leather",
+          "qty": 1
+        }
+      ],
+      "cost_tokens": 5,
+      "output_item_id": "bone_helmet",
+      "output_qty": 1,
+      "upgrade_target_item_id": null
+    },
+    {
+      "id": "wear_bone_cuirass",
+      "name": "Craft Bone Cuirass",
+      "category": "wear",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_ancestral_armory",
+      "inputs": [
+        {
+          "item_id": "reinforced_bone_plate",
+          "qty": 2
+        },
+        {
+          "item_id": "treated_leather",
+          "qty": 2
+        },
+        {
+          "item_id": "fiber_rope",
+          "qty": 1
+        }
+      ],
+      "cost_tokens": 8,
+      "output_item_id": "bone_cuirass",
+      "output_qty": 1,
+      "upgrade_target_item_id": null
+    },
+    {
+      "id": "wear_bone_pauldrons",
+      "name": "Craft Bone Pauldrons",
+      "category": "wear",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_ancestral_armory",
+      "inputs": [
+        {
+          "item_id": "bone_plate",
+          "qty": 2
+        },
+        {
+          "item_id": "treated_leather",
+          "qty": 1
+        },
+        {
+          "item_id": "fiber_rope",
+          "qty": 1
+        }
+      ],
+      "cost_tokens": 5,
+      "output_item_id": "bone_pauldrons",
+      "output_qty": 1,
+      "upgrade_target_item_id": null
+    },
+    {
+      "id": "wear_bone_bracers",
+      "name": "Craft Bone Forearm Guards",
+      "category": "wear",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_ancestral_armory",
+      "inputs": [
+        {
+          "item_id": "bone_plate",
+          "qty": 1
+        },
+        {
+          "item_id": "treated_leather",
+          "qty": 1
+        }
+      ],
+      "cost_tokens": 3,
+      "output_item_id": "bone_bracers",
+      "output_qty": 1,
+      "upgrade_target_item_id": null
+    },
+    {
+      "id": "wear_bone_legguards",
+      "name": "Craft Bone Leg Guards",
+      "category": "wear",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_ancestral_armory",
+      "inputs": [
+        {
+          "item_id": "bone_plate",
+          "qty": 2
+        },
+        {
+          "item_id": "treated_leather",
+          "qty": 2
+        }
+      ],
+      "cost_tokens": 6,
+      "output_item_id": "bone_legguards",
+      "output_qty": 1,
+      "upgrade_target_item_id": null
+    },
+    {
+      "id": "wear_bone_boots",
+      "name": "Craft Bone-Reinforced Boots",
+      "category": "wear",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_ancestral_armory",
+      "inputs": [
+        {
+          "item_id": "bone_plate",
+          "qty": 1
+        },
+        {
+          "item_id": "reinforced_leather",
+          "qty": 1
+        }
+      ],
+      "cost_tokens": 4,
+      "output_item_id": "bone_boots",
+      "output_qty": 1,
+      "upgrade_target_item_id": null
+    },
+    {
+      "id": "wear_colossus_helm",
+      "name": "Craft Colossus Helm",
+      "category": "wear",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_ancestral_armory",
+      "inputs": [
+        {
+          "item_id": "osteoderm_fragment",
+          "qty": 3
+        },
+        {
+          "item_id": "reinforced_leather",
+          "qty": 1
+        },
+        {
+          "item_id": "reinforced_bone_plate",
+          "qty": 1
+        }
+      ],
+      "cost_tokens": 10,
+      "output_item_id": "colossus_helm",
+      "output_qty": 1,
+      "upgrade_target_item_id": null
+    },
+    {
+      "id": "wear_colossus_cuirass",
+      "name": "Craft Osteoderm Cuirass",
+      "category": "wear",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_ancestral_armory",
+      "inputs": [
+        {
+          "item_id": "osteoderm_fragment",
+          "qty": 6
+        },
+        {
+          "item_id": "reinforced_leather",
+          "qty": 3
+        },
+        {
+          "item_id": "reinforced_bone_plate",
+          "qty": 2
+        }
+      ],
+      "cost_tokens": 15,
+      "output_item_id": "colossus_cuirass",
+      "output_qty": 1,
+      "upgrade_target_item_id": null
+    },
+    {
+      "id": "wear_colossus_pauldrons",
+      "name": "Craft Osteoderm Pauldrons",
+      "category": "wear",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_ancestral_armory",
+      "inputs": [
+        {
+          "item_id": "osteoderm_fragment",
+          "qty": 4
+        },
+        {
+          "item_id": "reinforced_leather",
+          "qty": 1
+        }
+      ],
+      "cost_tokens": 10,
+      "output_item_id": "colossus_pauldrons",
+      "output_qty": 1,
+      "upgrade_target_item_id": null
+    },
+    {
+      "id": "wear_colossus_bracers",
+      "name": "Craft Colossus Bracers",
+      "category": "wear",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_ancestral_armory",
+      "inputs": [
+        {
+          "item_id": "osteoderm_fragment",
+          "qty": 2
+        },
+        {
+          "item_id": "reinforced_leather",
+          "qty": 1
+        }
+      ],
+      "cost_tokens": 7,
+      "output_item_id": "colossus_bracers",
+      "output_qty": 1,
+      "upgrade_target_item_id": null
+    },
+    {
+      "id": "wear_colossus_greaves",
+      "name": "Craft Dinosaur-Leather Greaves",
+      "category": "wear",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_ancestral_armory",
+      "inputs": [
+        {
+          "item_id": "reinforced_leather",
+          "qty": 3
+        },
+        {
+          "item_id": "osteoderm_fragment",
+          "qty": 3
+        }
+      ],
+      "cost_tokens": 12,
+      "output_item_id": "colossus_greaves",
+      "output_qty": 1,
+      "upgrade_target_item_id": null
+    },
+    {
+      "id": "wear_colossus_boots",
+      "name": "Craft Colossus Boots",
+      "category": "wear",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_ancestral_armory",
+      "inputs": [
+        {
+          "item_id": "reinforced_leather",
+          "qty": 2
+        },
+        {
+          "item_id": "shell_fragment",
+          "qty": 2
+        }
+      ],
+      "cost_tokens": 8,
+      "output_item_id": "colossus_boots",
+      "output_qty": 1,
+      "upgrade_target_item_id": null
+    },
+    {
+      "id": "wear_war_helmet",
+      "name": "Craft Iron Helmet",
+      "category": "wear",
+      "status": "awaiting_source",
+      "required_level": 1,
+      "station_id": "capital_ancestral_armory",
+      "inputs": [
+        {
+          "item_id": "metal_plate",
+          "qty": 2
+        },
+        {
+          "item_id": "treated_leather",
+          "qty": 1
+        }
+      ],
+      "cost_tokens": 14,
+      "output_item_id": "war_helmet",
+      "output_qty": 1,
+      "upgrade_target_item_id": null
+    },
+    {
+      "id": "wear_war_cuirass",
+      "name": "Craft Iron Cuirass",
+      "category": "wear",
+      "status": "awaiting_source",
+      "required_level": 1,
+      "station_id": "capital_ancestral_armory",
+      "inputs": [
+        {
+          "item_id": "metal_plate",
+          "qty": 4
+        },
+        {
+          "item_id": "metal_fittings",
+          "qty": 2
+        },
+        {
+          "item_id": "reinforced_leather",
+          "qty": 2
+        }
+      ],
+      "cost_tokens": 22,
+      "output_item_id": "war_cuirass",
+      "output_qty": 1,
+      "upgrade_target_item_id": null
+    },
+    {
+      "id": "wear_war_pauldrons",
+      "name": "Craft Metal Pauldrons",
+      "category": "wear",
+      "status": "awaiting_source",
+      "required_level": 1,
+      "station_id": "capital_ancestral_armory",
+      "inputs": [
+        {
+          "item_id": "metal_plate",
+          "qty": 2
+        },
+        {
+          "item_id": "metal_fittings",
+          "qty": 1
+        },
+        {
+          "item_id": "treated_leather",
+          "qty": 1
+        }
+      ],
+      "cost_tokens": 14,
+      "output_item_id": "war_pauldrons",
+      "output_qty": 1,
+      "upgrade_target_item_id": null
+    },
+    {
+      "id": "wear_war_gauntlets",
+      "name": "Craft Gauntlets",
+      "category": "wear",
+      "status": "awaiting_source",
+      "required_level": 1,
+      "station_id": "capital_ancestral_armory",
+      "inputs": [
+        {
+          "item_id": "metal_plate",
+          "qty": 1
+        },
+        {
+          "item_id": "metal_fittings",
+          "qty": 1
+        },
+        {
+          "item_id": "treated_leather",
+          "qty": 1
+        }
+      ],
+      "cost_tokens": 10,
+      "output_item_id": "war_gauntlets",
+      "output_qty": 1,
+      "upgrade_target_item_id": null
+    },
+    {
+      "id": "wear_war_greaves",
+      "name": "Craft Iron Greaves",
+      "category": "wear",
+      "status": "awaiting_source",
+      "required_level": 1,
+      "station_id": "capital_ancestral_armory",
+      "inputs": [
+        {
+          "item_id": "metal_plate",
+          "qty": 2
+        },
+        {
+          "item_id": "metal_fittings",
+          "qty": 1
+        },
+        {
+          "item_id": "reinforced_leather",
+          "qty": 1
+        }
+      ],
+      "cost_tokens": 16,
+      "output_item_id": "war_greaves",
+      "output_qty": 1,
+      "upgrade_target_item_id": null
+    },
+    {
+      "id": "wear_war_boots",
+      "name": "Craft War Boots",
+      "category": "wear",
+      "status": "awaiting_source",
+      "required_level": 1,
+      "station_id": "capital_ancestral_armory",
+      "inputs": [
+        {
+          "item_id": "metal_plate",
+          "qty": 1
+        },
+        {
+          "item_id": "reinforced_leather",
+          "qty": 2
+        }
+      ],
+      "cost_tokens": 12,
+      "output_item_id": "war_boots",
+      "output_qty": 1,
+      "upgrade_target_item_id": null
+    },
+    {
+      "id": "wear_fiber_ring",
+      "name": "Craft Braided-Fibre Ring",
+      "category": "wear",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_outfitter",
+      "inputs": [
+        {
+          "item_id": "plant_fiber",
+          "qty": 2
+        },
+        {
+          "item_id": "fiber_rope",
+          "qty": 1
+        }
+      ],
+      "cost_tokens": 1,
+      "output_item_id": "fiber_ring",
+      "output_qty": 1,
+      "upgrade_target_item_id": null
+    },
+    {
+      "id": "wear_tooth_ring",
+      "name": "Craft Predator-Tooth Ring",
+      "category": "wear",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_outfitter",
+      "inputs": [
+        {
+          "item_id": "predator_tooth",
+          "qty": 1
+        },
+        {
+          "item_id": "fiber_rope",
+          "qty": 1
+        }
+      ],
+      "cost_tokens": 3,
+      "output_item_id": "tooth_ring",
+      "output_qty": 1,
+      "upgrade_target_item_id": null
+    },
+    {
+      "id": "wear_leather_quiver",
+      "name": "Craft Leather Quiver",
+      "category": "wear",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_outfitter",
+      "inputs": [
+        {
+          "item_id": "treated_leather",
+          "qty": 2
+        },
+        {
+          "item_id": "fiber_rope",
+          "qty": 1
+        }
+      ],
+      "cost_tokens": 2,
+      "output_item_id": "leather_quiver",
+      "output_qty": 1,
+      "upgrade_target_item_id": null
+    },
+    {
+      "id": "wear_trail_lantern",
+      "name": "Craft Trail Lantern",
+      "category": "wear",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_outfitter",
+      "inputs": [
+        {
+          "item_id": "treated_wood",
+          "qty": 1
+        },
+        {
+          "item_id": "shell_fragment",
+          "qty": 1
+        },
+        {
+          "item_id": "fiber_rope",
+          "qty": 1
+        }
+      ],
+      "cost_tokens": 2,
+      "output_item_id": "trail_lantern",
+      "output_qty": 1,
+      "upgrade_target_item_id": null
+    },
+    {
+      "id": "wear_wooden_canteen",
+      "name": "Craft Wooden Canteen",
+      "category": "wear",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_outfitter",
+      "inputs": [
+        {
+          "item_id": "treated_wood",
+          "qty": 1
+        },
+        {
+          "item_id": "treated_leather",
+          "qty": 1
+        }
+      ],
+      "cost_tokens": 1,
+      "output_item_id": "wooden_canteen",
+      "output_qty": 1,
+      "upgrade_target_item_id": null
+    },
+    {
+      "id": "wear_forager_tools",
+      "name": "Craft Gathering Tools",
+      "category": "wear",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_outfitter",
+      "inputs": [
+        {
+          "item_id": "treated_wood",
+          "qty": 1
+        },
+        {
+          "item_id": "bone_plate",
+          "qty": 1
+        },
+        {
+          "item_id": "fiber_rope",
+          "qty": 1
+        }
+      ],
+      "cost_tokens": 2,
+      "output_item_id": "forager_tools",
+      "output_qty": 1,
+      "upgrade_target_item_id": null
+    },
+    {
+      "id": "wear_bone_spyglass",
+      "name": "Craft Handmade Spyglass",
+      "category": "wear",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_outfitter",
+      "inputs": [
+        {
+          "item_id": "treated_wood",
+          "qty": 1
+        },
+        {
+          "item_id": "shell_fragment",
+          "qty": 2
+        },
+        {
+          "item_id": "treated_leather",
+          "qty": 1
+        }
+      ],
+      "cost_tokens": 4,
+      "output_item_id": "bone_spyglass",
+      "output_qty": 1,
+      "upgrade_target_item_id": null
+    },
+    {
+      "id": "wear_camp_bedroll",
+      "name": "Craft Camping Pack",
+      "category": "wear",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_outfitter",
+      "inputs": [
+        {
+          "item_id": "woven_cloth",
+          "qty": 3
+        },
+        {
+          "item_id": "treated_leather",
+          "qty": 1
+        },
+        {
+          "item_id": "fiber_rope",
+          "qty": 2
+        }
+      ],
+      "cost_tokens": 3,
+      "output_item_id": "camp_bedroll",
+      "output_qty": 1,
+      "upgrade_target_item_id": null
+    },
+    {
+      "id": "wear_bone_amulet",
+      "name": "Craft Carved Bone Amulet",
+      "category": "wear",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_outfitter",
+      "inputs": [
+        {
+          "item_id": "animal_bone",
+          "qty": 2
+        },
+        {
+          "item_id": "fiber_rope",
+          "qty": 1
+        }
+      ],
+      "cost_tokens": 2,
+      "output_item_id": "bone_amulet",
+      "output_qty": 1,
+      "upgrade_target_item_id": null
+    },
+    {
+      "id": "wear_hunter_cloak",
+      "name": "Craft Forest Hunter Hood",
+      "category": "wear",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_outfitter",
+      "inputs": [
+        {
+          "item_id": "woven_cloth",
+          "qty": 3
+        },
+        {
+          "item_id": "treated_leather",
+          "qty": 1
+        }
+      ],
+      "cost_tokens": 4,
+      "output_item_id": "hunter_cloak",
+      "output_qty": 1,
+      "upgrade_target_item_id": null
+    },
+    {
+      "id": "wearfam_upgrade_cloth",
+      "name": "Upgrade Cloth Wear",
+      "category": "upgrade",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_outfitter",
+      "inputs": [
+        {
+          "item_id": "woven_cloth",
+          "qty": 1
+        },
+        {
+          "item_id": "fiber_rope",
+          "qty": 1
+        }
+      ],
+      "cost_tokens": 2,
+      "output_item_id": "",
+      "output_qty": 1,
+      "upgrade_target_item_id": null,
+      "service_family": "cloth"
+    },
+    {
+      "id": "wearfam_repair_cloth",
+      "name": "Repair Cloth Wear",
+      "category": "repair",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_outfitter",
+      "inputs": [
+        {
+          "item_id": "fiber_rope",
+          "qty": 1
+        }
+      ],
+      "cost_tokens": 1,
+      "output_item_id": "",
+      "output_qty": 1,
+      "upgrade_target_item_id": null,
+      "service_family": "cloth"
+    },
+    {
+      "id": "wearfam_upgrade_leather",
+      "name": "Upgrade Leather Wear",
+      "category": "upgrade",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_outfitter",
+      "inputs": [
+        {
+          "item_id": "treated_leather",
+          "qty": 1
+        },
+        {
+          "item_id": "fiber_rope",
+          "qty": 1
+        }
+      ],
+      "cost_tokens": 3,
+      "output_item_id": "",
+      "output_qty": 1,
+      "upgrade_target_item_id": null,
+      "service_family": "leather"
+    },
+    {
+      "id": "wearfam_repair_leather",
+      "name": "Repair Leather Wear",
+      "category": "repair",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_outfitter",
+      "inputs": [
+        {
+          "item_id": "treated_leather",
+          "qty": 1
+        }
+      ],
+      "cost_tokens": 1,
+      "output_item_id": "",
+      "output_qty": 1,
+      "upgrade_target_item_id": null,
+      "service_family": "leather"
+    },
+    {
+      "id": "wearfam_upgrade_pack",
+      "name": "Upgrade Pack Wear",
+      "category": "upgrade",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_outfitter",
+      "inputs": [
+        {
+          "item_id": "treated_leather",
+          "qty": 1
+        },
+        {
+          "item_id": "woven_cloth",
+          "qty": 1
+        }
+      ],
+      "cost_tokens": 2,
+      "output_item_id": "",
+      "output_qty": 1,
+      "upgrade_target_item_id": null,
+      "service_family": "pack"
+    },
+    {
+      "id": "wearfam_repair_pack",
+      "name": "Repair Pack Wear",
+      "category": "repair",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_outfitter",
+      "inputs": [
+        {
+          "item_id": "fiber_rope",
+          "qty": 1
+        }
+      ],
+      "cost_tokens": 1,
+      "output_item_id": "",
+      "output_qty": 1,
+      "upgrade_target_item_id": null,
+      "service_family": "pack"
+    },
+    {
+      "id": "wearfam_upgrade_trinket",
+      "name": "Upgrade Trinket Wear",
+      "category": "upgrade",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_outfitter",
+      "inputs": [
+        {
+          "item_id": "bone_plate",
+          "qty": 1
+        },
+        {
+          "item_id": "fiber_rope",
+          "qty": 1
+        }
+      ],
+      "cost_tokens": 2,
+      "output_item_id": "",
+      "output_qty": 1,
+      "upgrade_target_item_id": null,
+      "service_family": "trinket"
+    },
+    {
+      "id": "wearfam_repair_trinket",
+      "name": "Repair Trinket Wear",
+      "category": "repair",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_outfitter",
+      "inputs": [],
+      "cost_tokens": 0,
+      "output_item_id": "",
+      "output_qty": 1,
+      "upgrade_target_item_id": null,
+      "service_family": "trinket"
+    },
+    {
+      "id": "wearfam_upgrade_ceremonial",
+      "name": "Upgrade Ceremonial Wear",
+      "category": "upgrade",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_ancestral_armory",
+      "inputs": [
+        {
+          "item_id": "woven_cloth",
+          "qty": 1
+        },
+        {
+          "item_id": "terror_bird_feather",
+          "qty": 1
+        }
+      ],
+      "cost_tokens": 4,
+      "output_item_id": "",
+      "output_qty": 1,
+      "upgrade_target_item_id": null,
+      "service_family": "ceremonial"
+    },
+    {
+      "id": "wearfam_repair_ceremonial",
+      "name": "Repair Ceremonial Wear",
+      "category": "repair",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_ancestral_armory",
+      "inputs": [
+        {
+          "item_id": "woven_cloth",
+          "qty": 1
+        }
+      ],
+      "cost_tokens": 1,
+      "output_item_id": "",
+      "output_qty": 1,
+      "upgrade_target_item_id": null,
+      "service_family": "ceremonial"
+    },
+    {
+      "id": "wearfam_upgrade_bone",
+      "name": "Upgrade Bone Wear",
+      "category": "upgrade",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_ancestral_armory",
+      "inputs": [
+        {
+          "item_id": "bone_plate",
+          "qty": 2
+        },
+        {
+          "item_id": "fiber_rope",
+          "qty": 1
+        }
+      ],
+      "cost_tokens": 5,
+      "output_item_id": "",
+      "output_qty": 1,
+      "upgrade_target_item_id": null,
+      "service_family": "bone"
+    },
+    {
+      "id": "wearfam_repair_bone",
+      "name": "Repair Bone Wear",
+      "category": "repair",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_ancestral_armory",
+      "inputs": [
+        {
+          "item_id": "bone_plate",
+          "qty": 1
+        }
+      ],
+      "cost_tokens": 1,
+      "output_item_id": "",
+      "output_qty": 1,
+      "upgrade_target_item_id": null,
+      "service_family": "bone"
+    },
+    {
+      "id": "wearfam_upgrade_osteoderm",
+      "name": "Upgrade Osteoderm Wear",
+      "category": "upgrade",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_ancestral_armory",
+      "inputs": [
+        {
+          "item_id": "osteoderm_fragment",
+          "qty": 2
+        },
+        {
+          "item_id": "reinforced_leather",
+          "qty": 1
+        }
+      ],
+      "cost_tokens": 8,
+      "output_item_id": "",
+      "output_qty": 1,
+      "upgrade_target_item_id": null,
+      "service_family": "osteoderm"
+    },
+    {
+      "id": "wearfam_repair_osteoderm",
+      "name": "Repair Osteoderm Wear",
+      "category": "repair",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_ancestral_armory",
+      "inputs": [
+        {
+          "item_id": "reinforced_leather",
+          "qty": 1
+        }
+      ],
+      "cost_tokens": 1,
+      "output_item_id": "",
+      "output_qty": 1,
+      "upgrade_target_item_id": null,
+      "service_family": "osteoderm"
+    },
+    {
+      "id": "wearfam_upgrade_metal",
+      "name": "Upgrade Metal Wear",
+      "category": "upgrade",
+      "status": "awaiting_source",
+      "required_level": 1,
+      "station_id": "capital_ancestral_armory",
+      "inputs": [
+        {
+          "item_id": "metal_plate",
+          "qty": 1
+        },
+        {
+          "item_id": "metal_fittings",
+          "qty": 1
+        }
+      ],
+      "cost_tokens": 10,
+      "output_item_id": "",
+      "output_qty": 1,
+      "upgrade_target_item_id": null,
+      "service_family": "metal"
+    },
+    {
+      "id": "wearfam_repair_metal",
+      "name": "Repair Metal Wear",
+      "category": "repair",
+      "status": "awaiting_source",
+      "required_level": 1,
+      "station_id": "capital_ancestral_armory",
+      "inputs": [
+        {
+          "item_id": "metal_fittings",
+          "qty": 1
+        }
+      ],
+      "cost_tokens": 1,
+      "output_item_id": "",
+      "output_qty": 1,
+      "upgrade_target_item_id": null,
+      "service_family": "metal"
     }
   ]
 }

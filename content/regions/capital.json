@@ -36,7 +36,9 @@
     {"id": "city-ancestral-museum", "icon": "ancestral_museum", "pt_br": "Museu dos Ancestrais", "en_us": "Ancestral Museum", "x_cm": -3945, "z_cm": 2390, "radius_cm": 260, "ink": [132, 199, 186]},
     {"id": "city-explorer-tavern", "icon": "explorer_tavern", "pt_br": "Taverna dos Exploradores", "en_us": "Explorer Tavern", "x_cm": 670, "z_cm": 3845, "radius_cm": 260, "ink": [132, 199, 186]},
     {"id": "city-world-event-center", "icon": "world_event_center", "pt_br": "Centro de Eventos", "en_us": "World Event Center", "x_cm": -680, "z_cm": 3985, "radius_cm": 260, "ink": [184, 166, 225]},
-    {"id": "city-frontier-apothecary", "icon": "frontier_apothecary", "pt_br": "Botica da Fronteira", "en_us": "Frontier Apothecary", "x_cm": -2100, "z_cm": -3765, "radius_cm": 260, "ink": [223, 154, 102]}
+    {"id": "city-frontier-apothecary", "icon": "frontier_apothecary", "pt_br": "Botica da Fronteira", "en_us": "Frontier Apothecary", "x_cm": -2100, "z_cm": -3765, "radius_cm": 260, "ink": [223, 154, 102]},
+    {"id": "city-explorer-outfitter", "icon": "explorer_outfitter", "pt_br": "Ateliê do Explorador", "en_us": "Explorer's Outfitter", "x_cm": 2800, "z_cm": -3765, "radius_cm": 260, "ink": [223, 154, 102]},
+    {"id": "city-ancestral-armory", "icon": "ancestral_armory", "pt_br": "Armaria Ancestral", "en_us": "Ancestral Armoury", "x_cm": -2950, "z_cm": -3765, "radius_cm": 260, "ink": [223, 154, 102]}
   ],
   "default_spawn_pad": "capital-arrival",
   "plaza": {
@@ -90,7 +92,9 @@
     {"min_x_cm": 160, "min_z_cm": 3745, "max_x_cm": 260, "max_z_cm": 3995},
     {"min_x_cm": -260, "min_z_cm": 3745, "max_x_cm": -160, "max_z_cm": 3995},
     {"min_x_cm": -62, "min_z_cm": 3668, "max_x_cm": 62, "max_z_cm": 3792},
-    {"min_x_cm": -3722, "min_z_cm": -1002, "max_x_cm": -3598, "max_z_cm": -878}
+    {"min_x_cm": -3722, "min_z_cm": -1002, "max_x_cm": -3598, "max_z_cm": -878},
+    {"min_x_cm": 2470, "min_z_cm": -4480, "max_x_cm": 3130, "max_z_cm": -4020},
+    {"min_x_cm": -3280, "min_z_cm": -4480, "max_x_cm": -2620, "max_z_cm": -4020}
   ],
   "spawn_pads": [
     {
@@ -246,7 +250,9 @@
     {"id": "festival-bench-east", "asset_id": "city_plaza_bench_a", "kind": "prop", "x_cm": 210, "z_cm": 3870, "yaw_deg": 90},
     {"id": "festival-bench-west", "asset_id": "city_plaza_bench_a", "kind": "prop", "x_cm": -210, "z_cm": 3870, "yaw_deg": -90},
     {"id": "festival-planter", "asset_id": "city_plaza_planter_a", "kind": "prop", "x_cm": 0, "z_cm": 3730, "yaw_deg": 0},
-    {"id": "market-planter", "asset_id": "city_plaza_planter_a", "kind": "prop", "x_cm": -3660, "z_cm": -940, "yaw_deg": 0}
+    {"id": "market-planter", "asset_id": "city_plaza_planter_a", "kind": "prop", "x_cm": -3660, "z_cm": -940, "yaw_deg": 0},
+    {"id": "city-explorer-outfitter", "asset_id": "city_explorer_outfitter_a", "kind": "building", "x_cm": 2800, "z_cm": -4250, "yaw_deg": 0, "footprint": {"min_x_cm": 2470, "min_z_cm": -4480, "max_x_cm": 3130, "max_z_cm": -4020}},
+    {"id": "city-ancestral-armory", "asset_id": "city_ancestral_armory_a", "kind": "building", "x_cm": -2950, "z_cm": -4250, "yaw_deg": 0, "footprint": {"min_x_cm": -3280, "min_z_cm": -4480, "max_x_cm": -2620, "max_z_cm": -4020}}
   ],
   "settlement_services": [
     {
@@ -461,6 +467,34 @@
         {"id": "buy", "label": {"pt_br": "Comprar", "en_us": "Buy"}, "availability": "available"},
         {"id": "recipes", "label": {"pt_br": "Preparar", "en_us": "Prepare"}, "availability": "available"},
         {"id": "recovery", "label": {"pt_br": "Recuperação", "en_us": "Recovery"}, "availability": "available"}
+      ]
+    },
+    {
+      "id": "explorer_outfitter",
+      "structure_id": "city-explorer-outfitter",
+      "marker_id": "city-explorer-outfitter",
+      "sector": "crafts",
+      "description": {"pt_br": "Fabrique, aprimore e repare roupas, couros, mochilas e acessórios com Jaci.", "en_us": "Craft, upgrade and repair clothing, leathers, packs and accessories with Jaci."},
+      "npc": {"id": "resident-explorer-outfitter", "name": "Jaci", "role": {"pt_br": "Mestra artesã", "en_us": "Master outfitter"}, "model": "relic_scout", "animation": "idle", "x_cm": 2905, "z_cm": -3930, "yaw_deg": 0},
+      "capabilities": [
+        {"id": "craft", "label": {"pt_br": "Fabricar", "en_us": "Craft"}, "availability": "available", "allowed_reputations": ["citizen", "outsider"]},
+        {"id": "upgrade", "label": {"pt_br": "Aprimorar", "en_us": "Upgrade"}, "availability": "available", "allowed_reputations": ["citizen", "outsider"]},
+        {"id": "repair", "label": {"pt_br": "Reparar", "en_us": "Repair"}, "availability": "available", "allowed_reputations": ["citizen", "outsider"]},
+        {"id": "fitting", "label": {"pt_br": "Provador", "en_us": "Fitting room"}, "availability": "available", "allowed_reputations": ["citizen", "outsider"]}
+      ]
+    },
+    {
+      "id": "ancestral_armory",
+      "structure_id": "city-ancestral-armory",
+      "marker_id": "city-ancestral-armory",
+      "sector": "crafts",
+      "description": {"pt_br": "Fabrique, aprimore e repare armaduras de osso, osteodermo e metal e trajes cerimoniais com Ubiratã.", "en_us": "Craft, upgrade and repair bone, osteoderm and metal armour and ceremonial garb with Ubiratã."},
+      "npc": {"id": "resident-ancestral-armory", "name": "Ubiratã", "role": {"pt_br": "Armeiro ancestral", "en_us": "Ancestral armourer"}, "model": "frontier_soldier", "animation": "idle", "x_cm": -2845, "z_cm": -3930, "yaw_deg": 0},
+      "capabilities": [
+        {"id": "craft", "label": {"pt_br": "Fabricar", "en_us": "Craft"}, "availability": "available", "allowed_reputations": ["citizen", "outsider"]},
+        {"id": "upgrade", "label": {"pt_br": "Aprimorar", "en_us": "Upgrade"}, "availability": "available", "allowed_reputations": ["citizen", "outsider"]},
+        {"id": "repair", "label": {"pt_br": "Reparar", "en_us": "Repair"}, "availability": "available", "allowed_reputations": ["citizen", "outsider"]},
+        {"id": "fitting", "label": {"pt_br": "Provador", "en_us": "Fitting room"}, "availability": "available", "allowed_reputations": ["citizen", "outsider"]}
       ]
     }
   ]

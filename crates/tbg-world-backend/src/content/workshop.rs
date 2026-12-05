@@ -11,8 +11,11 @@ use super::BackendCatalog;
 use super::types::{CraftingRecipeDef, ItemQty};
 use crate::error::{BackendError, BackendResult};
 
-/// Wire bounds of one station view (`tbg_world_protocol::MAX_WORKSHOP_RECIPES` and inputs).
-pub const MAX_STATION_RECIPES: usize = 24;
+/// Wire bounds of one station view (`tbg_world_protocol::MAX_WORKSHOP_RECIPES` and inputs):
+/// the recipes a request names by position. Upgrades and repairs are found by what they serve.
+pub const MAX_STATION_RECIPES: usize = 32;
+/// Most upgrade and repair recipes one station holds.
+pub const MAX_STATION_SERVICES: usize = 32;
 pub const MAX_RECIPE_INPUTS: usize = 4;
 pub const DEFAULT_MAX_BATCH: u16 = 20;
 pub const MAX_BATCH_LIMIT: u16 = 50;
@@ -97,6 +100,8 @@ pub enum RecipeCategory {
     Consumables,
     Upgrade,
     Repair,
+    /// ADR-0048: one wearable human piece.
+    Wear,
 }
 
 impl RecipeCategory {
@@ -113,12 +118,16 @@ impl RecipeCategory {
                 | Self::Armor
                 | Self::Upgrade
                 | Self::Repair
+                | Self::Wear
         )
     }
 
     /// Recipes that mint one individual instance.
     pub fn equipment(self) -> bool {
-        matches!(self, Self::Weapons | Self::Saddles | Self::Armor)
+        matches!(
+            self,
+            Self::Weapons | Self::Saddles | Self::Armor | Self::Wear
+        )
     }
 
     /// Upgrade and repair act on one owned instance instead of producing goods.
@@ -185,7 +194,14 @@ impl BackendCatalog {
                 .values()
                 .filter(|r| r.station_id.as_deref() == Some(station.id.as_str()))
                 .collect();
-            if served.is_empty() || served.len() > MAX_STATION_RECIPES {
+            let services = served
+                .iter()
+                .filter(|r| r.category.is_some_and(RecipeCategory::service))
+                .count();
+            if served.is_empty()
+                || served.len() - services > MAX_STATION_RECIPES
+                || services > MAX_STATION_SERVICES
+            {
                 return Err(invalid(&format!("recipe count at {}", station.id)));
             }
             let mut serviced = BTreeSet::new();
@@ -195,13 +211,19 @@ impl BackendCatalog {
                     .filter(|c| c.served())
                     .ok_or_else(|| invalid(&format!("{} is not served", recipe.id)))?;
                 match category {
-                    RecipeCategory::Weapons | RecipeCategory::Saddles | RecipeCategory::Armor => {
-                        self.validate_equipment_recipe(recipe, category)?
-                    }
+                    RecipeCategory::Weapons
+                    | RecipeCategory::Saddles
+                    | RecipeCategory::Armor
+                    | RecipeCategory::Wear => self.validate_equipment_recipe(recipe, category)?,
                     RecipeCategory::Upgrade | RecipeCategory::Repair => {
-                        // One upgrade and one repair per weapon model at a station.
+                        // One upgrade and one repair per weapon model, or per wear family, at a
+                        // station.
                         let upgrade = category == RecipeCategory::Upgrade;
-                        if !serviced.insert((upgrade, recipe.output_item_id.as_str()))
+                        let target = recipe
+                            .service_family
+                            .as_deref()
+                            .unwrap_or(recipe.output_item_id.as_str());
+                        if !serviced.insert((upgrade, target))
                             || (upgrade && station.max_upgrade.is_none())
                         {
                             return Err(invalid(&format!("service of {}", recipe.id)));
@@ -278,6 +300,7 @@ impl BackendCatalog {
         self.validate_inputs(recipe, false)?;
         let made = match category {
             RecipeCategory::Weapons => self.weapon(&recipe.output_item_id).is_some(),
+            RecipeCategory::Wear => self.wearable(&recipe.output_item_id).is_some(),
             _ => self
                 .items
                 .get(&recipe.output_item_id)
@@ -298,6 +321,19 @@ impl BackendCatalog {
     fn validate_service_recipe(&self, recipe: &CraftingRecipeDef) -> BackendResult<()> {
         let upgrade = recipe.category == Some(RecipeCategory::Upgrade);
         self.validate_inputs(recipe, !upgrade)?;
+        if let Some(family) = &recipe.service_family {
+            // ADR-0048: a family service names no model; some wearable must belong to it.
+            let used = self
+                .items
+                .values()
+                .filter_map(|i| i.wear.as_ref())
+                .any(|w| &w.family == family);
+            if !used || !recipe.output_item_id.is_empty() || recipe.upgrade_target_item_id.is_some()
+            {
+                return Err(invalid(&format!("family of {}", recipe.id)));
+            }
+            return Ok(());
+        }
         if !self.individual(&recipe.output_item_id)
             || recipe.output_qty != 1
             || recipe.upgrade_target_item_id.as_deref() != Some(recipe.output_item_id.as_str())
