@@ -88,3 +88,8 @@ The launcher asks `onboarding` after every sign-in and before entering with a sa
 
 `completed` continues to Play.
 
+The launcher keeps the `identity` and `identity_setup` of the latest `onboarding`, `onboard` or `identity` reply:
+
+- **One-time customization.** While `identity_setup` is `available`, the account page shows a "Personalizar explorador / Customize explorer" card. It opens the same creator, titled "Personalize seu explorador", starting from the preset of the explorer's current legacy look. Back from its first tab returns to the account page. Its last tab sends `{"action":"identity","session":…,"character"?:…,"identity":"<96 hex>"}`. Success returns to the account page with the saved notice, and the card disappears (`done`). A 401 shows the refused notice.
+- **Recorded look.** With a stored recipe, the main menu, settings and account pages show it on the portrait instead of the roster human, and the receipt page shows the stored look. The launcher keeps a copy beside the session token (`credential.identity`: revision and hex), so a saved session shows it at startup. Each reply rewrites or removes the copy, and signing out, an expired session, a new sign-in or an imported token forgets it.
+
