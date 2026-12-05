@@ -364,9 +364,11 @@ impl RegionState {
         respawn: Tick,
         hitter: Option<EntityHandle>,
     ) {
-        // ECO05: a landed hit wears the gear of the dinosaur the target rides.
+        // ECO05: a landed hit wears the gear of the dinosaur the target rides; ADR-0048: on
+        // foot, the explorer's own outfit.
         if damage > 0 {
             self.wear_ridden_gear(target);
+            self.wear_outfit(target);
         }
         let by = hitter
             .and_then(|h| self.entity(h).ok())

@@ -221,6 +221,12 @@ pub(crate) struct Character {
     pub(crate) standing: crate::region::Standing,
     #[serde(default)]
     pub(crate) aggressors: BTreeMap<CharacterId, crate::Tick>,
+    /// ADR-0048: the pieces the explorer wears, by slot, with their live wear.
+    #[serde(default)]
+    pub(crate) outfit: Vec<crate::region::WornPiece>,
+    /// ADR-0048: the revision of what others see the explorer wear.
+    #[serde(default)]
+    pub(crate) attire_revision: u32,
 }
 
 fn every_weapon() -> u16 {
@@ -258,6 +264,8 @@ impl Character {
             mount_health: BTreeMap::new(),
             life: 0,
             standing: crate::region::Standing::default(),
+            outfit: Vec::new(),
+            attire_revision: 0,
             aggressors: BTreeMap::new(),
             weapon_id: 0,
             carried_weapons: 3,
@@ -297,6 +305,8 @@ impl Character {
         self.life = previous.life;
         self.standing = previous.standing;
         self.aggressors = previous.aggressors.clone();
+        self.outfit = previous.outfit.clone();
+        self.attire_revision = previous.attire_revision;
         if previous.riding == Riding::Unmounted {
             self.riding = Riding::Unmounted;
         }

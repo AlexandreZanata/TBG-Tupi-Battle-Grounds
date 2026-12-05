@@ -17,6 +17,7 @@ mod justice;
 mod life;
 mod loadout;
 mod movement;
+mod outfit;
 mod passage;
 mod progression;
 mod respawn;
@@ -42,6 +43,10 @@ pub(crate) use loadout::StableMountRule;
 pub use mount_gear::{
     BODY_SLOT, GEAR_SPEED_MAX_BPS, GEAR_SPEED_MIN_BPS, GearModifiers, GearPiece, MAX_GEAR_SLOTS,
     SADDLE_SLOT, gear_totals, with_gear,
+};
+pub use outfit::{
+    MAX_WEAR_SLOTS, OutfitTotals, WEAR_DEFENSE_MAX, WEAR_HP_MAX, WEAR_SPEED_MAX_BPS,
+    WEAR_SPEED_MIN_BPS, WearModifiers, WornPiece, outfit_totals, walking_step,
 };
 pub(crate) use progression::Form;
 pub use riding::RideCommand;

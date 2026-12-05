@@ -257,7 +257,8 @@ impl RegionState {
     }
 
     /// Recompute the ridden individual's HP, step, natural attack, armor and public level.
-    /// On foot, or without an individual, the natural attack and armor fall back.
+    /// On foot, or without an individual, the natural attack falls back and the outfit's armor
+    /// and walking step apply.
     pub(crate) fn refresh_mount(&mut self, handle: EntityHandle, policy: HpPolicy) {
         let Ok(entity) = self.entity(handle) else {
             return;
@@ -283,14 +284,20 @@ impl RegionState {
             .and(self.mount_rules.as_ref())
             .map_or(0, |rules| rules.ladder().level_for(character.experience).0);
         let extent = entity.profile.half_extent_cm();
+        // ADR-0048: on foot, the explorer's outfit sets armor and walking step.
+        let worn_defense = character.worn_defense();
+        let walking = self.walking_profile(handle);
         let Ok(entity) = self.entity_mut(handle) else {
             return;
         };
         let Some(view) = ridden else {
             if let Ok(actor) = entity.character_mut() {
                 actor.natural_damage = None;
-                actor.defense = 0;
+                actor.defense = worn_defense;
                 actor.mount_level = mount_level;
+            }
+            if let Some(profile) = walking {
+                entity.profile = profile;
             }
             entity.level = 0;
             return;

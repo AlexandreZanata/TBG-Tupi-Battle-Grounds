@@ -22,7 +22,7 @@ pub const INCAPACITATION_WEAR_PERCENT: u16 = 10;
 pub const PVE_DEATH_WEAR_PERCENT: u16 = 5;
 pub const PVP_DEATH_WEAR_PERCENT: u16 = 10;
 
-fn worn(durability: u16, max: u16, percent: u16) -> u16 {
+pub(super) fn worn(durability: u16, max: u16, percent: u16) -> u16 {
     let cost = (u32::from(max) * u32::from(percent)).div_ceil(100);
     durability.saturating_sub(u16::try_from(cost).unwrap_or(u16::MAX))
 }
@@ -291,7 +291,7 @@ impl RegionState {
         }
     }
 
-    /// A death costs every carried weapon a share of its full durability, once.
+    /// A death costs every carried weapon and worn piece a share of its full durability, once.
     pub(super) fn wear_on_death(&mut self, handle: EntityHandle, pvp: bool) {
         let percent = if pvp {
             PVP_DEATH_WEAR_PERCENT
@@ -306,6 +306,8 @@ impl RegionState {
                 weapon.durability = worn(weapon.durability, weapon.max_durability, percent);
             }
         }
+        // ADR-0048: the outfit pays the same share.
+        self.wear_outfit_on_death(handle, percent);
     }
 
     /// The stable recovered a dinosaur: it stands again with the health the authority gave
