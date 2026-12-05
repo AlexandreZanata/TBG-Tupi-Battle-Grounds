@@ -207,7 +207,7 @@ pub(super) fn draw(
             hud,
             "Local r={}cm step={}cm drift={}cm\n\
              Near #{}: shown={}cm server={} block={}cm\n\
-             Mesh touch={} surface gap={}",
+             Mesh touch={} surface gap={} contact gap={}",
             r.local_radius_cm,
             r.local_step_cm,
             r.prediction_drift_cm,
@@ -217,12 +217,14 @@ pub(super) fn draw(
             r.server_block_cm,
             cm(r.visual_touch_cm),
             cm(r.surface_gap_cm),
+            cm(r.contact_gap_cm),
         );
     }
     hud.push_str(
         "Cyan/Blue=Auth r | Amber=+4cm | Green=Mesh\n\
          White=Server pose | Magenta=Drift\n\
-         Yellow=FaunaBox | Orange=Spine | Purple=Pilot",
+         Yellow=FaunaBox | Orange=Spine | Purple=Pilot\n\
+         Cream=Contact capsules (ADR-0044)",
     );
     text.0 = hud;
 }

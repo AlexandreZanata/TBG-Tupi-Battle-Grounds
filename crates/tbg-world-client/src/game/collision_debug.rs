@@ -1,15 +1,25 @@
 //! F8 body collision diagnostic overlay: renders authoritative server colliders,
 //! margin rings, fauna oriented boxes, colossal spine capsules, client pilot inflation,
 //! navigation waypoints, prediction drift, and visual bone footprints over the 3D models.
-//! Diagnostic-only: reads live state without altering movement, prediction, or rules.
+//! Under ADR-0044 Dynamic Body Contact it draws every body's contact capsules (the
+//! authoritative contact volume) and the pilot's yielding cost band instead of the
+//! legacy blocking boxes. Diagnostic-only: reads live state without altering movement,
+//! prediction, or rules.
 
 use std::f32::consts::FRAC_PI_2;
 
 use bevy::prelude::*;
-use tbg_world_core::{BODY_MARGIN_CM, Position, content::DefinitionKind};
+use tbg_world_core::{
+    BODY_MARGIN_CM, Position,
+    contact::{BodyShape, separation},
+    content::{Catalog, ContactMode, DefinitionKind},
+};
 use tbg_world_protocol::EntityLife;
 
-use super::{GameCatalog, GameFrame, Session, bodies::Bodies, catalog::footprint, orders::Orders};
+use super::{
+    GameCatalog, GameFrame, Session, bodies::Bodies, catalog::footprint, orders::Orders,
+    sync::decode_facing,
+};
 
 /// Space kept around fauna bodies by the client `Pilot` (`navigation/pilot.rs::BODY_CLEARANCE_CM`).
 pub(super) const PILOT_BODY_CLEARANCE_CM: i32 = 12;
@@ -30,6 +40,8 @@ pub(super) struct BlockerReadout {
     pub server_block_cm: i32,
     pub visual_touch_cm: Option<i32>,
     pub surface_gap_cm: Option<i32>,
+    /// ADR-0044: edge-to-edge gap between the two contact volumes.
+    pub contact_gap_cm: Option<i32>,
     pub prediction_drift_cm: i32,
     pub local_radius_cm: i32,
     pub local_step_cm: i32,
@@ -81,6 +93,47 @@ pub(super) fn stadium_outline(
         pts.push(first);
     }
     pts
+}
+
+/// The catalog contact volume of a definition, when Dynamic Body Contact is active.
+fn contact_shape(catalog: &Catalog, content_ref: u16) -> Option<BodyShape> {
+    let physics = catalog
+        .physics()
+        .filter(|physics| physics.contact().mode == ContactMode::Dynamic)?;
+    let key = catalog.definition_id(content_ref)?.key;
+    Some(physics.profile(key)?.body)
+}
+
+/// The nearest of the eight C007 facings to a shown yaw.
+fn facing_of(yaw: f32) -> Option<tbg_world_core::Facing> {
+    let eighth = (yaw / std::f32::consts::FRAC_PI_4).round() as i32;
+    decode_facing(eighth.rem_euclid(8) as u8)
+}
+
+/// Each capsule of a contact volume as two stadium rings, low and high.
+fn draw_capsules(
+    gizmos: &mut Gizmos,
+    pos: Vec3,
+    shape: &BodyShape,
+    grow_m: f32,
+    yaw: f32,
+    color: Color,
+) {
+    let (fwd, _) = yaw_axes(yaw);
+    for capsule in shape.capsules() {
+        let mid = (capsule.from_cm + capsule.to_cm) as f32 * 0.5 * CM_TO_M;
+        let half_span = (capsule.to_cm - capsule.from_cm) as f32 * 0.5 * CM_TO_M;
+        let radius = capsule.radius_cm as f32 * CM_TO_M + grow_m;
+        let rings: &[f32] = if grow_m > 0.0 {
+            &[0.13]
+        } else {
+            &[0.08, RING_HIGH_Y]
+        };
+        for &y in rings {
+            let center = Vec3::new(pos.x, y, pos.z) + fwd * mid;
+            gizmos.linestrip(stadium_outline(center, half_span, radius, yaw, 10), color);
+        }
+    }
 }
 
 fn draw_cylinder_wire(gizmos: &mut Gizmos, center_xz: Vec2, radius_m: f32, color: Color) {
@@ -200,6 +253,32 @@ pub(super) fn draw(
             );
         }
 
+        // 4a. ADR-0044 contact capsules (authoritative contact volume) and the pilot's
+        // yielding cost band around them.
+        if entity.life != EntityLife::Defeated
+            && let Some(shape) = contact_shape(&catalog.0, entity.content_ref)
+        {
+            draw_capsules(
+                gizmos,
+                pos,
+                &shape,
+                0.0,
+                entity.facing_radians,
+                Color::srgb(1.0, 0.9, 0.62),
+            );
+            if !entity.local {
+                draw_capsules(
+                    gizmos,
+                    pos,
+                    &shape,
+                    pilot_inflate_cm as f32 * CM_TO_M,
+                    entity.facing_radians,
+                    Color::srgba(0.76, 0.34, 0.98, 0.55),
+                );
+            }
+            continue;
+        }
+
         // 4. Fauna oriented BodyBox, colossal spine capsule, and Pilot inflated obstacle.
         if is_creature
             && entity.life != EntityLife::Defeated
@@ -277,6 +356,12 @@ pub(super) fn draw(
     // 6. Nearest non-defeated blocker summary for HUD readout.
     let (lx, lz) = local_pos_cm?;
     let lkey = local_key?;
+    let placed = |e: &super::RenderEntity| {
+        let shape = contact_shape(&catalog.0, e.content_ref)?;
+        let at = Position::new(e.x_cm.round() as i32, e.z_cm.round() as i32);
+        Some(shape.placed(at, facing_of(e.facing_radians)?))
+    };
+    let local_body = frame.entities.iter().find(|e| e.local).and_then(placed);
     frame
         .entities
         .iter()
@@ -301,6 +386,9 @@ pub(super) fn draw(
                     server_block_cm: local_radius_cm + other_r + BODY_MARGIN_CM,
                     visual_touch_cm,
                     surface_gap_cm: visual_touch_cm.map(|t| dist_cm - t),
+                    contact_gap_cm: local_body
+                        .zip(placed(e))
+                        .map(|(own, other)| separation(&own, &other).gap_cm as i32),
                     prediction_drift_cm: drift_cm,
                     local_radius_cm,
                     local_step_cm,
