@@ -29,7 +29,7 @@ catalog entry, slider, game rule or wire change; the beard LOD 0 budget rises to
 | Beard slabs are cut along the region's contour (marching triangles), thin toward it and end in strand tips; no tuft roots over the mouth; fuller tufts on the full and short boxed beards; the long beard hangs as a tapering mass; sideburns taper toward the ear lobe. | `modules/beard.py`, `overlay/face_marks.py` |
 | Under every geometry beard the stubble reaches about 5 mm past the slab at falling density, so the beard grows out of shadowed skin. Light stubble is sparse dots; heavy stubble an even growth with a feathered edge. Brows start thin at the nose and fill out toward the arch, broken into hairs. | `overlay/face_marks.py` |
 | Where overlay charts overlap, the outermost surface keeps the texel: no holes at the mouth corners. | `overlay/raster.py` |
-| Hair and beard strand edges use alpha to coverage: smoothed under multisampling (creator portrait, Asset Lab), the same mask as before without it (world camera). | `crates/tbg-world-client/src/appearance/modules.rs` |
+| Hair and beard strand edges use alpha to coverage: smoothed under multisampling (creator portrait, Asset Lab), the same mask as before without it (world camera). Reverted in stage 3: it let the creator portrait's backdrop show through ([fur evidence](ORIGINS-CREATOR-HAIR-FUR-2026-12-05.md)). | `crates/tbg-world-client/src/appearance/modules.rs` |
 
 All 22 geometry hair modules, the 9 beard modules and `identity_human` (anchors, layer strip) were
 rebuilt from the factory. Budgets hold: hair at most 5770 triangles at LOD 0 (long styles 5016–5304 →
