@@ -46,7 +46,7 @@ patch so it does not show as a dark wedge behind the ears of a bald head.
 | `lod1.glb` | 1 153 500 | 3 561 vertices, 4 700 triangles (the survivor distant tier, both UV maps) |
 | `mask.png` | 62 453 | 2048 × 1024 RGBA tint mask in the atlas UVs |
 | `layers.png` | 937 827 | 1024 × 63 488 grey strip, 62 squares |
-| `identity.bin` | 3 762 972 | `TBGI` v1: layout hash, 59 targets at both LODs, rest joints, 84 layer keys, 31 modules' anchors |
+| `identity.bin` | 3 759 532 | `TBGI` v1: layout hash, 59 targets at both LODs, rest joints, 84 layer keys, 31 modules' anchors |
 | `provenance.json` | 2 731 | ART-014 provenance with the CC0 MakeHuman input |
 
 Layout hash `1099a6302326b92c502603222124be828def34ecca189b621a67e034ce5241e1`.
