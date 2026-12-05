@@ -60,6 +60,10 @@ EDGE_DENSITY = 0.6
 EDGE_BAND = 0.35
 # Outer layers show hairs rooted higher up: tile shift per metre of the layer's height.
 COMB = 0.9
+# Tile shift between successive layers (golden-ratio steps, so no two layers line up): one tile has hairs on
+# about half its area, and layers sampling it at the same place stacked on the same hairs, so a close camera
+# saw skin through every gap. Shifted, the layers fill each other's gaps into a dense growth.
+LAYER_SHIFT = (0.618034, 0.381966)
 # A long beard's hanging mass: its core this far inside the outline, and the fur layers over it.
 HANG_DEPTH_M = 0.012
 # The hanging mass's core: hair in deep shadow, so the lighter hairs of its fur stand out over it.
@@ -228,7 +232,8 @@ def _layer(m, lod, strength, chosen, sources, flat, level, peak, heights, spec):
     lift = heights[0] + (heights[1] - heights[0]) * thin
     uv_a = np.array([flat[int(v)] for v in a])
     uv_b = np.array([flat[int(v)] for v in b])
-    tile = (uv_a * (1 - t) + uv_b * t + np.array((0.0, COMB)) * lift[:, None]) / FUR_TILE_M
+    shift = np.mod(np.array(LAYER_SHIFT) * spec["index"], 1.0)
+    tile = (uv_a * (1 - t) + uv_b * t + np.array((0.0, COMB)) * lift[:, None]) / FUR_TILE_M + shift
     shade = SHADE[0] + (SHADE[1] - SHADE[0]) * level ** 0.8
     density = DENSITY[0] + (DENSITY[1] - DENSITY[0]) * level
     edge = np.clip(inward / spec.get("edge_band", EDGE_BAND), 0, 1)
@@ -268,7 +273,8 @@ def fur(m, lod, region, spec, threshold, layers, clip=True):
             continue
         lowest = ROOT_LIFT_M + k * LAYER_GAP_M
         height = lowest + (thickness - ROOT_LIFT_M - (layers - 1) * LAYER_GAP_M) * level ** 0.9
-        _layer(m, lod, strength, chosen, sources, flat, level, peak, (lowest, height), {**spec, "floor": floor})
+        _layer(m, lod, strength, chosen, sources, flat, level, peak, (lowest, height),
+               {**spec, "floor": floor, "index": k})
 
 
 def chin_point(lod, region):

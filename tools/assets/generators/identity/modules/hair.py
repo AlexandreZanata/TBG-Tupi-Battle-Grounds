@@ -5,20 +5,20 @@ hairline (`identity.hairline`: down the nape, a sideburn, a tight arc over the e
 layer under it; the shell's edge samples the texture's strand tips, so it breaks up into hair. At LOD 0 the
 shell is a shadowed base under thin layers of fur (the beard's technique, `beard.fur`) combed toward the
 hairline or, for tied styles, back from it, so the scalp reads as hair growing out of it instead of a
-helmet; locks are 3-sided strand-card tubes, alpha-clipped. LOD 1 keeps the bare shell and the solid parts
+helmet; hanging locks and tails are fur locks, lying locks strand cards, all alpha-clipped. LOD 1 keeps the bare shell and the solid parts
 and turns hanging locks into a few solid masses. Hanging hair is draped from the scalp under gravity and pushed out of
 the canonical body (`Canonical.drape`), so long hair clears the shoulders and the back; long styles add a
 sheet behind the shoulders under their locks, and tied tails and braids lie on the nape and the back.
 """
 
-from math import cos, pi, sin, tau
+from math import atan2, copysign, cos, pi, sin, tau
 
 import numpy as np
 from mathutils import Vector
 
 from generators.humanoid.survivor.hair import _carried as carried
 
-from .context import resample
+from .context import SKULL_CENTRE, resample, smooth
 from .mesh import FUR, WHITE, ModuleMesh, seam_rounds
 from .texture import FRINGE_V, TIE_V
 
@@ -84,6 +84,10 @@ TAIL_FUR_SPREAD = 1.3
 # Head angle (radians from the front) where the long-hair curtain starts on either side: behind the ears, so
 # the sheet falls down the back and not over the shoulders like a cape.
 CURTAIN_FRONT = 1.75
+# Hanging hair keeps out of the face: this many radians either side of the front (the eyes and the cheeks'
+# front), from the chin to the brow, fading over FACE_FADE metres above and below.
+FACE_GUARD = 0.96
+FACE_TOP, FACE_BOTTOM, FACE_FADE = 1.76, 1.47, 0.05
 # Share of its full length the curtain keeps at its sides: its hem curves up from the spine like hair parting
 # over the shoulder blades instead of ending in a level cut.
 CURTAIN_SIDE_LENGTH = 0.70
@@ -295,10 +299,28 @@ def _root(ctx, lift, angle, t):
     return point, (below - point).normalized(), normal
 
 
+def _off_face(ctx, point, margin):
+    """`point` turned about the head's vertical axis out of the face's sector, back onto the skin beside it:
+    a lock frames the face instead of hanging over the eyes and the mouth."""
+    guard = FACE_GUARD * max(0.0, min(1.0, (FACE_TOP - point.z) / FACE_FADE, (point.z - FACE_BOTTOM) / FACE_FADE))
+    azimuth = atan2(point.x - SKULL_CENTRE.x, SKULL_CENTRE.y - point.y)
+    if abs(azimuth) >= guard:
+        return point
+    turned = copysign(guard, azimuth or 1.0)
+    axis = Vector((SKULL_CENTRE.x, SKULL_CENTRE.y, point.z))
+    out = Vector((sin(turned), -cos(turned), 0.0))
+    hit, _, _, _ = ctx.tree.ray_cast(axis, out)
+    return point if hit is None else hit + out * margin
+
+
 def hanging_path(ctx, lift, angle, t, length, wave=0.0, curl=0.0, margin=0.007, count=12):
     """A lock from the scalp at (`angle`, `t`) hanging `length` metres, with optional waves or curls."""
     start, heading, _ = _root(ctx, lift, angle, t)
+    # Down the side of the head, never forward: rooted near the crown in the front sector, the scalp's
+    # downhill heading points at the brow, and the lock fell over the face.
+    heading.y = max(heading.y, 0.0)
     path = resample(ctx.drape(start, heading, length, margin), count)
+    path = [ctx.clear(p, margin * 0.8) for p in smooth([_off_face(ctx, p, margin) for p in path], 2)]
     side = horizontal(angle)
     out = []
     for j, point in enumerate(path):
