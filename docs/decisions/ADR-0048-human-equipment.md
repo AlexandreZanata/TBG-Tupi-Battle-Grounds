@@ -151,6 +151,9 @@ The owner asked for:
   `round(base × (10 000 + bps) / 10 000)`, clamped to 2–100. At the explorer's 11 cm a light or
   medium outfit (up to −454 bps) keeps 11; a full heavy set reaches 10 and the clamp 9. The owner's
   view shows the step the authority uses, never a percentage it does not apply.
+- **Asset registry size (Proposed):** about fifty wear modules outgrow the 256 KiB registry. The
+  limit rises to 384 KiB in the factory (`registry_bytes`), the client (`MAX_REGISTRY_BYTES`) and
+  ART-011; the 1,024-asset limit is unchanged.
 
 ## Rejected
 

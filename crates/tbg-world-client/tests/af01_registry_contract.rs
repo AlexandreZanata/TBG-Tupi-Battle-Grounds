@@ -70,7 +70,7 @@ fn art011_i08_published_registry_loads_and_lists_only_safe_paths() {
 
 #[test]
 fn art011_i08_oversized_and_non_ascii_registries_are_rejected_before_parsing() {
-    let oversized = vec![b' '; 256 * 1024 + 1];
+    let oversized = vec![b' '; 384 * 1024 + 1];
     assert_eq!(
         Registry::parse(&oversized).unwrap_err().class,
         "json.too_large"
