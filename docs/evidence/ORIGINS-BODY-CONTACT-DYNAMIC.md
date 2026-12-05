@@ -160,6 +160,28 @@ The random crowds start with deep overlaps: a capybara can spawn inside a toxodo
 
 With 60 clustered explorers, a Dynamic Body Contact step is faster than MOTION08's per-mover circle sweeps. With 10 it costs about 15 µs more. Every case stays far below the 50 ms tick and the C024 targets.
 
+## Real client, before and after (Linux, private GPU display)
+
+The same scripted runs were made with the MOTION08 build (`579b2234` client, server and content) and this branch's release build. Each run used a fresh local fixture. The client's env-gated collision capture drives the explorer into its target with the F8 lab on, then saves the close-ups and its measured distances. The QA scripts live in `~/tbg-qa/body-contact/` (`record_cases.sh`, `autofarm_rec.py`, `assemble.sh`).
+
+| Case | MOTION08 (before) | ADR-0044 (after) |
+|---|---|---|
+| Explorer on foot into its parked raptor, off the arrival pad | Held by an invisible circle 68.6 cm from the raptor's centre. Prediction drew it 60 cm away, inside the neck, then it snapped back. | Meets the flank 48 cm from the spine (capsule radius 26 + rider 20 + skin 2) and stands against it, with no snap-back. The raptor does not move (anchored). |
+| Two mounted explorers (one a wire peer) on the open west road, far from every pad | The raptors cross through each other with the riders almost on top of one another: centres 47 cm apart, inside the 84 cm circle MOTION08 claimed to enforce. Prediction drift 15 cm. | Flank to flank, touching without overlap: centres 56 cm apart (two torso capsules plus skin). Prediction drift 0 cm. |
+| Mounted explorer into a capybara juvenile | Centres 81.4 cm apart; prediction drift 30 cm. | Centres 79.6 cm apart. The capybara steps aside on its own (fauna body steering). |
+| Auto-Farm, Capybara Jr., 40 s with the F8 lab on | It hunts, then the client is dropped with "Connection rate limited" at about 30 s. | It hunts for the whole run: the target stays locked, shots and kills continue, and the raptor evolves. The server counted no body contact during the hunt, so nothing could cancel it. |
+
+Captures on the plaza arrival pads show overlapping explorers in both builds: within 140 cm of a pad explorers are ghosts by design, so nobody can block an arrival. The Auto-Farm runs are one sample each. The pre-change disconnect is recorded as observed, not as an effect of this change.
+
+| Clip or still | Shows |
+|---|---|
+| [parked-before-after.mp4](media/origins-body-contact/parked-before-after.mp4) | Walking into the parked raptor |
+| [peer-before-after.mp4](media/origins-body-contact/peer-before-after.mp4) | Two mounted explorers, off the pads |
+| [autofarm-before-after.mp4](media/origins-body-contact/autofarm-before-after.mp4) | The Auto-Farm hunt |
+| `media/origins-body-contact/{parked,peer,fauna}-{oblique,top}-{before,after}.webp` | F8 close-ups |
+
+Live server counters from the post-change fixture (`/metrics`, all cases): in the capital, up to 11 bodies, 127 touches, 0 CCD sweeps and 100 fallback reverts. The residual is the deepest overlap left after a tick: 33 cm at most. It comes from explorers who leave a ghost zone (a pad or a passage) while still overlapping one another. The solver separates them within its per-tick push budgets instead of teleporting them apart. The fallback returns any mover that would end a tick deeper inside another body than it began, which is where the reverts come from. A core probe reproduced the effect: three explorers leaving the capital arrival pad together left a 10 cm residual on their first tick outside the ghost zone and none after. Dismounting all three added none. The reverts were not attributed case by case.
+
 ## Limits
 
 - **Facings.** There are eight facings (C007). Diagonal contacts round to whole centimetres per axis and settle up to 5 cm wider.
