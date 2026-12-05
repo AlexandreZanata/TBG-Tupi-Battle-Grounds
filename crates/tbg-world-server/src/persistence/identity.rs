@@ -56,6 +56,8 @@ pub struct AuthenticatedCharacter {
     pub expires_at: SystemTime,
     pub wallet: Wallet,
     pub appearance: u8,
+    /// ADR-0044: the permanent custom look, which replaces the legacy `appearance` slot.
+    pub(crate) identity: Option<super::accounts::StoredIdentity>,
     pub(crate) account_session: Option<CredentialDigest>,
 }
 
@@ -215,7 +217,11 @@ pub(super) async fn authenticate(
     } else {
         None
     };
+    let identity =
+        super::accounts::stored_identity(client, binding, row.get::<_, i64>("character_id"))
+            .await?;
     Ok(AuthenticatedCharacter {
+        identity,
         belt,
         gear,
         life,

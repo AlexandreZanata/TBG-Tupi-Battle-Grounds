@@ -5,6 +5,8 @@ mod identity;
 mod onboarding;
 mod sessions;
 
+pub(crate) use identity::StoredIdentity;
+pub(in crate::persistence) use identity::stored as stored_identity;
 pub(crate) use onboarding::{Choice, Onboarding};
 
 use super::{StorageError, commit_failure, schema::CatalogBinding};
