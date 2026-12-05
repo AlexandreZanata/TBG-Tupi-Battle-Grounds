@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "id": "identity_hair_leather_wrapped_tail",
+  "template": "identity_module_v1",
+  "seed": 4521,
+  "module": {
+    "kind": 0,
+    "style": 23
+  },
+  "placeholder": false
+}

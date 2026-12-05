@@ -851,6 +851,9 @@ TEMPLATES[identity_family.TEMPLATE] = {
 # back joints of `humanoid_v2`, fitted to the canonical head (ART-016). `kind` 0 is hair, 1 a beard;
 # `style` indexes the catalog's hair or beard styles.
 TEMPLATES[identity_family.MODULE_TEMPLATE] = {
+    # Every module fits the published canonical; beards also read its MakeHuman-fitted head
+    # (`asset_source/characters/identity-makehuman.npz`) for their area.
+    "third_party_inputs": list(TEMPLATES[identity_family.TEMPLATE]["third_party_inputs"][-1:]),
     "type": "equipment",
     "rig": None,
     "sections": {"module": {"kind": (0, 1, 0), "style": (0, 63, 0)}},

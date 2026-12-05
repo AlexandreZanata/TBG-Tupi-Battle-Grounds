@@ -1,0 +1,52 @@
+{
+  "asset_id": "identity_beard_mustache",
+  "author": "TBG Asset Factory (procedural, original project work)",
+  "blender_version": "4.5.17 LTS",
+  "export_settings": {
+    "export_all_influences": false,
+    "export_anim_single_armature": true,
+    "export_animation_mode": "ACTIONS",
+    "export_animations": false,
+    "export_apply": true,
+    "export_cameras": false,
+    "export_def_bones": true,
+    "export_draco_mesh_compression_enable": false,
+    "export_extras": false,
+    "export_force_sampling": true,
+    "export_format": "GLB",
+    "export_frame_range": false,
+    "export_frame_step": 1,
+    "export_image_format": "AUTO",
+    "export_lights": false,
+    "export_materials": "EXPORT",
+    "export_morph": false,
+    "export_normals": true,
+    "export_optimize_animation_keep_anim_armature": false,
+    "export_optimize_animation_size": true,
+    "export_skins": true,
+    "export_tangents": false,
+    "export_texcoords": true,
+    "export_yup": true,
+    "use_selection": false
+  },
+  "generator_sources_sha256": "9356ca8df7cf94253cc2dd4f6b480f2e49aa45db22976c9a4c4661fec86f8be6",
+  "generator_version": "0.1.0",
+  "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+  "recipe": {
+    "path": "asset_source/equipment/identity_beard_mustache.json",
+    "sha256": "630c3602a9435838af132a566fb37d3da4aed32255a532b76c21c8c3cb031053"
+  },
+  "schema_version": 1,
+  "seed": 4526,
+  "template": "identity_module_v1",
+  "third_party_inputs": [
+    {
+      "asset": "hm08 base mesh, body and face modifier targets",
+      "author": "MakeHuman Community",
+      "license": "CC0-1.0",
+      "revision": "MPFB v2.0.17",
+      "sha256": "92409ef66fa1108fa13a9b842048e0568a5a7dec5983cc5ccb728e0696195bbe",
+      "source": "https://github.com/makehumancommunity/mpfb2/tree/v2.0.17/src/mpfb/data"
+    }
+  ]
+}

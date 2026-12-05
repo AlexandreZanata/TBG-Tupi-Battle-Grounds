@@ -114,7 +114,8 @@ def chin_strap(surface):
 def sideburns(surface):
     ax, x, h, d, front = _frame(surface)
     area = draw.smooth(0.60, 0.64, ax) * (1 - draw.smooth(0.74, 0.77, ax))
-    return area * draw.smooth(6.92, 6.98, h) * front
+    # From the jaw up to the temple hairline, where the scalp takes over.
+    return area * draw.smooth(6.92, 6.98, h) * (1 - draw.smooth(7.42, 7.52, h)) * front
 
 
 def beard_regions(surface):

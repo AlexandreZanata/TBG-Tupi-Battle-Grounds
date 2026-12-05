@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "id": "identity_hair_coily_crown",
+  "template": "identity_module_v1",
+  "seed": 4506,
+  "module": {
+    "kind": 0,
+    "style": 8
+  },
+  "placeholder": false
+}

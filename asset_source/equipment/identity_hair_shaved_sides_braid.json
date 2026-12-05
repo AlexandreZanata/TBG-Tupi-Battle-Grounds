@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "id": "identity_hair_shaved_sides_braid",
+  "template": "identity_module_v1",
+  "seed": 4520,
+  "module": {
+    "kind": 0,
+    "style": 22
+  },
+  "placeholder": false
+}

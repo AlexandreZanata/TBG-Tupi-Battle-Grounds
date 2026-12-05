@@ -3912,6 +3912,1029 @@
       "type": "character",
       "visual_review": "pending"
     },
+    "identity_beard_braided": {
+      "attach": {
+        "mode": "skinned",
+        "rigs": [
+          "humanoid_v2"
+        ]
+      },
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 102716,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/identity_beard_braided/lod0.glb",
+          "sha256": "3ee28bdfb26cd0ea67cb577df725d83ee439d0954329874c7ce8f9413130b4b2",
+          "triangles": 1884
+        },
+        "lod1": {
+          "bytes": 36180,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/identity_beard_braided/lod1.glb",
+          "sha256": "e8db884af2553369a4e380a251160578e804bcb7e9eefc4f3ac9b71c31eed4b3",
+          "triangles": 312
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "equipment/identity_beard_braided/provenance.json",
+        "sha256": "3b11436a96b9763f6801d701599b3ffb64fe36d0ee4cf7d16c1a2bc19f19c32b"
+      },
+      "type": "equipment",
+      "visual_review": "pending"
+    },
+    "identity_beard_chin_strap": {
+      "attach": {
+        "mode": "skinned",
+        "rigs": [
+          "humanoid_v2"
+        ]
+      },
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 38596,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/identity_beard_chin_strap/lod0.glb",
+          "sha256": "89af55356ad87d97517b389e4b3bcd7a44aeb4f0501080e72c1266d241ca802a",
+          "triangles": 540
+        },
+        "lod1": {
+          "bytes": 25992,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/identity_beard_chin_strap/lod1.glb",
+          "sha256": "e007f291ad745735d11090975337227ec5631187ac9703a75c05ca81bdde5057",
+          "triangles": 140
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "equipment/identity_beard_chin_strap/provenance.json",
+        "sha256": "fdcb5684dec62a1a222bac36d5143177523e5a50ff4671ca2c5e36f85346e856"
+      },
+      "type": "equipment",
+      "visual_review": "pending"
+    },
+    "identity_beard_full": {
+      "attach": {
+        "mode": "skinned",
+        "rigs": [
+          "humanoid_v2"
+        ]
+      },
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 103676,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/identity_beard_full/lod0.glb",
+          "sha256": "b1accb57a3519004fe3702286c2d37c3f85871fdb5f876dc7f1bc5a262fda386",
+          "triangles": 1872
+        },
+        "lod1": {
+          "bytes": 29604,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/identity_beard_full/lod1.glb",
+          "sha256": "47c35723905bd32512e39c5e99dd7687a8b21a7075d6b98e8fca168535330186",
+          "triangles": 224
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "equipment/identity_beard_full/provenance.json",
+        "sha256": "64270995d63b8be475bca033bf1c9847f5c947a39e5863ed28e2930f7d5457af"
+      },
+      "type": "equipment",
+      "visual_review": "pending"
+    },
+    "identity_beard_goatee": {
+      "attach": {
+        "mode": "skinned",
+        "rigs": [
+          "humanoid_v2"
+        ]
+      },
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 53632,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/identity_beard_goatee/lod0.glb",
+          "sha256": "4cc0291b2ba6a4a1e123f707551260f6d41f3df9606602e264f80c9cacd370e8",
+          "triangles": 820
+        },
+        "lod1": {
+          "bytes": 20936,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/identity_beard_goatee/lod1.glb",
+          "sha256": "bc8d3eb6ce9144deefae794c6eafac75ec73abcb9edf0b0ecd44f679d1b72022",
+          "triangles": 36
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "equipment/identity_beard_goatee/provenance.json",
+        "sha256": "918be953d6f9e671ba8735d5a3863d43c575a4ee7f624a065a6e4646270ede5e"
+      },
+      "type": "equipment",
+      "visual_review": "pending"
+    },
+    "identity_beard_long": {
+      "attach": {
+        "mode": "skinned",
+        "rigs": [
+          "humanoid_v2"
+        ]
+      },
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 117116,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/identity_beard_long/lod0.glb",
+          "sha256": "c000b717d075b6b62b67038213a38adbab4ef7b78525018fa71edc0e5a306225",
+          "triangles": 2144
+        },
+        "lod1": {
+          "bytes": 32152,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/identity_beard_long/lod1.glb",
+          "sha256": "d31da1da38065f96a6d959e6b07e09fd2b444640e8ecb813ce98baa2c6101238",
+          "triangles": 284
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "equipment/identity_beard_long/provenance.json",
+        "sha256": "92725054bdba1c4ac401da9b50067de731af3ef8534bf09712232edc0019320b"
+      },
+      "type": "equipment",
+      "visual_review": "pending"
+    },
+    "identity_beard_mustache": {
+      "attach": {
+        "mode": "skinned",
+        "rigs": [
+          "humanoid_v2"
+        ]
+      },
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 40704,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/identity_beard_mustache/lod0.glb",
+          "sha256": "3448c3da2af57d4495950e32bcbd07dd8299e5f608466f32e5417998fc75486e",
+          "triangles": 400
+        },
+        "lod1": {
+          "bytes": 21788,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/identity_beard_mustache/lod1.glb",
+          "sha256": "753d99fd721414a3dd073d6ed784897d56d8ef67c4c8653bcc8b4cf0c0a78e52",
+          "triangles": 8
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "equipment/identity_beard_mustache/provenance.json",
+        "sha256": "bd3aa43eb206b314b2efbbb4902ed2b4267bac087464155e577528c504ff05b3"
+      },
+      "type": "equipment",
+      "visual_review": "pending"
+    },
+    "identity_beard_mustache_chin": {
+      "attach": {
+        "mode": "skinned",
+        "rigs": [
+          "humanoid_v2"
+        ]
+      },
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 47148,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/identity_beard_mustache_chin/lod0.glb",
+          "sha256": "d0ab28b2995f6cb3b88b59ddef162f0d01394ad41aed0151ade1868cccc8465e",
+          "triangles": 488
+        },
+        "lod1": {
+          "bytes": 24324,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/identity_beard_mustache_chin/lod1.glb",
+          "sha256": "1cbfd3b3178a9be9e5079eb83d04cdfe96d0fe288da210bcf7c7c02844f7bf48",
+          "triangles": 16
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "equipment/identity_beard_mustache_chin/provenance.json",
+        "sha256": "e281876c3f4dc61cbeb67af4de578b355185caaa39e45f4601abee62a3c8c8ae"
+      },
+      "type": "equipment",
+      "visual_review": "pending"
+    },
+    "identity_beard_short_boxed": {
+      "attach": {
+        "mode": "skinned",
+        "rigs": [
+          "humanoid_v2"
+        ]
+      },
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 87984,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/identity_beard_short_boxed/lod0.glb",
+          "sha256": "9a35c2bae7936327377645f1dcdeef99735bcf1f6925a079636483c3d450c1c4",
+          "triangles": 1500
+        },
+        "lod1": {
+          "bytes": 28700,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/identity_beard_short_boxed/lod1.glb",
+          "sha256": "239314db30601a0aaa111b9f63c92ee3688081ebdf39107bb54fbb9057473543",
+          "triangles": 168
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "equipment/identity_beard_short_boxed/provenance.json",
+        "sha256": "cd96cef099a41ede6b25955774fdc6dad9eff0ee04559cf6ed6d8e099292d743"
+      },
+      "type": "equipment",
+      "visual_review": "pending"
+    },
+    "identity_beard_sideburns": {
+      "attach": {
+        "mode": "skinned",
+        "rigs": [
+          "humanoid_v2"
+        ]
+      },
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 34808,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/identity_beard_sideburns/lod0.glb",
+          "sha256": "231e3b87a0cf047274eb67916fb17a9dc49f2b948effec3834d699a6223697c0",
+          "triangles": 380
+        },
+        "lod1": {
+          "bytes": 24996,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/identity_beard_sideburns/lod1.glb",
+          "sha256": "1e2d8b7712d25e859631f8f00b8906b9b18043b660e133678fa89efa8d6f5f8c",
+          "triangles": 64
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "equipment/identity_beard_sideburns/provenance.json",
+        "sha256": "92307c317a73b8160ff27f993b664c0fd6876995083364c55e3ce2eba943460a"
+      },
+      "type": "equipment",
+      "visual_review": "pending"
+    },
+    "identity_hair_coily_crown": {
+      "attach": {
+        "mode": "skinned",
+        "rigs": [
+          "humanoid_v2"
+        ]
+      },
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 313352,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/identity_hair_coily_crown/lod0.glb",
+          "sha256": "1d2642c1dddaa2e1e527d139225dbaf3c46fe348a9f262b178494c3544672c14",
+          "triangles": 5320
+        },
+        "lod1": {
+          "bytes": 53804,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/identity_hair_coily_crown/lod1.glb",
+          "sha256": "8b02e4781017d06ef3bb46bd984c299116ff5693660a3e2a67d6917793e0283a",
+          "triangles": 562
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "equipment/identity_hair_coily_crown/provenance.json",
+        "sha256": "6f70dbced35a3cbc6fb2c22810768f5a63372237413a26c52024b7f9c355b619"
+      },
+      "type": "equipment",
+      "visual_review": "pending"
+    },
+    "identity_hair_half_tied": {
+      "attach": {
+        "mode": "skinned",
+        "rigs": [
+          "humanoid_v2"
+        ]
+      },
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 232212,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/identity_hair_half_tied/lod0.glb",
+          "sha256": "8e4311b38b18502fe610e82a644c4a00da5033b80069a5f064ae12f50ff1cabe",
+          "triangles": 4478
+        },
+        "lod1": {
+          "bytes": 51808,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/identity_hair_half_tied/lod1.glb",
+          "sha256": "bc20a608aec4aa8fd8ded31b9db5e54356b6090772cebd94f04da28fc4053caa",
+          "triangles": 552
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "equipment/identity_hair_half_tied/provenance.json",
+        "sha256": "1df094a844e3d26353c2015798f7b9c9b72007cca0b02ab5bc8cf8e9c7fd219f"
+      },
+      "type": "equipment",
+      "visual_review": "pending"
+    },
+    "identity_hair_leather_wrapped_tail": {
+      "attach": {
+        "mode": "skinned",
+        "rigs": [
+          "humanoid_v2"
+        ]
+      },
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 145892,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/identity_hair_leather_wrapped_tail/lod0.glb",
+          "sha256": "8d2e75b1a83424583d2394f90734f30b3f67f9a804882cea13beb7935515f46c",
+          "triangles": 2576
+        },
+        "lod1": {
+          "bytes": 44708,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/identity_hair_leather_wrapped_tail/lod1.glb",
+          "sha256": "9a68080d6d02828a203b677046fec4beb3a697a28bc10476ffab59da7afd6ab2",
+          "triangles": 396
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "equipment/identity_hair_leather_wrapped_tail/provenance.json",
+        "sha256": "c44484f4977963a61ea721b92c445c3caac81c5224b36469ebda36a805ce167f"
+      },
+      "type": "equipment",
+      "visual_review": "pending"
+    },
+    "identity_hair_locs": {
+      "attach": {
+        "mode": "skinned",
+        "rigs": [
+          "humanoid_v2"
+        ]
+      },
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 238912,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/identity_hair_locs/lod0.glb",
+          "sha256": "a8e02a9599f81fa0ce9366457b7a53fa26163039d187360396631bcfa5c11c68",
+          "triangles": 5088
+        },
+        "lod1": {
+          "bytes": 53404,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/identity_hair_locs/lod1.glb",
+          "sha256": "3f3988309fae806080f063226c84107e00ae3c866796e2ccd98875dc7a111a89",
+          "triangles": 640
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "equipment/identity_hair_locs/provenance.json",
+        "sha256": "ddc39adcceb2d58da62c8480270725c40e0516e61da24b72625596702542d8ad"
+      },
+      "type": "equipment",
+      "visual_review": "pending"
+    },
+    "identity_hair_long_curls": {
+      "attach": {
+        "mode": "skinned",
+        "rigs": [
+          "humanoid_v2"
+        ]
+      },
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 252708,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/identity_hair_long_curls/lod0.glb",
+          "sha256": "a7d0bf62640afd64af4e4bde1ed56ebbaa7635c8dfdff8835703fa334da97fc9",
+          "triangles": 5088
+        },
+        "lod1": {
+          "bytes": 48320,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/identity_hair_long_curls/lod1.glb",
+          "sha256": "1d81abecbc1492e5cde8dea153494ee8763e6ed5f9d377f980e58e8d5196ecca",
+          "triangles": 544
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "equipment/identity_hair_long_curls/provenance.json",
+        "sha256": "9f3e6c4d5eede5a92b98fa1a450b596704380b779c42ab52e951d82233d6bcef"
+      },
+      "type": "equipment",
+      "visual_review": "pending"
+    },
+    "identity_hair_long_straight": {
+      "attach": {
+        "mode": "skinned",
+        "rigs": [
+          "humanoid_v2"
+        ]
+      },
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 270788,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/identity_hair_long_straight/lod0.glb",
+          "sha256": "b7a76a1f32189432b1a251d402829a673b7617c00910d4e2c79847adcf98c383",
+          "triangles": 5304
+        },
+        "lod1": {
+          "bytes": 50124,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/identity_hair_long_straight/lod1.glb",
+          "sha256": "5cec2d87f71a18372d8ed601a57967e04344b7a90c6072c72e3ff7b16a36f5df",
+          "triangles": 544
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "equipment/identity_hair_long_straight/provenance.json",
+        "sha256": "ca9a18e095b686d7f7fd3c9c300f661bd7b1c4fcba14cbb4ce87026352a23992"
+      },
+      "type": "equipment",
+      "visual_review": "pending"
+    },
+    "identity_hair_long_waves": {
+      "attach": {
+        "mode": "skinned",
+        "rigs": [
+          "humanoid_v2"
+        ]
+      },
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 270028,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/identity_hair_long_waves/lod0.glb",
+          "sha256": "55c90f02f67d72f26294b7d888cfcfc96ee7f9e012b8f1c167a12b4ff3ec19a1",
+          "triangles": 5304
+        },
+        "lod1": {
+          "bytes": 49368,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/identity_hair_long_waves/lod1.glb",
+          "sha256": "8d78843a83a2429d1a1d439b6b299beac98b9fec1732277503bd8273e41cdfac",
+          "triangles": 544
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "equipment/identity_hair_long_waves/provenance.json",
+        "sha256": "703d0eaf7104b1d68653841539e9855df99558432fd4e556184f609f74e31e29"
+      },
+      "type": "equipment",
+      "visual_review": "pending"
+    },
+    "identity_hair_low_bun": {
+      "attach": {
+        "mode": "skinned",
+        "rigs": [
+          "humanoid_v2"
+        ]
+      },
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 154448,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/identity_hair_low_bun/lod0.glb",
+          "sha256": "8f560e15eee98755b65060d817815356a313ed1ff6aa9e44e6e522b806996fc1",
+          "triangles": 2838
+        },
+        "lod1": {
+          "bytes": 43856,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/identity_hair_low_bun/lod1.glb",
+          "sha256": "a4324d74a5a776dce29f1b83c4a165605957939bb2f96b31cf160dd13972ded4",
+          "triangles": 398
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "equipment/identity_hair_low_bun/provenance.json",
+        "sha256": "fa039f77cda9497758ac96591223f9a02fdd4e84ee219735bf1028ca2ec5650d"
+      },
+      "type": "equipment",
+      "visual_review": "pending"
+    },
+    "identity_hair_ponytail": {
+      "attach": {
+        "mode": "skinned",
+        "rigs": [
+          "humanoid_v2"
+        ]
+      },
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 137288,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/identity_hair_ponytail/lod0.glb",
+          "sha256": "a580efef7c5d478b7f8a2e7ec27e4e0a81338c636c444a9bb002d27f2ac9d1c7",
+          "triangles": 2492
+        },
+        "lod1": {
+          "bytes": 37496,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/identity_hair_ponytail/lod1.glb",
+          "sha256": "656bbfeb27d2fb4c38c44708da85f8c18631ecdecac336872d37e45d38fcd6bb",
+          "triangles": 336
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "equipment/identity_hair_ponytail/provenance.json",
+        "sha256": "884b2eb3458491c86886a040cb6a6357e685cb0fbef5c4c1f5c8353c479831cd"
+      },
+      "type": "equipment",
+      "visual_review": "pending"
+    },
+    "identity_hair_row_braids": {
+      "attach": {
+        "mode": "skinned",
+        "rigs": [
+          "humanoid_v2"
+        ]
+      },
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 105948,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/identity_hair_row_braids/lod0.glb",
+          "sha256": "d3d0e09d2f44e70662915c168574bf9f934c95fb24605062676efbe7c3e6fe2d",
+          "triangles": 2184
+        },
+        "lod1": {
+          "bytes": 46688,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/identity_hair_row_braids/lod1.glb",
+          "sha256": "74172dfd88dd3757996b530a678f6e10f0867f4bb3bfad68223783b77dc79c84",
+          "triangles": 560
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "equipment/identity_hair_row_braids/provenance.json",
+        "sha256": "405b89c4342af14ca29e6fcc8d193868dcc0d3470ef153c1d7ba8a45d82a5a27"
+      },
+      "type": "equipment",
+      "visual_review": "pending"
+    },
+    "identity_hair_shaved_sides_braid": {
+      "attach": {
+        "mode": "skinned",
+        "rigs": [
+          "humanoid_v2"
+        ]
+      },
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 61688,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/identity_hair_shaved_sides_braid/lod0.glb",
+          "sha256": "d2b28a8b6b18e5926faf338b73b959da412ce0b3a4bde30882081e23f63a2afa",
+          "triangles": 800
+        },
+        "lod1": {
+          "bytes": 36720,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/identity_hair_shaved_sides_braid/lod1.glb",
+          "sha256": "d4b2c0c2dddaf3984c8b81d7f6e0acd5a3b33e4f2e0cdc01aed48aa11145e3e1",
+          "triangles": 228
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "equipment/identity_hair_shaved_sides_braid/provenance.json",
+        "sha256": "04e31546a000bcea1438c341d6e3f269fb431411e935e411b35c774feaa51d75"
+      },
+      "type": "equipment",
+      "visual_review": "pending"
+    },
+    "identity_hair_short_coils": {
+      "attach": {
+        "mode": "skinned",
+        "rigs": [
+          "humanoid_v2"
+        ]
+      },
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 341760,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/identity_hair_short_coils/lod0.glb",
+          "sha256": "b75a40c5b4081273f5385a154a4187d3b8e951e8ac20d715f0da1f38e076f42c",
+          "triangles": 5770
+        },
+        "lod1": {
+          "bytes": 58404,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/identity_hair_short_coils/lod1.glb",
+          "sha256": "090c51eae700afaca8b69fa7a0d8a69cfff1f7b7ec53d98e1c037eeb4dfd93c3",
+          "triangles": 598
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "equipment/identity_hair_short_coils/provenance.json",
+        "sha256": "ce0a8ada4d1cf795fe40e51565585c77b3b9fb7e711c6af05e641fe2685c0c79"
+      },
+      "type": "equipment",
+      "visual_review": "pending"
+    },
+    "identity_hair_short_crop": {
+      "attach": {
+        "mode": "skinned",
+        "rigs": [
+          "humanoid_v2"
+        ]
+      },
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 155972,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/identity_hair_short_crop/lod0.glb",
+          "sha256": "653dd8e0b923e13860e574c865ca9db1e56f74bdc11514e5ed882656523a7982",
+          "triangles": 2800
+        },
+        "lod1": {
+          "bytes": 35544,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/identity_hair_short_crop/lod1.glb",
+          "sha256": "684bc25febcfb92dfdbdc1570c326c8b0d06b440d54b7fa5ef6a8c809458fe5d",
+          "triangles": 256
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "equipment/identity_hair_short_crop/provenance.json",
+        "sha256": "74ca5a76342c88640d1b6d7e338b3bcc7f0a5d56e7f09a859881e05aecfc1886"
+      },
+      "type": "equipment",
+      "visual_review": "pending"
+    },
+    "identity_hair_short_curls": {
+      "attach": {
+        "mode": "skinned",
+        "rigs": [
+          "humanoid_v2"
+        ]
+      },
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 279588,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/identity_hair_short_curls/lod0.glb",
+          "sha256": "2071a1467f33e958ae2fca8ea19078b343fed60feab3f973210926b75d98590c",
+          "triangles": 4720
+        },
+        "lod1": {
+          "bytes": 52540,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/identity_hair_short_curls/lod1.glb",
+          "sha256": "a886f3f1e0a39e0f8e74e1f035d520b3fc6723cff972d48af47bd524288cb6f4",
+          "triangles": 526
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "equipment/identity_hair_short_curls/provenance.json",
+        "sha256": "32272e89f6ac06d78c1e77f1c8a30a4beda5234f29eef7de684db57307e088b4"
+      },
+      "type": "equipment",
+      "visual_review": "pending"
+    },
+    "identity_hair_shoulder_straight": {
+      "attach": {
+        "mode": "skinned",
+        "rigs": [
+          "humanoid_v2"
+        ]
+      },
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 257928,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/identity_hair_shoulder_straight/lod0.glb",
+          "sha256": "4e3a58be5833c3e23ea9cf0965386e86b69b723e7ca776fbba275524a5c8378d",
+          "triangles": 5016
+        },
+        "lod1": {
+          "bytes": 47396,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/identity_hair_shoulder_straight/lod1.glb",
+          "sha256": "03e7dd9b8b5615c1e09feb03ee8bdd0c8a05d80cd472720645a3a0492f1d9c00",
+          "triangles": 472
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "equipment/identity_hair_shoulder_straight/provenance.json",
+        "sha256": "8d8c32c5f571f2a67a37741b329adac9ebbb1beb79c9cf84114dab997ccdf7a1"
+      },
+      "type": "equipment",
+      "visual_review": "pending"
+    },
+    "identity_hair_side_part": {
+      "attach": {
+        "mode": "skinned",
+        "rigs": [
+          "humanoid_v2"
+        ]
+      },
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 159944,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/identity_hair_side_part/lod0.glb",
+          "sha256": "cee9edc4ec94daed3ff778a8ab57010ae716984ebd2067f945cac8465cb02dc9",
+          "triangles": 2884
+        },
+        "lod1": {
+          "bytes": 35268,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/identity_hair_side_part/lod1.glb",
+          "sha256": "7c8f912f273c4787177343144f91a7452b19991ea8475835629816f0fa2859d8",
+          "triangles": 256
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "equipment/identity_hair_side_part/provenance.json",
+        "sha256": "6988c2268d61e703468a53759f186d8a69efc9233193bf83d2f9f3eae522aeb3"
+      },
+      "type": "equipment",
+      "visual_review": "pending"
+    },
+    "identity_hair_single_braid": {
+      "attach": {
+        "mode": "skinned",
+        "rigs": [
+          "humanoid_v2"
+        ]
+      },
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 146124,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/identity_hair_single_braid/lod0.glb",
+          "sha256": "31c7c0493385e5e02279555a4a1cb43afee99b9673ad7ce350aa6cc8227723de",
+          "triangles": 2658
+        },
+        "lod1": {
+          "bytes": 40692,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/identity_hair_single_braid/lod1.glb",
+          "sha256": "1ca465aaa3c7746b33dad98a713485a5eff28e9a00b64d7b9100410868994f2b",
+          "triangles": 368
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "equipment/identity_hair_single_braid/provenance.json",
+        "sha256": "bc790716aa05051a9792bf4dc64ba480b912dfa0a1322e234d610aeed0c7631c"
+      },
+      "type": "equipment",
+      "visual_review": "pending"
+    },
+    "identity_hair_swept_knot": {
+      "attach": {
+        "mode": "skinned",
+        "rigs": [
+          "humanoid_v2"
+        ]
+      },
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 179168,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/identity_hair_swept_knot/lod0.glb",
+          "sha256": "4f33e9e60b483fc0ca714f40e3289f238e3fd019391701fc42aae4897ac98c9f",
+          "triangles": 3328
+        },
+        "lod1": {
+          "bytes": 44624,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/identity_hair_swept_knot/lod1.glb",
+          "sha256": "6763e2a17ae402c07c401a3388c3f0e91c0e17c6623360063ad48faf106d7d20",
+          "triangles": 398
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "equipment/identity_hair_swept_knot/provenance.json",
+        "sha256": "7ce6fe5a932c1108d73a9a5677bba9d9bbf571473b96eb7d41dac4ac661abef8"
+      },
+      "type": "equipment",
+      "visual_review": "pending"
+    },
+    "identity_hair_textured_short": {
+      "attach": {
+        "mode": "skinned",
+        "rigs": [
+          "humanoid_v2"
+        ]
+      },
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 190736,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/identity_hair_textured_short/lod0.glb",
+          "sha256": "0b0d2fcf18a1885dd495cea795461907fde06ef5d8e0f64f0fc36c5089dc0f25",
+          "triangles": 3472
+        },
+        "lod1": {
+          "bytes": 36324,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/identity_hair_textured_short/lod1.glb",
+          "sha256": "24f461129e6e6b10a3cd12017fb42eac1479eaa7affbb6eac020b1805ab070fd",
+          "triangles": 256
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "equipment/identity_hair_textured_short/provenance.json",
+        "sha256": "274b94a49434c880d80d21d21260e8dadaa262a83766e7ad98481a938952ea52"
+      },
+      "type": "equipment",
+      "visual_review": "pending"
+    },
+    "identity_hair_top_knot": {
+      "attach": {
+        "mode": "skinned",
+        "rigs": [
+          "humanoid_v2"
+        ]
+      },
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 152476,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/identity_hair_top_knot/lod0.glb",
+          "sha256": "edd5326e25380c5e5566f118cd9a6d7ed4ee373319e9d4d2cf37c70c9b0db7fe",
+          "triangles": 2796
+        },
+        "lod1": {
+          "bytes": 44004,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/identity_hair_top_knot/lod1.glb",
+          "sha256": "234b168aba7d31b98b4bcdfbeaf13c0d21d8436435dcf6a8426de8a9e295bf78",
+          "triangles": 398
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "equipment/identity_hair_top_knot/provenance.json",
+        "sha256": "dad5cc60db969362e1b0ea8863e5fd0d82b7230ee2683884c37f8ecf628eab6b"
+      },
+      "type": "equipment",
+      "visual_review": "pending"
+    },
+    "identity_hair_tousled_waves": {
+      "attach": {
+        "mode": "skinned",
+        "rigs": [
+          "humanoid_v2"
+        ]
+      },
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 236148,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/identity_hair_tousled_waves/lod0.glb",
+          "sha256": "e23777780a4c5b1e4f51f7b48b7bd95458e8630e504d4e9e2ce5b02617fbc826",
+          "triangles": 4548
+        },
+        "lod1": {
+          "bytes": 46320,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/identity_hair_tousled_waves/lod1.glb",
+          "sha256": "f63921109c3d1a11880d760cd365d981007f5c596bb7c52150266e8dbde434a3",
+          "triangles": 472
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "equipment/identity_hair_tousled_waves/provenance.json",
+        "sha256": "a613b5d5ee15e21e4170c38ce6846553373ed44b6040b007a9f72aa1dee274f1"
+      },
+      "type": "equipment",
+      "visual_review": "pending"
+    },
+    "identity_hair_twin_braids": {
+      "attach": {
+        "mode": "skinned",
+        "rigs": [
+          "humanoid_v2"
+        ]
+      },
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 166420,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/identity_hair_twin_braids/lod0.glb",
+          "sha256": "ee0c11f82e8945ddd378561ca0c0c76a109a0631fd5737ebf63e2707d19843c6",
+          "triangles": 3084
+        },
+        "lod1": {
+          "bytes": 46792,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/identity_hair_twin_braids/lod1.glb",
+          "sha256": "77d3774b06dfdd316b92d93377726dbcad3ba0836159d13c465cee5c6c4fe17b",
+          "triangles": 464
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "equipment/identity_hair_twin_braids/provenance.json",
+        "sha256": "fd02369d7189123b4ee77b4b0dadb0b0016a38f12158c648e511949550b26bf7"
+      },
+      "type": "equipment",
+      "visual_review": "pending"
+    },
     "identity_human": {
       "animations": {
         "aim": "Aim",
@@ -3956,7 +4979,7 @@
       "placeholder": false,
       "provenance": {
         "path": "characters/identity_human/provenance.json",
-        "sha256": "d39b09c59411e4d65a01a73c3d69591ace22a8a133d447913544663876e369a3"
+        "sha256": "598313f23cf44bdbe9fb0633c5830a2f970b4d10708c37bd9b99b1829590b42c"
       },
       "rig": "humanoid_v2",
       "sockets": {
@@ -5296,6 +6319,6 @@
     }
   },
   "retired": [],
-  "revision": 483,
+  "revision": 516,
   "schema_version": 1
 }
