@@ -432,8 +432,34 @@ async fn adr0048_wear_is_crafted_worn_seen_serviced_and_kept() {
     pieces.sort_unstable();
     assert_eq!(pieces, [(CHEST, 3), (BACKPACK, 0)]);
 
-    // 12. The outfitter serves worn pieces by family: an upgrade, then a repair.
+    // 12. The outfitter serves worn pieces by family: an upgrade, then a repair. A bone helmet
+    // (the Ancestral Armoury's family) is not listed here at all.
+    let helmet: String = fx
+        .sql
+        .query_one(
+            "WITH made AS (
+                 INSERT INTO tbg_origins.item_instances (instance_id, world_id, item_id,
+                     owner_character_id, location_kind, location_ref, durability,
+                     max_durability, origin)
+                 VALUES (gen_random_uuid(), 1, 'bone_helmet', $1, 'Inventory',
+                     'char:' || $1 || ':slot:29', 100, 170, 'loot')
+                 RETURNING instance_id)
+             INSERT INTO tbg_origins.inventory_slots (world_id, character_id, slot_index,
+                 item_id, quantity, instance_id)
+             SELECT 1, $1, 29, 'bone_helmet', 1, instance_id FROM made
+             RETURNING instance_id::text",
+            &[&a],
+        )
+        .await
+        .unwrap()
+        .get(0);
     let desk = alice.craft(6, cat, CraftAction::Inspect).await;
+    assert!(
+        desk.wear_services
+            .iter()
+            .all(|o| o.card.instance != instance(&helmet)),
+        "another counter's piece is not offered here"
+    );
     let offer = desk
         .wear_services
         .iter()

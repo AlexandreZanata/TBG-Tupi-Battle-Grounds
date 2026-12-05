@@ -135,6 +135,16 @@ fn forge_detail(
     ui.label(parent, note, 11., MUTED);
 }
 
+/// Why a listed piece has no quote: finished (highest level, full durability) or, short of
+/// that, a service this counter cannot give now (a material awaiting its source).
+fn unquoted(l: Locale, view: &CraftView, card: &WearCard, upgrade: bool) -> &'static str {
+    match upgrade {
+        true if card.upgrade >= view.max_upgrade => tr(l, "Nível máximo", "Highest level"),
+        false if card.durability >= card.max_durability => tr(l, "Completa", "Full"),
+        _ => tr(l, "Indisponível aqui", "Not offered here"),
+    }
+}
+
 /// The owner's wearables this counter services, worn ones first.
 fn pieces(ui: &mut Ui, parent: Entity, state: &WorkshopUi, view: &CraftView) {
     let l = ui.l;
@@ -161,11 +171,11 @@ fn pieces(ui: &mut Ui, parent: Entity, state: &WorkshopUi, view: &CraftView) {
         armory::wear(ui, names, card.durability, card.max_durability, 90.);
         let caption = match state.mode {
             Mode::Upgrade => offer.upgrade.as_ref().map_or_else(
-                || tr(l, "Nível máximo", "Highest level").to_owned(),
+                || unquoted(l, view, card, true).to_owned(),
                 |q| armory::price(l, q.cost),
             ),
             Mode::Repair => offer.repair.as_ref().map_or_else(
-                || tr(l, "Completa", "Full").to_owned(),
+                || unquoted(l, view, card, false).to_owned(),
                 |q| armory::price(l, q.cost),
             ),
             _ => slot_name(l, card.slot).to_owned(),
@@ -227,8 +237,9 @@ fn service_detail(
         &offer.repair
     };
     let Some(quote) = quote else {
-        let why = if upgrade {
-            format!(
+        let card = &offer.card;
+        let why = match upgrade {
+            true if card.upgrade >= view.max_upgrade => format!(
                 "{} (+{})",
                 tr(
                     l,
@@ -236,14 +247,19 @@ fn service_detail(
                     "This workshop's highest level"
                 ),
                 view.max_upgrade
-            )
-        } else {
-            tr(
+            ),
+            false if card.durability >= card.max_durability => tr(
                 l,
                 "Durabilidade completa: nada a reparar.",
                 "Full durability: nothing to repair.",
             )
-            .to_owned()
+            .to_owned(),
+            _ => tr(
+                l,
+                "Este serviço aguarda um material sem fonte no mundo.",
+                "This service awaits a material with no source in the world yet.",
+            )
+            .to_owned(),
         };
         ui.label(parent, why, 13., MUTED);
         return;

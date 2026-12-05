@@ -201,8 +201,15 @@ fn wear_offers(req: &Request, cards: &[WearCard]) -> Vec<WearOffer> {
         return Vec::new();
     };
     let services = req.services();
+    // Only the families this counter services: another counter's piece has nothing to quote
+    // here and would read as finished.
     cards
         .iter()
+        .filter(|card| {
+            services
+                .iter()
+                .any(|r| service::serves(req, r, &card.item_id))
+        })
         .take(MAX_WEAR_OFFERS)
         .map(|card| {
             let piece = service::Piece::from(card);

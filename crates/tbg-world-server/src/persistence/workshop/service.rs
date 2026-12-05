@@ -59,7 +59,7 @@ impl From<&WearCard> for Piece {
 }
 
 /// Whether `recipe` serves `item`: by name, or for wear by the family that services it.
-fn serves(req: &Request, recipe: &CraftingRecipeDef, item: &str) -> bool {
+pub(super) fn serves(req: &Request, recipe: &CraftingRecipeDef, item: &str) -> bool {
     match (
         &recipe.service_family,
         outfit::wear_def(&req.hunting.catalog, item),
