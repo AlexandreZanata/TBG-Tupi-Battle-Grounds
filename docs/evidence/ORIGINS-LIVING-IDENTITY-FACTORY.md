@@ -38,15 +38,17 @@ Every capture is a JPEG under 200 KiB. Sheets are rendered with
 outfit 6: bald, bare face, a plain belted tunic, trousers and boots, no chest strap, and a finer body
 mesh (11 000 body triangles). `identity/canonical.py` renames the mesh `body`, adds the overlay chart
 (`TEXCOORD_1`), bakes the skin weight for the mask, and tucks the body's neck top 3 mm under the head
-patch so it does not show as a dark wedge behind the ears of a bald head.
+patch so it does not show as a dark wedge behind the ears of a bald head. `identity/seam.py` then matches
+the head patch's colour and shading normals to the body across the seam (see
+[Skin across the head-patch seam](#skin-across-the-head-patch-seam)).
 
 | File | Bytes | Content |
 | --- | ---: | --- |
-| `lod0.glb` | 7 114 176 | `body`, 13 575 vertices, 21 470 triangles, 53 `humanoid_v2` joints, 11 sockets, 16 clips, 9 expression morphs |
-| `lod1.glb` | 1 153 500 | 3 561 vertices, 4 700 triangles (the survivor distant tier, both UV maps) |
-| `mask.png` | 62 453 | 2048 × 1024 RGBA tint mask in the atlas UVs |
+| `lod0.glb` | 7 375 392 | `body`, 13 575 vertices, 21 470 triangles, 53 `humanoid_v2` joints, 11 sockets, 16 clips, 9 expression morphs |
+| `lod1.glb` | 1 153 596 | 3 561 vertices, 4 700 triangles (the survivor distant tier, both UV maps) |
+| `mask.png` | 62 329 | 2048 × 1024 RGBA tint mask in the atlas UVs |
 | `layers.png` | 937 827 | 1024 × 63 488 grey strip, 62 squares |
-| `identity.bin` | 3 759 532 | `TBGI` v1: layout hash, 59 targets at both LODs, rest joints, 84 layer keys, 31 modules' anchors |
+| `identity.bin` | 3 759 500 | `TBGI` v1: layout hash, 59 targets at both LODs, rest joints, 84 layer keys, 31 modules' anchors |
 | `provenance.json` | 2 731 | ART-014 provenance with the CC0 MakeHuman input |
 
 Layout hash `1099a6302326b92c502603222124be828def34ecca189b621a67e034ce5241e1`.
@@ -192,18 +194,21 @@ Commands run from the worktree root (no Cargo, no client run, per `docs/VALIDATI
 
 | Command | Result |
 | --- | --- |
-| `python3 tools/assets/cli.py build identity_human --force` (before and after the modules, after the sideburns fix and after the target rebalance) | exit 0, status `built`, 6½ to 11 min; publish runs the identity validator |
+| `python3 tools/assets/cli.py build identity_human --force` (before and after the modules, after the sideburns fix, after the target rebalance and three times for the seam fix) | exit 0, status `built`, 6½ to 11 min; publish runs the identity validator |
 | `python3 tools/assets/cli.py build <module id> --force`, once per module | 31 × exit 0, status `built` |
 | `python3 tools/assets/cli.py validate identity_human` (final files) | `passed`, 0 findings; `visual_review` pending |
 | `python3 tools/assets/cli.py validate <the 31 module ids>` (beards again after the sideburns fix) | 31 `passed`, 0 findings |
-| `python3 tools/assets/cli.py registry --check` | 0 findings, revision 528 |
+| `python3 tools/assets/cli.py registry --check` | 0 findings, revision 531 |
 | `git diff --check` | clean |
 | `validators.identity.inspect(assets/characters/identity_human, assets)` | `[]`: layout hash matches `lod0.glb`, joints match, every target ≤ 120 mm with indices in range, no bone shorter than 5 mm under any target, layer indices inside the strip, every anchor inside the canonical, anchor counts equal the module files' vertex counts, all 31 modules present |
 
 The GLB validator holds every module to the equipment rules: closed two-manifold primitive, no
 degenerate triangles, UVs in [0, 1], one material, no blending or double-sided material, `asset_root`
-root, the `humanoid_v2` bone subset. Every canonical rebuild left `lod0.glb`, `lod1.glb`, `mask.png` and
-the layout hash byte-identical.
+root, the `humanoid_v2` bone subset. Up to the seam fix, every canonical rebuild left `lod0.glb`, `lod1.glb`,
+`mask.png` and the layout hash byte-identical. The seam fix changes the atlas, the mask's R on the body,
+116 normals near the seam and the reference skin colour (`skin_linear` R 0.48515 to 0.49102); positions,
+indices, both UV maps, joints, weights and the layout hash are unchanged, and the modules need no
+rebuild.
 
 ## Self-intersection of combined extremes (ART-016-I02)
 
@@ -249,6 +254,73 @@ itself at rest. Where they come from:
 The combined movements above 120 mm (up to 174.4 mm) come from adding several targets; each single
 target stays under the bound.
 
+## Skin across the head-patch seam
+
+The client recolours skin as `tone * clamp(base / reference, 0, 2.2)` wherever the mask's R is set
+(`assets/shaders/human_skin.wesl`). Under the palest catalog tone (`ivory`), a bare head showed a darker
+grey-brown patch behind and below the ear, down to the jaw and at the nape, with a straight vertical edge
+near the temple; dark tones hid it.
+
+**Cause: the head patch's albedo and shading normals, not the mask.** Measured on the published files
+(the head and neck unwrapped in head angle and height and recoloured like the client, and rays cast at
+the mesh):
+
+- The mask covers all skin behind the ears, at the nape and on the neck; below the seam, R is low only
+  on the necklace and the tunic. The body bake's skin weight was 0.969 (247/255) instead of 1, so the
+  client kept 3 % of the painted base on the body and none on the head patch: a small step.
+- The head patch (the `face` atlas tile) is painted on its own and the body is a Cycles bake. Where the
+  patch meets the body (1.55 m at the front, 1.57 to 1.59 m at the sides and nape), the body skin was
+  5 % darker to 14 % brighter than the patch depending on the head angle, red shifted up to 6 points more
+  than blue, and the patch's blotches ran right up to the seam.
+- The bare canonical's patch carried the survivor's ear flush: a redder rectangle on the head chart
+  (head angle 59° to 117°, 1.622 to 1.712 m) cut hard at its back and top. Recoloured, it read as a
+  darker patch with a vertical edge.
+- The patch's skirt faces down where it tucks into the neck, and the neck just below faces up: the
+  shading normals on either side of the seam behind the jaw and at the nape were 15° to 50° apart.
+  Any key light from above drew that crease as a hard edge, darkest on pale tones.
+
+**Fix (positions, UVs, the index order and the layout hash unchanged).**
+
+- `identity/seam.py` (new) casts horizontal rays at the canonical to find the visible seam at each head
+  angle (the patch's skirt runs on hidden inside the neck, down to 1.51 m).
+  - Colour: it averages the body skin 2 to 20 mm below the seam and pulls the face tile's low frequencies
+    (8 mm blur) to that colour, fully up to 10 mm above the seam and fading out by 45 mm. Pores and grain
+    stay.
+  - Normals: the corner normals on both sides turn toward the mean of the two shading normals at the
+    seam, fully at the seam and not at all 30 mm above (patch) or 20 mm below (body). The hidden side
+    within 20 mm (the skirt below the seam, the body's tucked top above it) turns fully, because it
+    shares the triangles that cross the seam. The turn fades in between 50° and 80° from the front, so
+    the chin keeps its jaw line. 116 vertices turn, by at most 31.5°.
+  - `publish` runs both before the sidecar's reference colours are taken and before the export, so the
+    targets' normal deltas start from the new normals.
+- `identity/mask.py` divides the body's skin weight by its median on skin, so bare skin is exactly 1
+  on the body as on the patch tiles.
+- `survivor/face_paint.py` gives outfit 6 (the canonical only) an elliptical ear flush with a soft
+  rim. The six humans are unchanged.
+
+Body over face at the visible seam, per 15° of head angle (colour: linear albedo 20 mm each side;
+normal: angle between the shading normals just below and just above the seam, 75° to 180° on both
+sides):
+
+| | Brightness ratio | Largest gap between channels | Normal jump |
+| --- | --- | --- | --- |
+| Before | 0.952 to 1.138 | 0.057 | 15° to 50° |
+| After | 0.956 to 1.035 | 0.012 | 5° to 12° |
+
+| Case | Before | After |
+| --- | --- | --- |
+| `ivory` and `jacaranda`, bare and under `scalp.buzz`: front three-quarter, side, back, sheet light | [before](media/origins-living-identity/factory/skin_tones_before.jpg) | [after](media/origins-living-identity/factory/skin_tones_after.jpg) |
+| The same under flat light (suns off): albedo only | [before](media/origins-living-identity/factory/skin_tones_flat_before.jpg) | [after](media/origins-living-identity/factory/skin_tones_flat_after.jpg) |
+
+Both columns are rendered with the current sheet code: the `skin_tones` sheet sets the tone the way the
+client does at commit `32b597c7` (luminance above 0.35 halved, then `recolor` through the mask's R, lips
+by B with the client's lip factor); every other sheet keeps the canonical's own skin.
+
+What remains under the sheet's low key light is a cast shadow. Behind the jaw and below the ear
+(head angle 90° to 120°, 1.60 to 1.63 m) the surface lies 2 to 2.5 cm inside the ear and the jaw
+(radius 5.0 to 5.7 cm against 7.4 to 8.1 cm), and the ear shades that recess. Filling it would move
+vertices, which this fix does not do.
+
 ## Deviations
 
 - **Module paths.** ART-016 0.1.0 named `assets/characters/identity_modules/<module>/`. The registry
@@ -257,6 +329,9 @@ target stays under the bound.
   0.2.0 (Proposed) records this, the layout hash definition, the scalp aliases, the anchor rule, the
   build order and the module budgets.
 - **Module budgets** are Proposed in ART-016: hair 6000, beards 2500, LOD 1 800 triangles.
+- **Seam normals.** The seam fix was asked to change no geometry. Positions, indices and the layout
+  hash are unchanged, but 116 shading normals near the seam turn: with the albedo matched alone, the
+  crease still drew a hard edge under every key light.
 - **Code layout.** The canonical's Blender build moved from `identity/__init__.py` to
   `identity/publish.py`, so the factory's plain-Python validator can import `sidecar` and `glb_arrays`
   without Blender. The survivor skin material's mask parameter is named `skin_weight` (a loop variable
@@ -283,8 +358,8 @@ target stays under the bound.
 - **Single targets.** `fat+` and `hips+` bulge the upper thigh, and `muscle+` folds the tunic at the
   belt.
 - **Look.** Beard slabs show a ragged rim toward the ears and the sideburns are a flat patch; clumped
-  coils read as bumps; gathered-lock roots look frayed near the crown; the face patch's skirt shading
-  shows behind the jaw under the evidence light. Owner sign-off pending.
+  coils read as bumps; gathered-lock roots look frayed near the crown; under a low side light the ear
+  casts a hard shadow into the recess behind the jaw (see the seam section). Owner sign-off pending.
 - **Build order.** Module provenance does not record the canonical GLB it was fitted to; after a
   canonical change the factory does not mark the modules stale. Rebuild `identity_human`, the modules,
   then `identity_human` again (the validator fails on a vertex-count mismatch).
