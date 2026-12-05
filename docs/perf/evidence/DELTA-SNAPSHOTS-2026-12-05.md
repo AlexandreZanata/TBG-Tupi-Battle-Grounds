@@ -58,8 +58,8 @@ played the whole run on the delta stream, with no protocol close.
 
 A second, 50 s run ended while the bots were still in view: the client showed the crowd (11,883
 entities, 24 players nearby on the HUD, riders on their raptors with nameplates) at 77.7 FPS mean.
-Its still frame matches the crowd scenes of the earlier full-snapshot runs. The image stays in the
-lab output, not in git.
+Its still frame stays in the lab output, not in git; no full-snapshot still was taken to set
+beside it, since the decoded views are identical by construction and by test.
 
 ## Checks
 
