@@ -5,7 +5,7 @@ from math import radians
 import bmesh
 import bpy
 
-from . import commerce, crafts, gathering, landmarks, surfaces
+from . import commerce, crafts, gathering, industry, landmarks, surfaces
 from .catalog import BUILDINGS, EXTRAS
 from .joinery import Workshop
 
@@ -26,6 +26,11 @@ MODELS = {
     "plaza_beacon": landmarks.beacon,
     "plaza_bench": landmarks.bench,
     "plaza_planter": landmarks.planter,
+    "forest_sawmill": industry.forest_sawmill,
+    "basalt_quarry": industry.basalt_quarry,
+    "highland_mine": industry.highland_mine,
+    "frontier_tannery": industry.frontier_tannery,
+    "fiber_workshop": industry.fiber_workshop,
 }
 
 

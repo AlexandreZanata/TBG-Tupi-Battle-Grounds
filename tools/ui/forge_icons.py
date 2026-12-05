@@ -1,5 +1,5 @@
-"""Render the ECO03 forge material icons and the ECO06 Botica mount remedies (128 px,
-transparent) with Blender.
+"""Render the ECO03 forge material icons, the ECO06 Botica mount remedies and the ECO07
+regional production materials (128 px, transparent) with Blender.
 
     blender -b -P tools/ui/forge_icons.py -- OUT_DIR [ITEM,ITEM...]
 
@@ -14,6 +14,7 @@ import math
 import sys
 from pathlib import Path
 
+import bmesh
 import bpy
 from mathutils import Vector
 
@@ -287,6 +288,306 @@ def mount_restorative_tonic():
     finish(bpy.context.object, bone, 0.01)
 
 
+# ECO07 regional production materials (ADR-0050).
+
+
+def lump(radius, at=(0, 0, 0), scale=(1, 1, 1), strength=0.4, noise=0.55, subdivisions=4):
+    """A displaced rock-like blob, the base of every stone and ore icon."""
+    bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=subdivisions, radius=radius, location=at)
+    rock = bpy.context.object
+    tex = bpy.data.textures.new("rough", "CLOUDS")
+    tex.noise_scale = noise
+    disp = rock.modifiers.new("disp", "DISPLACE")
+    disp.texture, disp.strength = tex, strength
+    rock.scale = scale
+    return rock
+
+
+def hardwood():
+    """Two dense, dark ipê beams with a cut end grain."""
+    mat = material("ipe", (0.11, 0.04, 0.02), 0.45, grain=("wave", (0.24, 0.09, 0.04)),
+                   scale=3.0, bump=0.4)
+    finish(box((2.2, 0.55, 0.42), (0, -0.32, 0), (0, 0, 0.04)), mat, 0.05)
+    finish(box((2.0, 0.55, 0.42), (0.1, 0.32, 0.05), (0, 0, -0.03)), mat, 0.05)
+    finish(box((2.1, 0.5, 0.4), (0.05, 0.0, 0.45), (0, 0, 0.01)), mat, 0.05)
+
+
+def plant_resin():
+    """Glowing amber resin lumps in a gourd bowl."""
+    gourd = material("gourd", (0.36, 0.22, 0.09), 0.6, grain=("noise", (0.22, 0.12, 0.05)),
+                     scale=12.0, bump=0.3)
+    finish(cylinder(0.85, 0.22, (0, 0, 0.3), vertices=48), gourd, 0.08)
+    finish(torus(0.82, 0.07, (0, 0, 0.42)), gourd, 0)
+    amber = material("amber", (0.75, 0.32, 0.03), 0.15)
+    bsdf = amber.node_tree.nodes["Principled BSDF"]
+    bsdf.inputs["Transmission Weight"].default_value = 0.55
+    bsdf.inputs["Emission Color"].default_value = (0.9, 0.42, 0.05, 1)
+    bsdf.inputs["Emission Strength"].default_value = 0.25
+    for x, y, r in ((-0.25, 0.1, 0.32), (0.25, -0.12, 0.28), (0.05, 0.3, 0.24), (0.2, 0.3, 0.2)):
+        finish(lump(r, (x, y, 0.62), strength=0.12, noise=0.4, subdivisions=3), amber, 0)
+
+
+def tree_bark():
+    """Curled slabs of rough tanning bark."""
+    mat = material("bark", (0.24, 0.15, 0.08), 0.9, grain=("wave", (0.09, 0.05, 0.03)),
+                   scale=9.0, bump=1.3)
+    for k, (x, z, rot) in enumerate(((-0.1, 0.0, 0.0), (0.15, 0.32, 0.25), (0.0, 0.62, -0.2))):
+        bpy.ops.mesh.primitive_cylinder_add(radius=0.5, depth=2.0, vertices=48,
+                                            location=(x, 0, z), rotation=(0, math.pi / 2, rot))
+        slab = bpy.context.object
+        mesh = bmesh.new()
+        mesh.from_mesh(slab.data)
+        # Keep only the upper half of the tube: a curled slab of bark.
+        bmesh.ops.delete(mesh, geom=[f for f in mesh.faces if f.calc_center_median().x > 0.1
+                                     or len(f.verts) > 4], context="FACES")
+        mesh.to_mesh(slab.data)
+        mesh.free()
+        mod = slab.modifiers.new("thick", "SOLIDIFY")
+        mod.thickness = 0.1
+        finish(slab, mat, 0)
+
+
+def charcoal():
+    """A heap of black charcoal sticks with glowing seams."""
+    mat = material("charcoal", (0.03, 0.03, 0.03), 0.85, grain=("wave", (0.12, 0.11, 0.10)),
+                   scale=14.0, bump=1.0)
+    rng = [(-0.45, -0.2, 0.0, 0.3), (0.3, -0.25, 0.0, -0.4), (0.0, 0.3, 0.05, 1.2),
+           (-0.2, 0.05, 0.3, 0.7), (0.25, 0.1, 0.32, -0.9), (0.0, -0.05, 0.55, 0.2)]
+    for x, y, z, yaw in rng:
+        stick = cylinder(0.2, 1.4, (x, y, z), (0, math.pi / 2, yaw), vertices=7)
+        tex = bpy.data.textures.new("crack", "CLOUDS")
+        tex.noise_scale = 0.3
+        disp = stick.modifiers.new("disp", "DISPLACE")
+        disp.texture, disp.strength = tex, 0.06
+        finish(stick, mat, 0.03)
+    ember = material("ember", (0.3, 0.05, 0.0), 0.5)
+    bsdf = ember.node_tree.nodes["Principled BSDF"]
+    bsdf.inputs["Emission Color"].default_value = (1.0, 0.32, 0.04, 1)
+    bsdf.inputs["Emission Strength"].default_value = 2.0
+    finish(lump(0.12, (0.05, 0.0, 0.32), strength=0.05), ember, 0)
+
+
+STONE = ((0.46, 0.44, 0.40), (0.30, 0.29, 0.27))
+
+
+def raw_stone():
+    """Three rough field stones."""
+    mat = material("stone", STONE[0], 0.85, grain=("noise", STONE[1]), scale=8.0, bump=0.8)
+    for at, r in (((-0.45, 0.0, 0.0), 0.62), ((0.45, -0.2, -0.05), 0.5), ((0.1, 0.45, 0.05), 0.42)):
+        finish(lump(r, at, (1.1, 0.95, 0.75), 0.3), mat, 0)
+
+
+def cut_stone():
+    """Two dressed ashlar blocks with chisel marks."""
+    mat = material("ashlar", (0.58, 0.55, 0.49), 0.8, grain=("noise", (0.42, 0.40, 0.36)),
+                   scale=22.0, bump=0.6)
+    finish(box((1.5, 0.95, 0.7), (-0.15, 0, 0)), mat, 0.04, 2)
+    finish(box((1.1, 0.8, 0.6), (0.2, 0.05, 0.66), (0, 0, 0.2)), mat, 0.04, 2)
+
+
+def flint():
+    """Knapped flint nodules with glassy conchoidal faces."""
+    mat = material("flint", (0.12, 0.11, 0.10), 0.25, grain=("noise", (0.30, 0.26, 0.20)),
+                   scale=5.0, bump=0.2)
+    cortex = material("cortex", (0.78, 0.74, 0.64), 0.9, grain=("noise", (0.6, 0.56, 0.48)),
+                      scale=14.0, bump=0.6)
+    core = lump(0.6, (-0.35, 0.0, 0.0), (1.1, 0.85, 0.75), 0.25, subdivisions=2)
+    finish(core, cortex, 0)
+    for x, y, z, r in ((0.4, -0.3, -0.05, 0.42), (0.5, 0.35, 0.0, 0.34), (0.0, 0.2, 0.42, 0.3)):
+        flake = lump(r, (x, y, z), (1.2, 0.8, 0.55), 0.12, subdivisions=1)
+        finish(flake, mat, 0)
+        # Knapped flint breaks into flat glassy facets.
+        for poly in flake.data.polygons:
+            poly.use_smooth = False
+
+
+def basalt_block():
+    """A dark hexagonal basalt column section."""
+    mat = material("basalt", (0.09, 0.09, 0.10), 0.75, grain=("noise", (0.18, 0.18, 0.19)),
+                   scale=16.0, bump=0.7)
+    finish(cylinder(0.75, 1.1, (0, 0, 0), vertices=6), mat, 0.05, 2)
+    finish(cylinder(0.5, 0.7, (0.95, 0.4, -0.2), (0, 0, 0.3), vertices=6), mat, 0.04, 2)
+
+
+def limestone():
+    """Pale limestone blocks with fossil shell flecks."""
+    mat = material("lime", (0.80, 0.76, 0.64), 0.85, grain=("noise", (0.64, 0.60, 0.48)),
+                   scale=30.0, bump=0.9, band=(0.35, 0.8))
+    finish(lump(0.65, (-0.3, 0, 0), (1.3, 0.9, 0.7), 0.4, 0.4), mat, 0)
+    finish(lump(0.45, (0.55, 0.25, -0.05), (1.1, 0.9, 0.7), 0.3, 0.4), mat, 0)
+
+
+def mineral_fragments():
+    """A pile of mixed mineral chips."""
+    tones = ((0.40, 0.30, 0.22), (0.25, 0.30, 0.28), (0.55, 0.50, 0.42), (0.20, 0.17, 0.16))
+    spots = ((-0.4, -0.2), (0.3, -0.3), (0.0, 0.25), (0.45, 0.25), (-0.35, 0.35), (0.05, -0.05),
+             (-0.1, -0.45), (0.55, -0.05))
+    for k, (x, y) in enumerate(spots):
+        c = tones[k % 4]
+        mat = material(f"chip{k}", c, 0.6, grain=("noise", tuple(v * 0.7 for v in c)), scale=10.0)
+        finish(lump(0.22 + 0.04 * (k % 3), (x, y, 0.12 * (k % 2)), strength=0.15,
+                    subdivisions=1), mat, 0)
+
+
+def copper_ore():
+    """Dark rock streaked with malachite green and native copper."""
+    rock = lump(0.95, scale=(1.15, 0.9, 0.75), strength=0.45)
+    mat = material("copper_ore", (0.10, 0.09, 0.08), 0.85, grain=("noise", (0.10, 0.42, 0.28)),
+                   scale=5.0, bump=0.9, band=(0.55, 0.7))
+    finish(rock, mat, 0)
+    native = material("copper", (0.80, 0.38, 0.18), 0.35, 1.0)
+    for x, y, z in ((0.3, -0.55, 0.3), (-0.4, -0.45, 0.2)):
+        finish(lump(0.16, (x, y, z), strength=0.06), native, 0)
+
+
+def rare_minerals():
+    """A dark geode cracked open on violet and gold crystals."""
+    shell = material("geode", (0.20, 0.17, 0.15), 0.9, grain=("noise", (0.32, 0.27, 0.22)),
+                     scale=9.0, bump=0.8)
+    rock = lump(0.9, scale=(1.0, 1.0, 0.7), strength=0.2)
+    finish(rock, shell, 0)
+    violet = material("amethyst", (0.32, 0.10, 0.50), 0.1)
+    violet.node_tree.nodes["Principled BSDF"].inputs["Transmission Weight"].default_value = 0.5
+    gold = material("pyrite", (0.75, 0.60, 0.25), 0.3, 1.0)
+    for k in range(9):
+        a = k * 2 * math.pi / 9
+        r = 0.3 + 0.12 * (k % 2)
+        bpy.ops.mesh.primitive_cone_add(vertices=6, radius1=0.12, depth=0.45,
+                                        location=(r * math.cos(a), r * math.sin(a), 0.6),
+                                        rotation=(0.35 * math.sin(a), -0.35 * math.cos(a), 0))
+        finish(bpy.context.object, gold if k % 4 == 0 else violet, 0)
+
+
+def crystal_shard():
+    """A cluster of clear, faintly glowing quartz shards."""
+    quartz = material("quartz", (0.75, 0.88, 0.95), 0.05)
+    bsdf = quartz.node_tree.nodes["Principled BSDF"]
+    bsdf.inputs["Transmission Weight"].default_value = 0.85
+    bsdf.inputs["IOR"].default_value = 1.54
+    bsdf.inputs["Emission Color"].default_value = (0.55, 0.80, 1.0, 1)
+    bsdf.inputs["Emission Strength"].default_value = 0.3
+    base = material("matrix", (0.30, 0.28, 0.26), 0.9, grain=("noise", (0.18, 0.17, 0.16)),
+                    scale=10.0, bump=0.6)
+    finish(lump(0.6, (0, 0, -0.3), (1.2, 1.0, 0.45), 0.15), base, 0)
+    for x, y, h, tilt, yaw in ((0, 0, 1.6, 0.0, 0), (0.3, 0.1, 1.1, 0.4, 0.3),
+                               (-0.3, 0.05, 1.2, -0.35, 0.1), (0.05, -0.3, 0.9, 0.3, 1.6)):
+        bpy.ops.mesh.primitive_cylinder_add(vertices=6, radius=0.17, depth=h,
+                                            location=(x, y, h / 2 - 0.2),
+                                            rotation=(tilt * math.sin(yaw), tilt * math.cos(yaw), 0))
+        prism = bpy.context.object
+        for v in prism.data.vertices:
+            if v.co.z > 0:
+                v.co.x *= 0.15 if v.co.z > h / 2 - 0.01 else 1.0
+                v.co.y *= 0.15 if v.co.z > h / 2 - 0.01 else 1.0
+        finish(prism, quartz, 0)
+
+
+def fine_leather():
+    """A supple, burnished leather roll with a tooled edge."""
+    leather_roll(((0.48, 0.24, 0.10), (0.34, 0.16, 0.06)), 0.45)
+
+
+def leather_strips():
+    """A coiled bundle of cut leather strips tied with a knot."""
+    mat = material("strip", LEATHER[0], 0.6, grain=("noise", LEATHER[1]), scale=40.0, bump=0.5)
+    for k in range(4):
+        bpy.ops.mesh.primitive_torus_add(major_radius=0.7 - 0.1 * k, minor_radius=0.06,
+                                         location=(0, 0, 0.1 * k), major_segments=64,
+                                         minor_segments=6)
+        strip = bpy.context.object
+        strip.scale = (1.0, 1.0, 0.6)
+        finish(strip, mat, 0)
+    for x in (-0.15, 0.15):
+        finish(box((0.12, 1.3, 0.04), (0.8 + x, -0.4, 0.0), (0, 0, 0.5 + x)), mat, 0.01)
+
+
+def leather_components():
+    """Cut and punched leather parts: a strap with buckle and stitched panels."""
+    leather = material("parts", (0.30, 0.14, 0.06), 0.55, grain=("noise", (0.18, 0.08, 0.03)),
+                       scale=35.0, bump=0.6)
+    finish(box((1.4, 1.0, 0.1), (-0.25, 0.1, 0), (0, 0, 0.15)), leather, 0.08)
+    finish(box((1.1, 0.8, 0.1), (0.2, -0.05, 0.12), (0, 0, -0.2)), leather, 0.08)
+    finish(box((2.0, 0.2, 0.06), (0.1, -0.6, 0.22), (0, 0, 0.1)), leather, 0.02)
+    brass = material("brass", (0.70, 0.52, 0.22), 0.3, 1.0)
+    finish(torus(0.13, 0.03, (0.95, -0.52, 0.26), (0, 0, 0)), brass, 0)
+    stitch = material("stitch", (0.80, 0.70, 0.48), 0.6)
+    for k in range(8):
+        finish(box((0.06, 0.025, 0.025), (-0.15 + 0.11 * k, 0.28 - 0.04 * k, 0.19),
+                   (0, 0, -0.2)), stitch, 0)
+
+
+def cloth_bolt(colors, at=(0, 0, 0), radius=0.45, length=1.9):
+    mat = material("cloth", colors[0], 0.9, grain=("wave", colors[1]), scale=60.0, bump=0.4)
+    finish(cylinder(radius, length, at, (0, math.pi / 2, 0), vertices=48), mat, 0.04)
+    finish(box((length * 0.95, 0.04, 0.7), (at[0], at[1] - radius * 0.9, at[2] - 0.3),
+               (0.2, 0, 0)), mat, 0.02)
+
+
+def rustic_cloth():
+    """A folded stack of coarse undyed cloth tied with twine."""
+    cloth = material("rustic", (0.66, 0.58, 0.44), 0.95, grain=("wave", (0.50, 0.42, 0.30)),
+                     scale=80.0, bump=0.7)
+    for k in range(3):
+        finish(box((1.8 - 0.06 * k, 1.2, 0.22), (0.03 * k, 0, 0.23 * k), (0, 0, 0.04 * k)),
+               cloth, 0.1, 4)
+    twine = material("twine", ROPE[0], 0.8, grain=("wave", ROPE[1]), scale=40.0, bump=0.3)
+    finish(torus(0.66, 0.035, (0.1, 0, 0.25), (0, math.pi / 2, 0)), twine, 0)
+
+
+def fine_cloth():
+    """Two bolts of fine indigo and madder-red woven cloth."""
+    cloth_bolt(((0.08, 0.14, 0.38), (0.15, 0.24, 0.52)), (0, -0.3, 0))
+    cloth_bolt(((0.48, 0.10, 0.08), (0.62, 0.22, 0.12)), (0.1, 0.35, 0.55), 0.4, 1.7)
+
+
+def seeds():
+    """A small cloth pouch spilling maize and bean seeds."""
+    sack = material("sack", (0.55, 0.45, 0.30), 0.95, grain=("wave", (0.40, 0.32, 0.20)),
+                    scale=60.0, bump=0.6)
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=0.62, location=(-0.3, 0.1, 0.45), segments=32,
+                                         ring_count=16)
+    pouch = bpy.context.object
+    pouch.scale = (1.0, 1.0, 1.15)
+    finish(pouch, sack, 0)
+    twine = material("twine", ROPE[0], 0.8, grain=("wave", ROPE[1]), scale=40.0, bump=0.3)
+    finish(torus(0.22, 0.05, (-0.3, 0.1, 1.08)), twine, 0)
+    maize = material("maize", (0.85, 0.62, 0.12), 0.4)
+    bean = material("bean", (0.35, 0.08, 0.05), 0.35)
+    for k in range(14):
+        a = k * 2.4
+        r = 0.25 + 0.05 * (k % 4)
+        bpy.ops.mesh.primitive_uv_sphere_add(radius=0.1, location=(0.45 + r * math.cos(a),
+                                             -0.2 + r * math.sin(a) * 0.8, 0.05 + 0.06 * (k % 2)),
+                                             segments=12, ring_count=8)
+        seed = bpy.context.object
+        seed.scale = (1.0, 0.7, 0.55)
+        seed.rotation_euler = (0, 0, a)
+        finish(seed, maize if k % 2 else bean, 0)
+
+
+def animal_feed():
+    """A woven basket of cut grass and grain fodder."""
+    basket = material("basket", (0.48, 0.34, 0.16), 0.85, grain=("wave", (0.30, 0.20, 0.08)),
+                      scale=40.0, bump=0.9)
+    bpy.ops.mesh.primitive_cylinder_add(radius=0.85, depth=0.7, location=(0, 0, 0.35),
+                                        vertices=48)
+    body = bpy.context.object
+    for v in body.data.vertices:
+        if v.co.z < 0:
+            v.co.x *= 0.78
+            v.co.y *= 0.78
+    finish(body, basket, 0.04)
+    finish(torus(0.86, 0.06, (0, 0, 0.7)), basket, 0)
+    grass = material("fodder", (0.42, 0.42, 0.12), 0.8, grain=("wave", (0.62, 0.52, 0.20)),
+                     scale=45.0, bump=1.0)
+    finish(lump(0.8, (0, 0, 0.72), (1.0, 1.0, 0.45), 0.25, 0.25), grass, 0)
+    for k in range(10):
+        a = k * 0.63
+        stalk = cylinder(0.02, 0.8, (0.45 * math.cos(a), 0.45 * math.sin(a), 0.95),
+                         (0.5 * math.sin(a), -0.5 * math.cos(a), 0), vertices=6)
+        finish(stalk, grass, 0)
+
+
 ICONS = {
     "treated_wood": treated_wood,
     "treated_leather": treated_leather,
@@ -301,6 +602,26 @@ ICONS = {
     "metal_plate": metal_plate,
     "mount_healing_balm": mount_healing_balm,
     "mount_restorative_tonic": mount_restorative_tonic,
+    "hardwood": hardwood,
+    "plant_resin": plant_resin,
+    "tree_bark": tree_bark,
+    "charcoal": charcoal,
+    "raw_stone": raw_stone,
+    "cut_stone": cut_stone,
+    "flint": flint,
+    "basalt_block": basalt_block,
+    "limestone": limestone,
+    "mineral_fragments": mineral_fragments,
+    "copper_ore": copper_ore,
+    "rare_minerals": rare_minerals,
+    "crystal_shard": crystal_shard,
+    "fine_leather": fine_leather,
+    "leather_strips": leather_strips,
+    "leather_components": leather_components,
+    "rustic_cloth": rustic_cloth,
+    "fine_cloth": fine_cloth,
+    "seeds": seeds,
+    "animal_feed": animal_feed,
 }
 
 

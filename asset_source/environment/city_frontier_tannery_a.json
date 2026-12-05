@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "id": "city_frontier_tannery_a",
+  "template": "env_explorer_city_v1",
+  "seed": 7119,
+  "shape": {
+    "design": 19
+  },
+  "placeholder": false
+}
