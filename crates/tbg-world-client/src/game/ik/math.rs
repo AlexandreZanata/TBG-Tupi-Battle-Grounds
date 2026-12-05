@@ -2,7 +2,7 @@
 
 use bevy::prelude::*;
 
-use super::clearance::Flank;
+use super::{bone_frames::BoneFrames, clearance::Flank};
 
 /// Pure analytical two-bone IK solver in a common coordinate space.
 pub(in crate::game) fn solve_two_bone_positions(
@@ -38,11 +38,11 @@ pub(in crate::game) fn solve_two_bone_positions(
     (joint, clamped_target)
 }
 
-/// Compose an entity's full world transform from live `Transform` components up to root.
-pub(in crate::game) fn compose_to_world(
+/// Read-only world transform composition from live `Transform` components up to root.
+pub(in crate::game) fn compose_to_world_ref<F: bevy::ecs::query::QueryFilter>(
     entity: Entity,
     parents: &Query<&ChildOf>,
-    transforms: &Query<&mut Transform>,
+    transforms: &Query<&Transform, F>,
 ) -> Option<GlobalTransform> {
     let mut acc = GlobalTransform::IDENTITY;
     let mut current = entity;
@@ -68,17 +68,14 @@ pub(super) fn apply_two_bone_chain(
     fallback_l1: f32,
     fallback_l2: f32,
     flank: Option<Flank>,
-    parents: &Query<&ChildOf>,
-    transforms: &mut Query<&mut Transform>,
+    frames: &mut BoneFrames,
 ) -> bool {
     if weight < 0.01 {
         return false;
     }
-    let (Some(upper_g), Some(lower_g), Some(tip_g)) = (
-        compose_to_world(upper, parents, transforms),
-        compose_to_world(lower, parents, transforms),
-        compose_to_world(tip, parents, transforms),
-    ) else {
+    let (Some(upper_g), Some(lower_g), Some(tip_g)) =
+        (frames.world(upper), frames.world(lower), frames.world(tip))
+    else {
         return false;
     };
 
@@ -104,21 +101,17 @@ pub(super) fn apply_two_bone_chain(
     let delta_u_world = Quat::from_rotation_arc(cur_u, des_u);
     let blended_u_world = Quat::IDENTITY.slerp(delta_u_world, weight);
 
-    let upper_parent_rot = parents
-        .get(upper)
-        .ok()
-        .and_then(|p| compose_to_world(p.parent(), parents, transforms))
+    let upper_parent_rot = frames
+        .parent(upper)
+        .and_then(|parent| frames.world(parent))
         .map(|g| g.to_scale_rotation_translation().1)
         .unwrap_or(Quat::IDENTITY);
     let delta_u_local = upper_parent_rot.inverse() * blended_u_world * upper_parent_rot;
-    if let Ok(mut tf) = transforms.get_mut(upper) {
+    if let Some(tf) = frames.local_mut(upper) {
         tf.rotation = (delta_u_local * tf.rotation).normalize();
     }
 
-    let (Some(lower_g2), Some(tip_g2)) = (
-        compose_to_world(lower, parents, transforms),
-        compose_to_world(tip, parents, transforms),
-    ) else {
+    let (Some(lower_g2), Some(tip_g2)) = (frames.world(lower), frames.world(tip)) else {
         return true;
     };
     let cur_l = (tip_g2.translation() - lower_g2.translation()).normalize_or(Vec3::NEG_Y);
@@ -126,11 +119,12 @@ pub(super) fn apply_two_bone_chain(
     let delta_l_world = Quat::from_rotation_arc(cur_l, des_l);
     let blended_l_world = Quat::IDENTITY.slerp(delta_l_world, weight);
 
-    let lower_parent_rot = compose_to_world(upper, parents, transforms)
+    let lower_parent_rot = frames
+        .world(upper)
         .map(|g| g.to_scale_rotation_translation().1)
         .unwrap_or(Quat::IDENTITY);
     let delta_l_local = lower_parent_rot.inverse() * blended_l_world * lower_parent_rot;
-    if let Ok(mut tf) = transforms.get_mut(lower) {
+    if let Some(tf) = frames.local_mut(lower) {
         tf.rotation = (delta_l_local * tf.rotation).normalize();
     }
     true

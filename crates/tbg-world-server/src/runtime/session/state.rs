@@ -15,6 +15,7 @@ use tokio::sync::{OwnedSemaphorePermit, Semaphore, mpsc, watch};
 use tokio::time::Instant;
 
 use super::super::{AdmissionGate, CredentialExpiry};
+use super::looks::{LookLedger, MAX_APPEARANCE_NOTICES};
 use super::{
     CONTROL_RESERVE, CloseReason, InputBinding, MAX_PENDING, Operation, QueuedInput,
     RELIABLE_CAPACITY, Reliable, Request, Session, SessionInput, reserve,
@@ -42,6 +43,8 @@ pub(crate) struct SessionState {
     /// The stable ledger this connection last received (ADR-0032). A new
     /// connection starts from the empty ledger its client also assumes.
     pub(super) stable_sent: tbg_world_protocol::StableView,
+    /// ADR-0047: the custom looks this connection holds for the current region epoch.
+    pub(super) looks: LookLedger,
 }
 
 impl SessionState {
@@ -54,7 +57,8 @@ impl SessionState {
         sender: mpsc::Sender<QueuedInput>,
     ) -> (Self, Session) {
         let closed = Arc::new(AtomicBool::new(false));
-        let (reliable, reliable_rx) = mpsc::channel(RELIABLE_CAPACITY);
+        // Appearance notices hold their own credit beside receipts and controls.
+        let (reliable, reliable_rx) = mpsc::channel(RELIABLE_CAPACITY + MAX_APPEARANCE_NOTICES);
         let (snapshots, snapshots_rx) = watch::channel(None);
         let (revoked, revoked_rx) = watch::channel(None);
         let binding = lease.binding();
@@ -79,6 +83,7 @@ impl SessionState {
             previous: Vec::new(),
             force_view: true,
             stable_sent: tbg_world_protocol::StableView::default(),
+            looks: LookLedger::new(),
         };
         let session = Session {
             hot_frozen,
@@ -319,6 +324,8 @@ impl SessionState {
         self.view_seq = 0;
         self.last_applied = 0;
         self.previous.clear();
+        // The client starts an empty appearance book with every RegionBegin.
+        self.looks.forget();
         self.snapshots.send_replace(None);
         self.force_view = true;
         Some(())
@@ -461,6 +468,8 @@ impl SessionState {
 
     /// Reliable controls queued for this connection that its writer has not taken.
     pub fn reliable_backlog(&self) -> usize {
-        RELIABLE_CAPACITY.saturating_sub(self.reliable.capacity())
+        self.reliable
+            .max_capacity()
+            .saturating_sub(self.reliable.capacity())
     }
 }

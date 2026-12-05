@@ -1,8 +1,15 @@
 //! Bounded v1.0 client transport shared by the native and browser adapters.
 
-use std::{collections::VecDeque, fmt, net::SocketAddr, time::Duration};
+use std::{
+    collections::{BTreeMap, VecDeque},
+    fmt,
+    net::SocketAddr,
+    time::Duration,
+};
 
-use tbg_world_protocol::{ClientMsg, Hello, ServerMsg, Snapshot, decode_server, encode_client};
+use tbg_world_protocol::{
+    AppearanceNotice, ClientMsg, Hello, ServerMsg, Snapshot, decode_server, encode_client,
+};
 
 #[cfg(any(test, target_arch = "wasm32"))]
 mod browser_inbox;
@@ -19,6 +26,10 @@ pub(crate) use web::Connection;
 const HANDSHAKE_TIMEOUT: Duration = Duration::from_secs(5);
 const WRITE_TIMEOUT: Duration = Duration::from_secs(2);
 const RELIABLE_CAPACITY: usize = 16;
+/// ADR-0047 look notices are state, not events: the newest revision per entity replaces any
+/// pending one, so a crowd entering view never fills the reliable queue. A server that names more
+/// distinct entities than this between two frames is misbehaving.
+const PENDING_LOOKS: usize = 1024;
 
 pub(crate) enum Event {
     Message(ServerMsg),
@@ -185,6 +196,8 @@ fn active_envelope(message: &ClientMsg) -> Result<Vec<u8>, SendError> {
 #[derive(Default)]
 struct Inbox {
     reliable: VecDeque<ServerMsg>,
+    /// Pending look notices by entity lifetime, newest revision only.
+    looks: BTreeMap<(u64, u64), AppearanceNotice>,
     latest: Option<Snapshot>,
     region_epoch: Option<u64>,
     welcomed: bool,
@@ -218,6 +231,7 @@ impl Inbox {
                     self.latest = Some(snapshot);
                 }
             }
+            ServerMsg::Appearance(notice) => self.hold_look(notice)?,
             message => {
                 if self.reliable.len() >= RELIABLE_CAPACITY {
                     return Err(CloseCause::BufferFull);
@@ -229,10 +243,27 @@ impl Inbox {
                 {
                     self.region_epoch = Some(begin.region_epoch);
                     self.latest = None;
+                    // The authority forgets what it sent at a region begin and sends it again.
+                    self.looks.clear();
                 }
                 self.welcomed |= matches!(message, ServerMsg::Welcome(_));
                 self.reliable.push_back(message);
             }
+        }
+        Ok(())
+    }
+
+    fn hold_look(&mut self, notice: AppearanceNotice) -> Result<(), CloseCause> {
+        let key = (notice.entity_id, notice.entity_generation);
+        if !self.looks.contains_key(&key) && self.looks.len() >= PENDING_LOOKS {
+            return Err(CloseCause::BufferFull);
+        }
+        let newer = self
+            .looks
+            .get(&key)
+            .is_none_or(|held| notice.revision >= held.revision);
+        if newer {
+            self.looks.insert(key, notice);
         }
         Ok(())
     }
@@ -255,6 +286,9 @@ impl Inbox {
     fn poll(&mut self) -> Option<Event> {
         if let Some(message) = self.reliable.pop_front() {
             return Some(Event::Message(message));
+        }
+        if let Some((_, notice)) = self.looks.pop_first() {
+            return Some(Event::Message(ServerMsg::Appearance(notice)));
         }
         if let Some(snapshot) = self.latest.take() {
             return Some(Event::Message(ServerMsg::Snapshot(snapshot)));
@@ -399,5 +433,32 @@ mod tests {
             .unwrap_err();
         assert_eq!(err, CloseCause::VersionMismatch);
         assert_eq!(err.label(), "Client/server version mismatch");
+    }
+
+    #[test]
+    fn adr0047_look_notices_coalesce_outside_the_reliable_queue() {
+        let mut inbox = Inbox::default();
+        let notice = |id, revision| {
+            ServerMsg::Appearance(AppearanceNotice {
+                entity_id: id,
+                entity_generation: 1,
+                revision,
+                recipe: tbg_world_core::CharacterAppearance::default().encode(),
+            })
+        };
+        // A crowd larger than the reliable queue arrives without closing the connection.
+        for id in 0..(RELIABLE_CAPACITY as u64 * 3) {
+            inbox.push(notice(id, 1)).unwrap();
+        }
+        inbox.push(notice(5, 3)).unwrap();
+        inbox.push(notice(5, 2)).unwrap();
+        let mut seen = 0;
+        while let Some(Event::Message(ServerMsg::Appearance(held))) = inbox.poll() {
+            seen += 1;
+            if held.entity_id == 5 {
+                assert_eq!(held.revision, 3, "the newest revision wins");
+            }
+        }
+        assert_eq!(seen, RELIABLE_CAPACITY * 3);
     }
 }

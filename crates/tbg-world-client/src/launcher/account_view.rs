@@ -7,8 +7,11 @@ use super::{
     form::{Field, Form, LOOKS, Page},
     labels,
 };
-use crate::game::i18n::{Locale, UiFont};
-use bevy::{prelude::*, ui::RelativeCursorPosition};
+use crate::{
+    frontier_ui,
+    game::i18n::{Locale, UiFont},
+};
+use bevy::{prelude::*, text::LineBreak, ui::RelativeCursorPosition};
 
 #[derive(Component)]
 pub(super) struct FieldText(Field);
@@ -143,7 +146,7 @@ fn fields(c: &mut Commands, p: Entity, form: &Form, l: Locale, f: &UiFont) {
         segmented(c, p, &modes, f);
     }
     if form.page.signup() {
-        label(c, p, w(l, "Character", "Personagem"), 12., MUTED, f);
+        label(c, p, w(l, "Character", "Personagem"), 14., INK, f);
         let looks: Vec<_> = LOOKS
             .iter()
             .enumerate()
@@ -167,7 +170,15 @@ fn fields(c: &mut Commands, p: Entity, form: &Form, l: Locale, f: &UiFont) {
             align_items: AlignItems::End,
             ..default()
         });
-        label(c, head, labels::field(*field, l), 12., MUTED, f);
+        let focused = form.focus == Some(*field);
+        label(
+            c,
+            head,
+            labels::field(*field, l),
+            14.,
+            if focused { GOLD_BRIGHT } else { INK },
+            f,
+        );
         if index == 0 {
             link(
                 c,
@@ -184,7 +195,6 @@ fn fields(c: &mut Commands, p: Entity, form: &Form, l: Locale, f: &UiFont) {
             align_items: AlignItems::Stretch,
             ..default()
         });
-        let focused = form.focus == Some(*field);
         let input = c
             .spawn((
                 Choice::Focus(*field),
@@ -192,19 +202,20 @@ fn fields(c: &mut Commands, p: Entity, form: &Form, l: Locale, f: &UiFont) {
                 Node {
                     flex_grow: 1.,
                     min_width: px(0),
-                    min_height: px(38),
-                    padding: UiRect::axes(px(10), px(5)),
+                    min_height: px(42),
+                    padding: UiRect::axes(px(12), px(5)),
                     overflow: Overflow::clip(),
                     align_items: AlignItems::Center,
                     border: UiRect::all(px(1)),
+                    border_radius: frontier_ui::small_radius(),
                     ..default()
                 },
-                BorderColor::all(if focused { GOLD } else { EDGE }),
+                BorderColor::all(if focused { GOLD_BRIGHT } else { BORDER }),
                 BackgroundColor(FIELD),
                 ChildOf(line),
             ))
             .id();
-        let id = label(c, input, "", 15., INK, f);
+        let id = label(c, input, "", 16., INK, f);
         c.entity(id)
             .insert((FieldText(*field), TextLayout::default().with_no_wrap()));
         if field.secret() && *field != Field::Proof {
@@ -221,11 +232,24 @@ fn fields(c: &mut Commands, p: Entity, form: &Form, l: Locale, f: &UiFont) {
             c,
             p,
             w(l, "Your explorer key", "Sua chave do explorador"),
-            12.,
-            MUTED,
+            14.,
+            INK,
             f,
         );
-        label(c, p, &key, 13., INK, f);
+        let key_text = label(c, p, &key, 14., INK, f);
+        c.entity(key_text).insert((
+            TextLayout::linebreak(LineBreak::AnyCharacter),
+            BackgroundColor(FIELD),
+            BorderColor::all(BORDER),
+            Node {
+                width: percent(100),
+                padding: UiRect::axes(px(12), px(8)),
+                border: UiRect::all(px(1)),
+                border_radius: frontier_ui::small_radius(),
+                flex_shrink: 0.,
+                ..default()
+            },
+        ));
         let r = row(c, p);
         button(
             c,
@@ -241,7 +265,7 @@ fn fields(c: &mut Commands, p: Entity, form: &Form, l: Locale, f: &UiFont) {
             p,
             Choice::Backup,
             if form.backed_up {
-                w(l, "✓ I saved my key", "✓ Guardei minha chave")
+                w(l, "● I saved my key", "● Guardei minha chave")
             } else {
                 w(l, "□ I saved my key", "□ Guardei minha chave")
             },

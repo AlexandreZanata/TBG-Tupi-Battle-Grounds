@@ -83,6 +83,8 @@ enum Choice {
     /// ADR-0035 onboarding: the index of an offered starter dinosaur or weapon.
     Mount(usize),
     Weapon(usize),
+    /// ADR-0047 character creator controls.
+    Creator(onboarding::creator::Action),
     Go(Page),
     Focus(Field),
 }
@@ -92,6 +94,10 @@ pub fn run(options: LauncherOptions) -> AppExit {
     let locale = settings.active_locale();
     let mut form = Form::new(account::read(&options.token_file).is_some());
     form.appearance = form::look_index(&settings.appearance).unwrap_or(0);
+    // ADR-0047: a saved session shows its recorded look before any request.
+    if form.signed_in {
+        form.onboarding.identity = onboarding::creator::stored::read(&options.token_file);
+    }
     App::new()
         .add_plugins(
             DefaultPlugins
@@ -127,7 +133,13 @@ pub fn run(options: LauncherOptions) -> AppExit {
                 input::poll,
                 input::dropped,
                 input::controls,
+                (
+                    onboarding::creator::drag,
+                    onboarding::creator::keys,
+                    onboarding::creator::steer,
+                ),
                 view::rebuild,
+                (onboarding::creator::refresh, onboarding::creator::mirror),
                 account_view::field_text,
                 components::hover,
                 components::tooltip,

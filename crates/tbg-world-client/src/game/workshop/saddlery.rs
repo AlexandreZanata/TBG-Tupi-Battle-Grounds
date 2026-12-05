@@ -57,7 +57,7 @@ fn forge_detail(
         return;
     };
     let product = &recipe.output.item_id;
-    ui.image(parent, item_icon(product), 96.);
+    ui.trade_image(parent, item_icon(product), 112., 4.);
     ui.label(parent, item_title(l, product), 17., GOLD);
     if let (Some(about), _) = item_notes(l, product) {
         ui.label(parent, about, 12., PAPER);
@@ -130,7 +130,7 @@ fn pieces(ui: &mut Ui, parent: Entity, state: &WorkshopUi, view: &CraftView) {
         let on = i == usize::from(state.weapon);
         let line = ui.line(parent, WorkshopButton::Weapon(i as u8), on);
         let left = ui.row(line, 8.);
-        ui.image(left, item_icon(&offer.card.item_id), 40.);
+        ui.trade_image(left, item_icon(&offer.card.item_id), 46., 2.);
         let names = ui.col(left, 2., Val::Auto);
         ui.label(names, title(l, &offer.card), 14., PAPER);
         ui.label(names, place(l, &offer.card), 11., MUTED);
@@ -158,7 +158,7 @@ fn pieces(ui: &mut Ui, parent: Entity, state: &WorkshopUi, view: &CraftView) {
 
 fn card_header(ui: &mut Ui, parent: Entity, card: &GearCard) {
     let l = ui.l;
-    ui.image(parent, item_icon(&card.item_id), 96.);
+    ui.trade_image(parent, item_icon(&card.item_id), 112., 4.);
     ui.label(parent, title(l, card), 17., GOLD);
     ui.label(
         parent,

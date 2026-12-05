@@ -2,9 +2,8 @@
 
 use bevy::prelude::*;
 
+use crate::frontier_ui::{DEEP, EXPERIENCE};
 use crate::game::{GameCatalog, GameFrame, i18n, settings::SettingsState};
-
-const XP_TRACK: Color = Color::srgb(0.13, 0.11, 0.07);
 
 #[derive(Component)]
 pub(in crate::game) struct ProgressLabel;
@@ -18,7 +17,7 @@ pub(super) fn spawn_gauge(commands: &mut Commands, vitals: Entity) {
         .spawn((
             Node {
                 width: percent(100),
-                height: px(15),
+                height: px(19),
                 align_items: AlignItems::Center,
                 justify_content: JustifyContent::Center,
                 border: UiRect::all(px(1.0)),
@@ -26,7 +25,7 @@ pub(super) fn spawn_gauge(commands: &mut Commands, vitals: Entity) {
                 overflow: Overflow::clip(),
                 ..default()
             },
-            BackgroundColor(XP_TRACK),
+            BackgroundColor(DEEP),
             BorderColor::all(Color::srgba(0.72, 0.55, 0.24, 0.62)),
             ChildOf(vitals),
         ))
@@ -43,15 +42,20 @@ pub(super) fn spawn_gauge(commands: &mut Commands, vitals: Entity) {
         },
         BackgroundGradient::from(LinearGradient::to_top(vec![
             ColorStop::auto(Color::srgb(0.62, 0.40, 0.10)),
-            ColorStop::auto(Color::srgb(0.86, 0.60, 0.19)),
-            ColorStop::auto(Color::srgb(0.97, 0.76, 0.33)),
+            ColorStop::auto(EXPERIENCE),
         ])),
         ChildOf(track),
     ));
     commands.spawn((
         ProgressLabel,
         Text::new(""),
-        TextFont::from_font_size(10.5),
+        Node {
+            padding: UiRect::horizontal(px(4)),
+            border_radius: BorderRadius::all(px(3)),
+            ..default()
+        },
+        BackgroundColor(DEEP.with_alpha(0.86)),
+        TextFont::from_font_size(13.),
         TextColor(Color::WHITE),
         TextLayout::default().with_no_wrap(),
         TextShadow {

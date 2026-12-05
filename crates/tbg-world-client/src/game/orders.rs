@@ -19,7 +19,7 @@ use tbg_world_core::{
 use tbg_world_protocol::EntityLife;
 
 use super::{
-    GameCatalog, bodies::Bodies, catalog::footprint, obstacles::animal_bodies, sync::ClientSync,
+    GameCatalog, bodies::Bodies, catalog::footprint, obstacles::living_bodies, sync::ClientSync,
 };
 
 type EntityKey = (u64, u64);
@@ -194,13 +194,13 @@ impl Orders {
             Order::Engage(key) | Order::Follow(key) | Order::MountAt(key) => Some(key),
             _ => None,
         };
-        let animals = animal_bodies(sync, &catalog.0, except);
+        let bodies = living_bodies(sync, &catalog.0, except);
         let step = self.pilot.step(&PilotRequest {
             region,
             profile,
             from,
             goal: goal.lead,
-            bodies: &animals,
+            bodies: &bodies,
         });
         match step {
             PilotStep::Steer(direction) => direction.components(),

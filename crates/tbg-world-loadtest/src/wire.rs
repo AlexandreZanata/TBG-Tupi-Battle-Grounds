@@ -202,10 +202,18 @@ impl Wire {
             {
                 self.transfer_pending = notice.phase == TransferPhase::Pending;
             }
+            // Personal panels (ECO02–ECO06) arrive on join and change nothing a bot steers by.
             ServerMsg::FarmNotice(_)
             | ServerMsg::Forage(_)
             | ServerMsg::Stable(_)
-            | ServerMsg::Vault(_) => {}
+            | ServerMsg::Vault(_)
+            | ServerMsg::Market(_)
+            | ServerMsg::Workshop(_)
+            | ServerMsg::Arsenal(_)
+            | ServerMsg::Gear(_)
+            | ServerMsg::Life(_)
+            | ServerMsg::Wanted(_)
+            | ServerMsg::Appearance(_) => {}
             ServerMsg::RewardNotice(notice) => {
                 if matches!(notice.phase, RewardPhase::Committed(_)) {
                     totals.confirmed_rewards += 1;

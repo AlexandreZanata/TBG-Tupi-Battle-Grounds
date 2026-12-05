@@ -28,6 +28,8 @@ struct TerrainParams {
     // x: height-blend depth, y: normal strength, z: macro tint strength,
     // w: height factor of the blend score.
     settings: vec4<f32>,
+    // Linear color of each surface layer's 1x1 mip, read once on the CPU.
+    means: array<vec4<f32>, 4>,
 }
 
 @group(constants::MATERIAL_BIND_GROUP) @binding(100) var albedo_array: texture_2d_array<f32>;
@@ -131,9 +133,9 @@ fn fragment(
         let axis = axes[layer];
         let detail = vec3<f32>(axis.x * n.x - axis.y * n.y, axis.y * n.x + axis.x * n.y, n.z);
         // Distance filters the fine texture toward its mean. A gain around the layer's own
-        // mean colour (its last mip) keeps blades, clumps and pebbles readable from the
-        // gameplay camera without touching the mip selection.
-        let mean = textureSampleLevel(albedo_array, terrain_sampler, vec2<f32>(0.5), layer, 16.0).rgb;
+        // mean colour (its last mip, decoded once on the CPU) keeps blades, clumps and
+        // pebbles readable from the gameplay camera without touching the mip selection.
+        let mean = terrain.means[layer].rgb;
         let relative = albedo[layer].rgb / max(mean, vec3<f32>(0.02));
         color += mean * pow(relative, vec3<f32>(detail_gain[layer])) * blend[layer];
         tangent_normal += detail * blend[layer];

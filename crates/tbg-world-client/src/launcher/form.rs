@@ -21,7 +21,8 @@ pub(super) enum Page {
     Reset,
     Session,
     /// ADR-0035 onboarding: the permanent human, the starter dinosaur, the starter weapon,
-    /// the confirmation and the receipt the server returns.
+    /// the confirmation and the receipt the server returns. The human is made in the ADR-0047
+    /// character creator, whose tabs live on this one page.
     OnboardExplorer,
     OnboardMount,
     OnboardWeapon,
@@ -272,8 +273,11 @@ impl Form {
     pub(super) fn field(&self, f: Field) -> &str {
         &self.editors[f as usize].value
     }
+    pub(crate) fn is_registration(&self) -> bool {
+        self.page.signup()
+    }
     pub(crate) fn preview_appearance(&self) -> Option<&'static str> {
-        (self.page.signup() || self.page.onboarding()).then(|| LOOKS[self.appearance].0)
+        (self.is_registration() || self.page.onboarding()).then(|| LOOKS[self.appearance].0)
     }
     pub(super) fn request(&self, endpoint: &str) -> Result<(Job, Value), Problem> {
         let email = self.field(Field::Email).trim();

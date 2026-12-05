@@ -4,15 +4,14 @@ use bevy::prelude::*;
 
 use super::RiderIkState;
 use super::clearance::Flank;
-use super::math::{apply_two_bone_chain, compose_to_world};
+use super::{bone_frames::BoneFrames, math::apply_two_bone_chain};
 use crate::assets::{AimBones, ResolvedSockets};
 
 pub(super) fn solve_legs(
     bones: &AimBones,
     ik: &mut RiderIkState,
     sockets_q: &Query<&ResolvedSockets>,
-    parents: &Query<&ChildOf>,
-    transforms: &mut Query<&mut Transform>,
+    frames: &mut BoneFrames,
 ) -> u16 {
     if ik.leg_weight <= 0.02 {
         return 0;
@@ -20,10 +19,7 @@ pub(super) fn solve_legs(
     let (Some(saddle), Some(profile)) = (ik.saddle_entity, ik.profile) else {
         return 0;
     };
-    let (Ok(sockets), Some(frame)) = (
-        sockets_q.get(saddle),
-        compose_to_world(saddle, parents, transforms),
-    ) else {
+    let (Ok(sockets), Some(frame)) = (sockets_q.get(saddle), frames.world(saddle)) else {
         return 0;
     };
     let (scale, rotation, _) = frame.to_scale_rotation_translation();
@@ -56,7 +52,7 @@ pub(super) fn solve_legs(
         let Some(target) = sockets
             .entities
             .get(name)
-            .and_then(|&entity| compose_to_world(entity, parents, transforms))
+            .and_then(|&entity| frames.world(entity))
         else {
             continue;
         };
@@ -79,8 +75,7 @@ pub(super) fn solve_legs(
             bones.thigh_len,
             bones.shin_len,
             Some(flank),
-            parents,
-            transforms,
+            frames,
         ));
     }
     solved

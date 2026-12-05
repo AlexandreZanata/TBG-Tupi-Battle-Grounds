@@ -67,6 +67,9 @@ pub(super) fn run(
             }
             *phase = match &options.capture {
                 Some(path) => {
+                    // The wait below ends when the file exists, so an older capture at the same
+                    // path would end it before this one is saved.
+                    let _ = std::fs::remove_file(path);
                     commands
                         .spawn(Screenshot::primary_window())
                         .observe(save_to_disk(path.clone()));

@@ -73,6 +73,8 @@ pub struct MorphWeightsInfo {
     pub(crate) prev_weight_offset: Option<u32>,
     /// The total number of morph targets that this mesh instance has.
     weight_count: u32,
+    /// TBG patch: whether every current weight is exactly zero.
+    all_zero: bool,
 }
 
 impl FromWorld for MorphIndices {
@@ -328,12 +330,25 @@ pub fn extract_morphs(
                 morph_weights_info: ref mut morph_target_info,
                 ..
             } => {
+                // TBG patch: the shaders skip every zero weight, so an instance whose current and
+                // previous weights are all zero (a face at rest between blinks) is told it has no
+                // targets and leaves the loop at once. Every vertex and motion vector is unchanged.
+                let all_zero = weights.iter().all(|weight| *weight == 0.0);
+                let prev_zero = maybe_old_morph_target_info
+                    .as_ref()
+                    .and_then(|old| old.get(&MainEntity::from(entity)))
+                    .is_none_or(|old| old.all_zero);
                 morph_target_info.insert(
                     entity.into(),
                     MorphWeightsInfo {
                         current_weight_offset: start as u32,
                         prev_weight_offset: maybe_prev_weights_offset,
-                        weight_count: weights.len() as u32,
+                        weight_count: if all_zero && prev_zero {
+                            0
+                        } else {
+                            weights.len() as u32
+                        },
+                        all_zero,
                     },
                 );
             }

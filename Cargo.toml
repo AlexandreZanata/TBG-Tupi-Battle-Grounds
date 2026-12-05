@@ -22,5 +22,11 @@ license-file = "LICENSE"
 serde = { version = "=1.0.229", features = ["derive"] }
 
 [patch.crates-io]
-# Match the WebGL visibility-range uniform layout to the fixed array read by the PBR shader.
+# Match the WebGL visibility-range uniform layout to the fixed array read by the PBR shader,
+# and preprocess every point and spot light shadow view in one pass per stage
+# (third_party/bevy_pbr/ORIGINS-PATCH.md).
 bevy_pbr = { path = "third_party/bevy_pbr" }
+# Register bind-group memory-init actions and usages once per pass, skip empty pre-pass
+# command buffers, and check texture init state without a lock once it is fully initialized
+# (third_party/wgpu-core/ORIGINS-PATCH.md).
+wgpu-core = { path = "third_party/wgpu-core" }

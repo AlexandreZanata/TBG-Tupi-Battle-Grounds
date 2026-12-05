@@ -145,8 +145,8 @@ impl RegionState {
         let front = species.half_length.max(species.run.half_extent_cm());
         let reach = i64::from(attack.range_cm + front + extent);
         if attack.contact.is_none()
-            && edge <= reach * reach
-            && self.definition.clear_attack_line(pose.position, at)
+            && ((edge <= reach * reach && self.definition.clear_attack_line(pose.position, at))
+                || self.contact_reach(handle, pose, target, attack.range_cm))
         {
             self.fauna_strike(handle, target, attack, tick);
             let facing = facing_toward(pose.position, at).unwrap_or(pose.facing);

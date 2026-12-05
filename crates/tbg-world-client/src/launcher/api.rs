@@ -3,9 +3,10 @@
 use bevy::prelude::Resource;
 use serde_json::Value;
 use std::{
-    sync::{Mutex, mpsc},
+    sync::{LazyLock, Mutex, mpsc},
     time::Duration,
 };
+use tbg_world_core::{AppearanceLimits, CharacterAppearance, content::Catalog};
 use ureq::http::Uri;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -42,9 +43,29 @@ pub(super) enum Reply {
     Options(bool),
     /// Session token, appearance index and the signed-in character id.
     Session(String, Option<usize>, Option<String>),
-    /// ADR-0035: whether onboarding is still required, with the receipt once completed.
-    Onboarding(super::onboarding::Status),
+    /// ADR-0035: whether onboarding is still required, with the receipt once completed, and
+    /// the ADR-0047 identity state (`None` from servers that predate it).
+    Onboarding(super::onboarding::Status, Option<Identity>),
+    /// ADR-0047: the reply to the `identity` action, an onboarding reply with the stored look.
+    Identity(super::onboarding::Status, Identity),
     Done,
+}
+
+/// ADR-0047: whether the explorer chooses its look with its starters, may customize once, or
+/// already has its permanent look.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum IdentitySetup {
+    Required,
+    Available,
+    Done,
+}
+
+/// ADR-0047: `identity_setup` and `identity` of an onboarding, onboard or identity reply.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) struct Identity {
+    pub(super) setup: IdentitySetup,
+    /// The stored recipe and its revision, present exactly when `setup` is `Done`.
+    pub(super) stored: Option<(u32, CharacterAppearance)>,
 }
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(super) enum Job {
@@ -59,6 +80,8 @@ pub(super) enum Job {
     Logout,
     Onboarding,
     Onboard,
+    /// ADR-0047: an existing explorer's one first customization.
+    Identity,
 }
 pub(super) type Result = std::result::Result<Reply, Problem>;
 type Response = (Job, Result);
@@ -138,9 +161,19 @@ fn request(base: &str, job: Job, payload: Value) -> Result {
                 .ok_or(Problem::Offline)?,
         )),
         Job::Login | Job::KeyRegister => session(&body(&mut response)?),
-        Job::Onboarding | Job::Onboard => super::onboarding::status(&body(&mut response)?)
-            .map(Reply::Onboarding)
-            .ok_or(Problem::Offline),
+        Job::Onboarding | Job::Onboard => {
+            let data = body(&mut response)?;
+            super::onboarding::status(&data)
+                .map(|status| Reply::Onboarding(status, identity(&data)))
+                .ok_or(Problem::Offline)
+        }
+        Job::Identity => {
+            let data = body(&mut response)?;
+            super::onboarding::status(&data)
+                .zip(identity(&data))
+                .map(|(status, identity)| Reply::Identity(status, identity))
+                .ok_or(Problem::Offline)
+        }
         _ => Ok(Reply::Done),
     }
 }
@@ -149,11 +182,43 @@ fn request(base: &str, job: Job, payload: Value) -> Result {
 fn legacy(job: Job) -> Option<Reply> {
     match job {
         Job::Check => Some(Reply::Done),
-        Job::Onboarding => Some(Reply::Onboarding(super::onboarding::Status::Completed(
+        Job::Onboarding => Some(Reply::Onboarding(
+            super::onboarding::Status::Completed(None),
             None,
-        ))),
+        )),
         _ => None,
     }
+}
+// The server checks recipes against the same embedded catalog; an unreadable catalog only
+// refuses every stored recipe, which reads as a malformed reply.
+static LIMITS: LazyLock<Option<AppearanceLimits>> = LazyLock::new(|| {
+    Catalog::shipped()
+        .ok()?
+        .appearance()
+        .map(|definition| definition.limits())
+});
+
+/// Reads the ADR-0047 identity state; an older server sends none and yields `None`.
+pub(super) fn identity(data: &Value) -> Option<Identity> {
+    let setup = match data["identity_setup"].as_str()? {
+        "required" => IdentitySetup::Required,
+        "available" => IdentitySetup::Available,
+        "done" => IdentitySetup::Done,
+        _ => return None,
+    };
+    let stored = match &data["identity"] {
+        Value::Null => None,
+        look => {
+            let recipe =
+                CharacterAppearance::from_hex(look["recipe"].as_str()?, LIMITS.as_ref()?).ok()?;
+            let revision = look["revision"]
+                .as_u64()
+                .and_then(|value| u32::try_from(value).ok())
+                .filter(|value| *value > 0)?;
+            Some((revision, recipe))
+        }
+    };
+    (stored.is_some() == (setup == IdentitySetup::Done)).then_some(Identity { setup, stored })
 }
 fn body(response: &mut ureq::http::Response<ureq::Body>) -> std::result::Result<Value, Problem> {
     let bytes = response
@@ -200,5 +265,49 @@ mod tests {
         ] {
             assert!(origin(bad).is_none());
         }
+    }
+
+    #[test]
+    fn adr0047_identity_is_read_exactly_and_refuses_inconsistent_replies() {
+        use serde_json::json;
+        let look = CharacterAppearance {
+            // 0x0b and 0x0e give the hex letters the case check below needs.
+            skin_tone: 11,
+            hair_style: 14,
+            ..CharacterAppearance::default()
+        };
+        assert!(
+            look.to_hex()
+                .bytes()
+                .any(|digit| digit.is_ascii_alphabetic())
+        );
+        let mut reply = json!({"state":"completed","receipt":null,"identity_setup":"done",
+            "identity":{"recipe":look.to_hex(),"revision":1}});
+        let done = Identity {
+            setup: IdentitySetup::Done,
+            stored: Some((1, look)),
+        };
+        assert_eq!(identity(&reply), Some(done));
+        reply["identity"]["revision"] = json!(0);
+        assert_eq!(identity(&reply), None);
+        reply["identity"] = json!({"recipe":look.to_hex().to_uppercase(),"revision":1});
+        assert_eq!(
+            identity(&reply),
+            None,
+            "the account service sends lowercase hex"
+        );
+        reply["identity"] = Value::Null;
+        assert_eq!(identity(&reply), None, "done without a recipe");
+        reply["identity_setup"] = json!("available");
+        let available = Identity {
+            setup: IdentitySetup::Available,
+            stored: None,
+        };
+        assert_eq!(identity(&reply), Some(available));
+        assert_eq!(
+            identity(&json!({"state":"completed"})),
+            None,
+            "an older server"
+        );
     }
 }

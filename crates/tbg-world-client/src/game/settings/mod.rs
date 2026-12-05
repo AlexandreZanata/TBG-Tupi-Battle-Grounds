@@ -5,11 +5,17 @@ use serde::{Deserialize, Serialize};
 
 use super::i18n::{LanguagePreference, Locale};
 
+pub(in crate::game) mod audio;
+pub mod calibrate;
+mod copy;
+pub mod graphics;
+pub mod hardware;
 pub mod panel;
 pub mod quality;
 pub mod storage;
 #[cfg(test)]
 mod tests;
+mod view;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub enum MapButton {
@@ -26,10 +32,22 @@ pub struct SettingsState {
     pub language: LanguagePreference,
     pub appearance: String,
     pub detail: quality::Detail,
+    /// `Some(false)` once the player picks a profile; otherwise `detail` follows the hardware.
+    /// Files written before this field stored `High` only as the default, so `from_json_str`
+    /// keeps any other stored profile as the player's own choice.
+    #[serde(default)]
+    pub detail_auto: Option<bool>,
+    /// Renderer the automatic profile was chosen for; another renderer chooses again.
+    pub auto_adapter: String,
+    /// Profile the hardware suggests, offered when the player returns to automatic.
+    #[serde(skip)]
+    pub recommended_detail: quality::Detail,
     pub passage_energy: bool,
     pub camera: super::camera_mode::CameraPreferences,
     #[serde(skip)]
     pub camera_control: usize,
+    #[serde(skip)]
+    pub(in crate::game) section: panel::Section,
     pub map_button: MapButton,
     pub master_volume: f32,
     pub ambient_volume: f32,
@@ -50,9 +68,13 @@ impl Default for SettingsState {
             language: LanguagePreference::Auto,
             appearance: "human_base".into(),
             detail: quality::Detail::default(),
+            detail_auto: Some(true),
+            auto_adapter: String::new(),
+            recommended_detail: quality::Detail::default(),
             passage_energy: true,
             camera: Default::default(),
             camera_control: 0,
+            section: panel::Section::default(),
             map_button: MapButton::default(),
             master_volume: 0.85,
             ambient_volume: 0.65,
@@ -76,10 +98,18 @@ impl SettingsState {
     pub fn from_json_str(raw: &str) -> Self {
         let mut parsed: Self = serde_json::from_str(raw).unwrap_or_default();
         parsed.clamp_all();
+        parsed
+            .detail_auto
+            .get_or_insert(parsed.detail == quality::Detail::High);
         parsed.appearance = super::roster::selected(&parsed.appearance).id.clone();
         parsed.open = false;
         parsed.locale_changed_seq = 0;
         parsed
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    pub(crate) fn updates_visible(&self) -> bool {
+        self.open && self.section == panel::Section::General
     }
 
     pub(in crate::game) fn persist(&mut self, previous: Locale) {
@@ -88,6 +118,23 @@ impl SettingsState {
             self.locale_changed_seq = self.locale_changed_seq.wrapping_add(1);
         }
         storage::save(self);
+    }
+
+    /// Whether the graphics profile follows the hardware rather than the player's choice.
+    pub fn follows_hardware(&self) -> bool {
+        self.detail_auto != Some(false)
+    }
+
+    /// A profile card: the player's choice, kept until they pick Automatic again.
+    pub(in crate::game) fn choose_detail(&mut self, detail: quality::Detail) {
+        self.detail_auto = Some(false);
+        self.detail = detail;
+    }
+
+    /// The Automatic card: the profile the hardware suggests, asked afresh.
+    pub(in crate::game) fn follow_hardware(&mut self) {
+        self.detail_auto = Some(true);
+        self.detail = self.recommended_detail;
     }
 
     pub fn clamp_all(&mut self) {

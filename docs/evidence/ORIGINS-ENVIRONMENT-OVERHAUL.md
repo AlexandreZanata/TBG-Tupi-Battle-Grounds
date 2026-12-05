@@ -195,8 +195,13 @@ The large animals in the route are the server's creatures. The Asset Lab capture
 | Wind on plants | off | off | on | on |
 | Clouds | static | drifting | drifting, sun-shaded | drifting, sun-shaded |
 | Ambient birds / ground / insects | 4 / 3 / 6 | 8 / 5 / 10 | 12 / 8 / 16 | 16 / 10 / 20 |
+| World resolution, interface stays native (ADR-0044) | 60 % | 85 % | 100 % | 100 % |
+| Antialiasing (ADR-0044) | FXAA, depth prepass | TAA | TAA | TAA |
+| Contact shade (ADR-0044) | off | off | Medium | High |
+| Sun shadow map (ADR-0044) | 1024 | 2048 | 2048 | 4096 |
+| Point and spot light shadows (ADR-0044) | off | off | as authored | as authored |
 
-In the settings panel, the "Gráficos" button cycles through Baixo, Médio, Alto and Ultra ([capture](media/origins-environment/settings.jpg), showing Alto). The profile changes only what the client draws. Server obstacles, navigation, collision, combat and every authoritative random stream are identical on every profile.
+In the settings panel, the "Gráficos" button cycles through Baixo, Médio, Alto and Ultra ([capture](media/origins-environment/settings.jpg), showing Alto). Since [ADR-0044](../decisions/ADR-0044-graphics-profiles-from-hardware.md) it also offers Auto, the default, which picks the profile from the hardware ([evidence](../perf/evidence/GRAPHICS-PROFILES-2026-12-04.md)). The profile changes only what the client draws. Server obstacles, navigation, collision, combat and every authoritative random stream are identical on every profile.
 
 ### Measurements
 

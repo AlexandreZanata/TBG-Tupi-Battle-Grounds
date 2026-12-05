@@ -5,7 +5,7 @@ use crate::{
     assets::AnimalChain,
     game::{
         avatar::AvatarState,
-        ik::{compose_to_world, solve_two_bone_positions},
+        ik::{BoneFrames, solve_two_bone_positions},
         world_dressing::Dressing,
     },
 };
@@ -18,9 +18,10 @@ pub(super) fn plant(
     state: &AvatarState,
     dt: f32,
     ground: &Dressing,
-    parents: &Query<&ChildOf>,
-    transforms: &mut Query<&mut Transform>,
+    frames: &mut BoneFrames,
 ) {
+    // The legs below compose their own short chains; only the pelvis frame is shared.
+    frames.clear();
     let mut previous_parent: Option<(Entity, GlobalTransform)> = None;
     for (i, chain) in chain.feet.iter().enumerate() {
         let weight = gait.support[i];
@@ -31,34 +32,31 @@ pub(super) fn plant(
         let Some([upper, lower, toe]) = *chain else {
             continue;
         };
-        let Ok(parent) = parents.get(upper) else {
+        let Some(pelvis) = frames.parent(upper) else {
             continue;
         };
         // Paired hind legs share the pelvis. IK rotates its children, so the parent's
         // live transform stays valid for the other leg during this pass.
-        let pelvis = parent.parent();
         let base = match previous_parent {
             Some((id, pose)) if id == pelvis => pose,
             _ => {
-                let Some(pose) = compose_to_world(pelvis, parents, transforms) else {
+                let Some(pose) = frames.world(pelvis) else {
                     continue;
                 };
                 previous_parent = Some((pelvis, pose));
                 pose
             }
         };
-        let (Ok(a), Ok(b), Ok(c)) = (
-            transforms.get(upper),
-            transforms.get(lower),
-            transforms.get(toe),
-        ) else {
+        let (Some(a), Some(b), Some(c)) =
+            (frames.local(upper), frames.local(lower), frames.local(toe))
+        else {
             continue;
         };
         // All published leg chains are direct children. Compose this short chain once using
         // this frame's animated pose; GlobalTransform still belongs to the preceding frame.
-        let a = base * *a;
-        let b = a * *b;
-        let c = b * *c;
+        let a = base * a;
+        let b = a * b;
+        let c = b * c;
         let tip = c.translation();
         let first = b.translation() - a.translation();
         let last = tip - b.translation();
@@ -97,18 +95,13 @@ pub(super) fn plant(
         let rotated_last = upper_delta * (last / l2);
         let lower_delta =
             Quat::from_rotation_arc(rotated_last, (end - joint).normalize_or(rotated_last));
-        rotate_in_world(upper, base.rotation(), upper_delta, transforms);
-        rotate_in_world(lower, upper_delta * a.rotation(), lower_delta, transforms);
+        rotate_in_world(upper, base.rotation(), upper_delta, frames);
+        rotate_in_world(lower, upper_delta * a.rotation(), lower_delta, frames);
     }
 }
 
-pub(super) fn rotate_in_world(
-    bone: Entity,
-    parent: Quat,
-    delta: Quat,
-    transforms: &mut Query<&mut Transform>,
-) {
-    if let Ok(mut local) = transforms.get_mut(bone) {
+pub(super) fn rotate_in_world(bone: Entity, parent: Quat, delta: Quat, frames: &mut BoneFrames) {
+    if let Some(local) = frames.local_mut(bone) {
         local.rotation = (parent.inverse() * delta * parent * local.rotation).normalize();
     }
 }

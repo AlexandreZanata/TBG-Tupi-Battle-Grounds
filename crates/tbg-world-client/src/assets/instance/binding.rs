@@ -41,8 +41,9 @@ pub(super) fn bind_scene(
     targets: Query<(&Name, &bevy::animation::AnimationTargetId)>,
     mut graphs: ResMut<Assets<AnimationGraph>>,
     players: Query<(), With<AnimationPlayer>>,
-    transforms: Query<&Transform>,
+    mut transforms: Query<&mut Transform>,
     mut instances: Query<&mut AssetInstance>,
+    mut look_rig: crate::appearance::bind::LookRig,
 ) {
     let scene = ready.entity;
     let Ok(root) = parents.get(scene).map(ChildOf::parent) else {
@@ -56,7 +57,8 @@ pub(super) fn bind_scene(
     };
     let mut by_name = std::collections::HashMap::new();
     let mut player = None;
-    for entity in children.iter_descendants(scene) {
+    let descendants: Vec<Entity> = children.iter_descendants(scene).collect();
+    for &entity in &descendants {
         if let Ok(name) = names.get(entity) {
             by_name.entry(name.as_str()).or_insert(entity);
         }
@@ -74,6 +76,21 @@ pub(super) fn bind_scene(
             None => sockets.missing.push(key.clone()),
         }
     }
+    // A customized look rewrites the rest skeleton before any bone length below is measured.
+    let socket_nodes: Vec<Entity> = sockets.entities.values().copied().collect();
+    look_rig.apply(
+        &mut commands,
+        root,
+        &crate::appearance::bind::SceneNodes {
+            scene,
+            descendants: &descendants,
+            by_name: &by_name,
+            sockets: &socket_nodes,
+        },
+        &parents,
+        &mut transforms,
+    );
+    let transforms = transforms.as_readonly();
     if let (Some(player), Some((graph, nodes))) =
         (player, catalog.graph(&instance.id, instance.lod))
     {
@@ -240,6 +257,14 @@ pub(super) fn bind_scene(
             shin_len: len_of(foot_l, 0.415),
             upperarm_len: len_of(forearm_l, 0.290),
             forearm_len: len_of(hand_l, 0.255),
+            // The bind pose's wrists: the neutral the anatomical wrist range is measured from.
+            wrist_rest: [hand_l, hand_r].map(|hand| {
+                transforms
+                    .get(hand)
+                    .map_or(Quat::IDENTITY, |tf| tf.rotation)
+            }),
+            arm_poles: [[upperarm_l, forearm_l], [upperarm_r, forearm_r]]
+                .map(|bones| bones.map(|bone| elbow_pole(bone, scene, &parents, &transforms))),
         });
     }
     if let Some(hands) = hand_bones(&by_name) {
@@ -262,6 +287,38 @@ fn hand_bones(by_name: &std::collections::HashMap<&str, Entity>) -> Option<HandB
         }
     }
     Some(HandBones { joints })
+}
+
+/// A bone's rest rotation in the asset frame (its own and its parents' up to the scene root).
+fn rest_in_asset(
+    entity: Entity,
+    scene: Entity,
+    parents: &Query<&ChildOf>,
+    transforms: &Query<&Transform>,
+) -> Quat {
+    let mut rotation = transforms
+        .get(entity)
+        .map_or(Quat::IDENTITY, |tf| tf.rotation);
+    let mut current = parents.get(entity).ok().map(ChildOf::parent);
+    while let Some(parent) = current.filter(|parent| *parent != scene) {
+        if let Ok(tf) = transforms.get(parent) {
+            rotation = tf.rotation * rotation;
+        }
+        current = parents.get(parent).ok().map(ChildOf::parent);
+    }
+    rotation
+}
+
+/// The bone's own axis, across its length, pointing where an arm bends at rest: the asset's back
+/// (`humanoid_v2` is bound in an A-pose with the elbows behind, as the clip bake bends them).
+fn elbow_pole(
+    bone: Entity,
+    scene: Entity,
+    parents: &Query<&ChildOf>,
+    transforms: &Query<&Transform>,
+) -> Vec3 {
+    let back = rest_in_asset(bone, scene, parents, transforms).inverse() * Vec3::NEG_Z;
+    Vec3::new(back.x, 0.0, back.z).normalize_or_zero()
 }
 
 /// ART-015 component joints found in the scene, with their rest pose in the asset frame.

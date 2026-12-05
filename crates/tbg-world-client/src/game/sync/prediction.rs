@@ -13,8 +13,13 @@ use tbg_world_core::{
 use tbg_world_protocol::{EntityRow, Snapshot, WireError};
 
 use super::ClientSync;
+use super::contact::ContactField;
 use super::types::{PendingMove, decode_facing};
 use crate::game::ClientStatus;
+
+/// Corrections up to this size (a contact push, a slide) glide instead of snapping.
+const SOFT_CORRECTION_CM: f32 = 60.0;
+const CORRECTION_GLIDE_TICKS: f32 = 2.0;
 
 #[derive(Clone, Copy)]
 pub(super) struct LocalMotion {
@@ -24,6 +29,9 @@ pub(super) struct LocalMotion {
     /// to `predicted` over one tick instead of jumping at 20 Hz.
     pub shown_from: (f32, f32),
     pub stepped_at: Duration,
+    /// Ticks the glide toward `predicted` lasts: one for a step, more for a small
+    /// authoritative correction such as a contact push, so it never reads as a jump.
+    glide_ticks: f32,
     pub travel: PresentedTravel,
     travel_from: f64,
     travel_started: Duration,
@@ -31,7 +39,8 @@ pub(super) struct LocalMotion {
 
 impl LocalMotion {
     pub(super) fn shown(&self, now: Duration) -> (f32, f32) {
-        let tick = Duration::from_millis(u64::from(TICK_DURATION_MS)).as_secs_f32();
+        let tick = Duration::from_millis(u64::from(TICK_DURATION_MS)).as_secs_f32()
+            * self.glide_ticks.max(1.0);
         let alpha = (now.saturating_sub(self.stepped_at).as_secs_f32() / tick).clamp(0.0, 1.0);
         let to = (
             self.predicted.position.x_cm as f32,
@@ -68,6 +77,7 @@ impl LocalMotion {
         self.travel_started = now;
         self.shown_from = self.shown(now);
         self.stepped_at = now;
+        self.glide_ticks = 1.0;
         self.predicted = pose;
     }
 
@@ -78,6 +88,7 @@ impl LocalMotion {
         if self.predicted.position == previous.predicted.position {
             self.shown_from = previous.shown_from;
             self.stepped_at = previous.stepped_at;
+            self.glide_ticks = previous.glide_ticks;
             return;
         }
         let shown = previous.shown(now);
@@ -92,6 +103,12 @@ impl LocalMotion {
             self.travel_from = self.travel.distance_m;
         } else {
             self.shown_from = shown;
+            let error = (at.0 - shown.0).hypot(at.1 - shown.1);
+            self.glide_ticks = if error <= SOFT_CORRECTION_CM {
+                CORRECTION_GLIDE_TICKS
+            } else {
+                1.0
+            };
         }
         self.stepped_at = now;
     }
@@ -103,14 +120,18 @@ impl LocalMotion {
         self.travel_started = now;
     }
 
+    /// Replay the unacknowledged moves from the authoritative baseline, resolving
+    /// simple contacts against the snapshot's bodies as the server will (ADR-0044).
     pub(super) fn replay(
         &mut self,
         moves: &VecDeque<PendingMove>,
         geometry: &RegionDefinition,
         profile: MoveProfile,
+        contacts: &mut ContactField,
     ) {
         self.predicted = moves.iter().fold(self.baseline, |pose, movement| {
-            step_movement(geometry, pose, profile, movement.direction)
+            let proposed = step_movement(geometry, pose, profile, movement.direction);
+            contacts.step(geometry, pose, proposed)
         });
     }
 }
@@ -145,7 +166,10 @@ impl ClientSync {
         let covered = snapshot.last_applied_move_seq.max(self.resolved_by_view);
         self.pending_moves.retain(|movement| movement.seq > covered);
         if let Some((geometry, profile)) = self.movement_context(catalog) {
-            motion.replay(&self.pending_moves, geometry, profile);
+            let local = progress.region().map_or(0, |begin| begin.self_entity_id);
+            self.contacts
+                .rebuild(catalog, &snapshot.rows, local, profile.half_extent_cm());
+            motion.replay(&self.pending_moves, geometry, profile, &mut self.contacts);
         }
         if let Some(previous) = &self.motion {
             motion.reconcile(previous, now);
@@ -193,6 +217,7 @@ impl ClientSync {
                 predicted: baseline,
                 shown_from: (baseline.position.x_cm as f32, baseline.position.z_cm as f32),
                 stepped_at: Duration::ZERO,
+                glide_ticks: 1.0,
                 travel: PresentedTravel::default(),
                 travel_from: 0.0,
                 travel_started: Duration::ZERO,

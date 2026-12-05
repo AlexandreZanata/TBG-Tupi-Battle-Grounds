@@ -37,7 +37,20 @@ usage: tbg-world-client --asset-lab [options]
   --camera-pitch R         Pose Lab: orbit pitch in radians (default 0.35)
   --stroke S               Pose Lab with --profile-grip: aim:SECONDS, release:T or reload:T
   --hand-pose NAME         Pose Lab: hold both hands in a named hands.json pose
+  --aim-pitch R            Pose Lab with --stroke: aim this far above the horizon (radians)
+  --mount ID               Pose Lab: seat the subject on this mount with its fitted saddle; the
+                           support hand rests on the saddle horn unless a --stroke runs
+  --offhand play|none      Pose Lab seated: the support hand as in play, or off the horn (clip only)
+  --volumes                Pose Lab: draw the clearance capsules, saddle horn and support goal
+  --rest-after SECONDS     Pose Lab: let go of the --stroke after SECONDS, fading to rest
+  --play                   Pose Lab standing: arms and weapon as play drives them on foot (rest
+                           carry, support hand; walk or run from --animation)
+  --trace-frames           Pose Lab: record one pose sample per frame in the report (motion.trace)
+  --timeline SCRIPT        Pose Lab: TIME:ACTION list (clip=NAME, gait=idle|walk|run, aim:S,
+                           release:A..B, reload:A..B, rest), e.g. 0:clip=idle,1:aim:2,1.6:rest
   --spacing M              meters between instances, 0.8 to 20 (default 2.5)
+  --look L                 ADR-0047 identity_human instances wear a recipe: 96 hex digits,
+                           preset:N, or varied:SEED for a distinct look per instance
 ";
 
 struct Launch {
@@ -85,6 +98,23 @@ fn parse(mut args: impl Iterator<Item = String>) -> Result<Launch, String> {
             }
             "--stroke" => options.stroke = Some(value()?),
             "--hand-pose" => options.hand_pose = Some(value()?),
+            "--aim-pitch" => options.aim_pitch = number(&value()?, "--aim-pitch")?,
+            "--mount" => options.mount = Some(asset_id(&value()?)?),
+            "--offhand" => {
+                options.bare_offhand = match value()?.as_str() {
+                    "play" => false,
+                    "none" => true,
+                    _ => return Err("--offhand expects play or none".to_owned()),
+                }
+            }
+            "--volumes" => options.show_volumes = true,
+            "--play" => options.play = true,
+            "--trace-frames" => options.trace_frames = true,
+            "--timeline" => options.timeline = Some(value()?),
+            "--look" => {
+                options.look = Some(tbg_world_client::asset_lab::look::LabLook::parse(&value()?)?);
+            }
+            "--rest-after" => options.rest_after = Some(number(&value()?, "--rest-after")?),
             "--asset-root" => launch.asset_root = Some(PathBuf::from(value()?)),
             "--asset" => options.asset = Some(asset_id(&value()?)?),
             "--animation" => options.animation = Some(value()?),
@@ -219,7 +249,7 @@ fn run_asset_lab(args: impl Iterator<Item = String>) -> ExitCode {
     ExitCode::SUCCESS
 }
 
-const GAME_USAGE: &str = "usage: tbg-world-client --token-file FILE [--connect URL] [--asset-root DIR] [--fullscreen] [--farm] [--ride-demo] [--terrain A|B|C] [--outpost-tour DIR] [--profile SECONDS --profile-report FILE [--profile-walk]]";
+const GAME_USAGE: &str = "usage: tbg-world-client --token-file FILE [--connect URL] [--asset-root DIR] [--fullscreen] [--farm] [--ride-demo] [--diagnostics] [--terrain A|B|C] [--outpost-tour DIR] [--profile SECONDS --profile-report FILE [--profile-walk] [--profile-still PNG]]";
 
 const PROTOTYPE_USAGE: &str = "usage: tbg-world-client --raptor-prototype [--asset-root DIR] [--window WxH] [--fullscreen] [--profile SECONDS --profile-report FILE [--profile-orbit]]";
 
@@ -350,6 +380,10 @@ fn run_game(mut args: impl Iterator<Item = String>) -> Result<(), String> {
                 options.ride_demo = true;
                 continue;
             }
+            "--diagnostics" => {
+                options.diagnostics = true;
+                continue;
+            }
             _ => {}
         }
         let value = args.next().ok_or("Missing game option value")?;
@@ -368,6 +402,7 @@ fn run_game(mut args: impl Iterator<Item = String>) -> Result<(), String> {
             }
             "--profile-report" => report = Some(PathBuf::from(value)),
             "--outpost-tour" => options.outpost_tour = Some(PathBuf::from(value)),
+            "--profile-still" => options.still = Some(PathBuf::from(value)),
             "--terrain" => {
                 options.terrain = ["A", "B", "C"]
                     .iter()

@@ -7,7 +7,7 @@ use crate::genetics::{
     BPS, BaseStats, GeneticsProfile, Growth, GrowthCurve, Individual, LevelDistribution,
     MAX_DAMAGE, RarityThresholds, RewardScaling, effective_stats,
 };
-use crate::{EntityHandle, Facing, MoveProfile, Position, Tick, WorldError};
+use crate::{EntityHandle, Facing, MovePose, MoveProfile, Position, Tick, WorldError};
 
 use super::RegionState;
 
@@ -462,6 +462,19 @@ impl RegionState {
     ) -> bool {
         if !next.clear_terrain(&self.definition) {
             return true;
+        }
+        if self.dynamic_contact() {
+            // ADR-0044: animals still step around bodies, measured on contact volumes;
+            // the contact pass resolves whatever touches anyway, by mass.
+            let pose = |body: BodyBox| MovePose {
+                position: body.center,
+                facing: body.facing,
+            };
+            return self.crowds_body(
+                own,
+                (pose(before), pose(next)),
+                (BODY_GAP_CM, crate::collision::BODY_MARGIN_CM),
+            );
         }
         let reach = (next.half_length + next.half_width) as i32
             + crate::content::MAX_TORSO_HALF_LENGTH_CM

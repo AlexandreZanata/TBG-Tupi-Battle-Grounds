@@ -13,7 +13,7 @@ use tbg_world_core::{
     ClientSeq, CombatAction, ControlLease, EntityHandle, EntityLife, LoadoutCommand, Position,
     RegionId, Tick, WorldState,
     content::{Catalog, ContentFile},
-    upgraded_damage,
+    mounted_shot_in_arc, upgraded_damage,
 };
 
 fn catalog() -> Catalog {
@@ -39,6 +39,8 @@ struct Rig {
     lease: ControlLease,
     tick: u64,
     seq: u64,
+    /// The mounted rider's rear aim limit (ADR-0030): only targets inside it can be shot.
+    aim_rear_permille: u16,
 }
 
 impl Rig {
@@ -61,6 +63,7 @@ impl Rig {
             lease,
             tick: 0,
             seq: 0,
+            aim_rear_permille: catalog.mount().rider().mounted_aim_rear_permille(),
         };
         rig.step();
         rig
@@ -131,13 +134,19 @@ impl Rig {
 
     fn capybara(&self) -> EntityHandle {
         let region = self.world.region(self.forest).unwrap();
-        let me = region.entity_view(self.actor).unwrap().pose.position;
+        let pose = region.entity_view(self.actor).unwrap().pose;
+        let me = pose.position;
+        // ADR-0044 moves fleeing herds differently, so the nearest one may stand behind
+        // the rider: take the nearest the mounted rider can aim at.
         region
             .project_view(self.actor, &[], &[])
             .unwrap()
             .into_iter()
             .filter(|v| {
-                v.handle != self.actor && v.life == EntityLife::Live && v.content.key == "capybara"
+                v.handle != self.actor
+                    && v.life == EntityLife::Live
+                    && v.content.key == "capybara"
+                    && mounted_shot_in_arc(pose, v.pose.position, self.aim_rear_permille)
             })
             .min_by_key(|v| {
                 let dx = i64::from(v.pose.position.x_cm) - i64::from(me.x_cm);

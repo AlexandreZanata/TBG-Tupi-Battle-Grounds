@@ -4,6 +4,8 @@ mod admission;
 mod arsenal;
 mod checkpoint;
 mod combat;
+mod contact;
+pub(crate) use contact::ContactRules;
 mod counter;
 mod mount_gear;
 pub(crate) use checkpoint::RegionImage;
@@ -46,6 +48,7 @@ pub use mount_gear::{
 pub(crate) use progression::Form;
 pub use riding::RideCommand;
 pub(crate) use riding::RiderRules;
+pub use view::ViewCandidates;
 
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
@@ -149,6 +152,9 @@ pub struct RegionState {
     pub(super) fallen: Vec<(EntityHandle, Tick)>,
     /// ECO06: defeats and incapacitations awaiting durable settlement.
     pub(super) life_events: Vec<life::LifeEvent>,
+    /// Dynamic Body Contact rules (ADR-0044); `None` keeps MOTION08–09 blocking.
+    pub(super) contact: Option<ContactRules>,
+    contact_scratch: contact::ContactScratch,
 }
 
 impl RegionState {
@@ -198,6 +204,8 @@ impl RegionState {
             mount_rules: None,
             fallen: Vec::new(),
             life_events: Vec::new(),
+            contact: None,
+            contact_scratch: contact::ContactScratch::default(),
         }
     }
 
@@ -267,11 +275,14 @@ impl RegionState {
             return Err(WorldError::CommandCapacity);
         }
         let movement_results = self.apply_movement_inputs();
+        self.begin_contact();
         let passage_entries = self.integrate_movement();
         self.advance_riding();
         let encounter_event = self.advance_creature(tick);
         self.advance_fauna(tick);
         self.advance_farmers(tick);
+        // ADR-0044: every living body's proposal resolves together, once per tick.
+        let passage_entries = self.resolve_contacts(passage_entries);
         let (attack_results, defeats) = self.resolve_combat(tick, actions, reserve);
         self.advance_justice(tick);
         self.evolve_characters();

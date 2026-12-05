@@ -27,6 +27,7 @@ static EQUIPMENT_IDS: LazyLock<BTreeMap<&'static str, AssetId>> = LazyLock::new(
     crate::game::roster::entries()
         .iter()
         .map(|look| look.id.as_str())
+        .chain([crate::appearance::BODY_ASSET])
         .chain(WEAPONS.iter().map(|weapon| weapon.asset_id))
         .chain(saddles.map(|mount| mount.saddle_asset))
         .chain([
@@ -67,17 +68,31 @@ pub(in crate::game) fn equip(
 ) {
     let ids = &*EQUIPMENT_IDS;
     for (owner, target, instance, equipped) in &avatars {
+        // Wild creatures never carry gear: skip the lookups below, which would change nothing.
+        if equipped.is_none() && !(target.saddled || target.ridden || target.on_foot) {
+            continue;
+        }
         let look = crate::game::roster::visible(target.appearance, target.local, &settings);
-        let choice = crate::game::roster::entries()
-            .iter()
-            .position(|e| e.id == look.id)
-            .unwrap_or(0);
+        // ADR-0047: a custom look rides as the parametric family; its index follows the roster's.
+        let (rider_key, choice) = match target.look {
+            Some(_) => (
+                crate::appearance::BODY_ASSET,
+                crate::game::roster::entries().len(),
+            ),
+            None => (
+                look.id.as_str(),
+                crate::game::roster::entries()
+                    .iter()
+                    .position(|e| e.id == look.id)
+                    .unwrap_or(0),
+            ),
+        };
         let profile = MountProfile::for_asset_id(instance.id.as_str());
         let fit = profile.fitted_saddle(target.scale);
         let weapon_id_asset = WEAPONS
             .get(usize::from(target.weapon_id))
             .and_then(|w| ids.get(w.asset_id));
-        let (Some(rider_id), Some(saddle_id)) = (ids.get(look.id.as_str()), ids.get(fit)) else {
+        let (Some(rider_id), Some(saddle_id)) = (ids.get(rider_key), ids.get(fit)) else {
             continue;
         };
 
@@ -165,6 +180,7 @@ pub(in crate::game) fn equip(
                 ));
                 after.seat = Some(seat);
                 after.rider_human = Some(human);
+                after.look = None;
             }
             (false, Some(seat)) => {
                 if let Some(weapon) = after.weapon.take() {
@@ -175,6 +191,16 @@ pub(in crate::game) fn equip(
                 after.rider_human = None;
             }
             _ => {}
+        }
+
+        if let Some(human) = after.rider_human
+            && after.look != target.look
+            && let Some(look) = target.look
+        {
+            commands
+                .entity(human)
+                .insert(crate::appearance::AppearanceLook(look));
+            after.look = target.look;
         }
 
         if target.on_foot && equipped.is_none() {

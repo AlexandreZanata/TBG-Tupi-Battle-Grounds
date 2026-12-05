@@ -1,24 +1,28 @@
 //! Persistent player control over the environmental passage effects, independent of vegetation and audio.
 
+use crate::frontier_ui as ui;
 use crate::game::{
-    hud::{selector::Choice, theme},
-    i18n::{Locale, UiFont, ui_text_font},
-    settings::SettingsState,
+    hud::selector::Choice,
+    i18n::{TextKey, UiFont, tr, ui_text_font},
+    settings::{
+        SettingsState,
+        panel::{PointerChoice, Section},
+    },
 };
 use bevy::{prelude::*, ui::RelativeCursorPosition};
 
 #[derive(Component)]
-pub(super) struct EnergyControl;
-#[derive(Component)]
 pub(super) struct EnergyLabel;
 
 fn caption(settings: &SettingsState) -> &'static str {
-    match (settings.active_locale(), settings.passage_energy) {
-        (Locale::PtBr, true) => "Energia das passagens  ·  Ligada",
-        (Locale::PtBr, false) => "Energia das passagens  ·  Desligada",
-        (Locale::EnUs, true) => "Passage energy  ·  On",
-        (Locale::EnUs, false) => "Passage energy  ·  Off",
-    }
+    tr(
+        settings.active_locale(),
+        if settings.passage_energy {
+            TextKey::SettingsOn
+        } else {
+            TextKey::SettingsOff
+        },
+    )
 }
 
 pub(in crate::game) fn button(
@@ -29,46 +33,41 @@ pub(in crate::game) fn button(
 ) {
     let id = commands
         .spawn((
-            EnergyControl,
+            PointerChoice,
             Choice::PassageEnergy,
             RelativeCursorPosition::default(),
             Node {
                 justify_content: JustifyContent::Center,
                 align_items: AlignItems::Center,
-                padding: UiRect::axes(px(8), px(5)),
+                min_width: px(112),
+                min_height: px(36),
+                padding: UiRect::axes(px(12), px(6)),
                 border: UiRect::all(px(1)),
-                border_radius: BorderRadius::all(px(4)),
+                border_radius: ui::small_radius(),
                 ..default()
             },
-            BackgroundColor(theme::CARD_BG),
-            BorderColor::all(theme::PANEL_BORDER),
+            BackgroundColor(ui::CARD),
+            BorderColor::all(ui::BORDER),
             ChildOf(parent),
         ))
         .id();
     commands.spawn((
         EnergyLabel,
         Text::new(caption(settings)),
-        ui_text_font(font, 11.5),
-        TextColor(theme::TEXT_IVORY),
+        ui_text_font(font, ui::TEXT_SIZE),
+        TextColor(ui::IVORY),
         ChildOf(id),
     ));
 }
 
 pub(super) fn update(
-    mouse: Res<ButtonInput<MouseButton>>,
-    mut settings: ResMut<SettingsState>,
-    control: Single<&RelativeCursorPosition, With<EnergyControl>>,
+    settings: Res<SettingsState>,
     mut label: Single<&mut Text, With<EnergyLabel>>,
 ) {
-    if !settings.open {
-        return;
-    }
-    if mouse.just_pressed(MouseButton::Left) && control.cursor_over() {
-        settings.passage_energy = !settings.passage_energy;
-        crate::game::settings::storage::save(&settings);
-    }
-    let desired = caption(&settings);
-    if label.0 != desired {
-        label.0 = desired.into();
+    if settings.open && settings.section == Section::Graphics {
+        let desired = caption(&settings);
+        if label.0 != desired {
+            label.0 = desired.to_owned();
+        }
     }
 }

@@ -1,15 +1,16 @@
-//! Persistent graphics profile (Low, Medium, High, Ultra) and its bilingual selector (ENV16).
-//!
-//! The profile changes presentation only: vegetation range and density, wind, sky clouds and
-//! ambient wildlife caps. Navigation, collision, combat and every authoritative entity are
-//! identical on every profile.
+//! Persistent graphics profile and its directly selectable cards: Automatic, which follows the
+//! hardware (`hardware`, `calibrate`), and the four profiles (ENV16).
 
-use super::SettingsState;
-use crate::game::{
-    hud::{selector::Choice, theme},
-    i18n::{Locale, UiFont, ui_text_font},
+use super::{
+    SettingsState,
+    copy::{self, Label},
+    view,
 };
-use bevy::{prelude::*, ui::RelativeCursorPosition};
+use crate::{
+    frontier_ui as ui,
+    game::{hud::selector::Choice, i18n::UiFont},
+};
+use bevy::prelude::*;
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, Copy, Default, Eq, PartialEq, Deserialize, Serialize)]
@@ -21,95 +22,131 @@ pub enum Detail {
     Ultra,
 }
 
-impl Detail {
-    pub(in crate::game) fn next(self) -> Self {
-        match self {
-            Self::Low => Self::Medium,
-            Self::Medium => Self::High,
-            Self::High => Self::Ultra,
-            Self::Ultra => Self::Low,
-        }
-    }
+const PROFILES: [Detail; 4] = [Detail::Low, Detail::Medium, Detail::High, Detail::Ultra];
 
-    fn caption(self, language: Locale) -> &'static str {
-        match (language, self) {
-            (Locale::PtBr, Self::Low) => "Gráficos   ·   Baixo",
-            (Locale::PtBr, Self::Medium) => "Gráficos   ·   Médio",
-            (Locale::PtBr, Self::High) => "Gráficos   ·   Alto",
-            (Locale::PtBr, Self::Ultra) => "Gráficos   ·   Ultra",
-            (Locale::EnUs, Self::Low) => "Graphics   ·   Low",
-            (Locale::EnUs, Self::Medium) => "Graphics   ·   Medium",
-            (Locale::EnUs, Self::High) => "Graphics   ·   High",
-            (Locale::EnUs, Self::Ultra) => "Graphics   ·   Ultra",
-        }
-    }
-}
-
-#[derive(Component)]
-pub(in crate::game) struct DetailLabel;
-#[derive(Component)]
-pub(in crate::game) struct DetailButton;
-
-pub(super) fn row(
-    commands: &mut Commands,
-    parent: Entity,
+pub(super) fn cards(
+    parent: &mut ChildSpawnerCommands,
     font: &UiFont,
+    title: &Handle<Font>,
     settings: &SettingsState,
 ) {
-    let controls = commands
-        .spawn((
-            Node {
-                column_gap: px(8),
-                ..default()
-            },
-            ChildOf(parent),
-        ))
-        .id();
-    super::super::camera_mode::button(commands, controls, font, settings);
-    super::super::gateway::preference::button(commands, controls, font, settings);
-    commands
-        .spawn((
-            DetailButton,
-            Choice::Detail,
-            RelativeCursorPosition::default(),
-            Node {
-                justify_content: JustifyContent::Center,
-                padding: UiRect::axes(px(8), px(5)),
-                border: UiRect::all(px(1)),
-                border_radius: BorderRadius::all(px(5)),
-                ..default()
-            },
-            BackgroundColor(theme::CARD_BG),
-            BorderColor::all(theme::PANEL_BORDER),
-            ChildOf(controls),
-        ))
-        .with_children(|p| {
-            p.spawn((
-                DetailLabel,
-                Text::new(settings.detail.caption(settings.active_locale())),
-                ui_text_font(font, 11.5),
-                TextColor(theme::TEXT_IVORY),
-            ));
+    let locale = settings.active_locale();
+    let auto = settings.follows_hardware();
+    parent
+        .spawn(Node {
+            flex_wrap: FlexWrap::Wrap,
+            column_gap: px(8),
+            row_gap: px(8),
+            ..default()
+        })
+        .with_children(|row| {
+            // Automatic shows the level the hardware chose (ADR-0044 graphics profiles).
+            let level = settings.recommended_detail as usize;
+            let auto_card = Card {
+                choice: Choice::DetailAuto,
+                level,
+                active: auto,
+                name: Label::ProfileAuto,
+                summary: Label::ProfileAutoSummary,
+            };
+            card(row, auto_card, locale, font, title);
+            for (index, detail) in PROFILES.into_iter().enumerate() {
+                let profile = Card {
+                    choice: Choice::Detail(detail),
+                    level: index,
+                    active: !auto && settings.detail == detail,
+                    name: Label::Profile(detail),
+                    summary: Label::ProfileSummary(detail),
+                };
+                card(row, profile, locale, font, title);
+            }
         });
 }
 
-pub(in crate::game) fn update(
-    mouse: Res<ButtonInput<MouseButton>>,
-    mut settings: ResMut<SettingsState>,
-    button: Single<&RelativeCursorPosition, With<DetailButton>>,
-    mut text: Single<&mut Text, With<DetailLabel>>,
+/// One selectable graphics card: level bars, a selection mark, a name and a summary.
+struct Card {
+    choice: Choice,
+    level: usize,
+    active: bool,
+    name: Label,
+    summary: Label,
+}
+
+fn card(
+    row: &mut ChildSpawnerCommands,
+    card: Card,
+    locale: crate::game::i18n::Locale,
+    font: &UiFont,
+    title: &Handle<Font>,
 ) {
-    if !settings.open {
-        return;
-    }
-    if mouse.just_pressed(MouseButton::Left) && button.cursor_over() {
-        settings.detail = settings.detail.next();
-        super::storage::save(&settings);
-    }
-    let caption = settings.detail.caption(settings.active_locale());
-    if text.0 != caption {
-        text.0 = caption.to_owned();
-    }
+    row.spawn(view::button(
+        card.choice,
+        Node {
+            flex_direction: FlexDirection::Column,
+            justify_content: JustifyContent::FlexStart,
+            flex_grow: 1.,
+            flex_basis: px(124),
+            min_width: px(112),
+            min_height: px(165),
+            row_gap: px(8),
+            padding: UiRect::all(px(9)),
+            ..view::button_node()
+        },
+    ))
+    .with_children(|spawned| {
+        profile_mark(spawned, card.level, card.choice, card.active, font);
+        copy::text(
+            spawned,
+            locale,
+            card.name,
+            TextFont::from_font_size(21.).with_font(title.clone()),
+            ui::IVORY,
+        );
+        let summary = copy::ui_label(spawned, locale, card.summary, font, 13., ui::SECONDARY);
+        spawned
+            .commands()
+            .entity(summary)
+            .insert(TextLayout::justify(Justify::Center));
+    });
+}
+
+fn profile_mark(
+    parent: &mut ChildSpawnerCommands,
+    index: usize,
+    choice: Choice,
+    active: bool,
+    font: &UiFont,
+) {
+    parent
+        .spawn(Node {
+            width: percent(100),
+            height: px(26),
+            align_items: AlignItems::FlexEnd,
+            justify_content: JustifyContent::Center,
+            column_gap: px(4),
+            ..default()
+        })
+        .with_children(|bars| {
+            for level in 0..4 {
+                bars.spawn((
+                    Node {
+                        width: px(7),
+                        height: px(7. + level as f32 * 4.),
+                        border_radius: BorderRadius::all(px(2)),
+                        ..default()
+                    },
+                    BackgroundColor(if level <= index { ui::GOLD } else { ui::BORDER }),
+                ));
+            }
+        });
+    parent
+        .spawn(Node {
+            position_type: PositionType::Absolute,
+            top: px(4),
+            right: px(3),
+            ..default()
+        })
+        .with_children(|mark| view::mark(mark, choice, active, "●", font));
 }
 
 /// Static range and density change once on region entry or a detail selection.

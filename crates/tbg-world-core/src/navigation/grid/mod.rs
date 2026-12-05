@@ -79,7 +79,7 @@ impl NavGrid {
         }
         let start = self.nearest_open(self.clamped_cell(from), &[])?;
         let goal = self.goal_cell(to, start, &[])?;
-        let path = self.search(start, goal, &[], &mut SearchBuffers::default());
+        let path = self.search(start, goal, &[], &[], &mut SearchBuffers::default());
         let mut points: Vec<Position> = path.cells.iter().map(|cell| self.center(*cell)).collect();
         if path.complete
             && self.cell(to) == Some(goal)

@@ -41,7 +41,7 @@ use tokio::sync::{OwnedSemaphorePermit, mpsc, oneshot, watch};
 use tokio::task::JoinHandle;
 use tokio::time::Instant;
 
-use crate::metrics::StepTiming;
+use crate::metrics::{ContactTotals, StepTiming};
 use crate::persistence::{AuthenticatedCharacter, Database, StoredCharacter, Wallet};
 
 pub(super) const STEP: Duration = Duration::from_millis(TICK_DURATION_MS as u64);
@@ -71,6 +71,8 @@ pub struct RuntimeHealth {
     pub lag_micros_max: u64,
     pub(crate) owner_timing: StepTiming,
     pub(crate) region_timings: Vec<(String, StepTiming)>,
+    /// Dynamic Body Contact counters, in `region_timings` order (ADR-0044).
+    pub(crate) region_contacts: Vec<ContactTotals>,
     pub sessions: usize,
     /// Resident characters, including those retained after a disconnect.
     pub residents: usize,
@@ -195,9 +197,11 @@ impl WorldHandle {
                 )
             })
             .collect();
+        let region_contacts = vec![ContactTotals::default(); region_timings.len()];
         let (reporter, health) = watch::channel(RuntimeHealth {
             accepting: image.is_none(),
             region_timings: region_timings.clone(),
+            region_contacts: region_contacts.clone(),
             ..RuntimeHealth::default()
         });
         let gate = Arc::new(AdmissionGate::default());
@@ -219,6 +223,7 @@ impl WorldHandle {
             reporter,
             health: RuntimeHealth {
                 region_timings,
+                region_contacts,
                 ..RuntimeHealth::default()
             },
         };
@@ -295,6 +300,7 @@ impl WorldHandle {
                 entitled_weapons: authenticated.entitled_weapons,
                 carriage_revision: authenticated.carriage_revision,
                 appearance: authenticated.appearance,
+                identity: authenticated.identity,
                 account_session: authenticated.account_session,
                 wallet: authenticated.wallet,
                 expires_at,
@@ -311,6 +317,8 @@ impl WorldHandle {
 pub(super) struct Admission {
     pub peer: Option<cutover::Peer>,
     pub appearance: u8,
+    /// ADR-0047: the permanent custom look, if the explorer has one.
+    pub(super) identity: Option<crate::persistence::accounts::StoredIdentity>,
     pub account_session: Option<[u8; 32]>,
     pub(super) stored: StoredCharacter,
     /// ADR-0031: experience of the mounts other than the starter.

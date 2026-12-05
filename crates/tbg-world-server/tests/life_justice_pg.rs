@@ -119,6 +119,10 @@ async fn eco06_life_recovery_consumables_crime_and_loot() {
     let raptor = starter_instance(&fx, a).await;
     assert_eq!(first.active_mount, raptor);
     drop(alice);
+    // A client that reconnects to its still-resident explorer gets the view again.
+    let mut again = WireClient::enter(server.gameplay_addr, token_a, &catalog).await;
+    assert_eq!(life_until(&mut again, |_| true).await.human_hp, 120);
+    drop(again);
 
     // 2. A wound and a fall survive the authority (the fall long enough ago to recover).
     assert!(server.shutdown().await.unwrap().clean);

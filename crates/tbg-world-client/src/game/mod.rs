@@ -8,10 +8,15 @@ pub(crate) use audio::launcher_audio;
 mod autofarm;
 mod avatar;
 mod bodies;
+mod body_weight;
 mod camera_mode;
 pub(crate) mod catalog;
 mod city;
+#[cfg(not(target_arch = "wasm32"))]
+mod collision_capture;
+mod collision_debug;
 mod combat_dispatch;
+mod contact_reaction;
 mod counter_kit;
 mod cues;
 mod diagnostics_overlay;
@@ -26,6 +31,9 @@ mod ik;
 pub(crate) mod input;
 mod input_orders;
 pub(crate) mod lab_motion;
+pub(crate) mod lab_mount;
+pub(crate) mod lab_timeline;
+pub(crate) mod lab_volumes;
 mod life;
 mod living;
 mod locomotion;
@@ -42,6 +50,7 @@ mod mp_capture;
 mod nameplates;
 mod obstacles;
 mod orders;
+mod pose_order;
 mod presentation;
 mod profiling;
 mod riders;
@@ -51,6 +60,7 @@ mod secondary_motion;
 mod session_loop;
 pub(crate) mod settings;
 mod stable;
+mod still;
 mod sync;
 mod terrain;
 mod titan_skins;
@@ -71,7 +81,7 @@ use tbg_world_core::{RegionId, TICKS_PER_SECOND, content::Catalog};
 use tbg_world_protocol::{EntityLife, ResultCode, RewardNotice, TransferNotice};
 use web_time::Instant;
 
-use crate::assets::AssetRegistryPlugin;
+use crate::assets::{AssetRegistryPlugin, AssetSystems};
 use combat_dispatch::{auto_strike, combat_input};
 use input_orders::{mouse_orders, send_movement};
 pub(in crate::game) use session_loop::send;
@@ -249,8 +259,12 @@ pub struct GameOptions {
     pub farm: bool,
     pub terrain: usize,
     pub ride_demo: bool,
+    pub diagnostics: bool,
     #[cfg(not(target_arch = "wasm32"))]
     pub outpost_tour: Option<std::path::PathBuf>,
+    /// Profile-only deterministic still screenshot (see `still`).
+    #[cfg(not(target_arch = "wasm32"))]
+    pub still: Option<std::path::PathBuf>,
 }
 
 pub fn run(
@@ -299,7 +313,23 @@ pub fn run(
         .add_plugins(AssetRegistryPlugin)
         .add_plugins(roster::RosterPlugin)
         .add_plugins(mount_status::MountStatusPlugin)
-        .add_systems(Update, settings::quality::update)
+        .add_systems(
+            Update,
+            settings::audio::update.after(settings::panel::update),
+        )
+        .add_systems(Update, counter_kit::scroll)
+        // The renderer exists by now and the world camera is built in Startup.
+        .add_systems(PreStartup, settings::hardware::resolve)
+        .add_systems(
+            Update,
+            (
+                settings::calibrate::calibrate
+                    .run_if(not(resource_exists::<crate::profile::ProfileRun>)),
+                scene::apply_render_budget,
+                scene::light_shadows,
+                scene::apply_render_scale,
+            ),
+        )
         .add_plugins(MaterialPlugin::<crate::scenery::wind::Foliage>::default())
         .add_plugins(scene::AtmospherePlugin)
         .add_plugins(ambient_life::AmbientLifePlugin)
@@ -376,6 +406,9 @@ pub fn run(
         .init_resource::<effects::ImpactTiming>()
         .init_resource::<cues::PresentationCues>()
         .init_resource::<ik::MotionPerfStats>()
+        .insert_resource(diagnostics_overlay::DiagnosticLab {
+            enabled: options.diagnostics || std::env::var_os("TBG_DIAGNOSTICS").is_some(),
+        })
         .add_plugins(MaterialPlugin::<terrain::TerrainMaterial>::default())
         .add_plugins(MaterialPlugin::<water::WaterMaterial>::default())
         .add_plugins(gateway::GatewayPlugin)
@@ -409,7 +442,7 @@ pub fn run(
                         .chain(),
                     mounting::input.run_if(map::world_input_enabled),
                     auto_strike,
-                    publish,
+                    publish.run_if(still::live),
                     scene::update,
                     riders::equip,
                     world_dressing::update,
@@ -426,7 +459,15 @@ pub fn run(
                     scene::finish_surfaces,
                     scene::highlight,
                     hud::toggle_help.run_if(map::world_input_enabled),
-                    (hud::update, hud::identity::update).chain(),
+                    (
+                        hud::look_portrait::stage,
+                        hud::look_portrait::layer,
+                        hud::look_portrait::settle,
+                        hud::update,
+                        hud::identity::update,
+                        hud::identity::update_explorer_portrait,
+                    )
+                        .chain(),
                     hud::progress,
                     hunter_bag::update,
                     autofarm::scan_nearby,
@@ -434,7 +475,7 @@ pub fn run(
                     autofarm::drive_autopilot,
                     stable::update,
                     farmers::update,
-                    settings::panel::update.run_if(map::world_input_enabled),
+                    settings::panel::update,
                     (
                         map::populate_places,
                         map::update_legend,
@@ -455,25 +496,8 @@ pub fn run(
                 .chain(),
         )
         .add_systems(Startup, (effects::setup, map::setup, nameplates::setup))
-        .add_systems(
-            PostUpdate,
-            (
-                living::bind,
-                living::restore,
-                scene::farmers::bind,
-                scene::farmers::work,
-                locomotion::mount_follow_through,
-                living::apply,
-                secondary_motion::apply_secondary_motion,
-                riders::aim_upper_body,
-                presentation::drive_components,
-                ik::solve_rider_ik,
-                presentation::pose_fingers,
-            )
-                .chain()
-                .after(bevy::app::AnimationSystems)
-                .before(bevy::transform::TransformSystems::Propagate),
-        )
+        .configure_sets(Update, AssetSystems::BindAttachments.after(riders::equip))
+        .add_systems(PostUpdate, pose_order::pose_chain())
         .add_systems(
             PostUpdate,
             effects::spawn_from_muzzle_sockets.after(bevy::transform::TransformSystems::Propagate),
@@ -494,9 +518,25 @@ pub fn run(
         app.insert_resource(cap)
             .add_systems(Update, mp_capture::run.after(publish).before(hud::update));
     }
+    #[cfg(not(target_arch = "wasm32"))]
+    if let Some(cap) = collision_capture::CollisionCapture::from_env() {
+        app.init_resource::<avatar::CameraOverride>()
+            .insert_resource(cap)
+            .add_systems(
+                Update,
+                collision_capture::run
+                    .after(publish)
+                    .before(avatar::present),
+            );
+    }
+    hud::look_portrait::install(&mut app);
     if let Some(profile) = options.profile {
         crate::profile::install(&mut app, "online-preview", profile);
         app.add_systems(Update, (profiling::mark_ready, profiling::walk));
+        #[cfg(not(target_arch = "wasm32"))]
+        if let Some(out) = options.still {
+            still::install(&mut app, out);
+        }
     }
     #[cfg(not(target_arch = "wasm32"))]
     {
