@@ -361,15 +361,21 @@ pub(super) fn paint(
     let side = ui.col(main, 8., px(470));
     totals(&mut ui, side, view, compare(view, state.change(view)));
     super::selection::selection(&mut ui, side, state, view);
+    status(&mut ui, side, state, view);
     bag(&mut ui, side, state, view);
+}
+
+/// The request's state, beside the actions: waiting, the authority's answer, or why no change
+/// applies now.
+fn status(ui: &mut Ui, parent: Entity, state: &OutfitUi, view: &OutfitView) {
+    let l = ui.l;
     if state.pending.is_some() {
-        ui.label(
-            body,
-            tr(l, "Aguardando confirmação…", "Waiting for confirmation…"),
-            13.,
-            MUTED,
-        );
+        let line = tr(l, "Aguardando confirmação…", "Waiting for confirmation…");
+        ui.label(parent, line, 12., MUTED);
     } else if let Some((line, good)) = text::outcome(l, Some(view.result), state.refused) {
-        ui.label(body, line, 13., if good { GOOD } else { BAD });
+        ui.label(parent, line, 12., if good { GOOD } else { BAD });
+    }
+    if let Some(why) = text::access(l, state.access) {
+        ui.label(parent, why, 12., BAD);
     }
 }

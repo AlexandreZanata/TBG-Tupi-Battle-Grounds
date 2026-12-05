@@ -46,8 +46,11 @@ sql() {
 # worn-out pair of boots, all in the bag from slot 10. The materials cover a craft and a repair.
 sql <<'SQL'
 CREATE TEMP TABLE me AS
-SELECT c.character_id AS id, c.display_name AS name FROM tbg_origins.characters c
-WHERE c.world_id = 1 ORDER BY c.character_id LIMIT 1;
+SELECT c.character_id AS id,
+    COALESCE((SELECT a.display_name FROM tbg_origins.account_characters a
+              WHERE a.world_id = 1 AND a.character_id = c.character_id),
+             '#' || c.character_id::text) AS name
+FROM tbg_origins.characters c WHERE c.world_id = 1 ORDER BY c.character_id LIMIT 1;
 CREATE TEMP TABLE pieces AS
 SELECT gen_random_uuid() AS made, p.item, p.slot, p.wear
 FROM (VALUES ('explorer_tunic', 10, 100), ('explorer_trousers', 11, 100),

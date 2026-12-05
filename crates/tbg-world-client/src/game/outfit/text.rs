@@ -206,6 +206,29 @@ pub(super) fn outcome(
     })
 }
 
+/// Why the explorer cannot change pieces now; `None` when it can.
+pub(super) fn access(l: Locale, access: super::access::Access) -> Option<&'static str> {
+    use super::access::Access;
+    Some(match access {
+        Access::Free => return None,
+        Access::Mounted => tr(
+            l,
+            "Desmonte para trocar peças.",
+            "Dismount to change pieces.",
+        ),
+        Access::Fighting => tr(
+            l,
+            "Saia do combate para trocar peças.",
+            "Leave combat to change pieces.",
+        ),
+        Access::Down => tr(
+            l,
+            "Recupere-se para trocar peças.",
+            "Recover to change pieces.",
+        ),
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

@@ -140,7 +140,8 @@ fn palette(ui: &mut Ui, parent: Entity, card: &WearCard, pending: bool) {
 /// The chosen piece: what it is, what changes, and the actions that really apply.
 pub(super) fn selection(ui: &mut Ui, parent: Entity, state: &OutfitUi, view: &OutfitView) {
     let l = ui.l;
-    let pending = state.pending.is_some();
+    // Nothing applies while a request is pending or the authority would refuse a change.
+    let pending = state.pending.is_some() || state.access != super::access::Access::Free;
     let card = ui.col(parent, 5., percent(100));
     if let Some(piece) = state.chosen(view) {
         let Some(item) = wear_catalog().item(&piece.item_id) else {

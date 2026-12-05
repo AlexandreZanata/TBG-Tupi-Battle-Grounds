@@ -3,6 +3,7 @@
 //! composition and walking-step functions), a piece's dye and a whole set's look. Every change
 //! names the view's outfit revision, so a retry after a lost reply never moves a piece twice.
 
+mod access;
 mod compare;
 mod layout;
 mod look;
@@ -20,6 +21,7 @@ use super::{
     GameCatalog, GameFrame, Link, Session, hud::look_portrait::Figure, hunter_bag, map, send,
 };
 use crate::appearance::{Attire, wear::wear_catalog};
+use access::Access;
 use bevy::{prelude::*, ui::RelativeCursorPosition, window::PrimaryWindow};
 use compare::{Change, Totals, compare, kept, occupied, placed, target_slot};
 use look::{attire, local_look, whole_set};
@@ -54,6 +56,8 @@ pub(in crate::game) struct OutfitUi {
     figure_shown: bool,
     bag_was_open: bool,
     locale: Option<super::i18n::Locale>,
+    /// Whether the explorer may change pieces now (the authority's rule, read from the frame).
+    access: Access,
 }
 
 #[derive(Component)]
@@ -129,7 +133,7 @@ impl OutfitUi {
             return None;
         }
         let view = view?;
-        let idle = self.pending.is_none();
+        let idle = self.pending.is_none() && self.access == Access::Free;
         match button {
             OutfitButton::Slot(slot) => self.pick_slot(slot, view),
             OutfitButton::Piece(index) => {
@@ -296,6 +300,11 @@ pub(super) fn update(
     let arrived = toggle(&mut state, &mut ui);
     let now = session.clock.elapsed();
     settle(&mut state, &frame, now);
+    let access = access::access(&frame, &game);
+    if access != state.access {
+        state.access = access;
+        state.dirty = true;
+    }
     // Ask on arrival: the view is the authority's, never a cached one.
     if arrived
         && state.pending.is_none()

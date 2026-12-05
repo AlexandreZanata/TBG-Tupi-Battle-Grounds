@@ -176,6 +176,7 @@ pub(in crate::game) struct Inputs<'w, 's> {
     map: Res<'w, TacticalMap>,
     settings: Res<'w, SettingsState>,
     bag: Res<'w, super::hunter_bag::HunterBagState>,
+    outfit: Res<'w, super::outfit::OutfitUi>,
     help: Res<'w, super::hud::ControlsHelpOpen>,
     roster: Res<'w, RosterState>,
 }
@@ -195,6 +196,7 @@ pub(super) fn route(
         && !ui.roster.open
         && !ui.settings.open
         && !ui.bag.open
+        && !ui.outfit.open
         && !ui.help.0
     {
         frame
