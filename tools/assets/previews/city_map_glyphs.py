@@ -9,6 +9,8 @@ SERVICES = (
     "ancestral_museum", "explorer_tavern", "world_event_center", "frontier_apothecary",
     # ECO07 productive establishments (ADR-0050), appended so earlier atlas cells never move.
     "forest_sawmill", "basalt_quarry", "highland_mine", "frontier_tannery", "fiber_workshop",
+    # Grand Frontier Ranch (ADR-0051), appended likewise.
+    "grand_ranch",
 )
 
 
@@ -120,3 +122,16 @@ def paint(name, poly, line, oval):
         line([(34,30),(41,26),(47,30),(44,40)], leaf, 2.2)
         line([(44,16),(44,48)], copper, 2)
         oval((41,38,47,44), copper)
+    elif name == "grand_ranch":
+        # The ranch gate: two posts and a lintel with a hung raptor skull over a three-toed track.
+        line([(18,47),(18,19)], gold, 3.4)
+        line([(46,47),(46,19)], gold, 3.4)
+        poly([(13,17),(32,14),(51,17),(50,21),(32,18),(14,21)], gold)
+        line([(32,18),(32,22)], pale, 1.4)
+        poly([(21,25),(29,21),(40,22),(47,27),(44,30),(36,30),(33,33),(27,34),(21,31)], pale)
+        poly([(29,21),(33,17),(35,22)], pale)
+        oval((27,24,32,29), dark)
+        oval((37,25,40,27), dark)
+        for x in (36,39,42): line([(x,30),(x,32)], pale, 1.2)
+        for tip in ((24,36),(32,33),(40,36)): line([(32,45),tip], copper, 3)
+        oval((28,41,36,48), copper)
