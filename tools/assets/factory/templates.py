@@ -10,6 +10,7 @@ from generators import (ankylosaurus_family, capybara_family, carnotaurus_family
                         irritator_family, megatherium_family, sauropod_colossal_family,
                         terror_bird_family, theropod_colossal_family, toxodon_family)
 from generators import ambient_fauna_family, identity_family, paleo_family, prehistoric_flora_family
+from generators.identity.wear import catalog as wear_catalog
 
 # Parameter specs are (minimum, maximum, default) in the unit named by the key.
 TEMPLATES = {
@@ -858,6 +859,23 @@ TEMPLATES[identity_family.MODULE_TEMPLATE] = {
     "rig": None,
     "sections": {"module": {"kind": (0, 1, 0), "style": (0, 63, 0)}},
     "bones": list(identity_family.MODULE_PARENTS),
+    "animations": {},
+    "loops": [],
+    "sockets": {},
+    "markers": {},
+    "aabb": None,
+    "attach": {"mode": "skinned", "rigs": [humanoid_family.RIG]},
+}
+
+# ADR-0048 human wear: one skinned module per wearable item with `wear.visual > 0`, fitted to the canonical
+# and dressed by `identity.bin` anchors (ART-017). `visual` names the item; the joint set is `humanoid_v2`
+# less the distal ring and little finger phalanges (the equipment ceiling is 50 bones).
+TEMPLATES[wear_catalog.TEMPLATE] = {
+    "third_party_inputs": list(TEMPLATES[identity_family.TEMPLATE]["third_party_inputs"][-1:]),
+    "type": "equipment",
+    "rig": None,
+    "sections": {"piece": {"visual": (1, 255, 1)}},
+    "bones": list(wear_catalog.JOINTS),
     "animations": {},
     "loops": [],
     "sockets": {},
