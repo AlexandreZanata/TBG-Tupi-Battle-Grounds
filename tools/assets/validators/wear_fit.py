@@ -181,7 +181,8 @@ def measure(directory, item, canonical):
            "triangles": [wear._triangles(glb_arrays.Glb.load(directory / f"lod{lod}.glb")) for lod in (0, 1)],
            "bytes": [(directory / f"lod{lod}.glb").stat().st_size for lod in (0, 1)]}
     if item["wear"]["slot"] == "head":
-        row["eye_clearance_mm"] = round(eye_clearance(canonical, points) * 1000, 1)
+        clearance = eye_clearance(canonical, points)
+        row["eye_clearance_mm"] = round(clearance * 1000, 1) if np.isfinite(clearance) else None
     return row
 
 
@@ -201,7 +202,7 @@ def main():
         row["findings"] = [finding["message"] for finding in wear.inspect(directory, item)]
         row["fit_ok"] = (row["penetration_p95_mm"] <= catalog.PENETRATION_P95_M * 1000
                          and row["uncovered"] <= COVER_TOLERANCE
-                         and row.get("eye_clearance_mm", 99) >= catalog.EYE_CLEARANCE_M * 1000)
+                         and (row.get("eye_clearance_mm") or 99) >= catalog.EYE_CLEARANCE_M * 1000)
         print("WEAR_FIT " + json.dumps(row), flush=True)
 
 

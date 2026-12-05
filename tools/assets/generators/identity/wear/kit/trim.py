@@ -50,8 +50,9 @@ def cord(m, points, radius, part, island=-1, sides=6, taper=0.0, repeat=0.2):
     return shapes.sweep(m, stations, circle(sides), part, island, vs=vs)
 
 
-def strap(m, points, normals, width, thickness, part, island=-1, repeat=0.3):
-    """A flat strap along a path whose broad face lies on the given outward normals."""
+def strap(m, points, normals, width, thickness, part, island=-1, repeat=0.3, profile=None):
+    """A flat strap along a path whose broad face lies on the given outward normals (`profile`: a unit
+    cross-section, bevelled by default; `box(1, 1)` halves the triangles)."""
     stations = []
     for i, point in enumerate(points):
         ahead = Vector(points[min(i + 1, len(points) - 1)]) - Vector(points[max(i - 1, 0)])
@@ -60,7 +61,7 @@ def strap(m, points, normals, width, thickness, part, island=-1, repeat=0.3):
         up = (up - tangent * up.dot(tangent)).normalized()
         stations.append((Vector(point) + up * thickness * 0.5, tangent.cross(up), up, (width, thickness)))
     vs = pingpong(arc(points), repeat)
-    return shapes.sweep(m, stations, rect(1.0, 1.0, 0.18), part, island, vs=vs)
+    return shapes.sweep(m, stations, profile or rect(1.0, 1.0, 0.18), part, island, vs=vs)
 
 
 def buckle(m, centre, normal, along, size, part, island=-1, bar=0.004):

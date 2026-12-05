@@ -2,6 +2,6 @@
 its piece into a `WearMesh` from the canonical `Body`; the item's catalog entry is passed for its slot,
 hidden regions and dye flag."""
 
-from . import explorer
+from . import explorer, hunter
 
-DESIGNS = {**explorer.DESIGNS}
+DESIGNS = {**explorer.DESIGNS, **hunter.DESIGNS}

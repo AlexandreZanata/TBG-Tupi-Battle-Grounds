@@ -6,6 +6,7 @@ from mathutils import Vector
 
 from .. import garments, shapes
 from ..kit import hands, layers, lower, path, surface, trim, upper
+from . import common
 
 LINEN = (0.82, 0.76, 0.64)
 CANVAS = (0.58, 0.53, 0.42)
@@ -142,26 +143,6 @@ def _belt_ring(m, body, part, lod0, z=BELT_Z, ease=BELT_EASE, thickness=0.004):
                        thickness)
 
 
-def _pouch(m, body, centre, normal, size, part, flap_part, lod0, toggle_part=None):
-    """A rigid belt pouch: a boxy body hanging from `centre` along `normal`, a flap and a toggle."""
-    island = m.island()
-    normal = Vector(normal).normalized()
-    side = Vector((0, 0, 1)).cross(normal).normalized()
-    width, depth, height = size
-    middle = Vector(centre) + normal * (depth * 0.5 + 0.004) - Vector((0, 0, height * 0.45))
-    shapes.blob(m, middle, (side * width / 2, normal * depth / 2, Vector((0, 0, height / 2))), part, island,
-                rows=6 if lod0 else 4, cols=12 if lod0 else 6, power=3.0)
-    flap = np.array([[tuple(middle + side * (u * width * 0.54) + normal * (depth * 0.52 * (1 - abs(u) ** 4) + 0.002)
-                            + Vector((0, 0, height * (0.5 - v * 0.55))))
-                      for u in np.linspace(-1, 1, 5 if lod0 else 3)] for v in np.linspace(0, 1, 4 if lod0 else 2)])
-    shapes.slab(m, flap, flap_part, 0.003, island)
-    if lod0 and toggle_part is not None:
-        tip = middle + normal * (depth * 0.5 + 0.007) + Vector((0, 0, height * -0.05))
-        shapes.lathe(m, tip - side * 0.012, side, normal, [(0.0, 0.0), (0.004, 0.002), (0.005, 0.012),
-                                                          (0.004, 0.022), (0.0, 0.024)], 6, toggle_part, island)
-    return island
-
-
 def belt(m, body, item):
     lod0 = m.lod == 0
     band = m.part("belt", "leather", (1.0, 0.05), dye=True, base=SOFT, oil=0.3, stitch=("v0", "v1"),
@@ -178,7 +159,7 @@ def belt(m, body, item):
     pouch = m.part("pouch", "leather", (0.24, 0.14), dye=True, base=SOFT, edge=DARK_SOFT, stitch=("u0", "u1"))
     flap = m.part("flap", "leather", (0.10, 0.06), base=DARK_SOFT, edge=SOLE, stitch=("u0", "u1", "v1"))
     right = trim.front_index(points, -1.4)
-    _pouch(m, body, points[right] + normals[right] * 0.004, normals[right], (0.095, 0.04, 0.10), pouch, flap, lod0,
+    common.pouch(m, body, points[right] + normals[right] * 0.004, normals[right], (0.095, 0.04, 0.10), pouch, flap, lod0,
            toggle)
     if lod0:
         tail = m.part("tail", "leather", (0.03, 0.12), base=SOFT, edge=DARK_SOFT)

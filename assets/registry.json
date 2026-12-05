@@ -6514,9 +6514,207 @@
       },
       "type": "equipment",
       "visual_review": "pending"
+    },
+    "wear_hunter_boots": {
+      "attach": {
+        "mode": "skinned",
+        "rigs": [
+          "humanoid_v2"
+        ]
+      },
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 435396,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/wear_hunter_boots/lod0.glb",
+          "sha256": "881d519c232966a449636f24ebe62436f7a55374715071dfc03a6849149f2f4e",
+          "triangles": 1536
+        },
+        "lod1": {
+          "bytes": 60416,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/wear_hunter_boots/lod1.glb",
+          "sha256": "bc25fed4725c44a725f7ebb0982c5731491bf6181c25df65328cef100e1c2e33",
+          "triangles": 288
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "equipment/wear_hunter_boots/provenance.json",
+        "sha256": "9e9e35e0e8111411985bb77e2769263f4dc6d9828f1184d9f69e76b60f5162bc"
+      },
+      "type": "equipment",
+      "visual_review": "pending"
+    },
+    "wear_hunter_gloves": {
+      "attach": {
+        "mode": "skinned",
+        "rigs": [
+          "humanoid_v2"
+        ]
+      },
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 396188,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/wear_hunter_gloves/lod0.glb",
+          "sha256": "c4e3fe504f7d29ccb8776c579690eafbc1173e5bd476518c2d5e3023764ca941",
+          "triangles": 1072
+        },
+        "lod1": {
+          "bytes": 63640,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/wear_hunter_gloves/lod1.glb",
+          "sha256": "0815750f49080bb033c3a222d975a016c5b152c403710cab1ce4b88a91c7d147",
+          "triangles": 248
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "equipment/wear_hunter_gloves/provenance.json",
+        "sha256": "34989a7e31af91c66f8d1d9a3cb3241a31d6e80d1d461de832477c7963a3ba50"
+      },
+      "type": "equipment",
+      "visual_review": "pending"
+    },
+    "wear_hunter_hood": {
+      "attach": {
+        "mode": "skinned",
+        "rigs": [
+          "humanoid_v2"
+        ]
+      },
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 360272,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/wear_hunter_hood/lod0.glb",
+          "sha256": "0a1e4d74a59c9950f2c3a31d631ba6332cdc62ca9acf0debc92ed006e54be89e",
+          "triangles": 1548
+        },
+        "lod1": {
+          "bytes": 45500,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/wear_hunter_hood/lod1.glb",
+          "sha256": "d2937f1658f4aebc10ce2be1030ffe5b70c1d47033a3534971ba7edb4d9cae5a",
+          "triangles": 200
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "equipment/wear_hunter_hood/provenance.json",
+        "sha256": "0c2d0679f05fda7fa38d7553bfbabb05e444f3eb01b785bf6a8508c2a655e7de"
+      },
+      "type": "equipment",
+      "visual_review": "pending"
+    },
+    "wear_hunter_jerkin": {
+      "attach": {
+        "mode": "skinned",
+        "rigs": [
+          "humanoid_v2"
+        ]
+      },
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 1352192,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/wear_hunter_jerkin/lod0.glb",
+          "sha256": "d239345d69239e73b51ba60bfe8c5338d4e40bd59ec69bf8244c25b46d4943de",
+          "triangles": 4060
+        },
+        "lod1": {
+          "bytes": 125528,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/wear_hunter_jerkin/lod1.glb",
+          "sha256": "34c60ab47084c0bded13a387291843dc43719233ed721d1a23e9336b10f13b33",
+          "triangles": 654
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "equipment/wear_hunter_jerkin/provenance.json",
+        "sha256": "a6b1e7b85c511b3217568cfaa8c8f0d3830978287c4a0b87e43a9a49a4a15f11"
+      },
+      "type": "equipment",
+      "visual_review": "pending"
+    },
+    "wear_hunter_pouch": {
+      "attach": {
+        "mode": "skinned",
+        "rigs": [
+          "humanoid_v2"
+        ]
+      },
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 276616,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/wear_hunter_pouch/lod0.glb",
+          "sha256": "4be83095f21c2136356d598b994cc3a38cc73181b1d1bcf2787c5a7126b06a7e",
+          "triangles": 680
+        },
+        "lod1": {
+          "bytes": 52536,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/wear_hunter_pouch/lod1.glb",
+          "sha256": "7a64c0a7bd9f1098a9ebd5d1889486b557606ba6b00a513ab1e1cabc89043ba0",
+          "triangles": 208
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "equipment/wear_hunter_pouch/provenance.json",
+        "sha256": "283a3abf4ab5619277fa8a771dc4c7f054fd2d39ebc325ba4e5abfcc0375d027"
+      },
+      "type": "equipment",
+      "visual_review": "pending"
+    },
+    "wear_hunter_trousers": {
+      "attach": {
+        "mode": "skinned",
+        "rigs": [
+          "humanoid_v2"
+        ]
+      },
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 1152468,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/wear_hunter_trousers/lod0.glb",
+          "sha256": "2979e9aeab6b47dd498fbc2d75a4a1df894e4b9e6f67a19e26d762060a69d047",
+          "triangles": 3004
+        },
+        "lod1": {
+          "bytes": 107108,
+          "media_type": "model/gltf-binary",
+          "path": "equipment/wear_hunter_trousers/lod1.glb",
+          "sha256": "b16d979cd80a622be7ff3b0f5af98ed7400e8050b4848b5b7370489084c5bba8",
+          "triangles": 492
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "equipment/wear_hunter_trousers/provenance.json",
+        "sha256": "eeea53f91cb50844fb9da5fb6bf4281e9ad6239c2841ba8d5b3518f6ceb92cfb"
+      },
+      "type": "equipment",
+      "visual_review": "pending"
     }
   },
   "retired": [],
-  "revision": 537,
+  "revision": 543,
   "schema_version": 1
 }
