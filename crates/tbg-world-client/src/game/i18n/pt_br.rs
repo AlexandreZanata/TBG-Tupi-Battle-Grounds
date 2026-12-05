@@ -58,6 +58,7 @@ pub(super) const fn str_for(key: TextKey) -> &'static str {
         TextKey::StableSpeedPrefix => "Vel.",
         TextKey::AutoFarmHeader => "AUTO FARM",
         TextKey::AutoFarmActivePrefix => "AUTO:",
+        TextKey::AutoFarmCollect => "Coletar itens",
         TextKey::SettingsTitle => "Configurações",
         TextKey::SettingsClose => "Fechar [Esc]",
         TextKey::SettingsLanguage => "Idioma / Language",

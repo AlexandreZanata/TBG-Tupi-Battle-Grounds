@@ -20,22 +20,24 @@ struct View {
     open: bool,
     selected_bag: u8,
     active: u8,
-    reloading: bool,
     carried: u16,
     carried_count: u8,
     tab: Tab,
     sort: Sort,
     page: usize,
-    /// ECO04: the belt's armed position, levels and wear, so a worn shot repaints the bar.
+    /// ECO04: the belt's armed position, levels and which weapons are broken.
     belt: u64,
 }
 
-/// A fingerprint of what the quick bar shows of the belt.
+/// A fingerprint of what the quick bar draws of the belt. Wear and reloading are left out: a
+/// shot or a reload updates its readouts in place (`live`), so it never rebuilds the bar.
 fn belt_print(frame: &GameFrame) -> u64 {
     frame.arsenal.as_deref().map_or(0, |b| {
         b.weapons.iter().fold(u64::from(b.armed) + 1, |h, c| {
+            let broken = u64::from(c.durability == 0);
             h.wrapping_mul(1_000_003)
-                .wrapping_add(u64::from(c.durability) << 16 | u64::from(c.upgrade) << 8)
+                .wrapping_add(broken << 24 | u64::from(c.upgrade) << 8)
+                .wrapping_add(u64::from(c.max_durability) << 32)
                 .wrapping_add(u64::from(c.instance[0]))
         })
     })
@@ -144,6 +146,15 @@ pub(in crate::game) fn update(
                 accept(action, &mut state, &previous.entries, &frame);
             }
         }
+        // ADR-0049: Q takes the claw, so only the dinosaur fights.
+        if !ui.settings.open && ui.keys.just_pressed(KeyCode::KeyQ) && frame.arsenal.is_some() {
+            accept(
+                Action::Arm(tbg_world_protocol::UNARMED_SLOT),
+                &mut state,
+                &previous.entries,
+                &frame,
+            );
+        }
         if !ui.settings.open
             && ui.mouse.just_pressed(MouseButton::Left)
             && let Some((action, ..)) = ui
@@ -156,10 +167,10 @@ pub(in crate::game) fn update(
     }
     if accepts_input
         && let Some(slot) = state.requested_arm.take()
-        && frame
-            .arsenal
-            .as_deref()
-            .is_some_and(|b| usize::from(slot) < b.weapons.len() && b.armed != slot)
+        && frame.arsenal.as_deref().is_some_and(|b| {
+            (usize::from(slot) < b.weapons.len() || slot == tbg_world_protocol::UNARMED_SLOT)
+                && b.armed != slot
+        })
         && let Some(connection) = link.0.as_mut()
     {
         let now = session.clock.elapsed();
@@ -194,7 +205,6 @@ pub(in crate::game) fn update(
         open: state.open,
         selected_bag: state.active_bag,
         active,
-        reloading: local.is_some_and(|p| p.action == crate::game::sync::ACTION_RELOAD),
         carried_count: frame.inventory.as_ref().map_or(0, |bag| bag.carried_count),
         carried: frame
             .inventory
@@ -234,7 +244,10 @@ pub(in crate::game) fn update(
         &state,
         &frame,
         &catalog,
-        (active, view.reloading),
+        (
+            active,
+            local.is_some_and(|p| p.action == crate::game::sync::ACTION_RELOAD),
+        ),
         &entries,
     );
     previous.view = Some(view);

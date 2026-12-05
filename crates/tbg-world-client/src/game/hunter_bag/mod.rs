@@ -5,6 +5,7 @@ pub(in crate::game) use catalog::{healing, icon as item_icon, item_title, tr};
 mod detail;
 mod interaction;
 mod layout;
+mod live;
 mod model;
 mod quickbar;
 mod widgets;
@@ -13,6 +14,7 @@ use crate::game::i18n::Locale;
 use bevy::prelude::*;
 pub(super) use interaction::update;
 pub(super) use layout::setup;
+pub(super) use live::refresh as refresh_live;
 use model::{Entry, Sort, Tab};
 
 #[derive(Component, Clone, Copy, Debug, Eq, PartialEq)]

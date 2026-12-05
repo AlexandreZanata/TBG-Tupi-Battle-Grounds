@@ -68,6 +68,7 @@ fn all_text_keys_are_non_empty_in_both_locales() {
         TextKey::StableSpeedPrefix,
         TextKey::AutoFarmHeader,
         TextKey::AutoFarmActivePrefix,
+        TextKey::AutoFarmCollect,
         TextKey::SettingsTitle,
         TextKey::SettingsClose,
         TextKey::SettingsLanguage,

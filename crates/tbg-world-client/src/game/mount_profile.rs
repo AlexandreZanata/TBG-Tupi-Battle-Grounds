@@ -154,41 +154,45 @@ pub(super) struct WeaponVisualProfile {
     pub projectile_size: Vec3,
 }
 
-pub(super) const WEAPONS: &[WeaponVisualProfile; 7] = &[
-    WeaponVisualProfile {
-        id: 0,
-        key: "besta-tupi",
-        asset_id: "besta_tupi",
-        display_name: "Besta Tupi",
-        icon_path: "ui/icons/besta_tupi.png",
-        profile_path: "ui/weapon_profiles/besta_tupi.png",
-        pellets: 1,
-        spread_rad: 0.0,
-        projectile_speed_mps: 28.0,
-        muzzle_flash: false,
-        smoke_puff: false,
-        recoil_kick: 0.72,
-        projectile_color: Color::srgb(0.92, 0.78, 0.48),
-        projectile_emissive: LinearRgba::rgb(0.85, 0.58, 0.22),
-        projectile_size: Vec3::new(0.026, 0.026, 0.50),
-    },
-    WeaponVisualProfile {
-        id: 1,
-        key: "bacamarte-silex",
-        asset_id: "bacamarte_silex",
-        display_name: "Bacamarte de Silex",
-        icon_path: "ui/icons/bacamarte_silex.png",
-        profile_path: "ui/weapon_profiles/bacamarte_silex.png",
-        pellets: 4,
-        spread_rad: 0.085,
-        projectile_speed_mps: 34.0,
-        muzzle_flash: true,
-        smoke_puff: true,
-        recoil_kick: 1.35,
-        projectile_color: Color::srgb(1.0, 0.84, 0.44),
-        projectile_emissive: LinearRgba::rgb(2.2, 1.1, 0.25),
-        projectile_size: Vec3::new(0.030, 0.030, 0.22),
-    },
+const BESTA_TUPI: WeaponVisualProfile = WeaponVisualProfile {
+    id: 0,
+    key: "besta-tupi",
+    asset_id: "besta_tupi",
+    display_name: "Besta Tupi",
+    icon_path: "ui/icons/besta_tupi.png",
+    profile_path: "ui/weapon_profiles/besta_tupi.png",
+    pellets: 1,
+    spread_rad: 0.0,
+    projectile_speed_mps: 28.0,
+    muzzle_flash: false,
+    smoke_puff: false,
+    recoil_kick: 0.72,
+    projectile_color: Color::srgb(0.92, 0.78, 0.48),
+    projectile_emissive: LinearRgba::rgb(0.85, 0.58, 0.22),
+    projectile_size: Vec3::new(0.026, 0.026, 0.50),
+};
+
+const BACAMARTE_SILEX: WeaponVisualProfile = WeaponVisualProfile {
+    id: 1,
+    key: "bacamarte-silex",
+    asset_id: "bacamarte_silex",
+    display_name: "Bacamarte de Silex",
+    icon_path: "ui/icons/bacamarte_silex.png",
+    profile_path: "ui/weapon_profiles/bacamarte_silex.png",
+    pellets: 4,
+    spread_rad: 0.085,
+    projectile_speed_mps: 34.0,
+    muzzle_flash: true,
+    smoke_puff: true,
+    recoil_kick: 1.35,
+    projectile_color: Color::srgb(1.0, 0.84, 0.44),
+    projectile_emissive: LinearRgba::rgb(2.2, 1.1, 0.25),
+    projectile_size: Vec3::new(0.030, 0.030, 0.22),
+};
+
+pub(super) const WEAPONS: &[WeaponVisualProfile; 9] = &[
+    BESTA_TUPI,
+    BACAMARTE_SILEX,
     WeaponVisualProfile {
         id: 2,
         key: "carabina-explorador",
@@ -275,7 +279,50 @@ pub(super) const WEAPONS: &[WeaponVisualProfile; 7] = &[
         projectile_emissive: LinearRgba::rgb(0.14, 0.24, 0.16),
         projectile_size: Vec3::new(0.012, 0.012, 0.42),
     },
+    // ADR-0049 apprentice weapons: recoloured models, the originals' projectiles.
+    WeaponVisualProfile {
+        id: 7,
+        key: "besta-aprendiz",
+        asset_id: "besta_aprendiz",
+        display_name: "Apprentice Crossbow",
+        icon_path: "ui/icons/besta_aprendiz.png",
+        profile_path: "ui/weapon_profiles/besta_aprendiz.png",
+        ..BESTA_TUPI
+    },
+    WeaponVisualProfile {
+        id: 8,
+        key: "bacamarte-aprendiz",
+        asset_id: "bacamarte_aprendiz",
+        display_name: "Apprentice Blunderbuss",
+        icon_path: "ui/icons/bacamarte_aprendiz.png",
+        profile_path: "ui/weapon_profiles/bacamarte_aprendiz.png",
+        ..BACAMARTE_SILEX
+    },
 ];
+
+/// The launcher's mounted portrait (ADR-0049): a starter dinosaur's young model, the saddle it is
+/// born wearing and where its rider sits on it, by catalog key.
+pub(crate) fn starter_steed(mount_key: &str) -> Option<(&'static str, &'static str, Vec3)> {
+    let model = match mount_key {
+        "starter-mount" => "raptor_forest",
+        "parasaurolophus" => "parasaurolophus_young",
+        "triceratops" => "triceratops_young",
+        _ => return None,
+    };
+    let profile = MountProfile::for_asset_id(model);
+    Some((
+        model,
+        profile.fitted_saddle(1.0),
+        profile.seat_offset - super::riders::SEAT,
+    ))
+}
+
+/// A weapon's model and the hand socket that carries it, by catalog key.
+pub(crate) fn held_weapon(weapon_key: &str) -> Option<(&'static str, &'static str)> {
+    let weapon = WEAPONS.iter().find(|weapon| weapon.key == weapon_key)?;
+    let carry = super::presentation::profile::for_weapon(weapon.id);
+    Some((weapon.asset_id, carry.primary_socket()))
+}
 
 pub(super) fn weapon_profile(weapon_id: u8) -> &'static WeaponVisualProfile {
     WEAPONS
@@ -406,7 +453,11 @@ mod tests {
             MountFamily::Ankylosaurus
         );
         assert_eq!(HUNTER_BAGS.len(), 2);
-        assert_eq!(WEAPONS.len(), 7, "six arsenal weapons and the starter bow");
+        assert_eq!(
+            WEAPONS.len(),
+            9,
+            "six arsenal weapons and three starter weapons"
+        );
         assert_eq!(STABLE_MOUNTS.len(), 7);
 
         let assets_root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets");

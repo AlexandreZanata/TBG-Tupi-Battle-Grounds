@@ -44,6 +44,7 @@ mod market;
 mod motion_trace;
 mod mount_gear;
 mod mount_profile;
+pub(crate) use mount_profile::{held_weapon, starter_steed};
 mod mount_status;
 mod mounting;
 #[cfg(not(target_arch = "wasm32"))]
@@ -477,7 +478,7 @@ pub fn run(
                     )
                         .chain(),
                     hud::progress,
-                    hunter_bag::update,
+                    (hunter_bag::update, hunter_bag::refresh_live).chain(),
                     autofarm::scan_nearby,
                     autofarm::update_panel.run_if(map::world_input_enabled),
                     autofarm::drive_autopilot,

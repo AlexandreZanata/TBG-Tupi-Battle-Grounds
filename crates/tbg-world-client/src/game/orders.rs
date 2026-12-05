@@ -255,15 +255,18 @@ impl Orders {
             }
         })?;
         let (at, other) = contact_point(catalog, &row, sync.local_position()?);
-        let weapon_id = sync.local_row().map_or(0, |r| r.weapon_id);
+        let weapon = sync
+            .usable_weapon()
+            .and_then(|id| weapon_reach(catalog, id, own, other));
         let stop = if engage {
-            // Auto-Farm closes into melee reach when mounted so mount + rider DualAttack together.
-            if self.melee_brawl {
-                (reach(catalog, own, other) - STRIKE_MARGIN_CM).max(own + other + TOUCH_SLACK_CM)
-            } else {
-                // ADR-0028 / ADR-0030: engaging closes into active weapon range (Besta / Bacamarte / Carabina).
-                let weapon = weapon_reach(catalog, weapon_id, own, other) - RANGED_ENGAGE_MARGIN_CM;
-                weapon.max(own + other + TOUCH_SLACK_CM)
+            match weapon.filter(|_| !self.melee_brawl) {
+                // ADR-0028 / ADR-0030: engaging closes into active weapon range.
+                Some(weapon) => {
+                    (weapon - RANGED_ENGAGE_MARGIN_CM).max(own + other + TOUCH_SLACK_CM)
+                }
+                // Auto-Farm, or no weapon in hand (ADR-0049): close into the mount's reach.
+                None => (reach(catalog, own, other) - STRIKE_MARGIN_CM)
+                    .max(own + other + TOUCH_SLACK_CM),
             }
         } else {
             own + other + FOLLOW_GAP_CM
@@ -320,11 +323,11 @@ impl Orders {
         let from = sync.local_position()?;
         let (region, profile) = sync.movement_context(&catalog.0)?;
         let (to, other) = contact_point(catalog, &row, from);
-        let weapon_id = sync.local_row().map_or(0, |r| r.weapon_id);
+        let weapon_id = sync.usable_weapon()?;
         if sync.needs_turn_for_shot(&catalog.0, Position::new(row.x_cm, row.z_cm)) {
             return None;
         }
-        let reach = weapon_reach(catalog, weapon_id, profile.half_extent_cm(), other)
+        let reach = weapon_reach(catalog, weapon_id, profile.half_extent_cm(), other)?
             - RANGED_SHOOT_MARGIN_CM;
         (distance(from, to) <= i64::from(reach) && region.clear_attack_line(from, to))
             .then_some(key)
@@ -382,20 +385,16 @@ pub(super) fn reach(catalog: &GameCatalog, own_cm: i32, other_cm: i32) -> i32 {
     catalog.0.attack().tuning().range_cm + own_cm + other_cm
 }
 
-/// ADR-0028 / ADR-0030: active ranged weapon reach plus both half extents.
+/// ADR-0028 / ADR-0030: the held weapon's reach plus both half extents; `None` for no weapon,
+/// so an empty hand never engages from a crossbow's distance (ADR-0049).
 pub(super) fn weapon_reach(
     catalog: &GameCatalog,
     weapon_id: u8,
     own_cm: i32,
     other_cm: i32,
-) -> i32 {
-    let range = catalog
-        .0
-        .mount()
-        .weapon_by_id(weapon_id)
-        .unwrap_or_else(|| catalog.0.mount().weapon())
-        .range_cm();
-    range + own_cm + other_cm
+) -> Option<i32> {
+    let weapon = catalog.0.mount().weapon_by_id(weapon_id)?;
+    Some(weapon.range_cm() + own_cm + other_cm)
 }
 
 fn profile_step(catalog: &GameCatalog) -> i32 {

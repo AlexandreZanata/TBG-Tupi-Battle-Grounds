@@ -128,13 +128,11 @@ impl Menus<'_> {
             }
             Choice::Farm(i) => {
                 let target = self.farm.nearby.get(i).map(|s| s.key.clone());
-                if let (Some(key), Some(local)) =
-                    (target, self.frame.entities.iter().find(|e| e.local))
+                if let Some(key) = target
+                    && self.frame.entities.iter().any(|e| e.local)
+                    && !self.farm.toggle(&key)
                 {
-                    let pos = Vec3::new(local.x_cm, 0., local.z_cm) * 0.01;
-                    if !self.farm.toggle(&key, pos) {
-                        self.orders.cancel();
-                    }
+                    self.orders.cancel();
                 }
             }
             pref => panel::activate(&mut self.settings, pref),

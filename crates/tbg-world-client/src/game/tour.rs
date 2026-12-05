@@ -622,7 +622,7 @@ pub(super) fn run(
         }
         Stage::EngageFarmShoot => {
             if !tour.engaged {
-                ui.autofarm.toggle("capybara-juvenile", pos_m);
+                ui.autofarm.toggle("capybara-juvenile");
                 let nearest = frame
                     .entities
                     .iter()

@@ -53,16 +53,16 @@ pub(super) fn auto_strike(
     let want_melee = orders
         .strike_target(&session.sync, &catalog, &bodies)
         .is_some();
-    let shot = if want_shoot || want_melee {
+    // With a weapon a shot in the mount's reach becomes the server's DualAttack; with an empty
+    // or broken hand only the mount strikes, so nothing stands "trying to shoot" (ADR-0049).
+    let armed = session.sync.usable_weapon().is_some();
+    let message = if want_shoot || (want_melee && armed) {
         session.sync.prepare_shoot(now)
+    } else if want_melee {
+        session.sync.prepare_attack(now)
     } else {
         None
     };
-    let message = shot.or_else(|| {
-        want_melee
-            .then(|| session.sync.prepare_attack(now))
-            .flatten()
-    });
     let Some(message) = message else {
         return;
     };
