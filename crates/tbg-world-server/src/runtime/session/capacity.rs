@@ -190,16 +190,21 @@ fn run(layout: &str, ring_cm: i32, shared_pass: bool) -> Vec<u64> {
         }
         let stepped = StdInstant::now();
         let mut pass = ProjectionPass::default();
+        let now = Instant::now();
         for player in &mut players {
             let region = world.region(player.lease.entity().region).unwrap();
-            if shared_pass {
-                let _ = player
+            let projection = if shared_pass {
+                player
                     .state
-                    .publish(region, &catalog, &appearances, &mut pass);
+                    .publish(region, &catalog, &appearances, &mut pass)
             } else {
-                let _ = player
+                player
                     .state
-                    .publish_reference(region, &catalog, &appearances);
+                    .publish_reference(region, &catalog, &appearances)
+            };
+            // As the owner does: each published view also refreshes the private stable ledger.
+            if matches!(projection, Projection::Published(_)) {
+                player.state.publish_stable(region, &catalog, now);
             }
         }
         let projected = StdInstant::now();
