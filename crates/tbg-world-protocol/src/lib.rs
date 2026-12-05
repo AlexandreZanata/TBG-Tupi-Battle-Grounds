@@ -53,9 +53,9 @@ pub use codec::{
 };
 pub use reward::{RewardCommit, RewardNotice, RewardPhase};
 pub use server::{
-    ACTION_BITE, ACTION_STOMP, ACTION_TAIL_SWEEP, EntityLife, EntityRow, FarmNotice, IntentResult,
-    MAX_ACTION, ProtocolErrorCode, RegionBegin, ResultCode, RiderPose, ServerMsg, Snapshot,
-    TransferNotice, TransferPhase, Welcome, decode_server, encode_server,
+    ACTION_BITE, ACTION_STOMP, ACTION_TAIL_SWEEP, AppearanceNotice, EntityLife, EntityRow,
+    FarmNotice, IntentResult, MAX_ACTION, ProtocolErrorCode, RegionBegin, ResultCode, RiderPose,
+    ServerMsg, Snapshot, TransferNotice, TransferPhase, Welcome, decode_server, encode_server,
 };
 pub use stable::{
     INSTANCE_ACTIVE, INSTANCE_SADDLED, MAX_STABLE_ROWS, MountExperience, MountInstanceRow,
@@ -65,3 +65,6 @@ pub use view::{ClientSequence, ClientView};
 
 /// Development characters can use their saved local appearance; lower bits always identify the actor to peers.
 pub const LOCAL_APPEARANCE_PREFERENCE: u8 = 0x80;
+/// ADR-0044 (1.20): the row's look is the recipe of its latest appearance notice. Ordinals
+/// 0..=2 remain the legacy baked humans; `SelectAppearance` still names only those.
+pub const APPEARANCE_CUSTOM: u8 = 3;

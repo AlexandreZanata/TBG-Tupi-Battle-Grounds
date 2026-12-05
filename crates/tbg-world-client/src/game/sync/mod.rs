@@ -287,6 +287,8 @@ impl ClientSync {
             ServerMsg::FarmNotice(notice) => self.farm = Some(notice),
             ServerMsg::RewardNotice(notice) => self.reward_notice(notice)?,
             ServerMsg::Ping { .. } => {}
+            // ADR-0044: recipes are kept by the appearance book (next change).
+            ServerMsg::Appearance(_) => {}
             ServerMsg::ProtocolError(_) => self.close("Server rejected the connection"),
         }
         Ok(())
