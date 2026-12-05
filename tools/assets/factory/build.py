@@ -206,7 +206,8 @@ def build(asset_id, force=False):
         elif recipe["template"] in ("env_explorer_city_v1", "env_outpost_lodge_v1", "env_outpost_stable_v1", "env_outpost_vault_v1",
                                     *VEGETATION_LOD_TEMPLATES):
             has_levels = all(k in current["lods"] for k in ("lod0", "lod1", "lod2"))
-        elif recipe["template"] in ("humanoid_base_v1", "env_ancestral_gateway_ruin", *GROUND_COVER_LOD_TEMPLATES):
+        elif recipe["template"] in ("humanoid_base_v1", "identity_human_v1", "identity_module_v1",
+                                    "env_ancestral_gateway_ruin", *GROUND_COVER_LOD_TEMPLATES):
             has_levels = "lod1" in current["lods"]
         else:
             has_levels = True

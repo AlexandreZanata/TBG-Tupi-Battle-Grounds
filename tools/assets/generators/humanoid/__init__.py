@@ -27,8 +27,9 @@ from .skeleton import BODY_BONES, Warp, bones as reference_bones, landmarks as r
 SCULPT_VOXEL = 0.003
 RUNTIME_SOURCE_VOXEL = 0.005
 BODY_TRIANGLES = 4700
-# Each published costume keeps its original torso surface, body UVs and seat contact.
-SURVIVOR_BODY_TRIANGLES = (6510, 8508, 7378, 7100, 7874, 8332)
+# Each published costume keeps its original torso surface, body UVs and seat contact. Outfit 6 is the
+# Living Identity canonical (ART-016): no hair or gear patches, so its shape targets get a finer body.
+SURVIVOR_BODY_TRIANGLES = (6510, 8508, 7378, 7100, 7874, 8332, 11000)
 AO_SIZE = 512
 REGIONS = {"head": "head", "neck": "neck", "spine_03": "chest", "spine_02": "chest", "spine_01": "belly",
            "pelvis": "hips"}
@@ -173,7 +174,8 @@ def _sockets(armature, rest, seat):
         socket.matrix_world = Matrix.Translation(point) @ rotation
 
 
-def build(recipe, study_triangles=None, study_sculpt_path=None):
+def build(recipe, study_triangles=None, study_sculpt_path=None, baked=None):
+    """`baked(body, sculpt, cage, marks)` runs after the body bake, while the sculpt and cage still exist."""
     anatomy = recipe["sections"]["anatomy"]
     appearance = recipe["sections"]["appearance"]
     warp = Warp(anatomy)
@@ -246,6 +248,8 @@ def build(recipe, study_triangles=None, study_sculpt_path=None):
         from .survivor.study import save_sculpt
 
         save_sculpt(sculpt, study_sculpt_path)
+    if baked:
+        baked(body, sculpt, cage, marks)
     if patch:
         from .survivor import atlas
 

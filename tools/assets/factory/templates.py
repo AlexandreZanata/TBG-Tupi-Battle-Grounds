@@ -9,7 +9,7 @@ from generators.theropod_family import (CLIPS, FAMILY, LOOPS, PARENTS, PILOT_TEM
 from generators import (ankylosaurus_family, capybara_family, carnotaurus_family, humanoid_family,
                         irritator_family, megatherium_family, sauropod_colossal_family,
                         terror_bird_family, theropod_colossal_family, toxodon_family)
-from generators import ambient_fauna_family, paleo_family, prehistoric_flora_family
+from generators import ambient_fauna_family, identity_family, paleo_family, prehistoric_flora_family
 
 # Parameter specs are (minimum, maximum, default) in the unit named by the key.
 TEMPLATES = {
@@ -809,6 +809,58 @@ TEMPLATES[humanoid_family.TEMPLATE] = {
     "sockets": dict(humanoid_family.SOCKETS),
     "markers": {},
     "aabb": None,
+}
+
+# ADR-0044 Living Identity: the one canonical human every customized explorer renders from, with its
+# shape-target sidecar, tint mask and overlay layers (ART-016). The neutral body is fixed in code; the
+# recipe only chooses the reference colours of the atlas.
+TEMPLATES[identity_family.TEMPLATE] = {
+    # No image-model input (ART-016-I06): the face microtexture is procedural, not `skin_detail.png`.
+    "authored_files": ["anatomical-head.npz", "anatomical-head-runtime.npz", "anatomical-face-relief.png",
+                       "identity-makehuman.npz"],
+    "third_party_inputs": list(TEMPLATES[humanoid_family.TEMPLATE]["third_party_inputs"]) + [
+        {"author": "MakeHuman Community", "asset": "hm08 base mesh, body and face modifier targets",
+         "revision": "MPFB v2.0.17", "license": "CC0-1.0",
+         "sha256": "92409ef66fa1108fa13a9b842048e0568a5a7dec5983cc5ccb728e0696195bbe",
+         "source": "https://github.com/makehumancommunity/mpfb2/tree/v2.0.17/src/mpfb/data"}],
+    "type": "character",
+    "rig": humanoid_family.RIG,
+    "sections": {
+        "appearance": {
+            # Display (sRGB) colors. The skin and lip colours are the sidecar's reference tones.
+            **_rgb("skin", 0.75, 0.59, 0.47),
+            **_rgb("hair", 0.06, 0.05, 0.045),
+            **_rgb("tunic", 0.60, 0.53, 0.41),
+            **_rgb("pattern", 0.44, 0.35, 0.26),
+            **_rgb("pattern_dark", 0.28, 0.23, 0.18),
+            **_rgb("leather", 0.34, 0.22, 0.13),
+            **_rgb("lip", 0.62, 0.40, 0.36),
+            **_rgb("eye", 0.42, 0.42, 0.42),
+        },
+    },
+    "bones": list(humanoid_family.PARENTS),
+    "animations": humanoid_family.CLIPS,
+    "loops": list(humanoid_family.LOOPS),
+    "locomotion_mm_per_s": {"walk": humanoid_family.WALK_SPEED_MM_PER_S, "run": humanoid_family.RUN_SPEED_MM_PER_S},
+    "sockets": dict(humanoid_family.SOCKETS),
+    "markers": {},
+    "aabb": None,
+}
+
+# One hair or beard style of the Living Identity family: a skinned module on the head, neck and upper
+# back joints of `humanoid_v2`, fitted to the canonical head (ART-016). `kind` 0 is hair, 1 a beard;
+# `style` indexes the catalog's hair or beard styles.
+TEMPLATES[identity_family.MODULE_TEMPLATE] = {
+    "type": "equipment",
+    "rig": None,
+    "sections": {"module": {"kind": (0, 1, 0), "style": (0, 63, 0)}},
+    "bones": list(identity_family.MODULE_PARENTS),
+    "animations": {},
+    "loops": [],
+    "sockets": {},
+    "markers": {},
+    "aabb": None,
+    "attach": {"mode": "skinned", "rigs": [humanoid_family.RIG]},
 }
 
 # Explorer Outpost modular frontier settlement kit (ADR-0029): static

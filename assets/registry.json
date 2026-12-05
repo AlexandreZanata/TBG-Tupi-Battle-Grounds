@@ -3912,6 +3912,69 @@
       "type": "character",
       "visual_review": "pending"
     },
+    "identity_human": {
+      "animations": {
+        "aim": "Aim",
+        "death": "Death",
+        "dismount": "Dismount",
+        "hit": "Hit",
+        "idle": "Idle",
+        "mount": "Mount",
+        "reload": "Reload",
+        "ride_aim": "RideAim",
+        "ride_idle": "RideIdle",
+        "ride_reload": "RideReload",
+        "ride_run": "RideRun",
+        "ride_shoot": "RideShoot",
+        "ride_walk": "RideWalk",
+        "run": "Run",
+        "shoot": "Shoot",
+        "walk": "Walk"
+      },
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "locomotion_mm_per_s": {
+        "run": 3600,
+        "walk": 1400
+      },
+      "lods": {
+        "lod0": {
+          "bytes": 7114176,
+          "media_type": "model/gltf-binary",
+          "path": "characters/identity_human/lod0.glb",
+          "sha256": "1ed00215ab0b5d462ced391f4ce4fa11d92fefc713075fc813bd369bc80547b0",
+          "triangles": 21470
+        },
+        "lod1": {
+          "bytes": 1153500,
+          "media_type": "model/gltf-binary",
+          "path": "characters/identity_human/lod1.glb",
+          "sha256": "0f102b9e7ecbb194b38b6205e1e324d147ca3400f5b4040aab2532da363b3121",
+          "triangles": 4700
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "characters/identity_human/provenance.json",
+        "sha256": "d39b09c59411e4d65a01a73c3d69591ace22a8a133d447913544663876e369a3"
+      },
+      "rig": "humanoid_v2",
+      "sockets": {
+        "back": "socket_back",
+        "grip_left": "socket_grip_left",
+        "grip_right": "socket_grip_right",
+        "head": "socket_head",
+        "hip": "socket_hip",
+        "palm_l": "socket_palm_l",
+        "palm_r": "socket_palm_r",
+        "saddle": "socket_saddle",
+        "seat": "socket_seat",
+        "weapon_left": "socket_weapon_left",
+        "weapon_right": "socket_weapon_right"
+      },
+      "type": "character",
+      "visual_review": "pending"
+    },
     "irritator": {
       "animations": {
         "attack": "Attack",
@@ -5233,6 +5296,6 @@
     }
   },
   "retired": [],
-  "revision": 481,
+  "revision": 483,
   "schema_version": 1
 }
