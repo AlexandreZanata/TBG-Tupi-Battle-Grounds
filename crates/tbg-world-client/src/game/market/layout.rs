@@ -319,9 +319,11 @@ fn detail(ui: &mut Ui, parent: Entity, state: &MarketUi, view: &MarketView, pend
         Mode::Orders => {
             if let Some(o) = view.orders.get(usize::from(state.selected())) {
                 let row = ui.row(parent, 6.);
-                let paid = order_reward(ui, row, o, 30., quantity);
+                // Caption, reward icons and amounts share one line under the quantity row.
                 let caption = tr(l, "Total a receber", "Total to receive");
-                ui.label(parent, format!("{caption}: {paid}"), 15., GOLD);
+                ui.label(row, format!("{caption}:"), 15., GOLD);
+                let paid = order_reward(ui, row, o, 26., quantity);
+                ui.label(row, paid, 15., GOLD);
             }
         }
         Mode::Barter => {}
