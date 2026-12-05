@@ -1,13 +1,14 @@
 //! Dresses a rigged body: its shape baked into shared mesh copies and its skin material
-//! (ADR-0047 §2, §4). Runs once per bound scene; a changed recipe respawns the scene.
+//! (ADR-0047 §2, §4). Runs once per bound scene and again in place whenever its recipe changes.
 
 use bevy::{mesh::skinning::SkinnedMesh, prelude::*};
 
 use super::bake::{Displacement, bake_body, slab_extent};
-use super::bind::RiggedLook;
+use super::bind::{LookRig, RigBase, RiggedLook};
 use super::cache::{LookCache, LookKey};
 use super::family::IdentityFamily;
 use super::material::{HumanSkin, SkinMaterial, skin_uniform};
+use super::modules::LookModule;
 use super::sidecar::{LODS, Sidecar};
 use super::{AppearanceLook, BodyMetrics};
 use crate::assets::{
@@ -18,18 +19,56 @@ use crate::assets::{
 #[derive(Component)]
 pub struct BodyDressed;
 
-/// A recipe changed on a live body: drop the scene so binding reapplies the skeleton, the same
-/// way a LOD switch rebinds (attachments wait hidden until the new sockets resolve).
+/// The published primitive and material a dressed body mesh was baked from, so a later look
+/// bakes from the canonical body again rather than from the previous look.
+#[derive(Component, Clone)]
+pub(super) struct CanonicalBody {
+    mesh: Handle<Mesh>,
+    material: Handle<StandardMaterial>,
+}
+
+/// A recipe changed on a live body. The bound scene is re-posed in place and dressed again, so
+/// the body keeps its clip and never shows its bind pose (the character creator edits looks
+/// every frame). Only a body that cannot be re-posed drops its scene and binds afresh, the way a
+/// LOD switch rebinds (attachments wait hidden until the new sockets resolve).
 pub(super) fn redress_on_change(
     mut commands: Commands,
     mut changed: Query<
-        (Entity, &AppearanceLook, &RiggedLook, &mut AssetInstance),
+        (
+            Entity,
+            &AppearanceLook,
+            &RiggedLook,
+            Option<&RigBase>,
+            Option<&BodyMetrics>,
+            &mut AssetInstance,
+        ),
         Changed<AppearanceLook>,
     >,
     attachments: Query<(Entity, &AttachedTo)>,
+    mut rig: LookRig,
+    mut transforms: Query<&mut Transform>,
+    mut aims: Query<&mut AimBones>,
 ) {
-    for (entity, look, rigged, mut instance) in &mut changed {
+    for (entity, look, rigged, base, metrics, mut instance) in &mut changed {
         if rigged.look == look.0 {
+            continue;
+        }
+        let girth = metrics.map_or(1.0, |metrics| metrics.girth);
+        if let Some(base) = base
+            && rig.restyle(
+                &mut commands,
+                entity,
+                (base, rigged.scene, girth),
+                &mut transforms,
+            )
+        {
+            if let Ok(mut aim) = aims.get_mut(entity) {
+                refit_limbs(&mut aim, &transforms.as_readonly());
+            }
+            // Modules stay until their replacements spawn, so hair never blinks off.
+            commands
+                .entity(entity)
+                .remove::<(BodyDressed, super::modules::ModulesDressed)>();
             continue;
         }
         for (attachment, attached) in &attachments {
@@ -42,6 +81,7 @@ pub(super) fn redress_on_change(
         commands.entity(rigged.scene).despawn();
         commands.entity(entity).remove::<(
             RiggedLook,
+            RigBase,
             BodyDressed,
             BodyMetrics,
             super::modules::ModulesDressed,
@@ -52,6 +92,23 @@ pub(super) fn redress_on_change(
         )>();
         instance.state = InstanceState::Loading;
     }
+}
+
+/// Limb lengths that aim and IK read, measured again on the re-posed joints the way scene
+/// binding measures them.
+fn refit_limbs(aim: &mut AimBones, transforms: &Query<&Transform>) {
+    let length = |joint: Entity, fallback: f32| {
+        transforms
+            .get(joint)
+            .ok()
+            .map(|transform| transform.translation.length())
+            .filter(|length| *length > 0.05)
+            .unwrap_or(fallback)
+    };
+    aim.thigh_len = length(aim.shin_l, aim.thigh_len);
+    aim.shin_len = length(aim.foot_l, aim.shin_len);
+    aim.upperarm_len = length(aim.forearm_l, aim.upperarm_len);
+    aim.forearm_len = length(aim.hand_l, aim.forearm_len);
 }
 
 /// The resources a body swap reads and writes.
@@ -69,7 +126,14 @@ pub(super) fn dress_bodies(
     sidecars: Res<Assets<Sidecar>>,
     mut rigged: Query<(Entity, &RiggedLook, Option<&mut BodyMetrics>), Without<BodyDressed>>,
     children: Query<&Children>,
-    bodies: Query<(&Mesh3d, &MeshMaterial3d<StandardMaterial>), With<SkinnedMesh>>,
+    bodies: Query<
+        (
+            &Mesh3d,
+            Option<&MeshMaterial3d<StandardMaterial>>,
+            Option<&CanonicalBody>,
+        ),
+        (With<SkinnedMesh>, Without<LookModule>),
+    >,
     mut wardrobe: Wardrobe,
 ) {
     let Some(family) = family.filter(|family| family.ready(&sidecars)) else {
@@ -82,22 +146,33 @@ pub(super) fn dress_bodies(
         let key = look.look.encode();
         let mut displacements: [Option<Displacement>; LODS] = Default::default();
         for entity in children.iter_descendants(look.scene) {
-            let Ok((mesh, material)) = bodies.get(entity) else {
+            let Ok((mesh, material, canonical)) = bodies.get(entity) else {
                 continue;
             };
-            let Some(baked) = wardrobe.body_mesh(&key, &mesh.0, sidecar, look, &mut displacements)
+            // A body dressed before bakes from what it was published as, not its last look.
+            let canonical = canonical.cloned().or_else(|| {
+                material.map(|material| CanonicalBody {
+                    mesh: mesh.0.clone(),
+                    material: material.0.clone(),
+                })
+            });
+            let Some(canonical) = canonical else {
+                continue;
+            };
+            let Some(baked) =
+                wardrobe.body_mesh(&key, &canonical.mesh, sidecar, look, &mut displacements)
             else {
                 continue;
             };
             if let Some(metrics) = metrics.as_deref_mut()
-                && let Some(girth) = wardrobe.girth(&mesh.0, &baked, sidecar)
+                && let Some(girth) = wardrobe.girth(&canonical.mesh, &baked, sidecar)
             {
                 metrics.girth = girth;
             }
-            let skin = wardrobe.skin(&key, &material.0, look, &family, sidecar);
+            let skin = wardrobe.skin(&key, &canonical.material, look, &family, sidecar);
             commands
                 .entity(entity)
-                .insert((Mesh3d(baked), MeshMaterial3d(skin)))
+                .insert((Mesh3d(baked), MeshMaterial3d(skin), canonical))
                 .remove::<MeshMaterial3d<StandardMaterial>>();
         }
         commands.entity(root).insert(BodyDressed);
