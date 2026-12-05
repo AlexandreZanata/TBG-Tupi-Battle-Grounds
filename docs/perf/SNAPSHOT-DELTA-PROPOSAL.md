@@ -1,9 +1,11 @@
 # Proposal: delta-encoded snapshots (owner decision needed)
 
-Status: **proposal, not implemented.** The owner's brief for the performance
-work says to report and propose any server or protocol bottleneck rather than
-change it. This changes the gameplay wire (protocol minor 19 → 20), so it
-waits for the owner's decision.
+Status: **approved by the owner on 2026-12-05 and implemented as
+[ADR-0048](../decisions/ADR-0048-delta-snapshots.md)** (wire 1.21). The
+measured result is in the [delta snapshot
+evidence](evidence/DELTA-SNAPSHOTS-2026-12-05.md); this page keeps the original
+proposal and its estimates. The implementation adds motion prediction, which
+the estimate below did not count.
 
 ## Problem
 

@@ -6,8 +6,8 @@ use futures_util::{SinkExt, StreamExt};
 use tbg_world_core::{Position, content::Catalog};
 use tbg_world_protocol::{
     ClientMsg, ClientSequence, ClientView, EntityLife, Hello, Intent, IntentKind, MAX_SERVER_FRAME,
-    ResultCode, RewardPhase, ServerMsg, Snapshot, TransferPhase, Welcome, decode_server,
-    encode_client,
+    ResultCode, RewardPhase, ServerDecoder, ServerMsg, Snapshot, TransferPhase, Welcome,
+    encode_client, encode_server,
 };
 use tokio::{
     net::TcpStream,
@@ -45,6 +45,8 @@ impl Fault {
 
 pub(crate) struct Wire {
     socket: Ws,
+    /// ADR-0048: follows every server frame to rebuild delta snapshots.
+    decoder: ServerDecoder,
     sequence: ClientSequence,
     view: ClientView,
     inflight: Option<u64>,
@@ -85,6 +87,7 @@ impl Wire {
         })?;
         let mut wire = Self {
             socket,
+            decoder: ServerDecoder::default(),
             sequence: ClientSequence::new(),
             view: ClientView::default(),
             inflight: None,
@@ -131,7 +134,12 @@ impl Wire {
                 let size = bytes.len() as u64;
                 totals.received_application_bytes += size;
                 self.traffic.observe(now, size);
-                let msg = decode_server(&bytes).map_err(|_| Fault::Protocol)?;
+                let msg = self.decoder.decode(&bytes).map_err(|_| Fault::Protocol)?;
+                if matches!(msg, ServerMsg::Snapshot(_)) {
+                    totals.snapshot_bytes += size;
+                    totals.full_snapshot_bytes +=
+                        encode_server(&msg).map_or(0, |full| full.len() as u64);
+                }
                 self.accept_server(msg, catalog, end, totals).await
             }
             Message::Ping(_) => {

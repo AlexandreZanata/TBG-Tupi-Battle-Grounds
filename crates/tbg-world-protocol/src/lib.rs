@@ -29,9 +29,11 @@ pub use market::{
     MarketResult, MarketView,
 };
 mod codec;
+mod delta;
 mod reward;
 mod server;
 mod stable;
+mod stream;
 mod vault;
 mod workshop;
 pub use workshop::{
@@ -61,6 +63,7 @@ pub use stable::{
     INSTANCE_ACTIVE, INSTANCE_SADDLED, MAX_STABLE_ROWS, MountExperience, MountInstanceRow,
     StableView,
 };
+pub use stream::{ServerDecoder, SnapshotEncoder};
 pub use view::{ClientSequence, ClientView};
 
 /// Development characters can use their saved local appearance; lower bits always identify the actor to peers.
