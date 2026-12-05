@@ -103,10 +103,16 @@ artisan rule grants a narrow update path for groomable fields (hair, beard, pain
 
 - `EntityRow.appearance` gains ordinal 3, `CUSTOM`: the look comes from an appearance notice.
 - `ServerMsg::Appearance` carries `{entity, revision u32, recipe [u8; 48]}`. The server sends it when a
-  custom-look entity first appears in a session's view and when its revision changes, at most eight per
-  tick per session, and forgets what a session saw when it reconnects.
-- The client caches recipes by entity and revision and baked looks by recipe; snapshots never carry
-  recipe bytes.
+  custom-look entity first appears in a session's view and when its revision changes, at most eight
+  per tick per session, outside the reliable queue's own capacity.
+- The server forgets what a session saw on every `RegionBegin` (reconnection, region change and hot
+  handoff alike), so each new view gets its notices again. It remembers at most 512 sent looks per
+  session and forgets the oldest past that.
+- The client keeps pending notices apart from its 16-slot reliable inbox, newest revision per entity,
+  at most 1024, and drops them on `RegionBegin`. Its appearance book holds at most 4096 recipes and
+  never goes back a revision.
+- A look recorded while its explorer is in the world appears from the next admission.
+- The client caches baked looks by recipe; snapshots never carry recipe bytes.
 
 ## Consequences
 
