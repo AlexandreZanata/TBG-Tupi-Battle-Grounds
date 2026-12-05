@@ -53,6 +53,7 @@ mod orders;
 mod pose_order;
 mod presentation;
 mod profiling;
+mod ranch;
 mod riders;
 mod roster;
 mod scene;
@@ -358,6 +359,7 @@ pub fn run(
                 autofarm::setup,
                 stable::setup,
                 city::setup,
+                ranch::inspect_setup,
                 vault::setup,
                 market::setup,
                 workshop::setup,
@@ -378,6 +380,15 @@ pub fn run(
         )
         // Retire counter actors before the asset systems inspect their sockets and mesh children.
         .add_systems(PreUpdate, city::dress)
+        .init_resource::<ranch::Ranch>()
+        .add_systems(
+            PreUpdate,
+            (ranch::refresh, (ranch::exhibits, ranch::hands)).chain(),
+        )
+        .add_systems(
+            Update,
+            (ranch::inspect.after(city::route), ranch::inspect_card).chain(),
+        )
         .add_systems(Update, city::route.before(map::input))
         .add_systems(
             Update,

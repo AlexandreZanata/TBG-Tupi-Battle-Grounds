@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Stage a city-counter demo on a disposable loopback world: two explorers at the Resource
 # Market (ECO02, default), the Frontier Forge (ECO03) or an ECO07 establishment (tannery,
-# sawmill, quarry, mine), the first carrying what a hunt or an order needs, and a dev authority.
-# Usage: scripts/origins-market-demo.sh SERVER CONTENT STAGE_DIR [market|forge|tannery|sawmill|quarry|mine]
+# sawmill, quarry, mine) or the Grand Frontier Ranch promenade (ADR-0051), the first carrying
+# what a hunt or an order needs, and a dev authority.
+# Usage: scripts/origins-market-demo.sh SERVER CONTENT STAGE_DIR [market|forge|tannery|sawmill|quarry|mine|ranch]
 # STAGE_DIR receives a.key, b.key, endpoint and ready; touch STAGE_DIR/stop to end the world.
 set -euo pipefail
 umask 077
@@ -24,8 +25,15 @@ case $scene in
     sawmill) region=outer-forest at_x=-3400 at_z=1700 bag="(10, 'metal_fittings', 4), (11, 'cut_stone', 12), (12, 'capybara_pelt', 4)" ;;
     quarry) region=river-basin at_x=-2250 at_z=200 bag="(10, 'wood', 12), (11, 'fiber_rope', 4), (12, 'charcoal', 8)" ;;
     mine) region=ancient-highlands at_x=-3150 at_z=1900 bag="(10, 'treated_wood', 8), (11, 'plant_resin', 6), (12, 'fiber_rope', 4), (13, 'dinosaur_hide', 2)" ;;
+    # Between the raptor and ankylosaurus pens, facing the counter down the promenade.
+    ranch) at_x=0 at_z=-6300 bag="(10, 'wood', 4)" ;;
     *) echo "unknown scene $scene" >&2; exit 2 ;;
 esac
+# TBG_DEMO_AT="X Z" moves both explorers elsewhere in the scene's region (capture viewpoints).
+if [[ -n ${TBG_DEMO_AT:-} ]]; then
+    read -r at_x at_z <<<"$TBG_DEMO_AT"
+    [[ $at_x =~ ^-?[0-9]+$ && $at_z =~ ^-?[0-9]+$ ]] || { echo "bad TBG_DEMO_AT" >&2; exit 2; }
+fi
 read -r game ops < <(python3 - <<'PY'
 import socket
 with socket.socket() as a, socket.socket() as b:

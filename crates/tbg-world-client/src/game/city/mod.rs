@@ -56,6 +56,10 @@ pub(in crate::game) struct ServiceContext {
     pub(in crate::game) reputation: Reputation,
 }
 impl ServiceContext {
+    /// Whether the explorer stands at a counter or a working farmer, which takes the G key.
+    pub(in crate::game) fn engaged(&self) -> bool {
+        self.near.is_some()
+    }
     pub(in crate::game) fn close(&mut self) {
         self.open = false;
         self.tab = 0;

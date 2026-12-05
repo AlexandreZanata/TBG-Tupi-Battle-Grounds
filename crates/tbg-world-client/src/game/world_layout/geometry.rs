@@ -37,6 +37,15 @@ pub(super) fn paths(region: &RegionDefinition, catalog: &Catalog) -> Vec<Vec<Vec
             .filter_map(|s| region.settlement_place(s))
             .map(|p| p.position()),
     );
+    // ADR-0051: worn trails lead to the promenade beside every exhibit's viewing point.
+    goals.extend(
+        region
+            .ranch()
+            .into_iter()
+            .flat_map(|ranch| ranch.pens())
+            .flat_map(|pen| pen.slots())
+            .filter_map(|slot| promenade(region, slot.position(), slot.inspection_point())),
+    );
     // Older buildings without a service keep their original porch spur.
     for structure in region.structures() {
         if structure.kind() == StructureKind::Building
@@ -67,6 +76,20 @@ pub(super) fn paths(region: &RegionDefinition, catalog: &Catalog) -> Vec<Vec<Vec
                 .collect()
         })
         .collect()
+}
+
+/// The first point out from a viewing point, away from its animal, wide enough for a mounted
+/// trail; viewing points themselves stand at the fence.
+fn promenade(region: &RegionDefinition, animal: Position, view: Position) -> Option<Position> {
+    let (dx, dz) = (view.x_cm - animal.x_cm, view.z_cm - animal.z_cm);
+    let (sx, sz) = if dx.abs() > dz.abs() {
+        (dx.signum(), 0)
+    } else {
+        (0, dz.signum())
+    };
+    (0..=8)
+        .map(|i| Position::new(view.x_cm + sx * 50 * i, view.z_cm + sz * 50 * i))
+        .find(|p| region.is_walkable(*p, 150))
 }
 
 pub(super) fn pads(region: &RegionDefinition) -> Vec<Rect> {

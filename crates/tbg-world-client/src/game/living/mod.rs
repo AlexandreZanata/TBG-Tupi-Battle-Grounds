@@ -160,6 +160,39 @@ impl Living {
         );
     }
 
+    /// A ranch animal on display or a ranch worker (ADR-0051): the residents' seeded breathing
+    /// and incidental gestures while it stands, a walking breath while it moves.
+    pub(in crate::game) fn on_display(
+        &mut self,
+        key: u64,
+        (yaw, moving): (f32, bool),
+        distance: f32,
+        dt: f32,
+        binding: Option<&AnimationBinding>,
+    ) {
+        self.adopt((u64::MAX - 1, key), false);
+        let tier = AnimLodTier::classify(false, distance);
+        let activity = Activity {
+            alive: true,
+            resting: !moving && tier != AnimLodTier::Far,
+            effort: if moving { Effort::Walk } else { Effort::Rest },
+            yaw,
+            tier,
+            ..default()
+        };
+        self.step(
+            activity,
+            0,
+            &|name| binding.is_some_and(|b| b.node(name).is_some()),
+            dt.min(0.1),
+        );
+    }
+
+    /// Open the jaw for the vocal call the presentation just queued.
+    pub(in crate::game) fn voice(&mut self) {
+        self.call = CALL_SECONDS;
+    }
+
     /// An authored state the idle schedule wants blended over idle: name, weight and time.
     pub(in crate::game) fn clip(&self) -> Option<(&'static str, f32, f32)> {
         self.schedule.clip(BOOK.profile(self.profile))

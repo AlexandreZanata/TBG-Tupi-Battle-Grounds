@@ -1,0 +1,61 @@
+//! Grand Frontier Ranch presentation (ADR-0051): representative animals in the open pens,
+//! decorative workers on their authored rounds and the exhibit inspection card.
+//!
+//! Client-only. None of these bodies exists on the server: they cannot be attacked, pushed,
+//! captured or targeted, give no experience or loot, and nothing here sends an intention. The
+//! commercial stage will bind the slots to real stock through the settlement service.
+
+mod exhibits;
+mod hands;
+mod inspect;
+mod roam;
+mod rounds;
+mod site;
+
+use bevy::prelude::*;
+use tbg_world_core::RegionId;
+
+use super::{ClientStatus, GameCatalog, GameFrame, settings::quality::Detail};
+
+pub(super) use exhibits::update as exhibits;
+pub(super) use hands::update as hands;
+pub(super) use inspect::{paint as inspect_card, route as inspect, setup as inspect_setup};
+
+/// The ranch of the region the explorer stands in, rebuilt when the region changes.
+#[derive(Resource, Default)]
+pub(in crate::game) struct Ranch {
+    region: Option<RegionId>,
+    site: Option<site::Site>,
+}
+
+pub(super) fn refresh(frame: Res<GameFrame>, catalog: Res<GameCatalog>, mut ranch: ResMut<Ranch>) {
+    let region = frame
+        .region_id
+        .filter(|_| frame.status == ClientStatus::Active);
+    if region == ranch.region {
+        return;
+    }
+    ranch.region = region;
+    ranch.site = region
+        .and_then(|id| catalog.0.region_by_id(id))
+        .and_then(|r| site::site(r, &catalog.0));
+}
+
+/// The local explorer's ground position in metres.
+fn explorer(frame: &GameFrame) -> Option<Vec2> {
+    frame
+        .entities
+        .iter()
+        .find(|e| e.local)
+        .map(|p| Vec2::new(p.x_cm, p.z_cm) * 0.01)
+}
+
+/// Most animals and workers drawn at once for a graphics profile.
+fn caps(detail: Detail) -> (usize, usize) {
+    match detail {
+        Detail::Low => (3, 2),
+        Detail::Medium => (5, 3),
+        Detail::High => (7, 5),
+        Detail::Ultra => (9, 5),
+    }
+}

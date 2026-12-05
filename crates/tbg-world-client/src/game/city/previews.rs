@@ -53,6 +53,11 @@ pub(super) fn samples(service: &str, tab: &str, l: Locale) -> Vec<Sample> {
         ("frontier_forge", _) => items(l, &["animal_bone", "frontier_armor", "frontier_weapon"]),
         ("mount_artisan" | "mount_stable", "armor") => Vec::new(),
         ("mount_artisan" | "mount_stable", "accessories") => Vec::new(),
+        ("grand_ranch", "exhibits") => vec![
+            sample("ui/icons/raptor_forest.png", "Raptor"),
+            sample("ui/icons/carnotaurus_forest.png", "Carnotaurus"),
+            sample("ui/icons/ankylosaurus_moss.png", "Ankylosaurus"),
+        ],
         ("mount_artisan" | "mount_stable", "skins") => vec![
             sample(
                 "ui/icons/carnotaurus_crimson.png",
@@ -97,6 +102,19 @@ pub(super) fn samples(service: &str, tab: &str, l: Locale) -> Vec<Sample> {
 /// Explain the selected future capability without projecting a balance, price, queue or outcome.
 pub(super) fn purpose(service: &str, tab: &str, l: Locale) -> &'static str {
     let (pt, en) = match (service, tab) {
+        // ADR-0051: the ranch shows its animals now; trade and breeding open in later stages.
+        ("grand_ranch", "exhibits") => (
+            "Visite os currais: cada exemplar tem uma placa e um ponto de observação junto à cerca.",
+            "Visit the pens: every animal has a plaque and a viewing point by the fence.",
+        ),
+        ("grand_ranch", "mount_trade") => (
+            "A compra e a venda de montarias criadas aqui abrirão em uma próxima etapa.",
+            "Buying and selling mounts raised here will open in a later stage.",
+        ),
+        ("grand_ranch", "breeding") => (
+            "O berçário está reservado para a futura criação de montarias.",
+            "The nursery is reserved for future mount breeding.",
+        ),
         ("resource_market", "buy") => (
             "Consulte materiais do comércio da fronteira.",
             "Browse goods from frontier merchants.",

@@ -1,7 +1,8 @@
 //! Positioned work sounds at the productive establishment nearest the player (ADR-0050): saw
 //! and axe at the sawmill, chisels at the quarry, picks and the ore cart at the mine, hide
-//! scraping at the tannery and the loom at the fiber workshop. Purely presentational: the
-//! server decides production and never simulates a stroke.
+//! scraping at the tannery and the loom at the fiber workshop; hay forks, water buckets and a
+//! fence mallet at the Grand Frontier Ranch (ADR-0051). Purely presentational: the server
+//! decides production and never simulates a stroke.
 
 use crate::game::{
     ClientStatus, GameCatalog, GameFrame,
@@ -15,7 +16,7 @@ const REACH_M: f32 = 26.0;
 const GAIN: f32 = 0.85;
 
 /// Structure asset, sound entity key and the events it takes turns playing.
-const SITES: [(&str, &str, &[&str]); 5] = [
+const SITES: [(&str, &str, &[&str]); 6] = [
     (
         "wild_forest_sawmill_a",
         "work-sawmill",
@@ -29,6 +30,11 @@ const SITES: [(&str, &str, &[&str]); 5] = [
     ),
     ("city_frontier_tannery_a", "work-tannery", &["scrape"]),
     ("city_fiber_workshop_a", "work-fibers", &["loom"]),
+    (
+        "city_grand_ranch_hall_a",
+        "work-ranch",
+        &["pitchfork", "bucket", "pitchfork", "mallet"],
+    ),
 ];
 
 #[derive(Default)]

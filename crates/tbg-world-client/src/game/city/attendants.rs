@@ -25,9 +25,11 @@ fn gear(id: &str) -> Option<(&'static str, &'static str)> {
         "explorer_lodge" | "expedition_center" | "ancestral_museum" => {
             Some(("back", "bag_explorer_pack"))
         }
-        "resource_market" | "player_market" | "mount_artisan" | "frontier_apothecary" => {
-            Some(("hip", "bag_hunter_satchel"))
-        }
+        "resource_market"
+        | "player_market"
+        | "mount_artisan"
+        | "frontier_apothecary"
+        | "grand_ranch" => Some(("hip", "bag_hunter_satchel")),
         id if TENDED.contains(&id) => Some(("hip", "bag_hunter_satchel")),
         "training_ground" => Some(("back", "arco_longo_ipe")),
         _ => None,
