@@ -30,14 +30,29 @@ pub(in crate::game) fn seconds(l: Locale, ticks: u16) -> String {
     }
 }
 
+/// A range: whole metres as they are, anything else with one decimal ("7,5 m"), so a
+/// 7.5 m weapon never reads as 8 m.
+pub(in crate::game) fn metres(l: Locale, range_cm: i64) -> String {
+    let text = if range_cm % 100 == 0 {
+        format!("{} m", range_cm / 100)
+    } else {
+        format!("{:.1} m", range_cm as f32 / 100.)
+    };
+    if l == Locale::PtBr {
+        text.replace('.', ",")
+    } else {
+        text
+    }
+}
+
 /// "Dano 10 · Alcance 14 m · Cadência 1,1 s · Recarga 0,7 s".
 pub(super) fn profile(l: Locale, s: &WeaponStats) -> String {
     format!(
-        "{} {}  ·  {} {:.0} m  ·  {} {}  ·  {} {}",
+        "{} {}  ·  {} {}  ·  {} {}  ·  {} {}",
         tr(l, "Dano", "Damage"),
         s.damage,
         tr(l, "Alcance", "Range"),
-        s.range_cm as f32 / 100.,
+        metres(l, i64::from(s.range_cm)),
         tr(l, "Cadência", "Cadence"),
         seconds(l, s.cooldown_ticks),
         tr(l, "Recarga", "Reload"),

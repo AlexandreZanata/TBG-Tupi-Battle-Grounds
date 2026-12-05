@@ -48,18 +48,18 @@ pub(super) fn paint(
     if let Some(weapon) = entry.weapon().and_then(|id| WEAPONS.get(usize::from(id))) {
         ui.image(panel, weapon.profile_path, abs(9., 28., 94., 46.));
         if let Some(catalog_weapon) = catalog.0.mount().weapon_by_id(weapon.id) {
-            let (damage, range_m, reload) = card.map_or_else(
+            let (damage, range_cm, reload) = card.map_or_else(
                 || {
                     (
                         catalog_weapon.damage_hp(),
-                        catalog_weapon.range_cm() as f32 / 100.,
+                        i64::from(catalog_weapon.range_cm()),
                         catalog_weapon.reload_ticks(),
                     )
                 },
                 |card| {
                     (
                         card.stats.damage,
-                        card.stats.range_cm as f32 / 100.,
+                        i64::from(card.stats.range_cm),
                         card.stats.reload_ticks,
                     )
                 },
@@ -67,9 +67,10 @@ pub(super) fn paint(
             ui.line(
                 panel,
                 format!(
-                    "{} {damage}  ·  {} {range_m:.0} m",
+                    "{} {damage}  ·  {} {}",
                     tr(l, "Dano", "Damage"),
-                    tr(l, "Alcance", "Range")
+                    tr(l, "Alcance", "Range"),
+                    crate::game::workshop::metres(l, range_cm)
                 ),
                 13.,
                 PAPER,
