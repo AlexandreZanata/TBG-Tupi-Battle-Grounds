@@ -16,6 +16,9 @@ use crate::{Facing, Position};
 const UNIT: i64 = 1_000;
 const FALLBACK_PASSES: usize = 3;
 const MAX_SWEEP_SAMPLES: i64 = 4;
+/// A yielding body pressing into another slides along its surface by up to this share of
+/// its own step, as MOTION08's tangent slide did, instead of stopping dead against a flank.
+const SLIDE_PERMILLE: i64 = 820;
 
 /// How one body answers contact this tick, resolved from its catalog profile and state.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -263,8 +266,53 @@ impl ContactSolver {
             self.push(step, first, towards, left, second);
         }
         if fresh {
+            self.slide(step, i, j, normal);
+            self.slide(step, j, i, neg(normal));
             self.friction(step, (i, j), normal, depth);
         }
+    }
+
+    /// A mover pressing into a body that holds it keeps sliding along that body's surface.
+    /// Only the side that yields (at least half the pair's weight) slides; it continues the
+    /// way it was already sliding, or goes round on the side it stands, so two walkers
+    /// meeting head-on pass each other.
+    fn slide<F: FnMut(Position, Position, i32) -> bool>(
+        &mut self,
+        step: &mut Step<'_, F>,
+        body: usize,
+        other: usize,
+        away: (i64, i64),
+    ) {
+        let (own, weight, partner) = (
+            self.work[body].own,
+            self.work[body].weight,
+            self.work[other].weight,
+        );
+        let into = -(own.0 * away.0 + own.1 * away.1) / UNIT;
+        if into <= 0 || weight * 2 < weight + partner {
+            return;
+        }
+        let tangent = (-away.1, away.0);
+        let natural = (own.0 * tangent.0 + own.1 * tangent.1) / UNIT;
+        let extra = length(own) * SLIDE_PERMILLE / UNIT - natural.abs();
+        if extra <= 0 {
+            return;
+        }
+        // Head-on: go round on the side the body already stands, measured from the middle
+        // of the other's volume (the shorter way round a long trunk), else keep right.
+        let at = self.work[body].at;
+        let hull = self.work[other].placed.bounds();
+        let center = ((hull.min_x + hull.max_x) / 2, (hull.min_z + hull.max_z) / 2);
+        let side = tangent.0 * (at.0 - center.0) + tangent.1 * (at.1 - center.1);
+        let sign = [natural.signum(), side.signum(), 1]
+            .into_iter()
+            .find(|&sign| sign != 0)
+            .unwrap_or(1);
+        let wanted = (
+            round_div(tangent.0 * sign * extra, UNIT),
+            round_div(tangent.1 * sign * extra, UNIT),
+        );
+        self.shift(step, body, wanted, other);
     }
 
     /// Move a body `amount` cm along a unit normal; returns how far it really went along it.

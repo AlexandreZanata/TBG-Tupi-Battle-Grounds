@@ -87,12 +87,14 @@ Replaces MOTION08 circles between living bodies when `content/physics/bodies.jso
   | Ancestral Brontosaurus | 15,000 kg | | 2 cm |
   | Service NPC | 75–85 kg | 300 ‰ mobility | |
 
-  A ridden mount adds the rider's 80 kg. A parked mount moves at 40 % of its mobility. Mass never decreases with Evolution, and genes never change any of these values.
+  A ridden mount adds the rider's 80 kg. A parked mount is anchored (0 % mobility), so nobody can drag someone else's mount away. Mass never decreases with Evolution, and genes never change any of these values.
 - **Solver.**
   - Broad-phase cell 256 cm.
   - 3 iterations with early exit, 2 cm skin.
   - Push boost up to 3× by mass ratio.
   - No bounce, sliding allowed, never through walls, never through bodies.
+  - A yielding body pressing into another slides along its surface at up to 82 % of its step, so walkers sidestep each other and round a parked mount as they did under MOTION08.
+  - Fauna still steer around bodies, measured on contact volumes.
 - **Pushing is not combat.** A push never damages, never counts as an attack or a crime, never changes facing and never sends anyone through a passage.
 - **Service NPCs** may be nudged up to 60 cm off their work path and recover 2 cm per tick.
 - **Chokepoints.** Explorers stay ghosts in passages, the stable yard and arrival pads, so nobody can block them.

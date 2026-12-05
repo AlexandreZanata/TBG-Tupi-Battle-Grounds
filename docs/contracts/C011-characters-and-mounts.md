@@ -123,7 +123,7 @@ With Dynamic Body Contact:
 
 - A mounted or dismounting explorer is one body: the ridden form's contact capsules, with the form's mass plus the rider's.
 - An explorer on foot is the rider's 20 cm circle.
-- A parked mount keeps its form's capsules at 40 % mobility.
+- A parked mount keeps its form's capsules and is anchored (mobility 0): others slide around it and nobody can drag it away.
 - While a rider mounts or dismounts, the rider and the parked mount being mounted have mobility 0, so the saddle animation stays aligned.
 - A disconnected rider in grace has no body.
 - Explorers in passages, the stable yard and near arrival pads are ghosts.

@@ -86,6 +86,47 @@ impl RegionState {
         Some(crate::contact::separation(&placed, &against).gap_cm)
     }
 
+    /// ADR-0044 steering courtesy for fauna: would `own` standing at `next` come within the
+    /// gap of another live body's contact volume (`animal_gap_cm` from animals,
+    /// `other_gap_cm` from anyone else), and closer than it stood at `before`? Animals
+    /// still walk around bodies; the contact pass resolves only what touches anyway.
+    pub(super) fn crowds_body(
+        &self,
+        own: EntityHandle,
+        (before, next): (MovePose, MovePose),
+        (animal_gap_cm, other_gap_cm): (i32, i32),
+    ) -> bool {
+        let Ok(body) = self.entity(own) else {
+            return false;
+        };
+        let Some(rules) = self.contact.as_ref() else {
+            return false;
+        };
+        let reach = rules
+            .profile(&body.content_key)
+            .map_or(body.profile.half_extent_cm(), |profile| {
+                profile.body.reach_cm()
+            })
+            + crate::content::MAX_BODY_REACH_CM
+            + animal_gap_cm.max(other_gap_cm);
+        self.spatial.nearby(next.position, reach).any(|other| {
+            let Ok(entity) = self.entity(other) else {
+                return false;
+            };
+            let disconnected = entity.character().is_ok_and(|actor| actor.lease.is_none());
+            if other == own || entity.vitals.hp == 0 || disconnected {
+                return false;
+            }
+            let gap = i64::from(if entity.is_animal() {
+                animal_gap_cm
+            } else {
+                other_gap_cm
+            });
+            let ahead = self.contact_gap(body, next, entity).unwrap_or(i64::MAX);
+            ahead < gap && ahead < self.contact_gap(body, before, entity).unwrap_or(i64::MAX)
+        })
+    }
+
     /// C012-I01 measured on contact volumes: a body that the solver holds at another's
     /// surface is still within any reach that covers the gap. This only adds to the
     /// footprint-circle reach, so no strike that reached before is lost (ADR-0044).

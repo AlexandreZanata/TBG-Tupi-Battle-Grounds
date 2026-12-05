@@ -3,7 +3,7 @@
 use std::collections::BTreeSet;
 
 use super::definition::{CreatureDefinition, MountDefinition, RegionDefinition};
-use super::physics::{BodyEntry, ContactTuning, PhysicsDefinition};
+use super::physics::{BodyEntry, ContactTuning, MAX_BODY_REACH_CM, PhysicsDefinition};
 use super::{CatalogError, CatalogErrorClass as Error, FARMER_IDS};
 
 const MAX_MASS_KG: u32 = 100_000;
@@ -11,7 +11,6 @@ const MAX_RESISTANCE_PERMILLE: u16 = 950;
 const MAX_PUSH_CM_PER_TICK: u16 = 40;
 const RADIUS_CM: std::ops::RangeInclusive<i32> = 5..=250;
 const MAX_AXIS_CM: i32 = 900;
-const MAX_REACH_CM: i32 = 1_000;
 
 /// Every living definition key of the catalog: the profiles must cover exactly these.
 fn living_keys<'a>(
@@ -99,7 +98,7 @@ fn validate_entry(entry: &BodyEntry, service: bool) -> Result<(), CatalogError> 
         })
         && entry
             .profile()
-            .is_some_and(|profile| profile.body.reach_cm() <= MAX_REACH_CM);
+            .is_some_and(|profile| profile.body.reach_cm() <= MAX_BODY_REACH_CM);
     if !shaped {
         return Err(fail(Error::InvalidGeometry, "bodies.body", &entry.key));
     }

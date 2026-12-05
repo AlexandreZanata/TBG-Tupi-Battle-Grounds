@@ -10,6 +10,8 @@ use crate::contact::{BodyShape, Capsule, MAX_CAPSULES, SolverTuning};
 
 /// Every living key of the shipped catalog fits with room for new species.
 pub(super) const MAX_BODIES: usize = 64;
+/// No contact volume reaches farther than this from its body's centre (validated).
+pub(crate) const MAX_BODY_REACH_CM: i32 = 1_000;
 
 /// Which body blocking the region runs.
 #[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq)]

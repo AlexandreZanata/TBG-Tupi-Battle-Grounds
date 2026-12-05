@@ -87,7 +87,7 @@ Rules that hold for every profile:
 ## Algorithm
 
 1. **Snapshot.** At the start of the tick the region records every live body's pose and riding state.
-2. **Proposals.** Players, riding, the creature, fauna and farmers move against static geometry only.
+2. **Proposals.** Players, riding, the creature and farmers move against static geometry only. Fauna also steer around bodies, measured on contact volumes: no step that brings an animal within 10 cm of another animal or 4 cm of anyone else, and closer than it was.
    - A body that appeared or changed riding state starts where it is, as a teleport.
    - Mounting and dismounting bodies are locked.
    - Explorers in passages, the stable yard and near arrival pads are ghosts.
@@ -97,6 +97,7 @@ Rules that hold for every profile:
 4. **CCD.** Fast pairs are sub-sampled and pulled back to their first touch.
 5. **Iterations.** Up to 3, ending early when no pair overlaps. For each pair in order:
    - the overlap is split by weight, `mobility × (1000 − resistance) / mass`;
+   - on a pair's first touch, the yielding body slides along the other's surface by up to 82 % of its own step, on the side it is already offset to, then friction applies;
    - each body's share is capped by its own step plus `max_push × mobility × min(partner mass / own mass, 3)`;
    - leftovers go to the other body;
    - a push moves along each axis only where static geometry allows, halving toward the wall.
@@ -163,10 +164,10 @@ With 60 clustered explorers, a Dynamic Body Contact step is faster than MOTION08
 
 - **Facings.** There are eight facings (C007). Diagonal contacts round to whole centimetres per axis and settle up to 5 cm wider.
 - **2D only.** Contact has no height: necks and tails above riders are left out, and nothing is stepped over.
-- **Flat flanks.** A walker pressing straight into a flat flank stops; any sideways input slides along it.
+- **Sliding, not stopping.** A walker pressing straight into a body slides along it at up to 82 % of its step. Walkers sidestep each other and round parked mounts, as under MOTION08; holding someone in place needs a blocker that keeps stepping into their path.
 - **Bounded pushes.** Deep overlaps clear over several ticks. Spawns and teleports are placed clear of bodies by their own rules (multi-ring dismount, spawn pads).
 - **Prediction.** The client holds other bodies where the last snapshot showed them, so a fast-moving pusher can still cause a small correction. It glides over two ticks.
-- **Parked mounts in prediction.** The client cannot tell a parked mount from a ridden one except by its rider hint, so the predicted share against a parked mount may differ slightly from the server's.
+- **Parked mounts in prediction.** The client tells a parked mount from a ridden one by its rider hint only; with parked mounts anchored, both sides treat it as immovable.
 
 ## Abuse protections
 
@@ -177,6 +178,7 @@ With 60 clustered explorers, a Dynamic Body Contact step is faster than MOTION08
 - **Service NPCs.** A farmer stays within 60 cm of its work path and recovers 2 cm per tick. Contract c6 asserts it.
 - **Disconnected riders** in grace have no body, so they cannot be used as walls.
 - **Mounting and dismounting** bodies are locked, so nobody can shove a rider out of the saddle animation.
+- **Parked mounts are anchored** (`parked_mobility_permille: 0`), so nobody can drag another explorer's mount away or push it into a passage or a wall.
 - **No genetic advantage.** Profiles depend on species and Evolution form only.
 - **Rollback.** `contact.mode: legacy`, or removing the `physics` catalog entry, restores MOTION08–09.
 

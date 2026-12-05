@@ -90,17 +90,40 @@ fn run(mut bodies: Vec<ContactBody>, steps: &[(i32, i32)], ticks: usize) -> Vec<
     bodies
 }
 
+/// Like `run`, also returning the smallest gap between bodies 0 and 1 over every tick.
+fn trace(
+    mut bodies: Vec<ContactBody>,
+    steps: &[(i32, i32)],
+    ticks: usize,
+) -> (Vec<ContactBody>, i64) {
+    let mut closest = i64::MAX;
+    for _ in 0..ticks {
+        bodies = run(bodies, steps, 1);
+        let out: Vec<Resolved> = bodies
+            .iter()
+            .map(|b| Resolved {
+                position: b.start,
+                facing: b.start_facing,
+            })
+            .collect();
+        closest = closest.min(gap(&bodies, &out, 0, 1));
+    }
+    (bodies, closest)
+}
+
 #[test]
-fn two_walkers_meeting_head_on_stop_at_contact_and_share_the_correction() {
-    let out = solve(&[human((0, 0), (0, 11)), human((0, 52), (0, 41))]);
-    assert!((0..=2).contains(&gap(
-        &[human((0, 0), (0, 11)), human((0, 52), (0, 41))],
-        &out,
-        0,
-        1
-    )));
-    // Equal masses split the overlap: each keeps the same share of its step.
-    assert_eq!(out[0].position.z_cm, 52 - out[1].position.z_cm);
+fn two_walkers_meeting_head_on_sidestep_each_other_without_passing_through() {
+    let bodies = vec![human((0, 0), (0, 0)), human((0, 52), (0, 52))];
+    let (after, closest) = trace(bodies, &[(0, 11), (0, -11)], 14);
+    // They touch at their surfaces, never overlap beyond the residual, and slide past.
+    assert!((-2..=2).contains(&closest), "{closest}");
+    assert!(after[0].start.z_cm > after[1].start.z_cm, "{after:?}");
+    // Equal masses: each steps to its own side, by the same amount.
+    assert!(after[0].start.x_cm * after[1].start.x_cm < 0, "{after:?}");
+    assert!(
+        (after[0].start.x_cm + after[1].start.x_cm).abs() <= 2,
+        "{after:?}"
+    );
 }
 
 #[test]
@@ -161,30 +184,24 @@ fn similar_masses_split_and_a_static_wall_is_never_crossed() {
 
 #[test]
 fn lateral_rear_and_diagonal_contacts_follow_the_trunk_not_a_circle() {
-    // Each walker heads straight for the raptor's surface and must stop at it.
+    // Each walker heads straight for the anchored raptor: it meets the capsules' surface
+    // (a footprint circle would hold it farther off), never sinks in, then slides along.
     let cases = [
-        (Facing::North, (120, 0), (-11, 0)), // flank: stops ~46 cm from the axis
-        (Facing::North, (0, -150), (0, 11)), // rear: stops ~80 cm behind
+        (Facing::North, (120, 0), (-11, 0)), // flank: meets it ~46 cm from the axis
+        (Facing::North, (0, -150), (0, 11)), // rear: ~80 cm behind
         (Facing::NorthEast, (200, 200), (-8, -8)), // diagonal: the head's tip
     ];
     for (facing, at, step) in cases {
         let mut bodies = vec![raptor((0, 0), (0, 0), facing), human(at, at)];
         bodies[0].physics.mobility_permille = 0;
-        let after = run(bodies, &[(0, 0), step], 30);
-        let out: Vec<Resolved> = after
-            .iter()
-            .map(|b| Resolved {
-                position: b.start,
-                facing: b.start_facing,
-            })
-            .collect();
-        let surface = gap(&after, &out, 0, 1);
+        let (after, closest) = trace(bodies, &[(0, 0), step], 30);
         // Diagonal pushes round to whole centimetres per axis, so they settle a little wider.
         assert!(
-            (0..=5).contains(&surface),
-            "{facing:?} {surface} {:?}",
+            (-2..=5).contains(&closest),
+            "{facing:?} {closest} {:?}",
             after[1].start
         );
+        assert_eq!(after[0].start, Position::new(0, 0), "{facing:?}: anchored");
     }
 }
 

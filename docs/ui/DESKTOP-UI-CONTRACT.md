@@ -546,7 +546,7 @@ Diagnostic only, off by default: the system returns before drawing anything unti
 
 Living bodies now meet at their visible surfaces, and heavier bodies push lighter ones a few centimetres per tick. All positions stay authoritative. The client shows three things:
 
-- **Prediction.** The local explorer's predicted steps run the shared contact solver against the bodies of the last snapshot. Walking into another body stops or slides at its surface, with no overshoot and snap-back. Authoritative corrections up to 60 cm glide over two ticks.
+- **Prediction.** The local explorer's predicted steps run the shared contact solver against the bodies of the last snapshot. Walking into another body slides along its surface, with no overshoot and snap-back; a parked mount is anchored and is rounded, never pushed. Authoritative corrections up to 60 cm glide over two ticks.
 - **Contact reactions.** A body carried sideways or backwards by a push leans into a short weight shift and a critically damped spring brings it back to balance.
   - The lean is at most 4° of roll and 3° of pitch, scaled by intensity and direction.
   - Mounts react at 65 % and animals at 55 % of an explorer on foot; larger Evolution forms react less.
@@ -562,7 +562,7 @@ Shared code: `crates/tbg-world-client/src/game/{contact_reaction,avatar,obstacle
 
 | Affected case | Shared presentation | Linux reference | Windows | Desktop web |
 |---|---|---|---|---|
-| Explorer on foot walking into a parked raptor's flank, head-on and diagonal | Stops at the flank surface (about 46 cm from the spine) without overshoot or snap-back | Captures and videos in `docs/evidence/media/origins-body-contact/` | Pending | Pending (web phase deferred) |
+| Explorer on foot walking into a parked raptor's flank, head-on and diagonal | Meets the flank surface (about 46 cm from the spine), then slides along it without overshoot or snap-back; the raptor does not move | Captures and videos in `docs/evidence/media/origins-body-contact/` | Pending | Pending (web phase deferred) |
 | Mounted explorer shouldering a walker aside | The walker is carried a few cm per tick and leans away, then recovers; the mount barely tilts | Same | Pending | Pending (web phase deferred) |
 | Explorer pushed by a heavy animal (toxodon, colossal) | Visible backward or sideways weight shift at most 4°, recovering in about 0.3 s | Same | Pending | Pending (web phase deferred) |
 | First-person explorer bumped | No view or aim tilt; position glides | Same | Pending | Pending (web phase deferred) |

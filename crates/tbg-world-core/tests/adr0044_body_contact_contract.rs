@@ -154,7 +154,7 @@ fn meadow(catalog: &Catalog) -> Position {
 }
 
 #[test]
-fn c1_explorers_on_foot_meeting_head_on_stop_at_their_surfaces() {
+fn c1_explorers_on_foot_meeting_head_on_touch_at_their_surfaces_and_sidestep() {
     let catalog = load(false);
     let at = meadow(&catalog);
     let mut crowd = Crowd::new(
@@ -166,16 +166,26 @@ fn c1_explorers_on_foot_meeting_head_on_stop_at_their_surfaces() {
     let (a, b) = (crowd.pose(0).position, crowd.pose(1).position);
     crowd.hold(0, 0, 1);
     crowd.hold(1, 0, -1);
+    let mut closest = i64::MAX;
     for _ in 0..40 {
         crowd.step();
         let gap = crowd.gap(&catalog, crowd.actors[0].0, crowd.actors[1].0);
         assert!(gap >= -2, "never pass through: {gap}");
+        closest = closest.min(gap);
     }
     let (end_a, end_b) = (crowd.pose(0).position, crowd.pose(1).position);
-    let gap = crowd.gap(&catalog, crowd.actors[0].0, crowd.actors[1].0);
-    assert!((0..=4).contains(&gap), "they meet at their surfaces: {gap}");
-    assert!(end_a.z_cm < end_b.z_cm, "nobody passes through");
-    // Equal bodies share the correction: each covered the same distance.
+    assert!(
+        (-2..=4).contains(&closest),
+        "they meet at their surfaces: {closest}"
+    );
+    assert!(
+        end_a.z_cm > end_b.z_cm,
+        "they slide past each other: {end_a:?} {end_b:?}"
+    );
+    // Equal bodies share the sidestep: each moved aside as far, to its own side.
+    let (aside_a, aside_b) = (end_a.x_cm - a.x_cm, end_b.x_cm - b.x_cm);
+    assert!(aside_a * aside_b < 0, "{aside_a} {aside_b}");
+    assert!((aside_a + aside_b).abs() <= 2, "{aside_a} {aside_b}");
     assert!(((end_a.z_cm - a.z_cm) - (b.z_cm - end_b.z_cm)).abs() <= 2);
 }
 
@@ -225,9 +235,10 @@ fn c2_a_mounted_explorer_shoulders_a_walker_aside_without_attacking_it() {
     assert_eq!(crowd.attacks, 0, "a push is never an attack");
 }
 
-/// Walk an explorer at its own parked raptor's flank: its final centre offset, the
-/// closest the two centres came, and the deepest contact-volume overlap.
-fn walk_into_flank(catalog: &Catalog) -> (i32, i64, i64) {
+/// Walk an explorer at its own parked raptor's flank: its smallest centre offset while
+/// alongside the raptor's torso (and whether it then slid past the torso), the closest the
+/// two centres came, and the deepest contact-volume overlap.
+fn walk_into_flank(catalog: &Catalog) -> ((i32, bool), i64, i64) {
     let at = meadow(catalog);
     let mut crowd = Crowd::new(catalog, "outer-forest", &[at]);
     crowd.dismount_all(catalog);
@@ -235,6 +246,7 @@ fn walk_into_flank(catalog: &Catalog) -> (i32, i64, i64) {
     crowd.hold(0, -1, 0);
     let mut deepest = i64::MAX;
     let mut closest = i64::MAX;
+    let mut alongside = i32::MAX;
     let parked = crowd
         .world
         .region(crowd.region)
@@ -252,18 +264,27 @@ fn walk_into_flank(catalog: &Catalog) -> (i32, i64, i64) {
         let distance =
             (i64::from(a.x_cm - b.x_cm).pow(2) + i64::from(a.z_cm - b.z_cm).pow(2)).isqrt();
         closest = closest.min(distance);
+        if (a.z_cm - b.z_cm).abs() <= TORSO_SPAN_CM {
+            alongside = alongside.min(a.x_cm - b.x_cm);
+        }
     }
-    let offset = crowd.pose(0).position.x_cm - crowd.view(parked).0.position.x_cm;
-    (offset, closest, deepest)
+    let (end, mount) = (crowd.pose(0).position, crowd.view(parked).0.position);
+    let slid = (end.z_cm - mount.z_cm).abs() > TORSO_SPAN_CM;
+    ((alongside, slid), closest, deepest)
 }
 
+/// Rider centres within this of the raptor's centre, along its spine, face its torso.
+const TORSO_SPAN_CM: i32 = 30;
+
 #[test]
-fn c3_a_walker_stops_at_a_parked_raptors_flank_not_at_an_invisible_circle() {
+fn c3_a_walker_meets_a_parked_raptors_flank_at_its_surface_then_slides_along() {
     let catalog = load(false);
-    let (offset, _, deepest) = walk_into_flank(&catalog);
-    // Flank radius 26 + rider 20 + skin 2, give or take the raptor's small yield.
-    assert!((44..=52).contains(&offset), "{offset}");
+    let ((alongside, slid), _, deepest) = walk_into_flank(&catalog);
+    // Flank radius 26 + rider 20 + skin 2, not an invisible circle farther out.
+    assert!((44..=52).contains(&alongside), "{alongside}");
     assert!(deepest >= -2, "{deepest}");
+    // Pressing straight in, it slides round the anchored raptor instead of stopping dead.
+    assert!(slid, "it slid along the flank");
 }
 
 #[test]

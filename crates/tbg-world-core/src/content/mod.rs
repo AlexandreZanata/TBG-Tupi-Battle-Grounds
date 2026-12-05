@@ -12,6 +12,7 @@ pub use settlement::{
 };
 mod loader;
 mod physics;
+pub(crate) use physics::MAX_BODY_REACH_CM;
 pub use physics::{
     BodyPhysicsProfile, ContactMode, ContactTuning, PhysicsDefinition, ServiceTether,
 };

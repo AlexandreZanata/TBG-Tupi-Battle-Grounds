@@ -45,7 +45,7 @@ The owner asked for the following:
    - Profiles are per species and form, never per individual: genetic rarity gives no physical advantage.
 4. **One physical set per explorer.** A mounted (or dismounting) explorer is the mount's capsules with the mount's mass plus the rider's mass.
    - A rider or parked mount that is mounting or dismounting has mobility 0, so the animation stays aligned with the saddle.
-   - Parked mounts move at `parked_mobility_permille` of their mobility.
+   - Parked mounts move at `parked_mobility_permille` of their mobility. The catalog sets 0: a parked mount is anchored, so nobody can drag another explorer's mount away, and walkers round it by sliding.
    - A disconnected rider in grace has no body.
 5. **Broad phase: a per-tick uniform grid.** The cell is 256 cm by default. Each body enters every cell its swept bounds cover, grown by its largest push and the skin.
    - A pair is kept only in the cell holding the low corner of the two bounds' intersection. This gives no duplicates and a canonical `(low, high)` order, then a sorted list.
@@ -57,7 +57,7 @@ The owner asked for the following:
    3. **Iterate:** up to `iterations` passes, with an early exit when no pair overlaps. Each pass:
       - splits the overlap by weight, `mobility × (1000 − resistance) / mass`;
       - bounds each push by the body's own step plus `max_push × mobility`, boosted by the partner's mass ratio up to `push_boost_max`;
-      - applies friction on the first touch, then lets bodies slide;
+      - on the first touch, slides the yielding body along the other's surface by up to 82 % of its own step (the remainder of whatever tangential travel it already had), on the side it is already offset to, then applies friction;
       - moves pushed bodies with axis-separated static sweeps, so no push crosses a wall.
    4. **Fallback:** for up to three passes, revert the movers (position and facing) of any pair that ended deeper than it started. A turn that would deepen an overlap is undone.
    5. **Finish:** write each body's resolved pose.
@@ -65,7 +65,7 @@ The owner asked for the following:
    Coincident centres separate on a deterministic axis. Pushes never change facing and never bounce. With the same inputs, the same positions come out.
 7. **One resolver for every authoritative living body.** The region:
    - records each live body's pose at the start of the tick;
-   - lets players, riding, the creature, fauna and farmers propose moves against static geometry only (fauna stop checking other animals in dynamic mode);
+   - lets players, riding, the creature and farmers propose moves against static geometry only, while fauna keep steering around bodies, measured on contact volumes (no step that brings an animal within 10 cm of another animal or 4 cm of anyone else, and closer than it was);
    - runs one `resolve_contacts` pass before combat.
 
    A body that appeared or changed riding state this tick starts where it is (a teleport, not a push). Explorers in anti-blocking zones (passages, the stable yard, ±140 cm of arrival pads) are ghosts, so nobody can wall off a chokepoint.
@@ -88,17 +88,17 @@ The owner asked for the following:
 - A mounted explorer shoulders a walker aside at up to its push budget per tick. A walker barely moves a toxodon.
 - Facings are the eight C007 directions, so diagonal contacts round to whole centimetres per axis and settle up to 5 cm wider.
 - Contact is 2D. Heights are not modelled: the brontosaurus neck is left out because it passes high above riders.
-- A walker pressing straight into a flat flank stops rather than sliding; any sideways input slides.
+- A walker pressing straight into a body slides along its surface, as MOTION08 circles did, so two walkers meeting head-on sidestep each other and an explorer rounds a parked mount. A deliberate block needs the blocker to keep stepping into the walker's path.
 - Fauna no longer keep a 10 cm box gap among themselves in dynamic mode; they keep their contact volumes apart within the solver's 2 cm residual.
 - The contact pass is per-tick scratch state; nothing is persisted or sent on the wire.
 
 ## Verification
 
-- 17 solver, shape and grid unit tests: frontal, lateral, rear and diagonal contacts; walls; tunnelling; coincident centres; determinism.
+- Solver, shape and grid unit tests: frontal, lateral, rear and diagonal contacts; walls; tunnelling; coincident centres; determinism.
 - `tests/adr0044_body_contact_contract.rs` (c1–c7):
-  - c1: walkers meet head-on at their surfaces;
+  - c1: walkers meeting head-on touch at their surfaces and sidestep each other;
   - c2: a mounted explorer shoulders a walker, with no attack;
-  - c3: a flank stop;
+  - c3: a walker meets a parked raptor's flank at its surface, then slides along it;
   - c4: the legacy rollback;
   - c5: determinism;
   - c6: a farmer stays inside its tether;

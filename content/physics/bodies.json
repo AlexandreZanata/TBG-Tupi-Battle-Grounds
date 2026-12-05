@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "bodies",
-  "contact": {"mode": "dynamic", "cell_side_cm": 256, "iterations": 3, "skin_cm": 2, "push_boost_max_permille": 3000, "parked_mobility_permille": 400},
+  "contact": {"mode": "dynamic", "cell_side_cm": 256, "iterations": 3, "skin_cm": 2, "push_boost_max_permille": 3000, "parked_mobility_permille": 0},
   "bodies": [
     {"key": "rider", "mass_kg": 80, "mobility_permille": 1000, "resistance_permille": 200, "friction_permille": 300, "max_push_cm_per_tick": 4, "body": [{"radius_cm": 20, "from_cm": 0, "to_cm": 0}]},
     {"key": "farmer-grower", "mass_kg": 75, "mobility_permille": 300, "resistance_permille": 600, "friction_permille": 500, "max_push_cm_per_tick": 6, "body": [{"radius_cm": 19, "from_cm": 0, "to_cm": 0}], "tether": {"radius_cm": 60, "recovery_cm_per_tick": 2}},
