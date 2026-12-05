@@ -14,7 +14,10 @@ from . import beard as facial_hair, complexion, hair as scalp, head
 FACE_RADIUS = 0.09
 GREY = np.array([0.60, 0.58, 0.55])
 # Cheek paint strength per outfit: the explorer and scout wear urucum stripes, the farm workers a trace.
-PAINT = (0.28, 0.0, 0.24, 0.0, 0.10, 0.0)
+# Outfit 6 (the Living Identity canonical) paints none: paint, freckles, brows and hair are overlay layers.
+PAINT = (0.28, 0.0, 0.24, 0.0, 0.10, 0.0, 0.0)
+# Ear flush of the bare canonical: centre (head angle, height) and radii (radians, metres) on the chart.
+EAR_FLUSH = (np.radians(80.0), 1.645, np.radians(13.0), 0.032)
 
 
 @lru_cache(maxsize=1)
@@ -66,6 +69,13 @@ def _beard(base, relief, rough, x, z, theta, stipple, anatomy, ink, tint):
     return base, relief, rough
 
 
+def _ear_flush(theta, z):
+    """The bare canonical's ear (head angle about 80 degrees, 1.64 m), faded over a third of its size."""
+    reach = np.hypot((np.abs(theta) - EAR_FLUSH[0]) / EAR_FLUSH[2], (z - EAR_FLUSH[1]) / EAR_FLUSH[3])
+    inside = np.clip((1.3 - reach) / 0.3, 0, 1)
+    return inside * inside * (3 - 2 * inside)
+
+
 def _hair_tone(a, anatomy):
     """Hair, brow and stubble pigment, greying from the age of about 50 (recipe `age` 0.55)."""
     hair = np.array([a["hair_" + ch] for ch in "rgb"])
@@ -80,6 +90,7 @@ def paint(u, v, a, anatomy, seed, skin, base, relief, rough, stipple, broad):
     female = anatomy.get("female", 0.0)
     age = anatomy.get("age", 0.35)
     outfit = int(a["outfit"])
+    bare = outfit == 6
     hair, grey = _hair_tone(a, anatomy)
     z = 1.50 + 0.255 * v
     theta = (u - 0.5) * 2 * np.pi
@@ -98,17 +109,21 @@ def paint(u, v, a, anatomy, seed, skin, base, relief, rough, stipple, broad):
     # Ears: thin skin over cartilage reads redder and a little smoother than the cheek.
     ear = np.clip((np.abs(np.sin(theta)) - 0.86) / 0.10, 0, 1) * np.clip((z - 1.622) / 0.008, 0, 1)
     ear *= np.clip((1.712 - z) / 0.010, 0, 1) * (np.cos(theta) > -0.45)
+    if bare:
+        # No hair hides the temple on the bare canonical: flush the ear alone, with a soft rim.
+        ear = _ear_flush(theta, z)
     base = tint(base, 0.24 * ear, skin * np.array([1.12, 0.72, 0.66]))
     rough -= 0.05 * ear
 
     melanin = np.clip((broad + 0.5 * np.sin(u * 90 + v * 63)) * 0.6 + 0.36, 0, 1)
     freckles = np.clip((np.sin(u * 692 + 4 * np.sin(v * 51)) * np.cos(v * 519 + np.sin(u * 91)) - 0.74) * 4, 0, 1)
-    base = tint(base, 0.30 * melanin * freckles * gauss(0.044, 1.639, 0.03, 0.022), skin * (0.69, 0.54, 0.45))
+    base = tint(base, 0.30 * melanin * freckles * gauss(0.044, 1.639, 0.03, 0.022) * (not bare), skin * (0.69, 0.54, 0.45))
     # Sun-worn skin collects broad, uneven lentigines over the cheekbones and temples.
     spots = np.clip((np.sin(u * 211 + 3 * np.sin(v * 37)) * np.cos(v * 173 + 2 * np.sin(u * 53)) - 0.55) * 3, 0, 1)
-    base = tint(base, 0.22 * age * spots * gauss(0.050, 1.660, 0.030, 0.040), skin * (0.70, 0.56, 0.46))
+    base = tint(base, 0.22 * age * spots * gauss(0.050, 1.660, 0.030, 0.040) * (not bare), skin * (0.70, 0.56, 0.46))
 
-    texture = complexion.skin_detail(u, v, front, seed)
+    # The bare identity canonical takes no image input (ART-016-I06): its microtexture is procedural.
+    texture = complexion.procedural_detail(u, v, front, seed) if bare else complexion.skin_detail(u, v, front, seed)
     pores = texture.mean(axis=2)
     base *= 1 + (0.68 - 0.12 * female + 0.10 * age) * texture
     # Oil gathers on the forehead and nose (the T-zone); cheeks and the eye area are drier.
@@ -116,7 +131,7 @@ def paint(u, v, a, anatomy, seed, skin, base, relief, rough, stipple, broad):
     rough += (0.22 - 0.04 * female) * pores - 0.07 * t_zone + 0.03 * gauss(0.045, 1.625, 0.020, 0.020)
     relief += (3.0 - 0.6 * female + 0.8 * age) * pores
 
-    brows = complexion.brow(x, z, front, seed, female)
+    brows = complexion.brow(x, z, front, seed, female) * (not bare)
     # Brows grey later and less than the scalp.
     brow_ink = hair * 1.28 * (1 - 0.4 * grey) + GREY * 0.4 * grey
     base = tint(base, brows, brow_ink)
@@ -125,7 +140,9 @@ def paint(u, v, a, anatomy, seed, skin, base, relief, rough, stipple, broad):
     # Short hairs in small irregular tufts rather than regular combed stripes.
     follicles = 0.44 + 0.22 * np.sin(390 * theta + 620 * (z - edge) + 1.3 * np.sin(91 * theta)) + 0.20 * stipple
     scalp_ink = hair * 1.18 * (1 - 0.55 * grey) + GREY * 0.55 * grey
-    if outfit not in (1, 3, 5):
+    if bare:
+        pass
+    elif outfit not in (1, 3, 5):
         # Fine short hairs graduate from exposed skin into the opaque locks over a few millimetres, sparse
         # at the very edge: a dense painted band under the shell would read as the rim of a cap.
         coverage = np.clip((z - edge + 0.005) / 0.011, 0, 1) ** 1.5 * np.clip((1.76 - z) / 0.01, 0, 1)

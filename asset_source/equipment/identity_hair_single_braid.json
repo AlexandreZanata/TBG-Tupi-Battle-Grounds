@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "id": "identity_hair_single_braid",
+  "template": "identity_module_v1",
+  "seed": 4512,
+  "module": {
+    "kind": 0,
+    "style": 14
+  },
+  "placeholder": false
+}

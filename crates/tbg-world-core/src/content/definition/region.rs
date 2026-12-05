@@ -253,6 +253,21 @@ impl RegionDefinition {
     }
 
     /// Validate a whole single-axis component from the current center.
+    /// Chokepoint safeguard (MOTION08, ADR-0044): passages, arrival pads and the
+    /// Casa da Montaria yard let explorers overlap, so crowds never deadlock there.
+    /// Shared by the server and the client's contact prediction.
+    pub fn in_anti_blocking_zone(&self, at: Position) -> bool {
+        let near_pad = |pad: &Position| {
+            (i64::from(at.x_cm) - i64::from(pad.x_cm)).abs() <= 140
+                && (i64::from(at.z_cm) - i64::from(pad.z_cm)).abs() <= 140
+        };
+        self.passages()
+            .iter()
+            .any(|passage| passage.trigger().contains(at))
+            || self.stable().is_some_and(|stable| stable.contains(at))
+            || self.arrival_positions().iter().any(near_pad)
+    }
+
     pub fn sweep_axis(&self, from: Position, to: Position, half_extent_cm: i32) -> bool {
         if half_extent_cm < 0 || (from.x_cm != to.x_cm && from.z_cm != to.z_cm) {
             return false;

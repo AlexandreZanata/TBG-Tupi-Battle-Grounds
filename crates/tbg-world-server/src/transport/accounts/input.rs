@@ -67,7 +67,8 @@ pub(super) enum Form {
         #[serde(default)]
         character: Option<String>,
     },
-    /// ADR-0035: confirm the permanent human, starter dinosaur and starter weapon.
+    /// ADR-0035: confirm the permanent human, starter dinosaur and starter weapon; ADR-0047:
+    /// with the creator's recipe when the launcher has one.
     Onboard {
         session: String,
         #[serde(default)]
@@ -75,6 +76,15 @@ pub(super) enum Form {
         appearance: String,
         mount: String,
         weapon: String,
+        #[serde(default)]
+        identity: Option<String>,
+    },
+    /// ADR-0047: an existing explorer's one first customization.
+    Identity {
+        session: String,
+        #[serde(default)]
+        character: Option<String>,
+        identity: String,
     },
 }
 fn default_appearance() -> String {
@@ -129,11 +139,26 @@ impl Form {
                 appearance,
                 mount,
                 weapon,
+                identity,
             } => {
                 character.as_deref().map(positive_id).transpose()?;
                 crate::persistence::accounts::appearance_index(appearance)
                     .ok_or(Failure::Invalid)?;
-                if !catalog_key(mount) || !catalog_key(weapon) {
+                if !catalog_key(mount)
+                    || !catalog_key(weapon)
+                    || identity.as_deref().is_some_and(|text| !recipe_hex(text))
+                {
+                    return Err(Failure::Invalid);
+                }
+                session_hash(session)
+            }
+            Self::Identity {
+                session,
+                character,
+                identity,
+            } => {
+                character.as_deref().map(positive_id).transpose()?;
+                if !recipe_hex(identity) {
                     return Err(Failure::Invalid);
                 }
                 session_hash(session)
@@ -225,6 +250,15 @@ fn positive_id(character: &str) -> Result<i64, Failure> {
         .ok()
         .filter(|id| *id > 0)
         .ok_or(Failure::Invalid)
+}
+
+/// ADR-0047: a recipe is exactly 96 lowercase hex digits; the catalog check happens with the
+/// stored catalog binding, inside the account transaction.
+fn recipe_hex(text: &str) -> bool {
+    text.len() == 2 * tbg_world_core::APPEARANCE_BYTES
+        && text
+            .bytes()
+            .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
 }
 
 /// Catalog keys are short lowercase identifiers; the server resolves them itself.

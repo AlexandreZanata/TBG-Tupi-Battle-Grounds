@@ -56,7 +56,7 @@ pub(super) const fn str_for(key: TextKey) -> &'static str {
         TextKey::StableSpeedPrefix => "Spd",
         TextKey::AutoFarmHeader => "AUTO FARM",
         TextKey::AutoFarmActivePrefix => "AUTO:",
-        TextKey::SettingsTitle => "SETTINGS",
+        TextKey::SettingsTitle => "Settings",
         TextKey::SettingsClose => "Close [Esc]",
         TextKey::SettingsLanguage => "Language / Idioma",
         TextKey::SettingsLangAuto => "Auto",
@@ -76,5 +76,8 @@ pub(super) const fn str_for(key: TextKey) -> &'static str {
         TextKey::OnFootTag => "On foot",
         TextKey::FollowingHint => "Following · WASD / Esc to stop",
         TextKey::NearbyPlayersSuffix => "online nearby",
+        TextKey::WeightLabel => "Weight",
+        TextKey::WeightWithRider => "with rider",
+        TextKey::WeightWithMount => "with mount",
     }
 }

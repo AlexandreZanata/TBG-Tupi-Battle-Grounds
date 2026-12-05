@@ -164,6 +164,17 @@ impl Living {
     pub(in crate::game) fn clip(&self) -> Option<(&'static str, f32, f32)> {
         self.schedule.clip(BOOK.profile(self.profile))
     }
+
+    /// How far this breath has filled the chest, times its depth for the current effort (about
+    /// 0..1): what rides on the chest's rise follows it, as a resting weapon's hands do.
+    pub(in crate::game) fn breath(&self) -> f32 {
+        let breathing = &BOOK.profile(self.profile).breathing;
+        let depth = self
+            .breath
+            .intensity(breathing, self.activity.effort)
+            .min(2.0);
+        self.breath.fill() * depth * self.life
+    }
 }
 
 /// Attach a living layer to every rigged body whose family has a profile.

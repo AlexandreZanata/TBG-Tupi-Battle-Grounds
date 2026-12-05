@@ -5,13 +5,15 @@ use bevy::{
     prelude::*,
 };
 
-use super::{AimTracker, Equipped, SEAT, SeatedRider};
+use super::{AimTracker, Equipped, SeatedRider, seat_for};
+use crate::appearance::BodyMetrics;
 use crate::assets::{AnimationBinding, AssetInstance, ResolvedSockets};
 use crate::game::{
     avatar::{AvatarState, AvatarTarget},
-    ik::{OffhandTarget, RiderIkState},
+    ik::{Gait, OffhandTarget, RiderIkState},
     locomotion::{Locomotion, apply},
     mount_profile::MountProfile,
+    presentation::profile::{self as weapon_profile, RestSupport},
     scene::{Pooled, WorldCamera},
     secondary_motion::{AnimLodTier, MountMotionState, SecondaryMotion},
     sync::{ACTION_DISMOUNTING, ACTION_MOUNTING, ACTION_RELOAD},
@@ -43,6 +45,7 @@ pub(in crate::game) fn pose(
             &mut SecondaryMotion,
             &mut RiderIkState,
             Option<&AnimationBinding>,
+            Option<&BodyMetrics>,
         ),
         Without<AvatarTarget>,
     >,
@@ -56,6 +59,7 @@ pub(in crate::game) fn pose(
             &mut Transform,
             Option<&mut AimTracker>,
             Option<&mut RiderIkState>,
+            Option<&BodyMetrics>,
         ),
         Without<SeatedRider>,
     >,
@@ -82,7 +86,7 @@ pub(in crate::game) fn pose(
         let Some(human) = equipped.rider_human else {
             continue;
         };
-        let Ok((mut transform, mut rider, mut aim, mut secondary, mut ik, binding)) =
+        let Ok((mut transform, mut rider, mut aim, mut secondary, mut ik, binding, metrics)) =
             riders.get_mut(human)
         else {
             continue;
@@ -91,6 +95,9 @@ pub(in crate::game) fn pose(
         let profile = MountProfile::for_asset_id(instance.id.as_str());
         let lod = AnimLodTier::classify(target.local, state.shown.distance(cam_pos));
         let scale = state.scale.max(0.1);
+        let rest_seat = seat_for(metrics);
+        // Shoulder height over the seat follows a customized body's size.
+        let body = metrics.map_or(1.0, |metrics| metrics.scale);
         rider.idle_time += dt;
 
         if secondary
@@ -124,8 +131,8 @@ pub(in crate::game) fn pose(
         aim.mounted = true;
         aim.target = target.aim_at;
         aim.owner_yaw = state.yaw;
-        aim.origin =
-            state.shown + (Vec3::Y * (profile.base_seat_m + 0.47) + profile.seat_offset) * scale;
+        aim.origin = state.shown
+            + (Vec3::Y * (profile.base_seat_m + 0.47 * body) + profile.seat_offset) * scale;
 
         secondary.active = rider.dismount.is_none();
         secondary.lod = lod;
@@ -154,6 +161,8 @@ pub(in crate::game) fn pose(
         ik.weapon_id = target.weapon_id;
         ik.stroke = locomotion.weapon.stroke();
         ik.profile = Some(profile);
+        ik.gait = gait(locomotion);
+        ik.transition = rider.dismount.is_some();
         ik.leg_target_weight = rider
             .dismount
             .map_or(1.0, |p| 1.0 - super::transition::smooth((p - 0.55) / 0.22));
@@ -164,7 +173,10 @@ pub(in crate::game) fn pose(
             .weapon
             .reload_phase()
             .map(|phase| (target.weapon_id, phase));
-        if aiming_or_shooting || ik.reload.is_some() {
+        if aiming_or_shooting
+            || ik.reload.is_some()
+            || resting_support(&ik, true) == RestSupport::Weapon
+        {
             ik.offhand_target = OffhandTarget::WeaponForend;
             ik.offhand_target_weight = 1.0;
         } else if target.action != ACTION_RELOAD {
@@ -177,19 +189,24 @@ pub(in crate::game) fn pose(
             ik.offhand_target_weight = 0.0;
         }
 
-        *transform = Transform::from_translation((profile.seat_offset - SEAT) / scale)
+        *transform = Transform::from_translation((profile.seat_offset - rest_seat) / scale)
             .with_scale(Vec3::splat(1.0 / scale));
         if rider.dismount.is_some()
             && let Some(ground) = target.rider.landing
             && let Some(seat) = equipped.seat.and_then(|e| globals.get(e).ok())
         {
-            let local =
-                super::transition::root(seat, profile.seat_offset, ground, dismount_progress);
+            let local = super::transition::root(
+                seat,
+                rest_seat,
+                profile.seat_offset,
+                ground,
+                dismount_progress,
+            );
             transform.translation = seat.affine().inverse().transform_point3(local.translation);
         }
     }
 
-    for (target, state, locomotion, equipped, mut transform, aim, ik) in &mut climbers {
+    for (target, state, locomotion, equipped, mut transform, aim, ik, metrics) in &mut climbers {
         let lod = AnimLodTier::classify(target.local, state.shown.distance(cam_pos));
         let aiming_on_foot =
             target.on_foot && target.aim_at.is_some() && target.action != ACTION_MOUNTING;
@@ -208,12 +225,17 @@ pub(in crate::game) fn pose(
             ik.weapon_id = target.weapon_id;
             ik.stroke = locomotion.weapon.stroke();
             ik.profile = None;
+            ik.gait = gait(locomotion);
+            ik.transition = target.action == ACTION_MOUNTING;
             ik.leg_target_weight = 0.0;
             ik.reload = locomotion
                 .weapon
                 .reload_phase()
                 .map(|phase| (target.weapon_id, phase));
-            let on_weapon = aiming_on_foot || ik.reload.is_some();
+            // A two-handed rest carry holds the weapon with both hands.
+            let on_weapon = aiming_on_foot
+                || ik.reload.is_some()
+                || (!ik.transition && resting_support(ik, false) == RestSupport::Weapon);
             ik.offhand_target = if on_weapon {
                 OffhandTarget::WeaponForend
             } else {
@@ -239,7 +261,13 @@ pub(in crate::game) fn pose(
         };
         let profile = MountProfile::for_asset_id(mount.id.as_str());
         let p = locomotion.climb_progress().unwrap_or(0.0);
-        *transform = super::transition::root(seat, profile.seat_offset, state.shown, 1.0 - p);
+        *transform = super::transition::root(
+            seat,
+            seat_for(metrics),
+            profile.seat_offset,
+            state.shown,
+            1.0 - p,
+        );
         if let Some(mut ik) = ik {
             ik.saddle_entity = tack.saddle;
             ik.profile = Some(profile);
@@ -249,6 +277,33 @@ pub(in crate::game) fn pose(
             ik.right_leg_factor = super::transition::smooth((p - 0.70) / 0.22);
         }
     }
+}
+
+/// The gait the rest carry follows: how far the clips blend toward walking and running, and the
+/// stride's phase.
+fn gait(locomotion: &Locomotion) -> Gait {
+    Gait {
+        moving: locomotion.moving_blend(),
+        run: locomotion.run_blend(),
+        phase: locomotion.stride_phase(),
+    }
+}
+
+/// Where the hand that does not carry the weapon rests (seated or standing), by the weapon's
+/// profile; the saddle horn (seated) or the clip (standing) with no weapon in hand.
+fn resting_support(ik: &RiderIkState, seated: bool) -> RestSupport {
+    let fallback = if seated {
+        RestSupport::Horn
+    } else {
+        RestSupport::Free
+    };
+    if ik.weapon_entity.is_none() || ik.stowed || ik.stroke.is_some() {
+        return fallback;
+    }
+    weapon_profile::for_weapon(ik.weapon_id)
+        .rest
+        .mode(seated)
+        .map_or(fallback, |mode| mode.support)
 }
 
 fn drive_seated_layers(

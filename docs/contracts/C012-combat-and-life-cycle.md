@@ -116,6 +116,12 @@ forest creature keep a 250 cm reach. Strikes on herd members follow the same
 eligibility, apply damage and cooldown, and grant the herd's experience on
 defeat instead of the C016 reward.
 
+## ADR-0044 amendment (reach with contact volumes)
+
+`range_cm` and the C012-I01 formula are unchanged. With Dynamic Body Contact, an attack also reaches its target when the edge-to-edge gap between the two catalog contact volumes is within `range_cm` and the line is clear. This applies to player strikes and shots, fauna strikes and the creature's strike. It only adds to the footprint-circle reach, so no strike that reached before is lost, and a body the solver holds at another's surface can always strike it.
+
+A fauna charge strikes every character whose contact volume its own comes within `BODY_GAP_CM` of. A push is never an attack: it produces no attack result, damage or crime.
+
 ## Acceptance and evidence
 
 P10 fixtures cover exact reach, blocked line, same-region and generation

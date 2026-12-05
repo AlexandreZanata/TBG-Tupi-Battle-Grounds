@@ -1,9 +1,12 @@
 //! Atomic account enrollment, password verification proofs and game-session ownership.
 
 mod enroll;
+mod identity;
 mod onboarding;
 mod sessions;
 
+pub(crate) use identity::StoredIdentity;
+pub(in crate::persistence) use identity::stored as stored_identity;
 pub(crate) use onboarding::{Choice, Onboarding};
 
 use super::{StorageError, commit_failure, schema::CatalogBinding};
@@ -113,6 +116,12 @@ pub(crate) enum Request {
         character: Option<i64>,
         choice: Choice,
     },
+    /// ADR-0047: an existing explorer's one first customization (96 lowercase hex digits).
+    Identity {
+        session: Hash,
+        character: Option<i64>,
+        identity: String,
+    },
 }
 pub(crate) enum Reply {
     Done,
@@ -122,6 +131,8 @@ pub(crate) enum Reply {
     SignedIn {
         character: i64,
         appearance: String,
+        /// ADR-0047: the explorer has a permanent recipe; the legacy preset no longer applies.
+        custom_look: bool,
         previous: Option<Hash>,
     },
     Revoked(Option<Hash>),
@@ -158,6 +169,11 @@ pub(super) async fn perform(
             character,
             choice,
         } => onboarding::complete(&tx, binding, session, character, choice).await?,
+        Request::Identity {
+            session,
+            character,
+            identity,
+        } => identity::first_customization(&tx, binding, session, character, &identity).await?,
         operation => sessions::apply(&tx, operation).await?,
     };
     // Roll back all side effects of a rejected operation, including a provisional character.

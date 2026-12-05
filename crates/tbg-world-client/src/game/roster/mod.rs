@@ -142,6 +142,20 @@ fn remember_confirmed_appearance(
     }
 }
 
+/// ADR-0047: the recipe a row's explorer wears when the row shows the custom look and the
+/// authority has sent that recipe. Until it arrives the row shows the first roster human.
+pub(in crate::game) fn custom_look(
+    raw: u8,
+    recipe: Option<(u32, tbg_world_core::CharacterAppearance)>,
+) -> Option<tbg_world_core::CharacterAppearance> {
+    is_custom(raw).then_some(recipe?.1)
+}
+
+/// Whether a row's appearance byte says its look comes from an appearance notice.
+pub(in crate::game) fn is_custom(raw: u8) -> bool {
+    raw & !tbg_world_protocol::LOCAL_APPEARANCE_PREFERENCE == tbg_world_protocol::APPEARANCE_CUSTOM
+}
+
 pub(in crate::game) fn uses_preference(raw: u8) -> bool {
     raw & tbg_world_protocol::LOCAL_APPEARANCE_PREFERENCE != 0
 }
@@ -151,7 +165,9 @@ pub(in crate::game) fn visible(
     local: bool,
     settings: &settings::SettingsState,
 ) -> &'static catalog::Appearance {
-    if local && uses_preference(raw) {
+    let ordinal = raw & !tbg_world_protocol::LOCAL_APPEARANCE_PREFERENCE;
+    // A custom look never falls back to the local roster preference.
+    if local && uses_preference(raw) && ordinal != tbg_world_protocol::APPEARANCE_CUSTOM {
         return selected(&settings.appearance);
     }
     entries()

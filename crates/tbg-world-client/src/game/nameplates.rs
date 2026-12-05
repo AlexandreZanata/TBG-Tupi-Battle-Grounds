@@ -103,10 +103,42 @@ pub(super) fn setup(mut commands: Commands) {
     }
 }
 
+/// Which plate an entity earns. Plates are ranked by this and distance before any text is
+/// built, so a crowd formats labels only for the plates on screen.
+#[derive(Clone, Copy)]
+enum PlateKind {
+    /// The active target; an explorer's also shows its standing.
+    Target {
+        elite: bool,
+        explorer: bool,
+    },
+    Followed,
+    Explorer,
+    Elite,
+    ParkedMount,
+}
+
+impl PlateKind {
+    const fn priority(self) -> u8 {
+        match self {
+            Self::Target { .. } => 0,
+            Self::Followed => 1,
+            Self::Explorer => 2,
+            Self::Elite => 3,
+            Self::ParkedMount => 4,
+        }
+    }
+}
+
+struct Pick<'a> {
+    entity: &'a super::RenderEntity,
+    key: &'a str,
+    kind: PlateKind,
+    dist_sq: f32,
+}
+
 struct Candidate<'a> {
     entity: &'a super::RenderEntity,
-    priority: u8,
-    dist_sq: f32,
     label: String,
     text_color: Color,
     bar_color: Color,
@@ -114,7 +146,64 @@ struct Candidate<'a> {
     standing: Option<(String, Color)>,
 }
 
-impl Candidate<'_> {
+impl<'a> Candidate<'a> {
+    /// The text and tints of a plate that made the cut.
+    fn new(pick: &Pick<'a>, locale: i18n::Locale) -> Self {
+        let entity = pick.entity;
+        let plate = |label, text_color, bar_color| Candidate {
+            entity,
+            label,
+            text_color,
+            bar_color,
+            standing: None,
+        };
+        let explorer = || i18n::tr(locale, TextKey::ExplorerPrefix);
+        match pick.kind {
+            PlateKind::Target { elite, explorer } => {
+                let mut label = display_name(locale, pick.key);
+                if elite {
+                    label.push_str("  ♦");
+                }
+                let plate = plate(
+                    label,
+                    Color::srgb(1.0, 0.88, 0.64),
+                    Color::srgb(0.86, 0.22, 0.16),
+                );
+                if explorer {
+                    plate.with_standing(locale)
+                } else {
+                    plate
+                }
+            }
+            PlateKind::Followed => plate(
+                format!("› {} #{}", explorer(), entity.id),
+                Color::srgb(0.54, 0.94, 1.0),
+                Color::srgb(0.20, 0.62, 0.98),
+            )
+            .with_standing(locale),
+            PlateKind::Explorer => plate(
+                format!("{} #{}", explorer(), entity.id),
+                Color::srgb(0.68, 0.90, 1.0),
+                Color::srgb(0.18, 0.54, 0.92),
+            )
+            .with_standing(locale),
+            PlateKind::Elite => plate(
+                format!("♦  {}", display_name(locale, pick.key)),
+                Color::srgb(1.0, 0.78, 0.42),
+                Color::srgb(0.90, 0.34, 0.16),
+            ),
+            PlateKind::ParkedMount => plate(
+                format!(
+                    "{} · {}",
+                    i18n::tr(locale, TextKey::ParkedMountPrefix),
+                    display_name(locale, pick.key)
+                ),
+                Color::srgb(0.82, 0.78, 0.68),
+                Color::srgb(0.45, 0.56, 0.66),
+            ),
+        }
+    }
+
     /// Tint an explorer's plate by its row standing; citizens keep the plate as it was.
     fn with_standing(mut self, locale: i18n::Locale) -> Self {
         let standing = life::standing::decode(self.entity.standing);
@@ -164,16 +253,14 @@ pub(super) fn update(
         _ => None,
     };
 
-    let mut shown: Vec<Candidate<'_>> = frame
+    let mut picks: Vec<Pick<'_>> = frame
         .entities
         .iter()
         .filter(|entity| entity.life != EntityLife::Defeated && !entity.local)
         .filter_map(|entity| {
             let id = catalog.0.definition_id(entity.content_ref)?;
             let key_pair = (entity.id, entity.generation);
-            let targeted = frame.target == Some(key_pair);
-            let is_followed = followed == Some(key_pair);
-            let is_player_kind = matches!(id.kind, DefinitionKind::Mount | DefinitionKind::Rider);
+            let explorer = matches!(id.kind, DefinitionKind::Mount | DefinitionKind::Rider);
             let elite = id.kind == DefinitionKind::Creature
                 && catalog.0.species(id.key).is_some_and(|(region, species)| {
                     region
@@ -181,96 +268,43 @@ pub(super) fn update(
                         .iter()
                         .all(|regular| regular.key() != species.key())
                 });
-            let dist_sq = Vec2::new(entity.draw_x_cm, entity.draw_z_cm).distance_squared(local_pos);
-
-            if targeted {
-                let mut label = display_name(locale, id.key);
-                if elite {
-                    label.push_str("  ♦");
-                }
-                let plate = Candidate {
-                    entity,
-                    priority: 0,
-                    dist_sq,
-                    label,
-                    text_color: Color::srgb(1.0, 0.88, 0.64),
-                    bar_color: Color::srgb(0.86, 0.22, 0.16),
-                    standing: None,
-                };
-                Some(if is_player_kind {
-                    plate.with_standing(locale)
-                } else {
-                    plate
-                })
-            } else if is_followed && is_player_kind {
-                let plate = Candidate {
-                    entity,
-                    priority: 1,
-                    dist_sq,
-                    label: format!(
-                        "› {} #{}",
-                        i18n::tr(locale, TextKey::ExplorerPrefix),
-                        entity.id
-                    ),
-                    text_color: Color::srgb(0.54, 0.94, 1.0),
-                    bar_color: Color::srgb(0.20, 0.62, 0.98),
-                    standing: None,
-                };
-                Some(plate.with_standing(locale))
-            } else if is_player_kind && entity.life == EntityLife::Live {
-                let plate = Candidate {
-                    entity,
-                    priority: 2,
-                    dist_sq,
-                    label: format!(
-                        "{} #{}",
-                        i18n::tr(locale, TextKey::ExplorerPrefix),
-                        entity.id
-                    ),
-                    text_color: Color::srgb(0.68, 0.90, 1.0),
-                    bar_color: Color::srgb(0.18, 0.54, 0.92),
-                    standing: None,
-                };
-                Some(plate.with_standing(locale))
+            let kind = if frame.target == Some(key_pair) {
+                PlateKind::Target { elite, explorer }
+            } else if followed == Some(key_pair) && explorer {
+                PlateKind::Followed
+            } else if explorer && entity.life == EntityLife::Live {
+                PlateKind::Explorer
             } else if elite {
-                Some(Candidate {
-                    entity,
-                    priority: 3,
-                    dist_sq,
-                    label: format!("♦  {}", display_name(locale, id.key)),
-                    text_color: Color::srgb(1.0, 0.78, 0.42),
-                    bar_color: Color::srgb(0.90, 0.34, 0.16),
-                    standing: None,
-                })
+                PlateKind::Elite
             } else if id.kind == DefinitionKind::Mount && entity.life == EntityLife::Parked {
-                Some(Candidate {
-                    entity,
-                    priority: 4,
-                    dist_sq,
-                    label: format!(
-                        "{} · {}",
-                        i18n::tr(locale, TextKey::ParkedMountPrefix),
-                        display_name(locale, id.key)
-                    ),
-                    text_color: Color::srgb(0.82, 0.78, 0.68),
-                    bar_color: Color::srgb(0.45, 0.56, 0.66),
-                    standing: None,
-                })
+                PlateKind::ParkedMount
             } else {
-                None
-            }
+                return None;
+            };
+            let dist_sq = Vec2::new(entity.draw_x_cm, entity.draw_z_cm).distance_squared(local_pos);
+            Some(Pick {
+                entity,
+                key: id.key,
+                kind,
+                dist_sq,
+            })
         })
         .collect();
-    shown.sort_by(|a, b| {
-        a.priority
-            .cmp(&b.priority)
+    picks.sort_by(|a, b| {
+        a.kind
+            .priority()
+            .cmp(&b.kind.priority())
             .then_with(|| a.dist_sq.total_cmp(&b.dist_sq))
     });
-    shown.truncate(PLATES);
+    picks.truncate(PLATES);
+    let shown: Vec<Candidate<'_>> = picks
+        .iter()
+        .map(|pick| Candidate::new(pick, locale))
+        .collect();
 
     for (plate, mut node, children) in &mut plates {
         let Some(candidate) = shown.get(plate.0) else {
-            node.display = Display::None;
+            hide(&mut node);
             continue;
         };
         let entity = candidate.entity;
@@ -278,43 +312,68 @@ pub(super) fn update(
         let top = bodies.shape(key_pair).map_or(1.2, |shape| shape.top);
         let at = Vec3::new(entity.draw_x_cm, 0.0, entity.draw_z_cm) * 0.01 + Vec3::Y * (top + 0.45);
         let Ok(screen) = camera.world_to_viewport(transform, at) else {
-            node.display = Display::None;
+            hide(&mut node);
             continue;
         };
-        node.display = Display::Flex;
-        node.left = px(screen.x - WIDTH_PX * 0.5);
-        node.top = px(screen.y - 24.0);
+        place(
+            &mut node,
+            px(screen.x - WIDTH_PX * 0.5),
+            px(screen.y - 24.0),
+        );
         for child in children.iter() {
             if let Ok((mut text, mut color)) = names.get_mut(child) {
                 if text.0 != candidate.label {
                     text.0 = candidate.label.clone();
                 }
-                color.0 = candidate.text_color;
+                color.set_if_neq(TextColor(candidate.text_color));
             }
             if let Ok((mut text, mut color, mut line)) = standings.get_mut(child) {
                 let (value, tint) = candidate
                     .standing
                     .clone()
                     .unwrap_or((String::new(), Color::WHITE));
-                line.display = if value.is_empty() {
+                let display = if value.is_empty() {
                     Display::None
                 } else {
                     Display::Flex
                 };
+                if line.display != display {
+                    line.display = display;
+                }
                 if text.0 != value {
                     text.0 = value;
                 }
-                color.0 = tint;
+                color.set_if_neq(TextColor(tint));
             }
             if let Ok(track) = tracks.get(child) {
                 for fill in track.iter() {
                     if let Ok((mut fill, mut fill_color)) = fills.get_mut(fill) {
                         let share = f32::from(entity.hp) / f32::from(entity.max_hp.max(1));
-                        fill.width = percent(share * 100.0);
-                        fill_color.0 = candidate.bar_color;
+                        let width = percent(share * 100.0);
+                        if fill.width != width {
+                            fill.width = width;
+                        }
+                        fill_color.set_if_neq(BackgroundColor(candidate.bar_color));
                     }
                 }
             }
         }
+    }
+}
+
+// Plates write only on a change: any write marks the component changed, and a changed
+// `Node` costs a UI layout pass even when the value is the same (unused slots were
+// rewritten every frame).
+fn hide(node: &mut Mut<Node>) {
+    if node.display != Display::None {
+        node.display = Display::None;
+    }
+}
+
+fn place(node: &mut Mut<Node>, left: Val, top: Val) {
+    if node.display != Display::Flex || node.left != left || node.top != top {
+        node.display = Display::Flex;
+        node.left = left;
+        node.top = top;
     }
 }

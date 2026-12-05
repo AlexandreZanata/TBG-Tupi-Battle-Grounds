@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "id": "identity_beard_mustache",
+  "template": "identity_module_v1",
+  "seed": 4526,
+  "module": {
+    "kind": 1,
+    "style": 7
+  },
+  "placeholder": false
+}

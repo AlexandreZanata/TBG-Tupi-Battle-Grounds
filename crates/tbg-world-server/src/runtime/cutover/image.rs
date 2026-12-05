@@ -5,19 +5,23 @@ use super::super::{
     progress::Progress, session::SessionState,
 };
 use super::{Peer, Ready};
-use crate::persistence::{StoredCharacter, Wallet};
+use crate::persistence::{StoredCharacter, Wallet, accounts::StoredIdentity};
 use serde::{Deserialize, Serialize};
 use std::{
     collections::{BTreeMap, BTreeSet},
     sync::Arc,
     time::{Duration, SystemTime, UNIX_EPOCH},
 };
-use tbg_world_core::{CharacterId, CharacterRevision, ControlLease, EntityHandle, Tick};
+use tbg_world_core::{
+    CharacterAppearance, CharacterId, CharacterRevision, ControlLease, EntityHandle, Tick,
+    content::Catalog,
+};
 use tokio::time::Instant;
 
-/// 2: residents carry each mount's own experience (ADR-0031). An authority
-/// that writes another version hands off through the cold path.
-const VERSION: u8 = 3;
+/// 2: residents carry each mount's own experience (ADR-0031). 4: residents carry their
+/// permanent custom look (ADR-0047). An authority that writes another version hands off
+/// through the cold path.
+const VERSION: u8 = 4;
 
 /// Each mount's experience as the region holds it, the selected mount first.
 fn mount_experience(
@@ -31,6 +35,25 @@ fn mount_experience(
             .map(|(mount, experience)| (mount.to_owned(), experience))
             .collect(),
     )
+}
+
+/// ADR-0047: the custom look as its revision and recipe hex; the image is JSON and serde
+/// arrays stop at 32 bytes.
+fn custom_image(custom: Option<StoredIdentity>) -> Option<(u32, String)> {
+    custom.map(|look| (look.revision, look.recipe.to_hex()))
+}
+
+/// The custom look an image carried, checked against the catalog it was sealed with.
+fn custom_restored(
+    catalog: &Catalog,
+    saved: Option<(u32, String)>,
+) -> Option<Option<StoredIdentity>> {
+    let Some((revision, recipe)) = saved else {
+        return Some(None);
+    };
+    let limits = catalog.appearance()?.limits();
+    let recipe = CharacterAppearance::from_hex(&recipe, &limits).ok()?;
+    (revision > 0).then_some(Some(StoredIdentity { recipe, revision }))
 }
 
 fn borrowed(mounts: &[(String, u32)]) -> impl Iterator<Item = (&str, u32)> {
@@ -62,6 +85,8 @@ pub(super) struct ResidentImage {
     appearance: u8,
     account: Option<[u8; 32]>,
     appearance_cooldown_ms: u64,
+    /// ADR-0047: the permanent look as (revision, recipe hex).
+    custom_look: Option<(u32, String)>,
     retired_ms: Option<u64>,
     combat_ms: Option<u64>,
     session: Option<SessionImage>,
@@ -113,6 +138,7 @@ impl Owner {
                 appearance,
                 account,
                 appearance_cooldown_ms,
+                custom_look: custom_image(r.appearance.custom()),
                 retired_ms: r.retired_at.and_then(remaining),
                 combat_ms: r.combat_retained_until.and_then(remaining),
                 session,
@@ -253,6 +279,7 @@ impl Owner {
                     row.appearance,
                     row.account,
                     row.appearance_cooldown_ms,
+                    custom_restored(&self.catalog, row.custom_look)?,
                     now,
                 )?,
                 farm: None,
@@ -315,6 +342,7 @@ mod tests {
                 appearance: 0,
                 account: None,
                 appearance_cooldown_ms: 0,
+                custom_look: None,
                 retired_ms: None,
                 combat_ms: None,
                 session: None,
@@ -324,10 +352,7 @@ mod tests {
 
     #[test]
     fn adr0031_image_carries_every_mount_and_refuses_the_shared_value_shape() {
-        assert_eq!(
-            VERSION, 3,
-            "character checkpoints include carried weapon entitlements"
-        );
+        assert_eq!(VERSION, 4, "residents carry their custom look (ADR-0047)");
         let text = serde_json::to_string(&sealed()).unwrap();
         let mounts = r#""mounts":[["carnotaurus-forest",45],["starter-mount",120]]"#;
         assert!(text.contains(mounts), "{text}");
@@ -339,5 +364,35 @@ mod tests {
         let shared = text.replace(mounts, r#""experience":120"#);
         assert_ne!(shared, text);
         assert!(serde_json::from_str::<Image>(&shared).is_err());
+    }
+    #[test]
+    fn adr0047_image_carries_the_custom_look_and_refuses_one_the_catalog_does_not_know() {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
+        let catalog = crate::load_catalog(&root).unwrap();
+        let look = StoredIdentity {
+            recipe: CharacterAppearance {
+                skin_tone: 3,
+                hair_style: 7,
+                ..CharacterAppearance::default()
+            },
+            revision: 1,
+        };
+        let mut image = sealed();
+        image.residents[0].custom_look = custom_image(Some(look));
+        let text = serde_json::to_string(&image).unwrap();
+        let restored: Image = serde_json::from_str(&text).expect("the current shape decodes");
+        let saved = restored.residents[0].custom_look.clone();
+        assert_eq!(custom_restored(&catalog, saved), Some(Some(look)));
+        assert_eq!(custom_restored(&catalog, None), Some(None));
+        // A recipe outside the catalog, or a zero revision, sends the resident down the cold path.
+        let unknown = CharacterAppearance {
+            skin_tone: 200,
+            ..CharacterAppearance::default()
+        };
+        assert_eq!(custom_restored(&catalog, Some((1, unknown.to_hex()))), None);
+        assert_eq!(
+            custom_restored(&catalog, Some((0, look.recipe.to_hex()))),
+            None
+        );
     }
 }

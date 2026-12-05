@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "id": "identity_hair_long_straight",
+  "template": "identity_module_v1",
+  "seed": 4509,
+  "module": {
+    "kind": 0,
+    "style": 11
+  },
+  "placeholder": false
+}

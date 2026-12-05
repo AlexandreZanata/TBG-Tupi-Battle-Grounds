@@ -1,5 +1,8 @@
 //! Ordered view application, local prediction, and delayed remote projection.
 
+mod appearance_book;
+mod budget;
+mod contact;
 mod inbound;
 mod intents;
 mod life;
@@ -9,10 +12,13 @@ mod remote;
 mod types;
 
 #[cfg(test)]
+mod budget_tests;
+#[cfg(test)]
 mod life_tests;
 #[cfg(test)]
 pub(super) mod tests;
 
+pub(crate) use appearance_book::AppearanceBook;
 pub(super) use types::{
     ACTION_DISMOUNTING, ACTION_DUAL_ATTACK, ACTION_MOUNTING, ACTION_RELOAD, ACTION_SHOOT,
     decode_facing,
@@ -34,6 +40,7 @@ use tbg_world_protocol::{
 };
 
 use super::{ClientStatus, GameFrame, RenderEntity};
+use budget::SendBudget;
 use playback::PlaybackClock;
 use prediction::LocalMotion;
 use remote::RemoteTrack;
@@ -49,6 +56,8 @@ pub(super) struct ClientSync {
     pending_moves: VecDeque<PendingMove>,
     last_sample_step: Option<u128>,
     motion: Option<LocalMotion>,
+    /// Snapshot bodies the local prediction resolves contacts against (ADR-0044).
+    contacts: contact::ContactField,
     tracks: BTreeMap<EntityKey, RemoteTrack>,
     anchor: Option<PlaybackClock>,
     server_tick: Option<u64>,
@@ -83,6 +92,10 @@ pub(super) struct ClientSync {
     wanted: Option<std::sync::Arc<tbg_world_protocol::WantedView>>,
     attack_result: Option<ResultCode>,
     attack_ready_tick: u64,
+    /// Server tick before which a refused strike is not retried.
+    attack_retry_tick: u64,
+    /// Outbound share of the server's C008 message rate.
+    budget: SendBudget,
     pub(super) farm: Option<tbg_world_protocol::FarmNotice>,
     vault: Option<std::sync::Arc<tbg_world_protocol::VaultView>>,
     forage: Option<tbg_world_protocol::ForageView>,
@@ -91,6 +104,8 @@ pub(super) struct ClientSync {
     experience: u32,
     stable: Vec<tbg_world_protocol::MountExperience>,
     individuals: Vec<tbg_world_protocol::MountInstanceRow>,
+    /// ADR-0047: custom looks for this region epoch; a new connection starts empty.
+    appearances: AppearanceBook,
 }
 
 impl Default for ClientSync {
@@ -111,6 +126,7 @@ impl ClientSync {
             pending_moves: VecDeque::new(),
             last_sample_step: None,
             motion: None,
+            contacts: contact::ContactField::default(),
             tracks: BTreeMap::new(),
             anchor: None,
             server_tick: None,
@@ -139,6 +155,8 @@ impl ClientSync {
             wanted: None,
             attack_result: None,
             attack_ready_tick: 0,
+            attack_retry_tick: 0,
+            budget: SendBudget::default(),
             farm: None,
             vault: None,
             forage: None,
@@ -147,6 +165,7 @@ impl ClientSync {
             experience: 0,
             stable: Vec::new(),
             individuals: Vec::new(),
+            appearances: AppearanceBook::default(),
         }
     }
 
@@ -287,13 +306,27 @@ impl ClientSync {
             ServerMsg::FarmNotice(notice) => self.farm = Some(notice),
             ServerMsg::RewardNotice(notice) => self.reward_notice(notice)?,
             ServerMsg::Ping { .. } => {}
+            ServerMsg::Appearance(notice) => {
+                let tracks = &self.tracks;
+                self.appearances
+                    .record(catalog, notice, |key| tracks.contains_key(key));
+            }
             ServerMsg::ProtocolError(_) => self.close("Server rejected the connection"),
         }
         Ok(())
     }
 
+    /// ADR-0047: the recipes behind rows that show the custom appearance ordinal.
+    pub(in crate::game) const fn appearances(&self) -> &AppearanceBook {
+        &self.appearances
+    }
+
     pub(super) fn local_position(&self) -> Option<Position> {
         self.motion.as_ref().map(|motion| motion.predicted.position)
+    }
+
+    pub(super) fn local_baseline_position(&self) -> Option<Position> {
+        self.motion.as_ref().map(|motion| motion.baseline.position)
     }
 
     pub(super) const fn target(&self) -> Option<EntityKey> {
@@ -328,10 +361,15 @@ impl ClientSync {
         Some((region.self_entity_id, region.self_entity_generation))
     }
 
+    /// The next auto-strike may go: the server's cooldown has elapsed and a view has
+    /// resolved the previous attempt, so `attack_ready_tick` already carries its answer.
+    /// A receipt alone arrives before that view and would retry on a stale ready tick.
     pub(super) fn attack_ready(&self) -> bool {
         self.server_tick
-            .is_some_and(|tick| tick >= self.attack_ready_tick)
-            && self.last_attack.is_none_or(|seq| self.last_receipt >= seq)
+            .is_some_and(|tick| tick >= self.attack_ready_tick && tick >= self.attack_retry_tick)
+            && self
+                .last_attack
+                .is_none_or(|seq| self.resolved_by_view >= seq)
     }
 
     pub(super) fn select_target(&mut self, catalog: &Catalog, now: Duration) {

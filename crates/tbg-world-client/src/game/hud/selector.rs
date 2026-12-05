@@ -5,11 +5,15 @@ use crate::game::{
     GameFrame,
     autofarm::AutoFarmState,
     hunter_bag::HunterBagState,
-    i18n::LanguagePreference,
     map::TacticalMap,
     orders::Orders,
     roster::RosterState,
-    settings::{SettingsState, panel::VolumeBus},
+    settings::{
+        SettingsState,
+        audio::VolumeBus,
+        panel::{self, Section},
+        quality::Detail,
+    },
     stable::StableUiState,
     vault::{VaultButton, VaultUi},
 };
@@ -28,7 +32,10 @@ pub(in crate::game) enum Choice {
     Level(VolumeBus, i8),
     Mute,
     Barks,
-    Detail,
+    Detail(Detail),
+    DetailAuto,
+    SettingsTab(Section),
+    SettingsClose,
     PassageEnergy,
     CameraMode,
     CameraAdjust(i8),
@@ -46,22 +53,29 @@ impl Choice {
         Some(match (menu, self) {
             (Menu::Vault, Self::Vault(i, _)) => i,
             (Menu::Bag, Self::Satchel(i, _)) => i,
-            (Menu::Stable, Self::Mount(i))
-            | (Menu::Farm, Self::Farm(i))
-            | (Menu::Settings, Self::Language(i)) => i,
-            (Menu::Settings, Self::Level(bus, step)) => {
-                3 + bus as usize * 2 + usize::from(step > 0)
-            }
-            (Menu::Settings, Self::Mute) => 11,
-            (Menu::Settings, Self::Barks) => 12,
-            (Menu::Settings, Self::Detail) => 13,
-            (Menu::Settings, Self::PassageEnergy) => 14,
-            (Menu::Settings, Self::CameraMode) => 15,
-            (Menu::Settings, Self::CameraAdjust(action)) => match action {
-                0 => 16,
-                -1 => 17,
-                _ => 18,
+            (Menu::Stable, Self::Mount(i)) | (Menu::Farm, Self::Farm(i)) => i,
+            (Menu::Settings, choice) => return choice.settings_index(),
+            _ => return None,
+        })
+    }
+
+    fn settings_index(self) -> Option<usize> {
+        Some(match self {
+            Self::SettingsTab(tab) => tab as usize,
+            Self::Language(i) => 4 + i,
+            Self::DetailAuto => 7,
+            Self::Detail(detail) => 8 + detail as usize,
+            Self::PassageEnergy => 12,
+            Self::Level(bus, step) => 13 + bus as usize * 2 + usize::from(step > 0),
+            Self::Mute => 21,
+            Self::Barks => 22,
+            Self::CameraMode => 23,
+            Self::CameraAdjust(action) => match action {
+                0 => 24,
+                -1 => 25,
+                _ => 26,
             },
+            Self::SettingsClose => 27,
             _ => return None,
         })
     }
@@ -73,6 +87,16 @@ pub(in crate::game) struct KeyboardFocus {
     index: Option<usize>,
     captured: bool,
 }
+impl KeyboardFocus {
+    pub(in crate::game) fn settings_content(&self, choice: Choice) -> bool {
+        self.menu == Some(Menu::Settings)
+            && !matches!(choice, Choice::SettingsTab(_) | Choice::SettingsClose)
+            && self
+                .index
+                .is_some_and(|index| choice.settings_index() == Some(index))
+    }
+}
+
 pub(in crate::game) fn world_shortcuts(f: Res<KeyboardFocus>) -> bool {
     !f.captured
 }
@@ -108,34 +132,7 @@ impl Menus<'_> {
                     }
                 }
             }
-            pref => {
-                let previous = self.settings.active_locale();
-                match pref {
-                    Choice::Language(i) => {
-                        self.settings.language = [
-                            LanguagePreference::Auto,
-                            LanguagePreference::PtBr,
-                            LanguagePreference::EnUs,
-                        ][i]
-                    }
-                    Choice::Level(bus, sign) => {
-                        *crate::game::settings::panel::volume_field_mut(&mut self.settings, bus) +=
-                            f32::from(sign) * 0.1
-                    }
-                    Choice::PassageEnergy => {
-                        self.settings.passage_energy = !self.settings.passage_energy
-                    }
-                    Choice::CameraMode => self.settings.camera.toggle(),
-                    Choice::CameraAdjust(action) => {
-                        crate::game::camera_mode::tuning::adjust(&mut self.settings, action)
-                    }
-                    Choice::Detail => self.settings.detail = self.settings.detail.next(),
-                    Choice::Mute => self.settings.muted = !self.settings.muted,
-                    Choice::Barks => self.settings.periodic_barks = !self.settings.periodic_barks,
-                    _ => return,
-                }
-                self.settings.persist(previous);
-            }
+            pref => panel::activate(&mut self.settings, pref),
         }
     }
 }
@@ -152,6 +149,7 @@ pub(in crate::game) fn update(
         &Choice,
         &RelativeCursorPosition,
         &ComputedNode,
+        &InheritedVisibility,
         &mut Outline,
     )>,
 ) {
@@ -175,14 +173,17 @@ pub(in crate::game) fn update(
         f.index = None;
     }
     f.menu = menu;
-    f.captured = false;
+    f.captured = menu == Some(Menu::Settings);
+    let section = menus.settings.section;
     if let Some(menu) = menu {
         let change = keys.just_pressed(KeyCode::Tab) || keys.just_pressed(KeyCode::F6);
         if change {
             let mut indices: Vec<_> = targets
                 .iter()
-                .filter(|(_, _, n, _)| !n.is_empty())
-                .filter_map(|(choice, _, _, _)| choice.index(menu))
+                .filter(|(choice, _, node, visibility, _)| {
+                    visible_choice(menu, section, **choice, node, visibility)
+                })
+                .filter_map(|(choice, ..)| choice.index(menu))
                 .collect();
             indices.sort_unstable();
             indices.dedup();
@@ -203,21 +204,22 @@ pub(in crate::game) fn update(
         }
         if keys.just_pressed(KeyCode::Enter)
             && let Some(i) = f.index
-            && let Some((choice, _, _, _)) = targets
-                .iter()
-                .find(|(c, _, n, _)| !n.is_empty() && c.index(menu) == Some(i))
+            && let Some((choice, ..)) = targets.iter().find(|(choice, _, node, visibility, _)| {
+                visible_choice(menu, section, **choice, node, visibility)
+                    && choice.index(menu) == Some(i)
+            })
         {
             menus.accept(*choice);
             f.captured = true;
         }
     }
-    for (c, cursor, node, mut outline) in &mut targets {
-        let focused = menu
-            .zip(f.index)
-            .is_some_and(|(m, i)| c.index(m) == Some(i));
-        let color = if !node.is_empty() && focused {
+    for (c, cursor, node, visibility, mut outline) in &mut targets {
+        let focused = menu.zip(f.index).is_some_and(|(m, i)| {
+            visible_choice(m, section, *c, node, visibility) && c.index(m) == Some(i)
+        });
+        let color = if focused {
             TEXT_GOLD
-        } else if !node.is_empty() && cursor.cursor_over() {
+        } else if visibility.get() && !node.is_empty() && cursor.cursor_over() {
             Color::srgba(0.90, 0.83, 0.57, 0.58)
         } else {
             Color::NONE
@@ -225,4 +227,14 @@ pub(in crate::game) fn update(
         let v = Outline::new(px(1.5), px(1), color);
         outline.set_if_neq(v);
     }
+}
+
+fn visible_choice(
+    menu: Menu,
+    active: Section,
+    choice: Choice,
+    node: &ComputedNode,
+    visibility: &InheritedVisibility,
+) -> bool {
+    visibility.get() && !node.is_empty() && (menu != Menu::Settings || active.accepts(choice))
 }

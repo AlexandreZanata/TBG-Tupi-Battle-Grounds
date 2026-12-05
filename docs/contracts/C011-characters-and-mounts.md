@@ -72,6 +72,7 @@ footprint, mount reach, climb times and landing offset.
 | `C011-I05` | Reset held direction to neutral on attach, detach, lease replacement, death, respawn and region handoff. A client or stale generation cannot supply a transform, mount definition, facing, HP, speed, reward or revision. |
 | `C011-I06` | Derive facing from the last accepted nonzero displacement with C007's eight-direction convention. A wholly blocked or zero step keeps the previous facing. Use the same movement and facing rules for C009 local prediction. |
 | `C011-I07` | Keep gameplay attributes in versioned content. Appearance changes cannot modify collision, speed, base HP or reward eligibility. The preview exposes no paid or cosmetic progression operation. |
+| `C011-I08` | ADR-0047: an explorer's custom look is one validated 48-byte recipe recorded once, at onboarding or as an existing explorer's first customization, and permanent afterwards. A recorded look replaces the legacy preset for good: the account `appearance` action and the in-game `SelectAppearance` are refused (`RuleRejected` in game). The resident carries the recipe and its revision through reconnection, region passage, respawn and hot handoff; a look recorded while the explorer is online shows from its next admission. |
 
 ## Limits and open decisions
 
@@ -116,6 +117,18 @@ keeps its current HP and cooldown, with neutral controls until fresh
 intentions arrive. A C017 operation updates location authority, and a C012
 respawn uses a fenced same-region location update. Catalog upgrades require
 C014 compatibility of saved definitions.
+
+## ADR-0044 amendment (one physical set)
+
+With Dynamic Body Contact:
+
+- A mounted or dismounting explorer is one body: the ridden form's contact capsules, with the form's mass plus the rider's.
+- An explorer on foot is the rider's 20 cm circle.
+- A parked mount keeps its form's capsules and is anchored (mobility 0): others slide around it and nobody can drag it away.
+- While a rider mounts or dismounts, the rider and the parked mount being mounted have mobility 0, so the saddle animation stays aligned.
+- A disconnected rider in grace has no body.
+- Explorers in passages, the stable yard and near arrival pads are ghosts.
+- Physical values come from the species or form and never from genes.
 
 ## Acceptance and evidence
 

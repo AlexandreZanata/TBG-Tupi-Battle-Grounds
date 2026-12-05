@@ -31,6 +31,8 @@ pub(in crate::persistence) struct CatalogBinding {
     /// ADR-0035: the owned-dinosaur growth rules and onboarding starters (revision 15+).
     growth: Option<tbg_world_core::MountGrowth>,
     onboarding: Option<OnboardingBinding>,
+    /// ADR-0047: the identifier counts a stored recipe must fall under (revision 17+).
+    appearance: Option<tbg_world_core::AppearanceLimits>,
 }
 
 /// The starters a new explorer may choose, resolved against the catalog.
@@ -87,7 +89,14 @@ impl CatalogBinding {
             reward_origin: catalog.creature().region_key().to_owned(),
             growth: tbg_world_core::MountGrowth::from_catalog(catalog),
             onboarding: OnboardingBinding::new(catalog),
+            appearance: catalog.appearance().map(|appearance| appearance.limits()),
         })
+    }
+
+    pub(in crate::persistence) fn appearance_limits(
+        &self,
+    ) -> Option<&tbg_world_core::AppearanceLimits> {
+        self.appearance.as_ref()
     }
 
     pub(in crate::persistence) fn has_genetics(&self) -> bool {

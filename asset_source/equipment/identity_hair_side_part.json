@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "id": "identity_hair_side_part",
+  "template": "identity_module_v1",
+  "seed": 4502,
+  "module": {
+    "kind": 0,
+    "style": 4
+  },
+  "placeholder": false
+}

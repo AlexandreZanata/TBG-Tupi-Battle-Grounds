@@ -22,7 +22,7 @@ def masses(style, tailored=False, female=0.0, shoulders=1.0):
                  _blob((sign * 0.099, 0.050, 0.052), (0.039, 0.040, 0.046), (foot,), k=0.020, group=group),
                  _cone((sign * 0.099, 0.018, 0.085), (sign * 0.100, 0.010, 0.258),
                        0.043, 0.0495, (shin,), k=0.020, group=group)]
-    if style >= 3:
+    if 3 <= style <= 5:
         return gear + farmwear.masses(style, tailored=tailored, female=female)
     if style == 1:
         across = 1.0 / shoulders if tailored else 1.0
@@ -66,7 +66,7 @@ def surface(n, style, base, coords, x, y, z, appearance, marks, bandolier, cloth
     boot = n.ramp(z, BOOT_TOP[1], BOOT_TOP[0])
     base = n.mix(boot, base, leather)
     fabric = n.math("MULTIPLY", legs, n.math("SUBTRACT", 1.0, boot))
-    if style >= 3:
+    if 3 <= style <= 5:
         base, worn, woven = farmwear.surface(n, style, base, coords, x, y, z, appearance, bandolier=bandolier,
                                              grain=cloth_grain)
         return base, n.math("MAXIMUM", fabric, woven), n.math("MAXIMUM", boot, worn)

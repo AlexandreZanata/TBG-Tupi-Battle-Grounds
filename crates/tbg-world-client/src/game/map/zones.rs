@@ -1,6 +1,7 @@
 //! Survey ink and local HUD feedback for the server's inclusive sanctuary rectangles.
 
 use super::icons::MapIcons;
+use crate::frontier_ui;
 use crate::game::{
     GameCatalog, GameFrame, i18n::Locale, settings::SettingsState, world_layout::rect,
 };
@@ -69,8 +70,13 @@ pub(super) fn setup(commands: &mut Commands, parent: Entity, icons: &MapIcons) {
             Node {
                 align_items: AlignItems::Center,
                 column_gap: px(5),
+                padding: UiRect::axes(px(7), px(3)),
+                border: UiRect::all(px(1.)),
+                border_radius: frontier_ui::small_radius(),
                 ..default()
             },
+            BackgroundColor(frontier_ui::DEEP),
+            BorderColor::all(frontier_ui::BORDER),
             ChildOf(parent),
         ))
         .id();
@@ -87,7 +93,7 @@ pub(super) fn setup(commands: &mut Commands, parent: Entity, icons: &MapIcons) {
     commands.spawn((
         ZoneBadge,
         Text::new(""),
-        TextFont::from_font_size(11.),
+        TextFont::from_font_size(13.),
         TextColor(Color::WHITE),
         ChildOf(row),
     ));
@@ -139,7 +145,7 @@ pub(in crate::game) fn update_hud(
     clock: Res<Time>,
     mut last: Local<Crossing>,
     mut icons_ui: Query<&mut ImageNode, With<ZoneIcon>>,
-    mut badge: Single<&mut Text, (With<ZoneBadge>, Without<ZoneNotice>)>,
+    mut badge: Single<(&mut Text, &mut TextColor), (With<ZoneBadge>, Without<ZoneNotice>)>,
     mut notice: Single<&mut Text, (With<ZoneNotice>, Without<ZoneBadge>)>,
     mut panel: Single<&mut Node, With<ZoneTransition>>,
 ) {
@@ -172,19 +178,22 @@ pub(in crate::game) fn update_hud(
         (_, true, false) => "In combat · vulnerable",
         _ => name,
     };
-    let tile = icons.tile(if shield || (safe && !tagged) {
-        "safe"
-    } else {
-        "pvp"
-    });
+    let protected = shield || (safe && !tagged);
+    let tile = icons.tile(if protected { "safe" } else { "pvp" });
     for mut image in &mut icons_ui {
         if image.rect != tile {
             image.rect = tile;
         }
     }
-    if badge.0 != name {
-        badge.0 = name.into();
+    if badge.0.0 != name {
+        badge.0.0 = name.into();
     }
+    let tint = if protected {
+        frontier_ui::SUCCESS
+    } else {
+        frontier_ui::DANGER
+    };
+    badge.1.set_if_neq(TextColor(tint));
     if notice.0 != transition {
         notice.0 = transition.into();
     }

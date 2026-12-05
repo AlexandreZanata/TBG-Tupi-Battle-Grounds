@@ -28,6 +28,7 @@ pub(in crate::game) fn update(
     asset_catalog: Res<AssetCatalog>,
     assets: Res<SceneAssets>,
     orders: Res<Orders>,
+    session: Option<Res<crate::game::Session>>,
     mut scene: ResMut<RegionScene>,
     mut targets: Query<&mut AvatarTarget>,
     mut visible: Local<Vec<(u64, u64)>>,
@@ -136,9 +137,17 @@ pub(in crate::game) fn update(
             action_seq: entity.action_seq,
             confirmed_shot: entity.confirmed_shot,
             appearance: entity.appearance,
+            look: crate::game::roster::custom_look(
+                entity.appearance,
+                session
+                    .as_deref()
+                    .and_then(|session| session.sync.appearances().get(key.0, key.1)),
+            ),
             rider: entity.rider,
         };
-        let asset_name = if on_foot {
+        let asset_name = if on_foot && target.look.is_some() {
+            Some(crate::appearance::BODY_ASSET)
+        } else if on_foot {
             let look = crate::game::roster::visible(entity.appearance, entity.local, &settings);
             Some(look.id.as_str())
         } else {
@@ -151,6 +160,9 @@ pub(in crate::game) fn update(
             // An Evolution keeps the same model and grows it in place.
             if avatar.asset.as_str() == asset_name && avatar.local == entity.local {
                 if let Ok(mut current) = targets.get_mut(avatar.entity) {
+                    if on_foot && current.look != target.look {
+                        wear(&mut commands, avatar.entity, target.look);
+                    }
                     *current = target;
                 }
                 continue;
@@ -179,6 +191,9 @@ pub(in crate::game) fn update(
         commands
             .entity(root)
             .insert((target, AvatarState::new(&target), Locomotion::default()));
+        if on_foot {
+            wear(&mut commands, root, target.look);
+        }
         if entity.local {
             commands.spawn((
                 Mesh3d(assets.local_marker_mesh.clone()),
@@ -197,6 +212,16 @@ pub(in crate::game) fn update(
                 poolable,
             },
         );
+    }
+}
+
+/// ADR-0047: an on-foot explorer of the parametric family wears its recipe; the runtime re-dresses
+/// it when a newer revision arrives.
+fn wear(commands: &mut Commands, root: Entity, look: Option<tbg_world_core::CharacterAppearance>) {
+    if let Some(look) = look {
+        commands
+            .entity(root)
+            .insert(crate::appearance::AppearanceLook(look));
     }
 }
 

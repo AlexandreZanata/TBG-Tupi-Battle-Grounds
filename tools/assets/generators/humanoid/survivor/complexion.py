@@ -44,6 +44,42 @@ def skin_detail(u, v, front, seed):
     return pixels * (0.62 + 0.38 * front)[..., None]
 
 
+def _value_noise(x, y, cells, rng):
+    """Smooth lattice noise in [0, 1] with `cells` lattice steps per unit, tiling across the unit square."""
+    lattice = rng.random((cells, cells))
+    gx, gy = x * cells, y * cells
+    ix, iy = np.floor(gx).astype(int), np.floor(gy).astype(int)
+    fx, fy = gx - ix, gy - iy
+    fx, fy = fx * fx * (3 - 2 * fx), fy * fy * (3 - 2 * fy)
+
+    def at(i, j):
+        return lattice[j % cells, i % cells]
+
+    top = at(ix, iy) * (1 - fx) + at(ix + 1, iy) * fx
+    bottom = at(ix, iy + 1) * (1 - fx) + at(ix + 1, iy + 1) * fx
+    return top * (1 - fy) + bottom * fy
+
+
+def procedural_detail(u, v, front, seed):
+    """Tone-preserving skin microtexture from lattice noise alone (no image input; ART-016-I06).
+
+    Same contract as `skin_detail`: an RGB modulation around 0 on the face chart, where `u` spans about
+    0.56 m of head circumference and `v` 0.255 m of height. Pores are darker and a little warmer, fine
+    lines cross in two directions and melanin varies in soft patches."""
+    rng = np.random.default_rng(seed)
+    # Equal metric cells across and up the chart: 0.255 m / 0.565 m.
+    y = v * 0.451
+    pores = np.clip((_value_noise(u, y, 900, rng) - 0.70) * 3.2, 0, 1)
+    pores = pores * np.clip((_value_noise(u, y, 160, rng) - 0.25) * 2.0, 0, 1)
+    lines = np.abs(_value_noise(u + 0.6 * y, y - 0.6 * u, 420, rng) - 0.5)
+    lines = np.clip(1 - lines / 0.035, 0, 1) * np.clip((_value_noise(u, y, 60, rng) - 0.45) * 3, 0, 1)
+    blotch = _value_noise(u, y, 40, rng) - 0.5 + 0.5 * (_value_noise(u, y, 130, rng) - 0.5)
+    grain = _value_noise(u, y, 520, rng) - 0.5
+    tone = 0.22 * blotch + 0.10 * grain - 0.30 * pores - 0.12 * lines
+    warm = np.stack((tone + 0.04 * pores, tone, tone - 0.05 * pores - 0.03 * blotch), axis=-1)
+    return np.clip(warm, -0.65, 0.65) * (0.62 + 0.38 * front)[..., None]
+
+
 def _segment(x, z, a, b):
     """Distance from each (x, z) to the segment a-b, and the position along it (0 to 1)."""
     ax, az = a

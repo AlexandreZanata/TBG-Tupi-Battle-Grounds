@@ -1,7 +1,13 @@
 {
   "schema_version": 1,
-  "revision": 16,
+  "revision": 17,
   "entries": [
+    {
+      "path": "appearance/catalog.json",
+      "kind": "appearance",
+      "id": "appearance",
+      "sha256": "6865278c01ddd7221604c17e20ff33dcd3b9e2f9ff3aef6a92cddbd84457fdfc"
+    },
     {
       "path": "attacks/contact-strike.json",
       "kind": "attack",
@@ -31,6 +37,12 @@
       "kind": "onboarding",
       "id": "onboarding",
       "sha256": "39221435540bfaae03fa99e4d938644073863a37bab2b96db31df0165414b566"
+    },
+    {
+      "path": "physics/bodies.json",
+      "kind": "physics",
+      "id": "bodies",
+      "sha256": "6b228c3289e3655abab45673cbe8eae7017c9fca2da7d424973f07d40980ac84"
     },
     {
       "path": "regions/ancient-highlands.json",

@@ -206,7 +206,8 @@ def build(asset_id, force=False):
         elif recipe["template"] in ("env_explorer_city_v1", "env_outpost_lodge_v1", "env_outpost_stable_v1", "env_outpost_vault_v1",
                                     *VEGETATION_LOD_TEMPLATES):
             has_levels = all(k in current["lods"] for k in ("lod0", "lod1", "lod2"))
-        elif recipe["template"] in ("humanoid_base_v1", "env_ancestral_gateway_ruin", *GROUND_COVER_LOD_TEMPLATES):
+        elif recipe["template"] in ("humanoid_base_v1", "identity_human_v1", "identity_module_v1",
+                                    "env_ancestral_gateway_ruin", *GROUND_COVER_LOD_TEMPLATES):
             has_levels = "lod1" in current["lods"]
         else:
             has_levels = True
@@ -257,6 +258,11 @@ def publish_generated(recipe, out_dir, generated, work):
         findings.extend(issues)
         checks.update({name: status for name, status in level_checks.items() if checks.get(name) != "failed"})
     findings.extend(asset_size_findings(recipe, sum(record["bytes"] for record in levels.values())))
+    if recipe["template"] == "identity_human_v1":
+        # ART-016: the sidecar must match the LODs it ships with and the modules already published.
+        from validators import identity as identity_validator  # numpy: only when an identity family is built
+
+        findings.extend(identity_validator.inspect(out_dir, ASSETS))
     asset_id = recipe["id"]
     if findings:
         write_report(asset_id, "failed", generated, levels, checks, findings)
@@ -289,6 +295,10 @@ def validate_published(asset_id):
                 findings.append({"code": "registry.stale", "severity": "error", "hint": "rebuild the asset",
                                  "message": f"{key} triangle count differs from the registry"})
     findings += asset_size_findings(recipe, sum(record["bytes"] for record in entry["lods"].values()))
+    if recipe["template"] == "identity_human_v1":
+        from validators import identity as identity_validator  # numpy: only when an identity family is validated
+
+        findings += identity_validator.inspect(ASSETS / "characters" / asset_id, ASSETS)
     registry_failed = any(item["code"].split(".")[0] in ("registry", "asset") for item in findings)
     checks.update({"registry": "failed" if registry_failed else "passed", "license": "passed",
                    "visual_review": entry["visual_review"]})

@@ -1,5 +1,6 @@
 //! UI node tree construction for the owned-mount cards at Casa da Montaria.
 
+use crate::frontier_ui as theme;
 use bevy::{prelude::*, ui::RelativeCursorPosition};
 
 use super::super::{i18n, mount_profile::STABLE_MOUNTS, settings::SettingsState};
@@ -22,6 +23,7 @@ pub(in crate::game) fn setup(
     mut commands: Commands,
     asset_server: Res<AssetServer>,
     settings: Res<SettingsState>,
+    font: Res<i18n::UiFont>,
 ) {
     commands.init_resource::<StableUiState>();
     let locale = settings.active_locale();
@@ -36,35 +38,28 @@ pub(in crate::game) fn setup(
             RelativeCursorPosition::default(),
             Node {
                 position_type: PositionType::Absolute,
-                top: px(140),
+                top: px(124),
                 left: percent(50),
-                margin: UiRect::left(px(-310)),
-                width: px(620),
+                margin: UiRect::left(px(-378)),
+                width: px(756),
+                max_height: vh(78.),
                 flex_direction: FlexDirection::Column,
-                row_gap: px(10),
-                padding: UiRect::all(px(16)),
-                border: UiRect::all(px(2.0)),
-                border_radius: BorderRadius::all(px(10)),
+                row_gap: px(12),
+                padding: UiRect::all(px(18)),
+                border: UiRect::all(px(1.)),
+                border_radius: theme::radius(),
                 display: Display::None,
                 ..default()
             },
+            BackgroundColor(theme::SURFACE),
+            BorderColor::all(theme::BRONZE),
         ))
         .id();
-    crate::game::hud::viewport::metal_frame(
-        &mut commands,
-        modal,
-        &asset_server,
-        "ui/field-kit/satchel.png",
-    );
 
     let header = commands
         .spawn((
-            Node {
-                width: percent(100),
-                justify_content: JustifyContent::SpaceBetween,
-                align_items: AlignItems::Center,
-                ..default()
-            },
+            crate::game::counter_kit::header_node(),
+            BorderColor::all(theme::BORDER),
             ChildOf(modal),
         ))
         .id();
@@ -82,14 +77,14 @@ pub(in crate::game) fn setup(
     commands.spawn((
         StableLabel::Fixed(i18n::TextKey::StableTitle),
         Text::new(i18n::tr(locale, i18n::TextKey::StableTitle)),
-        TextFont::from_font_size(16.0),
-        TextColor(TEXT_GOLD),
+        TextFont::from_font_size(theme::TITLE_SIZE).with_font(theme::title_font(&asset_server)),
+        TextColor(TEXT_IVORY),
         ChildOf(title_col),
     ));
     commands.spawn((
         StableLabel::Fixed(i18n::TextKey::StableSubtitle),
         Text::new(i18n::tr(locale, i18n::TextKey::StableSubtitle)),
-        TextFont::from_font_size(11.5),
+        i18n::ui_text_font(&font, 13.),
         TextColor(TEXT_MUTED),
         ChildOf(title_col),
     ));
@@ -99,9 +94,9 @@ pub(in crate::game) fn setup(
             StableCloseButton,
             RelativeCursorPosition::default(),
             Node {
-                padding: UiRect::axes(px(10), px(4)),
+                padding: UiRect::axes(px(12), px(6)),
                 border: UiRect::all(px(1.2)),
-                border_radius: BorderRadius::all(px(5)),
+                border_radius: theme::small_radius(),
                 ..default()
             },
             BackgroundColor(CARD_BG),
@@ -112,7 +107,7 @@ pub(in crate::game) fn setup(
     commands.spawn((
         StableLabel::Fixed(i18n::TextKey::StableCloseButton),
         Text::new(i18n::tr(locale, i18n::TextKey::StableCloseButton)),
-        TextFont::from_font_size(11.5),
+        i18n::ui_text_font(&font, 13.),
         TextColor(TEXT_IVORY),
         ChildOf(close_btn),
     ));
@@ -147,8 +142,8 @@ pub(in crate::game) fn setup(
                     align_items: AlignItems::Center,
                     justify_content: JustifyContent::SpaceBetween,
                     padding: UiRect::all(px(8)),
-                    border: UiRect::all(px(1.8)),
-                    border_radius: BorderRadius::all(px(8)),
+                    border: UiRect::all(px(1.)),
+                    border_radius: theme::small_radius(),
                     ..default()
                 },
                 BackgroundColor(CARD_BG),
@@ -176,13 +171,13 @@ pub(in crate::game) fn setup(
             } else {
                 i18n::display_name(locale, mount.catalog_key)
             }),
-            TextFont::from_font_size(11.5),
+            TextFont::from_font_size(16.).with_font(theme::title_font(&asset_server)),
             TextColor(TEXT_IVORY),
             ChildOf(card),
         ));
         commands.spawn((
             Text::new(mount.hp_label),
-            TextFont::from_font_size(11.),
+            i18n::ui_text_font(&font, 12.),
             TextColor(TEXT_IVORY),
             ChildOf(card),
         ));
@@ -190,14 +185,14 @@ pub(in crate::game) fn setup(
         commands.spawn((
             StableLabel::MountRole(fam),
             Text::new(i18n::stable_role(locale, fam)),
-            TextFont::from_font_size(11.),
+            i18n::ui_text_font(&font, 12.),
             TextColor(TEXT_MUTED),
             ChildOf(card),
         ));
         commands.spawn((
             StableLabel::MountExperience(mount.catalog_key),
             Text::new("XP 0"),
-            TextFont::from_font_size(11.),
+            i18n::ui_text_font(&font, 12.),
             TextColor(TEXT_IVORY),
             TextLayout::default().with_no_wrap(),
             ChildOf(card),
@@ -209,7 +204,7 @@ pub(in crate::game) fn setup(
                     .speed_label
                     .replace("Vel.", i18n::tr(locale, i18n::TextKey::StableSpeedPrefix)),
             ),
-            TextFont::from_font_size(11.),
+            i18n::ui_text_font(&font, 12.),
             TextColor(TEXT_GOLD),
             ChildOf(card),
         ));

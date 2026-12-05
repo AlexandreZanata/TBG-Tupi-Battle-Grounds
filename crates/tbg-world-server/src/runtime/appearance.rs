@@ -6,7 +6,7 @@ use super::{
 };
 use crate::persistence::{
     Database, StorageError,
-    accounts::{Reply, Request, appearance_id},
+    accounts::{Reply, Request, StoredIdentity, appearance_id},
 };
 use std::time::Duration;
 use tbg_world_core::CharacterId;
@@ -22,6 +22,9 @@ struct Pending {
 pub(super) struct AppearanceState {
     slot: u8,
     credential: Option<[u8; 32]>,
+    /// ADR-0047: the permanent recipe. Once held, rows show the custom ordinal and the legacy
+    /// slot can no longer change.
+    custom: Option<StoredIdentity>,
     next: Instant,
     pending: Option<Pending>,
 }
@@ -34,15 +37,23 @@ impl AppearanceState {
         Self {
             slot: 0,
             credential: None,
+            custom: None,
             next: now,
             pending: None,
         }
     }
-    pub(super) fn attach(&mut self, slot: u8, credential: Option<[u8; 32]>) {
+    pub(super) fn attach(
+        &mut self,
+        slot: u8,
+        credential: Option<[u8; 32]>,
+        custom: Option<StoredIdentity>,
+    ) {
         if credential.is_some() || self.credential.is_some() {
             self.slot = slot;
         }
         self.credential = credential;
+        // A recorded identity is permanent: a reattach never drops one the resident holds.
+        self.custom = custom.or(self.custom);
     }
     pub(super) fn snapshot(&self, now: Instant) -> (u8, Option<[u8; 32]>, u64) {
         (
@@ -55,17 +66,26 @@ impl AppearanceState {
         slot: u8,
         credential: Option<[u8; 32]>,
         cooldown: u64,
+        custom: Option<StoredIdentity>,
         now: Instant,
     ) -> Option<Self> {
         (slot < 3 && cooldown <= 1000).then_some(Self {
             slot,
             credential,
+            custom,
             next: now + Duration::from_millis(cooldown),
             pending: None,
         })
     }
+    pub(super) fn custom(&self) -> Option<StoredIdentity> {
+        self.custom
+    }
     pub(super) fn wire(&self) -> u8 {
-        self.slot
+        let ordinal = match self.custom {
+            Some(_) => tbg_world_protocol::APPEARANCE_CUSTOM,
+            None => self.slot,
+        };
+        ordinal
             | if self.credential.is_none() {
                 tbg_world_protocol::LOCAL_APPEARANCE_PREFERENCE
             } else {
@@ -86,6 +106,10 @@ impl AppearanceState {
         let Some(id) = appearance_id(slot) else {
             return Started::Immediate(input, ResultCode::InvalidIntent);
         };
+        // ADR-0047: a custom look is permanent; the legacy picker no longer applies.
+        if self.custom.is_some() {
+            return Started::Immediate(input, ResultCode::RuleRejected);
+        }
         if self.slot == slot {
             return Started::Immediate(input, ResultCode::Accepted);
         }

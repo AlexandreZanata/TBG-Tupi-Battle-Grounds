@@ -6,6 +6,7 @@ mod detail;
 mod interaction;
 mod layout;
 mod model;
+mod quickbar;
 mod widgets;
 
 use crate::game::i18n::Locale;

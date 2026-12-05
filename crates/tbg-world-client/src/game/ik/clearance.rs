@@ -1,8 +1,10 @@
-//! Keep the mounted leg's continuous segments outside the animal's flank.
+//! Keep the mounted leg's continuous segments outside the animal's flank, and a held weapon's
+//! volumes outside its holder's body and mount (ART-015 V2 body clearance).
 
 use bevy::prelude::*;
 
 use super::math::solve_two_bone_positions;
+use super::volumes::Capsule;
 
 #[derive(Clone, Copy)]
 pub(super) struct Flank {
@@ -87,6 +89,12 @@ impl Flank {
 }
 
 fn segment_distance(a: Vec3, b: Vec3, c: Vec3, d: Vec3) -> f32 {
+    let (p, q) = closest_points(a, b, c, d);
+    p.distance(q)
+}
+
+/// The closest points of segments `a`–`b` and `c`–`d`.
+pub(in crate::game) fn closest_points(a: Vec3, b: Vec3, c: Vec3, d: Vec3) -> (Vec3, Vec3) {
     let u = b - a;
     let v = d - c;
     let w = a - c;
@@ -103,5 +111,42 @@ fn segment_distance(a: Vec3, b: Vec3, c: Vec3, d: Vec3) -> f32 {
     };
     let t = ((uv * initial + vw) / vv).clamp(0.0, 1.0);
     let s = ((uv * t - uw) / uu).clamp(0.0, 1.0);
-    (w + u * s - v * t).length()
+    (a + u * s, c + v * t)
+}
+
+/// How deep two capsules overlap (positive) or how far apart they are (negative), and the unit
+/// direction that separates the first from the second.
+pub(in crate::game) fn overlap(first: &Capsule, second: &Capsule, fallback: Vec3) -> (f32, Vec3) {
+    let (p, q) = closest_points(first.a, first.b, second.a, second.b);
+    let gap = p.distance(q);
+    let away = if gap > 1e-5 { (p - q) / gap } else { fallback };
+    (first.r + second.r - gap, away)
+}
+
+/// The translation that moves `weapon` out of every `body` capsule, the deepest overlap first:
+/// one overlap per body capsule, so a stock across the chest's two halves is not pushed twice.
+/// `fallback` separates coincident axes (the body's forward). Returns `(push, deepest)`.
+pub(in crate::game) fn push_out(
+    weapon: &[Capsule],
+    body: &[Capsule],
+    fallback: Vec3,
+) -> (Vec3, f32) {
+    let mut push = Vec3::ZERO;
+    let mut deepest = 0.0_f32;
+    for part in body {
+        let mut worst = (0.0_f32, Vec3::ZERO);
+        for piece in weapon {
+            let (depth, away) = overlap(piece, part, fallback);
+            if depth > worst.0 {
+                worst = (depth, away);
+            }
+        }
+        if worst.0 > 0.0 {
+            // Each capsule contributes only what the push gathered so far has not already solved.
+            let along = push.dot(worst.1);
+            push += worst.1 * (worst.0 - along).max(0.0);
+            deepest = deepest.max(worst.0);
+        }
+    }
+    (push, deepest)
 }

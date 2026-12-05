@@ -98,6 +98,7 @@ fn navigate(form: &mut Form, choice: Choice) -> bool {
             form.onboarding.weapon = i;
             form.changed();
         }
+        Choice::Creator(action) => onboarding::creator::act(form, action),
         Choice::Focus(f) => {
             form.focus = Some(f);
             form.changed();
@@ -113,7 +114,11 @@ fn navigate(form: &mut Form, choice: Choice) -> bool {
         Choice::Back => {
             let page = match form.page {
                 Page::Home => return false,
-                page if page.onboarding() => onboarding::flow::previous(page),
+                page if page.onboarding() => match onboarding::flow::back(form) {
+                    Some(page) => page,
+                    // The creator stepped back a tab and stays open.
+                    None => return true,
+                },
                 Page::Settings | Page::Session | Page::Login | Page::KeyLogin => Page::Home,
                 _ if form.mail == Some(false) => Page::KeyLogin,
                 _ => Page::Login,
@@ -356,6 +361,7 @@ pub(super) fn controls(
                 form.signed_in = false;
                 form.onboarding.character = None;
                 character::forget(&opts.token_file);
+                forget_identity(&mut form, &opts.token_file);
                 form.open(Page::Home);
             }
         }
@@ -386,8 +392,12 @@ fn shortcut(form: &Form, keys: &ButtonInput<KeyCode>) -> Option<Choice> {
     if keys.any_just_pressed([KeyCode::Enter, KeyCode::NumpadEnter])
         || (form.focus.is_none() && keys.just_pressed(KeyCode::Space))
     {
+        // A focused slider track has no action of its own: Enter keeps the page's primary one.
         if let Some(choice) = form.keyboard
-            && !matches!(choice, Choice::Focus(_))
+            && !matches!(
+                choice,
+                Choice::Focus(_) | Choice::Creator(onboarding::creator::Action::Track(_))
+            )
         {
             return Some(choice);
         }
@@ -442,8 +452,8 @@ pub(super) fn poll(
         }
         (Job::Logout, Ok(Reply::Done) | Err(Problem::Denied))
         | (Job::Check | Job::Onboarding, Err(Problem::Denied)) => signed_out(&mut form, &opts, job),
-        (Job::Onboarding | Job::Onboard, result) => {
-            if onboarding::flow::reply(job, result, &mut form, &mut settings) {
+        (Job::Onboarding | Job::Onboard | Job::Identity, result) => {
+            if onboarding::flow::reply(job, result, &mut form, &mut settings, &opts.token_file) {
                 enter(&mut form, &opts, &mut exit);
             }
         }
@@ -493,6 +503,8 @@ fn signed_in(
         }
         None => character::forget(&opts.token_file),
     }
+    // The signed-in account may differ; the onboarding check that follows reports its look.
+    forget_identity(form, &opts.token_file);
     form.onboarding.character = id;
     if let Some(i) = appearance
         && let Some(look) = LOOKS.get(i)
@@ -503,6 +515,12 @@ fn signed_in(
     }
     form.open(Page::Session);
     form.notice = Notice::Saved;
+}
+/// Drop the ADR-0047 look of an account that no longer owns this session.
+fn forget_identity(form: &mut Form, token_file: &std::path::Path) {
+    // A leftover copy is harmless: it is read only with a session and replaced by its reply.
+    let _ = onboarding::creator::stored::forget(token_file);
+    form.onboarding.identity = None;
 }
 /// The session ended (sign-out) or was refused (expired, revoked or not this character's).
 fn signed_out(form: &mut Form, opts: &LauncherOptions, job: Job) {
@@ -515,6 +533,7 @@ fn signed_out(form: &mut Form, opts: &LauncherOptions, job: Job) {
         }
     }
     character::forget(&opts.token_file);
+    forget_identity(form, &opts.token_file);
     form.onboarding.character = None;
     form.signed_in = false;
     let expired = job != Job::Logout;
@@ -541,6 +560,7 @@ pub(super) fn dropped(
             if account::import(path_buf, &opts.token_file).is_ok() {
                 // The imported session may belong to another account.
                 character::forget(&opts.token_file);
+                forget_identity(&mut form, &opts.token_file);
                 form.onboarding.character = None;
                 form.signed_in = true;
                 form.open(Page::Session);

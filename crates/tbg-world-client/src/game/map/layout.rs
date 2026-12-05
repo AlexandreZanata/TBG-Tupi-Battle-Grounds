@@ -1,7 +1,9 @@
 //! Instrument bezel, north-up map frames, atlas marginalia and live marker pools.
 
 use super::{MapScale, markers};
-use crate::game::hud::theme::{CARD_BG, PANEL_BG, PANEL_BORDER, TEXT_GOLD, TEXT_IVORY};
+use crate::frontier_ui::{
+    self, BORDER, BRONZE, CARD, DEEP, GOLD_BRIGHT, IVORY, MUTED, SCRIM, SECONDARY, SURFACE,
+};
 use bevy::{prelude::*, ui::RelativeCursorPosition};
 
 #[derive(Component)]
@@ -52,21 +54,40 @@ pub(in crate::game) fn setup(mut commands: Commands, assets: Res<AssetServer>) {
             Node {
                 position_type: PositionType::Absolute,
                 top: vh(2.4),
-                right: vw(1.1),
-                width: px(214),
+                right: vw(1.2),
+                width: px(MapScale::Mini.extent() + 18.),
+                align_items: AlignItems::Center,
                 flex_direction: FlexDirection::Column,
                 padding: UiRect::all(px(8)),
-                row_gap: px(4),
+                row_gap: px(7),
                 border: UiRect::all(px(1.)),
+                border_radius: frontier_ui::radius(),
                 ..default()
             },
+            BackgroundColor(SURFACE),
+            BorderColor::all(BRONZE),
         ))
         .id();
-    crate::game::hud::viewport::metal_frame(&mut commands, mini, &assets, "ui/field-kit/map.png");
-    header(&mut commands, mini, MapScale::Mini);
+    let title = frontier_ui::title_font(&assets);
+    header(&mut commands, mini, MapScale::Mini, &title);
     let sheet = chart(&mut commands, mini, MapScale::Mini, &icons);
     rose(&mut commands, sheet);
-    let coords = label(&mut commands, mini, "", 10., TEXT_IVORY);
+    let margin = commands
+        .spawn((
+            Node {
+                width: percent(100),
+                flex_direction: FlexDirection::Column,
+                align_items: AlignItems::Start,
+                row_gap: px(5),
+                border: UiRect::top(px(1.)),
+                padding: UiRect::top(px(6.)),
+                ..default()
+            },
+            BorderColor::all(BORDER),
+            ChildOf(mini),
+        ))
+        .id();
+    let coords = label(&mut commands, margin, "", 13., MUTED);
     commands.entity(coords).insert(Readout(Caption::Location));
 
     let overlay = commands
@@ -83,7 +104,7 @@ pub(in crate::game) fn setup(mut commands: Commands, assets: Res<AssetServer>) {
                 display: Display::None,
                 ..default()
             },
-            BackgroundColor(Color::srgba(0.018, 0.030, 0.026, 0.72)),
+            BackgroundColor(SCRIM),
         ))
         .id();
     let panel = commands
@@ -93,23 +114,21 @@ pub(in crate::game) fn setup(mut commands: Commands, assets: Res<AssetServer>) {
                 padding: UiRect::all(px(18)),
                 row_gap: px(12),
                 flex_direction: FlexDirection::Column,
+                border: UiRect::all(px(1.)),
+                border_radius: frontier_ui::radius(),
                 ..default()
             },
+            BackgroundColor(SURFACE),
+            BorderColor::all(BRONZE),
             ChildOf(overlay),
         ))
         .id();
-    crate::game::hud::viewport::metal_frame(
-        &mut commands,
-        panel,
-        &assets,
-        "ui/field-kit/satchel.png",
-    );
-    header(&mut commands, panel, MapScale::Full);
+    header(&mut commands, panel, MapScale::Full, &title);
     let row = commands
         .spawn((
             Node {
                 column_gap: px(16),
-                align_items: AlignItems::Stretch,
+                align_items: AlignItems::Start,
                 ..default()
             },
             ChildOf(panel),
@@ -119,23 +138,24 @@ pub(in crate::game) fn setup(mut commands: Commands, assets: Res<AssetServer>) {
     let side = commands
         .spawn((
             Node {
-                width: px(209),
-                padding: UiRect::axes(px(10), px(8)),
+                width: px(220),
+                padding: UiRect::axes(px(12), px(10)),
                 flex_direction: FlexDirection::Column,
                 row_gap: px(8),
-                border: UiRect::left(px(1.)),
+                border: UiRect::all(px(1.)),
+                border_radius: frontier_ui::small_radius(),
                 ..default()
             },
-            BackgroundColor(CARD_BG),
-            BorderColor::all(PANEL_BORDER),
+            BackgroundColor(CARD),
+            BorderColor::all(BORDER),
             ChildOf(row),
         ))
         .id();
     sector_controls(&mut commands, side);
     super::legend::setup(&mut commands, side, &icons);
-    let hint = label(&mut commands, panel, "", 12., TEXT_GOLD);
+    let hint = label(&mut commands, panel, "", 14., GOLD_BRIGHT);
     commands.entity(hint).insert(Readout(Caption::Hint));
-    super::zones::setup(&mut commands, mini, &icons);
+    super::zones::setup(&mut commands, margin, &icons);
     commands.insert_resource(icons);
 }
 
@@ -163,15 +183,16 @@ fn sector_controls(commands: &mut Commands, parent: Entity) {
                 RelativeCursorPosition::default(),
                 Node {
                     min_width: px(26),
-                    height: px(26),
+                    height: px(32),
                     flex_grow: if travel { 1. } else { 0. },
                     justify_content: JustifyContent::Center,
                     align_items: AlignItems::Center,
                     border: UiRect::all(px(1)),
+                    border_radius: frontier_ui::small_radius(),
                     ..default()
                 },
-                BackgroundColor(PANEL_BG),
-                BorderColor::all(PANEL_BORDER),
+                BackgroundColor(SURFACE),
+                BorderColor::all(BRONZE),
                 ChildOf(row),
             ))
             .id();
@@ -179,8 +200,8 @@ fn sector_controls(commands: &mut Commands, parent: Entity) {
             commands,
             button,
             text,
-            if travel { 12. } else { 18. },
-            TEXT_GOLD,
+            if travel { 14. } else { 19. },
+            GOLD_BRIGHT,
         );
         if travel {
             commands
@@ -201,50 +222,57 @@ fn sector_controls(commands: &mut Commands, parent: Entity) {
             ChildOf(parent),
         ))
         .id();
-    let text = label(commands, preference, "", 11., TEXT_GOLD);
+    let text = label(commands, preference, "", 13., GOLD_BRIGHT);
     commands.entity(text).insert(Readout(Caption::RouteButton));
-    let info = label(commands, parent, "", 11., TEXT_IVORY);
+    let info = label(commands, parent, "", 13., SECONDARY);
     commands.entity(info).insert(Readout(Caption::SectorInfo));
 }
 
-fn header(commands: &mut Commands, parent: Entity, scale: MapScale) {
+fn header(commands: &mut Commands, parent: Entity, scale: MapScale, font: &Handle<Font>) {
     let row = commands
         .spawn((
             Node {
                 width: percent(100),
-                min_height: px(24),
+                min_height: px(34),
+                padding: UiRect::bottom(px(5)),
+                border: UiRect::bottom(px(1.)),
                 align_items: AlignItems::Center,
                 justify_content: JustifyContent::SpaceBetween,
                 column_gap: px(4),
                 ..default()
             },
+            BorderColor::all(BORDER),
             ChildOf(parent),
         ))
         .id();
-    let title = label(
-        commands,
-        row,
-        "",
-        if scale == MapScale::Full { 23. } else { 12. },
-        TEXT_IVORY,
-    );
-    commands
-        .entity(title)
-        .insert(Readout(Caption::Title(scale)));
+    let size = if scale == MapScale::Full {
+        frontier_ui::TITLE_SIZE
+    } else {
+        19.
+    };
+    commands.spawn((
+        Readout(Caption::Title(scale)),
+        Text::new(""),
+        TextFont::from_font_size(size).with_font(font.clone()),
+        TextColor(IVORY),
+        ChildOf(row),
+    ));
     let button = commands
         .spawn((
             Toggle(scale),
             RelativeCursorPosition::default(),
             Node {
                 width: px(34),
-                height: px(22),
+                height: px(27),
+                flex_shrink: 0.,
                 align_items: AlignItems::Center,
                 justify_content: JustifyContent::Center,
                 border: UiRect::all(px(1.)),
+                border_radius: frontier_ui::small_radius(),
                 ..default()
             },
-            BackgroundColor(CARD_BG),
-            BorderColor::all(PANEL_BORDER),
+            BackgroundColor(DEEP),
+            BorderColor::all(BRONZE),
             ChildOf(row),
         ))
         .id();
@@ -256,8 +284,8 @@ fn header(commands: &mut Commands, parent: Entity, scale: MapScale) {
         } else {
             "M ↑"
         },
-        12.,
-        TEXT_GOLD,
+        if scale == MapScale::Full { 19. } else { 13. },
+        GOLD_BRIGHT,
     );
 }
 
@@ -294,7 +322,7 @@ fn rose(commands: &mut Commands, parent: Entity) {
         ("E", 0.96, 0.5),
         ("W", 0.04, 0.5),
     ] {
-        let label = label(commands, parent, ch, 10., TEXT_IVORY);
+        let label = label(commands, parent, ch, 14., IVORY);
         commands.entity(label).insert((
             Node {
                 position_type: PositionType::Absolute,
@@ -303,6 +331,10 @@ fn rose(commands: &mut Commands, parent: Entity) {
                 ..default()
             },
             UiTransform::from_xy(percent(-50.), percent(-50.)),
+            TextShadow {
+                offset: Vec2::splat(1.),
+                color: DEEP,
+            },
             ZIndex(12),
         ));
         match ch {
