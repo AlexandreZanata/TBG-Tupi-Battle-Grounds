@@ -15,3 +15,6 @@ archive/** -text
 third_party/bevy_pbr/** linguist-vendored
 third_party/bevy_pbr/**/*.wesl whitespace=-blank-at-eol
 third_party/bevy_pbr/**/*.ktx2 binary
+
+# Archived draft patches keep the blank context lines that git apply needs.
+docs/perf/drafts/*.patch -whitespace

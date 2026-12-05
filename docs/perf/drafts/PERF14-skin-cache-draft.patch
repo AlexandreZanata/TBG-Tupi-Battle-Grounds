@@ -1,0 +1,2067 @@
+diff --git a/crates/tbg-world-client/src/desktop.rs b/crates/tbg-world-client/src/desktop.rs
+index 8ff91927..1fca16ae 100644
+--- a/crates/tbg-world-client/src/desktop.rs
++++ b/crates/tbg-world-client/src/desktop.rs
+@@ -11,6 +11,7 @@ use bevy::asset::AssetMetaCheck;
+ use bevy::prelude::*;
+ use tbg_world_client::asset_lab::{AssetLabPlugin, INTERACTIVE_CEILING, LabOptions, SCENARIOS};
+ use tbg_world_client::assets::{AssetId, AssetRegistryPlugin, REGISTRY_PATH};
++use tbg_world_client::skin_cache_switch::SkinCacheSwitchPlugin;
+ use tbg_world_client::{game, launcher, prototype};
+ 
+ const USAGE: &str = "\
+@@ -240,6 +241,7 @@ fn run_asset_lab(args: impl Iterator<Item = String>) -> ExitCode {
+                 }),
+         )
+         .add_plugins((
++            SkinCacheSwitchPlugin,
+             AssetRegistryPlugin,
+             AssetLabPlugin {
+                 options: launch.options,
+diff --git a/crates/tbg-world-client/src/game/mod.rs b/crates/tbg-world-client/src/game/mod.rs
+index b03c44c2..2053d6b4 100644
+--- a/crates/tbg-world-client/src/game/mod.rs
++++ b/crates/tbg-world-client/src/game/mod.rs
+@@ -310,6 +310,7 @@ pub fn run(
+                     ..default()
+                 }),
+         )
++        .add_plugins(crate::skin_cache_switch::SkinCacheSwitchPlugin)
+         .add_plugins(AssetRegistryPlugin)
+         .add_plugins(roster::RosterPlugin)
+         .add_plugins(mount_status::MountStatusPlugin)
+diff --git a/crates/tbg-world-client/src/launcher.rs b/crates/tbg-world-client/src/launcher.rs
+index 489350a5..54f6ee94 100644
+--- a/crates/tbg-world-client/src/launcher.rs
++++ b/crates/tbg-world-client/src/launcher.rs
+@@ -115,6 +115,7 @@ pub fn run(options: LauncherOptions) -> AppExit {
+                     ..default()
+                 }),
+         )
++        .add_plugins(crate::skin_cache_switch::SkinCacheSwitchPlugin)
+         .add_plugins(crate::desktop_update::Plugin)
+         .add_plugins(crate::menu_scene::MenuScenePlugin)
+         .add_plugins(crate::game::launcher_audio::Plugin(
+diff --git a/crates/tbg-world-client/src/lib.rs b/crates/tbg-world-client/src/lib.rs
+index 9780d4b9..5fa4d6c2 100644
+--- a/crates/tbg-world-client/src/lib.rs
++++ b/crates/tbg-world-client/src/lib.rs
+@@ -19,3 +19,4 @@ pub mod profile;
+ 
+ pub mod prototype;
+ pub(crate) mod scenery;
++pub mod skin_cache_switch;
+diff --git a/crates/tbg-world-client/src/skin_cache_switch.rs b/crates/tbg-world-client/src/skin_cache_switch.rs
+new file mode 100644
+index 00000000..6deffd18
+--- /dev/null
++++ b/crates/tbg-world-client/src/skin_cache_switch.rs
+@@ -0,0 +1,22 @@
++//! Startup switch for the GPU skin cache: `TBG_SKIN_CACHE=off` keeps classic skinning.
++
++use bevy::{app::App, app::Plugin, pbr::skin_cache::SkinCacheSettings, render::RenderApp};
++
++/// Read once at startup. `off` disables the cache; anything else, or no
++/// value, leaves it on. It is a diagnostic switch for same-binary A/B runs and
++/// an escape hatch for a driver bug, not a graphics setting.
++const SKIN_CACHE_VARIABLE: &str = "TBG_SKIN_CACHE";
++
++/// Hands the switch to the renderer. Add it after `DefaultPlugins`: the
++/// renderer reads the setting when it finishes building.
++pub struct SkinCacheSwitchPlugin;
++
++impl Plugin for SkinCacheSwitchPlugin {
++    fn build(&self, app: &mut App) {
++        let enabled = std::env::var(SKIN_CACHE_VARIABLE)
++            .map_or(true, |value| !value.trim().eq_ignore_ascii_case("off"));
++        if let Some(render_app) = app.get_sub_app_mut(RenderApp) {
++            render_app.insert_resource(SkinCacheSettings { enabled });
++        }
++    }
++}
+diff --git a/third_party/bevy_pbr/src/render/mesh.rs b/third_party/bevy_pbr/src/render/mesh.rs
+index 05c268f4..f6beae37 100644
+--- a/third_party/bevy_pbr/src/render/mesh.rs
++++ b/third_party/bevy_pbr/src/render/mesh.rs
+@@ -93,6 +93,7 @@ use crate::{
+             MorphUniforms,
+         },
+         skin::no_automatic_skin_batching,
++        skin_cache::{skin_cache_supported, SkinCacheSettings, SkinCacheSupport},
+     },
+     *,
+ };
+@@ -166,6 +167,7 @@ impl Plugin for MeshRenderPlugin {
+             });
+         load_shader_library!(app, "mesh_view_bindings.wesl");
+         load_shader_library!(app, "mesh_types.wesl");
++        load_shader_library!(app, "skin_math.wesl");
+         load_shader_library!(app, "mesh_functions.wesl");
+         load_shader_library!(app, "skinning.wesl");
+         load_shader_library!(app, "morph.wesl");
+@@ -249,6 +251,27 @@ impl Plugin for MeshRenderPlugin {
+             let use_gpu_instance_buffer_builder =
+                 self.use_gpu_instance_buffer_builder && gpu_preprocessing_support.is_available();
+ 
++            let skin_cache_settings = render_app
++                .world()
++                .get_resource::<SkinCacheSettings>()
++                .copied()
++                .unwrap_or_default();
++            let skin_cache_support = SkinCacheSupport {
++                supported: skin_cache_supported(
++                    skin_cache_settings,
++                    &render_app.world().resource::<RenderDevice>().limits(),
++                    render_app
++                        .world()
++                        .resource::<RenderAdapter>()
++                        .get_downlevel_capabilities()
++                        .flags,
++                    use_gpu_instance_buffer_builder,
++                ),
++            };
++            render_app
++                .insert_resource(skin_cache_settings)
++                .insert_resource(skin_cache_support);
++
+             let render_mesh_instances = RenderMeshInstances::new(use_gpu_instance_buffer_builder);
+             render_app
+                 .allow_ambiguous_resource::<no_gpu_preprocessing::BatchedInstanceBuffer::<MeshUniform>>()
+@@ -567,6 +590,11 @@ pub struct MeshUniform {
+     pub morph_descriptor_index: u32,
+     /// The index of the mesh metadata buffer.
+     pub metadata_index: u32,
++    /// The index of this instance's descriptor in the skin cache, or
++    /// `u32::MAX` if the instance is not cached.
++    ///
++    /// It uses the struct's tail padding, so the size stays 176 bytes.
++    pub skin_cache_index: u32,
+ }
+ 
+ /// Information that has to be transferred from CPU to GPU in order to produce
+@@ -637,7 +665,9 @@ pub struct MeshInputUniform {
+     /// If the mesh has no morph targets, this is `u32::MAX`.
+     pub morph_descriptor_index: u32,
+     pub metadata_index: u32,
+-    pub pad1: u32,
++    /// The index of this instance's descriptor in the skin cache, or
++    /// `u32::MAX` if the instance is not cached. Formerly `pad1`.
++    pub skin_cache_index: u32,
+     pub pad2: u32,
+     pub pad3: u32,
+ }
+@@ -725,6 +755,7 @@ impl MeshUniform {
+                 None => u32::MAX,
+             },
+             metadata_index: metadata_index.unwrap_or(0),
++            skin_cache_index: u32::MAX,
+         }
+     }
+ }
+@@ -824,6 +855,9 @@ bitflags::bitflags! {
+         /// CPU culling has been disabled because the `NoCpuCulling` component
+         /// is present on the mesh instance.
+         const NO_CPU_CULLING          = 1 << 5;
++        /// The instance has a skin cache descriptor and block this frame, so
++        /// its pipelines read skinned vertices from the skin cache.
++        const SKIN_CACHED             = 1 << 6;
+     }
+ }
+ 
+@@ -1255,6 +1289,35 @@ impl RenderMeshInstances {
+         }
+     }
+ 
++    /// Returns the mesh asset and the current input uniform index of a mesh
++    /// instance built on the GPU.
++    pub(crate) fn gpu_mesh_and_input_index(&self, entity: MainEntity) -> Option<(AssetId<Mesh>, u32)> {
++        let RenderMeshInstances::GpuBuilding(ref instances) = *self else {
++            return None;
++        };
++        instances.get(&entity).map(|instance| {
++            (
++                instance.mesh_asset_id(),
++                instance.gpu_specific.current_uniform_index(),
++            )
++        })
++    }
++
++    /// Sets or clears [`RenderMeshInstanceFlags::SKIN_CACHED`] on a mesh
++    /// instance built on the GPU. Returns false if there is no such instance.
++    pub(crate) fn set_skin_cached(&mut self, entity: MainEntity, cached: bool) -> bool {
++        let RenderMeshInstances::GpuBuilding(ref mut instances) = *self else {
++            return false;
++        };
++        let Some(instance) = instances.get_mut(&entity) else {
++            return false;
++        };
++        let mut flags = instance.flags();
++        flags.set(RenderMeshInstanceFlags::SKIN_CACHED, cached);
++        instance.set_flags(flags);
++        true
++    }
++
+     /// Inserts the given flags into the CPU or GPU render mesh instance data
+     /// for the given mesh as appropriate.
+     fn insert_mesh_instance_flags(&mut self, entity: MainEntity, flags: RenderMeshInstanceFlags) {
+@@ -1545,6 +1608,8 @@ impl RenderMeshInstanceGpuBuilder {
+             tag: self.shared.tag,
+             morph_descriptor_index,
+             metadata_index,
++            // The skin cache lifecycle sets the index after collection.
++            skin_cache_index: u32::MAX,
+             ..Default::default()
+         };
+ 
+diff --git a/third_party/bevy_pbr/src/render/mesh_functions.wesl b/third_party/bevy_pbr/src/render/mesh_functions.wesl
+index cd41f8fa..cdfc6103 100644
+--- a/third_party/bevy_pbr/src/render/mesh_functions.wesl
++++ b/third_party/bevy_pbr/src/render/mesh_functions.wesl
+@@ -6,6 +6,7 @@ import package::render::{
+     },
+     mesh_bindings::{mesh, metadata},
+     mesh_types::{MESH_FLAGS_SIGN_DETERMINANT_MODEL_3X3_BIT},
++    skin_math,
+     view_transformations::position_world_to_clip,
+ };
+ import bevy_render::maths::{affine3_to_square, mat2x4_f32_to_mat3x3_unpack};
+@@ -50,7 +51,7 @@ fn get_local_from_world(instance_index: u32) -> mat4x4<f32> {
+ }
+ 
+ fn mesh_position_local_to_world(world_from_local: mat4x4<f32>, vertex_position: vec4<f32>) -> vec4<f32> {
+-    return world_from_local * vertex_position;
++    return skin_math::position_local_to_world(world_from_local, vertex_position);
+ }
+ 
+ /// NOTE: The intermediate world_position assignment is important
+@@ -93,29 +94,13 @@ fn sign_determinant_model_3x3m(mesh_flags: u32) -> f32 {
+ 
+ @if(!MESHLET_MESH_MATERIAL_PASS)
+ fn mesh_tangent_local_to_world(world_from_local: mat4x4<f32>, vertex_tangent: vec4<f32>, instance_index: u32) -> vec4<f32> {
+-    // NOTE: The mikktspace method of normal mapping requires that the world tangent is
+-    // re-normalized in the vertex shader to match the way mikktspace bakes vertex tangents
+-    // and normal maps so that the exact inverse process is applied when shading. Blender, Unity,
+-    // Unreal Engine, Godot, and more all use the mikktspace method.
+-    // We only skip normalization for invalid tangents so that they don't become NaN.
+-    // Do not change this code unless you really know what you are doing.
+-    // http://www.mikktspace.com/
+-    if any(vertex_tangent != vec4<f32>(0.0)) {
+-        return vec4<f32>(
+-            normalize(
+-                mat3x3<f32>(
+-                    world_from_local[0].xyz,
+-                    world_from_local[1].xyz,
+-                    world_from_local[2].xyz,
+-                ) * vertex_tangent.xyz
+-            ),
+-            // NOTE: Multiplying by the sign of the determinant of the 3x3 model matrix accounts for
+-            // situations such as negative scaling.
+-            vertex_tangent.w * sign_determinant_model_3x3m(mesh[instance_index].flags)
+-        );
+-    } else {
+-        return vertex_tangent;
+-    }
++    // The math, including the mikktspace normalization notes, lives in
++    // `skin_math` so that the GPU skin cache evaluates the same expression.
++    return skin_math::tangent_local_to_world(
++        world_from_local,
++        vertex_tangent,
++        sign_determinant_model_3x3m(mesh[instance_index].flags)
++    );
+ }
+ 
+ /// Returns an appropriate dither level for the current mesh instance.
+diff --git a/third_party/bevy_pbr/src/render/mesh_preprocess.wesl b/third_party/bevy_pbr/src/render/mesh_preprocess.wesl
+index 15991bce..78396776 100644
+--- a/third_party/bevy_pbr/src/render/mesh_preprocess.wesl
++++ b/third_party/bevy_pbr/src/render/mesh_preprocess.wesl
+@@ -15,7 +15,7 @@
+ //! respectively.
+ 
+ import bevy_render::occlusion_culling::mesh_preprocess_types::{
+-    IndirectParametersMetadata, MeshInput, PreviousMeshInput, PreprocessWorkItem
++    IndirectParametersMetadata, PreviousMeshInput, PreprocessWorkItem
+ };
+ import package::render::mesh_types::{
+     Mesh, MESH_FLAGS_AABB_BASED_VISIBILITY_RANGE_BIT, MESH_FLAGS_NO_FRUSTUM_CULLING_BIT,
+@@ -82,6 +82,26 @@ struct Immediates {
+     late_preprocess_work_item_indirect_offset: u32,
+ }
+ 
++/// `bevy_render`'s `MeshInput` with the skin cache index that `bevy_pbr`'s
++/// `MeshInputUniform` keeps in its first padding word. The stride is the same
++/// (112 bytes), so this reads the same buffer.
++struct MeshInput {
++    world_from_local: mat3x4<f32>,
++    lightmap_uv_rect: vec2<u32>,
++    flags: u32,
++    previous_input_index: u32,
++    first_vertex_index: u32,
++    first_index_index: u32,
++    index_count: u32,
++    current_skin_index: u32,
++    material_and_lightmap_bind_group_slot: u32,
++    timestamp: u32,
++    tag: u32,
++    morph_descriptor_index: u32,
++    metadata_index: u32,
++    skin_cache_index: u32,
++}
++
+ /// The current frame's `MeshInput`.
+ @group(0) @binding(3) var<storage> current_input: array<MeshInput>;
+ /// The `MeshInput` values from the previous frame.
+@@ -395,4 +415,5 @@ fn main(@builtin(global_invocation_id) global_invocation_id: vec3<u32>) {
+     output[mesh_output_index].tag = current_input[input_index].tag;
+     output[mesh_output_index].morph_descriptor_index = current_input[input_index].morph_descriptor_index;
+     output[mesh_output_index].metadata_index = current_input[input_index].metadata_index;
++    output[mesh_output_index].skin_cache_index = current_input[input_index].skin_cache_index;
+ }
+diff --git a/third_party/bevy_pbr/src/render/mesh_types.wesl b/third_party/bevy_pbr/src/render/mesh_types.wesl
+index 3105686e..20bafc31 100644
+--- a/third_party/bevy_pbr/src/render/mesh_types.wesl
++++ b/third_party/bevy_pbr/src/render/mesh_types.wesl
+@@ -24,6 +24,21 @@ struct Mesh {
+     morph_descriptor_index: u32,
+     /// The index of the mesh metadata buffer.
+     metadata_index: u32,
++    /// The index of this instance's `SkinCacheDescriptor`, or `u32::MAX` if
++    /// the instance is not cached. It uses the struct's tail padding.
++    skin_cache_index: u32,
++};
++
++/// Where one skin-cached instance's streams start in the skin cache, in
++/// floats. Mirrors `SkinCacheDescriptor` in `skin_cache/blocks.rs`.
++struct SkinCacheDescriptor {
++    /// World positions: four floats per vertex, `w` included.
++    positions: u32,
++    /// World normal (three floats) and world tangent (four) per vertex.
++    frames: u32,
++    /// Previous-frame positions, or `0xffffffff` when no view needs them.
++    prev_positions: u32,
++    vertex_count: u32,
+ };
+ 
+ @if(SKINNED)
+diff --git a/third_party/bevy_pbr/src/render/mod.rs b/third_party/bevy_pbr/src/render/mod.rs
+index c7d71543..5edb855b 100644
+--- a/third_party/bevy_pbr/src/render/mod.rs
++++ b/third_party/bevy_pbr/src/render/mod.rs
+@@ -6,6 +6,7 @@ mod mesh_bindings;
+ mod mesh_view_bindings;
+ mod morph;
+ pub(crate) mod skin;
++pub mod skin_cache;
+ 
+ pub use fog::*;
+ pub use gpu_preprocess::*;
+diff --git a/third_party/bevy_pbr/src/render/skin_cache/blocks.rs b/third_party/bevy_pbr/src/render/skin_cache/blocks.rs
+new file mode 100644
+index 00000000..e6ccd142
+--- /dev/null
++++ b/third_party/bevy_pbr/src/render/skin_cache/blocks.rs
+@@ -0,0 +1,381 @@
++//! Skin cache storage: per-instance blocks of one `f32` buffer, and the stable
++//! descriptor index through which shaders find an instance's block.
++
++use bevy_asset::AssetId;
++use bevy_mesh::Mesh;
++use bevy_render::{
++    render_resource::{Buffer, BufferDescriptor, BufferUsages, ShaderType},
++    renderer::RenderDevice,
++    sync_world::{MainEntity, MainEntityHashMap},
++};
++use bytemuck::{Pod, Zeroable};
++use offset_allocator::{Allocation, Allocator};
++
++/// Vertices per allocation unit; equal to the compute workgroup size.
++pub const SKIN_CACHE_UNIT_VERTICES: u32 = 64;
++
++/// World position, including the skin blend's `w`.
++const POSITION_FLOATS: u32 = 4;
++/// World normal (3) and world tangent (4, sign applied).
++const FRAME_FLOATS: u32 = 7;
++/// Previous-frame position, only while a view has a motion-vector prepass.
++const PREVIOUS_POSITION_FLOATS: u32 = 4;
++
++/// `SkinCacheDescriptor::prev_positions` when there is no previous stream.
++pub const NO_PREVIOUS_POSITIONS: u32 = u32::MAX;
++
++/// The first buffer size, in units, so that bindings are valid before any
++/// instance is cached.
++const MINIMUM_CAPACITY_UNITS: u32 = 1;
++
++/// Where one instance's streams start in `SkinCache::data`, in floats.
++///
++/// Mirrors `SkinCacheDescriptor` in `mesh_types.wesl`.
++#[derive(Clone, Copy, Default, Debug, PartialEq, Eq, Pod, Zeroable, ShaderType)]
++#[repr(C)]
++pub struct SkinCacheDescriptor {
++    pub positions: u32,
++    pub frames: u32,
++    pub prev_positions: u32,
++    pub vertex_count: u32,
++}
++
++/// One cached instance: its descriptor index and, when it has one, its block.
++#[derive(Clone, Copy)]
++pub struct SkinCacheEntry {
++    pub descriptor_index: u32,
++    pub mesh: AssetId<Mesh>,
++    pub vertex_count: u32,
++    pub block: Option<Allocation>,
++    /// Units the block was sized for (`vertex_count` rounded up to 64).
++    pub units: u32,
++    /// The frame on which the lifecycle last saw this instance with a skin.
++    last_seen: u32,
++    /// Whether the instance carried `SKIN_CACHED` after the last update.
++    pub cached: bool,
++}
++
++/// What happened to one instance in [`SkinCacheBlocks::update`].
++#[derive(Clone, Copy, Debug, PartialEq, Eq)]
++pub enum SkinCacheUpdate {
++    /// The instance has a descriptor and a block this frame.
++    Cached { descriptor_index: u32, changed: bool },
++    /// The instance has a descriptor but no block (the buffer is full).
++    Uncached { changed: bool },
++}
++
++/// The per-instance blocks, their descriptors and the data buffer.
++///
++/// Allocation is CPU-only bookkeeping; [`SkinCacheBlocks::prepare_buffer`]
++/// sizes the GPU buffer afterwards. Every stream is rewritten every frame, so
++/// a regrown buffer needs no copy.
++pub struct SkinCacheBlocks {
++    entries: MainEntityHashMap<SkinCacheEntry>,
++    /// Descriptor index to entity; `None` marks a free index.
++    slots: Vec<Option<MainEntity>>,
++    free_descriptors: Vec<u32>,
++    allocator: Allocator,
++    /// The largest number of units the data buffer may ever hold.
++    unit_limit: u32,
++    floats_per_vertex: u32,
++    /// Highest unit any live block reaches; the buffer must cover it.
++    high_water_units: u32,
++    capacity_units: u32,
++    data: Option<Buffer>,
++    frame: u32,
++}
++
++impl SkinCacheBlocks {
++    /// `max_buffer_bytes` is the largest storage binding the device allows.
++    pub fn new(max_buffer_bytes: u64) -> Self {
++        let floats_per_vertex = POSITION_FLOATS + FRAME_FLOATS;
++        let unit_limit = unit_limit(max_buffer_bytes, floats_per_vertex);
++        Self {
++            entries: MainEntityHashMap::default(),
++            slots: Vec::new(),
++            free_descriptors: Vec::new(),
++            allocator: Allocator::new(unit_limit),
++            unit_limit,
++            floats_per_vertex,
++            high_water_units: 0,
++            capacity_units: 0,
++            data: None,
++            frame: 0,
++        }
++    }
++
++    /// Starts a frame. When the previous-position requirement changes, every
++    /// block is dropped and reallocated by this frame's updates.
++    pub fn begin_frame(&mut self, max_buffer_bytes: u64, previous_positions: bool) {
++        self.frame = self.frame.wrapping_add(1);
++        let floats_per_vertex = POSITION_FLOATS
++            + FRAME_FLOATS
++            + if previous_positions {
++                PREVIOUS_POSITION_FLOATS
++            } else {
++                0
++            };
++        if floats_per_vertex == self.floats_per_vertex {
++            return;
++        }
++        self.floats_per_vertex = floats_per_vertex;
++        self.unit_limit = unit_limit(max_buffer_bytes, floats_per_vertex);
++        self.allocator = Allocator::new(self.unit_limit);
++        self.high_water_units = 0;
++        self.capacity_units = 0;
++        self.data = None;
++        for entry in self.entries.values_mut() {
++            entry.block = None;
++        }
++    }
++
++    /// Records that `entity` has a skin and an eligible mesh this frame, and
++    /// gives it a descriptor index and a block sized for `vertex_count`.
++    ///
++    /// The descriptor index stays the same across block reallocations.
++    pub fn update(
++        &mut self,
++        entity: MainEntity,
++        mesh: AssetId<Mesh>,
++        vertex_count: u32,
++    ) -> SkinCacheUpdate {
++        if !self.entries.contains_key(&entity) {
++            let descriptor_index = self.take_descriptor(entity);
++            self.entries.insert(
++                entity,
++                SkinCacheEntry {
++                    descriptor_index,
++                    mesh,
++                    vertex_count,
++                    block: None,
++                    units: 0,
++                    last_seen: self.frame,
++                    cached: false,
++                },
++            );
++        }
++        let mut entry = self.entries[&entity];
++        entry.last_seen = self.frame;
++        if entry.mesh != mesh || entry.vertex_count != vertex_count {
++            self.free_block(&mut entry);
++            entry.mesh = mesh;
++            entry.vertex_count = vertex_count;
++        }
++        if entry.block.is_none() {
++            self.allocate_block(&mut entry);
++        }
++        let was_cached = entry.cached;
++        entry.cached = entry.block.is_some();
++        self.entries.insert(entity, entry);
++        let changed = was_cached != entry.cached;
++        if entry.cached {
++            SkinCacheUpdate::Cached {
++                descriptor_index: entry.descriptor_index,
++                changed,
++            }
++        } else {
++            SkinCacheUpdate::Uncached { changed }
++        }
++    }
++
++    /// Frees the descriptors and blocks of instances not updated this frame
++    /// and returns those that were cached, whose pipelines must change.
++    pub fn retire_unseen(&mut self) -> Vec<MainEntity> {
++        let frame = self.frame;
++        let unseen: Vec<MainEntity> = self
++            .entries
++            .iter()
++            .filter(|(_, entry)| entry.last_seen != frame)
++            .map(|(entity, _)| *entity)
++            .collect();
++        unseen
++            .into_iter()
++            .filter(|entity| self.remove(*entity))
++            .collect()
++    }
++
++    /// Removes `entity`, freeing its index and block. Returns whether it was
++    /// cached.
++    pub fn remove(&mut self, entity: MainEntity) -> bool {
++        let Some(mut entry) = self.entries.remove(&entity) else {
++            return false;
++        };
++        self.free_block(&mut entry);
++        self.slots[entry.descriptor_index as usize] = None;
++        self.free_descriptors.push(entry.descriptor_index);
++        entry.cached
++    }
++
++    pub fn entry(&self, entity: MainEntity) -> Option<&SkinCacheEntry> {
++        self.entries.get(&entity)
++    }
++
++    /// Descriptor slots in index order; `None` marks a free index.
++    pub fn slots(&self) -> &[Option<MainEntity>] {
++        &self.slots
++    }
++
++    /// The stream offsets of a cached entry, or zeros for one without a block.
++    pub fn descriptor(&self, entry: &SkinCacheEntry) -> SkinCacheDescriptor {
++        let Some(block) = entry.block else {
++            return SkinCacheDescriptor::default();
++        };
++        let capacity = entry.units * SKIN_CACHE_UNIT_VERTICES;
++        let start = block.offset * SKIN_CACHE_UNIT_VERTICES * self.floats_per_vertex;
++        let frames = start + POSITION_FLOATS * capacity;
++        let prev_positions = if self.floats_per_vertex > POSITION_FLOATS + FRAME_FLOATS {
++            frames + FRAME_FLOATS * capacity
++        } else {
++            NO_PREVIOUS_POSITIONS
++        };
++        SkinCacheDescriptor {
++            positions: start,
++            frames,
++            prev_positions,
++            vertex_count: entry.vertex_count,
++        }
++    }
++
++    /// Grows the data buffer to cover every live block, by at least 1.5×.
++    pub fn prepare_buffer(&mut self, render_device: &RenderDevice) {
++        let needed = self.high_water_units.max(MINIMUM_CAPACITY_UNITS);
++        if self.data.is_some() && needed <= self.capacity_units {
++            return;
++        }
++        let grown = self.capacity_units.saturating_add(self.capacity_units / 2);
++        self.capacity_units = needed.max(grown).min(self.unit_limit.max(needed));
++        self.data = Some(render_device.create_buffer(&BufferDescriptor {
++            label: Some("skin_cache_data"),
++            size: self.unit_bytes() * u64::from(self.capacity_units),
++            usage: BufferUsages::STORAGE,
++            mapped_at_creation: false,
++        }));
++    }
++
++    pub fn data(&self) -> Option<&Buffer> {
++        self.data.as_ref()
++    }
++
++    fn unit_bytes(&self) -> u64 {
++        u64::from(SKIN_CACHE_UNIT_VERTICES * self.floats_per_vertex) * 4
++    }
++
++    fn take_descriptor(&mut self, entity: MainEntity) -> u32 {
++        match self.free_descriptors.pop() {
++            Some(index) => {
++                self.slots[index as usize] = Some(entity);
++                index
++            }
++            None => {
++                self.slots.push(Some(entity));
++                (self.slots.len() - 1) as u32
++            }
++        }
++    }
++
++    fn allocate_block(&mut self, entry: &mut SkinCacheEntry) {
++        let units = entry.vertex_count.div_ceil(SKIN_CACHE_UNIT_VERTICES);
++        if units == 0 {
++            return;
++        }
++        // ponytail: a full buffer leaves the instance on the classic path; a
++        // compaction pass would be the upgrade if crowds ever reach the limit.
++        let Some(block) = self.allocator.allocate(units) else {
++            return;
++        };
++        self.high_water_units = self.high_water_units.max(block.offset + units);
++        entry.block = Some(block);
++        entry.units = units;
++    }
++
++    fn free_block(&mut self, entry: &mut SkinCacheEntry) {
++        if let Some(block) = entry.block.take() {
++            self.allocator.free(block);
++        }
++        entry.units = 0;
++    }
++}
++
++/// Units that fit in one storage binding of `max_buffer_bytes`.
++fn unit_limit(max_buffer_bytes: u64, floats_per_vertex: u32) -> u32 {
++    let unit_bytes = u64::from(SKIN_CACHE_UNIT_VERTICES * floats_per_vertex) * 4;
++    (max_buffer_bytes / unit_bytes).clamp(1, u64::from(u32::MAX - 1)) as u32
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++    use bevy_ecs::entity::Entity;
++
++    fn entity(index: u32) -> MainEntity {
++        MainEntity::from(Entity::from_raw_u32(index).unwrap())
++    }
++
++    fn mesh(index: u128) -> AssetId<Mesh> {
++        AssetId::Uuid {
++            uuid: bevy_asset::uuid::Uuid::from_u128(index),
++        }
++    }
++
++    const LIMIT: u64 = 64 << 20;
++
++    #[test]
++    fn skin_cache_descriptor_index_survives_block_reallocation() {
++        let mut blocks = SkinCacheBlocks::new(LIMIT);
++        blocks.begin_frame(LIMIT, false);
++        let first = blocks.update(entity(1), mesh(1), 13_841);
++        let SkinCacheUpdate::Cached {
++            descriptor_index, ..
++        } = first
++        else {
++            panic!("the first update must cache the instance");
++        };
++        // A LOD swap reallocates the block; a motion-vector view drops all.
++        blocks.begin_frame(LIMIT, false);
++        let lod = blocks.update(entity(1), mesh(2), 3_841);
++        blocks.begin_frame(LIMIT, true);
++        let motion = blocks.update(entity(1), mesh(2), 3_841);
++        for update in [lod, motion] {
++            assert_eq!(
++                update,
++                SkinCacheUpdate::Cached {
++                    descriptor_index,
++                    changed: false
++                }
++            );
++        }
++        let entry = blocks.entry(entity(1)).unwrap();
++        let descriptor = blocks.descriptor(entry);
++        assert_ne!(descriptor.prev_positions, NO_PREVIOUS_POSITIONS);
++        assert_eq!(descriptor.vertex_count, 3_841);
++    }
++
++    #[test]
++    fn skin_cache_removing_a_skin_frees_its_index_and_block() {
++        let mut blocks = SkinCacheBlocks::new(LIMIT);
++        blocks.begin_frame(LIMIT, false);
++        blocks.update(entity(1), mesh(1), 7_301);
++        blocks.update(entity(2), mesh(1), 7_301);
++        let freed = blocks.entry(entity(1)).unwrap().descriptor_index;
++
++        // Entity 1 loses its skin: the next frame does not update it.
++        blocks.begin_frame(LIMIT, false);
++        blocks.update(entity(2), mesh(1), 7_301);
++        assert_eq!(blocks.retire_unseen(), vec![entity(1)]);
++        assert!(blocks.entry(entity(1)).is_none());
++        assert_eq!(blocks.slots()[freed as usize], None);
++
++        // Its index and its block are reused by the next instance.
++        let reused = blocks.update(entity(3), mesh(1), 7_301);
++        assert_eq!(
++            reused,
++            SkinCacheUpdate::Cached {
++                descriptor_index: freed,
++                changed: true
++            }
++        );
++        let a = blocks.descriptor(blocks.entry(entity(2)).unwrap());
++        let b = blocks.descriptor(blocks.entry(entity(3)).unwrap());
++        assert_ne!(a.positions, b.positions);
++    }
++}
+diff --git a/third_party/bevy_pbr/src/render/skin_cache/jobs.rs b/third_party/bevy_pbr/src/render/skin_cache/jobs.rs
+new file mode 100644
+index 00000000..af7d9acf
+--- /dev/null
++++ b/third_party/bevy_pbr/src/render/skin_cache/jobs.rs
+@@ -0,0 +1,295 @@
++//! The skin cache's per-frame work: one job per cached instance and one
++//! (job, first vertex) entry per 64-vertex workgroup, grouped by source slab.
++
++use bevy_asset::AssetId;
++use bevy_ecs::prelude::*;
++use bevy_math::UVec2;
++use bevy_mesh::Mesh;
++use bevy_platform::collections::HashMap;
++use bevy_render::{
++    batching::gpu_preprocessing::BatchedInstanceBuffers,
++    mesh::{allocator::MeshAllocator, RenderMesh},
++    render_asset::RenderAssets,
++    render_resource::{Buffer, BufferId, BufferUsages, RawBufferVec, ShaderType},
++    renderer::{RenderDevice, RenderQueue},
++    sync_world::MainEntity,
++};
++use bytemuck::{Pod, Zeroable};
++
++use super::{source::SkinCacheSource, SkinCache, SKIN_CACHE_UNIT_VERTICES};
++use crate::{
++    MeshFlags, MeshInputUniform, MeshUniform, MorphIndices, RenderMeshInstanceFlags,
++    RenderMeshInstances, SkinUniforms,
++};
++
++/// The instance's previous joints feed its previous positions.
++pub const JOB_HAS_PREVIOUS_SKIN: u32 = 1;
++/// The instance's previous morph weights feed its previous positions.
++pub const JOB_HAS_PREVIOUS_MORPH: u32 = 2;
++/// The mesh transform's 3x3 determinant is positive (tangent sign).
++pub const JOB_SIGN_DETERMINANT_POSITIVE: u32 = 4;
++/// `SkinCacheJob::morph_descriptor` of a mesh without morph targets.
++pub const NO_MORPH: u32 = u32::MAX;
++
++/// One cached instance's work. Mirrors `SkinCacheJob` in `skin_cache.wesl`.
++#[derive(Clone, Copy, Default, Debug, Pod, Zeroable, ShaderType)]
++#[repr(C)]
++pub struct SkinCacheJob {
++    pub source_first_word: u32,
++    pub stride_words: u32,
++    pub position_word: u32,
++    pub normal_word: u32,
++    pub tangent_word: u32,
++    pub joints_word: u32,
++    pub weights_word: u32,
++    pub vertex_count: u32,
++    pub joint_offset: u32,
++    pub morph_descriptor: u32,
++    pub cache_descriptor: u32,
++    pub flags: u32,
++}
++
++/// Jobs that read one vertex slab and one morph slab: one bind group and one
++/// dispatch.
++pub struct SkinCacheBucket {
++    pub vertex_slab: Buffer,
++    pub morph_slab: Option<Buffer>,
++    /// First entry of this bucket in the workgroup table, aligned for a
++    /// storage binding offset.
++    pub first_group: u32,
++    pub group_count: u32,
++}
++
++/// This frame's job and workgroup tables.
++#[derive(Resource)]
++pub struct SkinCacheJobs {
++    pub jobs: RawBufferVec<SkinCacheJob>,
++    /// `(job index, first vertex)` per 64-vertex workgroup.
++    pub groups: RawBufferVec<UVec2>,
++    pub buckets: Vec<SkinCacheBucket>,
++}
++
++impl Default for SkinCacheJobs {
++    fn default() -> Self {
++        let mut jobs = RawBufferVec::new(BufferUsages::STORAGE);
++        jobs.set_label(Some("skin_cache_jobs"));
++        let mut groups = RawBufferVec::new(BufferUsages::STORAGE);
++        groups.set_label(Some("skin_cache_groups"));
++        Self {
++            jobs,
++            groups,
++            buckets: Vec::new(),
++        }
++    }
++}
++
++/// Appends the workgroups of one job: each covers 64 consecutive vertices,
++/// the last one possibly fewer, and none crosses into another job.
++pub fn push_job_groups(groups: &mut Vec<UVec2>, job_index: u32, vertex_count: u32) {
++    groups.extend(
++        (0..vertex_count)
++            .step_by(SKIN_CACHE_UNIT_VERTICES as usize)
++            .map(|first_vertex| UVec2::new(job_index, first_vertex)),
++    );
++}
++
++/// The job of one cached instance, or `None` if its mesh is not ready.
++struct InstanceJob {
++    job: SkinCacheJob,
++    vertex_slab: Buffer,
++    morph_slab: Option<Buffer>,
++}
++
++/// Builds the job and workgroup tables from the cached instances, in the
++/// order of their descriptor indices, after the motion-vector flags are set.
++pub fn prepare_skin_cache_jobs(
++    mut skin_cache_jobs: ResMut<SkinCacheJobs>,
++    skin_cache: Res<SkinCache>,
++    render_mesh_instances: Res<RenderMeshInstances>,
++    batched_instance_buffers: Res<BatchedInstanceBuffers<MeshUniform, MeshInputUniform>>,
++    skin_uniforms: Res<SkinUniforms>,
++    morph_indices: Res<MorphIndices>,
++    mesh_allocator: Res<MeshAllocator>,
++    meshes: Res<RenderAssets<RenderMesh>>,
++    render_device: Res<RenderDevice>,
++    render_queue: Res<RenderQueue>,
++) {
++    let context = JobContext {
++        render_mesh_instances: &render_mesh_instances,
++        batched_instance_buffers: &batched_instance_buffers,
++        skin_uniforms: &skin_uniforms,
++        morph_indices: &morph_indices,
++        mesh_allocator: &mesh_allocator,
++        meshes: &meshes,
++    };
++    let mut by_bucket: HashMap<(BufferId, Option<BufferId>), Vec<InstanceJob>> = HashMap::default();
++    let mut bucket_order = Vec::new();
++    for (descriptor_index, slot) in skin_cache.blocks.slots().iter().enumerate() {
++        let Some(entity) = *slot else {
++            continue;
++        };
++        let Some(instance_job) = context.job(&skin_cache, entity, descriptor_index as u32) else {
++            continue;
++        };
++        let key = (
++            instance_job.vertex_slab.id(),
++            instance_job.morph_slab.as_ref().map(Buffer::id),
++        );
++        by_bucket
++            .entry(key)
++            .or_insert_with(|| {
++                bucket_order.push(key);
++                Vec::new()
++            })
++            .push(instance_job);
++    }
++
++    let alignment = (render_device.limits().min_storage_buffer_offset_alignment as usize
++        / size_of::<UVec2>())
++    .max(1);
++    let tables = &mut *skin_cache_jobs;
++    tables.jobs.clear();
++    tables.buckets.clear();
++    let mut groups = Vec::new();
++    for key in bucket_order {
++        let instance_jobs = by_bucket.remove(&key).unwrap_or_default();
++        groups.resize(groups.len().next_multiple_of(alignment), UVec2::ZERO);
++        let first_group = groups.len() as u32;
++        let (vertex_slab, morph_slab) = match instance_jobs.first() {
++            Some(first) => (first.vertex_slab.clone(), first.morph_slab.clone()),
++            None => continue,
++        };
++        for instance_job in instance_jobs {
++            let job_index = tables.jobs.len() as u32;
++            push_job_groups(&mut groups, job_index, instance_job.job.vertex_count);
++            tables.jobs.push(instance_job.job);
++        }
++        tables.buckets.push(SkinCacheBucket {
++            vertex_slab,
++            morph_slab,
++            first_group,
++            group_count: groups.len() as u32 - first_group,
++        });
++    }
++    write_tables(tables, groups, &render_device, &render_queue);
++}
++
++fn write_tables(
++    tables: &mut SkinCacheJobs,
++    groups: Vec<UVec2>,
++    render_device: &RenderDevice,
++    render_queue: &RenderQueue,
++) {
++    tables.groups.clear();
++    for group in groups {
++        tables.groups.push(group);
++    }
++    // Bindings need non-empty buffers even on a frame without jobs.
++    if tables.jobs.is_empty() {
++        tables.jobs.push(SkinCacheJob::default());
++    }
++    if tables.groups.is_empty() {
++        tables.groups.push(UVec2::ZERO);
++    }
++    tables.jobs.write_buffer(render_device, render_queue);
++    tables.groups.write_buffer(render_device, render_queue);
++}
++
++/// What building one job reads.
++struct JobContext<'a> {
++    render_mesh_instances: &'a RenderMeshInstances,
++    batched_instance_buffers: &'a BatchedInstanceBuffers<MeshUniform, MeshInputUniform>,
++    skin_uniforms: &'a SkinUniforms,
++    morph_indices: &'a MorphIndices,
++    mesh_allocator: &'a MeshAllocator,
++    meshes: &'a RenderAssets<RenderMesh>,
++}
++
++impl JobContext<'_> {
++    fn job(
++        &self,
++        skin_cache: &SkinCache,
++        entity: MainEntity,
++        descriptor_index: u32,
++    ) -> Option<InstanceJob> {
++        let entry = skin_cache.blocks.entry(entity)?;
++        entry.block?;
++        let mesh_id: AssetId<Mesh> = entry.mesh;
++        let source = SkinCacheSource::of(&self.meshes.get(mesh_id)?.layout.0)?;
++        let vertex_slice = self.mesh_allocator.mesh_vertex_slice(&mesh_id)?;
++        let morph_descriptor = self
++            .morph_indices
++            .morph_descriptor_index(entity)
++            .map_or(NO_MORPH, |index| index.0);
++        let morph_slab = (morph_descriptor != NO_MORPH)
++            .then(|| self.mesh_allocator.mesh_morph_target_slice(&mesh_id))
++            .flatten()
++            .map(|slice| slice.buffer.clone());
++        let (_, input_index) = self.render_mesh_instances.gpu_mesh_and_input_index(entity)?;
++        Some(InstanceJob {
++            job: SkinCacheJob {
++                source_first_word: vertex_slice.range.start * source.stride_words,
++                stride_words: source.stride_words,
++                position_word: source.position_word,
++                normal_word: source.normal_word,
++                tangent_word: source.tangent_word,
++                joints_word: source.joints_word,
++                weights_word: source.weights_word,
++                vertex_count: entry.vertex_count,
++                joint_offset: self.skin_uniforms.skin_index(entity)?,
++                morph_descriptor: if morph_slab.is_some() {
++                    morph_descriptor
++                } else {
++                    NO_MORPH
++                },
++                cache_descriptor: descriptor_index,
++                flags: self.flags(entity, input_index),
++            },
++            vertex_slab: vertex_slice.buffer.clone(),
++            morph_slab,
++        })
++    }
++
++    fn flags(&self, entity: MainEntity, input_index: u32) -> u32 {
++        let instance_flags = self.render_mesh_instances.mesh_instance_flags(entity);
++        let mut flags = 0;
++        if instance_flags.contains(RenderMeshInstanceFlags::HAS_PREVIOUS_SKIN) {
++            flags |= JOB_HAS_PREVIOUS_SKIN;
++        }
++        if instance_flags.contains(RenderMeshInstanceFlags::HAS_PREVIOUS_MORPH) {
++            flags |= JOB_HAS_PREVIOUS_MORPH;
++        }
++        let input_buffer = &self.batched_instance_buffers.current_input_buffer;
++        if (input_index as usize) < input_buffer.len()
++            && MeshFlags::from_bits_retain(input_buffer.get_unchecked(input_index).flags)
++                .contains(MeshFlags::SIGN_DETERMINANT_MODEL_3X3)
++        {
++            flags |= JOB_SIGN_DETERMINANT_POSITIVE;
++        }
++        flags
++    }
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    #[test]
++    fn skin_cache_workgroups_cover_every_vertex_once_within_their_job() {
++        let vertex_counts = [13_841, 1, 64, 65, 7_301, 1_729];
++        let mut groups = Vec::new();
++        for (job_index, &vertex_count) in vertex_counts.iter().enumerate() {
++            push_job_groups(&mut groups, job_index as u32, vertex_count);
++        }
++        let mut covered: Vec<Vec<u32>> = vertex_counts.iter().map(|&n| vec![0; n as usize]).collect();
++        for group in &groups {
++            let vertex_count = vertex_counts[group.x as usize];
++            assert!(group.y < vertex_count, "a workgroup starts past its job");
++            let last = (group.y + SKIN_CACHE_UNIT_VERTICES).min(vertex_count);
++            for vertex in group.y..last {
++                covered[group.x as usize][vertex as usize] += 1;
++            }
++        }
++        assert!(covered.iter().flatten().all(|&count| count == 1));
++    }
++}
+diff --git a/third_party/bevy_pbr/src/render/skin_cache/lifecycle.rs b/third_party/bevy_pbr/src/render/skin_cache/lifecycle.rs
+new file mode 100644
+index 00000000..3eb44e3a
+--- /dev/null
++++ b/third_party/bevy_pbr/src/render/skin_cache/lifecycle.rs
+@@ -0,0 +1,137 @@
++//! Per-frame skin cache lifecycle: which skinned instances are cached, their
++//! blocks, their `SKIN_CACHED` flag and the cache index in their input uniform.
++
++use bevy_core_pipeline::prepass::MotionVectorPrepass;
++use bevy_ecs::prelude::*;
++use bevy_render::{
++    batching::gpu_preprocessing::BatchedInstanceBuffers,
++    camera::DirtySpecializations,
++    mesh::{allocator::MeshAllocator, RenderMesh},
++    render_asset::RenderAssets,
++    renderer::{RenderDevice, RenderQueue},
++    sync_world::MainEntity,
++    view::ExtractedView,
++};
++
++use super::{
++    blocks::{SkinCacheBlocks, SkinCacheUpdate},
++    source::SkinCacheSource,
++    SkinCache,
++};
++use crate::{MeshInputUniform, MeshUniform, RenderMeshInstances, SkinUniforms};
++
++/// Decides this frame's cached instances.
++///
++/// It runs after the GPU mesh instances are collected, because collection
++/// rebuilds the flags and input uniform of every changed instance, and before
++/// `set_mesh_motion_vector_flags` and the specializers, which read the flag.
++/// An instance whose cached state changes is marked for re-specialization.
++pub fn prepare_skin_cache_instances(
++    mut skin_cache: ResMut<SkinCache>,
++    skin_uniforms: Res<SkinUniforms>,
++    mut render_mesh_instances: ResMut<RenderMeshInstances>,
++    meshes: Res<RenderAssets<RenderMesh>>,
++    mesh_allocator: Res<MeshAllocator>,
++    batched_instance_buffers: Res<BatchedInstanceBuffers<MeshUniform, MeshInputUniform>>,
++    mut dirty_specializations: ResMut<DirtySpecializations>,
++    motion_vector_views: Query<(), (With<ExtractedView>, With<MotionVectorPrepass>)>,
++) {
++    let skin_cache = &mut *skin_cache;
++    let max_buffer_bytes = skin_cache.max_buffer_bytes;
++    let blocks = &mut skin_cache.blocks;
++    blocks.begin_frame(max_buffer_bytes, !motion_vector_views.is_empty());
++
++    for &entity in skin_uniforms.all_skins() {
++        let Some((mesh_id, input_index)) = render_mesh_instances.gpu_mesh_and_input_index(entity)
++        else {
++            // Not built this frame, so not drawn: it needs no block.
++            continue;
++        };
++        let eligible = meshes.get(mesh_id).filter(|render_mesh| {
++            SkinCacheSource::of(&render_mesh.layout.0).is_some()
++                && mesh_allocator
++                    .mesh_vertex_slice(&mesh_id)
++                    .is_some_and(|slice| slice.buffer.size() <= max_buffer_bytes)
++        });
++        let Some(render_mesh) = eligible else {
++            if blocks.remove(entity) {
++                render_mesh_instances.set_skin_cached(entity, false);
++                write_cache_index(&batched_instance_buffers, input_index, u32::MAX);
++                dirty_specializations.changed_renderables.insert(entity);
++            }
++            continue;
++        };
++        let update = blocks.update(entity, mesh_id, render_mesh.vertex_count);
++        let (cache_index, changed) = match update {
++            SkinCacheUpdate::Cached {
++                descriptor_index,
++                changed,
++            } => (descriptor_index, changed),
++            SkinCacheUpdate::Uncached { changed } => (u32::MAX, changed),
++        };
++        render_mesh_instances.set_skin_cached(entity, cache_index != u32::MAX);
++        write_cache_index(&batched_instance_buffers, input_index, cache_index);
++        if changed {
++            dirty_specializations.changed_renderables.insert(entity);
++        }
++    }
++
++    retire_unseen(blocks, &mut render_mesh_instances, &mut dirty_specializations);
++}
++
++/// Writes the descriptor index into the instance's input uniform when it
++/// differs, so unchanged instances do not dirty the sparse buffer.
++fn write_cache_index(
++    batched_instance_buffers: &BatchedInstanceBuffers<MeshUniform, MeshInputUniform>,
++    input_index: u32,
++    cache_index: u32,
++) {
++    let input_buffer = &batched_instance_buffers.current_input_buffer;
++    if input_index as usize >= input_buffer.len() {
++        return;
++    }
++    let mut input = input_buffer.get_unchecked(input_index);
++    if input.skin_cache_index != cache_index {
++        input.skin_cache_index = cache_index;
++        input_buffer.set(input_index, input);
++    }
++}
++
++/// Frees what instances that lost their skin held, and re-specializes those
++/// that were cached and still exist.
++fn retire_unseen(
++    blocks: &mut SkinCacheBlocks,
++    render_mesh_instances: &mut RenderMeshInstances,
++    dirty_specializations: &mut DirtySpecializations,
++) {
++    for entity in blocks.retire_unseen() {
++        if render_mesh_instances.set_skin_cached(entity, false) {
++            dirty_specializations.changed_renderables.insert(entity);
++        }
++    }
++}
++
++/// Sizes the data buffer for this frame's blocks and uploads the descriptors.
++pub fn prepare_skin_cache_buffers(
++    mut skin_cache: ResMut<SkinCache>,
++    render_device: Res<RenderDevice>,
++    render_queue: Res<RenderQueue>,
++) {
++    let skin_cache = &mut *skin_cache;
++    skin_cache.blocks.prepare_buffer(&render_device);
++    skin_cache.descriptors.clear();
++    for slot in skin_cache.blocks.slots() {
++        let descriptor = slot
++            .and_then(|entity: MainEntity| skin_cache.blocks.entry(entity))
++            .map(|entry| skin_cache.blocks.descriptor(entry))
++            .unwrap_or_default();
++        skin_cache.descriptors.push(descriptor);
++    }
++    if skin_cache.descriptors.is_empty() {
++        // Bindings need a non-empty buffer before anything is cached.
++        skin_cache.descriptors.push(Default::default());
++    }
++    skin_cache
++        .descriptors
++        .write_buffer(&render_device, &render_queue);
++}
+diff --git a/third_party/bevy_pbr/src/render/skin_cache/mod.rs b/third_party/bevy_pbr/src/render/skin_cache/mod.rs
+new file mode 100644
+index 00000000..d2ee9cff
+--- /dev/null
++++ b/third_party/bevy_pbr/src/render/skin_cache/mod.rs
+@@ -0,0 +1,88 @@
++//! GPU skin cache (PERF14): skin each cached vertex once per frame.
++//!
++//! A compute pass blends the joints and applies the morph targets of every
++//! cached skinned mesh instance and writes world positions, normals, tangents
++//! and, when a view needs motion vectors, previous positions into one storage
++//! buffer. The vertex shaders of the depth prepass, the shadow passes and the
++//! main pass then read those values by `vertex_index` instead of each skinning
++//! the vertex again. Instances, devices and pipelines the cache does not cover
++//! keep the classic path unchanged.
++
++mod blocks;
++mod lifecycle;
++mod settings;
++mod source;
++
++use bevy_app::SubApp;
++use bevy_ecs::prelude::*;
++use bevy_render::{
++    render_resource::{BufferUsages, RawBufferVec},
++    renderer::RenderDevice,
++    RenderSystems,
++};
++
++pub use blocks::{SkinCacheDescriptor, NO_PREVIOUS_POSITIONS, SKIN_CACHE_UNIT_VERTICES};
++pub use lifecycle::{prepare_skin_cache_buffers, prepare_skin_cache_instances};
++pub use settings::{skin_cache_supported, SkinCacheSettings, SkinCacheSupport};
++pub use source::SkinCacheSource;
++
++use crate::{collect_gpu_culled_meshes, collect_meshes_for_gpu_building, set_mesh_motion_vector_flags};
++use blocks::SkinCacheBlocks;
++
++/// The skin cache's CPU bookkeeping and GPU buffers.
++#[derive(Resource)]
++pub struct SkinCache {
++    blocks: SkinCacheBlocks,
++    /// `SkinCacheDescriptor`s by descriptor index.
++    descriptors: RawBufferVec<SkinCacheDescriptor>,
++    /// The largest buffer the device binds as one storage binding.
++    max_buffer_bytes: u64,
++}
++
++impl SkinCache {
++    fn new(render_device: &RenderDevice) -> Self {
++        let limits = render_device.limits();
++        let max_buffer_bytes = u64::from(limits.max_storage_buffer_binding_size)
++            .min(limits.max_buffer_size);
++        let mut descriptors = RawBufferVec::new(BufferUsages::STORAGE);
++        descriptors.set_label(Some("skin_cache_descriptors"));
++        Self {
++            blocks: SkinCacheBlocks::new(max_buffer_bytes),
++            descriptors,
++            max_buffer_bytes,
++        }
++    }
++
++    /// The data buffer, once the first frame has sized it.
++    pub fn data(&self) -> Option<&bevy_render::render_resource::Buffer> {
++        self.blocks.data()
++    }
++
++    /// The descriptor buffer, once the first frame has written it.
++    pub fn descriptors(&self) -> Option<&bevy_render::render_resource::Buffer> {
++        self.descriptors.buffer()
++    }
++}
++
++/// Adds the skin cache to the render app of a device that supports it.
++///
++/// Called from `MeshRenderPlugin::finish`, after the support decision and
++/// before `MeshAllocator` exists, so its slabs can be created with `STORAGE`.
++pub(crate) fn add_to_render_app(render_app: &mut SubApp) {
++    let skin_cache = SkinCache::new(render_app.world().resource::<RenderDevice>());
++    render_app
++        .world_mut()
++        .resource_mut::<bevy_render::mesh::allocator::MeshAllocatorSettings>()
++        .extra_buffer_usages |= BufferUsages::STORAGE;
++    render_app.insert_resource(skin_cache).add_systems(
++        bevy_render::Render,
++        (
++            prepare_skin_cache_instances
++                .in_set(RenderSystems::PrepareMeshes)
++                .after(collect_meshes_for_gpu_building)
++                .after(collect_gpu_culled_meshes)
++                .before(set_mesh_motion_vector_flags),
++            prepare_skin_cache_buffers.in_set(RenderSystems::PrepareResources),
++        ),
++    );
++}
+diff --git a/third_party/bevy_pbr/src/render/skin_cache/pass.rs b/third_party/bevy_pbr/src/render/skin_cache/pass.rs
+new file mode 100644
+index 00000000..0ee3b8dc
+--- /dev/null
++++ b/third_party/bevy_pbr/src/render/skin_cache/pass.rs
+@@ -0,0 +1,267 @@
++//! The skin cache compute pass: its two pipelines, its per-bucket bind groups
++//! and the once-per-frame dispatch that precedes every pass drawing skins.
++
++use bevy_asset::{load_embedded_asset, Handle};
++use bevy_ecs::prelude::*;
++use bevy_math::{Mat4, UVec2};
++use bevy_mesh::morph::MorphAttributes;
++use bevy_render::{
++    diagnostic::RecordDiagnostics as _,
++    render_resource::{
++        binding_types::{storage_buffer, storage_buffer_read_only},
++        BindGroup, BindGroupEntries, BindGroupLayoutDescriptor, BindGroupLayoutEntries,
++        BindingResource, Buffer, BufferBinding, BufferDescriptor, BufferSize, BufferUsages,
++        CachedComputePipelineId, ComputePassDescriptor, ComputePipelineDescriptor,
++        PipelineCache, ShaderStages, SpecializedComputePipeline, SpecializedComputePipelines,
++    },
++    renderer::{RenderContext, RenderDevice},
++};
++use bevy_shader::Shader;
++use bevy_utils::default;
++
++use super::{
++    jobs::{SkinCacheJob, SkinCacheJobs},
++    SkinCache, SkinCacheDescriptor,
++};
++use crate::{GpuMorphDescriptor, MorphUniforms, SkinUniforms};
++
++/// Workgroups per dispatch dimension; larger frames split over `y`.
++const MAX_WORKGROUPS_X: u32 = 65_535;
++
++/// Bytes of the stand-in for morph buffers on a frame without morph targets.
++const FALLBACK_BUFFER_BYTES: u64 = 256;
++
++/// The compute pipeline's layout and shader.
++#[derive(Resource)]
++pub struct SkinCachePipeline {
++    pub layout: BindGroupLayoutDescriptor,
++    pub shader: Handle<Shader>,
++}
++
++impl FromWorld for SkinCachePipeline {
++    fn from_world(world: &mut World) -> Self {
++        let layout = BindGroupLayoutDescriptor::new(
++            "skin_cache_layout",
++            &BindGroupLayoutEntries::with_indices(
++                ShaderStages::COMPUTE,
++                (
++                    (0, storage_buffer_read_only::<SkinCacheJob>(false)),
++                    (1, storage_buffer_read_only::<UVec2>(false)),
++                    (2, storage_buffer_read_only::<u32>(false)),
++                    (3, storage_buffer_read_only::<Mat4>(false)),
++                    (4, storage_buffer_read_only::<Mat4>(false)),
++                    (5, storage_buffer_read_only::<f32>(false)),
++                    (6, storage_buffer_read_only::<f32>(false)),
++                    (7, storage_buffer_read_only::<MorphAttributes>(false)),
++                    (8, storage_buffer_read_only::<GpuMorphDescriptor>(false)),
++                    (9, storage_buffer_read_only::<SkinCacheDescriptor>(false)),
++                    (10, storage_buffer::<f32>(false)),
++                ),
++            ),
++        );
++        Self {
++            layout,
++            shader: load_embedded_asset!(world, "skin_cache.wesl"),
++        }
++    }
++}
++
++/// Whether the variant writes previous-frame positions.
++#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
++pub struct SkinCachePipelineKey {
++    pub previous: bool,
++}
++
++impl SpecializedComputePipeline for SkinCachePipeline {
++    type Key = SkinCachePipelineKey;
++
++    fn specialize(&self, key: Self::Key) -> ComputePipelineDescriptor {
++        // The morph and descriptor structs the kernel imports are declared
++        // under these defs in `mesh_types.wesl`.
++        let mut shader_defs = vec!["MORPH_TARGETS".into(), "SKIN_CACHE".into()];
++        if key.previous {
++            shader_defs.push("PREVIOUS".into());
++        }
++        ComputePipelineDescriptor {
++            label: Some(if key.previous { "skin_cache_previous" } else { "skin_cache" }.into()),
++            layout: vec![self.layout.clone()],
++            shader: self.shader.clone(),
++            shader_defs,
++            entry_point: Some("skin".into()),
++            ..default()
++        }
++    }
++}
++
++/// Both variants, queued at startup so that either is ready when needed.
++#[derive(Resource)]
++pub struct SkinCachePipelineIds {
++    pub current: CachedComputePipelineId,
++    pub previous: CachedComputePipelineId,
++}
++
++impl SkinCachePipelineIds {
++    pub fn get(&self, previous: bool) -> CachedComputePipelineId {
++        if previous {
++            self.previous
++        } else {
++            self.current
++        }
++    }
++}
++
++pub fn init_skin_cache_pipelines(
++    mut commands: Commands,
++    pipeline: Res<SkinCachePipeline>,
++    pipeline_cache: Res<PipelineCache>,
++    mut pipelines: ResMut<SpecializedComputePipelines<SkinCachePipeline>>,
++) {
++    let mut queue = |previous| {
++        pipelines.specialize(&pipeline_cache, &pipeline, SkinCachePipelineKey { previous })
++    };
++    let ids = SkinCachePipelineIds {
++        current: queue(false),
++        previous: queue(true),
++    };
++    commands.insert_resource(ids);
++}
++
++/// A small storage buffer bound where a frame has no morph data yet.
++#[derive(Resource)]
++pub struct SkinCacheFallbackBuffer(pub Buffer);
++
++impl FromWorld for SkinCacheFallbackBuffer {
++    fn from_world(world: &mut World) -> Self {
++        let render_device = world.resource::<RenderDevice>();
++        Self(render_device.create_buffer(&BufferDescriptor {
++            label: Some("skin_cache_fallback"),
++            size: FALLBACK_BUFFER_BYTES,
++            usage: BufferUsages::STORAGE,
++            mapped_at_creation: false,
++        }))
++    }
++}
++
++/// One bind group per bucket of [`SkinCacheJobs`], in the same order.
++#[derive(Resource, Default)]
++pub struct SkinCacheBindGroups(pub Vec<BindGroup>);
++
++pub fn prepare_skin_cache_bind_groups(
++    mut bind_groups: ResMut<SkinCacheBindGroups>,
++    skin_cache_jobs: Res<SkinCacheJobs>,
++    skin_cache: Res<SkinCache>,
++    skin_uniforms: Res<SkinUniforms>,
++    morph_uniforms: Res<MorphUniforms>,
++    fallback: Res<SkinCacheFallbackBuffer>,
++    pipeline: Res<SkinCachePipeline>,
++    pipeline_cache: Res<PipelineCache>,
++    render_device: Res<RenderDevice>,
++) {
++    bind_groups.0.clear();
++    let (
++        Some(jobs),
++        Some(groups),
++        Some(descriptors),
++        Some(data),
++    ) = (
++        skin_cache_jobs.jobs.buffer(),
++        skin_cache_jobs.groups.buffer(),
++        skin_cache.descriptors(),
++        skin_cache.data(),
++    )
++    else {
++        return;
++    };
++    let fallback = &fallback.0;
++    let weights = morph_uniforms.current_buffer.buffer().unwrap_or(fallback);
++    let prev_weights = morph_uniforms.prev_buffer.buffer().unwrap_or(weights);
++    let morph_descriptors = morph_uniforms
++        .descriptors_buffer
++        .as_ref()
++        .and_then(|buffer| buffer.buffer())
++        .unwrap_or(fallback);
++    let layout = pipeline_cache.get_bind_group_layout(&pipeline.layout);
++    let group_bytes = size_of::<UVec2>() as u64;
++    for bucket in &skin_cache_jobs.buckets {
++        let groups_binding = BindingResource::Buffer(BufferBinding {
++            buffer: groups,
++            offset: u64::from(bucket.first_group) * group_bytes,
++            size: BufferSize::new(u64::from(bucket.group_count.max(1)) * group_bytes),
++        });
++        bind_groups.0.push(render_device.create_bind_group(
++            "skin_cache_bind_group",
++            &layout,
++            &BindGroupEntries::with_indices((
++                (0, jobs.as_entire_binding()),
++                (1, groups_binding),
++                (2, bucket.vertex_slab.as_entire_binding()),
++                (3, skin_uniforms.current_buffer.as_entire_binding()),
++                (4, skin_uniforms.prev_buffer.as_entire_binding()),
++                (5, weights.as_entire_binding()),
++                (6, prev_weights.as_entire_binding()),
++                (7, bucket.morph_slab.as_ref().unwrap_or(fallback).as_entire_binding()),
++                (8, morph_descriptors.as_entire_binding()),
++                (9, descriptors.as_entire_binding()),
++                (10, data.as_entire_binding()),
++            )),
++        ));
++    }
++}
++
++/// Whether this frame's dispatch has been recorded.
++#[derive(Resource, Default)]
++pub struct SkinCacheDispatched(bool);
++
++pub fn clear_skin_cache_dispatched(mut dispatched: ResMut<SkinCacheDispatched>) {
++    dispatched.0 = false;
++}
++
++/// Records the skin cache dispatch in the first `Core3d` run of the frame.
++///
++/// Point and spot light shadow views are root views that run before the
++/// cameras, and their command buffers precede the cameras', the same
++/// assumption `AuxiliaryPreprocessingLeader` relies on. Ordered before
++/// `allocate_uniforms`, the dispatch precedes every prepass and shadow pass.
++pub fn skin_cache_dispatch(
++    mut dispatched: ResMut<SkinCacheDispatched>,
++    skin_cache: Res<SkinCache>,
++    skin_cache_jobs: Res<SkinCacheJobs>,
++    bind_groups: Res<SkinCacheBindGroups>,
++    pipeline_ids: Res<SkinCachePipelineIds>,
++    pipeline_cache: Res<PipelineCache>,
++    mut render_context: RenderContext,
++) {
++    if dispatched.0 {
++        return;
++    }
++    dispatched.0 = true;
++    if bind_groups.0.is_empty() {
++        return;
++    }
++    let pipeline_id = pipeline_ids.get(skin_cache.previous_positions());
++    let Some(pipeline) = pipeline_cache.get_compute_pipeline(pipeline_id) else {
++        return;
++    };
++
++    let diagnostics = render_context.diagnostic_recorder();
++    let diagnostics = diagnostics.as_deref();
++    let command_encoder = render_context.command_encoder();
++    let mut compute_pass = command_encoder.begin_compute_pass(&ComputePassDescriptor {
++        label: Some("skin_cache"),
++        timestamp_writes: None,
++    });
++    let pass_span = diagnostics.pass_span(&mut compute_pass, "skin_cache");
++    compute_pass.set_pipeline(pipeline);
++    for (bucket, bind_group) in skin_cache_jobs.buckets.iter().zip(&bind_groups.0) {
++        if bucket.group_count == 0 {
++            continue;
++        }
++        compute_pass.set_bind_group(0, bind_group, &[]);
++        compute_pass.dispatch_workgroups(
++            bucket.group_count.min(MAX_WORKGROUPS_X),
++            bucket.group_count.div_ceil(MAX_WORKGROUPS_X),
++            1,
++        );
++    }
++    pass_span.end(&mut compute_pass);
++}
+diff --git a/third_party/bevy_pbr/src/render/skin_cache/settings.rs b/third_party/bevy_pbr/src/render/skin_cache/settings.rs
+new file mode 100644
+index 00000000..ae263dbb
+--- /dev/null
++++ b/third_party/bevy_pbr/src/render/skin_cache/settings.rs
+@@ -0,0 +1,65 @@
++//! The skin cache switch and the per-device decision whether the cache runs.
++
++use bevy_ecs::resource::Resource;
++use bevy_render::{render_resource::DownlevelFlags, settings::WgpuLimits};
++
++use crate::render::skin::skins_use_uniform_buffers;
++
++/// Storage buffers in the largest skinned mesh layout once the cache adds its
++/// two bindings: model, metadata, joints, previous joints, morph weights,
++/// morph targets, previous morph weights, morph descriptors, cache
++/// descriptors and cache data.
++const SKINNED_LAYOUT_STORAGE_BUFFERS: u32 = 10;
++
++/// Vertex-visible storage buffers of the mesh view layout (visibility ranges).
++const VIEW_VERTEX_STORAGE_BUFFERS: u32 = 1;
++
++/// Storage buffers bound by the skin cache compute pipeline.
++const COMPUTE_STORAGE_BUFFERS: u32 = 11;
++
++/// Render-world switch for the GPU skin cache.
++///
++/// This is a diagnostic switch and an escape hatch for a driver bug, not a
++/// graphics setting: the cache is lossless, so it changes cost, never looks.
++/// The application inserts it into the render app before the renderer
++/// finishes building; it is read once, at startup.
++#[derive(Resource, Clone, Copy, Debug)]
++pub struct SkinCacheSettings {
++    /// When false, every skinned mesh keeps the classic path.
++    pub enabled: bool,
++}
++
++impl Default for SkinCacheSettings {
++    fn default() -> Self {
++        Self { enabled: true }
++    }
++}
++
++/// Whether the skin cache runs on this device, decided once at startup.
++///
++/// When false, nothing about the classic path changes: layouts, slab usages,
++/// pipelines and shaders are today's, field for field.
++#[derive(Resource, Clone, Copy, Debug, Default)]
++pub struct SkinCacheSupport {
++    pub supported: bool,
++}
++
++/// Decides whether the cache can run with these settings on this device.
++///
++/// It needs storage buffers for the joints (so never on WebGL2), compute
++/// shaders, GPU mesh uniform building (the cache index travels in the mesh
++/// input uniform) and enough storage buffers per shader stage.
++pub fn skin_cache_supported(
++    settings: SkinCacheSettings,
++    limits: &WgpuLimits,
++    downlevel_flags: DownlevelFlags,
++    gpu_instance_building: bool,
++) -> bool {
++    let storage_buffers_needed = (SKINNED_LAYOUT_STORAGE_BUFFERS + VIEW_VERTEX_STORAGE_BUFFERS)
++        .max(COMPUTE_STORAGE_BUFFERS);
++    settings.enabled
++        && gpu_instance_building
++        && !skins_use_uniform_buffers(limits)
++        && downlevel_flags.contains(DownlevelFlags::COMPUTE_SHADERS)
++        && limits.max_storage_buffers_per_shader_stage >= storage_buffers_needed
++}
+diff --git a/third_party/bevy_pbr/src/render/skin_cache/skin_cache.wesl b/third_party/bevy_pbr/src/render/skin_cache/skin_cache.wesl
+new file mode 100644
+index 00000000..476139ed
+--- /dev/null
++++ b/third_party/bevy_pbr/src/render/skin_cache/skin_cache.wesl
+@@ -0,0 +1,172 @@
++//! GPU skin cache (PERF14): skins every cached vertex once per frame.
++//!
++//! One invocation per vertex of one job (one skinned mesh instance). It reads the
++//! rest vertex from the mesh's vertex slab, applies the morph targets in the order
++//! the vertex shaders use, blends the joints and writes the world position, normal
++//! and tangent (and, in the `PREVIOUS` variant, the previous-frame position) into
++//! the instance's block of the skin cache. The vertex shaders of the depth prepass,
++//! the shadow passes and the main pass then read those values instead of skinning.
++
++import package::render::skin_math;
++import package::render::mesh_types::{MorphAttributes, MorphDescriptor, SkinCacheDescriptor};
++
++struct SkinCacheJob {
++    source_first_word: u32,
++    stride_words: u32,
++    position_word: u32,
++    normal_word: u32,
++    tangent_word: u32,
++    joints_word: u32,
++    weights_word: u32,
++    vertex_count: u32,
++    joint_offset: u32,
++    morph_descriptor: u32,
++    cache_descriptor: u32,
++    flags: u32,
++};
++
++const JOB_HAS_PREVIOUS_SKIN: u32 = 1u;
++const JOB_HAS_PREVIOUS_MORPH: u32 = 2u;
++const JOB_SIGN_DETERMINANT_POSITIVE: u32 = 4u;
++const NO_MORPH: u32 = 0xffffffffu;
++const WORKGROUP_SIZE: u32 = 64u;
++const MAX_WORKGROUPS_X: u32 = 65535u;
++
++@group(0) @binding(0) var<storage> jobs: array<SkinCacheJob>;
++@group(0) @binding(1) var<storage> groups: array<vec2<u32>>;
++@group(0) @binding(2) var<storage> source: array<u32>;
++@group(0) @binding(3) var<storage> joint_matrices: array<mat4x4<f32>>;
++@group(0) @binding(4) var<storage> prev_joint_matrices: array<mat4x4<f32>>;
++@group(0) @binding(5) var<storage> morph_weights: array<f32>;
++@group(0) @binding(6) var<storage> prev_morph_weights: array<f32>;
++@group(0) @binding(7) var<storage> morph_targets: array<MorphAttributes>;
++@group(0) @binding(8) var<storage> morph_descriptors: array<MorphDescriptor>;
++@group(0) @binding(9) var<storage> skin_cache_descriptors: array<SkinCacheDescriptor>;
++@group(0) @binding(10) var<storage, read_write> skin_cache: array<f32>;
++
++fn read_f32(word: u32) -> f32 {
++    return bitcast<f32>(source[word]);
++}
++
++fn read_vec3(word: u32) -> vec3<f32> {
++    return vec3<f32>(read_f32(word), read_f32(word + 1u), read_f32(word + 2u));
++}
++
++fn read_vec4(word: u32) -> vec4<f32> {
++    return vec4<f32>(read_f32(word), read_f32(word + 1u), read_f32(word + 2u), read_f32(word + 3u));
++}
++
++/// `Uint16x4` joint indices: two little-endian words, low half first.
++fn read_joints(word: u32) -> vec4<u32> {
++    let a = source[word];
++    let b = source[word + 1u];
++    return vec4<u32>(
++        extractBits(a, 0u, 16u),
++        extractBits(a, 16u, 16u),
++        extractBits(b, 0u, 16u),
++        extractBits(b, 16u, 16u),
++    );
++}
++
++fn write_vec4(index: u32, value: vec4<f32>) {
++    skin_cache[index] = value.x;
++    skin_cache[index + 1u] = value.y;
++    skin_cache[index + 2u] = value.z;
++    skin_cache[index + 3u] = value.w;
++}
++
++@compute
++@workgroup_size(64, 1, 1)
++fn skin(
++    @builtin(workgroup_id) workgroup_id: vec3<u32>,
++    @builtin(local_invocation_index) local_index: u32,
++) {
++    let group_index = workgroup_id.x + workgroup_id.y * MAX_WORKGROUPS_X;
++    if group_index >= arrayLength(&groups) {
++        return;
++    }
++    let group = groups[group_index];
++    let job = jobs[group.x];
++    let v = group.y + local_index;
++    if v >= job.vertex_count {
++        return;
++    }
++
++    // 1. The rest vertex, bit for bit as the vertex fetch delivers it.
++    let base = job.source_first_word + v * job.stride_words;
++    let rest_position = read_vec3(base + job.position_word);
++    var position = rest_position;
++    var normal = read_vec3(base + job.normal_word);
++    var tangent = read_vec4(base + job.tangent_word);
++    let indexes = read_joints(base + job.joints_word);
++    let weights = read_vec4(base + job.weights_word);
++
++    // 2. Morph targets, in the order and with the skips of `morph_vertex`.
++    var weight_count = 0u;
++    var morph = MorphDescriptor(0u, 0u, 0u, 0u, 0u);
++    if job.morph_descriptor != NO_MORPH {
++        morph = morph_descriptors[job.morph_descriptor];
++        weight_count = morph.weight_count;
++    }
++    for (var i: u32 = 0u; i < weight_count; i ++) {
++        let weight = morph_weights[morph.current_weights_offset + i];
++        if weight == 0.0 {
++            continue;
++        }
++        let target = morph_targets[morph.targets_offset + i * morph.vertex_count + v];
++        position += weight * target.position;
++        normal += weight * target.normal;
++        tangent += vec4(weight * target.tangent, 0.0);
++    }
++
++    // 3. Joints, 4. outputs.
++    let o = job.joint_offset;
++    let world_from_local = skin_math::blend_joints(
++        weights,
++        joint_matrices[o + indexes.x],
++        joint_matrices[o + indexes.y],
++        joint_matrices[o + indexes.z],
++        joint_matrices[o + indexes.w],
++    );
++    let sign = select(-1.0, 1.0, (job.flags & JOB_SIGN_DETERMINANT_POSITIVE) != 0u);
++    let descriptor = skin_cache_descriptors[job.cache_descriptor];
++    write_vec4(
++        descriptor.positions + 4u * v,
++        skin_math::position_local_to_world(world_from_local, vec4<f32>(position, 1.0)),
++    );
++    let world_normal = skin_math::skin_normals(world_from_local, normal);
++    let world_tangent = skin_math::tangent_local_to_world(world_from_local, tangent, sign);
++    let frame = descriptor.frames + 7u * v;
++    skin_cache[frame] = world_normal.x;
++    skin_cache[frame + 1u] = world_normal.y;
++    skin_cache[frame + 2u] = world_normal.z;
++    write_vec4(frame + 3u, world_tangent);
++
++    // 5. The previous-frame position, as the motion-vector prepass computes it today.
++@if(PREVIOUS) {
++    var prev_position = rest_position;
++    if (job.flags & JOB_HAS_PREVIOUS_MORPH) != 0u {
++        for (var i: u32 = 0u; i < weight_count; i ++) {
++            let weight = prev_morph_weights[morph.prev_weights_offset + i];
++            if weight == 0.0 {
++                continue;
++            }
++            prev_position += weight * morph_targets[morph.targets_offset + i * morph.vertex_count + v].position;
++        }
++    }
++    // Without previous joints the vertex shader applies the mesh's previous
++    // transform to this local position, exactly as the classic path does.
++    var previous = vec4<f32>(prev_position, 1.0);
++    if (job.flags & JOB_HAS_PREVIOUS_SKIN) != 0u {
++        let prev_model = skin_math::blend_joints(
++            weights,
++            prev_joint_matrices[o + indexes.x],
++            prev_joint_matrices[o + indexes.y],
++            prev_joint_matrices[o + indexes.z],
++            prev_joint_matrices[o + indexes.w],
++        );
++        previous = skin_math::position_local_to_world(prev_model, previous);
++    }
++    write_vec4(descriptor.prev_positions + 4u * v, previous);
++}
++}
+diff --git a/third_party/bevy_pbr/src/render/skin_cache/source.rs b/third_party/bevy_pbr/src/render/skin_cache/source.rs
+new file mode 100644
+index 00000000..9f03e599
+--- /dev/null
++++ b/third_party/bevy_pbr/src/render/skin_cache/source.rs
+@@ -0,0 +1,66 @@
++//! Where a skinned mesh's rest vertex attributes sit in its vertex slab, and
++//! whether the skin cache can read them.
++
++use bevy_mesh::{Mesh, MeshAttributeCompressionFlags, MeshVertexBufferLayout, VertexFormat};
++
++/// Word offsets of the attributes the skin cache reads within one vertex.
++#[derive(Clone, Copy, Debug, PartialEq, Eq)]
++pub struct SkinCacheSource {
++    pub stride_words: u32,
++    pub position_word: u32,
++    pub normal_word: u32,
++    pub tangent_word: u32,
++    pub joints_word: u32,
++    pub weights_word: u32,
++}
++
++/// Compression that would change what the vertex fetch delivers for an
++/// attribute the cache reads raw.
++const READ_ATTRIBUTE_COMPRESSION: MeshAttributeCompressionFlags =
++    MeshAttributeCompressionFlags::COMPRESS_POSITION
++        .union(MeshAttributeCompressionFlags::COMPRESS_NORMAL)
++        .union(MeshAttributeCompressionFlags::COMPRESS_TANGENT);
++
++impl SkinCacheSource {
++    /// Returns the source layout of an eligible mesh, or `None` if the mesh
++    /// keeps the classic path: positions and normals must be `Float32x3`,
++    /// tangents `Float32x4`, joint indices `Uint16x4`, joint weights
++    /// `Float32x4`, none compressed, all at word-aligned offsets.
++    pub fn of(layout: &MeshVertexBufferLayout) -> Option<Self> {
++        if layout
++            .get_attribute_compression()
++            .intersects(READ_ATTRIBUTE_COMPRESSION)
++        {
++            return None;
++        }
++        let stride = layout.layout().array_stride;
++        if stride % 4 != 0 {
++            return None;
++        }
++        let word = |id, format| attribute_word(layout, id, format);
++        Some(Self {
++            stride_words: u32::try_from(stride / 4).ok()?,
++            position_word: word(Mesh::ATTRIBUTE_POSITION.id, VertexFormat::Float32x3)?,
++            normal_word: word(Mesh::ATTRIBUTE_NORMAL.id, VertexFormat::Float32x3)?,
++            tangent_word: word(Mesh::ATTRIBUTE_TANGENT.id, VertexFormat::Float32x4)?,
++            joints_word: word(Mesh::ATTRIBUTE_JOINT_INDEX.id, VertexFormat::Uint16x4)?,
++            weights_word: word(Mesh::ATTRIBUTE_JOINT_WEIGHT.id, VertexFormat::Float32x4)?,
++        })
++    }
++}
++
++fn attribute_word(
++    layout: &MeshVertexBufferLayout,
++    id: bevy_mesh::MeshVertexAttributeId,
++    format: VertexFormat,
++) -> Option<u32> {
++    let index = layout
++        .attribute_ids()
++        .iter()
++        .position(|attribute| *attribute == id)?;
++    let attribute = layout.layout().attributes.get(index)?;
++    if attribute.format != format || attribute.offset % 4 != 0 {
++        return None;
++    }
++    u32::try_from(attribute.offset / 4).ok()
++}
+diff --git a/third_party/bevy_pbr/src/render/skin_math.wesl b/third_party/bevy_pbr/src/render/skin_math.wesl
+new file mode 100644
+index 00000000..0e6c4712
+--- /dev/null
++++ b/third_party/bevy_pbr/src/render/skin_math.wesl
+@@ -0,0 +1,81 @@
++//! Pure skinning math shared by the mesh vertex shaders and the GPU skin cache.
++//!
++//! The classic vertex shaders and the skin cache compute shader both call these
++//! functions, so the two paths evaluate the same expressions in the same order;
++//! the PERF14 pixel proof relies on that. This module declares no bindings.
++
++/// Blends four joint matrices by their weights (linear blend skinning).
++fn blend_joints(
++    weights: vec4<f32>,
++    joint_x: mat4x4<f32>,
++    joint_y: mat4x4<f32>,
++    joint_z: mat4x4<f32>,
++    joint_w: mat4x4<f32>,
++) -> mat4x4<f32> {
++    return weights.x * joint_x
++        + weights.y * joint_y
++        + weights.z * joint_z
++        + weights.w * joint_w;
++}
++
++fn inverse_transpose_3x3m(in: mat3x3<f32>) -> mat3x3<f32> {
++    let x = cross(in[1], in[2]);
++    let y = cross(in[2], in[0]);
++    let z = cross(in[0], in[1]);
++    let det = dot(in[2], z);
++    return mat3x3<f32>(
++        x / det,
++        y / det,
++        z / det
++    );
++}
++
++fn skin_normals(
++    world_from_local: mat4x4<f32>,
++    normal: vec3<f32>,
++) -> vec3<f32> {
++    return normalize(
++        inverse_transpose_3x3m(
++            mat3x3<f32>(
++                world_from_local[0].xyz,
++                world_from_local[1].xyz,
++                world_from_local[2].xyz
++            )
++        ) * normal
++    );
++}
++
++fn position_local_to_world(world_from_local: mat4x4<f32>, vertex_position: vec4<f32>) -> vec4<f32> {
++    return world_from_local * vertex_position;
++}
++
++/// `sign` is the sign of the determinant of the mesh's 3x3 model matrix.
++fn tangent_local_to_world(
++    world_from_local: mat4x4<f32>,
++    vertex_tangent: vec4<f32>,
++    sign: f32,
++) -> vec4<f32> {
++    // NOTE: The mikktspace method of normal mapping requires that the world tangent is
++    // re-normalized in the vertex shader to match the way mikktspace bakes vertex tangents
++    // and normal maps so that the exact inverse process is applied when shading. Blender, Unity,
++    // Unreal Engine, Godot, and more all use the mikktspace method.
++    // We only skip normalization for invalid tangents so that they don't become NaN.
++    // Do not change this code unless you really know what you are doing.
++    // http://www.mikktspace.com/
++    if any(vertex_tangent != vec4<f32>(0.0)) {
++        return vec4<f32>(
++            normalize(
++                mat3x3<f32>(
++                    world_from_local[0].xyz,
++                    world_from_local[1].xyz,
++                    world_from_local[2].xyz,
++                ) * vertex_tangent.xyz
++            ),
++            // NOTE: Multiplying by the sign of the determinant of the 3x3 model matrix accounts for
++            // situations such as negative scaling.
++            vertex_tangent.w * sign
++        );
++    } else {
++        return vertex_tangent;
++    }
++}
+diff --git a/third_party/bevy_pbr/src/render/skinning.wesl b/third_party/bevy_pbr/src/render/skinning.wesl
+index 5c32ad85..72dd8b81 100644
+--- a/third_party/bevy_pbr/src/render/skinning.wesl
++++ b/third_party/bevy_pbr/src/render/skinning.wesl
+@@ -1,5 +1,6 @@
+ import package::render::mesh_types::SkinnedMesh;
+ import package::render::mesh_bindings::mesh;
++import package::render::skin_math;
+ 
+ @if(SKINNED && SKINS_USE_UNIFORM_BUFFERS)
+ @group(2) @binding(1) var<uniform> joint_matrices: SkinnedMesh;
+@@ -24,17 +25,23 @@ fn skin_model(
+     instance_index: u32,
+ ) -> mat4x4<f32> {
+ @if(SKINS_USE_UNIFORM_BUFFERS)
+-    return weights.x * joint_matrices.data[indexes.x]
+-        + weights.y * joint_matrices.data[indexes.y]
+-        + weights.z * joint_matrices.data[indexes.z]
+-        + weights.w * joint_matrices.data[indexes.w];
++    return skin_math::blend_joints(
++        weights,
++        joint_matrices.data[indexes.x],
++        joint_matrices.data[indexes.y],
++        joint_matrices.data[indexes.z],
++        joint_matrices.data[indexes.w],
++    );
+ @if(!SKINS_USE_UNIFORM_BUFFERS)
+     var skin_index = mesh[instance_index].current_skin_index;
+ @if(!SKINS_USE_UNIFORM_BUFFERS)
+-    return weights.x * joint_matrices[skin_index + indexes.x]
+-        + weights.y * joint_matrices[skin_index + indexes.y]
+-        + weights.z * joint_matrices[skin_index + indexes.z]
+-        + weights.w * joint_matrices[skin_index + indexes.w];
++    return skin_math::blend_joints(
++        weights,
++        joint_matrices[skin_index + indexes.x],
++        joint_matrices[skin_index + indexes.y],
++        joint_matrices[skin_index + indexes.z],
++        joint_matrices[skin_index + indexes.w],
++    );
+ }
+ 
+ /// Returns the skinned position of a vertex with the given weights from the
+@@ -48,30 +55,28 @@ fn skin_prev_model(
+     instance_index: u32,
+ ) -> mat4x4<f32> {
+ @if(SKINS_USE_UNIFORM_BUFFERS)
+-    return weights.x * prev_joint_matrices.data[indexes.x]
+-        + weights.y * prev_joint_matrices.data[indexes.y]
+-        + weights.z * prev_joint_matrices.data[indexes.z]
+-        + weights.w * prev_joint_matrices.data[indexes.w];
++    return skin_math::blend_joints(
++        weights,
++        prev_joint_matrices.data[indexes.x],
++        prev_joint_matrices.data[indexes.y],
++        prev_joint_matrices.data[indexes.z],
++        prev_joint_matrices.data[indexes.w],
++    );
+ @if(!SKINS_USE_UNIFORM_BUFFERS)
+     let skin_index = mesh[instance_index].current_skin_index;
+ @if(!SKINS_USE_UNIFORM_BUFFERS)
+-    return weights.x * prev_joint_matrices[skin_index + indexes.x]
+-        + weights.y * prev_joint_matrices[skin_index + indexes.y]
+-        + weights.z * prev_joint_matrices[skin_index + indexes.z]
+-        + weights.w * prev_joint_matrices[skin_index + indexes.w];
++    return skin_math::blend_joints(
++        weights,
++        prev_joint_matrices[skin_index + indexes.x],
++        prev_joint_matrices[skin_index + indexes.y],
++        prev_joint_matrices[skin_index + indexes.z],
++        prev_joint_matrices[skin_index + indexes.w],
++    );
+ }
+ 
+ @if(SKINNED)
+ fn inverse_transpose_3x3m(in: mat3x3<f32>) -> mat3x3<f32> {
+-    let x = cross(in[1], in[2]);
+-    let y = cross(in[2], in[0]);
+-    let z = cross(in[0], in[1]);
+-    let det = dot(in[2], z);
+-    return mat3x3<f32>(
+-        x / det,
+-        y / det,
+-        z / det
+-    );
++    return skin_math::inverse_transpose_3x3m(in);
+ }
+ 
+ @if(SKINNED)
+@@ -79,13 +84,5 @@ fn skin_normals(
+     world_from_local: mat4x4<f32>,
+     normal: vec3<f32>,
+ ) -> vec3<f32> {
+-    return normalize(
+-        inverse_transpose_3x3m(
+-            mat3x3<f32>(
+-                world_from_local[0].xyz,
+-                world_from_local[1].xyz,
+-                world_from_local[2].xyz
+-            )
+-        ) * normal
+-    );
++    return skin_math::skin_normals(world_from_local, normal);
+ }
