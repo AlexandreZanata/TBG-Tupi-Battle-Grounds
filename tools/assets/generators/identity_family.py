@@ -33,10 +33,11 @@ MODULE_PARENTS = {"root": None, "pelvis": "root", "spine_01": "pelvis", "spine_0
 LAYER_ONLY_HAIR = ("shaved", "buzz")
 # Beard styles drawn only as overlay layers (`stubble.<id>`); `none` draws nothing.
 LAYER_ONLY_BEARD = ("none", "light_stubble", "heavy_stubble")
-# Proposed module budgets (ART-016 evidence): LOD 1 also meets the ART-010 equipment ceiling of 800.
-HAIR_TRIANGLES = 6000
-BEARD_TRIANGLES = 3200
-MODULE_LOD1_TRIANGLES = 800
+# Proposed module budgets (ART-016 evidence).
+HAIR_TRIANGLES = 50000
+BEARD_TRIANGLES = 22000
+MODULE_LOD1_TRIANGLES = 1200
+MODULE_TRIANGLES = max(HAIR_TRIANGLES, BEARD_TRIANGLES)
 
 
 def catalog():

@@ -14,7 +14,7 @@ from .context import smooth
 
 def _short(lift, locks, sweep, width=0.010, part=None, jitter=0.0, reach=0.10):
     def build(m, ctx, lod, rng):
-        h.shell(m, ctx, lift, 16 if lod else 40, 4 if lod else 7)
+        h.shell(m, ctx, lift, 16 if lod else 40, 4 if lod else 7, lod)
         h.lying_locks(m, ctx, lift, locks, reach, sweep, lod, rng, width=width, part=part, jitter=jitter)
     return build
 
@@ -34,14 +34,14 @@ def _swept_knot(m, ctx, lod, rng):
 
 def _clumped(lift, count, size):
     def build(m, ctx, lod, rng):
-        h.shell(m, ctx, lift, 16 if lod else 40, 4 if lod else 7)
+        h.shell(m, ctx, lift, 16 if lod else 40, 4 if lod else 7, lod)
         h.blobs(m, ctx, lift, count, size, lod, rng)
     return build
 
 
 def _hanging(lift, count, length, width, wave=0.0, curl=0.0, top=20, front=0.80, sectors=4):
     def build(m, ctx, lod, rng):
-        h.shell(m, ctx, lift, 16 if lod else 36, 4 if lod else 7)
+        h.shell(m, ctx, lift, 16 if lod else 36, 4 if lod else 7, lod)
         h.lying_locks(m, ctx, lift, top, 0.05, 0.0, lod, rng, width=0.012, part=0.0)
         h.curtain(m, ctx, lift, length, lod, front=front, wave=wave or curl * 0.5)
         h.hanging_locks(m, ctx, lift, count, length, lod, rng, front=front, width=width, wave=wave, curl=curl,
@@ -52,23 +52,21 @@ def _hanging(lift, count, length, width, wave=0.0, curl=0.0, top=20, front=0.80,
 
 def _tousled(m, ctx, lod, rng):
     lift = h.dome(0.007, 0.013)
-    h.shell(m, ctx, lift, 16 if lod else 36, 4 if lod else 7)
+    h.shell(m, ctx, lift, 16 if lod else 36, 4 if lod else 7, lod)
     h.lying_locks(m, ctx, lift, 26, 0.10, 0.2, lod, rng, width=0.011, jitter=0.35)
     h.curtain(m, ctx, lift, 0.10, lod, front=0.95, wave=0.006)
     h.hanging_locks(m, ctx, lift, 34, 0.10, lod, rng, front=0.95, width=0.015, wave=0.006, t=(0.3, 0.8))
     h.masses(m, ctx, lift, 0.10, lod, sectors=3, front=0.95)
 
 
-def _gathered(target, count=34):
-    def build(m, ctx, lod, rng, lift=h.dome(0.004, 0.008)):
-        h.shell(m, ctx, lift, 16 if lod else 36, 4 if lod else 7)
-        h.gathered_locks(m, ctx, lift, count, target, lod, rng)
-        return lift
-    return build
+def _gathered(m, ctx, lod, lift=h.dome(0.004, 0.008)):
+    """Hair combed back to a tie: the shell's fur runs away from the hairline. Returns the shell's lift."""
+    h.shell(m, ctx, lift, 16 if lod else 36, 4 if lod else 7, lod, flow=h.BACK)
+    return lift
 
 
 def _single_braid(m, ctx, lod, rng):
-    lift = _gathered((pi, 0.30))(m, ctx, lod, rng)
+    lift = _gathered(m, ctx, lod)
     root = h.back_point(ctx, 0.30, lift, 0.004)
     path = h.resample(ctx.drape(root, Vector((0.0, 0.5, -1.0)), 0.42, 0.020, hug=h.TAIL_HUG, spine=True), 24)
     h.braid(m, path, 0.020, lod)
@@ -82,7 +80,7 @@ def _over_hair(point):
 
 def _twin_braids(m, ctx, lod, rng):
     lift = h.dome(0.004, 0.008)
-    h.shell(m, ctx, lift, 16 if lod else 36, 4 if lod else 7)
+    h.shell(m, ctx, lift, 16 if lod else 36, 4 if lod else 7, lod)
     h.lying_locks(m, ctx, lift, 34, 0.02, 0.0, lod, rng, width=0.012, part=0.0)
     for side in (1.0, -1.0):
         # Braided flat down the side of the head behind the ear, past the side of the neck, then forward over
@@ -108,7 +106,7 @@ def _row_braids(m, ctx, lod, rng):
 
 def _locs(m, ctx, lod, rng):
     lift = h.dome(0.008, 0.012)
-    h.shell(m, ctx, lift, 16 if lod else 36, 4 if lod else 7)
+    h.shell(m, ctx, lift, 16 if lod else 36, 4 if lod else 7, lod)
     count, sides = (8, 4) if lod else (34, 5)
     for i in range(count):
         angle = 0.75 + (2 * pi - 1.5) * (i + rng.uniform(0.2, 0.8)) / count
@@ -121,29 +119,28 @@ def _locs(m, ctx, lod, rng):
 
 
 def _low_bun(m, ctx, lod, rng):
-    lift = _gathered((pi, 0.16))(m, ctx, lod, rng)
+    lift = _gathered(m, ctx, lod)
     h.coil(m, *_seat(ctx, lift, 0.16, 0.012, back=0.5), 0.024, 0.012, 1.75, lod)
 
 
 def _top_knot(m, ctx, lod, rng):
-    lift = _gathered((pi, 0.88))(m, ctx, lod, rng)
+    lift = _gathered(m, ctx, lod)
     top, normal = ctx.scalp(pi, 0.88, lift(pi, 0.88) + 0.004)
     h.coil(m, top, tuple(normal), 0.021, 0.011, 1.6, lod)
 
 
 def _ponytail(m, ctx, lod, rng):
-    lift = _gathered((pi, 0.42))(m, ctx, lod, rng)
+    lift = _gathered(m, ctx, lod)
     h.tail(m, ctx, h.back_point(ctx, 0.42, lift, 0.006), 0.32, 0.019, lod)
 
 
 def _half_tied(m, ctx, lod, rng):
     lift = h.dome(0.006, 0.011)
-    h.shell(m, ctx, lift, 16 if lod else 36, 4 if lod else 7)
-    h.gathered_locks(m, ctx, lift, 22, (pi, 0.62), lod, rng)
+    h.shell(m, ctx, lift, 16 if lod else 36, 4 if lod else 7, lod, flow=h.BACK)
     h.curtain(m, ctx, lift, 0.17, lod, front=0.85, wave=0.005)
     h.hanging_locks(m, ctx, lift, 34, 0.17, lod, rng, front=0.85, width=0.016, wave=0.005, t=(0.15, 0.45))
     h.masses(m, ctx, lift, 0.17, lod, sectors=3, front=0.85, wave=0.005)
-    h.tail(m, ctx, h.back_point(ctx, 0.62, lift, 0.005), 0.09, 0.012, lod, sheath=6)
+    h.tail(m, ctx, h.back_point(ctx, 0.62, lift, 0.005), 0.09, 0.012, lod)
 
 
 def _shaved_sides_braid(m, ctx, lod, rng):
@@ -156,7 +153,7 @@ def _shaved_sides_braid(m, ctx, lod, rng):
 
 
 def _wrapped_tail(m, ctx, lod, rng):
-    lift = _gathered((pi, 0.36))(m, ctx, lod, rng)
+    lift = _gathered(m, ctx, lod)
     h.tail(m, ctx, h.back_point(ctx, 0.36, lift, 0.007), 0.34, 0.019, lod, wraps=(0.3, 0.55, 0.8), wave=0.004)
 
 

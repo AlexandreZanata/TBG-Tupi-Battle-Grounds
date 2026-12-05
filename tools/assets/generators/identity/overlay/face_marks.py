@@ -35,6 +35,8 @@ HEAVY_STUBBLE = 0.75
 # instead of ending on bare skin.
 HALO = ((0.032, 0.70), (0.065, 0.40))
 PLAIN_STUBBLE = ("light_stubble", "heavy_stubble")
+# The strength of the shadow under a geometry beard (`stubble_regions`), denser than heavy stubble.
+UNDER_BEARD = 1.0
 
 
 def _frame(surface):
@@ -175,6 +177,7 @@ def stubble_regions(surface):
         if style not in PLAIN_STUBBLE:
             region = region.copy()
             region[where] = np.maximum(region[where], halo[style] * keep)
+            strength = UNDER_BEARD
         out[style] = (region, strength)
     return out
 
@@ -188,8 +191,13 @@ def stubble(surface, region, strength):
     follicles = draw.dots(x, h, 0.011, 0.0055, 0.95 if heavy else 0.70, seed=41)
     grain = draw.noise(x, h, 0.04, 43)
     feather = np.clip(region * (0.78 + 0.44 * draw.fbm(x, h, 0.06, 47)), 0, 1)
-    base, share = (0.50, 0.40) if heavy else (0.10, 0.78)
-    return np.clip(feather * strength * (base + share * follicles + 0.10 * grain), 0, 1)
+    if strength >= UNDER_BEARD:
+        # Under a geometry beard: the dense growth its fur layers rise from, so no bare skin shows between
+        # their hairs.
+        base, share = (0.74, 0.20)
+    else:
+        base, share = (0.50, 0.40) if heavy else (0.10, 0.78)
+    return np.clip(feather * min(strength, 1.0) * (base + share * follicles + 0.10 * grain), 0, 1)
 
 
 def scalp(surface, kind):

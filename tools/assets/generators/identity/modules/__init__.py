@@ -16,12 +16,14 @@ from generators import identity_family
 from generators.sculpt import rigging
 
 from . import beard, context, hair_styles, texture
+from .mesh import FUR, WHITE
 from ..body_targets import Matches
 from ..head_model import HeadModel
 
 BUDGETS = {"hair": (identity_family.HAIR_TRIANGLES, identity_family.MODULE_LOD1_TRIANGLES),
            "beard": (identity_family.BEARD_TRIANGLES, identity_family.MODULE_LOD1_TRIANGLES)}
-EXPORT = {"export_animations": False}
+# COLOR_0 carries the fur layers' shade and density (glTF multiplies it into the base colour).
+EXPORT = {"export_animations": False, "export_vertex_color": "ACTIVE"}
 
 
 def style_of(recipe):
@@ -56,6 +58,13 @@ def stage(m, ctx, name, seed):
     mesh.uv_layers.new(name="UVMap").data.foreach_set("uv", np.array([c for face in uvs for c in face]).ravel())
     mesh.polygons.foreach_set("use_smooth", np.ones(len(mesh.polygons), dtype=bool))
     mesh.materials.append(texture.material(seed))
+    if FUR in m.material:
+        mesh.materials.append(texture.fur_material(seed))
+        mesh.polygons.foreach_set("material_index", np.array(m.material, dtype=np.int32))
+    if any(color != WHITE for color in m.color):
+        colors = mesh.color_attributes.new("Color", "FLOAT_COLOR", "POINT")
+        colors.data.foreach_set("color", np.array(m.color, dtype=np.float32).ravel())
+        mesh.color_attributes.active_color = colors
     mesh.update()
     obj = bpy.data.objects.new(name, mesh)
     bpy.context.collection.objects.link(obj)
