@@ -11030,5 +11030,569 @@
     "width": 256
    }
   ]
+ },
+ "equipment/wear_explorer_backpack/lod0.glb": {
+  "file": "5bd344b617f351e572736a8f.png",
+  "recipe": "8c592bf602449c5bbd1254dbfa2b3b277b6b0be31a672e857a433d21db9cf74a",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "normal",
+    "stamp": 1557181850,
+    "width": 512
+   },
+   {
+    "height": 1024,
+    "index": 1,
+    "role": "albedo",
+    "stamp": 4167632875,
+    "width": 1024
+   },
+   {
+    "height": 1024,
+    "index": 2,
+    "role": "orm",
+    "stamp": 2871079031,
+    "width": 1024
+   }
+  ]
+ },
+ "equipment/wear_explorer_backpack/lod1.glb": {
+  "file": "fff30f1fa65db4685b0b6cb8.png",
+  "recipe": "f7c4581b08f2b36a02813a7539c3dee53dde0a2839746df55e1e699e81485d28",
+  "textures": [
+   {
+    "height": 256,
+    "index": 0,
+    "role": "albedo",
+    "stamp": 4270742236,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 776658498,
+    "width": 256
+   }
+  ]
+ },
+ "equipment/wear_explorer_belt/lod0.glb": {
+  "file": "e532a96bf47967d4584b1137.png",
+  "recipe": "a52eb87d3ab45eede20b672239ab241775a9ae03fe0f314049dbeb9d5b3addd6",
+  "textures": [
+   {
+    "height": 256,
+    "index": 0,
+    "role": "normal",
+    "stamp": 2909795814,
+    "width": 256
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "albedo",
+    "stamp": 2936882334,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "orm",
+    "stamp": 2673341681,
+    "width": 512
+   }
+  ]
+ },
+ "equipment/wear_explorer_belt/lod1.glb": {
+  "file": "51f8560b5370ab9468007cd5.png",
+  "recipe": "8fe373ec303e5410963da1c0e21fb0a46e8bfdb76498c12015cd12efc49895aa",
+  "textures": [
+   {
+    "height": 128,
+    "index": 0,
+    "role": "albedo",
+    "stamp": 301590169,
+    "width": 128
+   },
+   {
+    "height": 128,
+    "index": 1,
+    "role": "orm",
+    "stamp": 1246628116,
+    "width": 128
+   }
+  ]
+ },
+ "equipment/wear_explorer_boots/lod0.glb": {
+  "file": "5c61ac821983f6f2aff36a62.png",
+  "recipe": "e0461f2294776511ccd0f654eb99453ceadc4d7c41db58397e1f1398af71823f",
+  "textures": [
+   {
+    "height": 256,
+    "index": 0,
+    "role": "normal",
+    "stamp": 1502621612,
+    "width": 256
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "albedo",
+    "stamp": 3311071959,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "orm",
+    "stamp": 948177597,
+    "width": 512
+   }
+  ]
+ },
+ "equipment/wear_explorer_boots/lod1.glb": {
+  "file": "85914311734211c1debbfe67.png",
+  "recipe": "8639bc9d08b4d3d799ef9916095ffbe1a46b58dc7d2986d135f5e7c4a52aa51f",
+  "textures": [
+   {
+    "height": 128,
+    "index": 0,
+    "role": "albedo",
+    "stamp": 2093365981,
+    "width": 128
+   },
+   {
+    "height": 128,
+    "index": 1,
+    "role": "orm",
+    "stamp": 3718444238,
+    "width": 128
+   }
+  ]
+ },
+ "equipment/wear_explorer_gloves/lod0.glb": {
+  "file": "8196bce25de4b3c70601b41e.png",
+  "recipe": "67669fcb458b30e18490fca4c70bbfd6e9daca1fce8c709420d0ee9e9d71464a",
+  "textures": [
+   {
+    "height": 256,
+    "index": 0,
+    "role": "normal",
+    "stamp": 2342261666,
+    "width": 256
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "albedo",
+    "stamp": 1194976342,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "orm",
+    "stamp": 2299067046,
+    "width": 512
+   }
+  ]
+ },
+ "equipment/wear_explorer_gloves/lod1.glb": {
+  "file": "cc83ac09d54f21c063f8ed2d.png",
+  "recipe": "26060492a0cd339bf35da5d9d189873242a69ae6b6d4dc1a78d48cbcc571d33b",
+  "textures": [
+   {
+    "height": 128,
+    "index": 0,
+    "role": "albedo",
+    "stamp": 1910624103,
+    "width": 128
+   },
+   {
+    "height": 128,
+    "index": 1,
+    "role": "orm",
+    "stamp": 1331149887,
+    "width": 128
+   }
+  ]
+ },
+ "equipment/wear_explorer_trousers/lod0.glb": {
+  "file": "6b4bbae79a7cc1c2d0bc026f.png",
+  "recipe": "1aa72ac42388a4ff98de1cf905942045ebd289da737d7fcf4f38cef95eaee127",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "normal",
+    "stamp": 3118449561,
+    "width": 512
+   },
+   {
+    "height": 1024,
+    "index": 1,
+    "role": "albedo",
+    "stamp": 2184548360,
+    "width": 1024
+   },
+   {
+    "height": 1024,
+    "index": 2,
+    "role": "orm",
+    "stamp": 3327932088,
+    "width": 1024
+   }
+  ]
+ },
+ "equipment/wear_explorer_trousers/lod1.glb": {
+  "file": "a6cd29cfb5bc91bd815af6dd.png",
+  "recipe": "296130ba1ba0abcbe2beb77ccf5b8bbbbabbe2cd76959a01f4343865f4c3927d",
+  "textures": [
+   {
+    "height": 256,
+    "index": 0,
+    "role": "albedo",
+    "stamp": 1876841879,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 2101992545,
+    "width": 256
+   }
+  ]
+ },
+ "equipment/wear_explorer_tunic/lod0.glb": {
+  "file": "58c74e2ac4966067d0bf6cb0.png",
+  "recipe": "ec7c584a109c0b0bae14490a9a3d39b0aa5f12da02c6bd1e646aed384fe49e71",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "normal",
+    "stamp": 2510739265,
+    "width": 512
+   },
+   {
+    "height": 1024,
+    "index": 1,
+    "role": "albedo",
+    "stamp": 619351616,
+    "width": 1024
+   },
+   {
+    "height": 1024,
+    "index": 2,
+    "role": "orm",
+    "stamp": 2909842997,
+    "width": 1024
+   }
+  ]
+ },
+ "equipment/wear_explorer_tunic/lod1.glb": {
+  "file": "a4afc577ce4c8c2d46e1349b.png",
+  "recipe": "3d65f273cb5fc1c2280c7fe5c1131c098ce9ebc296da9a83ca13af483e254cfd",
+  "textures": [
+   {
+    "height": 256,
+    "index": 0,
+    "role": "albedo",
+    "stamp": 3731935116,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 1305741380,
+    "width": 256
+   }
+  ]
+ },
+ "equipment/wear_hunter_boots/lod0.glb": {
+  "file": "e07962ee53c7bd31f6eea80a.png",
+  "recipe": "55999bdec2001a2daeca00bec31c70f5546f4ea09d1aa8d94669312c6f625c8e",
+  "textures": [
+   {
+    "height": 256,
+    "index": 0,
+    "role": "normal",
+    "stamp": 4180390640,
+    "width": 256
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "albedo",
+    "stamp": 811247271,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "orm",
+    "stamp": 3867512396,
+    "width": 512
+   }
+  ]
+ },
+ "equipment/wear_hunter_boots/lod1.glb": {
+  "file": "30b59205b6878531904df420.png",
+  "recipe": "c7ad42ddb02ecfb4380a8b97150c014e76518d555bdeacf59eeb33e896fcdc68",
+  "textures": [
+   {
+    "height": 128,
+    "index": 0,
+    "role": "albedo",
+    "stamp": 3015385893,
+    "width": 128
+   },
+   {
+    "height": 128,
+    "index": 1,
+    "role": "orm",
+    "stamp": 865302616,
+    "width": 128
+   }
+  ]
+ },
+ "equipment/wear_hunter_gloves/lod0.glb": {
+  "file": "fed0613784ee88d9c7859c22.png",
+  "recipe": "313b7e418159b14506f8dcebe718a518209054889d82a473be7b88acb82557f1",
+  "textures": [
+   {
+    "height": 256,
+    "index": 0,
+    "role": "normal",
+    "stamp": 3251572555,
+    "width": 256
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "albedo",
+    "stamp": 516027542,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "orm",
+    "stamp": 3607697961,
+    "width": 512
+   }
+  ]
+ },
+ "equipment/wear_hunter_gloves/lod1.glb": {
+  "file": "eadfc7c2817291b6d534785b.png",
+  "recipe": "bc8f11ba8c565aea0daffb45db638ce422fa97a774ebe582ba56047caac7d086",
+  "textures": [
+   {
+    "height": 128,
+    "index": 0,
+    "role": "albedo",
+    "stamp": 2574347606,
+    "width": 128
+   },
+   {
+    "height": 128,
+    "index": 1,
+    "role": "orm",
+    "stamp": 2405873632,
+    "width": 128
+   }
+  ]
+ },
+ "equipment/wear_hunter_hood/lod0.glb": {
+  "file": "d3b341a2942a9c1a4fa0ec24.png",
+  "recipe": "334bb577cc81e47db7d2a05ffce1e22d6d4df8ab4730e682716c86ef882097e6",
+  "textures": [
+   {
+    "height": 256,
+    "index": 0,
+    "role": "normal",
+    "stamp": 3202275131,
+    "width": 256
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "cutout",
+    "stamp": 2158961433,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "orm",
+    "stamp": 3466829247,
+    "width": 512
+   }
+  ]
+ },
+ "equipment/wear_hunter_hood/lod1.glb": {
+  "file": "b020689e7e31783aacab1584.png",
+  "recipe": "28a1b22806153669023136540755522ddb81c13a25a65507741d9cd20e25cb25",
+  "textures": [
+   {
+    "height": 128,
+    "index": 0,
+    "role": "albedo",
+    "stamp": 342493014,
+    "width": 128
+   },
+   {
+    "height": 128,
+    "index": 1,
+    "role": "orm",
+    "stamp": 2937941965,
+    "width": 128
+   }
+  ]
+ },
+ "equipment/wear_hunter_jerkin/lod0.glb": {
+  "file": "81703d70a7f416085c550f56.png",
+  "recipe": "3735956cf22197f1436dad859d1f6a315632aa57bf8bb06122fa064be4da9ca5",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "normal",
+    "stamp": 389365832,
+    "width": 512
+   },
+   {
+    "height": 1024,
+    "index": 1,
+    "role": "cutout",
+    "stamp": 3637186003,
+    "width": 1024
+   },
+   {
+    "height": 1024,
+    "index": 2,
+    "role": "orm",
+    "stamp": 2078260298,
+    "width": 1024
+   }
+  ]
+ },
+ "equipment/wear_hunter_jerkin/lod1.glb": {
+  "file": "1701650222e8e25567a8c83c.png",
+  "recipe": "b859428a2329c7326e9efc90eb6426af1d089f42c55a294dfe3eb5e00618dfc3",
+  "textures": [
+   {
+    "height": 256,
+    "index": 0,
+    "role": "albedo",
+    "stamp": 2069183686,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 599627195,
+    "width": 256
+   }
+  ]
+ },
+ "equipment/wear_hunter_pouch/lod0.glb": {
+  "file": "31bb8e71b486b85d90f11895.png",
+  "recipe": "16c1f4621ac0f4fad6f295a0b94ad810c926a2cc78432cb4c6774136d95d5546",
+  "textures": [
+   {
+    "height": 256,
+    "index": 0,
+    "role": "normal",
+    "stamp": 2794035445,
+    "width": 256
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "albedo",
+    "stamp": 1720609728,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "orm",
+    "stamp": 1957157109,
+    "width": 512
+   }
+  ]
+ },
+ "equipment/wear_hunter_pouch/lod1.glb": {
+  "file": "fb6e59884aded122c56ccbb8.png",
+  "recipe": "62f5dbf6a323531552a921df2a14a197d4202d1dacb9b5ee63ef49e5cc10300b",
+  "textures": [
+   {
+    "height": 128,
+    "index": 0,
+    "role": "albedo",
+    "stamp": 521995169,
+    "width": 128
+   },
+   {
+    "height": 128,
+    "index": 1,
+    "role": "orm",
+    "stamp": 2487145516,
+    "width": 128
+   }
+  ]
+ },
+ "equipment/wear_hunter_trousers/lod0.glb": {
+  "file": "f44246127a6a6017de89ba43.png",
+  "recipe": "e16607252eb5e7cc9ad921ddfe92a4e7a1e8a39e1c4d512ae7f8b7ff2d9478ab",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "normal",
+    "stamp": 345831412,
+    "width": 512
+   },
+   {
+    "height": 1024,
+    "index": 1,
+    "role": "albedo",
+    "stamp": 1512495231,
+    "width": 1024
+   },
+   {
+    "height": 1024,
+    "index": 2,
+    "role": "orm",
+    "stamp": 74624917,
+    "width": 1024
+   }
+  ]
+ },
+ "equipment/wear_hunter_trousers/lod1.glb": {
+  "file": "658f2c7e62b14b3abce15894.png",
+  "recipe": "12bbcdffc757d50fb1a27b240b1812c6b71b686d1254e0601565f03832ab3f23",
+  "textures": [
+   {
+    "height": 256,
+    "index": 0,
+    "role": "albedo",
+    "stamp": 4123999103,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 759487766,
+    "width": 256
+   }
+  ]
  }
 }
