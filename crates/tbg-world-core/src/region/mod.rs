@@ -14,7 +14,9 @@ mod entitlement;
 mod farmers;
 mod fauna;
 pub(crate) mod mount_individual;
-pub use mount_individual::{MountGrowth, MountIndividual, MountPreview, OwnedMountView};
+pub use mount_individual::{
+    MountGrowth, MountIndividual, MountPreview, OwnedMountView, RosterEntry,
+};
 mod justice;
 mod life;
 mod loadout;

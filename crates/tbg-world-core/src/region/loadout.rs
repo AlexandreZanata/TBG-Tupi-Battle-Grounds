@@ -19,10 +19,20 @@ pub enum LoadoutCommand {
     SelectWeapon(u8),
     /// ECO04: arm the carried weapon instance at this belt position (0 or 1).
     Arm(u8),
-    /// Swap the active mount at Casa da Montaria to a catalog-validated mount key.
+    /// Swap the active mount at Casa da Montaria to a catalog-validated mount key. A roster
+    /// character takes its selected individual of that coat, else the lowest (ADR-0052).
     SelectMount(String),
+    /// ADR-0052: swap to one owned individual by `MountInstanceId`.
+    SelectIndividual(u64),
     /// Public selected target, independent of firing and cooldowns.
     Aim(Option<EntityHandle>),
+}
+
+/// What a selection names: a coat (legacy and coat-level intents) or one individual.
+#[derive(Clone, Copy)]
+enum Choice<'a> {
+    Coat(&'a str),
+    Individual(u64),
 }
 
 impl RegionState {
@@ -39,7 +49,12 @@ impl RegionState {
             LoadoutCommand::Aim(target) => self.select_aim(handle, target),
             LoadoutCommand::SelectWeapon(weapon_id) => self.select_weapon(handle, weapon_id),
             LoadoutCommand::Arm(slot) => self.arm_weapon(handle, slot),
-            LoadoutCommand::SelectMount(mount_key) => self.select_mount(handle, &mount_key),
+            LoadoutCommand::SelectMount(mount_key) => {
+                self.select_mount(handle, Choice::Coat(&mount_key))
+            }
+            LoadoutCommand::SelectIndividual(id) => {
+                self.select_mount(handle, Choice::Individual(id))
+            }
         }
     }
 
@@ -89,25 +104,50 @@ impl RegionState {
         Ok(())
     }
 
-    fn select_mount(&mut self, handle: EntityHandle, mount_key: &str) -> Result<(), WorldError> {
+    /// The coat, the individual (roster characters) and the experience a choice names.
+    fn resolve_choice(
+        actor: &crate::entity::Character,
+        choice: Choice<'_>,
+    ) -> Result<(String, Option<u64>, u32), WorldError> {
+        if actor.roster {
+            let id = match choice {
+                Choice::Individual(id) => id,
+                Choice::Coat(coat) => actor
+                    .individual_of_coat(coat)
+                    .ok_or(WorldError::InvalidRide)?,
+            };
+            let coat = actor
+                .individuals
+                .get(&id)
+                .ok_or(WorldError::InvalidRide)?
+                .coat
+                .clone();
+            return Ok((coat, Some(id), actor.experience_of(id)));
+        }
+        let Choice::Coat(coat) = choice else {
+            return Err(WorldError::InvalidRide);
+        };
+        if !actor.owns_stable_mount(coat) {
+            return Err(WorldError::InvalidRide);
+        }
+        // ADR-0031. The form follows what the chosen mount earned itself.
+        let experience = if actor.mount_key == coat {
+            actor.experience
+        } else {
+            actor.stabled_experience.get(coat).copied().unwrap_or(0)
+        };
+        Ok((coat.to_owned(), None, experience))
+    }
+
+    fn select_mount(&mut self, handle: EntityHandle, choice: Choice<'_>) -> Result<(), WorldError> {
         let stable_zone = self.definition.stable().ok_or(WorldError::InvalidRide)?;
-        let (position, experience, current_hp, old_max_hp, riding, fenced) = {
+        let (mount_key, instance, position, experience, current_hp, old_max_hp, riding, fenced) = {
             let entity = self.entity(handle)?;
             let actor = entity.character()?;
-            if !actor.owns_stable_mount(mount_key) {
-                return Err(WorldError::InvalidRide);
-            }
-            // ADR-0031. The form follows what the chosen mount earned itself.
-            let experience = if actor.mount_key == mount_key {
-                actor.experience
-            } else {
-                actor
-                    .stabled_experience
-                    .get(mount_key)
-                    .copied()
-                    .unwrap_or(0)
-            };
+            let (mount_key, instance, experience) = Self::resolve_choice(actor, choice)?;
             (
+                mount_key,
+                instance,
                 entity.pose.position,
                 experience,
                 entity.vitals.hp,
@@ -132,6 +172,7 @@ impl RegionState {
 
         // Resolve target form: either the starter Raptor line (at current Evolution)
         // or one of the unlocked Casa da Montaria dinosaur mounts.
+        let mount_key = mount_key.as_str();
         let (new_key, new_profile, new_max_hp) =
             if self.forms.first().is_some_and(|base| base.key == mount_key) {
                 let form = self
@@ -160,10 +201,8 @@ impl RegionState {
 
         // ECO06: a fallen dinosaur waits for the stable's recovery; it cannot be chosen.
         let actor = self.entity(handle)?.character()?;
-        let fallen = actor
-            .individuals
-            .get(mount_key)
-            .and_then(|i| actor.mount_health.get(&i.instance))
+        let fallen = instance
+            .and_then(|id| actor.mount_health.get(&id))
             .is_some_and(|h| h.incapacitated);
         if fallen {
             return Err(WorldError::InvalidRide);
@@ -175,7 +214,7 @@ impl RegionState {
             let hp = self.entity(parked).map(|p| p.vitals.hp).ok();
             if let (Some(hp), Ok(actor)) =
                 (hp, self.entity_mut(handle).and_then(|e| e.character_mut()))
-                && let Some(instance) = actor.individuals.get(&actor.mount_key).map(|i| i.instance)
+                && let Some(instance) = actor.ridden_instance()
             {
                 actor.mount_health.entry(instance).or_default().hp = Some(hp);
             }
@@ -185,7 +224,10 @@ impl RegionState {
 
         let entity = self.entity_mut(handle)?;
         let actor = entity.character_mut()?;
-        actor.swap_mount(mount_key);
+        match instance {
+            Some(id) => actor.select_individual(id),
+            None => actor.swap_mount(mount_key),
+        }
         actor.riding = Riding::Mounted;
         entity.content_key = new_key;
         entity.profile = new_profile;

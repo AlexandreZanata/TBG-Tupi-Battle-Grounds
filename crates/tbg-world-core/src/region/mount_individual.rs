@@ -25,6 +25,15 @@ pub struct MountIndividual {
     pub saddled: bool,
 }
 
+/// One owned dinosaur as the server admits it (ADR-0052): its coat, the individual and what
+/// it has earned. A character may own several of one coat.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct RosterEntry {
+    pub coat: String,
+    pub individual: MountIndividual,
+    pub experience: u32,
+}
+
 /// The authored base of one owned coat: a stable-mount entry, or the starter line whose
 /// Evolution form follows its own experience.
 #[derive(Clone, Debug)]
@@ -207,15 +216,14 @@ impl RegionState {
     pub fn owned_mounts(&self, handle: EntityHandle) -> Result<Vec<OwnedMountView>, WorldError> {
         let character = self.entity(handle)?.character()?;
         let mut views = Vec::new();
-        for (key, individual) in &character.individuals {
-            let active = *key == character.mount_key && character.riding != Riding::Unmounted;
-            let experience = if *key == character.mount_key {
-                character.experience
-            } else {
-                character.stabled_experience.get(key).copied().unwrap_or(0)
-            };
-            let gear = self.gear_of(handle, individual.instance);
-            if let Some(view) = self.mount_view(key, *individual, experience, (active, gear)) {
+        for (id, owned) in &character.individuals {
+            let active =
+                character.mount_instance == Some(*id) && character.riding != Riding::Unmounted;
+            let experience = character.experience_of(*id);
+            let gear = self.gear_of(handle, *id);
+            if let Some(view) =
+                self.mount_view(&owned.coat, owned.individual, experience, (active, gear))
+            {
                 views.push(view);
             }
         }
@@ -224,35 +232,87 @@ impl RegionState {
     }
 
     /// Admit the server's roster. An empty roster leaves the explorer on foot with no
-    /// dinosaur; a roster without the selected key rides its first animal.
+    /// dinosaur. The individual of the spawn coat (the starter line) is selected, else the
+    /// first animal; every individual brings its own experience (ADR-0052).
     pub(crate) fn admit_roster(
         &mut self,
         handle: EntityHandle,
-        roster: &[(String, MountIndividual)],
+        roster: &[RosterEntry],
     ) -> Result<(), WorldError> {
-        let known: Vec<(String, MountIndividual)> = roster
+        let known: Vec<&RosterEntry> = roster
             .iter()
-            .filter(|(key, _)| self.is_stable_mount(key))
-            .cloned()
+            .filter(|entry| self.is_stable_mount(&entry.coat))
             .collect();
         let rider = self.rider.clone();
         let entity = self.entity_mut(handle)?;
         let actor = entity.character_mut()?;
         actor.roster = true;
-        actor.individuals = known.into_iter().collect();
-        if actor.individuals.is_empty() {
-            actor.riding = Riding::Unmounted;
-            actor.experience = 0;
-            if let Some(rider) = rider {
-                entity.content_key = rider.key;
-                entity.profile = rider.profile;
+        actor.stabled_experience.clear();
+        actor.mount_instance = None;
+        actor.individuals = known
+            .iter()
+            .map(|entry| {
+                let owned = crate::entity::OwnedIndividual {
+                    coat: entry.coat.clone(),
+                    individual: entry.individual,
+                };
+                (entry.individual.instance, owned)
+            })
+            .collect();
+        actor.instance_experience = known
+            .iter()
+            .map(|entry| (entry.individual.instance, entry.experience))
+            .collect();
+        let chosen = actor
+            .individual_of_coat(&actor.mount_key.clone())
+            .or_else(|| actor.individuals.keys().next().copied());
+        match chosen {
+            None => {
+                actor.riding = Riding::Unmounted;
+                actor.experience = 0;
+                if let Some(rider) = rider {
+                    entity.content_key = rider.key;
+                    entity.profile = rider.profile;
+                }
             }
-        } else if !actor.individuals.contains_key(&actor.mount_key) {
-            let first = actor.individuals.keys().next().cloned().unwrap_or_default();
-            actor.swap_mount(&first);
+            Some(id) => {
+                actor.experience = actor.instance_experience.remove(&id).unwrap_or(0);
+                actor.mount_key = actor.individuals[&id].coat.clone();
+                actor.mount_instance = Some(id);
+            }
         }
         // ECO06: the pools start full until persistence installs the stored health.
         self.remount(handle);
+        Ok(())
+    }
+
+    /// ADR-0052: a dinosaur this character just acquired joins the live roster, unselected,
+    /// with what it earned before. An explorer on foot for good stays on foot until they
+    /// choose it at the Casa da Montaria. A coat the catalog does not offer is refused.
+    pub fn admit_individual(
+        &mut self,
+        handle: EntityHandle,
+        entry: &RosterEntry,
+    ) -> Result<(), WorldError> {
+        if !self.is_stable_mount(&entry.coat) {
+            return Err(WorldError::InvalidContent);
+        }
+        let actor = self.entity_mut(handle)?.character_mut()?;
+        if !actor.roster {
+            return Err(WorldError::InvalidRide);
+        }
+        let id = entry.individual.instance;
+        if actor.individuals.contains_key(&id) {
+            return Ok(());
+        }
+        actor.individuals.insert(
+            id,
+            crate::entity::OwnedIndividual {
+                coat: entry.coat.clone(),
+                individual: entry.individual,
+            },
+        );
+        actor.instance_experience.insert(id, entry.experience);
         Ok(())
     }
 
@@ -266,20 +326,19 @@ impl RegionState {
             return;
         };
         let ridden = (character.riding == Riding::Mounted)
-            .then(|| character.individuals.get(&character.mount_key))
+            .then(|| character.ridden())
             .flatten()
             .and_then(|individual| {
                 let gear = self.gear_of(handle, individual.instance);
                 self.mount_view(
                     &character.mount_key,
-                    *individual,
+                    individual,
                     character.experience,
                     (true, gear),
                 )
             });
         let mount_level = character
-            .individuals
-            .get(&character.mount_key)
+            .ridden()
             .and(self.mount_rules.as_ref())
             .map_or(0, |rules| rules.ladder().level_for(character.experience).0);
         let extent = entity.profile.half_extent_cm();

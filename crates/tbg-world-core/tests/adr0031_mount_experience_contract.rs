@@ -59,7 +59,11 @@ fn mounts(world: &WorldState, handle: EntityHandle) -> Vec<(String, u32)> {
         .unwrap()
         .character_mount_experience(handle)
         .unwrap()
-        .map(|(key, experience)| (key.to_owned(), experience))
+        .into_iter()
+        .map(|(ledger, experience)| match ledger {
+            tbg_world_core::MountLedger::Coat(key) => (key, experience),
+            tbg_world_core::MountLedger::Instance { coat, .. } => (coat, experience),
+        })
         .collect()
 }
 

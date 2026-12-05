@@ -10,8 +10,8 @@ mod regions;
 use tbg_world_core::{
     AttackCandidate, AttackKind, AttackOutcome, BANDIT_TICKS, CharacterId, CharacterRevision,
     ClientSeq, CombatAction, ControlLease, EntityHandle, INITIATOR_TAG_TICKS, MountIndividual,
-    OUTSIDER_TICKS, Position, RegionId, Reputation, Tick, WorldState, content::Catalog,
-    genetics::CreatureGenetics,
+    OUTSIDER_TICKS, Position, RegionId, Reputation, RosterEntry, Tick, WorldState,
+    content::Catalog, genetics::CreatureGenetics,
 };
 
 const FOREST: RegionId = match RegionId::new(2) {
@@ -20,15 +20,16 @@ const FOREST: RegionId = match RegionId::new(2) {
 };
 
 fn admit(world: &mut WorldState, id: u64, at: Position) -> ControlLease {
-    let roster = [(
-        "starter-mount".to_owned(),
-        MountIndividual {
+    let roster = [RosterEntry {
+        coat: "starter-mount".to_owned(),
+        individual: MountIndividual {
             instance: 700 + id,
             genetics: CreatureGenetics::new(50, 50, 50, 50).unwrap(),
             generation_version: 1,
             saddled: true,
         },
-    )];
+        experience: 0,
+    }];
     let reservation = world
         .reserve_character(FOREST, CharacterId::new(id).unwrap())
         .unwrap();

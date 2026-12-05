@@ -52,7 +52,11 @@ impl Yard {
             .unwrap()
             .character_mount_experience(self.handle)
             .unwrap()
-            .map(|(key, experience)| (key.to_owned(), experience))
+            .into_iter()
+            .map(|(ledger, experience)| match ledger {
+                crate::MountLedger::Coat(key) => (key, experience),
+                crate::MountLedger::Instance { coat, .. } => (coat, experience),
+            })
             .collect()
     }
 

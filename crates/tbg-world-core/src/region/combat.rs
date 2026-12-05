@@ -389,7 +389,7 @@ impl RegionState {
             character.riding,
             crate::entity::Riding::Mounted | crate::entity::Riding::Dismounting { .. }
         ) && character.roster
-            && character.individuals.contains_key(&character.mount_key);
+            && character.ridden().is_some();
         if ridden {
             self.incapacitate_ridden(target, by);
             return;

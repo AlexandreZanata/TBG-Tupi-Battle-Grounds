@@ -80,8 +80,7 @@ impl RegionState {
         let mut mounts = actor.mount_health.clone();
         match actor.riding {
             Riding::Mounted | Riding::Dismounting { .. } => {
-                if let Some(instance) = actor.individuals.get(&actor.mount_key).map(|i| i.instance)
-                {
+                if let Some(instance) = actor.ridden_instance() {
                     let health = mounts.entry(instance).or_default();
                     health.hp = Some(entity.vitals.hp);
                 }
@@ -108,9 +107,8 @@ impl RegionState {
         actor.life = actor.life.max(life);
         actor.mount_health = mounts;
         let incapacitated = actor
-            .individuals
-            .get(&actor.mount_key)
-            .and_then(|i| actor.mount_health.get(&i.instance))
+            .ridden_instance()
+            .and_then(|id| actor.mount_health.get(&id))
             .is_some_and(|h| h.incapacitated);
         if incapacitated {
             self.throw_clear(handle, false);
@@ -131,8 +129,7 @@ impl RegionState {
         };
         match actor.riding {
             Riding::Mounted | Riding::Dismounting { .. } => {
-                if let Some(instance) = actor.individuals.get(&actor.mount_key).map(|i| i.instance)
-                {
+                if let Some(instance) = actor.ridden_instance() {
                     actor.mount_health.entry(instance).or_default().hp = Some(hp);
                 }
             }
@@ -156,9 +153,8 @@ impl RegionState {
         let human = actor.human;
         let mounted = matches!(actor.riding, Riding::Mounted | Riding::Dismounting { .. });
         let pool = actor
-            .individuals
-            .get(&actor.mount_key)
-            .and_then(|i| actor.mount_health.get(&i.instance))
+            .ridden_instance()
+            .and_then(|id| actor.mount_health.get(&id))
             .and_then(|h| h.hp);
         if mounted && actor.roster {
             // A dinosaur never measured is full; the refresh clamps to its maximum.
@@ -185,7 +181,7 @@ impl RegionState {
         let Ok(actor) = entity.character() else {
             return;
         };
-        let Some(instance) = actor.individuals.get(&actor.mount_key).map(|i| i.instance) else {
+        let Some(instance) = actor.ridden_instance() else {
             return;
         };
         let character = actor.id;
@@ -239,7 +235,7 @@ impl RegionState {
             let hp = self.entity(parked).map(|p| p.vitals.hp).ok();
             if let (Some(hp), Ok(actor)) =
                 (hp, self.entity_mut(handle).and_then(|e| e.character_mut()))
-                && let Some(instance) = actor.individuals.get(&actor.mount_key).map(|i| i.instance)
+                && let Some(instance) = actor.ridden_instance()
             {
                 actor.mount_health.entry(instance).or_default().hp = Some(hp);
             }
@@ -317,10 +313,7 @@ impl RegionState {
         hp: u16,
     ) -> Result<(), WorldError> {
         let actor = self.entity_mut(handle)?.character_mut()?;
-        let active = actor
-            .individuals
-            .get(&actor.mount_key)
-            .is_some_and(|i| i.instance == instance);
+        let active = actor.ridden_instance() == Some(instance);
         let health = actor.mount_health.entry(instance).or_default();
         if !health.incapacitated {
             return Err(WorldError::InvalidRide);
@@ -348,12 +341,9 @@ impl RegionState {
         self.entity(handle)
             .and_then(|e| e.character())
             .is_ok_and(|actor| {
-                actor.individuals.get(&actor.mount_key).is_some_and(|i| {
-                    actor
-                        .mount_health
-                        .get(&i.instance)
-                        .is_none_or(|h| !h.incapacitated)
-                })
+                actor
+                    .ridden_instance()
+                    .is_some_and(|id| actor.mount_health.get(&id).is_none_or(|h| !h.incapacitated))
             })
     }
 
@@ -424,7 +414,7 @@ impl RegionState {
     /// The selected dinosaur's instance (ridden, parked or fallen).
     pub fn selected_mount(&self, handle: EntityHandle) -> Option<u64> {
         let actor = self.entity(handle).ok()?.character().ok()?;
-        actor.individuals.get(&actor.mount_key).map(|i| i.instance)
+        actor.ridden_instance()
     }
 
     /// The explorer's life counter: the lives started so far.

@@ -27,11 +27,11 @@ impl RegionState {
     }
 
     /// ADR-0031. Each mount's own experience for one character: the selected
-    /// mount first, then the ones left at the stable in key order.
+    /// mount first, then the others. Roster characters name individuals (ADR-0052).
     pub fn character_mount_experience(
         &self,
         handle: EntityHandle,
-    ) -> Result<impl Iterator<Item = (&str, u32)>, WorldError> {
+    ) -> Result<Vec<(crate::MountLedger, u32)>, WorldError> {
         Ok(self.entity(handle)?.character()?.mount_experience())
     }
 

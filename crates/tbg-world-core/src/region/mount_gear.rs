@@ -145,9 +145,9 @@ impl RegionState {
                 }
             }
         }
-        for individual in actor.individuals.values_mut() {
-            individual.saddled = gear
-                .get(&individual.instance)
+        for owned in actor.individuals.values_mut() {
+            owned.individual.saddled = gear
+                .get(&owned.individual.instance)
                 .is_some_and(|pieces| pieces.iter().any(|p| p.slot == SADDLE_SLOT));
         }
         actor.gear = gear;
@@ -178,7 +178,7 @@ impl RegionState {
         }
         Some(
             (actor.riding == Riding::Mounted)
-                .then(|| actor.individuals.get(&actor.mount_key).map(|i| i.instance))
+                .then(|| actor.ridden_instance())
                 .flatten(),
         )
     }
@@ -192,7 +192,7 @@ impl RegionState {
         if actor.riding != Riding::Mounted {
             return;
         }
-        let Some(instance) = actor.individuals.get(&actor.mount_key).map(|i| i.instance) else {
+        let Some(instance) = actor.ridden_instance() else {
             return;
         };
         let Some(pieces) = actor.gear.get_mut(&instance) else {
@@ -223,7 +223,7 @@ impl RegionState {
             _ => None,
         };
         let Some(pieces) = rider.and_then(|c| {
-            let instance = c.individuals.get(&c.mount_key)?.instance;
+            let instance = c.ridden_instance()?;
             c.gear.get(&instance)
         }) else {
             return 0;

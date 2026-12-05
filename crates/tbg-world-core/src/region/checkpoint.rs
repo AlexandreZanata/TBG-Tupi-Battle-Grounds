@@ -162,11 +162,25 @@ impl RegionState {
     }
 
     /// ADR-0031. Only selectable mounts hold experience, and the ridden one is never stabled.
+    /// ADR-0052: a roster's selected individual is owned, has the selected coat and keeps
+    /// its experience in `experience`; every other individual's is its own.
     fn valid_mounts(&self, character: &crate::entity::Character) -> bool {
-        character
+        let coats = character
             .stabled_experience
             .keys()
-            .all(|key| *key != character.mount_key && self.is_stable_mount(key))
+            .all(|key| *key != character.mount_key && self.is_stable_mount(key));
+        let selected = character.mount_instance.is_none_or(|id| {
+            character
+                .individuals
+                .get(&id)
+                .is_some_and(|owned| owned.coat == character.mount_key)
+                && !character.instance_experience.contains_key(&id)
+        });
+        let owned = character
+            .instance_experience
+            .keys()
+            .all(|id| character.individuals.contains_key(id));
+        coats && selected && owned
     }
 
     pub(crate) fn restore_image(&mut self, image: RegionImage) {

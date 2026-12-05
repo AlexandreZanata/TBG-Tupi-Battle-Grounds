@@ -11,7 +11,7 @@ use std::collections::BTreeMap;
 use tbg_world_core::{
     AttackCandidate, AttackKind, AttackOutcome, CharacterId, CharacterRevision, ClientSeq,
     CombatAction, ControlLease, EntityHandle, GearModifiers, GearPiece, MountIndividual, Position,
-    RegionId, Tick, WorldState, content::Catalog, genetics::CreatureGenetics,
+    RegionId, RosterEntry, Tick, WorldState, content::Catalog, genetics::CreatureGenetics,
 };
 
 const FOREST: RegionId = match RegionId::new(2) {
@@ -20,15 +20,16 @@ const FOREST: RegionId = match RegionId::new(2) {
 };
 
 fn admit(world: &mut WorldState, id: u64, at: Position, instance: u64) -> EntityHandle {
-    let roster = [(
-        "starter-mount".to_owned(),
-        MountIndividual {
+    let roster = [RosterEntry {
+        coat: "starter-mount".to_owned(),
+        individual: MountIndividual {
             instance,
             genetics: CreatureGenetics::new(60, 55, 50, 45).unwrap(),
             generation_version: 1,
             saddled: false,
         },
-    )];
+        experience: 0,
+    }];
     let reservation = world
         .reserve_character(FOREST, CharacterId::new(id).unwrap())
         .unwrap();

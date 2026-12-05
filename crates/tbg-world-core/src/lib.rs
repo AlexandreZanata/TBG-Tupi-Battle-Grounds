@@ -32,7 +32,7 @@ pub use combat::{
     AttackCandidate, AttackKind, AttackOutcome, AttackResult, CombatAction, DefeatEvent,
     EntityAction, EntityLife,
 };
-pub use entity::{ControlLease, CreatureLifetime, EntityView, SessionBinding};
+pub use entity::{ControlLease, CreatureLifetime, EntityView, MountLedger, SessionBinding};
 pub use identity::{
     CharacterId, CharacterRevision, ClientSeq, EntityGeneration, EntityHandle, EntityId,
     IngressOrder, RegionEpoch, RegionId, RegionRunId, SessionGeneration, SpawnOrdinal, Tick,
@@ -49,8 +49,8 @@ pub use region::{
 pub use region::{
     ArmedWeapon, CharacterReservation, EncounterEvent, LoadoutCommand, MAX_ARMED,
     MAX_CHARACTERS_PER_REGION, MAX_ENTITIES_PER_REGION, MountGrowth, MountIndividual, MountPreview,
-    MovementResult, OwnedMountView, PassageEntry, RegionState, RideCommand, StepResult,
-    ViewCandidates, WeaponProfile, upgraded_damage,
+    MovementResult, OwnedMountView, PassageEntry, RegionState, RideCommand, RosterEntry,
+    StepResult, ViewCandidates, WeaponProfile, upgraded_damage,
 };
 pub use region::{
     BODY_SLOT, GEAR_SPEED_MAX_BPS, GEAR_SPEED_MIN_BPS, GearModifiers, GearPiece, MAX_GEAR_SLOTS,
