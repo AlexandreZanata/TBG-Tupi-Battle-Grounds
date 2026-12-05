@@ -24,7 +24,9 @@ pub const VERSION_MAJOR: u8 = 1;
 /// upgrades and repairs (ECO04).
 /// 1.18 adds mount gear (ECO05); 1.19 the life view, wanted board and row standing (ECO06).
 /// 1.20 adds the custom look ordinal and per-entity appearance notices (ADR-0047).
-pub const VERSION_MINOR: u8 = 20;
+/// 1.23 adds production rates and supply orders to the market view (ECO07, ADR-0050); 1.21 and
+/// 1.22 are left to the open explorer-outfit, delta-snapshot and starter-paths changes.
+pub const VERSION_MINOR: u8 = 23;
 pub const HEADER_LEN: usize = 8;
 pub const MAX_CLIENT_FRAME: usize = 512;
 pub const MAX_CONTROL_FRAME: usize = 1024;

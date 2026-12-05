@@ -25,8 +25,8 @@ mod market;
 pub use forage::{ForageView, GroundDrop, InventoryStack, InventoryView, MAX_VISIBLE_DROPS};
 pub use market::{
     BarterGood, MAX_BARTER_GOODS, MAX_BARTER_TIMES, MAX_MARKET_BARTERS, MAX_MARKET_HISTORY,
-    MAX_MARKET_OFFERS, MAX_TRADE_QUANTITY, MarketAction, MarketBarter, MarketOffer, MarketReceipt,
-    MarketResult, MarketView,
+    MAX_MARKET_OFFERS, MAX_MARKET_ORDERS, MAX_ORDER_LOTS, MAX_ORDER_REWARDS, MAX_TRADE_QUANTITY,
+    MarketAction, MarketBarter, MarketOffer, MarketOrder, MarketReceipt, MarketResult, MarketView,
 };
 mod codec;
 mod reward;

@@ -23,6 +23,23 @@ fn goods() -> Vec<BarterGood> {
         .collect()
 }
 
+fn largest_order() -> MarketOrder {
+    MarketOrder {
+        request: BarterGood {
+            item_id: "r".repeat(63),
+            quantity: 99,
+        },
+        reward_coins: u32::MAX,
+        rewards: goods().into_iter().take(MAX_ORDER_REWARDS).collect(),
+        lots_left: u16::MAX,
+        lots_per_cycle: u16::MAX,
+        mine: u16::MAX,
+        mine_limit: u16::MAX,
+        ends_in: u32::MAX,
+        owned: u16::MAX,
+    }
+}
+
 #[test]
 fn eco02_largest_market_view_round_trips_within_one_frame() {
     assert!(VERSION_MINOR >= 15, "merchant views exist from 1.15 on");
@@ -43,6 +60,9 @@ fn eco02_largest_market_view_round_trips_within_one_frame() {
                 buy_price: 2,
                 sell_price: 0,
                 owned: u16::MAX,
+                // ECO07 (wire 1.23): the largest view also carries production and orders.
+                per_hour: -10_000,
+                capacity: 0,
             })
             .collect(),
         barters: (0..MAX_MARKET_BARTERS)
@@ -51,6 +71,7 @@ fn eco02_largest_market_view_round_trips_within_one_frame() {
                 outputs: goods(),
             })
             .collect(),
+        orders: (0..MAX_MARKET_ORDERS).map(|_| largest_order()).collect(),
         result: MarketResult::Applied,
         receipt: Some(receipt(11)),
         page: 3,
