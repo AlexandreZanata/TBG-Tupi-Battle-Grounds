@@ -51,6 +51,7 @@ mod secondary_motion;
 mod session_loop;
 pub(crate) mod settings;
 mod stable;
+mod still;
 mod sync;
 mod terrain;
 mod titan_skins;
@@ -251,6 +252,9 @@ pub struct GameOptions {
     pub ride_demo: bool,
     #[cfg(not(target_arch = "wasm32"))]
     pub outpost_tour: Option<std::path::PathBuf>,
+    /// Profile-only deterministic still screenshot (see `still`).
+    #[cfg(not(target_arch = "wasm32"))]
+    pub still: Option<std::path::PathBuf>,
 }
 
 pub fn run(
@@ -409,7 +413,7 @@ pub fn run(
                         .chain(),
                     mounting::input.run_if(map::world_input_enabled),
                     auto_strike,
-                    publish,
+                    publish.run_if(still::live),
                     scene::update,
                     riders::equip,
                     world_dressing::update,
@@ -497,6 +501,10 @@ pub fn run(
     if let Some(profile) = options.profile {
         crate::profile::install(&mut app, "online-preview", profile);
         app.add_systems(Update, (profiling::mark_ready, profiling::walk));
+        #[cfg(not(target_arch = "wasm32"))]
+        if let Some(out) = options.still {
+            still::install(&mut app, out);
+        }
     }
     #[cfg(not(target_arch = "wasm32"))]
     {
