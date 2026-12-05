@@ -20,6 +20,8 @@ pub(super) struct Gait {
 
 /// Pen mates keep at least this far apart when they pick a new spot.
 const MATE_GAP_M: f32 = 3.2;
+/// A walk passes no closer than this to a mate's spot (or a fixed post), so bodies never cross.
+const PASS_M: f32 = 1.6;
 const ARRIVE_M: f32 = 0.25;
 /// The body only walks once it roughly faces where it goes.
 const FACING_RAD: f32 = 0.6;
@@ -58,6 +60,13 @@ pub(super) fn facing(from: Vec2, to: Vec2) -> f32 {
     d.x.atan2(d.y)
 }
 
+/// Distance from `p` to the segment `a`–`b`.
+fn segment_distance(a: Vec2, b: Vec2, p: Vec2) -> f32 {
+    let ab = b - a;
+    let t = ((p - a).dot(ab) / ab.length_squared().max(1e-6)).clamp(0.0, 1.0);
+    p.distance(a + ab * t)
+}
+
 fn wrap(angle: f32) -> f32 {
     (angle + std::f32::consts::PI).rem_euclid(std::f32::consts::TAU) - std::f32::consts::PI
 }
@@ -77,7 +86,8 @@ impl Wander {
     }
 
     /// Advance one frame. `area` is where the body's centre may stand, `mates` the spots the
-    /// pen's other animals hold, and `visitor` the player while standing close to the fence.
+    /// pen's other animals hold (and any fixed post), and `visitor` the player while standing
+    /// close to the fence.
     pub(super) fn step(
         &mut self,
         area: Rect,
@@ -122,7 +132,9 @@ impl Wander {
                 self.dice.range(area.min.x, area.max.x),
                 self.dice.range(area.min.y, area.max.y),
             );
-            let clear = mates.iter().all(|m| m.distance(spot) >= MATE_GAP_M);
+            let clear = mates.iter().all(|&m| {
+                m.distance(spot) >= MATE_GAP_M && segment_distance(self.at, spot, m) >= PASS_M
+            });
             if clear && spot.distance(self.at) > 1.5 {
                 self.target = spot;
                 self.act = Act::Walk;
@@ -188,6 +200,31 @@ mod tests {
             last = wander.at;
         }
         assert!(walked > 20.0, "it should stroll, walked {walked} m");
+    }
+
+    #[test]
+    fn a_walk_never_crosses_the_training_post() {
+        // The training ring's wander area and its tethering post, in metres.
+        let area = Rect::new(24.15, -88.35, 29.85, -80.65);
+        let post = Vec2::new(27.0, -84.5);
+        let mut wander = Wander::new(Vec2::new(27.0, -81.0), 0.0, 11);
+        let mut walked = 0.0;
+        let mut last = wander.at;
+        for frame in 0..60 * 900 {
+            let now = frame as f32 / 60.0;
+            wander.step(area, &[post], None, GAIT, (now, 1.0 / 60.0));
+            assert!(
+                wander.at.distance(post) > 1.2,
+                "walked into the post at {:?}",
+                wander.at
+            );
+            walked += wander.at.distance(last);
+            last = wander.at;
+        }
+        assert!(
+            walked > 20.0,
+            "it should still circle the ring, walked {walked} m"
+        );
     }
 
     #[test]

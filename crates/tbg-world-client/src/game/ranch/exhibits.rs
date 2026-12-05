@@ -178,6 +178,7 @@ pub(in crate::game) fn update(
             .iter()
             .filter(|(other, pen, _)| *other != slot && *pen == exhibit.pen)
             .map(|(.., spot)| *spot)
+            .chain(exhibit.post)
             .collect();
         let visitor = (player.distance(exhibit.inspect) < WATCH_M).then_some(player);
         w.step(

@@ -27,6 +27,9 @@ pub(super) struct Exhibit {
     /// inside the fence.
     pub(super) area: Rect,
     pub(super) inspect: Vec2,
+    /// A fixed post inside the area the animal walks around: the training ring's tethering
+    /// post at the ring's centre.
+    pub(super) post: Option<Vec2>,
 }
 
 pub(super) struct Hand {
@@ -118,12 +121,14 @@ pub(super) fn site(region: &RegionDefinition, catalog: &Catalog) -> Option<Site>
         let Some(family) = pen.family() else {
             continue;
         };
-        let footprint = region
+        let structure = region
             .structures()
             .iter()
-            .find(|s| s.key() == pen.structure_key())
-            .and_then(|s| s.footprint())
-            .map(rect);
+            .find(|s| s.key() == pen.structure_key());
+        let footprint = structure.and_then(|s| s.footprint()).map(rect);
+        let post = structure
+            .filter(|_| pen.purpose() == PenPurpose::Training)
+            .map(|s| meters(s.position()));
         for (n, slot) in pen.slots().iter().enumerate() {
             let home = meters(slot.position());
             exhibits.push(Exhibit {
@@ -137,6 +142,7 @@ pub(super) fn site(region: &RegionDefinition, catalog: &Catalog) -> Option<Site>
                 yaw: f32::from(slot.yaw_deg()).to_radians(),
                 area: wander_area(rect(slot.roam()), footprint, family, home),
                 inspect: meters(slot.inspection_point()),
+                post,
             });
         }
     }
@@ -167,6 +173,13 @@ mod tests {
                 "{} has room to walk",
                 exhibit.key
             );
+            if let Some(post) = exhibit.post {
+                assert!(
+                    exhibit.home.distance(post) >= 3.2,
+                    "{} rests clear of the post",
+                    exhibit.key
+                );
+            }
         }
         assert_eq!(site.hands.len(), 5);
     }
