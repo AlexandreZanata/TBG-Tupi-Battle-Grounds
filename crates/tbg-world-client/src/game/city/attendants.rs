@@ -28,10 +28,37 @@ fn gear(id: &str) -> Option<(&'static str, &'static str)> {
         "resource_market" | "player_market" | "mount_artisan" | "frontier_apothecary" => {
             Some(("hip", "bag_hunter_satchel"))
         }
+        id if TENDED.contains(&id) => Some(("hip", "bag_hunter_satchel")),
         "training_ground" => Some(("back", "arco_longo_ipe")),
         _ => None,
     }
 }
+/// The productive establishments (ADR-0050), whose attendants tend their yard between visitors.
+const TENDED: [&str; 5] = [
+    "forest_sawmill",
+    "basalt_quarry",
+    "highland_mine",
+    "frontier_tannery",
+    "fiber_workshop",
+];
+/// Seconds an establishment attendant spends at the counter, then at the work behind it.
+const AT_COUNTER_S: f32 = 10.0;
+const TENDING_S: f32 = 6.0;
+
+/// Where an idle attendant faces: establishment attendants turn from the counter to their
+/// yard and back on a slow, staggered cycle. Purely presentational.
+fn idle_yaw(service: &str, base_yaw: f32, index: usize, now: f32) -> f32 {
+    if !TENDED.contains(&service) {
+        return base_yaw;
+    }
+    let phase = (now + index as f32 * 3.7).rem_euclid(AT_COUNTER_S + TENDING_S);
+    if phase < AT_COUNTER_S {
+        base_yaw
+    } else {
+        base_yaw + 2.6
+    }
+}
+
 pub(in crate::game) fn update(
     mut commands: Commands,
     time: Res<Time>,
@@ -88,7 +115,7 @@ pub(in crate::game) fn update(
                 let target = if serving {
                     (player.x - pos.x).atan2(player.y - pos.y)
                 } else {
-                    npc.base_yaw
+                    idle_yaw(&service.id, npc.base_yaw, index, time.elapsed_secs())
                 };
                 tr.rotation = tr.rotation.slerp(
                     Quat::from_rotation_y(target),

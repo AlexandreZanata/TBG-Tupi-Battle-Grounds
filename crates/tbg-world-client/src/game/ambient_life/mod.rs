@@ -63,6 +63,22 @@ pub(in crate::game) struct AmbientCall {
 }
 
 impl AmbientCall {
+    /// A single positioned one-shot of `key`'s `event`, as work sites queue them.
+    pub(in crate::game) fn new(
+        key: &'static str,
+        event: &'static str,
+        at: Vec2,
+        gain: f32,
+    ) -> Self {
+        Self {
+            key,
+            events: [event, "", ""],
+            count: 1,
+            at,
+            gain,
+        }
+    }
+
     /// The events to try, first preferred.
     pub(in crate::game) fn events(&self) -> &[&'static str] {
         &self.events[..self.count]
@@ -76,6 +92,13 @@ pub(in crate::game) struct AmbientCalls(Vec<AmbientCall>);
 impl AmbientCalls {
     pub(in crate::game) fn drain(&mut self) -> std::vec::Drain<'_, AmbientCall> {
         self.0.drain(..)
+    }
+
+    /// Queue a call unless the frame's queue is already full.
+    pub(in crate::game) fn push(&mut self, call: AmbientCall) {
+        if self.0.len() < MAX_QUEUED_CALLS {
+            self.0.push(call);
+        }
     }
 }
 

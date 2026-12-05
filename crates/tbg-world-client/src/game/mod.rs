@@ -382,7 +382,8 @@ pub fn run(
         .add_systems(
             Update,
             (
-                city::chimney_smoke.after(world_dressing::update),
+                city::work_plumes.after(world_dressing::update),
+                city::work_sounds,
                 city::paint
                     .after(vault::update)
                     .after(market::update)

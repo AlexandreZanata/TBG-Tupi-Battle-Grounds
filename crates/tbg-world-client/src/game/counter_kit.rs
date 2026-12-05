@@ -282,13 +282,22 @@ impl Ui<'_, '_, '_> {
         let caption = tr(self.l, "Fechar [Esc]", "Close [Esc]");
         self.button(parent, caption, Some(CounterButton::Close), false);
     }
-    pub(in crate::game) fn image(&mut self, parent: Entity, path: &'static str, size: f32) {
+    pub(in crate::game) fn image(&mut self, parent: Entity, path: impl Into<String>, size: f32) {
+        self.image_rect(parent, path, size, size);
+    }
+    pub(in crate::game) fn image_rect(
+        &mut self,
+        parent: Entity,
+        path: impl Into<String>,
+        width: f32,
+        height: f32,
+    ) {
         self.cmd.spawn((
             ChildOf(parent),
-            ImageNode::new(self.assets.load(path)),
+            ImageNode::new(self.assets.load(path.into())),
             Node {
-                width: px(size),
-                height: px(size),
+                width: px(width),
+                height: px(height),
                 flex_shrink: 0.,
                 ..default()
             },

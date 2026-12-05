@@ -1,5 +1,6 @@
-//! Paint the merchant counter: confirmed balance and merchant funds, offers with shared stock and
-//! the player's quantities, the selected terms and total, feedback, and the private history.
+//! Paint the merchant counter: confirmed balance and merchant funds, offers with shared stock,
+//! production and the player's quantities, supply orders, the selected terms and total,
+//! feedback, and the private history.
 use super::{MarketButton, MarketUi, Mode, text};
 use crate::game::{
     GameCatalog, GameFrame, city,
@@ -8,7 +9,7 @@ use crate::game::{
     i18n::{Locale, UiFont},
 };
 use bevy::prelude::*;
-use tbg_world_protocol::{BarterGood, MarketOffer, MarketView};
+use tbg_world_protocol::{BarterGood, MarketOffer, MarketOrder, MarketView};
 
 fn barter_goods(ui: &mut Ui, parent: Entity, goods: &[BarterGood], size: f32) -> String {
     let tiles = ui.node(
@@ -43,6 +44,7 @@ fn listed(view: &MarketView, mode: Mode) -> Vec<usize> {
             .filter(|i| view.offers[*i].buy_price > 0)
             .collect(),
         Mode::Barter => (0..view.barters.len()).collect(),
+        Mode::Orders => (0..view.orders.len()).collect(),
     }
 }
 
@@ -68,13 +70,58 @@ fn offer_line(ui: &mut Ui, parent: Entity, view: &MarketView, mode: Mode, i: usi
     let right = ui.col(line, 1., Val::Auto);
     ui.label(right, format!("{} TC", price(o, mode)), 14., GOLD);
     let held = format!(
-        "{} {}  ·  {} {}",
+        "{} {}{}  ·  {} {}",
         tr(l, "Estoque", "Stock"),
         o.stock,
+        text::rate(o.per_hour).map_or_else(String::new, |r| format!("  ·  {r}")),
         tr(l, "Você", "You"),
         o.owned
     );
     ui.label(right, held, 11., MUTED);
+}
+
+/// The coin and goods paid for one lot of an order, as tiles and a caption.
+fn order_reward(ui: &mut Ui, parent: Entity, o: &MarketOrder, size: f32, lots: u16) -> String {
+    let lots = u32::from(lots.max(1));
+    let goods: Vec<BarterGood> = o
+        .rewards
+        .iter()
+        .map(|g| BarterGood {
+            item_id: g.item_id.clone(),
+            quantity: u8::try_from(u32::from(g.quantity) * lots).unwrap_or(u8::MAX),
+        })
+        .collect();
+    let mut caption = barter_goods(ui, parent, &goods, size);
+    if o.reward_coins > 0 {
+        let coins = format!("{} TC", o.reward_coins * lots);
+        caption = if caption.is_empty() {
+            coins
+        } else {
+            format!("{caption} + {coins}")
+        };
+    }
+    caption
+}
+
+fn order_line(ui: &mut Ui, parent: Entity, view: &MarketView, i: usize, on: bool) {
+    let o = &view.orders[i];
+    let l = ui.l;
+    let line = ui.line(parent, MarketButton::Select(i as u8), on);
+    let left = ui.col(line, 2., Val::Auto);
+    let asked = barter_goods(ui, left, std::slice::from_ref(&o.request), 40.);
+    ui.label(left, asked, 12., PAPER);
+    ui.label(line, "→", 16., GOLD);
+    let right = ui.col(line, 2., Val::Auto);
+    let paid = order_reward(ui, right, o, 40., 1);
+    ui.label(right, paid, 12., GOLD);
+    let left_lots = format!(
+        "{} {}/{}  ·  {}",
+        tr(l, "Lotes", "Lots"),
+        o.lots_left,
+        o.lots_per_cycle,
+        text::countdown(o.ends_in)
+    );
+    ui.label(right, left_lots, 11., MUTED);
 }
 
 fn barter_line(ui: &mut Ui, parent: Entity, view: &MarketView, i: usize, on: bool) {
@@ -97,6 +144,7 @@ fn list(ui: &mut Ui, parent: Entity, state: &MarketUi, view: &MarketView) {
         let on = i == usize::from(state.selected());
         match state.mode {
             Mode::Barter => barter_line(ui, parent, view, i, on),
+            Mode::Orders => order_line(ui, parent, view, i, on),
             _ => offer_line(ui, parent, view, state.mode, i, on),
         }
     }
@@ -158,7 +206,53 @@ fn offer_terms(ui: &mut Ui, parent: Entity, state: &MarketUi, view: &MarketView)
         view.free_slots,
     );
     ui.label(parent, about, 12., PAPER);
+    if let Some(rate) = text::production(l, o) {
+        ui.label(parent, rate, 12., GOOD);
+    }
     Some(u64::from(unit))
+}
+
+fn order_terms(ui: &mut Ui, parent: Entity, state: &MarketUi, view: &MarketView) -> Option<u64> {
+    let l = ui.l;
+    let o = view.orders.get(usize::from(state.selected()))?;
+    ui.label(
+        parent,
+        tr(l, "Você entrega por lote", "You deliver per lot"),
+        12.,
+        MUTED,
+    );
+    let asked = barter_goods(ui, parent, std::slice::from_ref(&o.request), 82.);
+    let held = format!("{asked}  ·  {} {}", tr(l, "Na bolsa", "In bag"), o.owned);
+    ui.label(parent, held, 14., PAPER);
+    ui.label(
+        parent,
+        tr(l, "Você recebe por lote", "You receive per lot"),
+        12.,
+        MUTED,
+    );
+    let paid = order_reward(ui, parent, o, 82., 1);
+    ui.label(parent, paid, 14., GOLD);
+    let budget = u64::from(o.reward_coins) * u64::from(o.lots_left);
+    let about = format!(
+        "{} {}/{}  ·  {} {}/{}\n{} {}  ·  {} {budget} TC",
+        tr(l, "Lotes restantes no ciclo", "Lots left this cycle"),
+        o.lots_left,
+        o.lots_per_cycle,
+        tr(l, "Seus lotes", "Your lots"),
+        o.mine,
+        o.mine_limit,
+        tr(l, "Prazo", "Deadline"),
+        text::countdown(o.ends_in),
+        tr(l, "Orçamento restante", "Budget left"),
+    );
+    ui.label(parent, about, 12., PAPER);
+    let note = tr(
+        l,
+        "Encomenda limitada: paga pelo caixa e pelo estoque do estabelecimento.",
+        "Limited order: paid from the establishment's funds and stock.",
+    );
+    ui.label(parent, note, 11., MUTED);
+    Some(u64::from(o.reward_coins))
 }
 
 fn barter_terms(ui: &mut Ui, parent: Entity, state: &MarketUi, view: &MarketView) -> Option<u64> {
@@ -188,6 +282,7 @@ fn detail(ui: &mut Ui, parent: Entity, state: &MarketUi, view: &MarketView, pend
     let l = ui.l;
     let unit = match state.mode {
         Mode::Barter => barter_terms(ui, parent, state, view),
+        Mode::Orders => order_terms(ui, parent, state, view),
         _ => offer_terms(ui, parent, state, view),
     };
     let Some(unit) = unit else {
@@ -212,17 +307,28 @@ fn detail(ui: &mut Ui, parent: Entity, state: &MarketUi, view: &MarketView, pend
     }
     ui.button(row, tr(l, "Máx.", "Max"), Some(MarketButton::Max), false);
     let total = unit * u64::from(quantity);
-    if state.mode != Mode::Barter {
-        let caption = if state.mode == Mode::Buy {
-            tr(l, "Total a pagar", "Total to pay")
-        } else {
-            tr(l, "Total a receber", "Total to receive")
-        };
-        ui.label(parent, format!("{caption}: {total} TC"), 16., GOLD);
+    match state.mode {
+        Mode::Buy | Mode::Sell => {
+            let caption = if state.mode == Mode::Buy {
+                tr(l, "Total a pagar", "Total to pay")
+            } else {
+                tr(l, "Total a receber", "Total to receive")
+            };
+            ui.label(parent, format!("{caption}: {total} TC"), 16., GOLD);
+        }
+        Mode::Orders => {
+            if let Some(o) = view.orders.get(usize::from(state.selected())) {
+                let row = ui.row(parent, 6.);
+                let paid = order_reward(ui, row, o, 30., quantity);
+                let caption = tr(l, "Total a receber", "Total to receive");
+                ui.label(parent, format!("{caption}: {paid}"), 15., GOLD);
+            }
+        }
+        Mode::Barter => {}
     }
     let ready = !pending && limit > 0;
     let caption = match state.mode {
-        Mode::Barter => format!("{} ×{quantity}", text::confirm(l, state.mode)),
+        Mode::Barter | Mode::Orders => format!("{} ×{quantity}", text::confirm(l, state.mode)),
         _ => format!("{} {quantity}  ·  {total} TC", text::confirm(l, state.mode)),
     };
     ui.button(
@@ -232,11 +338,19 @@ fn detail(ui: &mut Ui, parent: Entity, state: &MarketUi, view: &MarketView, pend
         ready,
     );
     if limit == 0 {
-        let why = tr(
-            l,
-            "Indisponível com o saldo, o estoque ou a bolsa atuais.",
-            "Not possible with the current balance, stock or bag.",
-        );
+        let why = if state.mode == Mode::Orders {
+            tr(
+                l,
+                "Sem lotes disponíveis neste ciclo ou materiais insuficientes na bolsa.",
+                "No lots left this cycle or not enough materials in your bag.",
+            )
+        } else {
+            tr(
+                l,
+                "Indisponível com o saldo, o estoque ou a bolsa atuais.",
+                "Not possible with the current balance, stock or bag.",
+            )
+        };
         ui.label(parent, why, 11., MUTED);
     }
 }
@@ -313,13 +427,21 @@ pub(super) fn paint(
     let panel = crate::game::counter_kit::dialog(ui.cmd, root, 900., 68.);
     let top = ui.header(panel);
     let service = context.building(game);
+    let place = context.place(game);
     let heading = ui.row(top, 10.);
-    ui.image(heading, "ui/map_icons/resource_market.png", 30.);
+    if let Some(s) = service {
+        ui.image_rect(heading, city::portrait(&s.npc.model), 42., 48.);
+    }
+    let icon = place.map_or("resource_market", |p| p.icon.as_str());
+    ui.image(heading, format!("ui/map_icons/{icon}.png"), 30.);
     let who = service.map_or_else(String::new, |s| {
         format!("{}  ·  {}", s.npc.name, city::panel_text(l, &s.npc.role))
     });
     let names = ui.col(heading, 1., Val::Auto);
-    ui.title(names, tr(l, "Mercado de Recursos", "Resource Market"));
+    let title = place.map_or(tr(l, "Mercado de Recursos", "Resource Market"), |p| {
+        tr(l, &p.pt_br, &p.en_us)
+    });
+    ui.title(names, title);
     ui.label(names, who, 12., MUTED);
     let purse = ui.row(top, 6.);
     ui.image(purse, "ui/icons/tupi_coin.png", 18.);

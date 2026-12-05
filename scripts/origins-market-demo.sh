@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Stage a city-counter demo on a disposable loopback world: two explorers at the Resource
-# Market (ECO02, default) or the Frontier Forge (ECO03), the first carrying what a hunt left in
-# its bag, and a dev authority.
-# Usage: scripts/origins-market-demo.sh SERVER CONTENT STAGE_DIR [market|forge]
+# Market (ECO02, default), the Frontier Forge (ECO03) or an ECO07 establishment (tannery,
+# sawmill, quarry, mine), the first carrying what a hunt or an order needs, and a dev authority.
+# Usage: scripts/origins-market-demo.sh SERVER CONTENT STAGE_DIR [market|forge|tannery|sawmill|quarry|mine]
 # STAGE_DIR receives a.key, b.key, endpoint and ready; touch STAGE_DIR/stop to end the world.
 set -euo pipefail
 umask 077
@@ -15,10 +15,15 @@ content=$(realpath "$2")
 mkdir -p "$3"
 stage=$(realpath "$3")
 scene=${4:-market}
+region=capital
 case $scene in
     # Slots from 10: since ECO04 a development explorer carries two weapon instances in 0 and 1.
     market) at_x=-3445 at_z=-300 bag="(10, 'wood', 12), (11, 'capybara_pelt', 3), (12, 'megatherium_hide', 4)" ;;
     forge) at_x=-650 at_z=-3765 bag="(10, 'animal_bone', 22), (11, 'plant_fiber', 9), (12, 'capybara_pelt', 6), (13, 'toxodon_hide', 4)" ;;
+    tannery) at_x=-3550 at_z=-3765 bag="(10, 'limestone', 18), (11, 'basalt_block', 8), (12, 'plant_resin', 8), (13, 'capybara_pelt', 6)" ;;
+    sawmill) region=outer-forest at_x=-3400 at_z=1700 bag="(10, 'metal_fittings', 4), (11, 'cut_stone', 12), (12, 'capybara_pelt', 4)" ;;
+    quarry) region=river-basin at_x=-2250 at_z=200 bag="(10, 'wood', 12), (11, 'fiber_rope', 4), (12, 'charcoal', 8)" ;;
+    mine) region=ancient-highlands at_x=-3150 at_z=1900 bag="(10, 'treated_wood', 8), (11, 'plant_resin', 6), (12, 'fiber_rope', 4), (13, 'dinosaur_hide', 2)" ;;
     *) echo "unknown scene $scene" >&2; exit 2 ;;
 esac
 read -r game ops < <(python3 - <<'PY'
@@ -52,7 +57,7 @@ WITH explorers AS (
     FROM tbg_origins.characters WHERE world_id = 1)
 UPDATE tbg_origins.character_locations l
 SET region_id = (SELECT region_id FROM tbg_origins.regions
-                 WHERE world_id = 1 AND region_content_id = 'capital'),
+                 WHERE world_id = 1 AND region_content_id = '$region'),
     x_cm = $at_x,
     z_cm = CASE WHEN e.n = 1 THEN $at_z ELSE $at_z + 180 END
 FROM explorers e WHERE l.world_id = 1 AND l.character_id = e.character_id;

@@ -683,3 +683,17 @@ The ground looks the same. Each surface layer's mean colour (the 1×1 mip that t
 | Affected case | Shared presentation | Linux reference | Windows | Desktop web |
 |---|---|---|---|---|
 | Every terrain layer (turf, forest soil, dirt path, wet soil) in every region, profile and weather | Same contrast gain around the same per-layer mean; ground colour within one 8-bit level of the previous build | Stills on the RTX 4060 and the Intel iGPU (Explorer City 10:00, Outer Forest 11:00, High and Low): 9–23 % of pixels differ, almost all by one level, mean signed difference under 0.05 level per channel. Pixels that differ by four levels or more cover 0.8–1.7 % of the frame, against 0.5–1.7 % for a same-build repeat; they sit on the animated rider, mount, shadows and interface, not on the ground. | Pending | Pending (same shader and uniform; web phase deferred) |
+
+## Productive establishments (ECO07, ADR-0050)
+
+[Regional production](../economy/NPC-COMMERCE.md#regional-production-eco07). Shared code and assets on every target; presentation never reflects authoritative production.
+
+| Affected case | Shared presentation and interaction | Linux reference | Windows | Desktop web |
+|---|---|---|---|---|
+| Establishment buildings | Serraria da Floresta, Pedreira do Basalto, Mina de Ferro, Curtume da Fronteira and Oficina de Fibras render their Asset Factory models (three LODs, PBR swatches, amber lantern glow) at their region placement and yaw; their footprints are obstacles. | Pending in-game captures by day and night at 1280 × 720. | Pending | Pending (web phase deferred) |
+| Market counter panel | Header with the NPC portrait (224 × 256 source, 42 × 48), the place's map icon and its pt-BR/en-US title; tabs Comprar, Vender, Trocar and Encomendas; each good shows stock and its rate (`+30/h`, `−8/h`) and the detail line explains production; orders list request, reward per lot, lots left, own lots and limit, the cycle countdown (`3h 20m`) and the budget left. G and Esc open and close it in first and third person. | Pending captures of each tab at each counter. | Pending | Pending (web phase deferred) |
+| Map icons | Five new glyphs (`forest_sawmill`, `basalt_quarry`, `highland_mine`, `frontier_tannery`, `fiber_workshop`) in the shared atlas, on the minimap and the full map at the counter's place. | Atlas reviewed; in-game pending. | Pending | Pending (web phase deferred) |
+| Material icons | Twenty 128 px field-kit icons for the ECO07 materials (`tools/ui/forge_icons.py`) in the bag, market and workshop. | Contact sheet reviewed; in-game pending. | Pending | Pending (web phase deferred) |
+| Work plumes | The forge's four-quad vapor pool serves the work site nearest the player within 32 m: chimney smoke at the forge, charcoal smoke at the sawmill clamp, low dust at the quarry bench and the mine's ore cart, steam at the tannery vats, each with its own rise, drift, width and timing. | Pending captures. | Pending | Pending (web phase deferred) |
+| Attendant tending | Establishment attendants carry a hip satchel and, between visitors, turn from the counter to their yard for 6 s every 16 s (staggered per counter); a visitor at the counter turns them back. | Pending capture. | Pending | Pending (web phase deferred) |
+| Work sounds | Positioned procedural one-shots (saw, axe, chisel, pick, ore cart, scraping, loom) every 2.8–5.2 s from the establishment nearest the player within 26 m, through the shared ambient-call queue and mixer. | Pending listening check in the client. | Pending | Pending (web phase deferred) |
