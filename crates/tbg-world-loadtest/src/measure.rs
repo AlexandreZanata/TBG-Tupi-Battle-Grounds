@@ -17,6 +17,9 @@ pub struct Totals {
     pub slow_disconnects: u64,
     pub sent_application_bytes: u64,
     pub received_application_bytes: u64,
+    /// ADR-0048: snapshot frames as received (mostly deltas) and the same views as full frames.
+    pub snapshot_bytes: u64,
+    pub full_snapshot_bytes: u64,
     pub snapshots: u64,
     pub capital_views: u64,
     pub forest_views: u64,
@@ -41,6 +44,8 @@ impl Totals {
         self.slow_disconnects += other.slow_disconnects;
         self.sent_application_bytes += other.sent_application_bytes;
         self.received_application_bytes += other.received_application_bytes;
+        self.snapshot_bytes += other.snapshot_bytes;
+        self.full_snapshot_bytes += other.full_snapshot_bytes;
         self.snapshots += other.snapshots;
         self.capital_views += other.capital_views;
         self.forest_views += other.forest_views;
