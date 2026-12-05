@@ -281,11 +281,9 @@ impl ModuleOutput<'_> {
             .and_then(|source| parts.materials.get(source))
             .map(standard_material_from_gltf_material)
             .unwrap_or_default();
-        // Strand tips and cards are alpha-tested: with MSAA (the creator portrait) coverage
-        // smooths their edges instead of stepping them; without it Bevy falls back to the mask.
-        if matches!(material.alpha_mode, AlphaMode::Mask(_)) {
-            material.alpha_mode = AlphaMode::AlphaToCoverage;
-        }
+        // The authored alpha mask stays: fur layers pick their hairs by its cutoff, and alpha to
+        // coverage would skip that cutoff and write partial alpha into the creator portrait's
+        // transparent target, so the backdrop showed through hair and beards.
         material.base_color = catalog()
             .hair_colors
             .get(usize::from(hair_color))
