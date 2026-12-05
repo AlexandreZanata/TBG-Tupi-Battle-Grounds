@@ -23,6 +23,8 @@ struct HumanSkin {
     layers_a: vec4<i32>,
     layers_b: vec4<i32>,
     amounts: vec4<f32>,
+    // x: normal-map strength, y: baked occlusion strength (soft bodies fade the lean relief).
+    relief: vec4<f32>,
 }
 
 @group(constants::MATERIAL_BIND_GROUP) @binding(100) var<uniform> look: HumanSkin;
@@ -95,6 +97,9 @@ fn fragment(in: VertexOutput, @builtin(front_facing) front: bool) -> FragmentOut
     let mask = textureSample(mask_texture, mask_sampler, in.uv);
     let base = pbr.material.base_color.rgb;
     pbr.material.base_color = vec4<f32>(compose(base, mask, overlay_uv(in)), pbr.material.base_color.a);
+    // The atlas bakes a lean body's relief; skin and the garment over it soften together.
+    pbr.N = normalize(mix(pbr.world_normal, pbr.N, look.relief.x));
+    pbr.diffuse_occlusion = mix(vec3<f32>(1.0), pbr.diffuse_occlusion, look.relief.y);
     var out: FragmentOutput;
     out.color = main_pass_post_lighting_processing(pbr, apply_pbr_lighting(pbr));
     return out;
