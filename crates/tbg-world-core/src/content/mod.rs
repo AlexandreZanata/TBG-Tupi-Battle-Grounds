@@ -11,9 +11,14 @@ pub use settlement::{
     LocalizedText, ServiceAvailability, ServiceCapability, SettlementNpc, SettlementService,
 };
 mod loader;
+mod physics;
+pub use physics::{
+    BodyPhysicsProfile, ContactMode, ContactTuning, PhysicsDefinition, ServiceTether,
+};
 mod validate;
 mod validate_fauna;
 mod validate_genetics;
+mod validate_physics;
 
 use std::fmt;
 
@@ -79,6 +84,8 @@ pub enum DefinitionKind {
     Mount,
     /// Character creation starters (ADR-0035); never public.
     Onboarding,
+    /// Body contact volumes and physics profiles (ADR-0044); never public.
+    Physics,
     Region,
     Reward,
     /// The character on foot (ADR-0027); never a manifest entry.
@@ -163,6 +170,7 @@ pub struct Catalog {
     reward: RewardDefinition,
     genetics: Option<GeneticsDefinition>,
     onboarding: Option<OnboardingDefinition>,
+    physics: Option<PhysicsDefinition>,
     public: Vec<(DefinitionKind, String)>,
 }
 
@@ -219,6 +227,7 @@ impl Catalog {
         let mut reward = None;
         let mut genetics = None;
         let mut onboarding = None;
+        let mut physics = None;
 
         for (entry, bytes) in manifest.entries.iter().zip(verified) {
             match entry.kind {
@@ -251,6 +260,9 @@ impl Catalog {
                 }
                 DefinitionKind::Onboarding => {
                     onboarding = Some(read_definition::<OnboardingDefinition>(entry, bytes)?)
+                }
+                DefinitionKind::Physics => {
+                    physics = Some(read_definition::<PhysicsDefinition>(entry, bytes)?)
                 }
                 // The manifest check admits no rider entry; it lives in the mount.
                 DefinitionKind::Rider | DefinitionKind::Farmer => {
@@ -290,6 +302,9 @@ impl Catalog {
                 "capital.farmers",
             ));
         }
+        if let Some(physics) = &physics {
+            validate_physics::validate_physics(physics, &mount, &creature, &regions)?;
+        }
         let public = public_definitions(&creature, &mount, &regions);
 
         Ok(Self {
@@ -302,6 +317,7 @@ impl Catalog {
             reward,
             genetics,
             onboarding,
+            physics,
             public,
         })
     }
@@ -321,6 +337,11 @@ impl Catalog {
     /// Present from `GENETICS_REVISION` on.
     pub fn onboarding(&self) -> Option<&OnboardingDefinition> {
         self.onboarding.as_ref()
+    }
+
+    /// Body contact profiles (ADR-0044); absent catalogs keep MOTION08–09 blocking.
+    pub fn physics(&self) -> Option<&PhysicsDefinition> {
+        self.physics.as_ref()
     }
     pub fn regions(&self) -> &[RegionDefinition] {
         &self.regions

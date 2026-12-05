@@ -33,6 +33,12 @@
       "sha256": "39221435540bfaae03fa99e4d938644073863a37bab2b96db31df0165414b566"
     },
     {
+      "path": "physics/bodies.json",
+      "kind": "physics",
+      "id": "bodies",
+      "sha256": "f6f936bf16495961ee32d9a0887fa6eda131969940364f47a1d349453a863c29"
+    },
+    {
       "path": "regions/ancient-highlands.json",
       "kind": "region",
       "id": "ancient-highlands",
