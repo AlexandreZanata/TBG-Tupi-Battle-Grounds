@@ -99,7 +99,9 @@ The owner asked for:
 8. **Cosmetics are a separate layer.**
    - Every worn piece stores a dye (0 = natural) from the shared dye table in the appearance
      catalog.
-   - The dyeable primitive takes the dye as its base colour; the other primitive keeps its texture.
+   - A module has one primitive. Its dye mask is the `metallicRoughness` texture's R channel
+     (ART-017): masked texels take the dye over their painted detail, the rest keeps its texture.
+   - A new piece worn in a slot keeps the dye that slot showed when the piece takes dyes.
    - Dyes are free, change nothing in play, and go with the piece's slot.
    - A pattern byte is reserved on the wire for later.
 9. **Replication outside snapshots (wire 1.21).**
@@ -111,6 +113,18 @@ The owner asked for:
    - Attire notices use the Appearance notice rules: once per view entry and revision, at most 8
      per tick, forgotten at every RegionBegin, coalesced by the client inbox.
    - Inventory, receipts and values never leave the owner.
+   - **Limits (1.21).** A server frame may carry 32 KiB (`MAX_SERVER_FRAME`, was 20 KiB): a station
+     lists up to 32 recipes (`MAX_WORKSHOP_RECIPES`) and the outfitter quotes up to 20 wearables
+     (`MAX_WEAR_OFFERS`, worn first). The bag holds at most 72 slots on the wire and in storage
+     (`MAX_BAG_SLOTS`, 60 base plus the 12 worn pieces may add); a wear that would pass it is
+     refused as incompatible.
+   - **Workshop.** Wear recipes are category 7 and carry the piece's bonuses as made
+     (`CraftRecipe::wear`). The outfitter view lists the worn and bagged wearables with their
+     upgrade and repair quotes (`CraftView::wear_services`); a receipt carries the serviced or made
+     piece (`CraftReceipt::wear`). Services find their recipe by the piece's family.
+   - **Identity.** The outfit revision is both the operation identity of a wear, removal or dye
+     (one immutable receipt each; a retry of the same change replays it, other terms conflict)
+     and the public attire revision. Revision 0 (nothing ever worn) sends no notice.
 10. **Where and when.**
     - Wearing, removing and dyeing need the explorer alive, on foot, not climbing and not flagged
       for combat. No counter is needed.
@@ -130,7 +144,11 @@ The owner asked for:
 - **Placeholders:** `frontier_armor`, `hunter_cloak` and `bone_amulet` become wearable with stats on
   the new scale (Proposed). Their old placeholder numbers never affected the world.
 - **Backpacks:** a backpack raises `inventory_capacity` while worn. It can be removed only while the
-  extra slots are empty.
+  extra slots are empty. A broken backpack keeps its slots: durability never moves items.
+- **Mobility granularity:** the walking step is an integer number of centimetres per tick,
+  `round(base × (10 000 + bps) / 10 000)`, clamped to 2–100. At the explorer's 11 cm a light or
+  medium outfit (up to −454 bps) keeps 11; a full heavy set reaches 10 and the clamp 9. The owner's
+  view shows the step the authority uses, never a percentage it does not apply.
 
 ## Rejected
 

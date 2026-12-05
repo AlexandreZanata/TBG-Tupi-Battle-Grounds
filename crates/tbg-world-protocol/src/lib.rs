@@ -22,11 +22,16 @@ pub use life::{
     STANDING_NOTORIETY_SHIFT, STANDING_REPUTATION_MASK, WantedRow, WantedView,
 };
 mod market;
+mod outfit;
 pub use forage::{ForageView, GroundDrop, InventoryStack, InventoryView, MAX_VISIBLE_DROPS};
 pub use market::{
     BarterGood, MAX_BARTER_GOODS, MAX_BARTER_TIMES, MAX_MARKET_BARTERS, MAX_MARKET_HISTORY,
     MAX_MARKET_OFFERS, MAX_TRADE_QUANTITY, MarketAction, MarketBarter, MarketOffer, MarketReceipt,
     MarketResult, MarketView,
+};
+pub use outfit::{
+    AttireNotice, AttirePiece, MAX_DYE, MAX_WEAR_BAG, MAX_WEAR_CARDS, MAX_WEAR_SLOTS, OutfitAction,
+    OutfitResult, OutfitView, WEAR_IN_BAG, WEAR_WORN, WearCard, WearMods,
 };
 mod codec;
 mod reward;
@@ -36,9 +41,9 @@ mod vault;
 mod workshop;
 pub use workshop::{
     CRAFT_OPERATION, CraftAction, CraftGood, CraftReceipt, CraftRecipe, CraftResult, CraftView,
-    GearOffer, GearRecipe, MAX_CRAFT_BATCH, MAX_GEAR_FITS, MAX_GEAR_OFFERS, MAX_WORKSHOP_HISTORY,
-    MAX_WORKSHOP_INPUTS, MAX_WORKSHOP_RECIPES, MAX_WORKSHOP_STOCK, REPAIR_OPERATION,
-    UPGRADE_OPERATION,
+    GearOffer, GearRecipe, MAX_CRAFT_BATCH, MAX_GEAR_FITS, MAX_GEAR_OFFERS, MAX_WEAR_OFFERS,
+    MAX_WORKSHOP_HISTORY, MAX_WORKSHOP_INPUTS, MAX_WORKSHOP_RECIPES, MAX_WORKSHOP_STOCK,
+    REPAIR_OPERATION, UPGRADE_OPERATION, WearOffer,
 };
 mod view;
 pub use vault::{MAX_BAG_SLOTS, MAX_VAULT_SLOTS, VaultAction, VaultResult, VaultSlot, VaultView};

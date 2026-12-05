@@ -34,6 +34,9 @@ pub(crate) const LIFE: u8 = 0x91;
 pub(crate) const WANTED: u8 = 0x92;
 /// ADR-0047 wire 1.20: one entity's appearance recipe at a revision.
 pub(crate) const APPEARANCE: u8 = 0x93;
+/// ADR-0048 wire 1.21: the recipient's equipment; one entity's public attire.
+pub(crate) const OUTFIT: u8 = 0x94;
+pub(crate) const ATTIRE: u8 = 0x95;
 pub(crate) const STABLE: u8 = 0x8b;
 const MIN_ROW_LEN: usize = 11;
 const MAX_HP: u16 = 10_000;
@@ -63,6 +66,10 @@ pub enum ServerMsg {
     Wanted(crate::WantedView),
     /// A custom-look entity's recipe (1.20, ADR-0047); never part of a snapshot.
     Appearance(AppearanceNotice),
+    /// The recipient's equipment screen (1.21, ADR-0048).
+    Outfit(crate::OutfitView),
+    /// What one explorer in view wears (1.21, ADR-0048); never part of a snapshot.
+    Attire(crate::AttireNotice),
 }
 
 /// The recipe behind an `APPEARANCE_CUSTOM` row, for the entity its snapshot rows name.
@@ -357,6 +364,8 @@ pub fn encode_server(message: &ServerMsg) -> Result<Vec<u8>, WireError> {
         ServerMsg::FarmNotice(_) => (FARM_NOTICE, MAX_CONTROL_FRAME),
         ServerMsg::RewardNotice(_) => (REWARD_NOTICE, MAX_CONTROL_FRAME),
         ServerMsg::Appearance(_) => (APPEARANCE, MAX_CONTROL_FRAME),
+        ServerMsg::Outfit(_) => (OUTFIT, crate::MAX_SERVER_FRAME),
+        ServerMsg::Attire(_) => (ATTIRE, MAX_CONTROL_FRAME),
     };
     let mut writer = Writer::new(opcode, limit);
     match message {
@@ -385,6 +394,8 @@ pub fn encode_server(message: &ServerMsg) -> Result<Vec<u8>, WireError> {
         ServerMsg::FarmNotice(notice) => writer.append(notice)?,
         ServerMsg::RewardNotice(notice) => notice.encode(&mut writer)?,
         ServerMsg::Appearance(notice) => notice.encode(&mut writer)?,
+        ServerMsg::Outfit(view) => view.encode(&mut writer)?,
+        ServerMsg::Attire(notice) => notice.encode(&mut writer)?,
     }
     Ok(writer.finish())
 }
@@ -426,6 +437,8 @@ pub fn decode_server(bytes: &[u8]) -> Result<ServerMsg, WireError> {
         FARM_NOTICE => ServerMsg::FarmNotice(reader.take()?),
         REWARD_NOTICE => ServerMsg::RewardNotice(RewardNotice::decode(&mut reader)?),
         APPEARANCE => ServerMsg::Appearance(AppearanceNotice::decode(&mut reader)?),
+        OUTFIT => ServerMsg::Outfit(crate::OutfitView::decode(&mut reader)?),
+        ATTIRE => ServerMsg::Attire(crate::AttireNotice::decode(&mut reader)?),
         _ => return Err(WireError::UnknownOpcode),
     };
     reader.finish()?;
@@ -444,6 +457,8 @@ impl ServerMsg {
             }
             Self::RewardNotice(notice) => notice.validate(),
             Self::Appearance(notice) => notice.validate(),
+            Self::Outfit(view) => view.validate(),
+            Self::Attire(notice) => notice.validate(),
             Self::Forage(view) => view.validate(),
             Self::Vault(view) => view.validate(),
             Self::Market(view) => view.validate(),
