@@ -39,7 +39,9 @@ impl Section {
             Choice::SettingsTab(_) | Choice::SettingsClose => true,
             Choice::Language(_) => self == Self::General,
             Choice::Level(..) | Choice::Mute | Choice::Barks => self == Self::Audio,
-            Choice::Detail(_) | Choice::PassageEnergy => self == Self::Graphics,
+            Choice::Detail(_) | Choice::DetailAuto | Choice::PassageEnergy => {
+                self == Self::Graphics
+            }
             Choice::CameraMode | Choice::CameraAdjust(_) => self == Self::Controls,
             _ => false,
         }
@@ -133,7 +135,8 @@ pub(in crate::game) fn activate(settings: &mut SettingsState, choice: Choice) {
         Choice::Level(bus, direction) => bus.step(settings, direction),
         Choice::Mute => settings.muted = !settings.muted,
         Choice::Barks => settings.periodic_barks = !settings.periodic_barks,
-        Choice::Detail(detail) => settings.detail = detail,
+        Choice::Detail(detail) => settings.choose_detail(detail),
+        Choice::DetailAuto => settings.follow_hardware(),
         Choice::PassageEnergy => settings.passage_energy = !settings.passage_energy,
         Choice::CameraMode => settings.camera.toggle(),
         Choice::CameraAdjust(action) => crate::game::camera_mode::tuning::adjust(settings, action),
@@ -354,7 +357,8 @@ fn selected(settings: &SettingsState, choice: Choice) -> bool {
         Choice::Language(0) => settings.language == LanguagePreference::Auto,
         Choice::Language(1) => settings.language == LanguagePreference::PtBr,
         Choice::Language(2) => settings.language == LanguagePreference::EnUs,
-        Choice::Detail(detail) => detail == settings.detail,
+        Choice::Detail(detail) => !settings.follows_hardware() && detail == settings.detail,
+        Choice::DetailAuto => settings.follows_hardware(),
         Choice::Mute => settings.muted,
         Choice::Barks => settings.periodic_barks,
         Choice::PassageEnergy => settings.passage_energy,

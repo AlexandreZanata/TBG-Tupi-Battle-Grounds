@@ -22,7 +22,7 @@ impl ClientSync {
         action: LifeAction,
         now: Duration,
     ) -> Option<ClientMsg> {
-        self.can_act(now).then_some(())?;
+        self.can_intend(now).then_some(())?;
         Some(ClientMsg::Intent(Intent {
             client_seq: self.sequence.next_expected(),
             region_epoch: self.view.region()?.region_epoch,

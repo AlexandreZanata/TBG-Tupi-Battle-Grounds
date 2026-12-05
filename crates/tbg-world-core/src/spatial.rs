@@ -67,17 +67,30 @@ impl SpatialIndex {
         center: Position,
         radius_cm: i32,
     ) -> impl Iterator<Item = EntityHandle> + '_ {
-        let min = Cell::at(Position::new(
-            center.x_cm.saturating_sub(radius_cm),
-            center.z_cm.saturating_sub(radius_cm),
-        ));
-        let max = Cell::at(Position::new(
-            center.x_cm.saturating_add(radius_cm),
-            center.z_cm.saturating_add(radius_cm),
-        ));
+        self.within(cell_range(center, radius_cm))
+    }
+
+    /// Occupants of every cell in an inclusive range, cell by cell (x, then z).
+    pub(crate) fn within(
+        &self,
+        (min, max): (Cell, Cell),
+    ) -> impl Iterator<Item = EntityHandle> + '_ {
         (min.x..=max.x)
             .flat_map(move |x| (min.z..=max.z).flat_map(move |z| self.occupants(Cell { x, z })))
     }
+}
+
+/// The inclusive cell range a square of `radius_cm` around `center` touches.
+pub(crate) fn cell_range(center: Position, radius_cm: i32) -> (Cell, Cell) {
+    let min = Cell::at(Position::new(
+        center.x_cm.saturating_sub(radius_cm),
+        center.z_cm.saturating_sub(radius_cm),
+    ));
+    let max = Cell::at(Position::new(
+        center.x_cm.saturating_add(radius_cm),
+        center.z_cm.saturating_add(radius_cm),
+    ));
+    (min, max)
 }
 
 pub(crate) fn in_radius(center: Position, target: Position, radius_cm: i32) -> bool {

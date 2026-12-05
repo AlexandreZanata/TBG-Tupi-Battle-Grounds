@@ -1,4 +1,4 @@
-//! Bilingual settings copy, including descriptions of the four existing graphics profiles.
+//! Bilingual settings copy, including descriptions of the graphics profiles and Automatic.
 
 use super::{panel::Section, quality::Detail};
 use crate::game::i18n::{Locale, TextKey, UiFont, tr, ui_text_font};
@@ -12,6 +12,8 @@ pub(super) enum Label {
     GraphicsSummary,
     Profile(Detail),
     ProfileSummary(Detail),
+    ProfileAuto,
+    ProfileAutoSummary,
     Passage,
     Camera,
 }
@@ -31,6 +33,11 @@ impl Label {
             Self::GraphicsSummary => (
                 "Adjust vegetation, wind, clouds, and ambient wildlife.",
                 "Ajuste a vegetação, o vento, as nuvens e a fauna ambiente.",
+            ),
+            Self::ProfileAuto => ("Automatic", "Automático"),
+            Self::ProfileAutoSummary => (
+                "Picks the profile your computer runs best.",
+                "Escolhe o perfil ideal para o seu computador.",
             ),
             Self::Profile(Detail::Low) => ("Low", "Baixo"),
             Self::Profile(Detail::Medium) => ("Medium", "Médio"),

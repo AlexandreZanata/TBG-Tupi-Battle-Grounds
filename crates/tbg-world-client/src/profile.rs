@@ -108,6 +108,7 @@ fn record(
     entities: Query<Entity>,
     meshes: Query<(), With<Mesh3d>>,
     window: Single<&Window, With<PrimaryWindow>>,
+    settings: Option<Res<crate::game::settings::SettingsState>>,
     mut exit: MessageWriter<AppExit>,
 ) {
     let now = time.elapsed_secs();
@@ -159,6 +160,13 @@ fn record(
         "gpu_image_assets": assets.images,
         "mesh_materials": { "unique_ids": assets.material_ids, "extracted_instances": assets.material_instances },
         "shadow_lights": lights.snapshot(),
+        // The profile in effect, and whether the hardware chose it.
+        "graphics": settings.map(|settings| serde_json::json!({
+            "detail": settings.detail,
+            "automatic": settings.follows_hardware(),
+            "recommended": settings.recommended_detail,
+            "budget": settings.detail.budget(),
+        })),
         "frames": run.window.summary(),
         "main_world_update": run.update.summary(),
         "render_passes": render_passes(&store),

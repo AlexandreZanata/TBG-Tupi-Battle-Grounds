@@ -20,6 +20,10 @@ pub(super) const INTERPOLATION_DELAY: Duration = Duration::from_millis(200);
 pub(super) const VIEW_STALE: Duration = Duration::from_millis(500);
 pub(super) const VIEW_DEADLINE: Duration = Duration::from_secs(2);
 pub(super) const RESYNC_INTERVAL: Duration = Duration::from_secs(1);
+/// A refused strike (out of reach, unarmed, outside the encounter) is retried after four
+/// ticks (200 ms) instead of on every receipt, which kept engaged auto-strikes near 20/s
+/// and, with held steering, above the C008 inbound rate of 30 messages/s.
+pub(super) const ATTACK_RETRY_TICKS: u64 = 4;
 
 pub(super) type EntityKey = (u64, u64);
 

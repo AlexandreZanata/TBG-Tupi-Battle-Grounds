@@ -1,4 +1,5 @@
-//! Persistent graphics profile and its four directly selectable cards (ENV16).
+//! Persistent graphics profile and its directly selectable cards: Automatic, which follows the
+//! hardware (`hardware`, `calibrate`), and the four profiles (ENV16).
 
 use super::{
     SettingsState,
@@ -30,6 +31,7 @@ pub(super) fn cards(
     settings: &SettingsState,
 ) {
     let locale = settings.active_locale();
+    let auto = settings.follows_hardware();
     parent
         .spawn(Node {
             flex_wrap: FlexWrap::Wrap,
@@ -38,45 +40,74 @@ pub(super) fn cards(
             ..default()
         })
         .with_children(|row| {
+            // Automatic shows the level the hardware chose (ADR-0044 graphics profiles).
+            let level = settings.recommended_detail as usize;
+            let auto_card = Card {
+                choice: Choice::DetailAuto,
+                level,
+                active: auto,
+                name: Label::ProfileAuto,
+                summary: Label::ProfileAutoSummary,
+            };
+            card(row, auto_card, locale, font, title);
             for (index, detail) in PROFILES.into_iter().enumerate() {
-                let choice = Choice::Detail(detail);
-                row.spawn(view::button(
-                    choice,
-                    Node {
-                        flex_direction: FlexDirection::Column,
-                        justify_content: JustifyContent::FlexStart,
-                        flex_grow: 1.,
-                        flex_basis: px(124),
-                        min_width: px(112),
-                        min_height: px(165),
-                        row_gap: px(8),
-                        padding: UiRect::all(px(9)),
-                        ..view::button_node()
-                    },
-                ))
-                .with_children(|card| {
-                    profile_mark(card, index, choice, settings.detail == detail, font);
-                    copy::text(
-                        card,
-                        locale,
-                        Label::Profile(detail),
-                        TextFont::from_font_size(21.).with_font(title.clone()),
-                        ui::IVORY,
-                    );
-                    let summary = copy::ui_label(
-                        card,
-                        locale,
-                        Label::ProfileSummary(detail),
-                        font,
-                        13.,
-                        ui::SECONDARY,
-                    );
-                    card.commands()
-                        .entity(summary)
-                        .insert(TextLayout::justify(Justify::Center));
-                });
+                let profile = Card {
+                    choice: Choice::Detail(detail),
+                    level: index,
+                    active: !auto && settings.detail == detail,
+                    name: Label::Profile(detail),
+                    summary: Label::ProfileSummary(detail),
+                };
+                card(row, profile, locale, font, title);
             }
         });
+}
+
+/// One selectable graphics card: level bars, a selection mark, a name and a summary.
+struct Card {
+    choice: Choice,
+    level: usize,
+    active: bool,
+    name: Label,
+    summary: Label,
+}
+
+fn card(
+    row: &mut ChildSpawnerCommands,
+    card: Card,
+    locale: crate::game::i18n::Locale,
+    font: &UiFont,
+    title: &Handle<Font>,
+) {
+    row.spawn(view::button(
+        card.choice,
+        Node {
+            flex_direction: FlexDirection::Column,
+            justify_content: JustifyContent::FlexStart,
+            flex_grow: 1.,
+            flex_basis: px(124),
+            min_width: px(112),
+            min_height: px(165),
+            row_gap: px(8),
+            padding: UiRect::all(px(9)),
+            ..view::button_node()
+        },
+    ))
+    .with_children(|spawned| {
+        profile_mark(spawned, card.level, card.choice, card.active, font);
+        copy::text(
+            spawned,
+            locale,
+            card.name,
+            TextFont::from_font_size(21.).with_font(title.clone()),
+            ui::IVORY,
+        );
+        let summary = copy::ui_label(spawned, locale, card.summary, font, 13., ui::SECONDARY);
+        spawned
+            .commands()
+            .entity(summary)
+            .insert(TextLayout::justify(Justify::Center));
+    });
 }
 
 fn profile_mark(

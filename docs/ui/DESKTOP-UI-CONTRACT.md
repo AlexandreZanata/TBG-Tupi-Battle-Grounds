@@ -438,7 +438,7 @@ camera*: woody parts (roots, trunk, structural branches) never fade any more.
 | Vegetation anatomy, materials and wind (ENV07–ENV09) | Existing trees, palms, tree ferns, shrubs, ferns, grasses, reeds and lilies rebuilt with separated wood and canopy, real trunk flare and roots, three LODs, and a wind map: trunks and roots never move, crowns sway slowly, fronds and grass ripple faster, aquatic plants barely move. Ten Early Cretaceous families (Brachyphyllum, Ginkgoites, Nilssonia, Williamsonia, Tempskya, Weichselia, Equisetites, Cladophlebis, Lycopodites, Archaefructus), about three variants each. | [In game before/after](../evidence/media/origins-environment/trees-before-after.jpg) · [Asset Lab before/after](../evidence/media/origins-environment/vegetation-lab-before-after.jpg) · [Ten families](../evidence/media/origins-environment/flora-families-gallery.jpg) · [LOD crossfade](../evidence/media/origins-environment/lod.mp4) | Pending capture on hardware |
 | Micro-habitats (ENV10) | Giant fern grove, ancestral conifer vale, dinosaur clearing, primordial marsh, fan-tree grove, fossil slopes and dense forest corridors from a declarative table and their own seeded stream. Trunked plants only replace existing trees on server obstacles or outside the bounds; walk-through cover keeps off paths, pads, plaza, plots and clearing centres. | [Micro-habitats before/after](../evidence/media/origins-environment/micro-habitats.jpg) | Pending capture on hardware |
 | Ambient birds, small animals and insects (ENV11–ENV13, ENV15) | Client-only Confuciusornis, Ichthyornis and Eoenantiornis flocks on shared loops (glide, land on crowns or ground, idle, look around, hop, take off when approached); Eomaia, Yabeinosaurus and Callobatrachus wander and flee; Sinaeschnidia dragonflies dart over ponds. Caps per profile (High 12 birds, 8 ground, 16 insects), spawning only out of view. Calls and micro-habitat spot ambience play from the animals' real positions at low priority. | [Living-world video](../evidence/media/origins-environment/living-world.mp4) · [Fauna](../evidence/media/origins-environment/fauna-lab-gallery.jpg) | Pending capture on hardware |
-| Graphics profile selector (ENV16) | The settings selector reads "Gráficos · Baixo/Médio/Alto/Ultra" ("Graphics · Low/Medium/High/Ultra"); High stays the default. | [Settings](../evidence/media/origins-environment/settings.jpg) | Pending capture on hardware |
+| Graphics profile selector (ENV16) | The settings selector reads "Gráficos · Baixo/Médio/Alto/Ultra" ("Graphics · Low/Medium/High/Ultra"). Since ADR-0044 the default is automatic; see *Graphics profiles chosen from the hardware*. | [Settings](../evidence/media/origins-environment/settings.jpg) | Pending capture on hardware |
 | Outer Forest frame-rate pass (ENV16 follow-up) | Plants whose full-detail mesh has at most 1 000 triangles (grass, flowers, small ferns, reeds, most ground cover) draw that mesh out to the far end of their former LOD chain, with no crossfade between levels; heavier plants keep three LODs. Canopy under 0.6 m (after placement scale) never fades for the camera; taller plants fade as before. Low and Medium thin every kind of walk-through cover (plants that cast no shadow: grass, flowers, ferns, reeds, lily pads, micro-habitat ground plants) to one half and three quarters; shadow-casting plants are never thinned. The foliage material is bindless and the fade level travels in a per-mesh tag, so wind, leaf lighting, the fade hole and shadows draw exactly as before. | [Camera stills before/after](../evidence/media/origins-environment/forest-perf-camera-before-after.jpg) · [Measurements](../evidence/ORIGINS-ENVIRONMENT-OVERHAUL.md#frame-rate-pass) | Pending capture on hardware |
 
 ## Prehistoric Wildlife (WILDLIFE01–03, ADR-0042)
@@ -627,3 +627,58 @@ the native targets. Record more sizes if wrapping or layout differs.
 | Mounted explorer and weapons | The saddle seat, mount and dismount landing, aim origin, weapon rest carries and arm clearance follow the body's size and waist girth. | Pending captures on each mount with each weapon family. | Pending verification. |
 | Other players | Other players' custom looks arrive once per view entry and revision, outside movement snapshots, and render the same way as the local explorer. Without a recorded look the legacy roster human shows. | Two native clients on a loopback world: on foot, mounted, after a client restart and after an authority restart ([live captures](../evidence/media/origins-living-identity/live/)). | Pending verification. |
 | Explorer card portrait | A custom explorer's card shows its own look, rendered once into a 224 × 256 image with the roster portraits' head-and-shoulders three-quarter framing, transparent background, key and fill light and the world camera's ACES tonemapping. Legacy explorers keep their pre-rendered portrait. During a region change the portrait stays until the look is sent again. | First connection, client restart and cold shader cache captured on Linux; light levels lowered after the first capture, recapture pending. | Pending verification. |
+
+## Render CPU optimizations (2026-12-04)
+
+Presentation is unchanged: these cut CPU work around the same commands, draws and images. Evidence: [GFX-PERF-2026-12-04](../perf/evidence/GFX-PERF-2026-12-04.md).
+
+| Affected case | Shared presentation | Linux reference | Windows | Desktop web |
+|---|---|---|---|---|
+| World nameplates | Text, color and position written only when the value changes; same nameplates every frame | UI nodes changed per frame 32 -> 15; stills unchanged within the measured floor | Pending | Pending (web phase deferred) |
+| Every 3D scene (vendored wgpu-core: bind-group registration once per pass, pre-pass barrier buffers only when needed, lock-free texture init check) | Same passes, draws and barriers on the GPU | Same-process stills with each change switched off for one shot: differences at the floor between unchanged shots (below 0.03% of pixels) in explorer-city, outer-forest, city-night and basin-storm | Pending | Pending (web phase deferred; the WebGL2 path uses the same wgpu-core) |
+| Point and spot light shadows (vendored bevy_pbr: one preprocessing pass per stage for all light views) | Same shadow maps; each light view's indirect build still precedes its shadow pass | city-night stills at the floor with the change switched off for one shot | Pending | Pending (web phase deferred) |
+
+## Crowd CPU per remote player (2026-12-05)
+
+Presentation is unchanged: these cut the client's CPU per remote player in a crowd and
+build the same models, plates and effects. The matching change to rider and mount poses
+(bone frames and parallel rider IK) is recorded with the pose solver it changes, under
+*Human hands and weapon presentation*. Evidence:
+[CROWD-CPU-2026-12-05](../perf/evidence/CROWD-CPU-2026-12-05.md).
+
+| Affected case | Shared presentation | Linux reference | Windows | Desktop web |
+|---|---|---|---|---|
+| Avatar models, nameplates, hit effects and rider gear in crowds | Same model per definition, same 16 plates in the same order with the same text, same hit and scale tracking, same gear | Identical by construction (same lookups, same stable sort, same set membership); crowd runs in the evidence document | Pending | Pending (web phase deferred) |
+
+## Graphics profiles chosen from the hardware (2026-12-04)
+
+[ADR-0044](../decisions/ADR-0044-graphics-profiles-from-hardware.md) gives each profile a
+render budget and picks the profile from the hardware until the player chooses one. High is
+the reference look and keeps every value the world camera used before. Evidence, captures and
+measurements: [GRAPHICS-PROFILES-2026-12-04](../perf/evidence/GRAPHICS-PROFILES-2026-12-04.md).
+
+| Affected case | Shared presentation | Linux reference | Windows | Desktop web |
+|---|---|---|---|---|
+| Graphics selector | Consolidated 0.9.0 with the Ancestral Frontier settings panel: the Graphics page shows five directly selectable cards, "Automático" ("Automatic") first and then Baixo, Médio, Alto and Extra-alto (Low, Medium, High, Ultra). Automatic carries the level bars of the profile the hardware chose and asks the hardware afresh when picked; picking a profile card pins it until Automatic is picked again. Only one card is marked: Automatic while the profile follows the hardware, otherwise the pinned profile. Automatic is the default for a new install and for settings that stored only the former default, Alto. | Unit tests for the card actions and for settings written by older clients; panel capture pending | Pending | Pending (web phase deferred; the browser starts on Alto under Automatic) |
+| Automatic choice at launch and step-down in the world | The profile is chosen once the renderer exists, before the first frame. An automatic profile that stays slow for two 8 s windows after a 20 s settle steps down one level, with the same redress as a manual change, and remembers it for this renderer. | Choice measured on the Intel UHD (Low) and the RTX 4060 (Ultra); step-down covered by unit tests, live run pending | Pending | Pending |
+| Low world image | The world is drawn at 60 % of the window's resolution and stretched over it with bilinear filtering, under an interface still drawn at full resolution. FXAA with a depth prepass, no contact shade, a 1024 sun shadow map and no point or spot light shadows, on top of the ENV16 Low world budget. | Stills of explorer-city and outer-forest | Pending | Pending |
+| Medium world image | The world is drawn at 85 % with TAA, no contact shade, a 2048 sun shadow map and no point or spot light shadows, on top of the ENV16 Medium world budget. | Stills of explorer-city and outer-forest | Pending | Pending |
+| High world image | Unchanged: native resolution, TAA, contact shade Medium, 2048 sun shadow map, light shadows as authored. | Same passes and per-pass costs as before within the noise; stills | Pending | Pending |
+| Ultra world image | High plus contact shade High and a 4096 sun shadow map, on top of the ENV16 Ultra world budget. | Stills of explorer-city and outer-forest | Pending | Pending |
+| Cursor, nameplates, markers and photo mode below native resolution | The offscreen world keeps the window's logical size, so cursor rays, nameplates and markers land where they do at full resolution. Photo mode hides the interface and keeps the world image. | By construction (logical size equal to the window's); live check pending | Pending | Pending |
+
+## Crowd rendering: faces at rest skip their morph loop (2026-12-05)
+
+Presentation is unchanged. A morphed instance whose current and previous weights are all exactly zero is told it has no targets, so the vertex shaders leave the loop before reading any weight. They add nothing for a zero weight, so every vertex and motion vector is the same. Evidence: [CROWDS-AND-SERVER-2026-12-05](../perf/evidence/CROWDS-AND-SERVER-2026-12-05.md).
+
+| Affected case | Shared presentation | Linux reference | Windows | Desktop web |
+|---|---|---|---|---|
+| Human faces between blinks and expressions (vendored bevy_pbr storage-buffer morph path) | Same vertices, normals, tangents and motion vectors in the prepass, shadow and main passes; blinks and expressions animate as before | Stills on the RTX 4060 (Explorer City 10:00 and Outer Forest 11:00, High and Low): the patched build differs from the unpatched one in 0.7–5.9 % of pixels, as much as the unpatched build differs from itself on a second run (0.8–4.7 %): idle animation, foliage sway and HUD timing. Identical by construction. | Pending | Unaffected path (the WebGL2 uniform path counts targets from its texture and is unchanged); web phase deferred |
+
+## Ground: terrain layer means come from the material uniform (2026-12-05)
+
+The ground looks the same. Each surface layer's mean colour (the 1×1 mip that the contrast gain pivots on) is decoded once on the CPU and read from the terrain uniform, instead of being sampled from the albedo array on every pixel. The CPU decode is exact, and the sampler returned the same texel at its own filtering precision. So some ground pixels move by one 8-bit level, a few by two, with no bias in any channel. Evidence: [CROWDS-AND-SERVER-2026-12-05](../perf/evidence/CROWDS-AND-SERVER-2026-12-05.md#client-where-the-intel-main-pass-goes).
+
+| Affected case | Shared presentation | Linux reference | Windows | Desktop web |
+|---|---|---|---|---|
+| Every terrain layer (turf, forest soil, dirt path, wet soil) in every region, profile and weather | Same contrast gain around the same per-layer mean; ground colour within one 8-bit level of the previous build | Stills on the RTX 4060 and the Intel iGPU (Explorer City 10:00, Outer Forest 11:00, High and Low): 9–23 % of pixels differ, almost all by one level, mean signed difference under 0.05 level per channel. Pixels that differ by four levels or more cover 0.8–1.7 % of the frame, against 0.5–1.7 % for a same-build repeat; they sit on the animated rider, mount, shadows and interface, not on the ground. | Pending | Pending (same shader and uniform; web phase deferred) |

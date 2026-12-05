@@ -635,13 +635,16 @@ impl Owner {
                 (r.handle, look)
             })
             .collect();
+        // Candidates and public rows are built once per pass and shared by every view.
+        let mut pass = super::session::ProjectionPass::default();
         for resident in self.residents.values_mut() {
             let Some(session) = resident.session.as_mut() else {
                 continue;
             };
             let projection = match self.world.region(resident.handle.region) {
                 Some(region) => {
-                    let projection = session.publish(region, &self.catalog, &appearances);
+                    let projection =
+                        session.publish(region, &self.catalog, &appearances, &mut pass);
                     if matches!(projection, Projection::Published(_)) {
                         session.publish_stable(region, &self.catalog, now);
                         session.publish_looks(&appearances, now);
@@ -661,6 +664,8 @@ impl Owner {
                 // C006-I07: never send a partial set. Close and report the fault.
                 Projection::Failed => {
                     self.health.view_failures = self.health.view_failures.saturating_add(1);
+                    // The detach changes the world the pass has cached.
+                    pass = super::session::ProjectionPass::default();
                     detach(&mut self.world, resident, now, CloseReason::Detached);
                 }
             }

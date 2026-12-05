@@ -140,6 +140,7 @@ pub(super) fn update(
     mut bolts: Query<(Entity, &mut Bolt, &mut Transform), (Without<Fading>, Without<Telegraph>)>,
     mut seen: Local<Seen>,
     mut bodies_seen: Local<Vec<Body>>,
+    mut alive: Local<Vec<Entity>>,
     instances: Query<&AssetInstance>,
 ) {
     let now = time.elapsed_secs();
@@ -152,10 +153,14 @@ pub(super) fn update(
             state.scale * target.aim_height,
         )
     }));
+    // A sorted copy keeps pruning O(N log N); scanning the bodies per entry was O(N²) in crowds.
+    alive.clear();
+    alive.extend(bodies_seen.iter().map(|body| body.0));
+    alive.sort_unstable();
     seen.hits
-        .retain(|entity, _| bodies_seen.iter().any(|body| body.0 == *entity));
+        .retain(|entity, _| alive.binary_search(entity).is_ok());
     seen.scales
-        .retain(|entity, _| bodies_seen.iter().any(|body| body.0 == *entity));
+        .retain(|entity, _| alive.binary_search(entity).is_ok());
 
     let local_requested = strikes.local_started.take().is_some();
     if local_requested {

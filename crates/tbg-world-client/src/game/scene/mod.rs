@@ -6,6 +6,8 @@ mod avatars;
 pub(super) mod farmers;
 mod look;
 mod markers;
+mod render_budget;
+mod render_scale;
 mod sky;
 mod sky_fill;
 mod surface;
@@ -16,6 +18,8 @@ pub(super) use surface::finish as finish_surfaces;
 pub(super) use atmosphere::AtmospherePlugin;
 pub(super) use avatars::update;
 pub(super) use markers::{highlight, pointer_target, reticle_target};
+pub(super) use render_budget::{apply as apply_render_budget, light_shadows};
+pub(super) use render_scale::apply as apply_render_scale;
 
 use std::{collections::BTreeMap, f32::consts::FRAC_PI_2};
 
@@ -74,7 +78,7 @@ pub(super) fn setup(
     mut commands: Commands,
     mut meshes: ResMut<Assets<Mesh>>,
     mut images: ResMut<Assets<Image>>,
-    adapter: Option<Res<bevy::render::renderer::RenderAdapter>>,
+    settings: Res<super::settings::SettingsState>,
     mut materials: ResMut<Assets<StandardMaterial>>,
     mut skies: ResMut<Assets<sky::Sky>>,
 ) {
@@ -142,13 +146,15 @@ pub(super) fn setup(
         Tonemapping::AcesFitted,
         super::avatar::follow_transform(Vec3::ZERO),
     ));
-    let temporal = antialias::configure(&mut camera, adapter.as_deref());
-    look::configure(&mut camera, temporal);
+    // Antialiasing and contact shade follow the profile (`render_budget::apply`).
+    look::configure(&mut camera);
     let camera = camera.id();
     let dome = sky::spawn(&mut commands, camera, &mut meshes, &mut images, &mut skies);
     commands.insert_resource(atmosphere::SkyMaterial(dome));
     // Bevy aligns directional cascades to shadow-map texels in light space.
-    commands.insert_resource(DirectionalLightShadowMap { size: 2048 });
+    commands.insert_resource(DirectionalLightShadowMap {
+        size: settings.detail.budget().sun_shadow_map,
+    });
     commands.spawn((
         atmosphere::Sun,
         DirectionalLight {
