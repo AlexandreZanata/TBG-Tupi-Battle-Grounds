@@ -56,44 +56,6 @@ impl HudViewport<'_, '_> {
     }
 }
 
-/// Corner inset shared by every stamped field-kit skin: the cut corners and their
-/// brackets stay at their drawn size while the edges and the plate stretch.
-const FRAME_CORNER_PX: f32 = 30.;
-
-/// A field-kit skin that follows its node at any size, so a longer translation
-/// grows the frame with the panel instead of spilling past a fixed-ratio image.
-pub(in crate::game) fn sliced_skin(assets: &AssetServer, texture: &'static str) -> ImageNode {
-    ImageNode::new(assets.load(texture)).with_mode(NodeImageMode::Sliced(TextureSlicer {
-        border: BorderRect::all(FRAME_CORNER_PX),
-        center_scale_mode: SliceScaleMode::Stretch,
-        sides_scale_mode: SliceScaleMode::Stretch,
-        max_corner_scale: 1.,
-    }))
-}
-
-/// Bevy draws ImageNode inside the content rectangle. A separate, unpadded child
-/// keeps the stamped frame behind the entire panel, including its text padding.
-pub(in crate::game) fn metal_frame(
-    commands: &mut Commands,
-    root: Entity,
-    assets: &AssetServer,
-    texture: &'static str,
-) {
-    commands.spawn((
-        Node {
-            position_type: PositionType::Absolute,
-            left: px(0),
-            right: px(0),
-            top: px(0),
-            bottom: px(0),
-            ..default()
-        },
-        ZIndex(-1),
-        sliced_skin(assets, texture),
-        ChildOf(root),
-    ));
-}
-
 /// One line of text inside its own clipping slot: a long name is cut at the slot
 /// edge and never wraps onto the next row or over the frame.
 pub(in crate::game) fn line(

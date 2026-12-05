@@ -1,5 +1,6 @@
 //! Zone detection, keyboard/click handling, and `SelectMount` dispatch for the stable modal.
 
+use crate::frontier_ui as theme;
 use bevy::{prelude::*, ui::RelativeCursorPosition, window::PrimaryWindow};
 use tbg_world_core::content::{ContentId, DefinitionKind};
 
@@ -29,6 +30,7 @@ pub(in crate::game) fn update(
         &RelativeCursorPosition,
         &StableMountButton,
         &mut BorderColor,
+        &mut BackgroundColor,
         &mut Node,
     )>,
     mut labels: Query<(&StableLabel, &mut Text)>,
@@ -46,7 +48,7 @@ pub(in crate::game) fn update(
                     city.close();
                 }
             }
-            for (cursor, btn, _, node) in &mount_btns {
+            for (cursor, btn, _, _, node) in &mount_btns {
                 if node.display != Display::None && cursor.cursor_over() && in_zone {
                     state.requested_mount = Some(btn.0);
                 }
@@ -113,7 +115,7 @@ pub(in crate::game) fn update(
         }
     }
 
-    for (cursor, btn, mut border, mut node) in &mut mount_btns {
+    for (cursor, btn, mut border, mut background, mut node) in &mut mount_btns {
         let owned = frame.mount_experience.iter().any(|row| {
             catalog
                 .0
@@ -129,10 +131,17 @@ pub(in crate::game) fn update(
                 || (btn.0 == catalog.0.mount().key()
                     && catalog.0.mount().evolution().iter().any(|s| s.key() == key))
         });
-        *border = BorderColor::all(if is_current || cursor.cursor_over() {
+        border.set_if_neq(BorderColor::all(if is_current || cursor.cursor_over() {
             BORDER_ACTIVE
         } else {
             BORDER_BRASS
-        });
+        }));
+        background.set_if_neq(BackgroundColor(if is_current {
+            theme::SELECTED
+        } else if cursor.cursor_over() {
+            theme::ELEVATED
+        } else {
+            theme::CARD
+        }));
     }
 }

@@ -11,6 +11,7 @@ use super::AutoFarmState;
 use crate::game::{
     GameCatalog, GameFrame, Session, input,
     orders::{Order, Orders},
+    settings::SettingsState,
     stable::StableUiState,
 };
 
@@ -86,6 +87,7 @@ pub(in crate::game) fn drive_autopilot(
     frame: Res<GameFrame>,
     catalog: Res<GameCatalog>,
     stable: Res<StableUiState>,
+    settings: Res<SettingsState>,
     map: Res<crate::game::map::TacticalMap>,
     mut session: ResMut<Session>,
     mut orders: ResMut<Orders>,
@@ -102,7 +104,7 @@ pub(in crate::game) fn drive_autopilot(
         return;
     };
 
-    let focused = window.single().is_ok_and(|w| w.focused);
+    let focused = !settings.open && window.single().is_ok_and(|w| w.focused);
     let manual_wasd = input::direction(&keys, focused) != (0, 0);
     let manual_esc = focused && !map.captures_input() && keys.just_pressed(KeyCode::Escape);
     let over_ui = panels

@@ -20,6 +20,7 @@ struct View {
     open: bool,
     selected_bag: u8,
     active: u8,
+    reloading: bool,
     carried: u16,
     carried_count: u8,
     tab: Tab,
@@ -128,9 +129,10 @@ pub(in crate::game) fn update(
         if ui.keys.just_pressed(KeyCode::Escape) && state.open {
             state.open = false;
         }
-        if let Some(index) = [KeyCode::Digit1, KeyCode::Digit2]
-            .into_iter()
-            .position(|k| ui.keys.just_pressed(k))
+        if !ui.settings.open
+            && let Some(index) = [KeyCode::Digit1, KeyCode::Digit2]
+                .into_iter()
+                .position(|k| ui.keys.just_pressed(k))
         {
             let action = match model::field_slots(&frame).get(index) {
                 Some(model::FieldSlot::Armed(slot, _)) => Some(Action::Arm(*slot)),
@@ -141,7 +143,8 @@ pub(in crate::game) fn update(
                 accept(action, &mut state, &previous.entries, &frame);
             }
         }
-        if ui.mouse.just_pressed(MouseButton::Left)
+        if !ui.settings.open
+            && ui.mouse.just_pressed(MouseButton::Left)
             && let Some((action, ..)) = ui
                 .buttons
                 .iter()
@@ -174,10 +177,8 @@ pub(in crate::game) fn update(
             send(&mut session.sync, &catalog.0, connection, &msg, now);
         }
     }
-    let active = frame
-        .entities
-        .iter()
-        .find(|p| p.local)
+    let local = frame.entities.iter().find(|p| p.local);
+    let active = local
         .map(|p| p.weapon_id)
         .filter(|id| usize::from(*id) < WEAPONS.len())
         .unwrap_or(tbg_world_core::NO_WEAPON);
@@ -192,6 +193,7 @@ pub(in crate::game) fn update(
         open: state.open,
         selected_bag: state.active_bag,
         active,
+        reloading: local.is_some_and(|p| p.action == crate::game::sync::ACTION_RELOAD),
         carried_count: frame.inventory.as_ref().map_or(0, |bag| bag.carried_count),
         carried: frame
             .inventory
@@ -231,7 +233,7 @@ pub(in crate::game) fn update(
         &state,
         &frame,
         &catalog,
-        active,
+        (active, view.reloading),
         &entries,
     );
     previous.view = Some(view);

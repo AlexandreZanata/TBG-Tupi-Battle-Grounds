@@ -541,3 +541,20 @@ Diagnostic only, off by default: the system returns before drawing anything unti
 |---|---|---|---|---|
 | F8 collision lab over live entities (peer, parked mount, farmer, fauna, Pilot detour) | Colliders, margins, silhouettes, drift and Pilot inflation drawn as gizmo lines at ground level; 285 px lab panel under the minimap | Captures in `docs/evidence/media/origins-body-collision-audit/` | Pending | Pending (web phase deferred) |
 | F8 off (default) | No change to any screen | Unchanged | Pending | Pending (web phase deferred) |
+
+## Ancestral Frontier UI
+
+[Design system and scope](ANCESTRAL-FRONTIER.md) ·
+[Native validation and captures](../evidence/ANCESTRAL-FRONTIER-UI.md)
+
+| Case | Shared presentation and interaction | Linux reference | Windows |
+| --- | --- | --- | --- |
+| Configuration | A dark modal with side navigation, four direct graphics cards, persistent settings, visible close action and keyboard focus. | Graphics at 720p and 1080p. Audio and camera tabs, Low preference save and closing with Esc exercised at 720p. | Pending. |
+| Field HUD and cartography | Separate health and portrait cards, live experience, actual equipped weapon art, and a north-up minimap and full atlas with the existing region and navigation data. | Capital HUD and atlas observed at 720p and 1080p. Other regions and route execution pending. | Pending. |
+| Field dialogs and inventory | Common field surfaces and control hierarchy for city counters, inventory, mount views and explorer equipment. Merchandise uses white backing with larger icons for selected goods and recipe outputs. | Market purchase and barter panels, Forge recipes, and the satchel observed at 720p. Remaining counters and completed transactions pending. | Pending. |
+| From startup to world entry | Native home, account and first explorer setup share the same palette, typography and shipped preview assets. Existing account state and window actions determine each screen. | Home, sign-in and the unavailable-account state at 720p. Successful registration and first explorer setup pending. | Pending. |
+
+Capture the configuration tabs, account and explorer flow, counter scrolling
+and both map scales at 1280 × 720 and 1920 × 1080. Compare the same locale,
+aspect ratio, effective graphics profile and authoritative scenario across
+the native targets. Record more sizes if wrapping or layout differs.

@@ -1,6 +1,7 @@
 //! Region-defined travel pins project clickable icons and localized labels onto each chart.
 
 use super::{MapScale, MapSketch, TacticalMap, icons::MapIcons, layout::Sheet, window_bounds};
+use crate::frontier_ui::{self, DEEP};
 use crate::game::{GameCatalog, GameFrame, settings::SettingsState};
 use bevy::{prelude::*, ui::RelativeCursorPosition};
 
@@ -64,6 +65,7 @@ pub(in crate::game) fn populate(
                         } else {
                             UiRect::ZERO
                         },
+                        border_radius: frontier_ui::small_radius(),
                         display: Display::None,
                         ..default()
                     },
@@ -75,7 +77,7 @@ pub(in crate::game) fn populate(
             if full && !place.service {
                 commands
                     .entity(pin)
-                    .insert(BackgroundColor(Color::srgba(0.055, 0.077, 0.063, 0.94)));
+                    .insert(BackgroundColor(DEEP.with_alpha(0.94)));
             }
             let size = if full { 24. } else { 17. };
             commands.spawn((
@@ -102,11 +104,7 @@ pub(in crate::game) fn populate(
                     } else {
                         Node::default()
                     },
-                    BackgroundColor(if place.service {
-                        Color::srgb(0.055, 0.077, 0.063)
-                    } else {
-                        Color::NONE
-                    }),
+                    BackgroundColor(if place.service { DEEP } else { Color::NONE }),
                     if place.service {
                         Visibility::Hidden
                     } else {
@@ -196,7 +194,13 @@ pub(in crate::game) fn update(
             } else {
                 -50.
             };
-            transform.set_if_neq(UiTransform::from_xy(percent(align), percent(-112.)));
+            // Labels at the right edge align inward, one line above labels near the centre.
+            let height = if pos.x > 0.62 && pos.y > 0.14 {
+                -210.
+            } else {
+                -112.
+            };
+            transform.set_if_neq(UiTransform::from_xy(percent(align), percent(height)));
         }
         for child in children.iter() {
             if let Ok((mut label, mut visibility, mut label_node)) = labels.get_mut(child) {

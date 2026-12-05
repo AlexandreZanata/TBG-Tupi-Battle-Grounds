@@ -4,7 +4,7 @@
 use super::{GearButton, GearUi, compare, text};
 use crate::game::{
     GameCatalog, GameFrame, city,
-    counter_kit::{BAD, CARD, GOLD, GOOD, INK, MUTED, PAPER, Ui},
+    counter_kit::{BAD, CARD, GOLD, GOOD, MUTED, PAPER, Ui},
     hunter_bag::{item_icon, item_title, tr},
     i18n::{Locale, UiFont},
 };
@@ -93,7 +93,7 @@ fn slot_card(ui: &mut Ui, parent: Entity, mount: &MountLoadout, slot: u8, pendin
         return;
     };
     let row = ui.row(card, 4.);
-    ui.image(row, item_icon(&piece.item_id), 26.);
+    ui.trade_image(row, item_icon(&piece.item_id), 44., 3.);
     ui.label(row, title(l, piece), 11.5, PAPER);
     wear(ui, card, piece.durability, piece.max_durability);
     let action = (!pending).then_some(GearButton::Unequip(slot));
@@ -186,7 +186,7 @@ fn bag(ui: &mut Ui, parent: Entity, state: &GearUi, view: &GearView) {
         let on = state.piece == Some(card.instance);
         let line = ui.line(parent, GearButton::Piece(i as u8), on);
         let left = ui.row(line, 6.);
-        ui.image(left, item_icon(&card.item_id), 28.);
+        ui.trade_image(left, item_icon(&card.item_id), 52., 4.);
         let names = ui.col(left, 1., Val::Auto);
         ui.label(names, title(l, card), 12.5, PAPER);
         let what = format!(
@@ -224,37 +224,21 @@ pub(super) fn paint(
         assets,
         l,
     };
-    let panel = ui.node(
-        root,
-        Node {
-            width: px(900),
-            max_width: vw(94.),
-            margin: UiRect::top(px(60)),
-            padding: UiRect::all(px(16)),
-            row_gap: px(10),
-            border: UiRect::all(px(1)),
-            flex_direction: FlexDirection::Column,
-            ..default()
-        },
-        INK,
-    );
-    let heading = ui.row(panel, 10.);
+    let panel = crate::game::counter_kit::dialog(ui.cmd, root, 930., 68.);
+    let header = ui.header(panel);
+    let heading = ui.row(header, 10.);
     ui.image(heading, "ui/map_icons/mount_stable.png", 30.);
     let names = ui.col(heading, 1., Val::Auto);
-    ui.label(
+    ui.title(
         names,
-        tr(
-            l,
-            "Casa da Montaria  ·  Equipamentos",
-            "Mount Stable  ·  Gear",
-        ),
-        21.,
-        GOLD,
+        tr(l, "Casa da Montaria · Equipamentos", "Mount Stable · Gear"),
     );
     let who = context.building(game).map_or_else(String::new, |s| {
         format!("{}  ·  {}", s.npc.name, city::panel_text(l, &s.npc.role))
     });
-    ui.label(names, who, 12., MUTED);
+    ui.label(names, who, 13., MUTED);
+    ui.close(header);
+    let panel = crate::game::counter_kit::dialog_body(ui.cmd, root, panel);
     let Some(view) = frame.gear.as_deref() else {
         ui.label(
             panel,

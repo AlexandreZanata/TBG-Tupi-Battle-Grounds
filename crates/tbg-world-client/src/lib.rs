@@ -6,6 +6,7 @@ pub mod assets;
 pub(crate) mod desktop_update;
 pub(crate) mod diagnostics;
 pub mod display;
+pub(crate) mod frontier_ui;
 pub mod game;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod io_pool;

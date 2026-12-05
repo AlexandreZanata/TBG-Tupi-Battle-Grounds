@@ -13,6 +13,13 @@ The bundled Battleground font subsets and their upstream attribution/license
 are described in `assets/fonts/OFL.txt`; that OFL text ships in native assets.
 Do not substitute OS fonts when comparing desktop packages.
 
+## TBG Origins interface typography
+
+Liberation Sans Regular and Liberation Serif Bold come from Liberation Fonts
+2.1.5. The unmodified TTFs ship as `assets/ui/fonts/ui_sans.ttf` and
+`assets/ui/fonts/ui_title.ttf` under the SIL Open Font License 1.1.
+[Copyright and license notice](assets/ui/fonts/OFL-Liberation.txt)
+
 ## TBG Origins game audio
 
 The shipped comparison baseline contains sound effects and ambience built by the previous Audio Factory

@@ -43,7 +43,7 @@ pub(super) fn setup(commands: &mut Commands, parent: Entity, icons: &MapIcons) {
         commands.spawn((
             LegendText(pt, en),
             Text::new(en),
-            TextFont::from_font_size(12.),
+            TextFont::from_font_size(13.),
             TextColor(crate::game::hud::theme::TEXT_IVORY),
             ChildOf(row),
         ));

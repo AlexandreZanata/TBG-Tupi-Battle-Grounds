@@ -69,7 +69,7 @@ impl MapScale {
 
     fn extent(self) -> f32 {
         match self {
-            Self::Mini => 202.,
+            Self::Mini => 242.,
             Self::Full => 438.,
         }
     }

@@ -1,4 +1,4 @@
-//! Sleek, discreet Dino Storm-inspired frontier HUD façade (`ADR-0030`).
+//! Ancestral Frontier HUD for vital signs, local equipment and target feedback.
 
 mod crest;
 mod crest_layout;
@@ -46,12 +46,12 @@ pub(super) fn setup(
     commands.insert_resource(HudWeaponIcons(weapon_icons));
 
     let locale = settings.active_locale();
-    spawn_crest(&mut commands, initial_icon, locale, &asset_server);
-    spawn_controls_drawer(&mut commands, locale, &asset_server);
-    spawn_target_plate(&mut commands);
+    let crest = spawn_crest(&mut commands, initial_icon, locale, &asset_server);
+    spawn_controls_drawer(&mut commands, locale, crest);
+    spawn_target_plate(&mut commands, &asset_server);
 }
 
-/// Update top-left Dino Storm crest, active weapon gauge, and top-center target plate.
+/// Update the top-left unit frames, active weapon gauge, and top-center target plate.
 #[allow(clippy::too_many_arguments)]
 pub(super) fn update(
     frame: Res<GameFrame>,
