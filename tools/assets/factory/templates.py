@@ -864,6 +864,10 @@ TEMPLATES[identity_family.MODULE_TEMPLATE] = {
     "markers": {},
     "aabb": None,
     "attach": {"mode": "skinned", "rigs": [humanoid_family.RIG]},
+    # Proposed (ART-016): a module carries the hair atlas and the fur tile as two materials, and the fur
+    # layers of scalps, beards, locks and tails need more triangles than other equipment.
+    "budget": {"triangles": [identity_family.MODULE_TRIANGLES, identity_family.MODULE_LOD1_TRIANGLES, 150, 50],
+               "materials": 2, "primitives": 2, "asset_bytes": 6291456},
 }
 
 # Explorer Outpost modular frontier settlement kit (ADR-0029): static

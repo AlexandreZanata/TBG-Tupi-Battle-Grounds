@@ -298,35 +298,35 @@
   ]
  },
  "characters/identity_human/lod0.glb": {
-  "file": "2ddd6c45e6411493f91a4065.png",
-  "recipe": "c597f4883fd6ecdc7c3aa4bbae1a418dc1845b0c7b0394a52f131812cfbb61a4",
+  "file": "f1f0fae24c8a12a1ac25bdaa.png",
+  "recipe": "de823b1fcf9eae0e1f731245348707f062d78748658273104b26604f34c8c5bc",
   "textures": [
    {
     "height": 1024,
     "index": 0,
     "role": "normal",
-    "stamp": 959361700,
+    "stamp": 3304622671,
     "width": 2048
    },
    {
     "height": 1024,
     "index": 1,
     "role": "orm",
-    "stamp": 3581717827,
+    "stamp": 2880646090,
     "width": 2048
    },
    {
     "height": 1024,
     "index": 2,
     "role": "albedo",
-    "stamp": 4092030219,
+    "stamp": 1270541354,
     "width": 2048
    }
   ]
  },
  "characters/identity_human/lod1.glb": {
-  "file": "069604a95cf22859ecae6574.png",
-  "recipe": "0d11475140e86d1002203abef47cae41a631b9eb1a600f8bef057a04b288183c",
+  "file": "b0b5e00c9b2bbe8681fb1af0.png",
+  "recipe": "5bf8b11d4cafc12018d84ec0daf0f4482ad422f158caf6c4b5b83863a2a3dcf4",
   "textures": [
    {
     "height": 256,
@@ -339,14 +339,14 @@
     "height": 256,
     "index": 1,
     "role": "orm",
-    "stamp": 2919244238,
+    "stamp": 4029223826,
     "width": 512
    },
    {
     "height": 256,
     "index": 2,
     "role": "albedo",
-    "stamp": 2099664327,
+    "stamp": 1170038108,
     "width": 512
    }
   ]
@@ -10010,808 +10010,976 @@
   ]
  },
  "equipment/identity_beard_braided/lod0.glb": {
-  "file": "2b979e1beed5b235e67c88f2.png",
-  "recipe": "6648b55106a76d52e72657489245e748966e8c07115192d0d88dbdfe14285b19",
+  "file": "8d9b7bd6ca3cf1713d18e68d.png",
+  "recipe": "639d431deb4315a6992378fc2ed942b6a4a6d5efaacc1eef4b2d8a6f6e10d62e",
   "textures": [
    {
-    "height": 256,
+    "height": 1024,
     "index": 0,
     "role": "cutout",
-    "stamp": 3065350692,
-    "width": 256
+    "stamp": 3617940543,
+    "width": 1024
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "cutout",
+    "stamp": 4207618392,
+    "width": 512
    }
   ]
  },
  "equipment/identity_beard_braided/lod1.glb": {
-  "file": "2b979e1beed5b235e67c88f2.png",
-  "recipe": "6648b55106a76d52e72657489245e748966e8c07115192d0d88dbdfe14285b19",
+  "file": "8d9b7bd6ca3cf1713d18e68d.png",
+  "recipe": "639d431deb4315a6992378fc2ed942b6a4a6d5efaacc1eef4b2d8a6f6e10d62e",
   "textures": [
    {
-    "height": 256,
+    "height": 1024,
     "index": 0,
     "role": "cutout",
-    "stamp": 3065350692,
-    "width": 256
+    "stamp": 3617940543,
+    "width": 1024
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "cutout",
+    "stamp": 4207618392,
+    "width": 512
    }
   ]
  },
  "equipment/identity_beard_chin_strap/lod0.glb": {
-  "file": "7ce298cbb0a986dd2751fda6.png",
-  "recipe": "94524704f6f196942ba4794faf3bd7dcb4cef263069f9099bf58481cb63056f5",
+  "file": "1c530d12061d12b185eb89ad.png",
+  "recipe": "725ba9e73a6881d518172063eeb557f4856920b0c85764d2043f80b10c4c24d0",
   "textures": [
    {
-    "height": 256,
+    "height": 512,
     "index": 0,
     "role": "cutout",
-    "stamp": 4274198201,
-    "width": 256
+    "stamp": 2271630440,
+    "width": 512
    }
   ]
  },
  "equipment/identity_beard_chin_strap/lod1.glb": {
-  "file": "7ce298cbb0a986dd2751fda6.png",
-  "recipe": "94524704f6f196942ba4794faf3bd7dcb4cef263069f9099bf58481cb63056f5",
+  "file": "1c530d12061d12b185eb89ad.png",
+  "recipe": "725ba9e73a6881d518172063eeb557f4856920b0c85764d2043f80b10c4c24d0",
   "textures": [
    {
-    "height": 256,
+    "height": 512,
     "index": 0,
     "role": "cutout",
-    "stamp": 4274198201,
-    "width": 256
+    "stamp": 2271630440,
+    "width": 512
    }
   ]
  },
  "equipment/identity_beard_full/lod0.glb": {
-  "file": "c7aefddefbc9e8671752d16e.png",
-  "recipe": "2acd5935128e71e58dcc1bc2d613e231142f3f4e910380b22c84c6231aa54d70",
+  "file": "b36119993bf4ec6a935c7bbc.png",
+  "recipe": "bbe2809f142a4a045ce666fbffdd25e939127a4b906ca822f78b1dddfd45b54d",
   "textures": [
    {
-    "height": 256,
+    "height": 512,
     "index": 0,
     "role": "cutout",
-    "stamp": 2110341864,
-    "width": 256
+    "stamp": 297576316,
+    "width": 512
    }
   ]
  },
  "equipment/identity_beard_full/lod1.glb": {
-  "file": "c7aefddefbc9e8671752d16e.png",
-  "recipe": "2acd5935128e71e58dcc1bc2d613e231142f3f4e910380b22c84c6231aa54d70",
+  "file": "b36119993bf4ec6a935c7bbc.png",
+  "recipe": "bbe2809f142a4a045ce666fbffdd25e939127a4b906ca822f78b1dddfd45b54d",
   "textures": [
    {
-    "height": 256,
+    "height": 512,
     "index": 0,
     "role": "cutout",
-    "stamp": 2110341864,
-    "width": 256
+    "stamp": 297576316,
+    "width": 512
    }
   ]
  },
  "equipment/identity_beard_goatee/lod0.glb": {
-  "file": "0a839810a3935c16954b3d2e.png",
-  "recipe": "c50c0f193c27cb4b27bf4872a5b73d19b6012f5057d65d1943aa5acfced37e23",
+  "file": "d3fedff4445a3986e719c330.png",
+  "recipe": "85ec9927374ef5594268fafc098c1aeb255e20dffa5cea5a38771f4a84efa19f",
   "textures": [
    {
-    "height": 256,
+    "height": 512,
     "index": 0,
     "role": "cutout",
-    "stamp": 614342750,
-    "width": 256
+    "stamp": 2832581167,
+    "width": 512
    }
   ]
  },
  "equipment/identity_beard_goatee/lod1.glb": {
-  "file": "0a839810a3935c16954b3d2e.png",
-  "recipe": "c50c0f193c27cb4b27bf4872a5b73d19b6012f5057d65d1943aa5acfced37e23",
+  "file": "d3fedff4445a3986e719c330.png",
+  "recipe": "85ec9927374ef5594268fafc098c1aeb255e20dffa5cea5a38771f4a84efa19f",
   "textures": [
    {
-    "height": 256,
+    "height": 512,
     "index": 0,
     "role": "cutout",
-    "stamp": 614342750,
-    "width": 256
+    "stamp": 2832581167,
+    "width": 512
    }
   ]
  },
  "equipment/identity_beard_long/lod0.glb": {
-  "file": "6c8a95ab570612a68c9382c6.png",
-  "recipe": "edc022c5c15410dd14211efdb24e310e28e7058edef6b3a74b6306697665bfc8",
+  "file": "95a3df01cda15a8f7881f30e.png",
+  "recipe": "cc700acf0669527d145d811484b1f20163a5339202549b86cea5bb27a8353f08",
   "textures": [
    {
-    "height": 256,
+    "height": 1024,
     "index": 0,
     "role": "cutout",
-    "stamp": 3277747165,
-    "width": 256
+    "stamp": 1068300581,
+    "width": 1024
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "cutout",
+    "stamp": 2982974804,
+    "width": 512
    }
   ]
  },
  "equipment/identity_beard_long/lod1.glb": {
-  "file": "6c8a95ab570612a68c9382c6.png",
-  "recipe": "edc022c5c15410dd14211efdb24e310e28e7058edef6b3a74b6306697665bfc8",
+  "file": "95a3df01cda15a8f7881f30e.png",
+  "recipe": "cc700acf0669527d145d811484b1f20163a5339202549b86cea5bb27a8353f08",
   "textures": [
    {
-    "height": 256,
+    "height": 1024,
     "index": 0,
     "role": "cutout",
-    "stamp": 3277747165,
-    "width": 256
+    "stamp": 1068300581,
+    "width": 1024
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "cutout",
+    "stamp": 2982974804,
+    "width": 512
    }
   ]
  },
  "equipment/identity_beard_mustache/lod0.glb": {
-  "file": "54bd7a10aaf0d40aa7203668.png",
-  "recipe": "17dd30a1626b00be2396d5eec8b69e27d2931a2916a7ea4cb661d18e89d4e71a",
+  "file": "1091276e9140edcc942902a3.png",
+  "recipe": "3abf4bd1db25e48680300bb0b1fc24db712ecc3f8562374d35bde707adc6c214",
   "textures": [
    {
-    "height": 256,
+    "height": 512,
     "index": 0,
     "role": "cutout",
-    "stamp": 283398215,
-    "width": 256
+    "stamp": 715350287,
+    "width": 512
    }
   ]
  },
  "equipment/identity_beard_mustache/lod1.glb": {
-  "file": "54bd7a10aaf0d40aa7203668.png",
-  "recipe": "17dd30a1626b00be2396d5eec8b69e27d2931a2916a7ea4cb661d18e89d4e71a",
+  "file": "1091276e9140edcc942902a3.png",
+  "recipe": "3abf4bd1db25e48680300bb0b1fc24db712ecc3f8562374d35bde707adc6c214",
   "textures": [
    {
-    "height": 256,
+    "height": 512,
     "index": 0,
     "role": "cutout",
-    "stamp": 283398215,
-    "width": 256
+    "stamp": 715350287,
+    "width": 512
    }
   ]
  },
  "equipment/identity_beard_mustache_chin/lod0.glb": {
-  "file": "ea925fdd4867fbc25bc755c9.png",
-  "recipe": "2880ce2a92738da3e647aa2ed553ed0bcfa6f278d22154383c10dc97e1427dfa",
+  "file": "6f2df2f99ce06bec9c21c534.png",
+  "recipe": "8cd716a1714d4e02151e2134e90615c57f0de47fcb5119c97712cae8ffdc3869",
   "textures": [
    {
-    "height": 256,
+    "height": 512,
     "index": 0,
     "role": "cutout",
-    "stamp": 2679884291,
-    "width": 256
+    "stamp": 2432330614,
+    "width": 512
    }
   ]
  },
  "equipment/identity_beard_mustache_chin/lod1.glb": {
-  "file": "ea925fdd4867fbc25bc755c9.png",
-  "recipe": "2880ce2a92738da3e647aa2ed553ed0bcfa6f278d22154383c10dc97e1427dfa",
+  "file": "6f2df2f99ce06bec9c21c534.png",
+  "recipe": "8cd716a1714d4e02151e2134e90615c57f0de47fcb5119c97712cae8ffdc3869",
   "textures": [
    {
-    "height": 256,
+    "height": 512,
     "index": 0,
     "role": "cutout",
-    "stamp": 2679884291,
-    "width": 256
+    "stamp": 2432330614,
+    "width": 512
    }
   ]
  },
  "equipment/identity_beard_short_boxed/lod0.glb": {
-  "file": "9cb7827af437fae506774ace.png",
-  "recipe": "20fab72d7f0360024f2eb42b94d137fde4f49c26681929aa7a30d5f40a4a5fc8",
+  "file": "7dc664aff17eaaa97def5a48.png",
+  "recipe": "6e25a16a25bd8dbeafd308ca8b1168b4a8953af62cec0eadf484e136f69b0c43",
   "textures": [
    {
-    "height": 256,
+    "height": 512,
     "index": 0,
     "role": "cutout",
-    "stamp": 1739227337,
-    "width": 256
+    "stamp": 4269938537,
+    "width": 512
    }
   ]
  },
  "equipment/identity_beard_short_boxed/lod1.glb": {
-  "file": "9cb7827af437fae506774ace.png",
-  "recipe": "20fab72d7f0360024f2eb42b94d137fde4f49c26681929aa7a30d5f40a4a5fc8",
+  "file": "7dc664aff17eaaa97def5a48.png",
+  "recipe": "6e25a16a25bd8dbeafd308ca8b1168b4a8953af62cec0eadf484e136f69b0c43",
   "textures": [
    {
-    "height": 256,
+    "height": 512,
     "index": 0,
     "role": "cutout",
-    "stamp": 1739227337,
-    "width": 256
+    "stamp": 4269938537,
+    "width": 512
    }
   ]
  },
  "equipment/identity_beard_sideburns/lod0.glb": {
-  "file": "a45668d7dea9a194a893b5da.png",
-  "recipe": "027d00bd837acb24acf4b4661f367f7df6042de6f61b00e309f370cbdcd33263",
+  "file": "aacfeefc10c8f3b376cccec7.png",
+  "recipe": "e7e31eb398dcf0758fcc3616b1d5529e356d584e554a9c179e28325ae5e51ff7",
   "textures": [
    {
-    "height": 256,
+    "height": 512,
     "index": 0,
     "role": "cutout",
-    "stamp": 2776279829,
-    "width": 256
+    "stamp": 2508113771,
+    "width": 512
    }
   ]
  },
  "equipment/identity_beard_sideburns/lod1.glb": {
-  "file": "a45668d7dea9a194a893b5da.png",
-  "recipe": "027d00bd837acb24acf4b4661f367f7df6042de6f61b00e309f370cbdcd33263",
+  "file": "aacfeefc10c8f3b376cccec7.png",
+  "recipe": "e7e31eb398dcf0758fcc3616b1d5529e356d584e554a9c179e28325ae5e51ff7",
   "textures": [
    {
-    "height": 256,
+    "height": 512,
     "index": 0,
     "role": "cutout",
-    "stamp": 2776279829,
-    "width": 256
+    "stamp": 2508113771,
+    "width": 512
    }
   ]
  },
  "equipment/identity_hair_coily_crown/lod0.glb": {
-  "file": "6ed64b4253bbd1ebfbee8640.png",
-  "recipe": "55dd59b767460a69ddffd57592cbd83b9681958fee116ebd76ff37f524fc29df",
+  "file": "3d69b9cd2a9a2433697355f0.png",
+  "recipe": "f75d8a859f56c0f18d0d2074b5d40fa9e5f07aeea4c06e3b8a3c507193afbb10",
   "textures": [
    {
-    "height": 256,
+    "height": 1024,
     "index": 0,
     "role": "cutout",
-    "stamp": 4289151969,
-    "width": 256
+    "stamp": 3839824274,
+    "width": 1024
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "cutout",
+    "stamp": 1314817364,
+    "width": 512
    }
   ]
  },
  "equipment/identity_hair_coily_crown/lod1.glb": {
-  "file": "6ed64b4253bbd1ebfbee8640.png",
-  "recipe": "55dd59b767460a69ddffd57592cbd83b9681958fee116ebd76ff37f524fc29df",
+  "file": "9926045f40694fcf42e901c4.png",
+  "recipe": "e6c4863fc3342bd061ae529fefae23cd50d9b7dcf2cf5c8e2b00127d17ad16ae",
   "textures": [
    {
-    "height": 256,
+    "height": 1024,
     "index": 0,
     "role": "cutout",
-    "stamp": 4289151969,
-    "width": 256
+    "stamp": 3839824274,
+    "width": 1024
    }
   ]
  },
  "equipment/identity_hair_half_tied/lod0.glb": {
-  "file": "e91cece86b9c48119b0a4a6c.png",
-  "recipe": "f3e99983d0ded5c41e1ea37e46fbd667c5f5a559421cef7f729d8cc7495dcd88",
+  "file": "65354057af84fe80a0f84603.png",
+  "recipe": "69587a30a369d6af5d32b8a6c237ab14846ccbfd517b404459b84c3c76c98475",
   "textures": [
    {
-    "height": 256,
+    "height": 1024,
     "index": 0,
     "role": "cutout",
-    "stamp": 1055993242,
-    "width": 256
+    "stamp": 2053464520,
+    "width": 1024
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "cutout",
+    "stamp": 1890249951,
+    "width": 512
    }
   ]
  },
  "equipment/identity_hair_half_tied/lod1.glb": {
-  "file": "e91cece86b9c48119b0a4a6c.png",
-  "recipe": "f3e99983d0ded5c41e1ea37e46fbd667c5f5a559421cef7f729d8cc7495dcd88",
+  "file": "2e3ebaf787d6e068cb96a6c0.png",
+  "recipe": "f25d619df7ae4b056646190657a7ff7c834623620000208bcdb27de79ef96215",
   "textures": [
    {
-    "height": 256,
+    "height": 1024,
     "index": 0,
     "role": "cutout",
-    "stamp": 1055993242,
-    "width": 256
+    "stamp": 2053464520,
+    "width": 1024
    }
   ]
  },
  "equipment/identity_hair_leather_wrapped_tail/lod0.glb": {
-  "file": "9293de7f550d175dbbb7afbe.png",
-  "recipe": "baccd6edbfeb5357753d596ef6e09ed5cef5caba0828074dcb9466e84cf7a390",
+  "file": "05253518f2d82681a86f2ad6.png",
+  "recipe": "fca01b86ef3365602a5d4e0fec652d2c75d6ff69ef866a7cf008457a8222e7d0",
   "textures": [
    {
-    "height": 256,
+    "height": 1024,
     "index": 0,
     "role": "cutout",
-    "stamp": 2754083595,
-    "width": 256
+    "stamp": 2298850801,
+    "width": 1024
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "cutout",
+    "stamp": 3787559066,
+    "width": 512
    }
   ]
  },
  "equipment/identity_hair_leather_wrapped_tail/lod1.glb": {
-  "file": "9293de7f550d175dbbb7afbe.png",
-  "recipe": "baccd6edbfeb5357753d596ef6e09ed5cef5caba0828074dcb9466e84cf7a390",
+  "file": "689b63e809d1dbfa660309ba.png",
+  "recipe": "8a59070c3c95e5501c098bfab55ee74d93b85f10a6ae4938fdf75b3349554632",
   "textures": [
    {
-    "height": 256,
+    "height": 1024,
     "index": 0,
     "role": "cutout",
-    "stamp": 2754083595,
-    "width": 256
+    "stamp": 2298850801,
+    "width": 1024
    }
   ]
  },
  "equipment/identity_hair_locs/lod0.glb": {
-  "file": "59f659597397835671ecd375.png",
-  "recipe": "7749cad7a622f0fff78fdaa68a29878b2f2c1f593e67662ea85f0c8db3112d13",
+  "file": "a32fbac088e87902cef6503e.png",
+  "recipe": "703ed17d6830fd5e09b38811f509d51f7a1ff1ef4542b5188fe94736ce6e7189",
   "textures": [
    {
-    "height": 256,
+    "height": 1024,
     "index": 0,
     "role": "cutout",
-    "stamp": 1045461689,
-    "width": 256
+    "stamp": 1145151778,
+    "width": 1024
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "cutout",
+    "stamp": 1572815321,
+    "width": 512
    }
   ]
  },
  "equipment/identity_hair_locs/lod1.glb": {
-  "file": "59f659597397835671ecd375.png",
-  "recipe": "7749cad7a622f0fff78fdaa68a29878b2f2c1f593e67662ea85f0c8db3112d13",
+  "file": "eaf6d167d37b0bf556808b6e.png",
+  "recipe": "bc966efdff94debd6d6f0479accaf54232ed7205ca3ed1a50f106689ffbf0a6b",
   "textures": [
    {
-    "height": 256,
+    "height": 1024,
     "index": 0,
     "role": "cutout",
-    "stamp": 1045461689,
-    "width": 256
+    "stamp": 1145151778,
+    "width": 1024
    }
   ]
  },
  "equipment/identity_hair_long_curls/lod0.glb": {
-  "file": "d1230868a889a63373a00519.png",
-  "recipe": "10de00fb86f5f54dca592f05080e03b2e2b1eba7781e3ed84af8c952dfd95f46",
+  "file": "e1dbf97344e9cb2ce6d56068.png",
+  "recipe": "d355def2b02650eb5403977e949a6cc7e962943875d5fb7b387152da8f2edfdd",
   "textures": [
    {
-    "height": 256,
+    "height": 1024,
     "index": 0,
     "role": "cutout",
-    "stamp": 2053814410,
-    "width": 256
+    "stamp": 1005292195,
+    "width": 1024
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "cutout",
+    "stamp": 3994024025,
+    "width": 512
    }
   ]
  },
  "equipment/identity_hair_long_curls/lod1.glb": {
-  "file": "d1230868a889a63373a00519.png",
-  "recipe": "10de00fb86f5f54dca592f05080e03b2e2b1eba7781e3ed84af8c952dfd95f46",
+  "file": "1135799da70ecea0d56eb9d6.png",
+  "recipe": "558d884a36ac9532c0f1aa59cb333e15ec99305426f8ce9e77c3e5adebcfaa36",
   "textures": [
    {
-    "height": 256,
+    "height": 1024,
     "index": 0,
     "role": "cutout",
-    "stamp": 2053814410,
-    "width": 256
+    "stamp": 1005292195,
+    "width": 1024
    }
   ]
  },
  "equipment/identity_hair_long_straight/lod0.glb": {
-  "file": "c0ce5e4790779716fd99a39e.png",
-  "recipe": "b8007b4bedf376893be8e7149e11b0e75aa7f8273d9e17f78dff2cea83ae4581",
+  "file": "b3585c640ac8ce1e0cfc6ae1.png",
+  "recipe": "39ba3f30664e865ecaba54f962f4ae47badf4be8988ccecf7b07abaa9c84ab6d",
   "textures": [
    {
-    "height": 256,
+    "height": 1024,
     "index": 0,
     "role": "cutout",
-    "stamp": 4041500201,
-    "width": 256
+    "stamp": 279395932,
+    "width": 1024
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "cutout",
+    "stamp": 2236279893,
+    "width": 512
    }
   ]
  },
  "equipment/identity_hair_long_straight/lod1.glb": {
-  "file": "c0ce5e4790779716fd99a39e.png",
-  "recipe": "b8007b4bedf376893be8e7149e11b0e75aa7f8273d9e17f78dff2cea83ae4581",
+  "file": "178eaa6b6d8c1d45d51c5264.png",
+  "recipe": "9626efe39c8570d1d979b445b7ce8a4ea2fe12741484b95ad42ac3220ebeb70b",
   "textures": [
    {
-    "height": 256,
+    "height": 1024,
     "index": 0,
     "role": "cutout",
-    "stamp": 4041500201,
-    "width": 256
+    "stamp": 279395932,
+    "width": 1024
    }
   ]
  },
  "equipment/identity_hair_long_waves/lod0.glb": {
-  "file": "2afb75d84961790ff0599789.png",
-  "recipe": "17eb814dc7bf74457b5a9304ff5e3ab1aa28ac8ed1842e87f456f5627f25b871",
+  "file": "666f06cf6ecb8ec1291d549f.png",
+  "recipe": "c2d9a1a8ce32e0748f38bd7167b668c1c1cb17fc4fe85ee42cfb9974ed43793a",
   "textures": [
    {
-    "height": 256,
+    "height": 1024,
     "index": 0,
     "role": "cutout",
-    "stamp": 3714946263,
-    "width": 256
+    "stamp": 2916489743,
+    "width": 1024
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "cutout",
+    "stamp": 1562833719,
+    "width": 512
    }
   ]
  },
  "equipment/identity_hair_long_waves/lod1.glb": {
-  "file": "2afb75d84961790ff0599789.png",
-  "recipe": "17eb814dc7bf74457b5a9304ff5e3ab1aa28ac8ed1842e87f456f5627f25b871",
+  "file": "843019b7e6d91ff572eeba2b.png",
+  "recipe": "0ef48191af5c16b8c4ed4a2a7fbd49fd00256425ed757ad4069a638983414202",
   "textures": [
    {
-    "height": 256,
+    "height": 1024,
     "index": 0,
     "role": "cutout",
-    "stamp": 3714946263,
-    "width": 256
+    "stamp": 2916489743,
+    "width": 1024
    }
   ]
  },
  "equipment/identity_hair_low_bun/lod0.glb": {
-  "file": "21820a53f8b6d5215fd4f554.png",
-  "recipe": "189153c0f98163378f446c2caa39f7ce761bea209a2a7ffe2a34d9bd528e6021",
+  "file": "ed1a964b47adddfac9dfbcf1.png",
+  "recipe": "8cecd27abcf75b84afeff66f6169f09d5dd547adecb231eaa91f8009f534a639",
   "textures": [
    {
-    "height": 256,
+    "height": 1024,
     "index": 0,
     "role": "cutout",
-    "stamp": 3845744542,
-    "width": 256
+    "stamp": 48887038,
+    "width": 1024
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "cutout",
+    "stamp": 2778764561,
+    "width": 512
    }
   ]
  },
  "equipment/identity_hair_low_bun/lod1.glb": {
-  "file": "21820a53f8b6d5215fd4f554.png",
-  "recipe": "189153c0f98163378f446c2caa39f7ce761bea209a2a7ffe2a34d9bd528e6021",
+  "file": "9e9c429ce42ef922171745e5.png",
+  "recipe": "be3891a03e8ff7c4a26f8785bf77fa8cb78d65185961d0bfc04dc0a9a1eb4986",
   "textures": [
    {
-    "height": 256,
+    "height": 1024,
     "index": 0,
     "role": "cutout",
-    "stamp": 3845744542,
-    "width": 256
+    "stamp": 48887038,
+    "width": 1024
    }
   ]
  },
  "equipment/identity_hair_ponytail/lod0.glb": {
-  "file": "063a81017fb69916fa74663e.png",
-  "recipe": "431dc5681848dedddb7bc84bb6d9259ed98c1e51147fcf1d4c09f1f30dfeb046",
+  "file": "87e1dd4a4b324712a1bb8859.png",
+  "recipe": "479698c5c53118b584c74375a81f55f16446921e5f274508b334e09aabf0fa70",
   "textures": [
    {
-    "height": 256,
+    "height": 1024,
     "index": 0,
     "role": "cutout",
-    "stamp": 3730151835,
-    "width": 256
+    "stamp": 2991300600,
+    "width": 1024
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "cutout",
+    "stamp": 1244786823,
+    "width": 512
    }
   ]
  },
  "equipment/identity_hair_ponytail/lod1.glb": {
-  "file": "063a81017fb69916fa74663e.png",
-  "recipe": "431dc5681848dedddb7bc84bb6d9259ed98c1e51147fcf1d4c09f1f30dfeb046",
+  "file": "db2ce225d8c76c2ddafa1db2.png",
+  "recipe": "83a3c05d5754142c864e66da3f818bf38f5c75cae73d048e8343b18eddbff427",
   "textures": [
    {
-    "height": 256,
+    "height": 1024,
     "index": 0,
     "role": "cutout",
-    "stamp": 3730151835,
-    "width": 256
+    "stamp": 2991300600,
+    "width": 1024
    }
   ]
  },
  "equipment/identity_hair_row_braids/lod0.glb": {
-  "file": "cebfc0103844be239bc1dbdf.png",
-  "recipe": "c0fe8d51852145f314798b7516882143339cfd10410e2aa0b477f34b9f8981bb",
+  "file": "9c983d1d1ae0c23fd6eb0776.png",
+  "recipe": "cdd66b096d77ebeb352da8556e9ec6d1dbe4249d97f21e9578b5a4dc492137ea",
   "textures": [
    {
-    "height": 256,
+    "height": 1024,
     "index": 0,
     "role": "cutout",
-    "stamp": 1781950208,
-    "width": 256
+    "stamp": 144485742,
+    "width": 1024
    }
   ]
  },
  "equipment/identity_hair_row_braids/lod1.glb": {
-  "file": "cebfc0103844be239bc1dbdf.png",
-  "recipe": "c0fe8d51852145f314798b7516882143339cfd10410e2aa0b477f34b9f8981bb",
+  "file": "9c983d1d1ae0c23fd6eb0776.png",
+  "recipe": "cdd66b096d77ebeb352da8556e9ec6d1dbe4249d97f21e9578b5a4dc492137ea",
   "textures": [
    {
-    "height": 256,
+    "height": 1024,
     "index": 0,
     "role": "cutout",
-    "stamp": 1781950208,
-    "width": 256
+    "stamp": 144485742,
+    "width": 1024
    }
   ]
  },
  "equipment/identity_hair_shaved_sides_braid/lod0.glb": {
-  "file": "d1507baf87eb53eed9c1ebba.png",
-  "recipe": "881c81b04f43a09bb4125f364b2b23088c5ab96f0f2e50f8f78e34dc2fadf3a2",
+  "file": "2d1922995d68dbffbd92c46f.png",
+  "recipe": "2610853b9777dab2d3452b3f99d30ebe467783ff52cf725bcc28ba1bfe1c3bd8",
   "textures": [
    {
-    "height": 256,
+    "height": 1024,
     "index": 0,
     "role": "cutout",
-    "stamp": 1106324424,
-    "width": 256
+    "stamp": 1728423673,
+    "width": 1024
    }
   ]
  },
  "equipment/identity_hair_shaved_sides_braid/lod1.glb": {
-  "file": "d1507baf87eb53eed9c1ebba.png",
-  "recipe": "881c81b04f43a09bb4125f364b2b23088c5ab96f0f2e50f8f78e34dc2fadf3a2",
+  "file": "2d1922995d68dbffbd92c46f.png",
+  "recipe": "2610853b9777dab2d3452b3f99d30ebe467783ff52cf725bcc28ba1bfe1c3bd8",
   "textures": [
    {
-    "height": 256,
+    "height": 1024,
     "index": 0,
     "role": "cutout",
-    "stamp": 1106324424,
-    "width": 256
+    "stamp": 1728423673,
+    "width": 1024
    }
   ]
  },
  "equipment/identity_hair_short_coils/lod0.glb": {
-  "file": "1f33d6753493a4aa2727b79f.png",
-  "recipe": "b2b29a7d23204810a728784b09d888a6e7b5bf390aa7f41d57ea8433a8f25ee3",
+  "file": "cf62ff1b7287064f7e8654fe.png",
+  "recipe": "54cccd6057fd8a19a184206045c8aba7af62c6d7641459112199b78fa949dcd9",
   "textures": [
    {
-    "height": 256,
+    "height": 1024,
     "index": 0,
     "role": "cutout",
-    "stamp": 1189029379,
-    "width": 256
+    "stamp": 159135426,
+    "width": 1024
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "cutout",
+    "stamp": 2201945179,
+    "width": 512
    }
   ]
  },
  "equipment/identity_hair_short_coils/lod1.glb": {
-  "file": "1f33d6753493a4aa2727b79f.png",
-  "recipe": "b2b29a7d23204810a728784b09d888a6e7b5bf390aa7f41d57ea8433a8f25ee3",
+  "file": "d6bc446444ad9d22a181d38d.png",
+  "recipe": "6573042378440039fedaf50e1c7178c08412ae1108cfa2353fea0cbe66e45537",
   "textures": [
    {
-    "height": 256,
+    "height": 1024,
     "index": 0,
     "role": "cutout",
-    "stamp": 1189029379,
-    "width": 256
+    "stamp": 159135426,
+    "width": 1024
    }
   ]
  },
  "equipment/identity_hair_short_crop/lod0.glb": {
-  "file": "0415ce1de27f84ca7cf5e188.png",
-  "recipe": "c3a30aaf88f1a4fdffeee61090a211f9bf5c765751ce0fd940362d3311d58681",
+  "file": "bd071483ab153d9dc46f10a3.png",
+  "recipe": "8e92225aaf50eb1ec70c081bdbd74856e555300e7920f0d1887b8a829ceec99d",
   "textures": [
    {
-    "height": 256,
+    "height": 1024,
     "index": 0,
     "role": "cutout",
-    "stamp": 103346625,
-    "width": 256
+    "stamp": 707244356,
+    "width": 1024
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "cutout",
+    "stamp": 2422908480,
+    "width": 512
    }
   ]
  },
  "equipment/identity_hair_short_crop/lod1.glb": {
-  "file": "0415ce1de27f84ca7cf5e188.png",
-  "recipe": "c3a30aaf88f1a4fdffeee61090a211f9bf5c765751ce0fd940362d3311d58681",
+  "file": "aa2aa92dd528769a30e5f4a5.png",
+  "recipe": "a7e6cb728b5d0d327dd3c68f9a39855951bd46b09ec45dbb32f95a982bd716b7",
   "textures": [
    {
-    "height": 256,
+    "height": 1024,
     "index": 0,
     "role": "cutout",
-    "stamp": 103346625,
-    "width": 256
+    "stamp": 707244356,
+    "width": 1024
    }
   ]
  },
  "equipment/identity_hair_short_curls/lod0.glb": {
-  "file": "73816e2b34fff745302bcc95.png",
-  "recipe": "d254b46a30ff8eb058e5c610139a417ae124e3b2403fe9ad526294853b88fed6",
+  "file": "b387bb5b8a9ae060c977c93f.png",
+  "recipe": "2b36ca8ab594ae456102a809b8ab8394420c0a8050658564a35a49599ba0b761",
   "textures": [
    {
-    "height": 256,
+    "height": 1024,
     "index": 0,
     "role": "cutout",
-    "stamp": 2365557100,
-    "width": 256
+    "stamp": 3105371932,
+    "width": 1024
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "cutout",
+    "stamp": 3922849246,
+    "width": 512
    }
   ]
  },
  "equipment/identity_hair_short_curls/lod1.glb": {
-  "file": "73816e2b34fff745302bcc95.png",
-  "recipe": "d254b46a30ff8eb058e5c610139a417ae124e3b2403fe9ad526294853b88fed6",
+  "file": "7da8cef04a0d50449bf3e0ff.png",
+  "recipe": "12164409d88622564efcba8d4a44eb3b63958a9a2490042e1f6aa9b8fc3a2891",
   "textures": [
    {
-    "height": 256,
+    "height": 1024,
     "index": 0,
     "role": "cutout",
-    "stamp": 2365557100,
-    "width": 256
+    "stamp": 3105371932,
+    "width": 1024
    }
   ]
  },
  "equipment/identity_hair_shoulder_straight/lod0.glb": {
-  "file": "8873e9c21ecec7d757522837.png",
-  "recipe": "67ac9b1b4cbf639da844aea157d6b32cd5b851b372f1cd03c1a4be0e4c645672",
+  "file": "3821a0ffcc1ec7a4b68a21a3.png",
+  "recipe": "b5aca2c14968a89e8798ab4c639fe85b163f2c63bf9dddaac65cc0370afc8016",
   "textures": [
    {
-    "height": 256,
+    "height": 1024,
     "index": 0,
     "role": "cutout",
-    "stamp": 2444844980,
-    "width": 256
+    "stamp": 2502362973,
+    "width": 1024
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "cutout",
+    "stamp": 1933543271,
+    "width": 512
    }
   ]
  },
  "equipment/identity_hair_shoulder_straight/lod1.glb": {
-  "file": "8873e9c21ecec7d757522837.png",
-  "recipe": "67ac9b1b4cbf639da844aea157d6b32cd5b851b372f1cd03c1a4be0e4c645672",
+  "file": "232a6dbbcf552ee80bba3de3.png",
+  "recipe": "2fe2dcf1919d1d2e3ed2af3f21b190b1256f6da2986ac99212c11b309a3d2353",
   "textures": [
    {
-    "height": 256,
+    "height": 1024,
     "index": 0,
     "role": "cutout",
-    "stamp": 2444844980,
-    "width": 256
+    "stamp": 2502362973,
+    "width": 1024
    }
   ]
  },
  "equipment/identity_hair_side_part/lod0.glb": {
-  "file": "29f82e5c89b1fd8d70d7b0b3.png",
-  "recipe": "166d4df3dde83fe931fc9fc0b748038738e2681fae5460bd01d55ddd6e9be98a",
+  "file": "b28575066538bdfb279261df.png",
+  "recipe": "aaec8bf06f1c9608f8e62679717edc7cc75bad6fa4c29ba65dbdbe2c223faebf",
   "textures": [
    {
-    "height": 256,
+    "height": 1024,
     "index": 0,
     "role": "cutout",
-    "stamp": 894757603,
-    "width": 256
+    "stamp": 2451483954,
+    "width": 1024
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "cutout",
+    "stamp": 3471136461,
+    "width": 512
    }
   ]
  },
  "equipment/identity_hair_side_part/lod1.glb": {
-  "file": "29f82e5c89b1fd8d70d7b0b3.png",
-  "recipe": "166d4df3dde83fe931fc9fc0b748038738e2681fae5460bd01d55ddd6e9be98a",
+  "file": "59c8de0467c55961b0375112.png",
+  "recipe": "54b023d8947d570dd10e3729db792ed42d9507d88cf8fc0e17f5ea9a881d5b01",
   "textures": [
    {
-    "height": 256,
+    "height": 1024,
     "index": 0,
     "role": "cutout",
-    "stamp": 894757603,
-    "width": 256
+    "stamp": 2451483954,
+    "width": 1024
    }
   ]
  },
  "equipment/identity_hair_single_braid/lod0.glb": {
-  "file": "5be10e7499ba7648662abd92.png",
-  "recipe": "ed09388eb5b96499752617ca3832bc77d4e8698a4311dd134c7a1992a0fc4190",
+  "file": "42d50f0f3646ffbdee15339a.png",
+  "recipe": "fbe0e9fa0da2addd47b760d5eda2f85f8ab1a3a0c70e843524fe10f283aaadfa",
   "textures": [
    {
-    "height": 256,
+    "height": 1024,
     "index": 0,
     "role": "cutout",
-    "stamp": 627353835,
-    "width": 256
+    "stamp": 266808235,
+    "width": 1024
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "cutout",
+    "stamp": 2125459466,
+    "width": 512
    }
   ]
  },
  "equipment/identity_hair_single_braid/lod1.glb": {
-  "file": "5be10e7499ba7648662abd92.png",
-  "recipe": "ed09388eb5b96499752617ca3832bc77d4e8698a4311dd134c7a1992a0fc4190",
+  "file": "b1c2b091431360d1e9401406.png",
+  "recipe": "15aa38e7928df6cdce82a396e9a3f7c3faae7b1475219af43f727b8b55a2ee1c",
   "textures": [
    {
-    "height": 256,
+    "height": 1024,
     "index": 0,
     "role": "cutout",
-    "stamp": 627353835,
-    "width": 256
+    "stamp": 266808235,
+    "width": 1024
    }
   ]
  },
  "equipment/identity_hair_swept_knot/lod0.glb": {
-  "file": "ed2871be7191b22ebfc1dc18.png",
-  "recipe": "932f28a096559a3f56772ecd248743cee9d9855d8eb1e3bbbe896a6f4c435be5",
+  "file": "f3019c89240279eb0fd32e3a.png",
+  "recipe": "8f771eb9882c60eac96afa20fbb62e5ef9635f51a4a0ee04f8c45c87071d5db2",
   "textures": [
    {
-    "height": 256,
+    "height": 1024,
     "index": 0,
     "role": "cutout",
-    "stamp": 1817317906,
-    "width": 256
+    "stamp": 3736167748,
+    "width": 1024
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "cutout",
+    "stamp": 4205282020,
+    "width": 512
    }
   ]
  },
  "equipment/identity_hair_swept_knot/lod1.glb": {
-  "file": "ed2871be7191b22ebfc1dc18.png",
-  "recipe": "932f28a096559a3f56772ecd248743cee9d9855d8eb1e3bbbe896a6f4c435be5",
+  "file": "c9c895f6fb93524399a13bee.png",
+  "recipe": "926456549883ce57fe9ce286e323bf86d2224dc0ba69f49895ef4568668f25c9",
   "textures": [
    {
-    "height": 256,
+    "height": 1024,
     "index": 0,
     "role": "cutout",
-    "stamp": 1817317906,
-    "width": 256
+    "stamp": 3736167748,
+    "width": 1024
    }
   ]
  },
  "equipment/identity_hair_textured_short/lod0.glb": {
-  "file": "4486695b9f9e6e4a6e31732e.png",
-  "recipe": "15f3c014cadbe0682e20e94ef13c7909da2847c3dc5fc38f4b3e82c8767e601b",
+  "file": "8cff14d583683ca680b42555.png",
+  "recipe": "186e9169c07bbd84ba82d930c8c133272de5f5e65287c8c3161452fc7e365628",
   "textures": [
    {
-    "height": 256,
+    "height": 1024,
     "index": 0,
     "role": "cutout",
-    "stamp": 1323103033,
-    "width": 256
+    "stamp": 756905107,
+    "width": 1024
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "cutout",
+    "stamp": 3806323442,
+    "width": 512
    }
   ]
  },
  "equipment/identity_hair_textured_short/lod1.glb": {
-  "file": "4486695b9f9e6e4a6e31732e.png",
-  "recipe": "15f3c014cadbe0682e20e94ef13c7909da2847c3dc5fc38f4b3e82c8767e601b",
+  "file": "5ad2c155e76c1c0eb0bb02aa.png",
+  "recipe": "699daf013b93843d07d1a278c0faf8b045146e0318517723340d8149be56fb16",
   "textures": [
    {
-    "height": 256,
+    "height": 1024,
     "index": 0,
     "role": "cutout",
-    "stamp": 1323103033,
-    "width": 256
+    "stamp": 756905107,
+    "width": 1024
    }
   ]
  },
  "equipment/identity_hair_top_knot/lod0.glb": {
-  "file": "12e9097ebe963528acf02a3f.png",
-  "recipe": "c755888a4f4fa1a515efc7ae5604ccb3ec553e0f9f7b6dccceefb8246e6ae760",
+  "file": "5cc242ed2e92e4024b709475.png",
+  "recipe": "2d29731d60a49bd3f3d25c0c7457ea3e7d54d8dbc80c1462f92e5c2ec130235d",
   "textures": [
    {
-    "height": 256,
+    "height": 1024,
     "index": 0,
     "role": "cutout",
-    "stamp": 3701630804,
-    "width": 256
+    "stamp": 1424916585,
+    "width": 1024
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "cutout",
+    "stamp": 3203257795,
+    "width": 512
    }
   ]
  },
  "equipment/identity_hair_top_knot/lod1.glb": {
-  "file": "12e9097ebe963528acf02a3f.png",
-  "recipe": "c755888a4f4fa1a515efc7ae5604ccb3ec553e0f9f7b6dccceefb8246e6ae760",
+  "file": "dd034720000973763370ae07.png",
+  "recipe": "292fe1b5bc69623668b6e60cd7fb748b439954e104d389b5dde6aa6f3e040132",
   "textures": [
    {
-    "height": 256,
+    "height": 1024,
     "index": 0,
     "role": "cutout",
-    "stamp": 3701630804,
-    "width": 256
+    "stamp": 1424916585,
+    "width": 1024
    }
   ]
  },
  "equipment/identity_hair_tousled_waves/lod0.glb": {
-  "file": "f1819461ba0292e365069667.png",
-  "recipe": "e4bdae1e86a964afd1d52d5f4a6e7583ec85e58277631a5ac43f3e875c39a923",
+  "file": "86002c4a78292ce31e406393.png",
+  "recipe": "588ac51448be5155faa2c191c6ae7ea46c2ebf70e793698379f0ec02c76c1a4c",
   "textures": [
    {
-    "height": 256,
+    "height": 1024,
     "index": 0,
     "role": "cutout",
-    "stamp": 1557346488,
-    "width": 256
+    "stamp": 2816557349,
+    "width": 1024
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "cutout",
+    "stamp": 2792806112,
+    "width": 512
    }
   ]
  },
  "equipment/identity_hair_tousled_waves/lod1.glb": {
-  "file": "f1819461ba0292e365069667.png",
-  "recipe": "e4bdae1e86a964afd1d52d5f4a6e7583ec85e58277631a5ac43f3e875c39a923",
+  "file": "9200563b52356d41526314a2.png",
+  "recipe": "6b750c00f6c5fc7f7a189c6d5cadbb87a82ad02db6c9124f691d753e435a8e65",
   "textures": [
    {
-    "height": 256,
+    "height": 1024,
     "index": 0,
     "role": "cutout",
-    "stamp": 1557346488,
-    "width": 256
+    "stamp": 2816557349,
+    "width": 1024
    }
   ]
  },
  "equipment/identity_hair_twin_braids/lod0.glb": {
-  "file": "13dda199cdcf9207a8ec1607.png",
-  "recipe": "9cc8c0bc54a8f68a5e70a8afa9c5145a488d987b8a8bddc2a677e166c2006f93",
+  "file": "40ef04f22d9b6430bf25d432.png",
+  "recipe": "954b527f1c860b80779a8306ff4340e55270f0bfd15aa6e93e6f56317a16a8dc",
   "textures": [
    {
-    "height": 256,
+    "height": 1024,
     "index": 0,
     "role": "cutout",
-    "stamp": 2206132769,
-    "width": 256
+    "stamp": 3256684657,
+    "width": 1024
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "cutout",
+    "stamp": 2068810981,
+    "width": 512
    }
   ]
  },
  "equipment/identity_hair_twin_braids/lod1.glb": {
-  "file": "13dda199cdcf9207a8ec1607.png",
-  "recipe": "9cc8c0bc54a8f68a5e70a8afa9c5145a488d987b8a8bddc2a677e166c2006f93",
+  "file": "351d32589892c4e66de43b82.png",
+  "recipe": "890d318b51e1e6c9c973611ca485f41c4bb5fa9ef2861201d706b9192e10dfb1",
   "textures": [
    {
-    "height": 256,
+    "height": 1024,
     "index": 0,
     "role": "cutout",
-    "stamp": 2206132769,
-    "width": 256
+    "stamp": 3256684657,
+    "width": 1024
    }
   ]
  },

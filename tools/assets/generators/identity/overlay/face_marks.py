@@ -6,7 +6,7 @@ up, decimetres; the eyes sit at X = +-0.308, H = 7.284). Features mirror on |X| 
 
 import numpy as np
 
-from .. import mask as tint_mask
+from .. import hairline
 from . import draw
 
 # Brow: from the medial head to the lateral tail along |X|, its centre height and half-widths.
@@ -28,6 +28,15 @@ NECK_LINE = ((0.0, 5.98), (0.30, 6.02), (0.50, 6.18), (0.65, 6.55), (0.72, 6.95)
 JAW_CURVE = ((0.72, 7.15), (0.62, 6.70), (0.50, 6.40), (0.30, 6.22), (0.0, 6.16))
 MOUTH = ((0.0, 6.595), (0.275, 0.102))
 FRONT = 1.75
+# Stubble strengths from here up grow as an even shadow; below, as sparse dots (light stubble).
+HEAVY_STUBBLE = 0.75
+# Under a geometry beard the stubble reaches past the beard's own region, thinning out: (distance in
+# face-frame units, share of its density) per ring, out to about 5 mm. The beard grows out of shadowed skin
+# instead of ending on bare skin.
+HALO = ((0.032, 0.70), (0.065, 0.40))
+PLAIN_STUBBLE = ("light_stubble", "heavy_stubble")
+# The strength of the shadow under a geometry beard (`stubble_regions`), denser than heavy stubble.
+UNDER_BEARD = 1.0
 
 
 def _frame(surface):
@@ -61,10 +70,12 @@ def _brow_shape(ax, h, style):
 def brow(surface, style):
     ax, x, h, d, front = _frame(surface)
     shape, t = _brow_shape(ax, h, style)
-    # Hairs rise steeply at the medial head and sweep outward along the tail.
+    # Hairs rise steeply at the medial head and sweep outward along the tail. Skin shows between them, and
+    # the medial head is sparser than the body (a solid band read as paint).
     angle = np.radians(78 - 63 * draw.smooth(0.0, 0.45, t))
     hairs = draw.streaks(ax, h, angle, 0.05, 0.0045, seed=3)
-    value = shape * (0.62 + 0.38 * hairs)
+    start = 0.55 + 0.45 * draw.smooth(0.0, 0.22, t)
+    value = shape * start * (0.42 + 0.58 * hairs)
     if style == "bushy":
         strays = draw.dots(ax, h, 0.018, 0.005, 0.5, seed=19) * (shape > 0.02) * (shape < 0.6)
         value = np.maximum(value, strays * 0.7)
@@ -112,10 +123,14 @@ def chin_strap(surface):
 
 
 def sideburns(surface):
+    """A strip in front of the ear from the ear lobe up to the ear's top, where the hairline's own sideburn
+    on the scalp takes over: widest there, its front edge drawing back toward the ear lower down until it
+    ends in a narrow point (a plate of even width up the temple read as pasted on)."""
     ax, x, h, d, front = _frame(surface)
-    area = draw.smooth(0.60, 0.64, ax) * (1 - draw.smooth(0.74, 0.77, ax))
-    # From the jaw up to the temple hairline, where the scalp takes over.
-    return area * draw.smooth(6.92, 6.98, h) * (1 - draw.smooth(7.42, 7.52, h)) * front
+    lower = np.clip((7.30 - h) / 0.42, 0, 1)
+    inner = 0.62 + 0.08 * lower ** 1.5
+    area = draw.smooth(inner, inner + 0.04, ax) * (1 - draw.smooth(0.74, 0.77, ax))
+    return area * draw.smooth(6.86, 6.94, h) * (1 - draw.smooth(7.24, 7.34, h)) * front
 
 
 def beard_regions(surface):
@@ -126,7 +141,7 @@ def beard_regions(surface):
                                 draw.polyline(np.abs(surface.face[..., 0]), surface.face[..., 1],
                                               ((0.27, 6.62), (0.25, 6.46)), 0.03) * _frame(surface)[4]))
     return {
-        "light_stubble": (full, 0.48), "heavy_stubble": (full, 0.85),
+        "light_stubble": (full, 0.42), "heavy_stubble": (full, 0.92),
         "short_boxed": (beard_area(surface, lift=0.03, neck=0.10), 0.80), "full": (full, 0.85),
         "long": (full, 0.85), "braided": (full, 0.85), "goatee": (goatee, 0.80), "mustache": (tache, 0.80),
         "mustache_chin": (np.maximum(tache, chin(surface, 0.15, 6.44)), 0.80),
@@ -134,25 +149,74 @@ def beard_regions(surface):
     }
 
 
+class _Patch:
+    """The texels `where` of `surface` with their face frame moved by (`dx`, `dh`): a region evaluated on it
+    moves the other way. Only the front of the head, so the halo's many passes stay cheap."""
+
+    def __init__(self, surface, where, dx, dh):
+        self.face = surface.face[where] + np.array((dx, dh, 0.0))
+        self.head, self.theta, self.point = surface.head[where], surface.theta[where], surface.point[where]
+
+
+def stubble_regions(surface):
+    """(region, strength) of every stubble layer: the plain stubbles' own, and each geometry beard's region
+    with a fainter halo past it (the region moved round `HALO`'s rings), kept off the lips."""
+    regions = beard_regions(surface)
+    _, x, h, _, front = _frame(surface)
+    where = np.nonzero(front)
+    halo = {}
+    for distance, share in HALO:
+        for k in range(8):
+            angle = (k + distance / HALO[-1][0] * 0.5) * np.pi / 4
+            moved = beard_regions(_Patch(surface, where, distance * np.cos(angle), distance * np.sin(angle)))
+            for style, (region, _) in moved.items():
+                halo[style] = np.maximum(halo.get(style, 0.0), share * region)
+    keep = _not_mouth(x, h, 0.01)[where]
+    out = {}
+    for style, (region, strength) in regions.items():
+        if style not in PLAIN_STUBBLE:
+            region = region.copy()
+            region[where] = np.maximum(region[where], halo[style] * keep)
+            strength = UNDER_BEARD
+        out[style] = (region, strength)
+    return out
+
+
 def stubble(surface, region, strength):
+    """Beard shadow: light stubble is sparse follicle dots over clear skin, heavy stubble (and the shadow under
+    every geometry beard) an even growth where the dots barely show. Either feathers out irregularly at its
+    border instead of stopping on the region's line."""
     ax, x, h, d, front = _frame(surface)
-    follicles = draw.dots(x, h, 0.011, 0.0055, 0.92, seed=41)
+    heavy = strength >= HEAVY_STUBBLE
+    follicles = draw.dots(x, h, 0.011, 0.0055, 0.95 if heavy else 0.70, seed=41)
     grain = draw.noise(x, h, 0.04, 43)
-    return np.clip(region * strength * (0.30 + 0.55 * follicles + 0.15 * grain), 0, 1)
+    feather = np.clip(region * (0.78 + 0.44 * draw.fbm(x, h, 0.06, 47)), 0, 1)
+    if strength >= UNDER_BEARD:
+        # Under a geometry beard: the dense growth its fur layers rise from, so no bare skin shows between
+        # their hairs.
+        base, share = (0.74, 0.20)
+    else:
+        base, share = (0.50, 0.40) if heavy else (0.10, 0.78)
+    return np.clip(feather * min(strength, 1.0) * (base + share * follicles + 0.10 * grain), 0, 1)
 
 
 def scalp(surface, kind):
+    """Short hair painted on the scalp: alone for the shaved and buzzed styles, and under every geometry style,
+    where it runs a little below the module's edge so the hair seems to grow out of the skin."""
     point = surface.point
     z = point[..., 2]
     softness = {"shaved": 0.004, "buzz": 0.0025, "hairline": 0.006}[kind]
-    region = tint_mask.scalp_at(surface.theta, z, softness) * surface.head
+    region = hairline.weight(surface.theta, z, softness) * surface.head
     x, h = surface.face[..., 0], surface.face[..., 1]
     if kind == "shaved":
         return region * 0.32 * (0.45 + 0.55 * draw.dots(x, h, 0.012, 0.005, 0.9, seed=51))
+    # The head's angle times its ~0.9 dm radius is arc length in the face frame.
+    growth = draw.fbm(surface.theta * 0.9, h, 0.05, 53)
     if kind == "buzz":
-        # The head's angle times its ~0.9 dm radius is arc length in the face frame.
-        return region * (0.72 + 0.28 * draw.fbm(surface.theta * 0.9, h, 0.05, 53))
-    return region * 0.72
+        return region * (0.72 + 0.28 * growth)
+    # Under a module: full where the module covers it, a stippled growth where its edge thins out.
+    follicles = draw.dots(x, h, 0.010, 0.0045, 0.95, seed=57)
+    return region * (0.72 * region + (1 - region) * (0.35 + 0.45 * follicles + 0.2 * growth))
 
 
 def freckles(surface):

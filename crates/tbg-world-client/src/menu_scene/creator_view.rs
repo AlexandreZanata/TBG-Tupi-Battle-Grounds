@@ -5,7 +5,7 @@ use bevy::prelude::*;
 use tbg_world_core::CharacterAppearance;
 
 use super::{DISTANCE, Portrait};
-use crate::appearance::{AppearanceLook, BodyMetrics};
+use crate::appearance::{AppearanceLook, BodyMetrics, modules::ModulesDressed};
 
 /// How the creator frames the portrait.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -57,6 +57,38 @@ pub(super) fn wear(
             None => {
                 commands.entity(entity).insert(AppearanceLook(look));
             }
+        }
+    }
+}
+
+/// On a creator portrait that has not been shown yet: frames waited, and frames dressed.
+#[derive(Component, Default)]
+pub(super) struct Unrevealed {
+    waited: u16,
+    dressed: u8,
+}
+
+/// Frames a dressed portrait waits so its idle clip has posed it at least once.
+const REVEAL_AFTER_FRAMES: u8 = 2;
+/// A body that cannot be dressed (no identity family) still shows, undressed, after this long.
+const REVEAL_ANYWAY_FRAMES: u16 = 180;
+
+/// Shows a new creator portrait once its body and modules are dressed and its clip has run.
+/// Later edits re-dress it in place, so it is never hidden again.
+pub(super) fn reveal(
+    mut commands: Commands,
+    mut portraits: Query<(Entity, &mut Unrevealed, Has<ModulesDressed>), With<Portrait>>,
+) {
+    for (entity, mut waiting, dressed) in &mut portraits {
+        waiting.waited = waiting.waited.saturating_add(1);
+        if dressed {
+            waiting.dressed = waiting.dressed.saturating_add(1);
+        }
+        if waiting.dressed >= REVEAL_AFTER_FRAMES || waiting.waited >= REVEAL_ANYWAY_FRAMES {
+            commands
+                .entity(entity)
+                .remove::<Unrevealed>()
+                .insert(Visibility::Inherited);
         }
     }
 }

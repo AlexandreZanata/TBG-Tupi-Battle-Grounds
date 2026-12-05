@@ -49,6 +49,9 @@ ADR-0047. Published files are in
   its idle clip.
 - Dragging turns the model. The wheel zooms. Front, side, back, face and full-body buttons frame it.
 - Compare toggles between the draft and a saved snapshot. Restore returns to the chosen preset.
+- Undo and redo arrows (and Ctrl+Z, Ctrl+Y) step back and forth through up to 64 earlier looks.
+  A choice is one step; one slider's drag or run of presses is one step. Edits re-pose the model
+  in place, so it keeps its idle pose while the look changes.
   Randomize draws a plausible look that clusters near neutral.
 - Every value shown comes from the shipped catalog. The preview never writes anything to the
   server until the player confirms.

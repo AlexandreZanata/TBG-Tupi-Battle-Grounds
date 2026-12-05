@@ -35,7 +35,13 @@ impl Plugin for MenuScenePlugin {
                 Update,
                 (
                     backdrop::fit,
-                    (select, creator_view::wear, creator_view::frame).chain(),
+                    (
+                        select,
+                        creator_view::wear,
+                        creator_view::reveal,
+                        creator_view::frame,
+                    )
+                        .chain(),
                     portrait_target::resize,
                 ),
             );
@@ -131,6 +137,13 @@ fn select(
             Transform::from_rotation(Quat::from_rotation_y(creator_view::REST_YAW)),
         );
         commands.entity(entity).insert(Portrait);
+        if view.look.is_some() {
+            // A new parametric body first shows its bind pose and undressed mesh for a frame or
+            // two; it appears once dressed and animated.
+            commands
+                .entity(entity)
+                .insert((Visibility::Hidden, creator_view::Unrevealed::default()));
+        }
         play_animation(&mut commands, entity, "idle");
     }
 }

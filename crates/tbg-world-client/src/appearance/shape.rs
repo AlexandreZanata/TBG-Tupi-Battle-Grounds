@@ -18,6 +18,15 @@ const BULK_BUDGET: f32 = 1.6;
 /// Fat and belly both fill the abdomen; together they stop at this sum.
 const ABDOMEN: [&str; 2] = ["body.fat+", "body.belly+"];
 const ABDOMEN_BUDGET: f32 = 1.5;
+/// The neck carries the trunk's bulk: a heavy or strong torso on the canonical neck reads as a head
+/// set on the body, with a step at the trapezius. Neck weight each bulk target adds on top of the
+/// neck slider, before the neck is clamped to [`NECK_RANGE`]. Slight trunks keep the slider's neck.
+const NECK_FOLLOWS: [(&str, f32); 3] = [
+    ("body.mass+", 0.45),
+    ("body.fat+", 0.55),
+    ("body.muscle+", 0.30),
+];
+const NECK_RANGE: (f32, f32) = (-1.0, 1.3);
 
 /// One weighted sidecar target.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -61,6 +70,7 @@ impl Shape {
         }
         harmonize(&mut named, &BULK, BULK_BUDGET);
         harmonize(&mut named, &ABDOMEN, ABDOMEN_BUDGET);
+        follow_neck(&mut named);
         let mut weights: Vec<Weight> = named
             .into_iter()
             .filter_map(|(name, weight)| {
@@ -102,6 +112,28 @@ fn harmonize(named: &mut [(String, f32)], group: &[&str], budget: f32) {
             *weight *= scale;
         }
     }
+}
+
+/// Adds the bulk's share to the neck slider and keeps one neck target, `+` or `-`.
+fn follow_neck(named: &mut Vec<(String, f32)>) {
+    let weight = |name: &str| {
+        named
+            .iter()
+            .filter(|(entry, _)| entry == name)
+            .map(|(_, weight)| weight)
+            .sum::<f32>()
+    };
+    let gained: f32 = NECK_FOLLOWS
+        .iter()
+        .map(|(name, share)| weight(name) * share)
+        .sum();
+    if gained.abs() < 1e-4 {
+        return;
+    }
+    let neck =
+        (weight("body.neck+") - weight("body.neck-") + gained).clamp(NECK_RANGE.0, NECK_RANGE.1);
+    named.retain(|(name, _)| name != "body.neck+" && name != "body.neck-");
+    push_signed(named, "body", "neck", neck);
 }
 
 #[cfg(test)]
@@ -160,5 +192,33 @@ mod tests {
         let fat = shape.weights.iter().find(|w| w.target == 1).unwrap().weight;
         let belly = shape.weights.iter().find(|w| w.target == 3).unwrap().weight;
         assert!(fat + belly <= ABDOMEN_BUDGET + 1e-5);
+    }
+
+    #[test]
+    fn heavy_trunks_carry_the_neck_with_them_and_slight_ones_keep_the_slider() {
+        let sidecar = sidecar_with(&["body.mass+", "body.fat+", "body.neck+", "body.neck-"]);
+        let neck = |recipe: &CharacterAppearance| {
+            let shape = Shape::new(recipe, catalog(), &sidecar);
+            let signed = |index: usize| {
+                shape
+                    .weights
+                    .iter()
+                    .find(|w| w.target == index)
+                    .map_or(0.0, |w| w.weight)
+            };
+            signed(2) - signed(3)
+        };
+        let mut recipe = CharacterAppearance::default();
+        assert_eq!(neck(&recipe), 0.0, "a neutral trunk leaves the neck alone");
+        recipe.body[1] = 100; // mass
+        recipe.body[2] = 100; // fat
+        let heavy = neck(&recipe);
+        assert!(heavy > 0.5 && heavy <= NECK_RANGE.1 + 1e-5, "{heavy}");
+        recipe.body[11] = 0; // the neck slider still counts
+        assert!(neck(&recipe) < heavy);
+        let mut slight = CharacterAppearance::default();
+        slight.body[1] = 0;
+        slight.body[2] = 0;
+        assert_eq!(neck(&slight), 0.0);
     }
 }
