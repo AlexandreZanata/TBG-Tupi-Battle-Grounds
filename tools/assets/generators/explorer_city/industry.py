@@ -98,7 +98,8 @@ def forest_sawmill(b):
         b.box((3.05, -0.9 + i * 0.05, 0.19 + i * 0.36), (2.0, 0.36, 0.34), "timber")
     # Charcoal clamp: a smoking earth dome over stacked billets.
     cx, cy = 2.75, -2.0
-    b.turned(cx, cy, 0, [(0, 0.98), (0.30, 0.95), (0.70, 0.72), (1.02, 0.36), (1.12, 0.06)], "pitch", 12)
+    b.turned(cx, cy, 0, [(0, 0.98), (0.30, 0.95), (0.70, 0.72), (1.02, 0.36), (1.12, 0.06)], "pitch",
+             12 if b.middle else 9)
     if b.middle:
         for i in range(6):
             a = tau * i / 6
@@ -120,7 +121,7 @@ def forest_sawmill(b):
 
 def basalt_columns(b, x0, x1, y0, y1, low, high):
     """A worked face of hexagonal basalt columns, tallest at the back."""
-    step = 0.56 if b.close else 0.74
+    step = 0.56 if b.close else 0.74 if b.middle else 0.92
     row = 0
     y = y1
     while y > y0:
@@ -128,8 +129,10 @@ def basalt_columns(b, x0, x1, y0, y1, low, high):
         while x < x1:
             t = (y - y0) / max(y1 - y0, 1e-3)
             h = low + (high - low) * t * (0.7 + 0.3 * b.rng.random())
-            b.turned(x, y, 0, [(0, step * 0.55), (h - 0.05, step * 0.52), (h, step * 0.42)],
-                     "slate" if (row + int(x * 3)) % 3 else "stone", 6)
+            # The far LOD drops the chamfered cap band.
+            profile = [(0, step * 0.55), (h - 0.05, step * 0.52), (h, step * 0.42)] if b.middle \
+                else [(0, step * 0.55), (h, step * 0.47)]
+            b.turned(x, y, 0, profile, "slate" if (row + int(x * 3)) % 3 else "stone", 6)
             x += step
         y -= step * 0.87
         row += 1

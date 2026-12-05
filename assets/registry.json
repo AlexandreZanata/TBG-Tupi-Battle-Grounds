@@ -1270,6 +1270,40 @@
       "type": "environment",
       "visual_review": "pending"
     },
+    "city_fiber_workshop_a": {
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 1349232,
+          "media_type": "model/gltf-binary",
+          "path": "environment/city_fiber_workshop_a/lod0.glb",
+          "sha256": "3a4f0187f2cba00536f2a86f179b8af077ecfcf09f3d9ace13d348eef3b5a3dc",
+          "triangles": 4082
+        },
+        "lod1": {
+          "bytes": 539320,
+          "media_type": "model/gltf-binary",
+          "path": "environment/city_fiber_workshop_a/lod1.glb",
+          "sha256": "6ba5080126dc2a0f9e54593330e5adafe3cd410c1e5b56227816366d4b37b932",
+          "triangles": 2498
+        },
+        "lod2": {
+          "bytes": 246032,
+          "media_type": "model/gltf-binary",
+          "path": "environment/city_fiber_workshop_a/lod2.glb",
+          "sha256": "99fadc80c2e9f1c6179c3c91c8f853058b7120eada5b458029d5a371a9a47f9e",
+          "triangles": 1702
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "environment/city_fiber_workshop_a/provenance.json",
+        "sha256": "51a4982e154267f23d147e9edd84015e7aac0b4dc2c9d068fa6784f74c501e59"
+      },
+      "type": "environment",
+      "visual_review": "pending"
+    },
     "city_frontier_apothecary_a": {
       "definitions": [],
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
@@ -1334,6 +1368,40 @@
       "provenance": {
         "path": "environment/city_frontier_forge_a/provenance.json",
         "sha256": "2c78e6eff54d92ce18ca470faaab1430850bc944b168c73ec33f1ed4532fbf91"
+      },
+      "type": "environment",
+      "visual_review": "pending"
+    },
+    "city_frontier_tannery_a": {
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 1308564,
+          "media_type": "model/gltf-binary",
+          "path": "environment/city_frontier_tannery_a/lod0.glb",
+          "sha256": "9803f09e69a5ecf8bd515392a6eb562e3b51781dab543ee5976dd0c903854be7",
+          "triangles": 3568
+        },
+        "lod1": {
+          "bytes": 542216,
+          "media_type": "model/gltf-binary",
+          "path": "environment/city_frontier_tannery_a/lod1.glb",
+          "sha256": "b82c4ea9394285b188f142146500709231e26e73d4f97260356ff3c7024c647b",
+          "triangles": 2628
+        },
+        "lod2": {
+          "bytes": 217208,
+          "media_type": "model/gltf-binary",
+          "path": "environment/city_frontier_tannery_a/lod2.glb",
+          "sha256": "0877e9bc6f0809b6e2a9454faed3e59a95a6b1a900a072331f627e33ec1f26ef",
+          "triangles": 1330
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "environment/city_frontier_tannery_a/provenance.json",
+        "sha256": "c54d33b917fde25640c04e2754b36620c43a9901292b7a0439816d3e17e53918"
       },
       "type": "environment",
       "visual_review": "pending"
@@ -6316,9 +6384,111 @@
       },
       "type": "creature",
       "visual_review": "pending"
+    },
+    "wild_basalt_quarry_a": {
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 1404224,
+          "media_type": "model/gltf-binary",
+          "path": "environment/wild_basalt_quarry_a/lod0.glb",
+          "sha256": "89787939b914ddc942c556b026a24e9a630e448555460fc43224fb5c71ea33b3",
+          "triangles": 5160
+        },
+        "lod1": {
+          "bytes": 592960,
+          "media_type": "model/gltf-binary",
+          "path": "environment/wild_basalt_quarry_a/lod1.glb",
+          "sha256": "cc1455ba134df41af2a4c42971eb8959d09ae5c98869d20531fedcb271594297",
+          "triangles": 3150
+        },
+        "lod2": {
+          "bytes": 267468,
+          "media_type": "model/gltf-binary",
+          "path": "environment/wild_basalt_quarry_a/lod2.glb",
+          "sha256": "45471152c215f7d001a12d530e04885b0baad4bf61364382aae3723484b2c30f",
+          "triangles": 1900
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "environment/wild_basalt_quarry_a/provenance.json",
+        "sha256": "fb191dc244c403688a912c086620aaa475bdce11d1a1cfcb49e3cbbe4f69b52a"
+      },
+      "type": "environment",
+      "visual_review": "pending"
+    },
+    "wild_forest_sawmill_a": {
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 1414716,
+          "media_type": "model/gltf-binary",
+          "path": "environment/wild_forest_sawmill_a/lod0.glb",
+          "sha256": "26be1fad37da73e1506f22f8a2424360bfe462a0df29382c77612dba44fb4439",
+          "triangles": 5260
+        },
+        "lod1": {
+          "bytes": 632500,
+          "media_type": "model/gltf-binary",
+          "path": "environment/wild_forest_sawmill_a/lod1.glb",
+          "sha256": "fb5525413a51c368e2429c17b8c5bbf546ffa50fa991c8aa29c9146197cc0223",
+          "triangles": 3924
+        },
+        "lod2": {
+          "bytes": 265804,
+          "media_type": "model/gltf-binary",
+          "path": "environment/wild_forest_sawmill_a/lod2.glb",
+          "sha256": "e8a3cc046f2e76b3bd0fc9556a1e671a29c2701e7030d1f9f0bfab61a8d90b2c",
+          "triangles": 1974
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "environment/wild_forest_sawmill_a/provenance.json",
+        "sha256": "3071261ca9d6495b896b111008ae5bdf36eded3c1a3f78b9f86d5dd1bd4bff24"
+      },
+      "type": "environment",
+      "visual_review": "pending"
+    },
+    "wild_highland_mine_a": {
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 1359104,
+          "media_type": "model/gltf-binary",
+          "path": "environment/wild_highland_mine_a/lod0.glb",
+          "sha256": "ca58540547fd894de2a4ab1a462ad1061a8776dcffe078d1681d44c68572d82c",
+          "triangles": 4016
+        },
+        "lod1": {
+          "bytes": 595204,
+          "media_type": "model/gltf-binary",
+          "path": "environment/wild_highland_mine_a/lod1.glb",
+          "sha256": "c8a662afab572c50bb7af9e5186e7a3a22134b18dacb79d43b7cbf7ff2355f9d",
+          "triangles": 3140
+        },
+        "lod2": {
+          "bytes": 258640,
+          "media_type": "model/gltf-binary",
+          "path": "environment/wild_highland_mine_a/lod2.glb",
+          "sha256": "d07e366ec58f29f9edc076b7fcc9ac490c42ddae93b1e8ccdbfbc3cb5084952d",
+          "triangles": 1876
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "environment/wild_highland_mine_a/provenance.json",
+        "sha256": "afecf54fe98372e7d1dada3bd2e1b6dc8168382a040cb68973bb2b20a24090d9"
+      },
+      "type": "environment",
+      "visual_review": "pending"
     }
   },
   "retired": [],
-  "revision": 531,
+  "revision": 536,
   "schema_version": 1
 }
