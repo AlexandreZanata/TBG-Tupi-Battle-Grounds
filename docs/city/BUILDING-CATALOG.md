@@ -22,5 +22,8 @@ The map point is the accessible counter. The structure pivot and yaw are supplie
 | [Frontier Apothecary](services/apothecary.md) | `city_frontier_apothecary_a` | -2100, -3765 | Alda | Coming soon |
 | [Frontier Tannery](../economy/NPC-COMMERCE.md#regional-production-eco07) | `city_frontier_tannery_a` | -3550, -3765 | Inês | Buy, sell, barter and orders available (ECO07) |
 | [Fiber Workshop](../economy/NPC-COMMERCE.md#regional-production-eco07) | `city_fiber_workshop_a` | -2665, 4300 | Jaci | Buy, sell, barter and orders available (ECO07) |
+| [Grand Frontier Ranch](../decisions/ADR-0051-grand-frontier-ranch.md) | `city_grand_ranch_hall_a` | 0, -7350 | Tainá | Animals on show, mount trade and breeding coming soon (ADR-0051) |
+
+The Grand Frontier Ranch district (ADR-0051) adds the ranch gate (`city_ranch_gate_a`), palisades (`city_ranch_palisade_a`), five species pens (`city_ranch_pen_*_a`), the training ring, recovery yard and breeding reserve (`city_ranch_training_ring_a`, `city_ranch_recovery_a`, `city_ranch_nursery_a`) and one plaque per exhibit slot (`city_ranch_plaque_a`). The pens are enclosures: their footprints are obstacles and visitors watch from the promenade.
 
 Outside the capital, ECO07 (ADR-0050) places three productive establishments, each inside its own sanctuary: the Forest Sawmill (`wild_forest_sawmill_a`, Outer Forest, counter -3400, 1700, Caetano), the Basalt Quarry (`wild_basalt_quarry_a`, River Basin, -2250, 200, Bruna) and the Highland Iron Mine (`wild_highland_mine_a`, Ancient Highlands, -3150, 1900, Tobias).

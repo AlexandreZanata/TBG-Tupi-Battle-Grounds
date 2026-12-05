@@ -304,7 +304,23 @@ The cooperative event key is `awakening_of_the_titans`. Its EXP World Boss defin
 
 ## Explorer City · Proposed
 
-The capital now spans 88.5 × 103.5 m and has sixteen outdoor establishments in eight districts. Players arrive on the existing six plaza pads. Main streets reach every counter with 1.5 m of navigation clearance on either side. The bank, stable and three farm workers retain their current services. Future crafting, commerce, clan, expedition and event options identify their availability before accepting input. The outer forest portal and the former sanctuary boundaries remain in service. New counters stand in protected ground. [City layout](city/CITY-LAYOUT.md) · [Service contracts](city/BUILDING-CATALOG.md)
+The capital now spans 88.5 × 145.5 m (the northern 42 m since the Grand Frontier Ranch district, ADR-0051) and has sixteen outdoor establishments in eight districts. Players arrive on the existing six plaza pads. Main streets reach every counter with 1.5 m of navigation clearance on either side. The bank, stable and three farm workers retain their current services. Future crafting, commerce, clan, expedition and event options identify their availability before accepting input. The outer forest portal and the former sanctuary boundaries remain in service. New counters stand in protected ground. [City layout](city/CITY-LAYOUT.md) · [Service contracts](city/BUILDING-CATALOG.md)
+
+## Proposed — Grand Frontier Ranch (ADR-0051)
+
+[ADR-0051](decisions/ADR-0051-grand-frontier-ranch.md). A walled mount district north of Explorer City, through a monumental gate on the forge street. Tainá's counter (`grand_ranch`) shows *Exemplares*, *Comércio de montarias* and *Criação* as coming soon; nothing is sold until stage 3.
+
+- **Pens.** Open exhibits: raptor (3 slots), carnotaurus (2) and ankylosaurus (2). Prepared: parasaurolophus (2) and triceratops (2). A raptor training ring and recovery yard (1 each) and an empty breeding reserve complete the set. Slots carry no individual, genes or price.
+- **RANCH-A1.** Only a family with mount support (the starter raptor, or a Casa da Montaria stable mount of that family) may open a pen; others stay prepared.
+- **RANCH-A2.** Predator and herbivore pens keep 8 m between fences.
+- **RANCH-A3.** Slot inset 1.2 m and roam inset 0.8 m from the fence. Slot spacing: raptor 3 m, carnotaurus and ankylosaurus 4 m, parasaurolophus and triceratops 5 m. Minimum pen side: 10, 11 and 12 m for the same groups.
+- **RANCH-A4.** Each slot has an inspection point outside its pen, protected and walkable, within 8 m with a clear line of sight, and a plaque within 3 m of it on the fence.
+- **Presentation.** All client-side; nobody can attack, push, capture or loot an exhibit.
+  - Animals drawn at once: 3/5/7/9 by graphics profile, within 60 m.
+  - Workers drawn at once: 2/3/5/5, within 55 m.
+  - Viewing volume radius: 2.2 m.
+
+All values are experimental (**Proposed**).
 
 ## Proposed — Independent life and frontier justice (ECO06)
 

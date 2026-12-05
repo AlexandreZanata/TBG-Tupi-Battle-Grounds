@@ -13,15 +13,21 @@ pub use settlement::{
 };
 mod loader;
 mod physics;
+mod ranch;
 pub(crate) use physics::MAX_BODY_REACH_CM;
 pub use physics::{
     BodyPhysicsProfile, ContactMode, ContactTuning, PhysicsDefinition, ServiceTether,
+};
+pub use ranch::{
+    Diet, ExhibitFamily, ExhibitPen, ExhibitSlot, ExhibitState, PenPurpose, PenStatus, RanchSource,
+    RanchWorker, WorkerRole, WorkerStop, WorkerTask,
 };
 mod validate;
 mod validate_appearance;
 mod validate_fauna;
 mod validate_genetics;
 mod validate_physics;
+mod validate_ranch;
 
 use std::fmt;
 
