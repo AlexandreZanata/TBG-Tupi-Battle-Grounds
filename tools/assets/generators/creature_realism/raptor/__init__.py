@@ -113,6 +113,7 @@ def _unwrap_gameready(body_obj, acc_start_face):
       - exact semantic boundaries (lip rim separating outer head/jaw from oral mucosa,
         limb-to-torso hip/shoulder loops, ankle/foot transition)
       - medial inner line down each leg and arm
+    Project the folded upper-arm collars independently to avoid pinched atlas patches.
     Gives Head/Face/Eyelids a 1.50x texel boost so skull closeups read razor-sharp!
     """
     bm = bmesh.new()
@@ -122,9 +123,11 @@ def _unwrap_gameready(body_obj, acc_start_face):
 
     # Classify each body face into a clean UV island group!
     island_of = {}
+    projected_faces = set()
     for f in bm.faces:
         if f.index >= acc_start_face:
             island_of[f.index] = "acc"
+            projected_faces.add(f.index)
             continue
         rid = f[reg_layer] if reg_layer is not None else REGION_BODY
         c = f.calc_center_median()
@@ -147,12 +150,12 @@ def _unwrap_gameready(body_obj, acc_start_face):
             # Clean dorsal/ventral clamshell split so all 4 toes + sole unfold flat with 0 collapsed UVs!
             island_of[f.index] = f"foot_{'top' if f.normal.z >= -0.08 else 'sole'}_{rid}"
         elif rid in (REGION_ARM_L, REGION_ARM_R):
-            # Split upper arm/shoulder (anterior/posterior halves -> 2 open disks, zero closed annulus!)
-            # and forearm/hand/3 fingers (lateral/medial clamshell -> zero collapsed shoulder or finger UVs!).
-            s_arm = 1.0 if rid == REGION_ARM_L else -1.0
             if c.z > 0.88:
-                island_of[f.index] = f"arm_up_{'ant' if f.normal.y < 0.0 else 'post'}_{rid}"
+                # Project the folded collar by surface angle so each patch keeps texel area.
+                island_of[f.index] = f"arm_up_{rid}"
+                projected_faces.add(f.index)
             else:
+                s_arm = 1.0 if rid == REGION_ARM_L else -1.0
                 island_of[f.index] = f"arm_lo_{'out' if f.normal.x * s_arm >= 0.0 else 'in'}_{rid}"
         else:
             # Split torso vs neck cleanly around y = -0.49 so neck unwraps distortion-free!
@@ -179,7 +182,7 @@ def _unwrap_gameready(body_obj, acc_start_face):
                 e.seam = True
 
     for f in bm.faces:
-        f.select_set(f.index < acc_start_face)
+        f.select_set(f.index not in projected_faces)
     bm.to_mesh(body_obj.data)
     bm.free()
 
@@ -189,7 +192,7 @@ def _unwrap_gameready(body_obj, acc_start_face):
     bpy.ops.object.mode_set(mode="EDIT")
     bpy.ops.mesh.select_mode(type="FACE")
     bpy.ops.uv.unwrap(method="ANGLE_BASED", fill_holes=True, correct_aspect=True, margin=0.0)
-    # Smart-project the small rigid keratin shells (teeth, claws, tongue) cleanly!
+    # The shoulder collars and the disconnected keratin shells need direct projection.
     bpy.ops.mesh.select_all(action="INVERT")
     bpy.ops.uv.smart_project(angle_limit=1.15, island_margin=0.0, area_weight=0.0,
                              correct_aspect=True, scale_to_bounds=False)
