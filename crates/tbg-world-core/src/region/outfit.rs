@@ -121,6 +121,12 @@ impl RegionState {
         Ok((actor.attire_revision, actor.outfit.clone()))
     }
 
+    /// The public attire revision and worn pieces of an explorer, without copying them.
+    pub fn attire(&self, handle: EntityHandle) -> Option<(u32, &[WornPiece])> {
+        let actor = self.entity(handle).ok()?.character().ok()?;
+        Some((actor.attire_revision, &actor.outfit))
+    }
+
     /// Install the outfit persistence confirmed. Live wear of the same piece and repair
     /// generation is kept; a new maximum life never heals, it only clamps.
     pub(crate) fn set_outfit(

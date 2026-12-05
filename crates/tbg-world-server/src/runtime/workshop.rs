@@ -1,5 +1,7 @@
 //! ECO03: admit a crafting request only at a station the living character reaches now, read
 //! receipts and history from anywhere, and deliver the private result to the requester.
+//! ADR-0048: work at the outfitter changes pieces the explorer may wear, so the actor rereads
+//! its outfit after it.
 use super::{
     CloseReason, Owner,
     armory::Armory,
@@ -26,6 +28,8 @@ pub(super) struct Pending {
     armory: bool,
     /// ECO05: work at the mount artisan changes installed gear the actor wears.
     artisan: bool,
+    /// ADR-0048: work at the outfitter changes pieces the explorer wears.
+    outfitter: bool,
 }
 
 /// Every dinosaur coat the rig map names, with its public ordinal (the coats a gear recipe
@@ -66,21 +70,26 @@ fn resolve(
     })?;
     // ECO05: a counter offering gear is a mount artisan: it crafts saddles and armor.
     let artisan = service.offers("gear");
+    // ADR-0048: a counter with a fitting room is an outfitter: it crafts the explorer's wear.
+    let outfitter = service.offers("fitting");
     let craft = service.offers("craft");
     let counter = Counter {
         refine: service.offers("refine"),
         components: service.offers("components"),
-        weapons: craft && !artisan,
+        weapons: craft && !artisan && !outfitter,
         upgrade: service.offers("upgrade"),
         repair: service.offers("repair"),
         artisan,
         gear: craft && artisan,
+        outfitter,
+        wear: craft && outfitter,
     };
     let open = counter.refine
         || counter.components
         || service.offers("recipes")
         || counter.armory()
-        || artisan;
+        || artisan
+        || outfitter;
     open.then(|| (station.id.clone(), counter))
 }
 
@@ -127,6 +136,7 @@ impl Pending {
                 receiver,
                 armory: counter.armory(),
                 artisan: counter.artisan,
+                outfitter: counter.outfitter,
             }),
             Err(_) => Err((input, ResultCode::Busy)),
         }
@@ -173,6 +183,12 @@ impl Owner {
                 && let Ok(who) = i64::try_from(character.get())
             {
                 Self::reload_gear(&self.db, &self.ground, resident, who);
+            }
+            if pending.outfitter
+                && view.result == CraftResult::Applied
+                && let Ok(who) = i64::try_from(character.get())
+            {
+                Self::reload_outfit(&self.db, &self.ground, resident, who);
             }
             let Some(session) = resident.session.as_mut() else {
                 continue;

@@ -107,8 +107,8 @@ async fn owned_mount(
         .map(|row| (id, row.get(0))))
 }
 
-/// Put an owned instance into a bag slot.
-async fn to_bag(
+/// Put an owned instance into a bag slot (mount gear and explorer wear alike).
+pub(crate) async fn to_bag(
     tx: &Transaction<'_>,
     who: i64,
     piece: &str,

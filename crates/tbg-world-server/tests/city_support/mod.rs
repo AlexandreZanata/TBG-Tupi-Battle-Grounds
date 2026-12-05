@@ -12,9 +12,10 @@ use tbg_world_backend::{
 };
 use tbg_world_core::{CharacterId, Position, content::Catalog};
 use tbg_world_protocol::{
-    ArsenalView, ClientMsg, CraftAction, CraftView, GearAction, GearView, Hello, Intent,
-    IntentKind, LifeAction, LifeView, MarketAction, MarketView, RegionBegin, ResultCode, ServerMsg,
-    StableView, VaultAction, VaultView, decode_server, encode_client,
+    ArsenalView, AttireNotice, ClientMsg, CraftAction, CraftView, GearAction, GearView, Hello,
+    Intent, IntentKind, LifeAction, LifeView, MarketAction, MarketView, OutfitAction, OutfitView,
+    RegionBegin, ResultCode, ServerMsg, StableView, VaultAction, VaultView, decode_server,
+    encode_client,
 };
 use tbg_world_server::{
     RunningServer, ServerConfig, load_catalog,
@@ -201,6 +202,9 @@ pub struct WireClient {
     pub stable: Option<StableView>,
     /// ECO06: the latest life view the authority pushed.
     pub life: Option<LifeView>,
+    /// ADR-0048: the latest outfit view, and every attire notice received.
+    pub outfit: Option<OutfitView>,
+    pub attires: Vec<AttireNotice>,
 }
 
 impl WireClient {
@@ -227,10 +231,14 @@ impl WireClient {
             arsenal: None,
             stable: None,
             life: None,
+            outfit: None,
+            attires: Vec::new(),
         }
     }
 
     pub async fn request(&mut self, kind: IntentKind) -> (ResultCode, Option<ServerMsg>) {
+        // A pushed outfit view answers only an outfit request.
+        let outfit = matches!(kind, IntentKind::Outfit { .. });
         self.seq += 1;
         let seq = self.seq;
         let intent = Intent {
@@ -260,6 +268,13 @@ impl WireClient {
                         }
                     }
                     m @ ServerMsg::Wanted(_) => private = Some(m),
+                    ServerMsg::Outfit(view) => {
+                        self.outfit = Some(view.clone());
+                        if outfit {
+                            private = Some(ServerMsg::Outfit(view));
+                        }
+                    }
+                    ServerMsg::Attire(notice) => self.attires.push(notice),
                     ServerMsg::RegionBegin(begin) => self.begin = begin,
                     ServerMsg::Arsenal(belt) => self.arsenal = Some(belt),
                     ServerMsg::Stable(view) => self.stable = Some(view),
@@ -306,6 +321,18 @@ impl WireClient {
         }
     }
 
+    /// ADR-0048: an outfit request; the result code and the view answering it.
+    pub async fn outfit(
+        &mut self,
+        revision: u64,
+        action: OutfitAction,
+    ) -> (ResultCode, OutfitView) {
+        match self.request(IntentKind::Outfit { revision, action }).await {
+            (code, Some(ServerMsg::Outfit(view))) => (code, view),
+            other => panic!("expected an outfit view, got {:?}", other.0),
+        }
+    }
+
     /// ECO06: a life request; the view answering it.
     pub async fn life(&mut self, revision: u64, action: LifeAction) -> (ResultCode, LifeView) {
         match self.request(IntentKind::Life { revision, action }).await {
@@ -320,6 +347,8 @@ impl WireClient {
             loop {
                 match receive(&mut self.socket).await {
                     ServerMsg::Life(view) => self.life = Some(view),
+                    ServerMsg::Outfit(view) => self.outfit = Some(view),
+                    ServerMsg::Attire(notice) => self.attires.push(notice),
                     ServerMsg::RegionBegin(begin) => self.begin = begin,
                     ServerMsg::Arsenal(belt) => self.arsenal = Some(belt),
                     ServerMsg::Stable(view) => self.stable = Some(view),

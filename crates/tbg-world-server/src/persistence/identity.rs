@@ -48,6 +48,8 @@ pub struct AuthenticatedCharacter {
     /// ECO05: the gear installed on the owned dinosaurs, without catalog stats (the authority
     /// fills them); empty on a schema without mount gear.
     pub gear: Vec<tbg_world_protocol::GearCard>,
+    /// ADR-0048: the attire revision and every worn piece, without catalog stats.
+    pub outfit: Option<(u32, Vec<tbg_world_protocol::WearCard>)>,
     /// ECO06: the explorer's and dinosaurs' stored health and record; `None` on a schema
     /// without independent life.
     pub life: Option<super::life::StoredLife>,
@@ -212,6 +214,14 @@ pub(super) async fn authenticate(
     } else {
         Vec::new()
     };
+    let outfit = if super::outfit::enabled(client).await? {
+        let who = row.get::<_, i64>("character_id");
+        let mut cards = super::outfit::cards(client, who).await?;
+        cards.retain(|c| c.place == tbg_world_protocol::WEAR_WORN);
+        Some((super::outfit::attire_revision(client, who).await?, cards))
+    } else {
+        None
+    };
     let life = if roster.is_some() && super::life::enabled(client).await? {
         Some(super::life::load(client, row.get::<_, i64>("character_id")).await?)
     } else {
@@ -224,6 +234,7 @@ pub(super) async fn authenticate(
         identity,
         belt,
         gear,
+        outfit,
         life,
         carried_weapons,
         carriage_revision,

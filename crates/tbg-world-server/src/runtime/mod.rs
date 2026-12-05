@@ -14,6 +14,7 @@ mod life_service;
 mod loop_tick;
 mod market;
 mod mount_gear;
+mod outfit;
 mod progress;
 mod reward;
 mod session;
@@ -290,6 +291,7 @@ impl WorldHandle {
                 roster: authenticated.roster,
                 belt: authenticated.belt,
                 gear: authenticated.gear,
+                outfit: authenticated.outfit,
                 life: authenticated.life,
                 carried_weapons: authenticated.carried_weapons,
                 entitled_weapons: authenticated.entitled_weapons,
@@ -325,6 +327,8 @@ pub(super) struct Admission {
     pub(super) belt: Option<Vec<tbg_world_protocol::WeaponCard>>,
     /// ECO05: the gear installed on the owned dinosaurs, without catalog stats.
     pub(super) gear: Vec<tbg_world_protocol::GearCard>,
+    /// ADR-0048: the attire revision and the worn pieces, without catalog stats.
+    pub(super) outfit: Option<(u32, Vec<tbg_world_protocol::WearCard>)>,
     /// ECO06: the stored health and record; `None` without independent life.
     pub(super) life: Option<crate::persistence::life::StoredLife>,
     pub(super) carried_weapons: u16,
@@ -358,6 +362,8 @@ pub(super) struct Resident {
     pub(super) gear: mount_gear::GearState,
     /// ECO06: the batched life writes, the life request in flight and the owner's view.
     pub(super) life: life_service::LifeState,
+    /// ADR-0048: the outfit request in flight and outfit rereads.
+    pub(super) outfit: outfit::OutfitState,
 }
 
 pub(super) struct Staged {

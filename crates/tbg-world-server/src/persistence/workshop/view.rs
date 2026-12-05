@@ -4,15 +4,18 @@
 //! is listed with what an upgrade and a repair would take and give now. ECO05: at the mount
 //! artisan, saddle and armor recipes carry their piece and the coats it fits, and the owner's
 //! gear is listed with its quotes (never on a history page, so a view fits one frame).
+//! ADR-0048: at the outfitter, wear recipes carry the piece's bonuses and every worn and
+//! bagged wearable is listed with its quotes the same way.
 use super::{Request, armory, goods, service};
-use crate::persistence::{StorageError, mount_gear, statement_failure};
+use crate::persistence::{StorageError, mount_gear, outfit, statement_failure};
 use std::collections::BTreeSet;
 use tbg_world_backend::content::{
     CraftingRecipeDef, DEFAULT_MAX_BATCH, RecipeCategory, RecipeStatus,
 };
 use tbg_world_protocol::{
     CraftGood, CraftReceipt, CraftRecipe, CraftResult, CraftView, GEAR_INSTALLED, GearCard,
-    GearOffer, GearRecipe, MAX_GEAR_FITS, MAX_GEAR_OFFERS, ServiceQuote, WeaponCard, WeaponOffer,
+    GearOffer, GearRecipe, MAX_GEAR_FITS, MAX_GEAR_OFFERS, MAX_WEAR_OFFERS, ServiceQuote,
+    WeaponCard, WeaponOffer, WearCard, WearMods, WearOffer,
 };
 use tokio_postgres::Transaction;
 
@@ -41,6 +44,19 @@ fn gear_recipe(req: &Request, item: &str) -> Option<(GearRecipe, u16)> {
     Some((piece, u16::try_from(def.max_durability).unwrap_or(u16::MAX)))
 }
 
+/// A wear recipe's piece: its bonuses as made and the bag slots it adds.
+fn wear_recipe(req: &Request, item: &str) -> Option<(WearMods, u16)> {
+    let (def, wear) = outfit::wear_def(&req.hunting.catalog, item)?;
+    let mods = outfit::wire(outfit::modifiers(def, 0), wear.bag);
+    Some((mods, u16::try_from(def.max_durability).unwrap_or(u16::MAX)))
+}
+
+/// The bonuses of a wearable after `level` upgrades.
+fn wear_at(req: &Request, item: &str, level: u8) -> Option<WearMods> {
+    let (def, wear) = outfit::wear_def(&req.hunting.catalog, item)?;
+    Some(outfit::wire(outfit::modifiers(def, level), wear.bag))
+}
+
 fn row(req: &Request, recipe: &CraftingRecipeDef) -> CraftRecipe {
     let weapon = (recipe.category == Some(RecipeCategory::Weapons))
         .then(|| req.hunting.catalog.items.get(&recipe.output_item_id))
@@ -51,6 +67,9 @@ fn row(req: &Request, recipe: &CraftingRecipeDef) -> CraftRecipe {
     )
     .then(|| gear_recipe(req, &recipe.output_item_id))
     .flatten();
+    let wear = (recipe.category == Some(RecipeCategory::Wear))
+        .then(|| wear_recipe(req, &recipe.output_item_id))
+        .flatten();
     CraftRecipe {
         category: match recipe.category {
             Some(RecipeCategory::Components) => 2,
@@ -58,6 +77,7 @@ fn row(req: &Request, recipe: &CraftingRecipeDef) -> CraftRecipe {
             Some(RecipeCategory::Saddles) => 4,
             Some(RecipeCategory::Armor) => 5,
             Some(RecipeCategory::Consumables) => 6,
+            Some(RecipeCategory::Wear) => 7,
             _ => 1,
         },
         status: match recipe.status {
@@ -76,13 +96,15 @@ fn row(req: &Request, recipe: &CraftingRecipeDef) -> CraftRecipe {
         max_durability: weapon
             .map(|item| u16::try_from(item.max_durability).unwrap_or(0))
             .or(gear.as_ref().map(|(_, durability)| *durability))
+            .or(wear.map(|(_, durability)| durability))
             .unwrap_or(0),
         gear: gear.map(|(piece, _)| piece),
+        wear: wear.map(|(mods, _)| mods),
     }
 }
 
-/// A weapon upgrade quotes the damage it reaches, a gear upgrade the level; a repair the
-/// durability.
+/// A weapon upgrade quotes the damage it reaches, a gear or wear upgrade the level; a repair
+/// the durability.
 fn offered(
     quote: Result<service::Quote<'_>, CraftResult>,
     upgrade: bool,
@@ -90,9 +112,11 @@ fn offered(
     item_id: &str,
 ) -> Option<ServiceQuote> {
     let quote = quote.ok()?;
-    let result = match (upgrade, mount_gear::gear_def(&req.hunting.catalog, item_id)) {
-        (true, Some(_)) => u16::from(quote.level),
-        (true, None) => {
+    let piece = mount_gear::gear_def(&req.hunting.catalog, item_id).is_some()
+        || outfit::wear_def(&req.hunting.catalog, item_id).is_some();
+    let result = match (upgrade, piece) {
+        (true, true) => u16::from(quote.level),
+        (true, false) => {
             let item = req.hunting.catalog.items.get(item_id)?;
             armory::stats(item, quote.level).damage
         }
@@ -155,6 +179,39 @@ fn gear_offers(req: &Request, cards: &[GearCard]) -> Vec<GearOffer> {
                 Some(mount_gear::wire(mount_gear::modifiers(def, q.level)))
             });
             GearOffer {
+                card: card.clone(),
+                upgrade: offered(upgrade, true, req, &card.item_id),
+                upgraded,
+                repair: offered(
+                    service::quote(req, station, &services, &piece, false),
+                    false,
+                    req,
+                    &card.item_id,
+                ),
+            }
+        })
+        .filter(|o| o.upgrade.is_some() == o.upgraded.is_some())
+        .collect()
+}
+
+/// ADR-0048: the explorer's wear at the outfitter, worn pieces first, with what an upgrade and
+/// a repair would take and give now.
+fn wear_offers(req: &Request, cards: &[WearCard]) -> Vec<WearOffer> {
+    let Some(station) = req.station() else {
+        return Vec::new();
+    };
+    let services = req.services();
+    cards
+        .iter()
+        .take(MAX_WEAR_OFFERS)
+        .map(|card| {
+            let piece = service::Piece::from(card);
+            let upgrade = service::quote(req, station, &services, &piece, true);
+            let upgraded = upgrade
+                .as_ref()
+                .ok()
+                .and_then(|q| wear_at(req, &card.item_id, q.level));
+            WearOffer {
                 card: card.clone(),
                 upgrade: offered(upgrade, true, req, &card.item_id),
                 upgraded,
@@ -255,6 +312,18 @@ pub(super) async fn build(
     } else {
         Vec::new()
     };
+    // ADR-0048: the outfitter's wear, and the current card of every piece a receipt names.
+    let outfitter = req.counter.outfitter && req.station.is_some();
+    let wear = if outfitter || !named.is_empty() {
+        outfit::with_catalog(outfit::cards(tx, who).await?, &req.hunting)
+    } else {
+        Vec::new()
+    };
+    let wear_services = if outfitter && history.is_empty() {
+        wear_offers(req, &wear)
+    } else {
+        Vec::new()
+    };
     let attach = |mut r: CraftReceipt| {
         let instance = named
             .iter()
@@ -262,6 +331,7 @@ pub(super) async fn build(
             .map(|(_, i)| *i);
         r.weapon = instance.and_then(|i| cards.iter().find(|c| c.instance == i).cloned());
         r.gear = instance.and_then(|i| gear.iter().find(|c| c.instance == i).cloned());
+        r.wear = instance.and_then(|i| wear.iter().find(|c| c.instance == i).cloned());
         r
     };
     let station = req.station();
@@ -278,6 +348,7 @@ pub(super) async fn build(
         recipes: recipes.into_iter().map(|r| row(req, r)).collect(),
         services: services_view,
         gear_services,
+        wear_services,
         stock,
         result,
         receipt: receipt.map(attach),

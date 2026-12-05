@@ -15,7 +15,9 @@ use tokio::sync::{OwnedSemaphorePermit, Semaphore, mpsc, watch};
 use tokio::time::Instant;
 
 use super::super::{AdmissionGate, CredentialExpiry};
-use super::looks::{LookLedger, MAX_APPEARANCE_NOTICES};
+use super::attires::MAX_ATTIRE_NOTICES;
+use super::ledger::NoticeLedger;
+use super::looks::MAX_APPEARANCE_NOTICES;
 use super::{
     CONTROL_RESERVE, CloseReason, InputBinding, MAX_PENDING, Operation, QueuedInput,
     RELIABLE_CAPACITY, Reliable, Request, Session, SessionInput, reserve,
@@ -44,7 +46,9 @@ pub(crate) struct SessionState {
     /// connection starts from the empty ledger its client also assumes.
     pub(super) stable_sent: tbg_world_protocol::StableView,
     /// ADR-0047: the custom looks this connection holds for the current region epoch.
-    pub(super) looks: LookLedger,
+    pub(super) looks: NoticeLedger,
+    /// ADR-0048: the attire of the explorers in view, for the same epoch.
+    pub(super) attires: NoticeLedger,
 }
 
 impl SessionState {
@@ -57,8 +61,9 @@ impl SessionState {
         sender: mpsc::Sender<QueuedInput>,
     ) -> (Self, Session) {
         let closed = Arc::new(AtomicBool::new(false));
-        // Appearance notices hold their own credit beside receipts and controls.
-        let (reliable, reliable_rx) = mpsc::channel(RELIABLE_CAPACITY + MAX_APPEARANCE_NOTICES);
+        // Appearance and attire notices hold their own credits beside receipts and controls.
+        let (reliable, reliable_rx) =
+            mpsc::channel(RELIABLE_CAPACITY + MAX_APPEARANCE_NOTICES + MAX_ATTIRE_NOTICES);
         let (snapshots, snapshots_rx) = watch::channel(None);
         let (revoked, revoked_rx) = watch::channel(None);
         let binding = lease.binding();
@@ -83,7 +88,8 @@ impl SessionState {
             previous: Vec::new(),
             force_view: true,
             stable_sent: tbg_world_protocol::StableView::default(),
-            looks: LookLedger::new(),
+            looks: NoticeLedger::new(MAX_APPEARANCE_NOTICES),
+            attires: NoticeLedger::new(MAX_ATTIRE_NOTICES),
         };
         let session = Session {
             hot_frozen,
@@ -262,6 +268,7 @@ impl SessionState {
                     catalog,
                     action,
                 },
+                IntentKind::Outfit { revision, action } => Operation::Outfit { revision, action },
                 IntentKind::MountGear { revision, action } => {
                     Operation::MountGear { revision, action }
                 }
@@ -324,8 +331,9 @@ impl SessionState {
         self.view_seq = 0;
         self.last_applied = 0;
         self.previous.clear();
-        // The client starts an empty appearance book with every RegionBegin.
+        // The client starts empty appearance and attire books with every RegionBegin.
         self.looks.forget();
+        self.attires.forget();
         self.snapshots.send_replace(None);
         self.force_view = true;
         Some(())

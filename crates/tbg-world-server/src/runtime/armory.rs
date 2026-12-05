@@ -27,6 +27,8 @@ pub(crate) struct Armory {
     saved: Vec<([u8; 16], u32, u16)>,
     /// ECO05: the same for the installed mount gear.
     gear_saved: Vec<([u8; 16], u32, u16)>,
+    /// ADR-0048: the same for the worn outfit.
+    outfit_saved: Vec<([u8; 16], u32, u16)>,
     worn_since: Option<Instant>,
     flight: Option<(Vec<Wear>, oneshot::Receiver<Result<(), StorageError>>)>,
     retry_at: Option<Instant>,
@@ -62,8 +64,14 @@ fn live_wear(region: &RegionState, handle: EntityHandle) -> Vec<Wear> {
         repairs: w.maintenance,
     });
     let gear = region.mount_gear(handle).unwrap_or_default();
+    let (_, outfit) = region.outfit(handle).unwrap_or_default();
     weapons
         .chain(gear.values().flatten().map(|p| Wear {
+            instance: p.instance.to_be_bytes(),
+            durability: p.durability,
+            repairs: p.maintenance,
+        }))
+        .chain(outfit.iter().map(|p| Wear {
             instance: p.instance.to_be_bytes(),
             durability: p.durability,
             repairs: p.maintenance,
@@ -112,6 +120,22 @@ impl Armory {
             .collect();
     }
 
+    /// ADR-0048: remember what PostgreSQL holds for the outfit just confirmed.
+    pub(super) fn remember_outfit(&mut self, outfit: &[tbg_world_core::WornPiece]) {
+        self.outfit_saved = outfit
+            .iter()
+            .map(|p| (p.instance.to_be_bytes(), p.maintenance, p.durability))
+            .collect();
+    }
+
+    /// Whether the outfit is worn without its stored state (after a cutover).
+    pub(super) fn outfit_unknown(&self, region: &RegionState, handle: EntityHandle) -> bool {
+        self.outfit_saved.is_empty()
+            && region
+                .outfit(handle)
+                .is_ok_and(|(_, pieces)| !pieces.is_empty())
+    }
+
     /// Whether installed gear is worn without its stored state (after a cutover).
     pub(super) fn gear_unknown(&self, region: &RegionState, handle: EntityHandle) -> bool {
         self.gear_saved.is_empty()
@@ -120,7 +144,7 @@ impl Armory {
                 .is_ok_and(|g| g.values().any(|p| !p.is_empty()))
     }
 
-    /// The live wear of every carried weapon and installed gear piece, sent ahead of a bank,
+    /// The live wear of every carried weapon, installed gear piece and worn piece, sent ahead of a bank,
     /// workshop or stable operation.
     pub(super) fn reports(region: &RegionState, handle: EntityHandle) -> Vec<Wear> {
         live_wear(region, handle)
@@ -130,6 +154,7 @@ impl Armory {
         self.saved
             .iter_mut()
             .chain(self.gear_saved.iter_mut())
+            .chain(self.outfit_saved.iter_mut())
             .find(|(i, r, _)| *i == instance && *r == repairs)
             .map(|(_, _, d)| d)
     }
@@ -138,6 +163,7 @@ impl Armory {
         self.saved
             .iter()
             .chain(&self.gear_saved)
+            .chain(&self.outfit_saved)
             .find(|(i, r, _)| *i == instance && *r == repairs)
             .map(|(_, _, d)| *d)
     }
@@ -305,6 +331,12 @@ impl Owner {
                 && let Ok(who) = i64::try_from(character.get())
             {
                 super::Owner::reload_gear(&self.db, &self.ground, resident, who);
+            }
+            // ADR-0048: and the worn outfit's.
+            if resident.armory.outfit_unknown(region, resident.handle)
+                && let Ok(who) = i64::try_from(character.get())
+            {
+                super::Owner::reload_outfit(&self.db, &self.ground, resident, who);
             }
             let urgent = draining || resident.retired_at.is_some() || resident.transfer.is_some();
             resident

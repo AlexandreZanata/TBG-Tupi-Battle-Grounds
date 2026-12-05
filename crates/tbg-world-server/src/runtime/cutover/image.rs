@@ -302,6 +302,7 @@ impl Owner {
                 armory: Default::default(),
                 gear: Default::default(),
                 life: Default::default(),
+                outfit: Default::default(),
             };
             if residents.insert(row.character, r).is_some() {
                 return None;
