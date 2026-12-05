@@ -21,6 +21,7 @@ pub(super) struct Panels<'w> {
     map: Res<'w, game::map::TacticalMap>,
     trader: Res<'w, game::farmers::InteractionState>,
     help: Res<'w, game::hud::ControlsHelpOpen>,
+    outfit: Res<'w, game::outfit::OutfitUi>,
 }
 #[derive(PartialEq, Eq, Debug)]
 enum Pointer {
@@ -61,7 +62,8 @@ pub(super) fn sample(
         || panels.roster.open
         || panels.map.open
         || panels.trader.open
-        || panels.help.0;
+        || panels.help.0
+        || panels.outfit.open;
     let toggle = keys.just_pressed(KeyCode::KeyV)
         && !panel
         && window.focused
@@ -88,6 +90,7 @@ pub(super) fn sample(
     look.first = first;
     let opening = keys.any_just_pressed([
         KeyCode::KeyB,
+        KeyCode::KeyI,
         KeyCode::KeyO,
         KeyCode::KeyM,
         KeyCode::KeyJ,

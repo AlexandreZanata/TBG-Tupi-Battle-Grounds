@@ -271,6 +271,37 @@ fn produced(ui: &mut Ui, parent: Entity, view: &CraftView) {
     let Some(r) = view.receipt.as_ref().filter(|_| applied) else {
         return;
     };
+    // ADR-0048: a wearable shows the instance as the authority left it.
+    if let Some(card) = &r.wear {
+        let node = Node {
+            padding: UiRect::axes(px(10), px(6)),
+            column_gap: px(10),
+            border: UiRect::all(px(1)),
+            align_items: AlignItems::Center,
+            ..default()
+        };
+        let line = ui.node(parent, node, CARD);
+        ui.trade_image(line, item_icon(&card.item_id), 66., 4.);
+        let names = ui.col(line, 2., Val::Auto);
+        let level = if card.upgrade > 0 {
+            format!(" +{}", card.upgrade)
+        } else {
+            String::new()
+        };
+        let head = format!("{}{level}", item_title(ui.l, &card.item_id));
+        ui.label(names, head, 16., GOOD);
+        let mods = crate::game::outfit::mods_text(ui.l, card.mods);
+        ui.label(names, mods, 12., PAPER);
+        armory::wear(ui, names, card.durability, card.max_durability, 120.);
+        let place = if card.place == tbg_world_protocol::WEAR_WORN {
+            tr(ui.l, "Vestida", "Worn")
+        } else {
+            tr(ui.l, "Na bolsa", "In your bag")
+        };
+        let origin = crate::game::outfit::origin_text(ui.l, card.origin, &card.maker);
+        ui.label(names, format!("{origin}  ·  {place}"), 11., MUTED);
+        return;
+    }
     if let Some(card) = &r.weapon {
         let node = Node {
             padding: UiRect::axes(px(10), px(6)),
@@ -333,7 +364,7 @@ pub(super) fn paint(
     cmd: &mut Commands,
     root: Entity,
     state: &WorkshopUi,
-    frame: &GameFrame,
+    (frame, figure): (&GameFrame, Option<Handle<Image>>),
     game: &GameCatalog,
     context: &city::ServiceContext,
     l: Locale,
@@ -353,7 +384,23 @@ pub(super) fn paint(
     let panel = crate::game::counter_kit::dialog(ui.cmd, root, 920., 68.);
     let top = ui.header(panel);
     let heading = ui.row(top, 10.);
-    let (icon, name) = if state.artisan {
+    let outfitter = context
+        .building(game)
+        .filter(|_| state.outfitter)
+        .map(|s| s.id.as_str());
+    let (icon, name) = if let Some(id) = outfitter {
+        if id == "ancestral_armory" {
+            (
+                "ui/map_icons/ancestral_armory.png",
+                tr(l, "Armaria Ancestral", "Ancestral Armoury"),
+            )
+        } else {
+            (
+                "ui/map_icons/explorer_outfitter.png",
+                tr(l, "Ateliê do Explorador", "Explorer's Outfitter"),
+            )
+        }
+    } else if state.artisan {
         (
             "ui/map_icons/mount_artisan.png",
             tr(l, "Artesão de Montarias", "Mount Artisan"),
@@ -392,7 +439,7 @@ pub(super) fn paint(
     let panel = crate::game::counter_kit::dialog_body(ui.cmd, root, panel);
     let view = frame.workshop.as_deref().filter(|v| !v.station.is_empty());
     let Some(view) = view else {
-        let wait = if state.artisan {
+        let wait = if state.artisan || state.outfitter {
             tr(l, "Consultando o artesão…", "Asking the artisan…")
         } else if state.mode.armory() {
             tr(l, "Consultando o armeiro…", "Asking the weaponsmith…")
@@ -402,8 +449,8 @@ pub(super) fn paint(
         ui.label(panel, wait, 14., MUTED);
         return;
     };
-    let limits = if state.artisan || state.mode.armory() {
-        let one = if state.artisan {
+    let limits = if state.artisan || state.outfitter || state.mode.armory() {
+        let one = if state.artisan || state.outfitter {
             tr(l, "Uma peça por operação", "One piece per operation")
         } else {
             tr(l, "Uma arma por operação", "One weapon per operation")
@@ -433,6 +480,8 @@ pub(super) fn paint(
     let pending = state.pending.is_some();
     if state.history {
         history(&mut ui, panel, view);
+    } else if state.outfitter {
+        super::tailoring::body(&mut ui, panel, state, (view, figure), pending);
     } else if state.artisan {
         super::saddlery::body(&mut ui, panel, state, (view, game), pending);
     } else if state.mode.armory() {
@@ -445,7 +494,7 @@ pub(super) fn paint(
         detail(&mut ui, right, state, view, pending);
     }
     if pending {
-        let wait = if state.artisan {
+        let wait = if state.artisan || state.outfitter {
             tr(l, "Aguardando o artesão…", "Waiting for the artisan…")
         } else if state.mode.armory() {
             tr(l, "Aguardando o armeiro…", "Waiting for the weaponsmith…")

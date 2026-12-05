@@ -2,6 +2,7 @@
 //! effective stats, all read from the authority's private ledger. K opens and closes it.
 
 mod layout;
+pub(in crate::game) use layout::rarity_color;
 
 use bevy::prelude::*;
 

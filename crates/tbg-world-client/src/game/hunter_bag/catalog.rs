@@ -195,7 +195,10 @@ pub(in crate::game) fn icon(key: &str) -> &'static str {
         "raptor_bone_barding" => "ui/field-kit/raptor_bone_barding.png",
         "mount_healing_balm" => "ui/field-kit/mount_healing_balm.png",
         "mount_restorative_tonic" => "ui/field-kit/mount_restorative_tonic.png",
-        _ => "ui/field-kit/unknown.png",
+        // ADR-0048: every wearable has its ART-017 icon.
+        _ => crate::appearance::wear::wear_catalog()
+            .item(key)
+            .map_or("ui/field-kit/unknown.png", |item| item.icon.as_str()),
     }
 }
 pub(super) fn recipe_title(locale: Locale, r: &Recipe) -> &str {

@@ -10,6 +10,7 @@ pub mod look;
 mod overlay;
 mod panel;
 mod subject;
+pub mod wear;
 
 use std::path::PathBuf;
 
@@ -75,6 +76,8 @@ pub struct LabOptions {
     pub timeline: Option<String>,
     /// ADR-0047: the recipe the parametric family's instances wear.
     pub look: Option<look::LabLook>,
+    /// ADR-0048: the pieces they wear over it.
+    pub wear: Option<wear::LabWear>,
 }
 
 impl Default for LabOptions {
@@ -110,6 +113,7 @@ impl Default for LabOptions {
             trace_frames: false,
             timeline: None,
             look: None,
+            wear: None,
         }
     }
 }

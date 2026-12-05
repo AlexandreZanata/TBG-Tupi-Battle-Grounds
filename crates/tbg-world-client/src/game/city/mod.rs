@@ -85,9 +85,11 @@ impl ServiceContext {
             (_, "recovery") => Handler::Recovery,
             (_, "wanted") => Handler::Wanted,
             (_, "buy" | "sell" | "barter") => Handler::Market,
-            (_, "refine" | "components" | "recipes" | "craft" | "upgrade" | "repair" | "gear") => {
-                Handler::Workshop
-            }
+            (
+                _,
+                "refine" | "components" | "recipes" | "craft" | "upgrade" | "repair" | "gear"
+                | "fitting",
+            ) => Handler::Workshop,
             _ => Handler::Preview,
         }
     }

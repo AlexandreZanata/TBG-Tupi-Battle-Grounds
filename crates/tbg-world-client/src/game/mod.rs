@@ -48,6 +48,7 @@ mod mp_capture;
 mod nameplates;
 mod obstacles;
 mod orders;
+mod outfit;
 mod pose_order;
 mod presentation;
 mod profiling;
@@ -347,6 +348,7 @@ pub fn run(
                 market::setup,
                 workshop::setup,
                 mount_gear::setup,
+                outfit::setup,
                 farmers::setup,
                 settings::panel::setup,
                 diagnostics_overlay::setup,
@@ -359,6 +361,10 @@ pub fn run(
                 market::update.after(publish).before(hunter_bag::update),
                 workshop::update.after(publish).before(hunter_bag::update),
                 mount_gear::update.after(publish).before(hunter_bag::update),
+                outfit::update
+                    .after(publish)
+                    .after(mount_gear::update)
+                    .before(hunter_bag::update),
             ),
         )
         // Retire counter actors before the asset systems inspect their sockets and mesh children.

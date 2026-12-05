@@ -116,7 +116,7 @@ fn rarity_name(pt: bool, rarity: u8) -> &'static str {
     }
 }
 
-pub(super) fn rarity_color(rarity: u8) -> Color {
+pub(in crate::game) fn rarity_color(rarity: u8) -> Color {
     match rarity {
         1 => Color::srgb(0.45, 0.80, 0.42),
         2 => Color::srgb(0.38, 0.62, 0.95),

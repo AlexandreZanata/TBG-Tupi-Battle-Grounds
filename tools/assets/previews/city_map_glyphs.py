@@ -5,6 +5,7 @@ SERVICES = (
     "mount_stable", "mount_artisan", "explorer_lodge", "clan_hall",
     "expedition_center", "player_market", "resource_farm", "training_ground",
     "ancestral_museum", "explorer_tavern", "world_event_center", "frontier_apothecary",
+    "explorer_outfitter", "ancestral_armory",
 )
 
 
@@ -78,3 +79,18 @@ def paint(name, poly, line, oval):
         poly([(26,16),(37,16),(36,20),(35,20),(35,28),(44,39),(43,44),(20,44),(19,39),(28,28),(28,20),(26,20)], pale)
         poly([(25,35),(38,35),(42,41),(23,41)], leaf)
         line([(28,18),(36,18)], gold, 2)
+    elif name == "explorer_outfitter":
+        # A tunic on its hanger, with the needle and thread that made it.
+        line([(25,17),(32,13),(39,17)], dark, 1.6)
+        poly([(24,18),(29,16),(32,20),(35,16),(40,18),(47,26),(42,30),(40,27),(40,45),(24,45),(24,27),(22,30),(17,26)], copper)
+        line([(32,20),(32,44)], dark, 1.4)
+        line([(25,34),(39,34)], gold, 2)
+        line([(43,44),(50,36)], pale, 1.6)
+        oval((48,33,51,36), pale)
+    elif name == "ancestral_armory":
+        # A bone-plated chest guard under a crested helmet.
+        poly([(22,30),(32,27),(42,30),(41,46),(32,50),(23,46)], pale)
+        for y in (34,39,44):
+            line([(24,y),(32,y-2),(40,y)], dark, 1.4)
+        poly([(24,26),(25,19),(32,15),(39,19),(40,26),(32,24)], gold)
+        line([(32,15),(32,11)], copper, 2.4)

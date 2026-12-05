@@ -3,10 +3,12 @@
 //! view's operation revision, so a retry after a lost reply never consumes twice. ECO04: the
 //! armoury's tabs craft individual weapons and upgrade and repair carried ones. ECO05: the
 //! mount artisan's tabs craft saddles and armor, upgrade and repair owned pieces (in the bag
-//! or installed), and list the owner's gear.
+//! or installed), and list the owner's gear. ADR-0048: the outfitters' tabs do the same for
+//! the explorer's wearables, with a look at a product on the explorer's own body.
 
 mod armory;
 mod saddlery;
+mod tailoring;
 pub(in crate::game) use armory::seconds;
 mod layout;
 mod text;
@@ -40,7 +42,8 @@ impl Mode {
             "craft" => Some(Self::Forge),
             "upgrade" => Some(Self::Upgrade),
             "repair" => Some(Self::Repair),
-            "gear" => Some(Self::Gear),
+            // ECO05 the artisan's gear tab; ADR-0048 the outfitters' fitting tab.
+            "gear" | "fitting" => Some(Self::Gear),
             _ => None,
         }
     }
@@ -84,6 +87,8 @@ pub(super) enum WorkshopButton {
     History(bool),
     HistoryPage(u16),
     Everything(bool),
+    /// ADR-0048: show the chosen wearable on the explorer's body.
+    Preview,
 }
 
 #[derive(Resource, Default)]
@@ -95,6 +100,14 @@ pub(in crate::game) struct WorkshopUi {
     weapon: u8,
     /// ECO05: the counter is the mount artisan, whose services work on gear.
     pub(super) artisan: bool,
+    /// ADR-0048: the counter is an outfitter, whose services work on wearables.
+    pub(super) outfitter: bool,
+    /// ADR-0048: the product's look on the explorer is shown.
+    preview: bool,
+    /// The figure was asked for, so leaving lets it go.
+    asked: bool,
+    /// The last paint showed the figure.
+    figured: bool,
     batch: u16,
     page: usize,
     history: bool,
@@ -166,7 +179,10 @@ impl WorkshopUi {
 
     /// The armoury service the open tab would request for the chosen weapon, if it can now.
     pub(super) fn service(&self, view: &CraftView) -> Option<CraftAction> {
-        let (instance, upgrade, repair) = if self.artisan {
+        let (instance, upgrade, repair) = if self.outfitter {
+            let offer = view.wear_services.get(usize::from(self.weapon))?;
+            (offer.card.instance, &offer.upgrade, &offer.repair)
+        } else if self.artisan {
             let offer = view.gear_services.get(usize::from(self.weapon))?;
             (offer.card.instance, &offer.upgrade, &offer.repair)
         } else {
@@ -192,7 +208,9 @@ impl WorkshopUi {
 
     /// Keep the selection on a recipe the open tab and filter list, else the first one listed.
     fn fit(&mut self, view: &CraftView) {
-        let served = if self.artisan {
+        let served = if self.outfitter {
+            view.wear_services.len()
+        } else if self.artisan {
             view.gear_services.len()
         } else {
             view.services.len()
@@ -227,6 +245,7 @@ impl WorkshopUi {
                 self.batch = 1;
             }
             WorkshopButton::Weapon(i) => self.weapon = i,
+            WorkshopButton::Preview => self.preview = !self.preview,
             WorkshopButton::Batch(delta) => {
                 let next = i32::from(self.batch.max(1)) + delta;
                 self.batch = next.clamp(1, i32::from(self.limit(view).max(1))) as u16;
@@ -282,6 +301,33 @@ pub(super) struct Controls<'w, 's> {
     assets: Res<'w, AssetServer>,
     font: Res<'w, i18n::UiFont>,
     root: Single<'w, 's, Entity, With<Root>>,
+    figure: ResMut<'w, crate::game::hud::look_portrait::Figure>,
+}
+
+/// ADR-0048: while the preview is on, the figure wears the chosen wearable recipe's product;
+/// turning it off or leaving lets the figure go.
+fn figure(state: &mut WorkshopUi, ui: &mut Controls, frame: &GameFrame, session: &Session) {
+    let product = frame
+        .workshop
+        .as_deref()
+        .and_then(|view| view.recipes.get(usize::from(state.selected())))
+        .filter(|recipe| recipe.wear.is_some())
+        .map(|recipe| recipe.output.item_id.as_str());
+    let wanted = (state.open && state.outfitter && state.preview && state.mode == Mode::Forge)
+        .then_some(product)
+        .flatten();
+    match wanted {
+        Some(item) => {
+            let dress = crate::game::outfit::trying_on(frame, session, &ui.settings, item);
+            ui.figure.want(dress);
+            state.asked = true;
+        }
+        None if state.asked => {
+            ui.figure.want(None);
+            state.asked = false;
+        }
+        None => {}
+    }
 }
 
 fn request(
@@ -308,9 +354,10 @@ fn request(
 }
 
 /// Follow the counter: open with the tab, refresh on arrival, close on leaving.
-fn follow(state: &mut WorkshopUi, mode: Option<Mode>, artisan: bool) -> bool {
+fn follow(state: &mut WorkshopUi, mode: Option<Mode>, (artisan, outfitter): (bool, bool)) -> bool {
     let open = mode.is_some();
     state.artisan = artisan;
+    state.outfitter = outfitter;
     if open != state.open || (open && mode != Some(state.mode)) {
         let arrived = open && !state.open;
         state.open = open;
@@ -318,6 +365,7 @@ fn follow(state: &mut WorkshopUi, mode: Option<Mode>, artisan: bool) -> bool {
         state.batch = 1;
         state.page = 0;
         state.history = false;
+        state.preview = false;
         state.refused = None;
         state.dirty = true;
         if !open {
@@ -378,11 +426,10 @@ pub(super) fn update(
         .then(|| Mode::of(ui.city.capability(&game)))
         .flatten();
     let now = session.clock.elapsed();
-    let artisan = ui
-        .city
-        .building(&game)
-        .is_some_and(|s| s.id == "mount_artisan");
-    let arrived = follow(&mut state, mode, artisan);
+    let building = ui.city.building(&game).map(|s| s.id.as_str());
+    let artisan = building == Some("mount_artisan");
+    let outfitter = matches!(building, Some("explorer_outfitter" | "ancestral_armory"));
+    let arrived = follow(&mut state, mode, (artisan, outfitter));
     settle(&mut state, &frame, now);
     if let Some(view) = frame.workshop.as_deref() {
         state.fit(view);
@@ -418,15 +465,18 @@ pub(super) fn update(
             state.unanswered = false;
         }
     }
+    figure(&mut state, &mut ui, &frame, &session);
+    let shown = ui.figure.shown().is_some();
     let locale = ui.settings.active_locale();
-    if state.dirty || state.locale != Some(locale) {
+    if state.dirty || state.locale != Some(locale) || (state.preview && shown != state.figured) {
         state.dirty = false;
         state.locale = Some(locale);
+        state.figured = state.preview && shown;
         layout::paint(
             &mut commands,
             *ui.root,
             &state,
-            &frame,
+            (&frame, ui.figure.shown().cloned().filter(|_| state.preview)),
             &game,
             &ui.city,
             locale,
