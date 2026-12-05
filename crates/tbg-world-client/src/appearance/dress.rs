@@ -3,7 +3,7 @@
 
 use bevy::{mesh::skinning::SkinnedMesh, prelude::*};
 
-use super::bake::{Displacement, bake_body};
+use super::bake::{Displacement, bake_body, slab_extent};
 use super::bind::RiggedLook;
 use super::cache::{LookCache, LookKey};
 use super::family::IdentityFamily;
@@ -52,7 +52,7 @@ pub(super) fn dress_bodies(
     mut commands: Commands,
     family: Option<Res<IdentityFamily>>,
     sidecars: Res<Assets<Sidecar>>,
-    rigged: Query<(Entity, &RiggedLook), Without<BodyDressed>>,
+    mut rigged: Query<(Entity, &RiggedLook, Option<&mut BodyMetrics>), Without<BodyDressed>>,
     children: Query<&Children>,
     bodies: Query<(&Mesh3d, &MeshMaterial3d<StandardMaterial>), With<SkinnedMesh>>,
     mut wardrobe: Wardrobe,
@@ -63,7 +63,7 @@ pub(super) fn dress_bodies(
     let Some(sidecar) = family.sidecar(&sidecars) else {
         return;
     };
-    for (root, look) in &rigged {
+    for (root, look, mut metrics) in &mut rigged {
         let key = look.look.encode();
         let mut displacements: [Option<Displacement>; LODS] = Default::default();
         for entity in children.iter_descendants(look.scene) {
@@ -74,6 +74,11 @@ pub(super) fn dress_bodies(
             else {
                 continue;
             };
+            if let Some(metrics) = metrics.as_deref_mut()
+                && let Some(girth) = wardrobe.girth(&mesh.0, &baked, sidecar)
+            {
+                metrics.girth = girth;
+            }
             let skin = wardrobe.skin(&key, &material.0, look, &family, sidecar);
             commands
                 .entity(entity)
@@ -84,7 +89,23 @@ pub(super) fn dress_bodies(
     }
 }
 
+/// Height of the waist slab over the canonical pelvis joint, and its half thickness (metres).
+const WAIST_ABOVE_PELVIS: f32 = 0.1;
+const WAIST_SLAB: f32 = 0.04;
+/// Girth stays within what the bulk budgets can produce, so a bad mesh never inflates volumes.
+const GIRTH_RANGE: (f32, f32) = (0.8, 1.7);
+
 impl Wardrobe<'_> {
+    /// Waist width and depth of the baked body over the canonical one, averaged.
+    fn girth(&self, base: &Handle<Mesh>, baked: &Handle<Mesh>, sidecar: &Sidecar) -> Option<f32> {
+        let pelvis = sidecar.joints.iter().position(|name| name == "pelvis")?;
+        let waist = sidecar.rest.get(pelvis)?.y + WAIST_ABOVE_PELVIS;
+        let before = slab_extent(self.meshes.get(base)?, waist, WAIST_SLAB)?;
+        let after = slab_extent(self.meshes.get(baked)?, waist, WAIST_SLAB)?;
+        let ratio = 0.5 * (after.x / before.x + after.y / before.y.max(1e-3));
+        Some(ratio.clamp(GIRTH_RANGE.0, GIRTH_RANGE.1))
+    }
+
     /// The look's copy of a canonical body primitive; `None` for any other skinned primitive.
     fn body_mesh(
         &mut self,

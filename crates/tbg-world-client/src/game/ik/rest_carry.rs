@@ -303,7 +303,8 @@ fn placed(
         )?
     };
     Some((
-        socket.transform_point(carry.offset),
+        // A customized body carries at its own size and girth (ADR-0044).
+        socket.transform_point(carry.offset * carrier.around.fit),
         (socket.rotation() * carry.rotation).normalize(),
         socket.rotation(),
     ))
@@ -346,8 +347,10 @@ pub(super) fn clear_weapon(
     if weapon.is_empty() {
         return Vec3::ZERO;
     }
-    let bone =
-        |b: super::volumes::Bone| compose_to_world(b.entity(carrier.bones), parents, transforms);
+    let bone = |b: super::volumes::Bone| {
+        compose_to_world(b.entity(carrier.bones), parents, transforms)
+            .map(|g| carrier.around.frame(g))
+    };
     let mut body: Vec<Capsule> = VOLUMES
         .body(carrier.around.body_id)
         .iter()

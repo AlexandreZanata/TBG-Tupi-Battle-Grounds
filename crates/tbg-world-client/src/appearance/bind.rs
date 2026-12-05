@@ -132,6 +132,8 @@ impl LookRig<'_, '_> {
                     leg_ratio: shape.leg_ratio,
                     pelvis_factor: rig.pelvis_factor,
                     height_m: shape.height_m,
+                    // Measured on the baked body by `dress`.
+                    girth: 1.0,
                 },
                 RiggedLook {
                     scene: nodes.scene,

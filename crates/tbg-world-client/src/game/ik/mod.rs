@@ -347,6 +347,7 @@ pub(super) fn solve_rider_ik(
         &crate::game::riders::AimTracker,
         Option<&AssetInstance>,
         Option<&crate::game::living::Living>,
+        Option<&crate::appearance::BodyMetrics>,
     )>,
     instances: Query<&AssetInstance>,
     sockets_q: Query<&ResolvedSockets>,
@@ -366,7 +367,7 @@ pub(super) fn solve_rider_ik(
     perf.active_hand_ik = 0;
     perf.local_palm_error_mm = None;
 
-    for (rider_entity, bones, mut ik, aim, body_asset, living) in &mut riders {
+    for (rider_entity, bones, mut ik, aim, body_asset, living, metrics) in &mut riders {
         match ik.lod {
             AnimLodTier::Local => perf.lod_local += 1,
             AnimLodTier::Near => perf.lod_near += 1,
@@ -491,6 +492,10 @@ pub(super) fn solve_rider_ik(
         let around = arm_clearance::Surroundings {
             body_id: body_asset.map_or("human_base", |a| a.id.as_str()),
             mount: mount_volumes(&ik, &parents, &transforms),
+            fit: metrics.map_or(Vec3::ONE, |body| {
+                let across = body.scale * body.girth;
+                Vec3::new(across, body.scale, across)
+            }),
         };
         if ik.pose_weight > 0.0 && posed_weapon.is_some() {
             stance::apply(

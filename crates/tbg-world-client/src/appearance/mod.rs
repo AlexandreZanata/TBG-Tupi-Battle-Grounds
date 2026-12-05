@@ -43,6 +43,9 @@ pub struct BodyMetrics {
     /// Standing pelvis height over the canonical one; scales clip pelvis motion and the seat.
     pub pelvis_factor: f32,
     pub height_m: f32,
+    /// Trunk width over the canonical body's at the waist, before `scale`; set once the body is
+    /// dressed. Widens clearance volumes and hip carries.
+    pub girth: f32,
 }
 
 impl Default for BodyMetrics {
@@ -52,6 +55,7 @@ impl Default for BodyMetrics {
             leg_ratio: 1.0,
             pelvis_factor: 1.0,
             height_m: 1.75,
+            girth: 1.0,
         }
     }
 }

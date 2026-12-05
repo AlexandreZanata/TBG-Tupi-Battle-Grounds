@@ -5,7 +5,8 @@ use bevy::{
     prelude::*,
 };
 
-use super::{AimTracker, Equipped, SEAT, SeatedRider};
+use super::{AimTracker, Equipped, SeatedRider, seat_for};
+use crate::appearance::BodyMetrics;
 use crate::assets::{AnimationBinding, AssetInstance, ResolvedSockets};
 use crate::game::{
     avatar::{AvatarState, AvatarTarget},
@@ -44,6 +45,7 @@ pub(in crate::game) fn pose(
             &mut SecondaryMotion,
             &mut RiderIkState,
             Option<&AnimationBinding>,
+            Option<&BodyMetrics>,
         ),
         Without<AvatarTarget>,
     >,
@@ -57,6 +59,7 @@ pub(in crate::game) fn pose(
             &mut Transform,
             Option<&mut AimTracker>,
             Option<&mut RiderIkState>,
+            Option<&BodyMetrics>,
         ),
         Without<SeatedRider>,
     >,
@@ -83,7 +86,7 @@ pub(in crate::game) fn pose(
         let Some(human) = equipped.rider_human else {
             continue;
         };
-        let Ok((mut transform, mut rider, mut aim, mut secondary, mut ik, binding)) =
+        let Ok((mut transform, mut rider, mut aim, mut secondary, mut ik, binding, metrics)) =
             riders.get_mut(human)
         else {
             continue;
@@ -92,6 +95,9 @@ pub(in crate::game) fn pose(
         let profile = MountProfile::for_asset_id(instance.id.as_str());
         let lod = AnimLodTier::classify(target.local, state.shown.distance(cam_pos));
         let scale = state.scale.max(0.1);
+        let rest_seat = seat_for(metrics);
+        // Shoulder height over the seat follows a customized body's size.
+        let body = metrics.map_or(1.0, |metrics| metrics.scale);
         rider.idle_time += dt;
 
         if secondary
@@ -125,8 +131,8 @@ pub(in crate::game) fn pose(
         aim.mounted = true;
         aim.target = target.aim_at;
         aim.owner_yaw = state.yaw;
-        aim.origin =
-            state.shown + (Vec3::Y * (profile.base_seat_m + 0.47) + profile.seat_offset) * scale;
+        aim.origin = state.shown
+            + (Vec3::Y * (profile.base_seat_m + 0.47 * body) + profile.seat_offset) * scale;
 
         secondary.active = rider.dismount.is_none();
         secondary.lod = lod;
@@ -183,19 +189,24 @@ pub(in crate::game) fn pose(
             ik.offhand_target_weight = 0.0;
         }
 
-        *transform = Transform::from_translation((profile.seat_offset - SEAT) / scale)
+        *transform = Transform::from_translation((profile.seat_offset - rest_seat) / scale)
             .with_scale(Vec3::splat(1.0 / scale));
         if rider.dismount.is_some()
             && let Some(ground) = target.rider.landing
             && let Some(seat) = equipped.seat.and_then(|e| globals.get(e).ok())
         {
-            let local =
-                super::transition::root(seat, profile.seat_offset, ground, dismount_progress);
+            let local = super::transition::root(
+                seat,
+                rest_seat,
+                profile.seat_offset,
+                ground,
+                dismount_progress,
+            );
             transform.translation = seat.affine().inverse().transform_point3(local.translation);
         }
     }
 
-    for (target, state, locomotion, equipped, mut transform, aim, ik) in &mut climbers {
+    for (target, state, locomotion, equipped, mut transform, aim, ik, metrics) in &mut climbers {
         let lod = AnimLodTier::classify(target.local, state.shown.distance(cam_pos));
         let aiming_on_foot =
             target.on_foot && target.aim_at.is_some() && target.action != ACTION_MOUNTING;
@@ -250,7 +261,13 @@ pub(in crate::game) fn pose(
         };
         let profile = MountProfile::for_asset_id(mount.id.as_str());
         let p = locomotion.climb_progress().unwrap_or(0.0);
-        *transform = super::transition::root(seat, profile.seat_offset, state.shown, 1.0 - p);
+        *transform = super::transition::root(
+            seat,
+            seat_for(metrics),
+            profile.seat_offset,
+            state.shown,
+            1.0 - p,
+        );
         if let Some(mut ik) = ik {
             ik.saddle_entity = tack.saddle;
             ik.profile = Some(profile);

@@ -261,6 +261,7 @@ fn trunk_volumes(
 ) -> Vec<Capsule> {
     let world = |bone: super::volumes::Bone| {
         compose_to_world(bone.entity(holder.bones), parents, transforms)
+            .map(|g| holder.around.frame(g))
     };
     let mut out: Vec<Capsule> = VOLUMES
         .body(holder.around.body_id)
@@ -302,8 +303,9 @@ pub(super) fn rest_cheek(
         transforms,
     );
     let head_overlap = |transforms: &Query<&mut Transform>| {
-        let world =
-            |bone: super::volumes::Bone| compose_to_world(bone.entity(bones), parents, transforms);
+        let world = |bone: super::volumes::Bone| {
+            compose_to_world(bone.entity(bones), parents, transforms).map(|g| around.frame(g))
+        };
         let head: Vec<Capsule> = VOLUMES
             .body(around.body_id)
             .iter()
