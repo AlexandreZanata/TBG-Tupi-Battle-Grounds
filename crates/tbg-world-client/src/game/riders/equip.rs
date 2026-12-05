@@ -67,6 +67,10 @@ pub(in crate::game) fn equip(
 ) {
     let ids = &*EQUIPMENT_IDS;
     for (owner, target, instance, equipped) in &avatars {
+        // Wild creatures never carry gear: skip the lookups below, which would change nothing.
+        if equipped.is_none() && !(target.saddled || target.ridden || target.on_foot) {
+            continue;
+        }
         let look = crate::game::roster::visible(target.appearance, target.local, &settings);
         let choice = crate::game::roster::entries()
             .iter()
