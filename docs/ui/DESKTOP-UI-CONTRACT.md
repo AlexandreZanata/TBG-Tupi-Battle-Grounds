@@ -641,6 +641,21 @@ the native targets. Record more sizes if wrapping or layout differs.
 | Skin relief on soft bodies | Soft bodies (fat, mass and belly above neutral, less muscle) fade the lean sculpt's normal relief by up to 60 % and its baked occlusion by up to 50 %: no dry scapulae, rib lines or abdominal grooves under fat. Lean and muscular bodies keep the full relief. | Asset Lab back and three-quarter captures | Pending | Pending (same WESL shader) |
 | One skin from scalp to toes | The head, hand and ear tiles take the body's roughness level and fine grain, the head's broad blotches fade outside the face, and thin occlusion lines on the head close. Painted face features, lips, brows, the seam transfer and every overlay layer stay. Positions, UVs and the layout hash are unchanged. | Atlas measurements and Asset Lab neck captures | Pending | Pending |
 
+## Character creator: hair, beard and brow grooming (2026-12-05)
+
+[ART-016](../assets/contracts/ART-016-parametric-human.md) · Evidence: [ORIGINS-CREATOR-GROOM-2026-12-05](../evidence/ORIGINS-CREATOR-GROOM-2026-12-05.md)
+
+Same modules, catalog and anchors in the creator portrait, the explorer card portrait and the world.
+
+| Affected case | Shared presentation | Linux reference | Windows | Desktop web |
+|---|---|---|---|---|
+| Hairline and scalp | Every hair style grows from one hairline: the forehead and temple recession, a sideburn in front of the ear, a tight arc over the ear and the nape down to the neck crease. A shaded scalp under the hair fades out below that edge over about 1 cm, so hair seems to grow from the skin instead of sitting on it like a cap; the ears stay bare. Shells hug the scalp (1 mm at the edge) and end in pointed strand tips instead of a hard rim. | Asset Lab captures of 23 styles (all but shaved), front, side and back | Pending | Pending (web phase deferred) |
+| Tails, braids and buns | Ponytails, the leather-wrapped tail, the half-tied tail, the shaved-sides braid and the single braid start on the scalp at the back of the head and fall along the nape and back, leaning onto the body instead of standing off it; a sheath of strand cards covers each tail's root. The swept crop's knot and the low bun sit on the scalp. Twin braids leave the scalp behind the ears and lie on the shoulders and chest. | Asset Lab captures, side and back | Pending | Pending |
+| Long hair mass | Shoulder-length and long styles carry a closed sheet of hair behind the shoulders, under their hanging locks, so the back reads as a mass and the neck does not show between locks; its lower edge samples the strand tips. Full detail only; the far LOD keeps the locks. | Asset Lab captures, back and three-quarter | Pending | Pending |
+| Beards | Beard shells are cut along the style's contour instead of stopping at whole triangles, thin out toward their edge and end in strand tips, so no jagged or pasted edge shows on the cheek, jaw or neck. The mouth stays clear. Full and short boxed beards carry more tufts, the long beard hangs in a tapering mass, and the sideburns style continues the hairline's sideburn down the front of the ear, narrowing toward the lobe. Under every geometry beard the stubble reaches about 5 mm past it at falling density. LOD 0 budget 3200 triangles (Proposed, ART-016). | Asset Lab captures of the 11 beard styles, front, three-quarter and side | Pending | Pending |
+| Stubble and brows | Light stubble is a sparse shadow of short hairs; heavy stubble a dense, darker growth with a feathered edge and no pale holes at the mouth corners. Brows start thin at the nose and fill out toward the arch, broken into hairs instead of a flat stroke. Both take the hair colour. | Asset Lab beard captures | Pending | Pending |
+| Strand edges | Hair and beard strand cards and tips use alpha to coverage: with multisampling (the creator portrait, the Asset Lab) their edges are smoothed instead of stepped; without it (the world camera) they keep the same alpha cutoff as before. | Asset Lab captures | Pending | Pending (WebGL2 alpha to coverage unverified) |
+
 ## Render CPU optimizations (2026-12-04)
 
 Presentation is unchanged: these cut CPU work around the same commands, draws and images. Evidence: [GFX-PERF-2026-12-04](../perf/evidence/GFX-PERF-2026-12-04.md).
