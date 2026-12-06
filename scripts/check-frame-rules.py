@@ -88,6 +88,7 @@ RULES = (
             "game/camera_mode/trace.rs": DIAGNOSTIC,
             "game/collision_capture.rs": DIAGNOSTIC,
             "game/frame_timeline.rs": DIAGNOSTIC,
+            "game/lawless_capture.rs": DIAGNOSTIC,
             "game/motion_trace.rs": DIAGNOSTIC,
             "game/mp_capture.rs": DIAGNOSTIC,
             "game/tour.rs": DIAGNOSTIC,

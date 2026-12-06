@@ -223,7 +223,7 @@ async fn eco06_life_recovery_consumables_crime_and_loot() {
     };
     let mut down = false;
     for _ in 0..600 {
-        alice.request(target).await;
+        alice.request(target.clone()).await;
         bob.drain(Duration::from_millis(30)).await;
         if bob.life.as_ref().is_some_and(|v| v.human_hp == 0) {
             down = true;
