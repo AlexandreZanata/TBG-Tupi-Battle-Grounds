@@ -4,6 +4,7 @@
     origins-fluidity-lab.py run --client BIN --server BIN --out DIR [--scenario explorer-city]
         [--loadtest BIN --crowd 25] [--delay 25 --jitter 30] [--seconds 30] [--walk]
         [--detail Ultra] [--size 1920x1080] [--sway-root DIR] [--env KEY=VALUE ...]
+        [--beside COMMAND]
     origins-fluidity-lab.py report RUN_DIR... [--json]
 
 `run` starts a disposable loopback PostgreSQL, migrates it, issues development credentials,
@@ -24,6 +25,7 @@ import json
 import math
 import os
 import re
+import shlex
 import socket
 import statistics
 import subprocess
@@ -110,6 +112,8 @@ def arguments():
     run.add_argument("--still", action="store_true", help="save one frozen frame as still.png")
     run.add_argument("--farm", action="store_true")
     run.add_argument("--env", action="append", default=[])
+    run.add_argument("--beside", help="command run on the private display while the client runs, "
+                     "such as an input script; TBG_LAB_OUT names the run folder")
     run.add_argument("--delay", type=float, default=0, help="one-way ms through a loopback relay")
     run.add_argument("--jitter", type=float, default=0, help="extra uniform one-way ms")
     run.add_argument("--sway-root", type=Path, help="prefix with bin/sway and its libraries")
@@ -139,6 +143,7 @@ def run(options):
         "still": options.still,
         "farm": options.farm,
         "env": dict(item.split("=", 1) for item in options.env),
+        "beside": options.beside,
         "sway_root": str(options.sway_root.resolve(strict=True)) if options.sway_root else None,
         "delay": options.delay,
         "jitter": options.jitter,
@@ -404,6 +409,11 @@ def capture(plan_path):
         with open(out / "geometry.txt", "w") as geo:
             subprocess.run([sys.executable, repo / "scripts" / "origins-profile-window.py", plan.get("size", "1920x1080")],
                            check=True, timeout=60, env=env, stdout=geo)
+        beside = None
+        if plan.get("beside"):
+            beside = subprocess.Popen(
+                shlex.split(plan["beside"]), cwd=repo, env={**env, "TBG_LAB_OUT": str(out)},
+                stdout=open(out / "beside.log", "w"), stderr=subprocess.STDOUT)
         crowd = None
         if plan["crowd"]:
             # Load scenarios stop at 60 s. A longer session keeps up to eight wandering
@@ -418,6 +428,8 @@ def capture(plan_path):
                 stderr=open(out / "loadtest.log", "w"))
         code = client.wait(timeout=plan["seconds"] + 200)
         (out / "elapsed.txt").write_text(f"{time.time() - started:.1f}\n")
+        if beside and beside.poll() is None:
+            beside.kill()
         if crowd:
             try:
                 crowd.wait(timeout=70)
