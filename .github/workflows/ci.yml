@@ -45,6 +45,8 @@ jobs:
         run: cargo fmt --all -- --check
       - name: Gameplay catalog is canonical
         run: python3 scripts/refresh-content-catalog.py --check
+      - name: Client frame rules hold
+        run: python3 scripts/check-frame-rules.py
       - name: Asset registry matches its files and bindings
         run: python3 tools/assets/cli.py registry --check
       - name: World surface mip chains match the published GLBs
