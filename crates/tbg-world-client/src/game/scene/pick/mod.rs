@@ -17,8 +17,8 @@ pub(in crate::game) use rig::{FittedMeshes, PickRig, build, invalidate};
 
 use super::{lifetime, position};
 use crate::game::{
-    GameCatalog, GameFrame, RenderEntity, avatar::AvatarTarget, catalog, titans::Titan,
-    world_dressing::Dressing,
+    GameCatalog, GameFrame, RenderEntity, avatar::AvatarTarget, catalog, sync::huntable_life,
+    titans::Titan, world_dressing::Dressing,
 };
 
 /// Screen allowance around a body under the cursor, in logical pixels.
@@ -104,17 +104,17 @@ impl Picker<'_, '_> {
         for (target, placed, visible, rig) in &self.avatars {
             if !visible.get()
                 || target.local
-                || target.life != EntityLife::Live
+                || matches!(target.life, EntityLife::Defeated | EntityLife::Parked)
                 || !near_bound(ray, slope, placed, rig)
             {
                 continue;
             }
-            let Some(entity) = self
-                .frame
-                .entities
-                .iter()
-                .find(|e| lifetime(e) == target.key && e.life == EntityLife::Live && !e.local)
-            else {
+            // Live bodies, and a passive animal fleeing home, which may still be hunted.
+            let Some(entity) = self.frame.entities.iter().find(|e| {
+                lifetime(e) == target.key
+                    && !e.local
+                    && huntable_life(&self.catalog.0, e.content_ref, e.life)
+            }) else {
                 continue;
             };
             let Some(definition) = self.catalog.0.definition_id(entity.content_ref) else {

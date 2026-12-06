@@ -217,7 +217,7 @@ fn c012_i01_attack_has_no_predicted_damage_and_departed_target_is_removed() {
     };
     let mut sync = start(&catalog, &[local, creature]);
     sync.select_target(&catalog, ms(50));
-    let attack = sync.prepare_attack(ms(50)).unwrap();
+    let attack = sync.prepare_attack(&catalog, ms(50)).unwrap();
     assert!(matches!(
         attack,
         ClientMsg::Intent(Intent {
@@ -243,7 +243,7 @@ fn c012_i01_attack_has_no_predicted_damage_and_departed_target_is_removed() {
     sync.receive(&catalog, ServerMsg::Snapshot(next), ms(200))
         .unwrap();
     assert!(sync.frame(ms(200)).target.is_none());
-    assert!(sync.prepare_attack(ms(200)).is_none());
+    assert!(sync.prepare_attack(&catalog, ms(200)).is_none());
 }
 
 #[test]

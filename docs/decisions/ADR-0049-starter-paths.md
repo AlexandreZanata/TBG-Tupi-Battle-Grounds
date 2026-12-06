@@ -79,3 +79,24 @@ Separately, a broken weapon stayed in the hand, so a player on Auto-Farm stood s
 - Body capsules are the `fit_body_capsules` fits of the published models (one per form). Masses stay
   at 300/450/640 kg and 420/640/900 kg: the model volumes at Ankylosaurus density (up to 2330 kg)
   would let the Triceratops shove every other body, which the brief rules out.
+
+## Amendment (2026-12-06): fleeing herds and the claw bite
+
+The owner reported two Auto-Farm faults on 0.9.3: the hunt stopped once the frightened herd ran
+off, and with the claw the dinosaur stood beside a capybara without biting.
+
+- **Fleeing herds stay targets.** A passive herd turns `Returning` after its flight. The authority
+  has always accepted strikes and shots on a passive animal on its way home (ADR-0025, "frightened
+  again"), but the client only targeted `Live` rows, so the radar emptied and the hunt waited. The
+  client now applies the authority's rule everywhere it selects or attacks: a `Live` row, or a
+  `Returning` member of a passive species. A returning combatant stays off limits until it is home
+  (C013-I04). The core aim selection follows the same rule, so aiming such an animal is no longer
+  refused.
+- **The claw closes into its bite.** A melee chase (claw, broken weapon or Auto-Farm) stopped at
+  the server's reach (2.3 m for an Adult Raptor and a Young Capybara), while the client sends the
+  bite only once the mouth touches the target plus the 30 cm lunge. The stop is again the smaller of
+  the server's reach and the mouth-to-skin distance (ADR-0025). With a weapon in hand the Auto-Farm
+  now also closes to that distance, so the bite of each DualAttack lands visibly.
+
+No wire or content change, and strikes and shots resolve as before: the client fix works against a
+0.9.3 server, which only refuses the cosmetic aim selection until the aim change is deployed.

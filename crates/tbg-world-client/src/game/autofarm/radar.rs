@@ -4,10 +4,9 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use bevy::{prelude::*, ui::RelativeCursorPosition};
 use tbg_world_core::content::{Catalog, DefinitionKind};
-use tbg_world_protocol::EntityLife;
 
 use super::{AutoFarmState, MAX_SPECIES_CARDS, NearbySpecies, panel::AutoFarmPanel};
-use crate::game::{GameCatalog, GameFrame};
+use crate::game::{GameCatalog, GameFrame, sync::huntable_life};
 
 pub(super) const SPECIES_ICON_PATHS: [&str; 25] = [
     "ui/icons/species_capybara_juvenile.png",
@@ -75,7 +74,8 @@ pub(in crate::game) fn scan_species(frame: &GameFrame, catalog: &Catalog) -> Vec
     let mut grouped: BTreeMap<&str, NearbySpecies> = BTreeMap::new();
 
     for entity in &frame.entities {
-        if entity.local || entity.life != EntityLife::Live {
+        // A passive herd fleeing home stays on the strip: it can still be hunted (ADR-0025).
+        if entity.local || !huntable_life(catalog, entity.content_ref, entity.life) {
             continue;
         }
         let Some(def) = catalog.definition_id(entity.content_ref) else {

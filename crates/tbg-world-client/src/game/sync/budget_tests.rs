@@ -188,7 +188,7 @@ fn run(strikes: Strikes, flip_aim: bool) -> Server {
             send(&mut sync, steer);
         }
         if sync.attack_ready() {
-            let strike = sync.prepare_attack(now);
+            let strike = sync.prepare_attack(&catalog, now);
             send(&mut sync, strike);
         }
         if flip_aim {

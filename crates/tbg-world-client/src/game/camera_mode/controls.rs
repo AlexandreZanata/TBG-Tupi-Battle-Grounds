@@ -305,7 +305,7 @@ pub(super) fn fire(
     }
     if session.sync.target() == Some(key)
         && session.sync.attack_ready()
-        && let Some(shot) = session.sync.prepare_shoot(now)
+        && let Some(shot) = session.sync.prepare_shoot(&catalog.0, now)
         && let Some(conn) = link.0.as_mut()
     {
         // ECO06: a first unprovoked shot at a citizen only warns (ADR-0041 §7).
