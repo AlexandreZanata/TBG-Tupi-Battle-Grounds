@@ -204,28 +204,37 @@ impl RegionState {
     /// Per tick: criminal time runs down for explorers online, alive, in the frontier and out
     /// of combat; stale aggressions lapse.
     pub(super) fn advance_justice(&mut self, tick: Tick) {
-        let handles: Vec<EntityHandle> = self.characters.values().copied().collect();
-        for handle in handles {
-            let Ok(entity) = self.entity(handle) else {
+        if self.characters.is_empty() {
+            return;
+        }
+        let mut handles = std::mem::take(&mut self.scratch_handles);
+        handles.clear();
+        handles.extend(self.characters.values().copied());
+        for &handle in &handles {
+            let Some(entity) = self
+                .entities
+                .get_mut(&handle.id)
+                .filter(|entity| entity.handle == handle)
+            else {
                 continue;
             };
-            let frontier = !self.definition.is_safe_zone(entity.pose.position);
+            let pos = entity.pose.position;
             let calm = tick >= entity.vitals.pvp_tag_until && entity.vitals.hp > 0;
-            let Ok(entity) = self.entity_mut(handle) else {
-                continue;
-            };
             let Ok(actor) = entity.character_mut() else {
                 continue;
             };
-            actor.aggressors.retain(|_, until| tick < *until);
+            if !actor.aggressors.is_empty() {
+                actor.aggressors.retain(|_, until| tick < *until);
+            }
             if actor.standing.reputation != Reputation::Citizen
                 && actor.lease.is_some()
-                && frontier
                 && calm
+                && !self.definition.is_safe_zone(pos)
             {
                 actor.standing.serve();
             }
         }
+        self.scratch_handles = handles;
     }
 
     /// The explorer's criminal record, live.

@@ -82,6 +82,7 @@ pub(in crate::game) fn pose(
         .map(GlobalTransform::translation)
         .unwrap_or(Vec3::ZERO);
 
+    let crowd_count = mounts.iter().len();
     for (target, state, locomotion, instance, equipped) in &mounts {
         let Some(human) = equipped.rider_human else {
             continue;
@@ -93,7 +94,8 @@ pub(in crate::game) fn pose(
         };
 
         let profile = MountProfile::for_asset_id(instance.id.as_str());
-        let lod = AnimLodTier::classify(target.local, state.shown.distance(cam_pos));
+        let lod =
+            AnimLodTier::classify_crowded(target.local, state.shown.distance(cam_pos), crowd_count);
         let scale = state.scale.max(0.1);
         let rest_seat = seat_for(metrics);
         // Shoulder height over the seat follows a customized body's size.

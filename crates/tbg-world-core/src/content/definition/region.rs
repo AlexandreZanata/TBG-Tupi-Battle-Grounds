@@ -157,6 +157,7 @@ pub struct RegionSource {
 pub struct RegionDefinition {
     pub(in crate::content) source: RegionSource,
     pub(in crate::content) default_spawn_position: Position,
+    pub(in crate::content) arrival_positions: Vec<Position>,
 }
 
 impl RegionDefinition {
@@ -210,18 +211,17 @@ impl RegionDefinition {
     /// with `default_spawn_position` so single-player tests stay stable while
     /// newly created characters distribute across safe plaza points (ADR-0029).
     pub fn arrival_positions(&self) -> Vec<Position> {
-        let mut points = vec![self.default_spawn_position];
-        for pad in &self.source.spawn_pads {
-            if pad.role == PadRole::Arrival && pad.id != self.source.default_spawn_pad {
-                points.push(pad.bounds.center());
-            }
-        }
-        points
+        self.arrival_positions.clone()
+    }
+
+    /// Borrow precomputed arrival pad centers without allocating on hot simulation paths.
+    pub fn arrival_positions_slice(&self) -> &[Position] {
+        &self.arrival_positions
     }
 
     /// Deterministic server-validated safe arrival point for a new character.
     pub fn spawn_position_for(&self, character: CharacterId) -> Position {
-        let points = self.arrival_positions();
+        let points = self.arrival_positions_slice();
         let index = usize::try_from(character.get().saturating_sub(1)).unwrap_or(0) % points.len();
         points[index]
     }
@@ -273,7 +273,7 @@ impl RegionDefinition {
             .iter()
             .any(|passage| passage.trigger().contains(at))
             || self.stable().is_some_and(|stable| stable.contains(at))
-            || self.arrival_positions().iter().any(near_pad)
+            || self.arrival_positions_slice().iter().any(near_pad)
     }
 
     pub fn sweep_axis(&self, from: Position, to: Position, half_extent_cm: i32) -> bool {

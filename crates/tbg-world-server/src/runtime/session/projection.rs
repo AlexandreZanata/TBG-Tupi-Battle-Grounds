@@ -19,6 +19,10 @@ pub(in crate::runtime) struct ProjectionPass {
 }
 
 impl SessionState {
+    pub(in crate::runtime) fn will_project(&self, region: &RegionState) -> bool {
+        self.force_view || region.tick().get().is_multiple_of(2)
+    }
+
     pub(in crate::runtime) fn publish(
         &mut self,
         region: &RegionState,

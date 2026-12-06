@@ -469,7 +469,11 @@ impl Owner {
     }
 
     fn finish_life(&mut self, now: Instant) {
-        let online = self.residents_online();
+        let online = if self.residents.values().any(|r| r.life.board.is_some()) {
+            Some(self.residents_online())
+        } else {
+            None
+        };
         for resident in self.residents.values_mut() {
             if let Some(board) = resident.life.board.as_mut() {
                 match board.receiver.try_recv() {
@@ -477,7 +481,14 @@ impl Owner {
                     completed => {
                         if let Some(board) = resident.life.board.take() {
                             let rows = completed.ok().and_then(Result::ok);
-                            send_board(&self.catalog, &online, resident, board, rows, now);
+                            send_board(
+                                &self.catalog,
+                                online.as_deref().unwrap_or(&[]),
+                                resident,
+                                board,
+                                rows,
+                                now,
+                            );
                         }
                     }
                 }

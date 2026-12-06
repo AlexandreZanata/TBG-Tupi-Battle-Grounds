@@ -251,9 +251,15 @@ impl RegionState {
             .colossal_body(handle)
             .map(|body| super::state::BodyBox { center: at, ..body });
         let charger = self.entity(handle).ok();
+        let reach = torso
+            .map_or(extent, |body| {
+                i32::try_from(body.half_length).unwrap_or(i32::MAX)
+            })
+            .saturating_add(crate::content::MAX_BODY_REACH_CM)
+            .saturating_add(BODY_GAP_CM);
         let struck: Vec<EntityHandle> = self
             .spatial
-            .candidates(at)
+            .nearby(at, reach)
             .filter(|other| {
                 self.entity(*other).is_ok_and(|entity| {
                     entity.character().is_ok_and(|character| {
@@ -319,7 +325,7 @@ impl RegionState {
         radius: i32,
     ) -> Option<EntityHandle> {
         self.spatial
-            .candidates(from)
+            .nearby(from, radius)
             .filter_map(|handle| {
                 let entity = self.entity(handle).ok()?;
                 let character = entity.character().ok()?;

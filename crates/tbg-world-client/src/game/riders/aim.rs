@@ -25,10 +25,16 @@ pub(in crate::game) fn aim_upper_body(
     time: Res<Time>,
     catalog: Res<GameCatalog>,
     mut perf: ResMut<MotionPerfStats>,
-    mut trackers: Query<(&AimBones, &mut AimTracker)>,
+    mut frame: Local<u64>,
+    mut trackers: Query<(
+        &AimBones,
+        &mut AimTracker,
+        Option<&super::super::secondary_motion::SecondaryMotion>,
+    )>,
     parents: Query<&ChildOf>,
     mut transforms: Query<&mut Transform>,
 ) {
+    *frame = frame.wrapping_add(1);
     let start = web_time::Instant::now();
     let dt = time.delta_secs().min(0.10);
     let blend = 1.0 - (-dt * 13.0).exp();
@@ -36,7 +42,12 @@ pub(in crate::game) fn aim_upper_body(
     let limit = FRAC_PI_2 + (f32::from(rear) / 1_000.0).atan();
     let mut frames = BoneFrames::new(&parents, &transforms);
 
-    for (bones, mut tracker) in &mut trackers {
+    for (bones, mut tracker, secondary) in &mut trackers {
+        if let Some(motion) = secondary
+            && !motion.lod.run_procedural(*frame)
+        {
+            continue;
+        }
         let (goal_yaw, goal_pitch) =
             tracker
                 .target

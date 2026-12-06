@@ -139,12 +139,12 @@ impl Owner {
         if g.queued.is_empty() && (now < g.next || !accept_players) {
             return;
         }
-        // A nearby drop samples each simulation step. Idle inventories refresh once
-        // per second so a quiet region does not generate 20 SQL rounds per second.
+        // A nearby drop samples at 4 Hz (250 ms) instead of saturating the single writer at 20 Hz.
+        // Idle inventories refresh every 2 seconds so quiet regions minimize DB work.
         let interval = if g.last.values().any(|(_, v)| !v.drops.is_empty()) {
-            super::STEP
+            Duration::from_millis(250)
         } else {
-            Duration::from_secs(1)
+            Duration::from_secs(2)
         };
         g.next = now + interval;
         let players: Vec<_> = self

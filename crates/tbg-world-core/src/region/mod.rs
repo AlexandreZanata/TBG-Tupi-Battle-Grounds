@@ -162,6 +162,8 @@ pub struct RegionState {
     /// Dynamic Body Contact rules (ADR-0044); `None` keeps MOTION08–09 blocking.
     pub(super) contact: Option<ContactRules>,
     contact_scratch: contact::ContactScratch,
+    /// Reusable handle buffer for per-tick character passes (zero per-tick heap churn).
+    pub(super) scratch_handles: Vec<EntityHandle>,
 }
 
 impl RegionState {
@@ -213,6 +215,7 @@ impl RegionState {
             life_events: Vec::new(),
             contact: None,
             contact_scratch: contact::ContactScratch::default(),
+            scratch_handles: Vec::with_capacity(MAX_CHARACTERS_PER_REGION),
         }
     }
 

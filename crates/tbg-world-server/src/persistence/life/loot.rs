@@ -250,7 +250,7 @@ pub(crate) async fn expire(client: &mut Client) -> Result<usize, StorageError> {
     Ok(due.len())
 }
 
-/// The escrows the character may claim now.
+/// The escrows the character may claim now (batched: 2 queries total, zero N+1).
 pub(super) async fn offers(
     db: &impl GenericClient,
     who: i64,
@@ -266,6 +266,27 @@ pub(super) async fn offers(
         )
         .await
         .map_err(statement_failure)?;
+    if rows.is_empty() {
+        return Ok(Vec::new());
+    }
+    let ids: Vec<i64> = rows.iter().map(|r| r.get(0)).collect();
+    let goods_rows = db
+        .query(
+            "SELECT loot_id, item_id, quantity FROM tbg_origins.death_loot_goods
+             WHERE loot_id = ANY($1) ORDER BY loot_id, item_id",
+            &[&ids],
+        )
+        .await
+        .map_err(statement_failure)?;
+    let mut by_loot: std::collections::BTreeMap<i64, Vec<LootGood>> =
+        std::collections::BTreeMap::new();
+    for row in goods_rows {
+        let loot_id: i64 = row.get(0);
+        by_loot.entry(loot_id).or_default().push(LootGood {
+            item_id: row.get(1),
+            qty: u16::try_from(row.get::<_, i32>(2)).unwrap_or(u16::MAX),
+        });
+    }
     let mut offers = Vec::with_capacity(rows.len());
     for row in rows {
         let loot: i64 = row.get(0);
@@ -273,7 +294,7 @@ pub(super) async fn offers(
         offers.push(LootOffer {
             loot: u64::try_from(loot).map_err(|_| StorageError::Incompatible)?,
             expires_in_s: left.ceil().clamp(0.0, 255.0) as u8,
-            goods: goods_of(db, loot).await?,
+            goods: by_loot.remove(&loot).unwrap_or_default(),
         });
     }
     Ok(offers)

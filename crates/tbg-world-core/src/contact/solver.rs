@@ -114,27 +114,32 @@ impl ContactSolver {
         mut can_sweep: impl FnMut(Position, Position, i32) -> bool,
     ) -> &[Resolved] {
         self.prepare(bodies, tuning);
-        self.grid
-            .build(&self.bounds, i64::from(tuning.cell_side_cm.max(1)));
+        self.grid.build_filtered(
+            &self.bounds,
+            |index| !bodies[index].ghost,
+            i64::from(tuning.cell_side_cm.max(1)),
+        );
         self.stats = ContactStats {
             grid: self.grid.stats(),
             ..ContactStats::default()
         };
-        self.touched.clear();
-        self.touched.resize(self.grid.pairs().len(), false);
-        self.sweep(bodies, &mut can_sweep);
-        let mut step = Step {
-            bodies,
-            tuning,
-            can_sweep: &mut can_sweep,
-        };
-        for iteration in 0..tuning.iterations.clamp(1, 8) {
-            self.stats.iterations = u32::from(iteration) + 1;
-            if !self.iterate(&mut step, iteration == 0) {
-                break;
+        if !self.grid.pairs().is_empty() {
+            self.touched.clear();
+            self.touched.resize(self.grid.pairs().len(), false);
+            self.sweep(bodies, &mut can_sweep);
+            let mut step = Step {
+                bodies,
+                tuning,
+                can_sweep: &mut can_sweep,
+            };
+            for iteration in 0..tuning.iterations.clamp(1, 8) {
+                self.stats.iterations = u32::from(iteration) + 1;
+                if !self.iterate(&mut step, iteration == 0) {
+                    break;
+                }
             }
+            self.fallback(bodies);
         }
-        self.fallback(bodies);
         self.finish(bodies);
         &self.out
     }
@@ -144,13 +149,17 @@ impl ContactSolver {
         self.bounds.clear();
         for body in bodies {
             let placed = body.shape.placed(body.proposed, body.facing);
-            let start = body.shape.placed(body.start, body.start_facing);
-            let reach = i64::from(body.physics.max_push_cm_per_tick)
-                * i64::from(tuning.push_boost_max_permille.max(1_000))
-                / UNIT
-                + i64::from(tuning.skin_cm.max(0));
-            self.bounds
-                .push(placed.bounds().union(start.bounds()).grown(reach));
+            let bounds = if body.ghost {
+                placed.bounds()
+            } else {
+                let start = body.shape.placed(body.start, body.start_facing);
+                let reach = i64::from(body.physics.max_push_cm_per_tick)
+                    * i64::from(tuning.push_boost_max_permille.max(1_000))
+                    / UNIT
+                    + i64::from(tuning.skin_cm.max(0));
+                placed.bounds().union(start.bounds()).grown(reach)
+            };
+            self.bounds.push(bounds);
             self.work.push(Work {
                 at: xz(body.proposed),
                 placed,

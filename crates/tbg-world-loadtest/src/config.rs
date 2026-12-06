@@ -6,8 +6,8 @@ use serde::Serialize;
 
 use crate::{JOIN_INTERVAL, RunError};
 
-pub const MAX_CLIENTS: usize = 25;
-pub const MAX_SECONDS: u64 = 60;
+pub const MAX_CLIENTS: usize = 128;
+pub const MAX_SECONDS: u64 = 120;
 /// Companion bots keep a few players visible for the owner's gameplay
 /// validation (ADR-0023). They are not a capacity workload, so they stay
 /// far below the load limits in count while running for hours.

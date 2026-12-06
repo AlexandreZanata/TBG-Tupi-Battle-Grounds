@@ -30,6 +30,7 @@ mod validate_genetics;
 mod validate_physics;
 mod validate_ranch;
 
+use std::collections::BTreeMap;
 use std::fmt;
 
 use serde::Deserialize;
@@ -209,6 +210,7 @@ pub struct Catalog {
     physics: Option<PhysicsDefinition>,
     appearance: Option<AppearanceDefinition>,
     public: Vec<(DefinitionKind, String)>,
+    public_index: [BTreeMap<String, u16>; 12],
 }
 
 #[path = "../../../../content/embedded.rs"]
@@ -379,6 +381,13 @@ impl Catalog {
             ));
         }
 
+        let mut public_index: [BTreeMap<String, u16>; 12] = Default::default();
+        for (index, (kind, key)) in public.iter().enumerate() {
+            if let Ok(ordinal) = u16::try_from(index + 1) {
+                public_index[*kind as usize].insert(key.clone(), ordinal);
+            }
+        }
+
         Ok(Self {
             digest: sha256(manifest_bytes),
             revision: manifest.revision,
@@ -393,6 +402,7 @@ impl Catalog {
             physics,
             appearance,
             public,
+            public_index,
         })
     }
 
@@ -473,11 +483,7 @@ impl Catalog {
 
     /// Encode a public definition for this catalog. Persist its ContentId.
     pub fn content_ref(&self, id: ContentId<'_>) -> Option<u16> {
-        let index = self
-            .public
-            .iter()
-            .position(|(kind, key)| *kind == id.kind && key == id.key)?;
-        u16::try_from(index + 1).ok()
+        self.public_index[id.kind as usize].get(id.key).copied()
     }
 
     /// A farm species (regular or elite) by its public key, with its region.

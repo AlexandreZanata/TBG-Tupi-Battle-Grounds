@@ -272,6 +272,8 @@ pub(in crate::game) fn equip(
             || before.weapon != after.weapon
             || before.weapon_id != after.weapon_id
             || before.armor != after.armor
+            || before.look != after.look
+            || before.attire != after.attire
         {
             commands.entity(owner).insert(after);
         }

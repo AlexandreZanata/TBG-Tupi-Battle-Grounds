@@ -50,7 +50,8 @@ impl NoticeLedger {
         view: &[EntityHandle],
         revision: impl Fn(EntityHandle) -> Option<u32>,
     ) {
-        self.waiting.retain(|handle| view.contains(handle));
+        self.waiting
+            .retain(|handle| view.binary_search(handle).is_ok());
         for &handle in view {
             if self.owed(handle, revision(handle)).is_some() && !self.waiting.contains(&handle) {
                 self.waiting.push_back(handle);
@@ -82,7 +83,8 @@ impl NoticeLedger {
 
     pub(super) fn trim(&mut self, view: &[EntityHandle]) {
         if self.sent.len() > MAX_REMEMBERED {
-            self.sent.retain(|handle, _| view.contains(handle));
+            self.sent
+                .retain(|handle, _| view.binary_search(handle).is_ok());
         }
     }
 }

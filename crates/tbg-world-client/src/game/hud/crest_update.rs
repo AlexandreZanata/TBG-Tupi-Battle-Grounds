@@ -81,7 +81,10 @@ pub(super) fn update_crest(
         } else {
             previous + (wanted - previous) * (1. - (-12. * delta).exp())
         };
-        crest.hp_fill.0.width = percent(shown);
+        let hp_width = percent(shown);
+        if crest.hp_fill.0.width != hp_width {
+            crest.hp_fill.0.width = hp_width;
+        }
         let mounted = gameplay
             .0
             .definition_id(player.content_ref)
@@ -98,11 +101,14 @@ pub(super) fn update_crest(
         }
 
         let icon = icons.0.get(usize::from(player.weapon_id));
-        crest.weapon_icon.color = if icon.is_some() {
+        let icon_color = if icon.is_some() {
             Color::WHITE
         } else {
             Color::NONE
         };
+        if crest.weapon_icon.color != icon_color {
+            crest.weapon_icon.color = icon_color;
+        }
         if let Some(image) = icon
             && crest.weapon_icon.image != *image
         {
@@ -122,13 +128,17 @@ pub(super) fn update_crest(
         } else {
             (1.0 - remaining as f32 / f32::from(reload_ticks)).clamp(0.0, 1.0)
         };
-        crest.cd_fill.0.width = percent(ready_ratio * 100.0);
+        let cd_width = percent(ready_ratio * 100.0);
+        if crest.cd_fill.0.width != cd_width {
+            crest.cd_fill.0.width = cd_width;
+        }
         let is_reloading = player.action == crate::game::sync::ACTION_RELOAD || remaining > 0;
-        crest.cd_fill.1.0 = if is_reloading {
+        let cd_color = if is_reloading {
             RELOAD_FILL
         } else {
             READY_FILL
         };
+        crest.cd_fill.1.set_if_neq(BackgroundColor(cd_color));
         let wp_title = i18n::weapon_name(locale, player.weapon_id);
         let label_str = if player.action == crate::game::sync::ACTION_RELOAD {
             format!(

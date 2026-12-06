@@ -193,7 +193,10 @@ impl Population {
     }
 
     fn release(&mut self, commands: &mut Commands, species: usize, entity: Entity) {
-        commands.entity(entity).insert(Visibility::Hidden);
+        commands
+            .entity(entity)
+            .insert(Visibility::Hidden)
+            .remove::<crate::assets::AnimationRequest>();
         self.pool
             .entry(SPECIES[species].id)
             .or_default()
@@ -203,14 +206,19 @@ impl Population {
     fn release_all(&mut self, commands: &mut Commands) {
         for flock in std::mem::take(&mut self.flocks) {
             for member in flock.members {
-                self.release(commands, flock.species, member.entity);
+                commands.entity(member.entity).despawn();
             }
         }
         for critter in std::mem::take(&mut self.critters) {
-            self.release(commands, critter.species, critter.entity);
+            commands.entity(critter.entity).despawn();
         }
         for darter in std::mem::take(&mut self.darters) {
-            self.release(commands, darter.species, darter.entity);
+            commands.entity(darter.entity).despawn();
+        }
+        for (_, pooled) in std::mem::take(&mut self.pool) {
+            for entity in pooled {
+                commands.entity(entity).despawn();
+            }
         }
     }
 

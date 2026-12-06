@@ -351,7 +351,13 @@ impl RegionState {
 
     /// Fallen bodies leave once their moment is over.
     pub(super) fn clear_fallen(&mut self) {
+        if self.fallen.is_empty() {
+            return;
+        }
         let tick = self.tick;
+        if !self.fallen.iter().any(|(_, until)| *until <= tick) {
+            return;
+        }
         let (gone, kept): (Vec<_>, Vec<_>) =
             self.fallen.drain(..).partition(|(_, until)| *until <= tick);
         self.fallen = kept;

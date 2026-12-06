@@ -18,17 +18,30 @@ impl RegionState {
         pose: MovePose,
         tick: Tick,
     ) -> MovePose {
-        let member = self.territories[territory].members[slot].clone();
-        let species = self.territories[territory].species(&member).clone();
-        if species.temperament == Temperament::Territorial
-            && matches!(member.plan, Plan::Graze | Plan::Wander(_))
+        let (plan, temperament, aggro_cm, leash_margin_cm, walk) = {
+            let area = &self.territories[territory];
+            let member = &area.members[slot];
+            let species = area.species(member);
+            (
+                member.plan,
+                species.temperament,
+                species.tuning.aggro_cm,
+                species.tuning.leash_margin_cm,
+                species.walk,
+            )
+        };
+        if temperament == Temperament::Territorial
+            && matches!(plan, Plan::Graze | Plan::Wander(_))
             && tick.get() % AGGRO_PERIOD_TICKS == 0
-            && let Some(intruder) = self.intruder(territory, pose.position, species.tuning.aggro_cm)
+            && let Some(intruder) = self.intruder(territory, pose.position, aggro_cm)
         {
             self.chase(territory, slot, intruder, tick);
         }
-        let member = self.territories[territory].members[slot].clone();
-        let engaged = match member.plan {
+        let (plan, until, chase_until) = {
+            let member = &self.territories[territory].members[slot];
+            (member.plan, member.until, member.chase_until)
+        };
+        let engaged = match plan {
             Plan::Pursue(t)
             | Plan::PlantedAttack(t, _)
             | Plan::Windup(t, _)
@@ -37,30 +50,30 @@ impl RegionState {
             _ => None,
         };
         if let Some(target) = engaged
-            && (tick >= member.chase_until
+            && (tick >= chase_until
                 || !self.live_threat(target).is_some_and(|(at, _)| {
-                    self.territories[territory].inside_leash(at, species.tuning.leash_margin_cm)
+                    self.territories[territory].inside_leash(at, leash_margin_cm)
                 }))
         {
             self.retreat(territory, slot, handle);
             return pose;
         }
-        match member.plan {
+        match plan {
             Plan::Graze => {
-                if tick >= member.until {
+                if tick >= until {
                     self.choose_plan(territory, slot, tick);
                 }
                 pose
             }
             Plan::Wander(to) => {
-                let moved = self.body_step(handle, pose, species.walk, to);
-                if moved.position == to || moved.position == pose.position || tick >= member.until {
+                let moved = self.body_step(handle, pose, walk, to);
+                if moved.position == to || moved.position == pose.position || tick >= until {
                     self.graze(territory, slot, tick);
                 }
                 moved
             }
             Plan::Alert(threat) => {
-                if tick >= member.until || self.live_threat(threat).is_none() {
+                if tick >= until || self.live_threat(threat).is_none() {
                     self.graze(territory, slot, tick);
                     return pose;
                 }
@@ -78,7 +91,7 @@ impl RegionState {
             Plan::Flee(threat) => self.flee_step(territory, slot, handle, pose, threat, tick),
             Plan::Pursue(target) => self.pursue_step(territory, slot, handle, pose, target, tick),
             Plan::Windup(target, facing) => {
-                if tick >= member.until {
+                if tick >= until {
                     self.start_charge(territory, slot, handle, target, facing, tick);
                 } else {
                     self.act(handle, EntityAction::Windup, 2, tick);
@@ -86,7 +99,7 @@ impl RegionState {
                 self.turn_in_place(handle, pose, facing)
             }
             Plan::PlantedAttack(target, action) => {
-                if tick >= member.until {
+                if tick >= until {
                     self.resolve_planted_attack(territory, slot, target, action, tick);
                 }
                 pose
@@ -95,7 +108,7 @@ impl RegionState {
                 self.charge_step(territory, slot, handle, pose, (target, facing), tick)
             }
             Plan::Recover(target) => {
-                if tick >= member.until {
+                if tick >= until {
                     let state = &mut self.territories[territory].members[slot];
                     state.plan = Plan::Pursue(target);
                 }

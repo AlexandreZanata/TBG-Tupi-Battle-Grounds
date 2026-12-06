@@ -23,11 +23,26 @@ pub(super) enum AnimLodTier {
 
 impl AnimLodTier {
     pub fn classify(local: bool, distance_m: f32) -> Self {
+        Self::classify_crowded(local, distance_m, 0)
+    }
+
+    /// Adaptive crowd Animation LOD: tightens full-rate `Near` and `Mid` thresholds when
+    /// dense crowds gather (e.g. contested world events or hub cities) so procedural IK
+    /// stays bounded without hiding any entity.
+    pub fn classify_crowded(local: bool, distance_m: f32, crowd_count: usize) -> Self {
         if local {
-            Self::Local
-        } else if distance_m <= 18.0 {
+            return Self::Local;
+        }
+        let (near_m, mid_m) = if crowd_count > 32 {
+            (8.0, 18.0)
+        } else if crowd_count > 16 {
+            (12.0, 24.0)
+        } else {
+            (18.0, 36.0)
+        };
+        if distance_m <= near_m {
             Self::Near
-        } else if distance_m <= 36.0 {
+        } else if distance_m <= mid_m {
             Self::Mid
         } else {
             Self::Far
@@ -167,6 +182,9 @@ pub(super) fn apply_secondary_motion(
     }
 
     for (bones, mut secondary) in &mut riders {
+        if !secondary.active || secondary.lod == AnimLodTier::Far {
+            continue;
+        }
         secondary.step(dt);
         if secondary.pitch.abs() + secondary.roll.abs() < 0.001 {
             continue;

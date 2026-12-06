@@ -747,6 +747,17 @@ impl Owner {
     }
 
     pub(super) fn project(&mut self, now: Instant) {
+        let any_due = self.residents.values().any(|resident| {
+            let Some(session) = resident.session.as_ref() else {
+                return false;
+            };
+            self.world
+                .region(resident.handle.region)
+                .is_none_or(|region| session.will_project(region))
+        });
+        if !any_due {
+            return;
+        }
         let appearances = self
             .residents
             .values()

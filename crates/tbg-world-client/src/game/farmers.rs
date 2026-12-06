@@ -271,9 +271,14 @@ pub(super) fn update(
         state.last_request = None;
         session.sync.farm = None;
     }
-    state.open = matches!(city.handler(&catalog), super::city::Handler::Farmer(_));
+    let open = matches!(city.handler(&catalog), super::city::Handler::Farmer(_));
+    if state.open != open {
+        state.open = open;
+    }
     let Some(id) = near.filter(|_| state.open) else {
-        panel.display = Display::None;
+        if panel.display != Display::None {
+            panel.display = Display::None;
+        }
         return;
     };
     let Some(role) = catalog
@@ -283,7 +288,9 @@ pub(super) fn update(
     else {
         return;
     };
-    panel.display = Display::Flex;
+    if panel.display != Display::Flex {
+        panel.display = Display::Flex;
+    }
     for (mut current, mut image) in &mut thumbnails {
         let material = usize::from(if current.received {
             role.give[0]

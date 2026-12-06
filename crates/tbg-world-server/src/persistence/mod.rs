@@ -55,8 +55,9 @@ use workers::{
     runtime_client,
 };
 
-const IDENTITY_QUEUE: usize = 16;
-const CHECKPOINT_QUEUE: usize = 48;
+const IDENTITY_QUEUE: usize = 64;
+const CHECKPOINT_QUEUE: usize = 128;
+const IDENTITY_WORKERS: usize = 4;
 pub(super) const OPERATION_DEADLINE: Duration = Duration::from_secs(3);
 const MAX_CREDENTIAL_LIFETIME_MICROS: i64 = 24 * 60 * 60 * 1_000_000;
 
@@ -173,7 +174,7 @@ impl CheckpointWriter {
 #[derive(Clone)]
 pub struct Database {
     identity: mpsc::Sender<Job<IdentityRequest>>,
-    identity_drivers: [watch::Receiver<bool>; 2],
+    identity_drivers: Vec<watch::Receiver<bool>>,
     checkpoints: Option<CheckpointWriter>,
     binding: Arc<CatalogBinding>,
     telemetry: Arc<Telemetry>,
@@ -213,12 +214,13 @@ impl Database {
     ) -> Result<Self, StorageError> {
         let binding = Arc::new(CatalogBinding::new(catalog)?);
         let telemetry = Arc::new(Telemetry::default());
-        let (exit_one, lost_one) = watch::channel(false);
-        let (exit_two, lost_two) = watch::channel(false);
-        let (auth_one, auth_two) = tokio::try_join!(
-            runtime_client(config, &binding, exit_one),
-            runtime_client(config, &binding, exit_two),
-        )?;
+        let mut auth_clients = Vec::with_capacity(IDENTITY_WORKERS);
+        let mut identity_drivers = Vec::with_capacity(IDENTITY_WORKERS);
+        for _ in 0..IDENTITY_WORKERS {
+            let (exit, lost) = watch::channel(false);
+            auth_clients.push(runtime_client(config, &binding, exit).await?);
+            identity_drivers.push(lost);
+        }
 
         let mut climate = None;
         let checkpoints = if authority {
@@ -256,8 +258,7 @@ impl Database {
 
         let (identity, identity_receiver) = mpsc::channel(IDENTITY_QUEUE);
         let identity_receiver = Arc::new(Mutex::new(identity_receiver));
-        let identity_drivers = [lost_one, lost_two];
-        for (client, lost) in [auth_one, auth_two].into_iter().zip(&identity_drivers) {
+        for (client, lost) in auth_clients.into_iter().zip(&identity_drivers) {
             tokio::spawn(identity_worker(
                 client,
                 Arc::clone(&binding),
