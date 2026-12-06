@@ -9,7 +9,7 @@ use tbg_world_protocol::{
 };
 
 fn fixture(name: &str) -> Vec<u8> {
-    fixtures::section(include_str!("fixtures/v1_25.hex"), name)
+    fixtures::section(include_str!("fixtures/v1_26.hex"), name)
 }
 
 fn row(entity_id: u64, generation: u64, name: &str, id: &str) -> PlayerIdentityRow {

@@ -78,5 +78,13 @@ pub(super) const fn str_for(key: TextKey) -> &'static str {
         TextKey::WeightLabel => "Peso",
         TextKey::WeightWithRider => "com explorador",
         TextKey::WeightWithMount => "com montaria",
+        TextKey::MoonNew => "Lua nova",
+        TextKey::MoonWaxingCrescent => "Lua crescente",
+        TextKey::MoonFirstQuarter => "Quarto crescente",
+        TextKey::MoonWaxingGibbous => "Gibosa crescente",
+        TextKey::MoonFull => "Lua cheia",
+        TextKey::MoonWaningGibbous => "Gibosa minguante",
+        TextKey::MoonLastQuarter => "Quarto minguante",
+        TextKey::MoonWaningCrescent => "Lua minguante",
     }
 }

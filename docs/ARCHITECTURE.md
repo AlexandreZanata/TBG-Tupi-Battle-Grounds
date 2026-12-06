@@ -113,7 +113,7 @@ There is no Classic database connection or feature fallback.
 | Package | External boundary |
 | --- | --- |
 | [`tbg-world-core`](../crates/tbg-world-core/) | Integer domain values, two-region simulation, spatial grid and checked content registry |
-| [`tbg-world-protocol`](../crates/tbg-world-protocol/) | Independent Serde/Postcard wire 1.2 DTOs, bounded encoding and decoding, and historical 1.0–1.1 fixtures |
+| [`tbg-world-protocol`](../crates/tbg-world-protocol/) | Independent Serde/Postcard DTOs, bounded encoding and decoding, and historical golden fixtures |
 | [`tbg-world-server`](../crates/tbg-world-server/) | Axum/Tokio loopback WebSocket, authoritative region owner and Origins PostgreSQL |
 | [`tbg-world-client`](../crates/tbg-world-client/) | Bevy, native or browser WebSocket, shared views and input |
 | [`tbg-world-loadtest`](../crates/tbg-world-loadtest/) | Headless client using real WebSocket connections with a shared catalog for route inputs |
@@ -135,3 +135,12 @@ workload. [P11 desktop evidence](evidence/P11-DESKTOP-PRESENTATION.md) · [P12 l
 A future topology can place region owners in separate processes while
 preserving one-world identity. That change needs a separately tested
 distributed ownership and recovery design.
+
+## Living Skies
+
+[C029](contracts/C029-living-skies.md) owns the persistent environmental clock
+and regional weather. Core computes fixed-point weather samples from
+explicit time and a world seed. The server loads the climate record before
+admission and refreshes regional forecasts on a separate deadline in the owner
+loop. Clients extrapolate server samples independently of entity playback.
+[Climate architecture](climate/ARCHITECTURE.md)

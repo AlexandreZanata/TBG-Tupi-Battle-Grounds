@@ -91,8 +91,16 @@ fn write(
         .and_then(|e| sockets.get(e).ok())
         .and_then(|s| s.entities.get("projectile_origin"))
         .and_then(|id| project(*id));
+    let climate = frame.climate.map(|sample| {
+        serde_json::json!({
+            "virtual_time_ms": sample.virtual_time_ms,
+            "lunar_phase_offset_turns": sample.lunar_phase_offset_turns,
+            "weather": sample.weather,
+        })
+    });
     let row = serde_json::json!({
         "seconds":now,"tick":frame.server_tick, "region":frame.region_id.map(|r|r.get()),
+        "climate":climate,
         "first":look.first,"captured":look.captured,"yaw":look.yaw,"pitch":look.pitch,
         "eye":look.eye.to_array(),"view":camera.1.translation().to_array(),"actor":local.map(|v|[v.x_cm,v.z_cm]),
         "masked_local_skin":!skin.is_empty(),"palms_px":palms,"muzzle_px":muzzle,

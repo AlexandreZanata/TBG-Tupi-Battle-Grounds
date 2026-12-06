@@ -1,9 +1,10 @@
-//! Transport-independent Origins v1.2 wire messages and bounded codecs.
+//! Transport-independent Origins wire messages and bounded codecs.
 
 #![forbid(unsafe_code)]
 
 mod armory;
 mod client;
+mod climate;
 mod forage;
 mod gear;
 pub use armory::{
@@ -55,6 +56,7 @@ pub use client::{
     ClientMsg, Hello, Intent, IntentKind, MAX_WEAPON_ID, Resync, decode_client, decode_hello,
     encode_client,
 };
+pub use climate::{ClimateParameters, ClimateSync, MAX_CLIMATE_FRAME};
 pub use codec::{
     HEADER_LEN, MAGIC, MAX_CLIENT_FRAME, MAX_CONTROL_FRAME, MAX_ENTITY_ROW, MAX_SERVER_FRAME,
     MAX_SNAPSHOT_FRAME, MAX_SNAPSHOT_ROWS, VERSION_MAJOR, VERSION_MINOR, WireError,

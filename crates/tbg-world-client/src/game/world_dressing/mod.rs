@@ -11,7 +11,7 @@ use super::{
     GameCatalog, GameFrame,
     cues::Surface,
     terrain::Terrain,
-    water::WaterMaterial,
+    water::WaterMaterials,
     world_layout::{self, Layout},
 };
 use crate::scenery::statics::StaticProps;
@@ -102,7 +102,7 @@ pub(super) fn update(
     mut props: ResMut<StaticProps>,
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
-    mut water_materials: ResMut<Assets<WaterMaterial>>,
+    water_materials: Res<WaterMaterials>,
 ) {
     let key = frame.region_id;
     if key == dressing.region && dressing.detail == settings.detail {
@@ -148,13 +148,7 @@ pub(super) fn update(
     let ground = Ground::new(&terrain, &mut materials);
     dressing.ground = spawn_ground(&mut commands, &mut meshes, &ground, &layout, root);
     dressing.ground_generation = terrain.material.as_ref().map(|_| terrain.generation);
-    spawn_water(
-        &mut commands,
-        &mut meshes,
-        &mut water_materials,
-        &layout,
-        root,
-    );
+    spawn_water(&mut commands, &mut meshes, &water_materials, &layout, root);
     let passage = materials.add(StandardMaterial {
         base_color: Color::srgba(0.25, 0.81, 0.90, 0.55),
         alpha_mode: AlphaMode::Blend,

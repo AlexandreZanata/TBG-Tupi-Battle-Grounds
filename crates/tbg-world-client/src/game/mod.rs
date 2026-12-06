@@ -36,6 +36,7 @@ pub(crate) mod lab_mount;
 pub(crate) mod lab_timeline;
 pub(crate) mod lab_volumes;
 mod life;
+mod lighting;
 mod living;
 mod locomotion;
 mod map;
@@ -188,6 +189,7 @@ pub(super) struct RenderEntity {
 pub(super) struct GameFrame {
     pub region_id: Option<RegionId>,
     pub epoch: u64,
+    climate: Option<sync::ClimateFrame>,
     pub entities: Vec<RenderEntity>,
     pub player_identities: Option<std::sync::Arc<tbg_world_protocol::PlayerIdentities>>,
     pub status: ClientStatus,
@@ -354,6 +356,7 @@ pub fn run(
         )
         .add_plugins(MaterialPlugin::<crate::scenery::wind::Foliage>::default())
         .add_plugins(scene::AtmospherePlugin)
+        .add_plugins(lighting::LightingPlugin)
         .add_plugins(ambient_life::AmbientLifePlugin)
         .add_plugins(audio::AudioPlugin)
         .add_plugins(effects::ShotVisualsPlugin)
@@ -453,7 +456,7 @@ pub fn run(
             enabled: options.diagnostics || std::env::var_os("TBG_DIAGNOSTICS").is_some(),
         })
         .add_plugins(MaterialPlugin::<terrain::TerrainMaterial>::default())
-        .add_plugins(MaterialPlugin::<water::WaterMaterial>::default())
+        .add_plugins(water::WaterPlugin)
         .add_plugins(gateway::GatewayPlugin)
         .add_plugins(ground_items::GroundItemsPlugin)
         .add_plugins(camera_mode::CameraModePlugin)
@@ -525,6 +528,7 @@ pub fn run(
                         map::update,
                         map::update_places,
                         map::update_markers,
+                        hud::lunar::update,
                         map::draw_route,
                         map::update_zone,
                     )

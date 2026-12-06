@@ -95,6 +95,9 @@ impl Owner {
                 }
                 next_tick += STEP;
             }
+            if drain.running() {
+                self.update_climate(Instant::now());
+            }
             tokio::task::yield_now().await;
         }
     }

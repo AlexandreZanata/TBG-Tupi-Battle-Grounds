@@ -33,10 +33,12 @@ use std::fmt;
 
 use serde::Deserialize;
 
+use crate::climate::ClimateConfig;
 pub use appearance::{
     AppearanceDefinition, AppearanceName, AppearanceOption, AppearancePreset, AppearanceSwatch,
     FacePaint, FaceShape, HairStyle,
 };
+
 pub use definition::{
     AttackDefinition, AttackTuning, CreatureDefinition, CreatureTuning, EvolutionStage,
     MAX_MAP_PLACES, MapPalette, MapPlace, MountDefinition, PassageDefinition, PlazaDefinition,
@@ -75,6 +77,11 @@ pub const MANIFEST_PATH: &str = "catalog.json";
 pub const GENETICS_REVISION: u32 = 15;
 /// The first catalog revision with the character creator's appearance catalog (ADR-0047).
 pub const APPEARANCE_REVISION: u32 = 17;
+/// The first catalog revision that binds authored Living Skies profiles (ADR-0053).
+pub const CLIMATE_REVISION: u32 = 22;
+/// The first catalog revision with authored Lunar Frontier lighting. Skies and the lunar
+/// calendar ship together on this base, so it equals `CLIMATE_REVISION`.
+pub const LUNAR_REVISION: u32 = 22;
 
 const SCHEMA_VERSION: u16 = 1;
 pub const MAX_MANIFEST_ENTRIES: usize = 64;
@@ -96,6 +103,8 @@ pub enum DefinitionKind {
     /// The character creator's options (ADR-0047); never public.
     Appearance,
     Attack,
+    /// Authoritative clock and regional weather tuning. Never a public entity.
+    Climate,
     Creature,
     /// Genetics, growth and level ladders (ADR-0035); never public.
     Genetics,
@@ -186,6 +195,7 @@ pub struct Catalog {
     creature: CreatureDefinition,
     attack: AttackDefinition,
     reward: RewardDefinition,
+    climate: Option<ClimateConfig>,
     genetics: Option<GeneticsDefinition>,
     onboarding: Option<OnboardingDefinition>,
     physics: Option<PhysicsDefinition>,
@@ -244,6 +254,7 @@ impl Catalog {
         let mut creature = None;
         let mut attack = None;
         let mut reward = None;
+        let mut climate = None;
         let mut genetics = None;
         let mut onboarding = None;
         let mut physics = None;
@@ -271,6 +282,9 @@ impl Catalog {
                 }
                 DefinitionKind::Attack => {
                     attack = Some(read_definition::<AttackDefinition>(entry, bytes)?)
+                }
+                DefinitionKind::Climate => {
+                    climate = Some(read_definition::<ClimateConfig>(entry, bytes)?)
                 }
                 DefinitionKind::Reward => {
                     reward = Some(read_definition::<RewardDefinition>(entry, bytes)?)
@@ -340,6 +354,22 @@ impl Catalog {
             validate_physics::validate_physics(physics, &mount, &creature, &regions)?;
         }
         let public = public_definitions(&creature, &mount, &regions);
+        if let Some(climate) = &climate {
+            if let Some(field) =
+                climate.invalid_field(&regions, manifest.revision >= LUNAR_REVISION)
+            {
+                return Err(CatalogError::for_definition(
+                    CatalogErrorClass::InvalidTuning,
+                    field,
+                    &climate.id,
+                ));
+            }
+        } else if manifest.revision >= CLIMATE_REVISION {
+            return Err(CatalogError::new(
+                CatalogErrorClass::InvalidTopology,
+                "climate",
+            ));
+        }
 
         Ok(Self {
             digest: sha256(manifest_bytes),
@@ -349,6 +379,7 @@ impl Catalog {
             creature,
             attack,
             reward,
+            climate,
             genetics,
             onboarding,
             physics,
@@ -362,6 +393,11 @@ impl Catalog {
     }
     pub fn revision(&self) -> u32 {
         self.revision
+    }
+
+    /// Present from `CLIMATE_REVISION` on. Earlier bundles remain readable for rebind.
+    pub fn climate(&self) -> Option<&ClimateConfig> {
+        self.climate.as_ref()
     }
 
     /// Present from `GENETICS_REVISION` on.

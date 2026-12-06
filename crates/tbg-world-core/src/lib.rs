@@ -3,6 +3,7 @@
 #![forbid(unsafe_code)]
 
 pub mod appearance;
+pub mod climate;
 pub mod collision;
 mod combat;
 pub mod contact;

@@ -115,7 +115,15 @@ impl Owner {
         // process the same replay semantics as a newly started destination.
         (self.ingress, self.input_rx) = mpsc::channel(super::INPUTS);
         self.pending.clear();
-        self.rebuild_sessions(image, Instant::now())?;
+        let now = Instant::now();
+        if let (Some(climate), Some(config), Some(floor)) = (
+            &mut self.climate,
+            self.catalog.climate(),
+            image.climate_utc_floor_ms,
+        ) {
+            climate.restore_floor(floor, now, config);
+        }
+        self.rebuild_sessions(image, now)?;
         self.hot.phase = Phase::Restoring;
         self.gate.hot_paused.store(true, Ordering::Release);
         Some(())
