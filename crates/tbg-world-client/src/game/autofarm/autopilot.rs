@@ -187,3 +187,89 @@ fn engage(
         orders.melee_brawl = true;
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::game::{PresentedTravel, RenderEntity, RiderFrame};
+    use tbg_world_core::RegionId;
+
+    fn entity(id: u64, content_ref: u16, x_cm: f32, local: bool) -> RenderEntity {
+        RenderEntity {
+            id,
+            generation: 1,
+            content_ref,
+            x_cm,
+            z_cm: 0.0,
+            draw_x_cm: x_cm,
+            draw_z_cm: 0.0,
+            travel: PresentedTravel::default(),
+            facing_radians: 0.0,
+            local,
+            hp: 100,
+            max_hp: 100,
+            life: EntityLife::Live,
+            action: 0,
+            weapon_id: 0,
+            action_seq: 0,
+            confirmed_shot: None,
+            rider: RiderFrame::default(),
+            pvp_flags: 0,
+            appearance: 0,
+            level: 1,
+            standing: 0,
+        }
+    }
+
+    #[test]
+    fn adr0057_autofarm_never_targets_live_players_in_red_zone() {
+        let catalog = Catalog::shipped().unwrap();
+        let rider_ref = (1u16..512)
+            .find(|&r| {
+                catalog
+                    .definition_id(r)
+                    .is_some_and(|id| id.kind == DefinitionKind::Rider)
+            })
+            .unwrap();
+        let mount_ref = (1u16..512)
+            .find(|&r| {
+                catalog
+                    .definition_id(r)
+                    .is_some_and(|id| id.kind == DefinitionKind::Mount)
+            })
+            .unwrap();
+        let creature_ref = (1u16..512)
+            .find(|&r| {
+                catalog
+                    .definition_id(r)
+                    .is_some_and(|id| id.kind == DefinitionKind::Creature)
+            })
+            .unwrap();
+        let creature_key = catalog.definition_id(creature_ref).unwrap().key.to_owned();
+
+        let mut frame = GameFrame::default();
+        frame.region_id = RegionId::new(4); // Ancient Highlands Red Zone
+        frame.entities = vec![
+            entity(1, rider_ref, 0.0, true),
+            // Live rival explorer & rival mount 1m away: MUST NEVER be selected!
+            entity(2, rider_ref, 100.0, false),
+            entity(3, mount_ref, 150.0, false),
+            // Farther hunted wild creature 12m away: MUST be selected!
+            entity(4, creature_ref, 1200.0, false),
+        ];
+        let mut species = BTreeSet::new();
+        species.insert(creature_key);
+        species.insert("explorer".to_owned());
+        species.insert("raptor".to_owned());
+
+        let picked = pick_next_target(&frame, &catalog, &species, 25.0, |_| true);
+        assert_eq!(picked.map(|p| p.key), Some((4, 1)));
+
+        // Without creatures present, Auto-Farm picks NOTHING even with adjacent rival players.
+        frame.entities.pop();
+        assert_eq!(
+            pick_next_target(&frame, &catalog, &species, 25.0, |_| true),
+            None
+        );
+    }
+}

@@ -180,7 +180,11 @@ impl WorldState {
         let rider = rider_rules(catalog)?;
         let weapons = weapon_rules(catalog);
         let stable_mounts = stable_mount_rules(catalog)?;
+        let red_zones_enabled = catalog
+            .lawless()
+            .map_or(true, |cfg| cfg.flags.red_zones_enabled);
         for region in world.regions.values_mut() {
+            region.configure_lawless(red_zones_enabled);
             region.configure_farmers()?;
             region.configure_forms(forms.clone());
             region.configure_rider(rider.clone());

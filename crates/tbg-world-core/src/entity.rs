@@ -258,6 +258,10 @@ pub(crate) struct Character {
     /// ADR-0056: the revision of what others see the explorer wear.
     #[serde(default)]
     pub(crate) attire_revision: u32,
+    /// ADR-0057: 2-bit commercial mount cargo fill tier (0=none, 1=light, 2=medium, 3=heavy),
+    /// packed into bits 6..7 of `EntityRow.standing` (0 extra wire bytes).
+    #[serde(default)]
+    pub(crate) cargo_tier: u8,
 }
 
 fn every_weapon() -> u16 {
@@ -299,6 +303,7 @@ impl Character {
             standing: crate::region::Standing::default(),
             outfit: Vec::new(),
             attire_revision: 0,
+            cargo_tier: 0,
             aggressors: BTreeMap::new(),
             weapon_id: 0,
             carried_weapons: 3,
@@ -342,6 +347,7 @@ impl Character {
         self.aggressors = previous.aggressors.clone();
         self.outfit = previous.outfit.clone();
         self.attire_revision = previous.attire_revision;
+        self.cargo_tier = previous.cargo_tier;
         if previous.riding == Riding::Unmounted {
             self.riding = Riding::Unmounted;
         }

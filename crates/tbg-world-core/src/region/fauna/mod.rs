@@ -27,18 +27,26 @@ impl RegionState {
     }
 
     fn advance_member(&mut self, territory: usize, slot: usize, tick: Tick) {
-        let member = self.territories[territory].members[slot].clone();
-        let Some(handle) = member.handle else {
-            if member.respawn_at.is_some_and(|due| tick >= due) {
+        let (handle, remove_at, respawn_at, population) = {
+            let member = &self.territories[territory].members[slot];
+            (
+                member.handle,
+                member.remove_at,
+                member.respawn_at,
+                member.population,
+            )
+        };
+        let Some(handle) = handle else {
+            if respawn_at.is_some_and(|due| tick >= due) {
                 self.respawn_member(territory, slot, tick);
             }
             return;
         };
-        if let Some(remove_at) = member.remove_at {
+        if let Some(remove_at) = remove_at {
             if tick >= remove_at {
                 let _ = self.despawn(handle);
                 let state = &mut self.territories[territory];
-                let respawn = state.populations[member.population].respawn_ticks;
+                let respawn = state.populations[population].respawn_ticks;
                 let member = &mut state.members[slot];
                 member.handle = None;
                 member.remove_at = None;

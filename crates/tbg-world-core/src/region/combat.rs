@@ -183,6 +183,7 @@ impl RegionState {
             level: 0,
             drop_bps: DefeatEvent::NEUTRAL_DROP_BPS,
             drop_ceiling: 100,
+            risk: self.risk_tier_at(target.pose.position),
         });
         Ok((plan, defeat, actor.pose.position))
     }
@@ -396,13 +397,24 @@ impl RegionState {
             self.incapacitate_ridden(target, by);
             return;
         }
-        let (id, life) = (character.id, character.life);
+        let (id, life, mount_instance, position) = (
+            character.id,
+            character.life,
+            character.mount_instance,
+            entity.pose.position,
+        );
         entity.vitals.respawn_at = Some(respawn);
+        let region_id = self.id;
+        let risk = self.risk_tier_at(position);
         self.wear_on_death(target, by.is_some());
         self.life_events.push(super::LifeEvent::HumanDefeated {
             character: id,
             life,
             by,
+            region: region_id,
+            position,
+            risk,
+            mount_instance,
         });
     }
 
@@ -513,6 +525,7 @@ impl RegionState {
                 level,
                 drop_bps,
                 drop_ceiling,
+                risk: self.risk_tier_at(target.pose.position),
             };
             if !reserve(event.clone()) {
                 return (AttackOutcome::Busy, None);

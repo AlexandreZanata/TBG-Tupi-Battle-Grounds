@@ -84,7 +84,10 @@ impl RegionState {
     }
 
     pub(super) fn apply_movement_inputs(&mut self) -> Vec<MovementResult> {
-        let mut results = Vec::new();
+        if self.pending.is_empty() {
+            return Vec::new();
+        }
+        let mut results = Vec::with_capacity(self.pending.len());
         let mut applied = BTreeMap::new();
         for _ in 0..self.pending.len() {
             let Some(input) = self.pending.pop_front() else {
@@ -126,21 +129,26 @@ impl RegionState {
 
     pub(super) fn integrate_movement(&mut self) -> Vec<PassageEntry> {
         let mut entries = Vec::new();
-        // Collect character handles in deterministic entity_id order so each mover
-        // queries the live SpatialIndex for nearby blocking bodies (MOTION08-09).
-        let movers: Vec<EntityHandle> = self
-            .entities
-            .values()
-            .filter_map(|entity| {
-                let EntityKind::Character(actor) = &entity.kind else {
-                    return None;
-                };
-                (!actor.passage_fenced && entity.vitals.hp > 0 && actor.riding.moving())
-                    .then_some(entity.handle)
-            })
-            .collect();
+        if self.characters.is_empty() {
+            return entries;
+        }
+        // Collect character handles in deterministic entity_id order using reusable scratch
+        // storage so each mover queries the live SpatialIndex without per-tick Vec allocation.
+        let mut movers = std::mem::take(&mut self.scratch_handles);
+        movers.clear();
+        for &handle in self.characters.values() {
+            if let Ok(entity) = self.entity(handle)
+                && let EntityKind::Character(actor) = &entity.kind
+                && !actor.passage_fenced
+                && entity.vitals.hp > 0
+                && actor.riding.moving()
+            {
+                movers.push(handle);
+            }
+        }
+        movers.sort_unstable_by_key(|handle| handle.id);
 
-        for handle in movers {
+        for &handle in &movers {
             let Ok((old_pose, profile, direction, category, lease_if_mounted)) =
                 self.entity(handle).and_then(|entity| {
                     let actor = entity.character()?;
@@ -198,6 +206,7 @@ impl RegionState {
                 entries.push(PassageEntry { lease, passage });
             }
         }
+        self.scratch_handles = movers;
         entries
     }
 

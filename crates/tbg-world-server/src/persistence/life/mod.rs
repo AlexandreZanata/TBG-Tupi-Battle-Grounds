@@ -3,6 +3,7 @@
 //! the single location lane stores what the region lives through; recoveries, consumption and
 //! loot claims are their own transactions with one receipt per life revision.
 mod action;
+pub(crate) mod bags;
 mod loot;
 mod wanted;
 

@@ -271,7 +271,10 @@ pub(super) fn update(
         state.last_request = None;
         session.sync.farm = None;
     }
-    state.open = matches!(city.handler(&catalog), super::city::Handler::Farmer(_));
+    let open = matches!(city.handler(&catalog), super::city::Handler::Farmer(_));
+    if state.open != open {
+        state.open = open;
+    }
     let Some(id) = near.filter(|_| state.open) else {
         if panel.display != Display::None {
             panel.display = Display::None;

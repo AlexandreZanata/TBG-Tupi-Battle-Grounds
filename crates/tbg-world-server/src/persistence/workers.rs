@@ -69,6 +69,48 @@ pub(super) enum IdentityRequest {
     Belt(i64, Completion<(u64, Vec<tbg_world_protocol::WeaponCard>)>),
     /// ECO06: one page of the wanted board.
     Wanted(u8, Completion<(u8, Vec<super::life::Bandit>)>),
+    /// ADR-0057: Lawless Frontier physical loot bags, world events, caravans, clans, parties, chat.
+    LootBagsList(Completion<std::collections::BTreeMap<i64, Vec<super::life::bags::ActiveBag>>>),
+    LootBag(
+        super::life::bags::BagRequest,
+        Completion<super::life::bags::BagOutcome>,
+    ),
+    WorldEventsSync {
+        cfg: tbg_world_core::content::WorldEventConfig,
+        online_players: usize,
+        red_enabled: bool,
+        events_enabled: bool,
+        completion: Completion<Vec<tbg_world_protocol::WorldEventRow>>,
+    },
+    WorldEventClaim(
+        tbg_world_core::content::WorldEventConfig,
+        super::world_events::ClaimRequest,
+        Completion<super::world_events::ClaimOutcome>,
+    ),
+    Caravan(
+        tbg_world_core::content::CaravanConfig,
+        super::caravan::CaravanRequest,
+        Completion<super::caravan::CaravanOutcome>,
+    ),
+    ExpireContracts(Completion<usize>),
+    Clan(
+        super::clan::ClanRequest,
+        Completion<super::clan::ClanOutcome>,
+    ),
+    Party(
+        super::social::PartyRequest,
+        Completion<super::social::PartyOutcome>,
+    ),
+    SocialMeta {
+        who: i64,
+        active_mount: Option<u64>,
+        mount_capacity: u16,
+        completion: Completion<super::social::SocialMeta>,
+    },
+    ChatMod(
+        super::social::ChatModRequest,
+        Completion<super::social::ChatModOutcome>,
+    ),
     Account(super::accounts::Request, Completion<super::accounts::Reply>),
     Authenticate(CredentialDigest, Completion<AuthenticatedCharacter>),
     Issue(CredentialDigest, i64, Completion<StoredCharacter>),
@@ -89,6 +131,16 @@ impl IdentityRequest {
             | Self::Outfit(..)
             | Self::Belt(..)
             | Self::Wanted(..)
+            | Self::LootBagsList(..)
+            | Self::LootBag(..)
+            | Self::WorldEventsSync { .. }
+            | Self::WorldEventClaim(..)
+            | Self::Caravan(..)
+            | Self::ExpireContracts(..)
+            | Self::Clan(..)
+            | Self::Party(..)
+            | Self::SocialMeta { .. }
+            | Self::ChatMod(..)
             | Self::Account(..)
             | Self::Authenticate(..) => Operation::Authenticate,
             Self::Issue(..) => Operation::Issue,
@@ -282,6 +334,118 @@ pub(super) async fn identity_worker(
                         completion,
                         StorageError::UnknownOutcome,
                         super::life::page(&client, page),
+                    )
+                    .await
+            }
+            IdentityRequest::LootBagsList(completion) => {
+                attempt
+                    .finish(
+                        completion,
+                        StorageError::UnknownOutcome,
+                        super::life::bags::list_active(&mut client),
+                    )
+                    .await
+            }
+            IdentityRequest::LootBag(request, completion) => {
+                attempt
+                    .finish(
+                        completion,
+                        StorageError::UnknownOutcome,
+                        super::life::bags::perform(&mut client, request),
+                    )
+                    .await
+            }
+            IdentityRequest::WorldEventsSync {
+                cfg,
+                online_players,
+                red_enabled,
+                events_enabled,
+                completion,
+            } => {
+                attempt
+                    .finish(
+                        completion,
+                        StorageError::UnknownOutcome,
+                        super::world_events::sync_and_schedule(
+                            &mut client,
+                            &cfg,
+                            online_players,
+                            red_enabled,
+                            events_enabled,
+                        ),
+                    )
+                    .await
+            }
+            IdentityRequest::WorldEventClaim(cfg, request, completion) => {
+                attempt
+                    .finish(
+                        completion,
+                        StorageError::UnknownOutcome,
+                        super::world_events::complete_interaction(&mut client, &cfg, request),
+                    )
+                    .await
+            }
+            IdentityRequest::Caravan(cfg, request, completion) => {
+                attempt
+                    .finish(
+                        completion,
+                        StorageError::UnknownOutcome,
+                        super::caravan::perform(&mut client, &cfg, request),
+                    )
+                    .await
+            }
+            IdentityRequest::ExpireContracts(completion) => {
+                attempt
+                    .finish(
+                        completion,
+                        StorageError::UnknownOutcome,
+                        super::caravan::expire_contracts(&mut client),
+                    )
+                    .await
+            }
+            IdentityRequest::Clan(request, completion) => {
+                attempt
+                    .finish(
+                        completion,
+                        StorageError::UnknownOutcome,
+                        super::clan::perform(&mut client, request),
+                    )
+                    .await
+            }
+            IdentityRequest::Party(request, completion) => {
+                attempt
+                    .finish(
+                        completion,
+                        StorageError::UnknownOutcome,
+                        super::social::perform_party(&mut client, request),
+                    )
+                    .await
+            }
+            IdentityRequest::SocialMeta {
+                who,
+                active_mount,
+                mount_capacity,
+                completion,
+            } => {
+                attempt
+                    .finish(
+                        completion,
+                        StorageError::UnknownOutcome,
+                        super::social::load_social_meta(
+                            &mut client,
+                            who,
+                            active_mount,
+                            mount_capacity,
+                        ),
+                    )
+                    .await
+            }
+            IdentityRequest::ChatMod(request, completion) => {
+                attempt
+                    .finish(
+                        completion,
+                        StorageError::UnknownOutcome,
+                        super::social::perform_chat_moderation(&mut client, request),
                     )
                     .await
             }

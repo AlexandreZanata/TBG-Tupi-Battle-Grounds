@@ -43,6 +43,10 @@ pub(super) enum Handler {
     Wanted,
     /// ADR-0052: buy a listed individual dinosaur at the ranch counter.
     Ranch,
+    /// ADR-0057: manage clans, invites and bilateral alliances at Salão dos Clãs (Raul).
+    Clan,
+    /// ADR-0057: inspect active disputable world events at Centro de Eventos Mundiais (Sol).
+    WorldEvents,
     /// ECO06: an available capability the explorer's reputation bars (ADR-0041 §8).
     Restricted,
     Preview,
@@ -93,6 +97,8 @@ impl ServiceContext {
             (_, "recovery") => Handler::Recovery,
             (_, "wanted") => Handler::Wanted,
             (_, "mount_trade") => Handler::Ranch,
+            ("clan_hall", "my_clan" | "invites" | "alliances") => Handler::Clan,
+            ("world_event_center", "active" | "rewards") => Handler::WorldEvents,
             (_, "buy" | "sell" | "barter" | "orders") => Handler::Market,
             (
                 _,
@@ -193,6 +199,7 @@ pub(in crate::game) struct Inputs<'w, 's> {
     outfit: Res<'w, super::outfit::OutfitUi>,
     help: Res<'w, super::hud::ControlsHelpOpen>,
     roster: Res<'w, RosterState>,
+    lawless: Res<'w, super::lawless_ui::LawlessUiState>,
 }
 pub(super) fn route(
     frame: Res<GameFrame>,
@@ -212,6 +219,7 @@ pub(super) fn route(
         && !ui.bag.open
         && !ui.outfit.open
         && !ui.help.0
+        && !ui.lawless.typing()
     {
         frame
             .entities

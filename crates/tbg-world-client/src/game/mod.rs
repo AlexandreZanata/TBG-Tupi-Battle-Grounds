@@ -38,6 +38,10 @@ pub(crate) mod lab_motion;
 pub(crate) mod lab_mount;
 pub(crate) mod lab_timeline;
 pub(crate) mod lab_volumes;
+#[cfg(not(target_arch = "wasm32"))]
+mod lawless_capture;
+mod lawless_ui;
+mod lawless_world;
 mod life;
 mod lighting;
 mod living;
@@ -241,6 +245,15 @@ pub(super) struct GameFrame {
     pub mount_experience: Vec<tbg_world_protocol::MountExperience>,
     /// The recipient's dinosaurs as individuals, authority-computed (ADR-0035, wire 1.14).
     pub mount_individuals: Vec<tbg_world_protocol::MountInstanceRow>,
+    /// ADR-0057: Lawless Frontier world events, caravans, clans, parties, loot bags, and chat.
+    pub world_events: Option<std::sync::Arc<tbg_world_protocol::WorldEventsView>>,
+    pub caravan: Option<std::sync::Arc<tbg_world_protocol::CaravanView>>,
+    pub clan: Option<std::sync::Arc<tbg_world_protocol::ClanView>>,
+    pub party: Option<std::sync::Arc<tbg_world_protocol::PartyView>>,
+    pub loot_bags: Option<std::sync::Arc<tbg_world_protocol::LootBagsView>>,
+    pub loot_bag_detail: Option<std::sync::Arc<tbg_world_protocol::LootBagDetail>>,
+    pub chat_log: Vec<tbg_world_protocol::ChatNotice>,
+    pub chat_seq: u64,
 }
 
 impl GameFrame {
@@ -492,6 +505,8 @@ pub fn run(
         .add_plugins(water::WaterPlugin)
         .add_plugins(gateway::GatewayPlugin)
         .add_plugins(ground_items::GroundItemsPlugin)
+        .add_plugins(lawless_world::LawlessWorldPlugin)
+        .add_plugins(lawless_ui::LawlessUiPlugin)
         .add_plugins(camera_mode::CameraModePlugin)
         .insert_resource(terrain::Terrain::new(options.terrain))
         .add_systems(Update, (terrain::select, terrain::prepare).chain())
@@ -598,6 +613,13 @@ pub fn run(
     if let Some(cap) = mp_capture::LiveMpCapture::from_env() {
         app.insert_resource(cap)
             .add_systems(Update, mp_capture::run.after(publish).before(hud::update));
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    if let Some(cap) = lawless_capture::LawlessCapture::from_env() {
+        app.insert_resource(cap).add_systems(
+            Update,
+            lawless_capture::run.after(publish).before(hud::update),
+        );
     }
     #[cfg(not(target_arch = "wasm32"))]
     if let Some(cap) = collision_capture::CollisionCapture::from_env() {

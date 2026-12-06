@@ -249,13 +249,23 @@ impl Wire {
             | ServerMsg::Workshop(_)
             | ServerMsg::Arsenal(_)
             | ServerMsg::Gear(_)
+            | ServerMsg::RanchBoard(_)
+            | ServerMsg::Ranch(_)
+            | ServerMsg::PlayerIdentities(_)
             | ServerMsg::MountCustomization(_)
             | ServerMsg::MountStyles(_)
             | ServerMsg::Outfit(_)
             | ServerMsg::Attire(_)
             | ServerMsg::Life(_)
             | ServerMsg::Wanted(_)
-            | ServerMsg::Appearance(_) => {}
+            | ServerMsg::Appearance(_)
+            | ServerMsg::WorldEvents(_)
+            | ServerMsg::Caravan(_)
+            | ServerMsg::Clan(_)
+            | ServerMsg::Chat(_)
+            | ServerMsg::LootBags(_)
+            | ServerMsg::LootBagDetail(_)
+            | ServerMsg::Party(_) => {}
             ServerMsg::RewardNotice(notice) => {
                 if matches!(notice.phase, RewardPhase::Committed(_)) {
                     totals.confirmed_rewards += 1;

@@ -278,6 +278,9 @@ pub(super) fn update(
         }
     }
     for (bar, mut node) in &mut bars {
-        node.width = percent(f32::from(row.genes[bar.0]));
+        let desired = percent(f32::from(row.genes[bar.0]));
+        if node.width != desired {
+            node.width = desired;
+        }
     }
 }

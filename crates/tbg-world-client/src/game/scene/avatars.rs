@@ -133,6 +133,11 @@ pub(in crate::game) fn update(
             } else {
                 0
             },
+            cargo_tier: if saddled {
+                (entity.standing >> tbg_world_protocol::STANDING_CARGO_SHIFT) & 0b11
+            } else {
+                0
+            },
             on_foot,
             aim_at,
             weapon_id: entity.weapon_id,

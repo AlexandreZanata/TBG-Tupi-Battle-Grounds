@@ -34,6 +34,10 @@ pub use combat::{
     AttackCandidate, AttackKind, AttackOutcome, AttackResult, CombatAction, DefeatEvent,
     EntityAction, EntityLife,
 };
+pub use content::{
+    CaravanConfig, ChatConfig, ExpiryPolicy, LawlessConfig, LawlessFlags, RiskPolicy, RiskTier,
+    WorldEventConfig,
+};
 pub use entity::{ControlLease, CreatureLifetime, EntityView, MountLedger, SessionBinding};
 pub use identity::{
     CharacterId, CharacterRevision, ClientSeq, EntityGeneration, EntityHandle, EntityId,

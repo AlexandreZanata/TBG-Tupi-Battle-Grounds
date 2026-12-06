@@ -148,6 +148,15 @@ pub(super) struct ClientSync {
     outfit_result: Option<tbg_world_protocol::ResultCode>,
     outfit: Option<std::sync::Arc<tbg_world_protocol::OutfitView>>,
     stats: SyncStats,
+    /// ADR-0057: Lawless Frontier world events, caravans, clans, parties, loot bags, and chat.
+    world_events: Option<std::sync::Arc<tbg_world_protocol::WorldEventsView>>,
+    caravan: Option<std::sync::Arc<tbg_world_protocol::CaravanView>>,
+    clan: Option<std::sync::Arc<tbg_world_protocol::ClanView>>,
+    party: Option<std::sync::Arc<tbg_world_protocol::PartyView>>,
+    loot_bags: Option<std::sync::Arc<tbg_world_protocol::LootBagsView>>,
+    loot_bag_detail: Option<std::sync::Arc<tbg_world_protocol::LootBagDetail>>,
+    chat_log: VecDeque<tbg_world_protocol::ChatNotice>,
+    chat_seq: u64,
 }
 
 impl Default for ClientSync {
@@ -228,6 +237,14 @@ impl ClientSync {
             outfit_result: None,
             outfit: None,
             stats: SyncStats::default(),
+            world_events: None,
+            caravan: None,
+            clan: None,
+            party: None,
+            loot_bags: None,
+            loot_bag_detail: None,
+            chat_log: VecDeque::new(),
+            chat_seq: 0,
         }
     }
 
@@ -437,6 +454,21 @@ impl ClientSync {
             // ADR-0056: the outfit follows the character, so a pushed view is kept across
             // regions; a request's answer replaces it.
             ServerMsg::Outfit(view) => self.outfit = Some(std::sync::Arc::new(view)),
+            ServerMsg::WorldEvents(view) => self.world_events = Some(std::sync::Arc::new(view)),
+            ServerMsg::Caravan(view) => self.caravan = Some(std::sync::Arc::new(view)),
+            ServerMsg::Clan(view) => self.clan = Some(std::sync::Arc::new(view)),
+            ServerMsg::Party(view) => self.party = Some(std::sync::Arc::new(view)),
+            ServerMsg::LootBags(view) => self.loot_bags = Some(std::sync::Arc::new(view)),
+            ServerMsg::LootBagDetail(detail) => {
+                self.loot_bag_detail = Some(std::sync::Arc::new(detail));
+            }
+            ServerMsg::Chat(notice) => {
+                if self.chat_log.len() >= 60 {
+                    self.chat_log.pop_front();
+                }
+                self.chat_log.push_back(notice);
+                self.chat_seq = self.chat_seq.saturating_add(1);
+            }
             ServerMsg::ProtocolError(_) => self.close("Server rejected the connection"),
         }
         Ok(())
@@ -590,8 +622,8 @@ impl ClientSync {
                 };
                 local.pvp_flags & 2 == 0
                     && target.pvp_flags & 2 == 0
-                    && !region.is_safe_zone(Position::new(local.x_cm, local.z_cm))
-                    && (!region.is_safe_zone(Position::new(target.x_cm, target.z_cm))
+                    && !region.is_protected_zone(Position::new(local.x_cm, local.z_cm))
+                    && (!region.is_protected_zone(Position::new(target.x_cm, target.z_cm))
                         || target.pvp_flags & 1 != 0)
             }
             _ => false,
@@ -728,6 +760,14 @@ impl ClientSync {
             experience: self.experience,
             mount_experience: self.stable.clone(),
             mount_individuals: self.individuals.clone(),
+            world_events: self.world_events.clone(),
+            caravan: self.caravan.clone(),
+            clan: self.clan.clone(),
+            party: self.party.clone(),
+            loot_bags: self.loot_bags.clone(),
+            loot_bag_detail: self.loot_bag_detail.clone(),
+            chat_log: self.chat_log.iter().cloned().collect(),
+            chat_seq: self.chat_seq,
         }
     }
 

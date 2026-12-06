@@ -29,11 +29,9 @@ impl RegionState {
 
     pub(crate) fn fence_passage(&mut self, entry: PassageEntry) -> Result<(), WorldError> {
         self.passage_for(entry)?;
-        if !self
-            .entity(entry.lease.entity())?
-            .vitals
-            .passage_allowed(self.tick)
-        {
+        let vitals = self.entity(entry.lease.entity())?.vitals;
+        // ADR-0057: combat-tagged players cannot escape active PvP through a region portal.
+        if !vitals.passage_allowed(self.tick) || self.tick < vitals.pvp_tag_until {
             return Err(WorldError::TransferPending);
         }
         let actor = self.current_actor(entry.lease)?;

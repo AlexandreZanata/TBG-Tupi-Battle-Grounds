@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 24,
+  "revision": 25,
   "entries": [
     {
       "path": "appearance/catalog.json",
@@ -33,6 +33,12 @@
       "sha256": "97adabd88850f2c2269b417f1f38dd1503fffb9d36fab5aeea53ff6a1a8156e8"
     },
     {
+      "path": "lawless/config.json",
+      "kind": "lawless",
+      "id": "lawless-frontier",
+      "sha256": "2aa626962b89511b1e10376f5118d06e3e628da06b4c6678b4470abb5556990d"
+    },
+    {
       "path": "mounts/starter-mount.json",
       "kind": "mount",
       "id": "starter-mount",
@@ -54,25 +60,25 @@
       "path": "regions/ancient-highlands.json",
       "kind": "region",
       "id": "ancient-highlands",
-      "sha256": "39e2969ae8b2ced8459cd52966b3c676f257cc3121a8d39de0427fd07bd0d5e5"
+      "sha256": "d546b3bb8340cfc7181766d4e3b3b6aa56a5b52a5ba3e2dabea3d0cb3e4a311d"
     },
     {
       "path": "regions/capital.json",
       "kind": "region",
       "id": "capital",
-      "sha256": "6a1956cf4045f51e7d5af06e2016d6826157d5ac6690260fd7ba373dda2ca53b"
+      "sha256": "a23f766ef55f36b5df2129b3a47f1d42e4c34cfb27a74f7662c2189c40df7046"
     },
     {
       "path": "regions/outer-forest.json",
       "kind": "region",
       "id": "outer-forest",
-      "sha256": "b6cb5e8434f726075397b997da9c1bb6a279fefe588652ea57c91deb9de092df"
+      "sha256": "c3845cbb51e3329dbcd6400610ad341896cab97f853990cf77f534272ff58bb7"
     },
     {
       "path": "regions/river-basin.json",
       "kind": "region",
       "id": "river-basin",
-      "sha256": "d641a2490ead27b4018830a3dd65634202208037c8b46a5e0eb5f9399b00639c"
+      "sha256": "e3ad54847221748441a2cfd642afcc8950caf16cfcc3504b897173e719682bdb"
     },
     {
       "path": "rewards/forest-encounter-reward.json",

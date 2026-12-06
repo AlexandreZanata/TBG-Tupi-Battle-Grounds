@@ -6,7 +6,12 @@ mod definition;
 mod farmers;
 mod fauna;
 mod genetics;
+mod lawless;
 pub use farmers::{FARMER_IDS, FarmerDefinition};
+pub use lawless::{
+    CaravanConfig, CaravanFamilyPct, ChatConfig, ExpiryPolicy, LawlessConfig, LawlessFlags,
+    RiskPolicies, RiskPolicy, RiskTier, WorldEventConfig,
+};
 mod geometry;
 mod settlement;
 pub use settlement::{
@@ -30,6 +35,7 @@ mod validate_genetics;
 mod validate_physics;
 mod validate_ranch;
 
+use std::collections::BTreeMap;
 use std::fmt;
 
 use serde::Deserialize;
@@ -90,6 +96,8 @@ pub const LUNAR_REVISION: u32 = 22;
 /// The first catalog revision with per-individual cosmetic mount customization (ADR-0055).
 pub const MOUNT_CUSTOMIZATION_REVISION: u32 = 23;
 pub const LIVING_EQUIPMENT_REVISION: u32 = 24;
+/// The first catalog revision with Lawless Frontier risk tiers, flags, and tuning (ADR-0057).
+pub const LAWLESS_FRONTIER_REVISION: u32 = 25;
 
 const SCHEMA_VERSION: u16 = 1;
 pub const MAX_MANIFEST_ENTRIES: usize = 64;
@@ -116,6 +124,8 @@ pub enum DefinitionKind {
     Creature,
     /// Genetics, growth and level ladders (ADR-0035); never public.
     Genetics,
+    /// Lawless Frontier risk tiers, feature flags and limits (ADR-0057); never public.
+    Lawless,
     Mount,
     /// Character creation starters (ADR-0035); never public.
     Onboarding,
@@ -208,7 +218,9 @@ pub struct Catalog {
     onboarding: Option<OnboardingDefinition>,
     physics: Option<PhysicsDefinition>,
     appearance: Option<AppearanceDefinition>,
+    lawless: Option<LawlessConfig>,
     public: Vec<(DefinitionKind, String)>,
+    public_index: [BTreeMap<String, u16>; 13],
 }
 
 #[path = "../../../../content/embedded.rs"]
@@ -267,6 +279,7 @@ impl Catalog {
         let mut onboarding = None;
         let mut physics = None;
         let mut appearance = None;
+        let mut lawless = None;
 
         for (entry, bytes) in manifest.entries.iter().zip(verified) {
             match entry.kind {
@@ -308,6 +321,9 @@ impl Catalog {
                 }
                 DefinitionKind::Appearance => {
                     appearance = Some(read_definition::<AppearanceDefinition>(entry, bytes)?)
+                }
+                DefinitionKind::Lawless => {
+                    lawless = Some(read_definition::<LawlessConfig>(entry, bytes)?)
                 }
                 // The manifest check admits no rider entry; it lives in the mount.
                 DefinitionKind::Rider | DefinitionKind::Farmer => {
@@ -378,6 +394,23 @@ impl Catalog {
                 "climate",
             ));
         }
+        match &lawless {
+            Some(cfg) => cfg.validate()?,
+            None if manifest.revision < LAWLESS_FRONTIER_REVISION => {}
+            None => {
+                return Err(CatalogError::new(
+                    CatalogErrorClass::InvalidTopology,
+                    "lawless",
+                ));
+            }
+        }
+
+        let mut public_index: [BTreeMap<String, u16>; 13] = Default::default();
+        for (index, (kind, key)) in public.iter().enumerate() {
+            if let Ok(ordinal) = u16::try_from(index + 1) {
+                public_index[*kind as usize].insert(key.clone(), ordinal);
+            }
+        }
 
         Ok(Self {
             digest: sha256(manifest_bytes),
@@ -392,7 +425,9 @@ impl Catalog {
             onboarding,
             physics,
             appearance,
+            lawless,
             public,
+            public_index,
         })
     }
 
@@ -426,6 +461,16 @@ impl Catalog {
     /// The character creator's options (ADR-0047); present from `APPEARANCE_REVISION` on.
     pub fn appearance(&self) -> Option<&AppearanceDefinition> {
         self.appearance.as_ref()
+    }
+
+    /// Lawless Frontier risk policies, feature flags, and system limits (ADR-0057).
+    pub fn lawless(&self) -> Option<&LawlessConfig> {
+        self.lawless.as_ref()
+    }
+
+    /// Active Lawless Frontier config, falling back to safe defaults on pre-25 catalogs.
+    pub fn lawless_or_default(&self) -> LawlessConfig {
+        self.lawless.clone().unwrap_or_default()
     }
 
     pub fn regions(&self) -> &[RegionDefinition] {
@@ -473,11 +518,7 @@ impl Catalog {
 
     /// Encode a public definition for this catalog. Persist its ContentId.
     pub fn content_ref(&self, id: ContentId<'_>) -> Option<u16> {
-        let index = self
-            .public
-            .iter()
-            .position(|(kind, key)| *kind == id.kind && key == id.key)?;
-        u16::try_from(index + 1).ok()
+        self.public_index[id.kind as usize].get(id.key).copied()
     }
 
     /// A farm species (regular or elite) by its public key, with its region.

@@ -10,10 +10,16 @@
     "max_x_cm": 9000,
     "max_z_cm": 7000
   },
+  "default_risk": "yellow",
   "safe_zones": [
     {"min_x_cm": -4100, "min_z_cm": 1300, "max_x_cm": -2700, "max_z_cm": 2900}
   ],
-  "map_palette": {"safe": [102, 171, 122], "pvp": [177, 79, 73]},
+  "arrival_sanctuaries": [
+    {"min_x_cm": -3950, "min_z_cm": -550, "max_x_cm": -2700, "max_z_cm": 550},
+    {"min_x_cm": -3450, "min_z_cm": -2100, "max_x_cm": -2550, "max_z_cm": -1200}
+  ],
+  "red_zones": [],
+  "map_palette": {"safe": [102, 171, 122], "pvp": [177, 79, 73], "frontier": [208, 162, 74], "lawless": [176, 56, 54]},
   "map_places": [
     {"id": "capybara-meadow", "icon": "lagoon", "pt_br": "Lagoa das Capivaras", "en_us": "Capybara Lagoon", "x_cm": 1200, "z_cm": -2400, "radius_cm": 800, "ink": [127, 217, 195]},
     {"id": "toxodon-wallow", "icon": "wallow", "pt_br": "Lamaçal dos Toxodontes", "en_us": "Toxodon Wallow", "x_cm": 5600, "z_cm": 3600, "radius_cm": 1100, "ink": [211, 167, 110]},

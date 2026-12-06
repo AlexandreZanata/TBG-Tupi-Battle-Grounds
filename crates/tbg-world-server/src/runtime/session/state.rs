@@ -195,6 +195,10 @@ impl SessionState {
         self.closed.store(true, Ordering::Release);
     }
 
+    pub(in crate::runtime) fn epoch(&self) -> RegionEpoch {
+        self.epoch
+    }
+
     pub fn prepare(
         &mut self,
         input: &QueuedInput,
@@ -211,13 +215,13 @@ impl SessionState {
         if input.overloaded {
             return Some(Operation::Resolve(ResultCode::Busy));
         }
-        match input.request {
+        match &input.request {
             Request::Intent(intent) if intent.region_epoch != self.epoch.get() => {
                 Some(Operation::Resolve(ResultCode::StaleView))
             }
             _ if transfer_fenced => Some(Operation::Resolve(ResultCode::Busy)),
-            Request::Intent(intent) => Some(match intent.kind {
-                IntentKind::Move { dir_x, dir_z } => match Direction::new(dir_x, dir_z) {
+            Request::Intent(intent) => Some(match &intent.kind {
+                IntentKind::Move { dir_x, dir_z } => match Direction::new(*dir_x, *dir_z) {
                     Some(direction) => Operation::Move {
                         direction,
                         epoch: self.epoch,
@@ -225,7 +229,7 @@ impl SessionState {
                     None => Operation::Resolve(ResultCode::InvalidIntent),
                 },
                 // ADR-0024: the same held-direction path at any heading.
-                IntentKind::Steer { dir_x, dir_z } => match Direction::steer(dir_x, dir_z) {
+                IntentKind::Steer { dir_x, dir_z } => match Direction::steer(*dir_x, *dir_z) {
                     Some(direction) => Operation::Move {
                         direction,
                         epoch: self.epoch,
@@ -235,7 +239,7 @@ impl SessionState {
                 IntentKind::AttackTarget {
                     entity_id,
                     entity_generation,
-                } => self.target(entity_id, entity_generation).map_or(
+                } => self.target(*entity_id, *entity_generation).map_or(
                     Operation::Resolve(ResultCode::UnknownTarget),
                     Operation::Attack,
                 ),
@@ -250,12 +254,12 @@ impl SessionState {
                 IntentKind::ShootTarget {
                     entity_id,
                     entity_generation,
-                } => self.target(entity_id, entity_generation).map_or(
+                } => self.target(*entity_id, *entity_generation).map_or(
                     Operation::Resolve(ResultCode::UnknownTarget),
                     Operation::Shoot,
                 ),
                 IntentKind::Aim { target } => match target {
-                    Some((id, generation)) => self.target(id, generation).map_or(
+                    Some((id, generation)) => self.target(*id, *generation).map_or(
                         Operation::Resolve(ResultCode::UnknownTarget),
                         |handle| Operation::Loadout {
                             command: LoadoutCommand::Aim(Some(handle)),
@@ -267,35 +271,67 @@ impl SessionState {
                         epoch: self.epoch,
                     },
                 },
-                IntentKind::Vault { revision, action } => Operation::Vault { revision, action },
+                IntentKind::Vault { revision, action } => Operation::Vault {
+                    revision: *revision,
+                    action: *action,
+                },
                 IntentKind::Market {
                     revision,
                     prices,
                     action,
                 } => Operation::Market {
-                    revision,
-                    prices,
-                    action,
+                    revision: *revision,
+                    prices: *prices,
+                    action: *action,
                 },
                 IntentKind::Craft {
                     revision,
                     catalog,
                     action,
                 } => Operation::Craft {
-                    revision,
-                    catalog,
-                    action,
+                    revision: *revision,
+                    catalog: *catalog,
+                    action: *action,
                 },
-                IntentKind::Outfit { revision, action } => Operation::Outfit { revision, action },
-                IntentKind::MountGear { revision, action } => {
-                    Operation::MountGear { revision, action }
-                }
-                IntentKind::MountCustomize(intent) => Operation::MountCustomize(intent),
-                IntentKind::Life { revision, action } => Operation::Life { revision, action },
-                IntentKind::Ranch { revision, action } => Operation::Ranch { revision, action },
+                IntentKind::Outfit { revision, action } => Operation::Outfit {
+                    revision: *revision,
+                    action: *action,
+                },
+                IntentKind::WorldEvent { action } => Operation::WorldEvent { action: *action },
+                IntentKind::Caravan { revision, action } => Operation::Caravan {
+                    revision: *revision,
+                    action: action.clone(),
+                },
+                IntentKind::Clan { revision, action } => Operation::Clan {
+                    revision: *revision,
+                    action: action.clone(),
+                },
+                IntentKind::Chat { action } => Operation::Chat {
+                    action: action.clone(),
+                },
+                IntentKind::LootBag { action } => Operation::LootBag {
+                    action: action.clone(),
+                },
+                IntentKind::Party { revision, action } => Operation::Party {
+                    _revision: *revision,
+                    action: action.clone(),
+                },
+                IntentKind::MountGear { revision, action } => Operation::MountGear {
+                    revision: *revision,
+                    action: *action,
+                },
+                IntentKind::MountCustomize(intent) => Operation::MountCustomize(*intent),
+                IntentKind::Life { revision, action } => Operation::Life {
+                    revision: *revision,
+                    action: *action,
+                },
+                IntentKind::Ranch { revision, action } => Operation::Ranch {
+                    revision: *revision,
+                    action: *action,
+                },
                 // ADR-0052: the stable checks ownership, reach and health when it applies.
                 IntentKind::SelectIndividual { instance_id } => Operation::Loadout {
-                    command: LoadoutCommand::SelectIndividual(instance_id),
+                    command: LoadoutCommand::SelectIndividual(*instance_id),
                     epoch: self.epoch,
                 },
                 IntentKind::Farm {
@@ -303,21 +339,21 @@ impl SessionState {
                     operation,
                     revision,
                 } => Operation::Farm {
-                    farmer,
-                    operation,
-                    revision,
+                    farmer: *farmer,
+                    operation: *operation,
+                    revision: *revision,
                 },
-                IntentKind::SelectAppearance { ordinal } => Operation::Appearance(ordinal),
+                IntentKind::SelectAppearance { ordinal } => Operation::Appearance(*ordinal),
                 IntentKind::SelectWeapon { weapon_id } => Operation::Loadout {
-                    command: LoadoutCommand::SelectWeapon(weapon_id),
+                    command: LoadoutCommand::SelectWeapon(*weapon_id),
                     epoch: self.epoch,
                 },
                 IntentKind::ArmWeapon { slot } => Operation::Loadout {
-                    command: LoadoutCommand::Arm(slot),
+                    command: LoadoutCommand::Arm(*slot),
                     epoch: self.epoch,
                 },
                 IntentKind::SelectMount { mount_ordinal } => {
-                    match catalog.definition_id(mount_ordinal) {
+                    match catalog.definition_id(*mount_ordinal) {
                         Some(id) if id.kind == tbg_world_core::content::DefinitionKind::Mount => {
                             Operation::Loadout {
                                 command: LoadoutCommand::SelectMount(id.key.to_owned()),

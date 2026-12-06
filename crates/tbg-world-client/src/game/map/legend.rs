@@ -1,4 +1,4 @@
-//! Localized atlas key using the exact marker artwork drawn on the chart.
+//! Localized atlas key using the exact marker artwork drawn on the chart (`ADR-0057`).
 
 use super::icons::MapIcons;
 use crate::game::{i18n::Locale, settings::SettingsState};
@@ -8,11 +8,28 @@ pub(in crate::game) struct LegendText(&'static str, &'static str);
 
 pub(super) fn setup(commands: &mut Commands, parent: Entity, icons: &MapIcons) {
     for (key, pt, en) in [
-        ("safe", "Zona segura", "Safe zone"),
-        ("pvp", "Zona PvP", "PvP zone"),
+        (
+            "safe",
+            "Zona Verde (Cidade / Santuário)",
+            "Green Zone (City / Sanctuary)",
+        ),
+        (
+            "pvp",
+            "Fronteira / Terras Sem Lei (PvP)",
+            "Frontier / Lawless Lands (PvP)",
+        ),
+        (
+            "world_event_center",
+            "Evento Mundial disputável",
+            "Disputable World Event",
+        ),
         ("player", "Você", "You"),
-        ("peer", "Explorador em zona segura", "Explorer in safe zone"),
-        ("peer-pvp", "Explorador em zona PvP", "Explorer in PvP zone"),
+        ("peer", "Explorador protegido", "Protected explorer"),
+        (
+            "peer-pvp",
+            "Explorador em risco / Saque PvP",
+            "At-risk explorer / PvP Loot",
+        ),
         ("parked", "Montaria parada", "Parked mount"),
         ("creature", "Criatura", "Creature"),
         ("elite", "Elite", "Elite"),

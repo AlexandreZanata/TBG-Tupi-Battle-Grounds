@@ -262,7 +262,10 @@ pub(super) fn resolve_instances(
 }
 
 pub(super) fn apply_animation_requests(
-    mut roots: Query<(&mut AnimationBinding, &mut AnimationRequest)>,
+    mut roots: Query<
+        (&mut AnimationBinding, &mut AnimationRequest),
+        Or<(Changed<AnimationRequest>, Added<AnimationBinding>)>,
+    >,
     mut players: Query<(&mut AnimationPlayer, &mut AnimationTransitions)>,
 ) {
     for (mut binding, mut request) in &mut roots {

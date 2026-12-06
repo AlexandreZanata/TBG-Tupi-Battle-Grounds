@@ -141,8 +141,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--bin-dir", required=True, type=Path)
     parser.add_argument("--report", required=True, type=Path)
-    parser.add_argument("--clients", required=True, type=int, choices=range(1, 26), metavar="1..25")
-    parser.add_argument("--seconds", required=True, type=int, choices=range(1, 61), metavar="1..60")
+    parser.add_argument("--clients", required=True, type=int, choices=range(1, 129), metavar="1..128")
+    parser.add_argument("--seconds", required=True, type=int, choices=range(1, 121), metavar="1..120")
     parser.add_argument("--seed", required=True, type=int)
     options = parser.parse_args()
     if not sys.platform.startswith("linux"):

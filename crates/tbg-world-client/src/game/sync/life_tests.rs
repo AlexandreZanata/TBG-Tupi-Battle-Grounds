@@ -81,17 +81,31 @@ fn adr0041_the_life_view_and_the_board_are_kept_and_a_life_request_gets_its_rece
 #[test]
 fn adr0041_only_a_citizen_explorer_in_the_frontier_is_a_citizen_target() {
     let catalog = fixture_catalog();
-    let region = catalog.region_by_id(RegionId::new(1).unwrap()).unwrap();
-    // Frontier ground: walkable for the local mount and outside every safe zone.
+    // ADR-0057: Explorer City (region 1) is 100% Green safe territory.
+    let capital = catalog.region_by_id(RegionId::new(1).unwrap()).unwrap();
+    let (cmin, cmax) = (capital.bounds().min(), capital.bounds().max());
+    assert!(
+        (cmin.x_cm..cmax.x_cm)
+            .step_by(500)
+            .all(|x| (cmin.z_cm..cmax.z_cm).step_by(500).all(|z| {
+                let p = Position::new(x, z);
+                !capital.is_walkable(p, 300) || capital.is_protected_zone(p)
+            })),
+        "Explorer City must be 100% Green safe territory"
+    );
+
+    // Yellow frontier ground in Outer Forest (region 2): walkable and RiskTier::Yellow.
+    let region = catalog.region_by_id(RegionId::new(2).unwrap()).unwrap();
     let (min, max) = (region.bounds().min(), region.bounds().max());
     let (x, z) = (min.x_cm..max.x_cm)
         .step_by(500)
         .flat_map(|x| (min.z_cm..max.z_cm).step_by(500).map(move |z| (x, z)))
         .find(|&(x, z)| {
             let p = Position::new(x, z);
-            region.is_walkable(p, 300) && !region.is_safe_zone(p)
+            region.is_walkable(p, 300)
+                && region.risk_tier(p) == tbg_world_core::content::RiskTier::Yellow
         })
-        .expect("the first region has frontier ground");
+        .expect("Outer Forest has Yellow frontier ground");
     // Content 9 is the explorer on foot (as in the riding tests).
     assert_eq!(
         catalog.definition_id(9).map(|id| id.kind),
@@ -103,7 +117,27 @@ fn adr0041_only_a_citizen_explorer_in_the_frontier_is_a_citizen_target() {
     other.z_cm = z;
     other.content_ref = 9;
     let mut sync = start(&catalog, &[local, other]);
-    sync.receive(&catalog, ServerMsg::Life(life(0)), Duration::ZERO)
+    sync.receive(
+        &catalog,
+        ServerMsg::RegionBegin(tbg_world_protocol::RegionBegin {
+            region_epoch: 2,
+            region_id: 2,
+            self_entity_id: 1,
+            self_entity_generation: 1,
+            begin_tick: 0,
+        }),
+        ms(1),
+    )
+    .unwrap();
+    sync.receive(
+        &catalog,
+        ServerMsg::Snapshot(snapshot(2, 1, 0, &[local, other])),
+        ms(2),
+    )
+    .unwrap();
+    let mut life0 = life(0);
+    life0.epoch = 2;
+    sync.receive(&catalog, ServerMsg::Life(life0), ms(3))
         .unwrap();
     sync.target = Some((2, 1));
     assert_eq!(sync.citizen_target(&catalog), Some((2, 1)));
@@ -111,17 +145,19 @@ fn adr0041_only_a_citizen_explorer_in_the_frontier_is_a_citizen_target() {
     // An outsider (here one who struck first) is lawful prey: no warning.
     let mut outsider = other;
     outsider.standing = 1 | STANDING_INITIATOR;
-    let view = snapshot(1, 2, 1, &[local, outsider]);
+    let view = snapshot(2, 2, 1, &[local, outsider]);
     sync.receive(&catalog, ServerMsg::Snapshot(view), ms(50))
         .unwrap();
     assert_eq!(sync.citizen_target(&catalog), None);
 
     // An owner already outside the law is not warned either.
-    let view = snapshot(1, 3, 2, &[local, other]);
+    let view = snapshot(2, 3, 2, &[local, other]);
     sync.receive(&catalog, ServerMsg::Snapshot(view), ms(100))
         .unwrap();
     assert_eq!(sync.citizen_target(&catalog), Some((2, 1)));
-    sync.receive(&catalog, ServerMsg::Life(life(2)), ms(100))
+    let mut life2 = life(2);
+    life2.epoch = 2;
+    sync.receive(&catalog, ServerMsg::Life(life2), ms(100))
         .unwrap();
     assert_eq!(sync.citizen_target(&catalog), None);
 }

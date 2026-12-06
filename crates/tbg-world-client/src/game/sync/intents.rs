@@ -252,6 +252,87 @@ impl ClientSync {
         }))
     }
 
+    pub(in crate::game) fn prepare_world_event(
+        &self,
+        action: tbg_world_protocol::WorldEventAction,
+        now: Duration,
+    ) -> Option<ClientMsg> {
+        self.can_intend(now).then_some(())?;
+        Some(ClientMsg::Intent(Intent {
+            client_seq: self.sequence.next_expected(),
+            region_epoch: self.view.region()?.region_epoch,
+            kind: IntentKind::WorldEvent { action },
+        }))
+    }
+
+    pub(in crate::game) fn prepare_caravan(
+        &self,
+        revision: u64,
+        action: tbg_world_protocol::CaravanAction,
+        now: Duration,
+    ) -> Option<ClientMsg> {
+        self.can_intend(now).then_some(())?;
+        Some(ClientMsg::Intent(Intent {
+            client_seq: self.sequence.next_expected(),
+            region_epoch: self.view.region()?.region_epoch,
+            kind: IntentKind::Caravan { revision, action },
+        }))
+    }
+
+    pub(in crate::game) fn prepare_clan(
+        &self,
+        revision: u64,
+        action: tbg_world_protocol::ClanAction,
+        now: Duration,
+    ) -> Option<ClientMsg> {
+        self.can_intend(now).then_some(())?;
+        Some(ClientMsg::Intent(Intent {
+            client_seq: self.sequence.next_expected(),
+            region_epoch: self.view.region()?.region_epoch,
+            kind: IntentKind::Clan { revision, action },
+        }))
+    }
+
+    pub(in crate::game) fn prepare_chat(
+        &self,
+        action: tbg_world_protocol::ChatAction,
+        now: Duration,
+    ) -> Option<ClientMsg> {
+        self.can_intend(now).then_some(())?;
+        Some(ClientMsg::Intent(Intent {
+            client_seq: self.sequence.next_expected(),
+            region_epoch: self.view.region()?.region_epoch,
+            kind: IntentKind::Chat { action },
+        }))
+    }
+
+    pub(in crate::game) fn prepare_loot_bag(
+        &self,
+        action: tbg_world_protocol::LootBagAction,
+        now: Duration,
+    ) -> Option<ClientMsg> {
+        self.can_intend(now).then_some(())?;
+        Some(ClientMsg::Intent(Intent {
+            client_seq: self.sequence.next_expected(),
+            region_epoch: self.view.region()?.region_epoch,
+            kind: IntentKind::LootBag { action },
+        }))
+    }
+
+    pub(in crate::game) fn prepare_party(
+        &self,
+        revision: u64,
+        action: tbg_world_protocol::PartyAction,
+        now: Duration,
+    ) -> Option<ClientMsg> {
+        self.can_intend(now).then_some(())?;
+        Some(ClientMsg::Intent(Intent {
+            client_seq: self.sequence.next_expected(),
+            region_epoch: self.view.region()?.region_epoch,
+            kind: IntentKind::Party { revision, action },
+        }))
+    }
+
     pub(in crate::game) fn prepare_farm(
         &self,
         farmer: u8,
@@ -468,6 +549,58 @@ impl ClientSync {
                     .map_err(|_| SyncError::InvalidSequence)?;
                 self.last_outfit = Some(seq);
                 self.outfit_result = None;
+            }
+            ClientMsg::Intent(Intent {
+                kind: IntentKind::WorldEvent { action },
+                ..
+            }) if self.prepare_world_event(*action, now).as_ref() == Some(message) => {
+                self.sequence
+                    .observe(message)
+                    .map_err(|_| SyncError::InvalidSequence)?;
+            }
+            ClientMsg::Intent(Intent {
+                kind: IntentKind::Caravan { revision, action },
+                ..
+            }) if self
+                .prepare_caravan(*revision, action.clone(), now)
+                .as_ref()
+                == Some(message) =>
+            {
+                self.sequence
+                    .observe(message)
+                    .map_err(|_| SyncError::InvalidSequence)?;
+            }
+            ClientMsg::Intent(Intent {
+                kind: IntentKind::Clan { revision, action },
+                ..
+            }) if self.prepare_clan(*revision, action.clone(), now).as_ref() == Some(message) => {
+                self.sequence
+                    .observe(message)
+                    .map_err(|_| SyncError::InvalidSequence)?;
+            }
+            ClientMsg::Intent(Intent {
+                kind: IntentKind::Chat { action },
+                ..
+            }) if self.prepare_chat(action.clone(), now).as_ref() == Some(message) => {
+                self.sequence
+                    .observe(message)
+                    .map_err(|_| SyncError::InvalidSequence)?;
+            }
+            ClientMsg::Intent(Intent {
+                kind: IntentKind::LootBag { action },
+                ..
+            }) if self.prepare_loot_bag(action.clone(), now).as_ref() == Some(message) => {
+                self.sequence
+                    .observe(message)
+                    .map_err(|_| SyncError::InvalidSequence)?;
+            }
+            ClientMsg::Intent(Intent {
+                kind: IntentKind::Party { revision, action },
+                ..
+            }) if self.prepare_party(*revision, action.clone(), now).as_ref() == Some(message) => {
+                self.sequence
+                    .observe(message)
+                    .map_err(|_| SyncError::InvalidSequence)?;
             }
             ClientMsg::Intent(Intent {
                 kind: IntentKind::Life { revision, action },
