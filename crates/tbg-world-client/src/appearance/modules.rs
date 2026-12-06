@@ -373,3 +373,32 @@ impl ModuleOutput<'_> {
         handle
     }
 }
+
+#[cfg(test)]
+mod tests {
+    /// Fur layers pick fewer hairs per shell through vertex alpha against the mask cutoff
+    /// (`hair`, C022-I02). The depth prepass every world camera runs, and the shadow pass, must
+    /// test that same alpha: a hair the main pass discards but the prepass keeps leaves depth with
+    /// nothing drawn, and the frame's clear colour shows through the hair in play.
+    #[test]
+    fn c022_the_prepass_tests_the_vertex_alpha_the_main_pass_tests() {
+        let shader =
+            include_str!("../../../../third_party/bevy_pbr/src/render/pbr_prepass_functions.wesl");
+        let body = shader
+            .split("fn prepass_sample_color_and_alpha_discard")
+            .nth(1)
+            .expect("the shared prepass alpha test");
+        let tinted = body
+            .find("output_color = output_color * in.color;")
+            .expect("the vertex colour reaches the prepass alpha test");
+        let tested = body
+            .find("prepass_alpha_discard(flags, alpha_cutoff, output_color);")
+            .expect("the prepass alpha test");
+        assert!(tinted < tested, "the vertex colour applies before the test");
+        let main = include_str!("../../../../third_party/bevy_pbr/src/render/pbr_fragment.wesl");
+        assert!(
+            main.contains("pbr_input.material.base_color = in.color;"),
+            "the main pass still starts its base colour from the vertex colour"
+        );
+    }
+}

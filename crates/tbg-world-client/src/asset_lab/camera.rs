@@ -1,6 +1,6 @@
 //! Orbit camera, light and ground reference for the lab scene.
 
-use bevy::core_pipeline::tonemapping::Tonemapping;
+use bevy::core_pipeline::{prepass::DepthPrepass, tonemapping::Tonemapping};
 use bevy::input::mouse::{AccumulatedMouseMotion, AccumulatedMouseScroll};
 use bevy::prelude::*;
 
@@ -25,7 +25,7 @@ pub(super) fn setup(mut commands: Commands, options: Res<LabOptions>) {
         ..default()
     });
     commands.insert_resource(ClearColor(Color::srgb(0.11, 0.13, 0.16)));
-    commands.spawn((
+    let mut camera = commands.spawn((
         Camera3d::default(),
         // The default tonemapper needs LUT textures this build leaves out.
         Tonemapping::Linear,
@@ -37,6 +37,10 @@ pub(super) fn setup(mut commands: Commands, options: Res<LabOptions>) {
         },
         Transform::default(),
     ));
+    if options.depth_prepass {
+        // The world camera's own pair (`game::scene::antialias`): no MSAA and a depth prepass.
+        camera.insert((Msaa::Off, DepthPrepass));
+    }
     commands.spawn((
         DirectionalLight {
             illuminance: 2600.0,
