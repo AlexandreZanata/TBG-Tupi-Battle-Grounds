@@ -151,7 +151,7 @@ fn record(
     let report = serde_json::json!({
         "scene": run.scene,
         "build": if cfg!(debug_assertions) { "debug" } else { "release" },
-        "vsync": false,
+        "vsync": !matches!(window.present_mode, bevy::window::PresentMode::AutoNoVsync),
         "orbit": run.options.orbit,
         "viewport": [window.physical_width(), window.physical_height()],
         "ready_after_seconds": (ready_at * 100.0).round() / 100.0,

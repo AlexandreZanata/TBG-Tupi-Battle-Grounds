@@ -6,6 +6,9 @@
 //! saves one screenshot [`SETTLE_FRAMES`] later and stays frozen until the profile exits.
 //! With the climate preview pinned (`TBG_CLIMATE_PREVIEW`), two builds captured this way
 //! can be compared pixel by pixel; one build captured twice gives the noise floor.
+//! The step runs after the frame counter advances. Left unordered, a build whose systems
+//! sorted differently froze one frame off the jitter phase, and half of the pixels differed
+//! by one to three levels between builds that draw the same picture.
 // The browser build only uses the publishing run condition.
 #![cfg_attr(target_arch = "wasm32", allow(dead_code))]
 
@@ -13,7 +16,7 @@ use std::{path::PathBuf, time::Duration};
 
 use bevy::{
     anti_alias::taa::TemporalAntiAliasing,
-    diagnostic::FrameCount,
+    diagnostic::{FrameCount, update_frame_count},
     prelude::*,
     render::view::screenshot::{Screenshot, save_to_disk},
 };
@@ -42,7 +45,7 @@ pub(super) fn install(app: &mut App, out: PathBuf) {
         frozen_at: None,
         shot: false,
     })
-    .add_systems(Last, step);
+    .add_systems(Last, step.after(update_frame_count));
 }
 
 /// Run condition for network frame publishing: false once the still is frozen.

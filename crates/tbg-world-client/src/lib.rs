@@ -18,6 +18,8 @@ pub mod photo;
 pub mod profile;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod schedule_executor;
+#[cfg(all(feature = "system-trace", not(target_arch = "wasm32")))]
+pub mod system_trace;
 
 pub mod prototype;
 pub(crate) mod scenery;

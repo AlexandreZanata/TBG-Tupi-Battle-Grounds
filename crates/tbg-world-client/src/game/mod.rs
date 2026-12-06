@@ -23,6 +23,8 @@ mod customization;
 mod diagnostics_overlay;
 mod effects;
 mod farmers;
+#[cfg(not(target_arch = "wasm32"))]
+mod frame_timeline;
 mod gateway;
 mod ground_items;
 mod hud;
@@ -321,8 +323,10 @@ pub fn run(
     options: GameOptions,
 ) -> Result<(), &'static str> {
     let catalog = catalog::load().map_err(|_| "Gameplay catalog could not be loaded")?;
+    // `TBG_PROFILE_VSYNC` keeps the player's present mode while profiling, to study pacing.
     #[cfg(not(target_arch = "wasm32"))]
-    let measure_frames = options.profile.is_some() || options.outpost_tour.is_some();
+    let measure_frames = (options.profile.is_some() || options.outpost_tour.is_some())
+        && std::env::var_os("TBG_PROFILE_VSYNC").is_none();
     #[cfg(target_arch = "wasm32")]
     let measure_frames = options.profile.is_some();
     let window = Window {
@@ -355,7 +359,8 @@ pub fn run(
                 .set(WindowPlugin {
                     primary_window: Some(window),
                     ..default()
-                }),
+                })
+                .set(log_plugin()),
         )
         .add_plugins(AssetRegistryPlugin)
         .add_plugins(roster::RosterPlugin)
@@ -617,6 +622,9 @@ pub fn run(
     #[cfg(not(target_arch = "wasm32"))]
     {
         motion_trace::install(&mut app);
+        frame_timeline::install(&mut app);
+        #[cfg(feature = "system-trace")]
+        crate::system_trace::install(&mut app);
         app.add_plugins(crate::desktop_update::Plugin);
     }
     #[cfg(target_arch = "wasm32")]
@@ -629,6 +637,15 @@ pub fn run(
     crate::schedule_executor::install(&mut app);
     app.run();
     Ok(())
+}
+
+/// The default log plugin, plus the per-system timer in diagnostic builds.
+fn log_plugin() -> bevy::log::LogPlugin {
+    bevy::log::LogPlugin {
+        #[cfg(all(feature = "system-trace", not(target_arch = "wasm32")))]
+        custom_layer: crate::system_trace::layer,
+        ..default()
+    }
 }
 
 fn init_ui_font(mut commands: Commands, asset_server: Res<AssetServer>) {
