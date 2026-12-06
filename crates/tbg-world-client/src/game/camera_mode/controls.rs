@@ -14,8 +14,9 @@ use bevy::{
 };
 
 /// Keys that open an interface: the pointer yields on the press, before the interface appears.
-const MENU_KEYS: [KeyCode; 7] = [
+const MENU_KEYS: [KeyCode; 8] = [
     KeyCode::KeyB,
+    KeyCode::KeyI,
     KeyCode::KeyO,
     KeyCode::KeyM,
     KeyCode::KeyJ,
@@ -23,7 +24,6 @@ const MENU_KEYS: [KeyCode; 7] = [
     KeyCode::KeyG,
     KeyCode::F6,
 ];
-
 #[derive(PartialEq, Eq, Debug)]
 enum Pointer {
     Free,

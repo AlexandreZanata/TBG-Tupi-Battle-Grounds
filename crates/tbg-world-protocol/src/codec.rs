@@ -34,11 +34,15 @@ pub const VERSION_MAJOR: u8 = 1;
 /// offset (ADR-0053, C029).
 /// 1.27 adds per-individual cosmetic mount customization intents, private views and AOI style
 /// broadcasts (ADR-0055).
-pub const VERSION_MINOR: u8 = 27;
+/// 1.28 adds the explorer's equipment view and request and public attire notices, wear
+/// recipes and services at the workshop, a 72-slot bag ceiling and 32 KiB server frames
+/// (ADR-0056).
+pub const VERSION_MINOR: u8 = 28;
 pub const HEADER_LEN: usize = 8;
 pub const MAX_CLIENT_FRAME: usize = 512;
 pub const MAX_CONTROL_FRAME: usize = 1024;
-pub const MAX_SERVER_FRAME: usize = 20 * 1024;
+/// 32 KiB from 1.21: the outfitter's 32 recipes with every wear offer still fit (ADR-0056).
+pub const MAX_SERVER_FRAME: usize = 32 * 1024;
 pub const MAX_SNAPSHOT_FRAME: usize = 9 * 1024;
 pub const MAX_SNAPSHOT_ROWS: usize = 128;
 pub const MAX_ENTITY_ROW: usize = 64;
@@ -169,6 +173,7 @@ pub(crate) fn envelope(bytes: &[u8], direction: Direction) -> Result<(u8, Reader
                 | crate::server::LIFE
                 | crate::server::WANTED
                 | crate::server::PLAYER_IDENTITIES
+                | crate::server::OUTFIT
         )
         && bytes.len() > MAX_CONTROL_FRAME
     {
@@ -185,11 +190,9 @@ pub(crate) fn envelope(bytes: &[u8], direction: Direction) -> Result<(u8, Reader
 fn validate_opcode(opcode: u8, direction: Direction) -> Result<(), WireError> {
     match (direction, opcode) {
         (Direction::Client, crate::client::HELLO..=crate::client::PONG)
-        | (Direction::Server, crate::server::WELCOME..=crate::server::MOUNT_STYLES) => Ok(()),
+        | (Direction::Server, crate::server::WELCOME..=crate::server::ATTIRE) => Ok(()),
         (_, crate::client::HELLO..=crate::client::PONG)
-        | (_, crate::server::WELCOME..=crate::server::MOUNT_STYLES) => {
-            Err(WireError::WrongDirection)
-        }
+        | (_, crate::server::WELCOME..=crate::server::ATTIRE) => Err(WireError::WrongDirection),
         _ => Err(WireError::UnknownOpcode),
     }
 }

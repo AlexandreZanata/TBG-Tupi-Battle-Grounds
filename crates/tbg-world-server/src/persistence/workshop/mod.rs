@@ -3,6 +3,7 @@
 //! craft so a refusal consumes nothing. The authority supplies the station and its reach.
 //! ECO04: the same core makes individual weapons and upgrades and repairs carried ones.
 //! ECO05: at the mount artisan it makes saddles and armor and services owned gear pieces.
+//! ADR-0056: at the outfitter it makes the explorer's wear and services it by family.
 mod craft;
 mod plan;
 mod receipts;
@@ -30,12 +31,15 @@ pub(crate) struct Counter {
     /// ECO05: a mount artisan: it crafts saddles and armor and services gear, not weapons.
     pub artisan: bool,
     pub gear: bool,
+    /// ADR-0056: an outfitter: it crafts wear and services worn and bagged pieces.
+    pub outfitter: bool,
+    pub wear: bool,
 }
 
 impl Counter {
     /// An armoury counter: its views carry the belt the authority arms.
     pub(crate) fn armory(self) -> bool {
-        !self.artisan && (self.weapons || self.upgrade || self.repair)
+        !self.artisan && !self.outfitter && (self.weapons || self.upgrade || self.repair)
     }
 }
 

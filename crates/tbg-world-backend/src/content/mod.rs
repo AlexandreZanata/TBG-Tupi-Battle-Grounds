@@ -7,6 +7,7 @@ mod production;
 mod ranch;
 mod types;
 mod validation;
+mod wear;
 mod workshop;
 mod world_cross_validate;
 
@@ -31,6 +32,7 @@ pub use types::{
     NpcShopOfferDef, ProgressionConfig, QuestDef, QuestObjectiveDef, QuestObjectiveKind,
     TerritoryDef, WorldEventDef,
 };
+pub use wear::{BodyRegion, HairRule, MAX_WEAR_BAG, WearDef, WearKind, WearSlot, WeightClass};
 pub use workshop::{
     DEFAULT_MAX_BATCH, FeeSink, ItemOrigin, MAX_RECIPE_INPUTS, MAX_STATION_RECIPES,
     MAX_UPGRADE_LIMIT, MountSlot, ProductionStage, RecipeCategory, RecipeStatus,

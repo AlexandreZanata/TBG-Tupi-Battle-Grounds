@@ -84,9 +84,11 @@ fn c007_c014_catalog_loads_with_exact_digest_and_public_ordinals() {
     // Revision 22 adds the Living Skies climate definition with its authored Lunar Frontier
     // tuning, without changing any public ordinals (ADR-0053).
     // Revision 23 adds per-individual cosmetic mount customization families and skins (ADR-0055).
+    // Revision 24 adds human equipment dyes and the Explorer's Outfitter & Ancestral Armoury
+    // counters in Explorer City (ADR-0056).
     assert_eq!(
         catalog.revision(),
-        tbg_world_core::content::MOUNT_CUSTOMIZATION_REVISION
+        tbg_world_core::content::LIVING_EQUIPMENT_REVISION
     );
     assert_eq!(
         catalog

@@ -54,6 +54,7 @@ mod mp_capture;
 mod nameplates;
 mod obstacles;
 mod orders;
+mod outfit;
 mod pose_order;
 mod presentation;
 mod profiling;
@@ -219,6 +220,9 @@ pub(super) struct GameFrame {
     pub ranch: Option<std::sync::Arc<tbg_world_protocol::RanchView>>,
     pub ranch_result: Option<ResultCode>,
     pub ranch_board: Option<std::sync::Arc<tbg_world_protocol::RanchBoard>>,
+    /// ADR-0056: the owner's outfit and the last outfit request's terminal code.
+    pub outfit: Option<std::sync::Arc<tbg_world_protocol::OutfitView>>,
+    pub outfit_result: Option<ResultCode>,
     /// ECO04: the carried weapon instances, live durability and the armed position.
     pub arsenal: Option<std::sync::Arc<tbg_world_protocol::ArsenalView>>,
     /// ECO06: the owner's life view (both bodies, cooldowns, record, loot, last death) and
@@ -394,6 +398,7 @@ pub fn run(
                 market::setup,
                 workshop::setup,
                 mount_gear::setup,
+                outfit::setup,
                 farmers::setup,
                 settings::panel::setup,
                 diagnostics_overlay::setup,
@@ -407,6 +412,10 @@ pub fn run(
                 workshop::update.after(publish).before(hunter_bag::update),
                 mount_gear::update.after(publish).before(hunter_bag::update),
                 ranch::trade.after(publish).before(hunter_bag::update),
+                outfit::update
+                    .after(publish)
+                    .after(mount_gear::update)
+                    .before(hunter_bag::update),
             ),
         )
         // Retire counter actors before the asset systems inspect their sockets and mesh children.

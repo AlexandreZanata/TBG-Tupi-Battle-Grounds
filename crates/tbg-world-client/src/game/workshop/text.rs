@@ -104,6 +104,7 @@ pub(super) fn category(l: Locale, category: u8) -> &'static str {
         3 => tr(l, "Arma", "Weapon"),
         4 => tr(l, "Sela", "Saddle"),
         5 => tr(l, "Armadura", "Armor"),
+        7 => tr(l, "Vestuário", "Wear"),
         _ => tr(l, "Refinamento", "Refinement"),
     }
 }

@@ -45,6 +45,8 @@ const SELECT_INDIVIDUAL: u8 = 0x12;
 const RANCH: u8 = 0x13;
 /// ADR-0055 wire 1.27: browse, unlock or apply per-individual cosmetic mount skins.
 const MOUNT_CUSTOMIZE: u8 = 0x14;
+/// ADR-0056 wire 1.28: inspect, wear, remove or dye the explorer's equipment.
+const OUTFIT: u8 = 0x15;
 /// Largest weapon slot ID admitted on the wire before checking catalog membership.
 pub const MAX_WEAPON_ID: u8 = 15;
 /// The largest analog steering component (ADR-0024).
@@ -175,6 +177,11 @@ pub enum IntentKind {
     },
     /// ADR-0055: browse, unlock or apply cosmetic mount body/saddle skins per individual.
     MountCustomize(crate::MountIntent),
+    /// ADR-0056: `revision` identifies a wear, removal or dye.
+    Outfit {
+        revision: u64,
+        action: crate::OutfitAction,
+    },
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
@@ -252,6 +259,7 @@ impl Intent {
                 && instance_id <= i64::MAX as u64)
                 .then_some(())
                 .ok_or(WireError::InvalidOrdinal),
+            IntentKind::Outfit { revision, action } => action.validate(revision),
             IntentKind::Market {
                 revision,
                 prices,
@@ -465,6 +473,13 @@ fn encode_intent(writer: &mut Writer, intent: Intent) -> Result<(), WireError> {
             MOUNT_CUSTOMIZE,
             customize,
         )),
+        IntentKind::Outfit { revision, action } => writer.append(&(
+            intent.client_seq,
+            intent.region_epoch,
+            OUTFIT,
+            revision,
+            action,
+        )),
     }
 }
 
@@ -556,6 +571,10 @@ fn decode_intent(reader: &mut Reader<'_>) -> Result<Intent, WireError> {
             IntentKind::Ranch { revision, action }
         }
         MOUNT_CUSTOMIZE => IntentKind::MountCustomize(reader.take()?),
+        OUTFIT => {
+            let (revision, action) = reader.take()?;
+            IntentKind::Outfit { revision, action }
+        }
         _ => return Err(WireError::UnknownOpcode),
     };
     Ok(Intent {

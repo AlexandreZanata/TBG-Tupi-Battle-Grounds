@@ -44,6 +44,9 @@ pub(crate) const CLIMATE_SYNC: u8 = 0x98;
 /// ADR-0055 wire 1.27: private mount skin view and public AOI mount finish sync.
 pub(crate) const MOUNT_CUSTOMIZATION: u8 = 0x99;
 pub(crate) const MOUNT_STYLES: u8 = 0x9a;
+/// ADR-0056 wire 1.28: the recipient's equipment; one entity's public attire.
+pub(crate) const OUTFIT: u8 = 0x9b;
+pub(crate) const ATTIRE: u8 = 0x9c;
 pub(crate) const STABLE: u8 = 0x8b;
 const MIN_ROW_LEN: usize = 11;
 const MAX_HP: u16 = 10_000;
@@ -84,6 +87,10 @@ pub enum ServerMsg {
     MountCustomization(crate::MountCustomizationView),
     /// Public AOI mount finishes for visible mounts in the region (1.27, ADR-0055).
     MountStyles(crate::MountStyles),
+    /// The recipient's equipment screen (1.28, ADR-0056).
+    Outfit(crate::OutfitView),
+    /// What one explorer in view wears (1.28, ADR-0056); never part of a snapshot.
+    Attire(crate::AttireNotice),
 }
 
 /// The recipe behind an `APPEARANCE_CUSTOM` row, for the entity its snapshot rows name.
@@ -384,6 +391,8 @@ pub fn encode_server(message: &ServerMsg) -> Result<Vec<u8>, WireError> {
         ServerMsg::Appearance(_) => (APPEARANCE, MAX_CONTROL_FRAME),
         ServerMsg::RanchBoard(_) => (RANCH_BOARD, crate::MAX_SERVER_FRAME),
         ServerMsg::Ranch(_) => (RANCH, MAX_CONTROL_FRAME),
+        ServerMsg::Outfit(_) => (OUTFIT, crate::MAX_SERVER_FRAME),
+        ServerMsg::Attire(_) => (ATTIRE, MAX_CONTROL_FRAME),
     };
     let mut writer = Writer::new(opcode, limit);
     match message {
@@ -418,6 +427,8 @@ pub fn encode_server(message: &ServerMsg) -> Result<Vec<u8>, WireError> {
         ServerMsg::Appearance(notice) => notice.encode(&mut writer)?,
         ServerMsg::RanchBoard(board) => board.encode(&mut writer)?,
         ServerMsg::Ranch(view) => view.encode(&mut writer)?,
+        ServerMsg::Outfit(view) => view.encode(&mut writer)?,
+        ServerMsg::Attire(notice) => notice.encode(&mut writer)?,
     }
     Ok(writer.finish())
 }
@@ -490,6 +501,8 @@ pub(crate) fn decode_frame(
         APPEARANCE => ServerMsg::Appearance(AppearanceNotice::decode(&mut reader)?),
         RANCH_BOARD => ServerMsg::RanchBoard(crate::RanchBoard::decode(&mut reader)?),
         RANCH => ServerMsg::Ranch(crate::RanchView::decode(&mut reader)?),
+        OUTFIT => ServerMsg::Outfit(crate::OutfitView::decode(&mut reader)?),
+        ATTIRE => ServerMsg::Attire(crate::AttireNotice::decode(&mut reader)?),
         _ => return Err(WireError::UnknownOpcode),
     };
     reader.finish()?;
@@ -510,6 +523,8 @@ impl ServerMsg {
             Self::Appearance(notice) => notice.validate(),
             Self::RanchBoard(board) => board.validate(),
             Self::Ranch(view) => view.validate(),
+            Self::Outfit(view) => view.validate(),
+            Self::Attire(notice) => notice.validate(),
             Self::Forage(view) => view.validate(),
             Self::Vault(view) => view.validate(),
             Self::Market(view) => view.validate(),

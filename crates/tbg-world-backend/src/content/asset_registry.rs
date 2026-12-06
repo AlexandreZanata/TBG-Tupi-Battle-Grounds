@@ -21,6 +21,15 @@ impl BackendCatalog {
         let mut checked = 0usize;
 
         for item in self.items.values() {
+            // ADR-0056 / ART-017: skinned wear modules roll out set by set (Explorer, Hunter,
+            // Herbalist first); `validate_wear()` enforces `wear_<id>` naming, and the client
+            // only hides covered body regions or spawns modules that exist in the sidecar.
+            if item.wear.as_ref().is_some_and(|w| w.asset.is_some()) {
+                if known.contains(item.visual_asset_id.as_str()) {
+                    checked += 1;
+                }
+                continue;
+            }
             if !known.contains(item.visual_asset_id.as_str()) {
                 return Err(BackendError::ContentValidation(format!(
                     "item {} references unknown visual_asset_id {}",

@@ -160,6 +160,7 @@ impl Owner {
                     || r.farm.is_some()
                     || r.vault.is_some()
                     || r.customization_pending.is_some()
+                    || r.outfit.pending.is_some()
                     || r.appearance.pending()
                     || r.location.fenced()
             })

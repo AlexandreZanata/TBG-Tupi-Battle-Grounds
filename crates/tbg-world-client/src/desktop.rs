@@ -51,6 +51,9 @@ usage: tbg-world-client --asset-lab [options]
   --spacing M              meters between instances, 0.8 to 20 (default 2.5)
   --look L                 ADR-0047 identity_human instances wear a recipe: 96 hex digits,
                            preset:N, or varied:SEED for a distinct look per instance
+  --wear W                 ADR-0056 pieces over the look: set:NAME[@DYE], items:A,B[@DYE],
+                           or varied:SEED for a different set and dye per instance
+  --detail D               graphics profile: low, medium, high or ultra (texture filtering)
 ";
 
 struct Launch {
@@ -114,6 +117,10 @@ fn parse(mut args: impl Iterator<Item = String>) -> Result<Launch, String> {
             "--look" => {
                 options.look = Some(tbg_world_client::asset_lab::look::LabLook::parse(&value()?)?);
             }
+            "--wear" => {
+                options.wear = Some(tbg_world_client::asset_lab::wear::LabWear::parse(&value()?)?);
+            }
+            "--detail" => options.set_detail(&value()?)?,
             "--rest-after" => options.rest_after = Some(number(&value()?, "--rest-after")?),
             "--asset-root" => launch.asset_root = Some(PathBuf::from(value()?)),
             "--asset" => options.asset = Some(asset_id(&value()?)?),

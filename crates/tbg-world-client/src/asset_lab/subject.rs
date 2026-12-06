@@ -254,6 +254,7 @@ pub(super) fn respawn_subjects(
         let transform = base.with_translation(base.translation + centered);
         let entity = spawn_asset(&mut commands, id.clone(), transform);
         super::look::wear(&mut commands, entity, options.look, index);
+        super::wear::dress(&mut commands, entity, options.wear.as_ref(), index);
         if state.lod != 0 {
             request_lod(&mut commands, entity, state.lod);
         }
@@ -315,6 +316,7 @@ fn seat_subjects(
         let at = base.with_translation(base.translation + offset);
         if let Some((mount, rider)) = crate::game::lab_mount::seat(commands, &seating, at) {
             super::look::wear(commands, rider, options.look, index);
+            super::wear::dress(commands, rider, options.wear.as_ref(), index);
             state.mounts.push(mount);
             state.subjects.push(rider);
         }

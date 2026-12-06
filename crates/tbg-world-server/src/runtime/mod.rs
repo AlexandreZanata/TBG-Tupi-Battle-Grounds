@@ -16,6 +16,7 @@ mod life_service;
 mod loop_tick;
 mod market;
 mod mount_gear;
+mod outfit;
 mod progress;
 mod ranch;
 mod reward;
@@ -342,6 +343,7 @@ impl WorldHandle {
                 belt: authenticated.belt,
                 gear: authenticated.gear,
                 customization: authenticated.customization,
+                outfit: authenticated.outfit,
                 life: authenticated.life,
                 carried_weapons: authenticated.carried_weapons,
                 entitled_weapons: authenticated.entitled_weapons,
@@ -383,6 +385,8 @@ pub(super) struct Admission {
     pub(super) gear: Vec<tbg_world_protocol::GearCard>,
     /// ADR-0055: per-individual cosmetic mount skins read at authentication.
     pub(super) customization: Vec<crate::persistence::customization::MountState>,
+    /// ADR-0056: the attire revision and the worn pieces, without catalog stats.
+    pub(super) outfit: Option<(u32, Vec<tbg_world_protocol::WearCard>)>,
     /// ECO06: the stored health and record; `None` without independent life.
     pub(super) life: Option<crate::persistence::life::StoredLife>,
     pub(super) carried_weapons: u16,
@@ -423,6 +427,8 @@ pub(super) struct Resident {
     customization_pending: Option<customization::Pending>,
     /// ECO06: the batched life writes, the life request in flight and the owner's view.
     pub(super) life: life_service::LifeState,
+    /// ADR-0056: the outfit request in flight and outfit rereads.
+    pub(super) outfit: outfit::OutfitState,
 }
 
 impl Resident {

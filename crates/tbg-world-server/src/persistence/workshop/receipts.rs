@@ -65,6 +65,7 @@ fn view(row: &Row) -> CraftReceipt {
         operation: operation(row.get(7)),
         weapon: None,
         gear: None,
+        wear: None,
     }
 }
 

@@ -1,5 +1,7 @@
 //! Bounded session ingress channels, sequencing validation, and public session handles.
 
+mod attires;
+mod ledger;
 mod looks;
 mod mount_styles;
 mod player_identities;
@@ -199,6 +201,11 @@ pub(crate) enum Operation {
     Life {
         revision: u64,
         action: tbg_world_protocol::LifeAction,
+    },
+    /// ADR-0056: inspect, wear, remove or dye the explorer's outfit.
+    Outfit {
+        revision: u64,
+        action: tbg_world_protocol::OutfitAction,
     },
     Appearance(u8),
     Farm {

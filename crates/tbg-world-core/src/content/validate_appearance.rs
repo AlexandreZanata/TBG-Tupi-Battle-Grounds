@@ -73,6 +73,7 @@ pub(super) fn validate_appearance(definition: &AppearanceDefinition) -> Result<(
         }
     }
     validate_paints(definition)?;
+    validate_dyes(definition)?;
     for shape in &definition.face_shapes {
         sliders(&shape.face, &FACE_SLIDER_NAMES)
             .then_some(())
@@ -80,6 +81,23 @@ pub(super) fn validate_appearance(definition: &AppearanceDefinition) -> Result<(
     }
     for preset in &definition.presets {
         validate_preset(preset, &lists)?;
+    }
+    Ok(())
+}
+
+/// ADR-0056: unique dyes, `natural` first with no swatch, every other with one.
+fn validate_dyes(definition: &AppearanceDefinition) -> Result<(), CatalogError> {
+    let key = definition.id.as_str();
+    if definition.dyes.is_empty() {
+        return Ok(());
+    }
+    validate_ids("dyes", &ids(&definition.dyes, |e| &e.id), key)?;
+    let mut dyes = definition.dyes.iter();
+    let natural = dyes
+        .next()
+        .is_none_or(|dye| dye.id == "natural" && dye.srgb.is_none());
+    if !natural || !dyes.all(|dye| dye.srgb.as_deref().is_some_and(srgb)) {
+        return Err(invalid(Error::InvalidDefinition, "dyes", key));
     }
     Ok(())
 }

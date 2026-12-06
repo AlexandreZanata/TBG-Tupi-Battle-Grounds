@@ -399,6 +399,25 @@ All values are experimental (**Proposed**).
 | Loot exclusive to the winner | 30 s, then back to the victim |
 | Victim loot protection | 10 min |
 
+## Proposed — Explorer equipment (ADR-0056)
+
+[ADR-0056](decisions/ADR-0056-human-equipment.md). Fourteen slots (head, chest, shoulders, arms, hands, legs, feet, waist, back, backpack, amulet, two rings, utility) hold individual wearables crafted, upgraded and repaired at the Ateliê do Explorador (Jaci) and the Armaria Ancestral (Ubiratã). Gear acts on foot only; mounted, every blow still lands on the dinosaur. Every value below is **Proposed** and changes only with playtest or `tbg-balance` evidence.
+
+| Rule | Value |
+|------|-------|
+| Worn totals (clamped) | defense 0–60, maximum life +0–60, mobility −1,500…+500 bps |
+| Upgrade | +10 % of every positive bonus per level, rounded up; up to level 3 at both counters |
+| Walking step | `round(11 × (10,000 + bps) / 10,000)` cm per tick, 2–100; light and medium outfits keep 11, a full heavy set 10 |
+| Wear on foot | 1 point per worn piece for every hit that costs the explorer health |
+| Wear on the explorer's defeat | 5 % (wild), 10 % (PvP) of full durability, each worn piece |
+| Broken piece | stays worn and visible, gives nothing; never destroyed |
+| Repair | the family's materials plus 1 TC per 10 missing points times the family rate |
+| Bag | backpacks, belts, pouches and bedrolls add 1–6 slots while worn; at most 72 slots |
+| Wearing, removing, dyeing | alive, on foot, not climbing, not in combat; anywhere, free |
+| Dyes | 16 shared colours (natural first), cosmetic only |
+| Attire notices | at most **eight per session per tick**, once per entity and attire revision |
+| Metal pieces (War set, bronze details) | awaiting a mining source |
+
 ## Proposed — Prehistoric Wildlife (content revision 16)
 
 [ADR-0042](decisions/ADR-0042-prehistoric-wildlife.md). Ten species and one elite form join the frontier at public ordinals 28–38. Every value below is **Proposed** and changes only with playtest or `tbg-balance` evidence. Movement is in cm per tick at 20 ticks per second. Wild residents award experience only.

@@ -8,7 +8,7 @@ use tbg_world_protocol::{
 mod fixtures;
 
 fn fixture(name: &str) -> Vec<u8> {
-    fixtures::section(include_str!("fixtures/v1_27.hex"), name)
+    fixtures::section(include_str!("fixtures/v1_28.hex"), name)
 }
 
 fn reward(region_run: [u8; 16], spawn_ordinal: u64, phase: RewardPhase) -> ServerMsg {
@@ -91,7 +91,7 @@ fn combat_snapshot_keeps_cooldown_and_life_fields_at_their_wire_positions() {
         ],
     });
     let exact = fixture("combat_view");
-    assert_eq!(&exact[..HEADER_LEN], b"TBGO\x01\x1b\x83\x00");
+    assert_eq!(&exact[..HEADER_LEN], b"TBGO\x01\x1c\x83\x00");
     assert_eq!(encode_server(&snapshot), Ok(exact.clone()));
     assert_eq!(decode_server(&exact), Ok(snapshot));
 }
@@ -184,7 +184,7 @@ fn reward_phases_use_exact_identity_and_commit_fields() {
     ];
     for (name, notice) in samples {
         let exact = fixture(name);
-        assert_eq!(&exact[..HEADER_LEN], b"TBGO\x01\x1b\x88\x00");
+        assert_eq!(&exact[..HEADER_LEN], b"TBGO\x01\x1c\x88\x00");
         assert_eq!(encode_server(&notice), Ok(exact.clone()));
         assert_eq!(decode_server(&exact), Ok(notice));
     }

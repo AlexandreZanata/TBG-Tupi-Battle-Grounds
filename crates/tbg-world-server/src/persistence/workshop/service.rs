@@ -3,18 +3,19 @@
 //! id, owner and provenance; an upgrade keeps its wear, a repair bumps its repair generation
 //! so wear measured before it can never be applied after it. ECO05: the mount artisan serves
 //! the owner's saddles and armor the same way, in the bag or installed on a dinosaur.
+//! ADR-0056: the outfitter serves the explorer's wear, worn or bagged, by its family's recipe.
 use super::{
     Request, armory,
     craft::{self, Entry, operation_id},
     goods,
 };
-use crate::persistence::mount_gear;
 use crate::persistence::{StorageError, statement_failure};
+use crate::persistence::{mount_gear, outfit};
 use tbg_world_backend::{
     content::{CraftingRecipeDef, CraftingStationDef, RecipeCategory, RecipeStatus},
     equipment::repair_cost_tokens,
 };
-use tbg_world_protocol::{CraftAction, CraftResult, GearCard, WeaponCard};
+use tbg_world_protocol::{CraftAction, CraftResult, GearCard, WeaponCard, WearCard};
 use tokio_postgres::Transaction;
 
 /// What one service of a weapon takes and gives now.
@@ -38,8 +39,35 @@ pub(super) struct Piece {
     pub durability: u16,
     pub max_durability: u16,
     pub repairs: u32,
-    /// ECO05: a saddle or armor piece, which may be installed on a dinosaur.
+    /// ECO05: a saddle or armor piece, which may be installed on a dinosaur; ADR-0056: a
+    /// piece of wear, which may be worn.
     pub gear: bool,
+}
+
+impl From<&WearCard> for Piece {
+    fn from(c: &WearCard) -> Self {
+        Self {
+            instance: c.instance,
+            item_id: c.item_id.clone(),
+            upgrade: c.upgrade,
+            durability: c.durability,
+            max_durability: c.max_durability,
+            repairs: c.repairs,
+            gear: true,
+        }
+    }
+}
+
+/// Whether `recipe` serves `item`: by name, or for wear by the family that services it.
+pub(super) fn serves(req: &Request, recipe: &CraftingRecipeDef, item: &str) -> bool {
+    match (
+        &recipe.service_family,
+        outfit::wear_def(&req.hunting.catalog, item),
+    ) {
+        (Some(family), Some((_, wear))) => *family == wear.family,
+        (Some(_), None) => false,
+        (None, _) => recipe.output_item_id == item,
+    }
 }
 
 impl From<&WeaponCard> for Piece {
@@ -87,7 +115,7 @@ pub(super) fn quote<'a>(
     let (index, recipe) = services
         .iter()
         .enumerate()
-        .find(|(_, r)| r.category == Some(category) && r.output_item_id == card.item_id)
+        .find(|(_, r)| r.category == Some(category) && serves(req, r, &card.item_id))
         .ok_or(CraftResult::Unavailable)?;
     let open = if upgrade {
         req.counter.upgrade
@@ -162,7 +190,13 @@ pub(super) async fn resolve<'a>(
         return Ok(Err(CraftResult::RecipeChanged));
     }
     // Wear was recorded first, so the card's durability is the live one.
-    let found = if req.counter.artisan {
+    let found = if req.counter.outfitter {
+        outfit::cards(tx, req.character)
+            .await?
+            .iter()
+            .find(|c| c.instance == instance)
+            .map(Piece::from)
+    } else if req.counter.artisan {
         mount_gear::cards(tx, req.character)
             .await?
             .iter()
@@ -211,7 +245,7 @@ pub(super) async fn apply(
         return Ok(CraftResult::MissingItems);
     }
     let key = armory::instance_text(job.card.instance);
-    // A weapon is serviced in the bag; a gear piece in the bag or on its dinosaur.
+    // A weapon is serviced in the bag; a gear or wear piece in the bag or where it is worn.
     let places: &[&str] = if job.card.gear {
         &["Inventory", "Equipment"]
     } else {
@@ -272,6 +306,7 @@ pub(super) async fn apply(
         goods: &job.quote.inputs,
         cost: job.quote.cost,
         operation: if job.upgrade { "upgrade" } else { "repair" },
+        output: &job.card.item_id,
         weapon: Some((
             key,
             i16::from(job.quote.level),

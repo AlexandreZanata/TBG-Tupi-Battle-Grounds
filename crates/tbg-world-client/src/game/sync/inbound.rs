@@ -35,6 +35,7 @@ impl ClientSync {
         // ADR-0047: the authority resends every custom look after each region begin.
         self.appearances.clear();
         self.climate.change_region();
+        self.attires.clear();
         self.forage = None;
         self.vault = None;
         self.market = None;
@@ -138,6 +139,9 @@ impl ClientSync {
         }
         if self.last_craft == Some(result.client_seq) {
             self.craft_result = Some(result.result_code);
+        }
+        if self.last_outfit == Some(result.client_seq) {
+            self.outfit_result = Some(result.result_code);
         }
         if self.last_gear == Some(result.client_seq) {
             self.gear_result = Some(result.result_code);

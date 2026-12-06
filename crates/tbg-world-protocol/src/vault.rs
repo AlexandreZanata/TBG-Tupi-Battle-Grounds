@@ -5,7 +5,8 @@ use crate::{
 };
 use serde::{Deserialize, Serialize};
 
-pub const MAX_BAG_SLOTS: u16 = 60;
+/// The largest bag: 60 slots of capacity plus what worn pieces add (ADR-0056, 1.21).
+pub const MAX_BAG_SLOTS: u16 = 72;
 pub const MAX_VAULT_SLOTS: u16 = 180;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]

@@ -189,13 +189,14 @@ pub(in crate::game) fn equip(
         }
 
         if let Some(human) = after.rider_human
-            && after.look != target.look
+            && (after.look, after.attire) != (target.look, target.attire)
             && let Some(look) = target.look
         {
             commands
                 .entity(human)
-                .insert(crate::appearance::AppearanceLook(look));
+                .insert((crate::appearance::AppearanceLook(look), target.attire));
             after.look = target.look;
+            after.attire = target.attire;
         }
 
         if target.on_foot && equipped.is_none() {

@@ -48,7 +48,7 @@ impl ForageView {
             || inv.carriage_revision == 0
             || inv.carried_count > 2
             || inv.carried_weapons.count_ones() > u32::from(inv.carried_count)
-            || inv.capacity > 60
+            || inv.capacity > crate::MAX_BAG_SLOTS
             || inv.capacity == 0
             || inv.used_slots > inv.capacity
             || usize::from(inv.used_slots) != inv.stacks.len()
@@ -93,7 +93,10 @@ impl ForageView {
             u16,
             u8,
         ) = r.take()?;
-        if used_slots > capacity || capacity > 60 || usize::from(count) > MAX_VISIBLE_DROPS {
+        if used_slots > capacity
+            || capacity > crate::MAX_BAG_SLOTS
+            || usize::from(count) > MAX_VISIBLE_DROPS
+        {
             return Err(WireError::InvalidCount);
         }
         let mut stacks = Vec::with_capacity(used_slots.into());

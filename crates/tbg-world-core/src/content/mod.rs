@@ -37,7 +37,7 @@ use serde::Deserialize;
 use crate::climate::ClimateConfig;
 pub use appearance::{
     AppearanceDefinition, AppearanceName, AppearanceOption, AppearancePreset, AppearanceSwatch,
-    FacePaint, FaceShape, HairStyle,
+    Dye, FacePaint, FaceShape, HairStyle, MAX_DYES,
 };
 pub use customization::{
     MAX_MOUNT_FAMILIES, MAX_MOUNT_SKINS, MountCustomizationCatalog, MountFamily, MountRarity,
@@ -89,6 +89,7 @@ pub const CLIMATE_REVISION: u32 = 22;
 pub const LUNAR_REVISION: u32 = 22;
 /// The first catalog revision with per-individual cosmetic mount customization (ADR-0055).
 pub const MOUNT_CUSTOMIZATION_REVISION: u32 = 23;
+pub const LIVING_EQUIPMENT_REVISION: u32 = 24;
 
 const SCHEMA_VERSION: u16 = 1;
 pub const MAX_MANIFEST_ENTRIES: usize = 64;

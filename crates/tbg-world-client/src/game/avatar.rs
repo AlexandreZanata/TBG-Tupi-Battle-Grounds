@@ -67,6 +67,8 @@ pub(super) struct AvatarTarget {
     pub appearance: u8,
     /// ADR-0047: the recipe a custom-look explorer wears, once the authority has sent it.
     pub look: Option<tbg_world_core::CharacterAppearance>,
+    /// ADR-0056: the pieces the explorer wears, as the authority's attire notice named them.
+    pub attire: crate::appearance::Attire,
     pub rider: super::RiderFrame,
 }
 
@@ -414,6 +416,7 @@ mod tests {
             confirmed_shot: None,
             appearance: 0,
             look: None,
+            attire: Default::default(),
             rider: Default::default(),
         }
     }
