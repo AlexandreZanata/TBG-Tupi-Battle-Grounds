@@ -241,10 +241,10 @@ pub(super) fn update(
     mut lines: Query<(&mut Text, &mut TextColor, &Line)>,
 ) {
     let Some(view) = frame.life.as_deref() else {
-        slot.display = Display::None;
+        show(&mut slot, false);
         return;
     };
-    slot.display = Display::Flex;
+    show(&mut slot, true);
     let l = settings.active_locale();
     let mount = view.mounts.iter().find(|m| m.instance == view.active_mount);
     let (mount_share, mount_caption, fallen) =
@@ -262,19 +262,13 @@ pub(super) fn update(
     let weight = own_weight(l, &catalog.0, &frame);
     for (mut node, part, background, border) in &mut parts {
         match part {
-            Part::MountRow => {
-                node.display = if show_mount {
-                    Display::Flex
-                } else {
-                    Display::None
-                };
-            }
+            Part::MountRow => show(&mut node, show_mount),
             Part::Badge => {
                 if let Some(mut background) = background {
-                    background.0 = standing::plate(rep);
+                    background.set_if_neq(BackgroundColor(standing::plate(rep)));
                 }
                 if let Some(mut border) = border {
-                    *border = BorderColor::all(standing::tint(rep));
+                    border.set_if_neq(BorderColor::all(standing::tint(rep)));
                 }
             }
         }
@@ -285,8 +279,11 @@ pub(super) fn update(
             Fill::Explorer => (human_share, HEALTH),
             Fill::Mount => (mount_share, MOUNT_HEALTH),
         };
-        node.width = percent(share.clamp(0., 1.) * 100.);
-        color.0 = tint;
+        let width = percent(share.clamp(0., 1.) * 100.);
+        if node.width != width {
+            node.width = width;
+        }
+        color.set_if_neq(BackgroundColor(tint));
     }
     let combat = view.record.combat_s;
     for (mut text, mut color, line) in &mut lines {
@@ -316,7 +313,15 @@ pub(super) fn update(
         if text.0 != value {
             text.0 = value;
         }
-        color.0 = tint;
+        color.set_if_neq(TextColor(tint));
+    }
+}
+
+/// A node written every frame is laid out every frame, so the display is stored on a change.
+fn show(node: &mut Mut<Node>, shown: bool) {
+    let display = if shown { Display::Flex } else { Display::None };
+    if node.display != display {
+        node.display = display;
     }
 }
 

@@ -235,11 +235,14 @@ pub(super) fn update(
         return;
     };
     let row = ridden(&frame).filter(|_| state.open);
-    node.display = if row.is_some() {
+    let display = if row.is_some() {
         Display::Flex
     } else {
         Display::None
     };
+    if node.display != display {
+        node.display = display;
+    }
     let Some(row) = row else {
         return;
     };

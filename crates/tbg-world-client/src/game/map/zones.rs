@@ -154,7 +154,9 @@ pub(in crate::game) fn update_hud(
         .and_then(|id| catalog.0.region_by_id(id).map(|r| (id, r)));
     let Some(((id, r), e)) = region.zip(frame.entities.iter().find(|e| e.local)) else {
         last.last = None;
-        panel.display = Display::None;
+        if panel.display != Display::None {
+            panel.display = Display::None;
+        }
         return;
     };
     let safe = r.is_safe_zone(Position::new(e.x_cm.round() as i32, e.z_cm.round() as i32));
@@ -197,9 +199,12 @@ pub(in crate::game) fn update_hud(
     if notice.0 != transition {
         notice.0 = transition.into();
     }
-    panel.display = if clock.elapsed_secs() < last.until {
+    let display = if clock.elapsed_secs() < last.until {
         Display::Flex
     } else {
         Display::None
     };
+    if panel.display != display {
+        panel.display = display;
+    }
 }
