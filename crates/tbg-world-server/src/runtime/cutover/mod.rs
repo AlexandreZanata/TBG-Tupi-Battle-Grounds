@@ -159,6 +159,7 @@ impl Owner {
                     || r.respawn_reservation.is_some()
                     || r.farm.is_some()
                     || r.vault.is_some()
+                    || r.customization_pending.is_some()
                     || r.appearance.pending()
                     || r.location.fenced()
             })

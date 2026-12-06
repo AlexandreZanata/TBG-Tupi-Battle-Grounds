@@ -1,6 +1,7 @@
 //! Bounded session ingress channels, sequencing validation, and public session handles.
 
 mod looks;
+mod mount_styles;
 mod player_identities;
 mod projection;
 mod stable;
@@ -192,6 +193,8 @@ pub(crate) enum Operation {
         revision: u64,
         action: tbg_world_protocol::GearAction,
     },
+    /// ADR-0055: a per-individual cosmetic skin request at Casa da Montaria.
+    MountCustomize(tbg_world_protocol::MountIntent),
     /// ECO06: a recovery, consumption, loot claim, inspection or wanted board page.
     Life {
         revision: u64,

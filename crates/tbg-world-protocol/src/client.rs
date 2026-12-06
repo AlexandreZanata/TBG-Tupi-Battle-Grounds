@@ -43,6 +43,8 @@ const SELECT_APPEARANCE: u8 = 0x0a;
 /// ADR-0052 wire 1.24: choose an owned individual; trade at the ranch counter.
 const SELECT_INDIVIDUAL: u8 = 0x12;
 const RANCH: u8 = 0x13;
+/// ADR-0055 wire 1.27: browse, unlock or apply per-individual cosmetic mount skins.
+const MOUNT_CUSTOMIZE: u8 = 0x14;
 /// Largest weapon slot ID admitted on the wire before checking catalog membership.
 pub const MAX_WEAPON_ID: u8 = 15;
 /// The largest analog steering component (ADR-0024).
@@ -171,6 +173,8 @@ pub enum IntentKind {
         revision: u64,
         action: crate::RanchAction,
     },
+    /// ADR-0055: browse, unlock or apply cosmetic mount body/saddle skins per individual.
+    MountCustomize(crate::MountIntent),
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
@@ -313,6 +317,7 @@ impl Intent {
                     Err(WireError::InvalidOrdinal)
                 }
             }
+            IntentKind::MountCustomize(intent) => intent.validate(),
         }
     }
 }
@@ -454,6 +459,12 @@ fn encode_intent(writer: &mut Writer, intent: Intent) -> Result<(), WireError> {
             revision,
             action,
         )),
+        IntentKind::MountCustomize(customize) => writer.append(&(
+            intent.client_seq,
+            intent.region_epoch,
+            MOUNT_CUSTOMIZE,
+            customize,
+        )),
     }
 }
 
@@ -544,6 +555,7 @@ fn decode_intent(reader: &mut Reader<'_>) -> Result<Intent, WireError> {
             let (revision, action) = reader.take()?;
             IntentKind::Ranch { revision, action }
         }
+        MOUNT_CUSTOMIZE => IntentKind::MountCustomize(reader.take()?),
         _ => return Err(WireError::UnknownOpcode),
     };
     Ok(Intent {

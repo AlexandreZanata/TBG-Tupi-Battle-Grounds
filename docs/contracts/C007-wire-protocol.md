@@ -368,3 +368,28 @@ drop the baseline at each `RegionBegin`. Every inherited layout matches 1.20
 with the minor version byte set to 21.
 [Canonical 1.21 fixtures](../../crates/tbg-world-protocol/tests/fixtures/v1_21.hex)
 pin the inherited bytes and a baseline with two deltas.
+
+### Version 1.27 (ADR-0055)
+
+Adds per-individual cosmetic mount customization on top of 1.26 without
+duplicating ECO05 functional equipment (`0x10` / `0x90`):
+
+- Client intent kind `0x14 MountCustomize(MountIntent)`: `mount_instance_id`
+  (`u64`, nonzero bigint), `action` (`0` Browse, `1` ApplySkin(`u16`), `2`
+  UnlockSkin(`u16`, nonzero), `3` ApplySaddleSkin(`u16`), `4` RestoreDefaults),
+  optimistic `revision` (`u64`, `0` for Browse, nonzero bigint for mutations),
+  and 16-byte `operation` (`[0; 16]` for Browse, canonical UUIDv7 for mutations).
+- Server opcode `0x99 MountCustomization`: private `MountCustomizationView`
+  carrying `client_seq`, `mount_instance_id`, `MountResult`, `MountStyle`
+  (`skin: u16`, `saddle_skin: u16`, `revision: u64`), and up to 64 strictly
+  ascending `MountSkinOption` entries (`definition`, `unlocked`, `has_token`).
+- Server opcode `0x9a MountStyles`: public AOI change-only cosmetic styles
+  carrying `region_epoch` and `1..=32` `MountStyleRow` entries in strictly
+  ascending `entity_id` order (`entity_id`, `entity_generation`, `skin`,
+  `saddle_skin`; `(0, 0)` clears a departed or reset style).
+
+Every inherited layout matches 1.26 with the minor version byte set to 27
+(`0x1b`).
+[Canonical 1.27 fixtures](../../crates/tbg-world-protocol/tests/fixtures/v1_27.hex)
+pin the inherited frames alongside `MountCustomize`, `MountCustomization`, and
+`MountStyles`.

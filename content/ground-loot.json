@@ -8,7 +8,10 @@
     "frontier_armor": 2,
     "mosquete_cacador_alfa": 3,
     "oxbow_alpha_tooth": 2,
-    "highland_alpha_claw": 2
+    "highland_alpha_claw": 2,
+    "raptor_ember_skin": 2,
+    "raptor_moss_skin": 2,
+    "raptor_saddle_sun_skin": 2
   },
   "chance_percent": {
     "capybara_juvenile": 10,

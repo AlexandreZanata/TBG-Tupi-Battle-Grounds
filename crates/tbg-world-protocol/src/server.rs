@@ -41,6 +41,9 @@ pub(crate) const RANCH: u8 = 0x96;
 pub(crate) const PLAYER_IDENTITIES: u8 = 0x97;
 /// ADR-0053 wire 1.26: the region's climate sample and public lunar calendar offset.
 pub(crate) const CLIMATE_SYNC: u8 = 0x98;
+/// ADR-0055 wire 1.27: private mount skin view and public AOI mount finish sync.
+pub(crate) const MOUNT_CUSTOMIZATION: u8 = 0x99;
+pub(crate) const MOUNT_STYLES: u8 = 0x9a;
 pub(crate) const STABLE: u8 = 0x8b;
 const MIN_ROW_LEN: usize = 11;
 const MAX_HP: u16 = 10_000;
@@ -77,6 +80,10 @@ pub enum ServerMsg {
     PlayerIdentities(crate::PlayerIdentities),
     /// Region-scoped climate sample (1.26, ADR-0053).
     ClimateSync(ClimateSync),
+    /// Private mount customization state and skin options (1.27, ADR-0055).
+    MountCustomization(crate::MountCustomizationView),
+    /// Public AOI mount finishes for visible mounts in the region (1.27, ADR-0055).
+    MountStyles(crate::MountStyles),
 }
 
 /// The recipe behind an `APPEARANCE_CUSTOM` row, for the entity its snapshot rows name.
@@ -368,6 +375,8 @@ pub fn encode_server(message: &ServerMsg) -> Result<Vec<u8>, WireError> {
         ServerMsg::Wanted(_) => (WANTED, crate::MAX_SERVER_FRAME),
         ServerMsg::PlayerIdentities(_) => (PLAYER_IDENTITIES, crate::MAX_SERVER_FRAME),
         ServerMsg::ClimateSync(_) => (CLIMATE_SYNC, MAX_CLIMATE_FRAME),
+        ServerMsg::MountCustomization(_) => (MOUNT_CUSTOMIZATION, MAX_CONTROL_FRAME),
+        ServerMsg::MountStyles(_) => (MOUNT_STYLES, MAX_CONTROL_FRAME),
         ServerMsg::Forage(_) => (FORAGE, MAX_SNAPSHOT_FRAME),
         ServerMsg::Stable(_) => (STABLE, MAX_CONTROL_FRAME),
         ServerMsg::FarmNotice(_) => (FARM_NOTICE, MAX_CONTROL_FRAME),
@@ -400,6 +409,8 @@ pub fn encode_server(message: &ServerMsg) -> Result<Vec<u8>, WireError> {
         ServerMsg::Wanted(view) => view.encode(&mut writer)?,
         ServerMsg::PlayerIdentities(view) => view.encode(&mut writer)?,
         ServerMsg::ClimateSync(sample) => writer.append(sample)?,
+        ServerMsg::MountCustomization(view) => view.encode(&mut writer)?,
+        ServerMsg::MountStyles(styles) => styles.encode(&mut writer)?,
         ServerMsg::Forage(view) => view.encode(&mut writer)?,
         ServerMsg::Stable(view) => view.encode(&mut writer)?,
         ServerMsg::FarmNotice(notice) => writer.append(notice)?,
@@ -468,6 +479,10 @@ pub(crate) fn decode_frame(
             ServerMsg::PlayerIdentities(crate::PlayerIdentities::decode(&mut reader)?)
         }
         CLIMATE_SYNC => ServerMsg::ClimateSync(reader.take()?),
+        MOUNT_CUSTOMIZATION => {
+            ServerMsg::MountCustomization(crate::MountCustomizationView::decode(&mut reader)?)
+        }
+        MOUNT_STYLES => ServerMsg::MountStyles(crate::MountStyles::decode(&mut reader)?),
         FORAGE => ServerMsg::Forage(crate::ForageView::decode(&mut reader)?),
         STABLE => ServerMsg::Stable(crate::StableView::decode(&mut reader)?),
         FARM_NOTICE => ServerMsg::FarmNotice(reader.take()?),
@@ -505,6 +520,8 @@ impl ServerMsg {
             Self::Wanted(view) => view.validate(),
             Self::PlayerIdentities(view) => view.validate(),
             Self::ClimateSync(sample) => sample.validate(),
+            Self::MountCustomization(view) => view.validate(),
+            Self::MountStyles(styles) => styles.validate(),
             Self::Stable(view) => view.validate(),
             Self::FarmNotice(v) => ((1..=3).contains(&v.farmer)
                 && v.result <= 5

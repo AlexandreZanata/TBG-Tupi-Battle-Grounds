@@ -92,6 +92,7 @@ pub fn roll_loot_table_at_level(
     let filtered = LootTableDef {
         guaranteed: table.guaranteed.iter().filter(reached).cloned().collect(),
         entries: table.entries.iter().filter(reached).cloned().collect(),
+        bonus: table.bonus.iter().filter(reached).cloned().collect(),
         ..table.clone()
     };
     roll_table(&filtered, rng)
@@ -101,50 +102,46 @@ fn roll_table(table: &LootTableDef, rng: &mut SeededRng) -> BackendResult<Vec<It
     let mut drops: Vec<ItemQty> = Vec::new();
 
     for entry in &table.guaranteed {
-        let qty = rng.range_u32(entry.min_qty, entry.max_qty);
-        drops.push(ItemQty {
-            item_id: entry.item_id.clone(),
-            qty,
-        });
+        drops.push(roll_entry(entry, rng));
     }
 
-    if table.entries.is_empty() {
-        return Ok(drops);
-    }
-
-    match table.mode {
-        LootMode::WeightedSingle => {
-            if let Some(entry) = pick_weighted(&table.entries, rng) {
-                drops.push(ItemQty {
-                    item_id: entry.item_id.clone(),
-                    qty: rng.range_u32(entry.min_qty, entry.max_qty),
-                });
-            }
-        }
-        LootMode::WeightedMulti => {
-            for _ in 0..table.rolls.max(1) {
+    if !table.entries.is_empty() {
+        match table.mode {
+            LootMode::WeightedSingle => {
                 if let Some(entry) = pick_weighted(&table.entries, rng) {
-                    drops.push(ItemQty {
-                        item_id: entry.item_id.clone(),
-                        qty: rng.range_u32(entry.min_qty, entry.max_qty),
-                    });
+                    drops.push(roll_entry(entry, rng));
                 }
             }
-        }
-        LootMode::Independent => {
-            for entry in &table.entries {
-                let roll = rng.range_u32(1, 100);
-                if roll <= entry.weight.min(100) {
-                    drops.push(ItemQty {
-                        item_id: entry.item_id.clone(),
-                        qty: rng.range_u32(entry.min_qty, entry.max_qty),
-                    });
+            LootMode::WeightedMulti => {
+                for _ in 0..table.rolls.max(1) {
+                    if let Some(entry) = pick_weighted(&table.entries, rng) {
+                        drops.push(roll_entry(entry, rng));
+                    }
                 }
             }
+            LootMode::Independent => roll_independent(&table.entries, rng, &mut drops),
         }
     }
+
+    // Preserve regular rolls and odds when cosmetic tokens join a table (ADR-0055).
+    roll_independent(&table.bonus, rng, &mut drops);
 
     Ok(drops)
+}
+
+fn roll_independent(entries: &[LootEntryDef], rng: &mut SeededRng, drops: &mut Vec<ItemQty>) {
+    for entry in entries {
+        if rng.range_u32(1, 100) <= entry.weight.min(100) {
+            drops.push(roll_entry(entry, rng));
+        }
+    }
+}
+
+fn roll_entry(entry: &LootEntryDef, rng: &mut SeededRng) -> ItemQty {
+    ItemQty {
+        item_id: entry.item_id.clone(),
+        qty: rng.range_u32(entry.min_qty, entry.max_qty),
+    }
 }
 
 fn pick_weighted<'a>(entries: &'a [LootEntryDef], rng: &mut SeededRng) -> Option<&'a LootEntryDef> {

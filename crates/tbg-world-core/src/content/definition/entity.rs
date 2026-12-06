@@ -33,6 +33,9 @@ pub struct MountDefinition {
     /// Additional playable mounts available at Casa da Montaria (ADR-0030).
     #[serde(default, deserialize_with = "limited_vec::<_, _, MAX_STABLE_MOUNTS>")]
     pub(in crate::content) stable_mounts: Vec<StableMountDefinition>,
+    /// Authored cosmetic mount families and per-individual skin definitions (ADR-0055).
+    #[serde(default)]
+    pub(in crate::content) customization: super::super::MountCustomizationCatalog,
 }
 
 /// An additional playable dinosaur mount selectable at Casa da Montaria (ADR-0030).
@@ -236,6 +239,10 @@ impl MountDefinition {
 
     pub fn stable_mount(&self, key: &str) -> Option<&StableMountDefinition> {
         self.stable_mounts.iter().find(|mount| mount.key() == key)
+    }
+
+    pub fn customization(&self) -> &super::super::MountCustomizationCatalog {
+        &self.customization
     }
 }
 

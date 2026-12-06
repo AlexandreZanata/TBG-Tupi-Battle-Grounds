@@ -1,6 +1,7 @@
 //! Pure loading and validation of the versioned Origins gameplay catalog.
 
 mod appearance;
+mod customization;
 mod definition;
 mod farmers;
 mod fauna;
@@ -37,6 +38,10 @@ use crate::climate::ClimateConfig;
 pub use appearance::{
     AppearanceDefinition, AppearanceName, AppearanceOption, AppearancePreset, AppearanceSwatch,
     FacePaint, FaceShape, HairStyle,
+};
+pub use customization::{
+    MAX_MOUNT_FAMILIES, MAX_MOUNT_SKINS, MountCustomizationCatalog, MountFamily, MountRarity,
+    MountSkinDefinition, MountSkinTarget,
 };
 
 pub use definition::{
@@ -82,6 +87,8 @@ pub const CLIMATE_REVISION: u32 = 22;
 /// The first catalog revision with authored Lunar Frontier lighting. Skies and the lunar
 /// calendar ship together on this base, so it equals `CLIMATE_REVISION`.
 pub const LUNAR_REVISION: u32 = 22;
+/// The first catalog revision with per-individual cosmetic mount customization (ADR-0055).
+pub const MOUNT_CUSTOMIZATION_REVISION: u32 = 23;
 
 const SCHEMA_VERSION: u16 = 1;
 pub const MAX_MANIFEST_ENTRIES: usize = 64;

@@ -194,6 +194,20 @@ impl ClientSync {
         }))
     }
 
+    /// ADR-0055: inspect, unlock or apply per-individual cosmetic mount skins at Casa da Montaria.
+    pub(in crate::game) fn prepare_mount_customization(
+        &self,
+        intent: tbg_world_protocol::MountIntent,
+        now: Duration,
+    ) -> Option<ClientMsg> {
+        self.can_intend(now).then_some(())?;
+        Some(ClientMsg::Intent(Intent {
+            client_seq: self.sequence.next_expected(),
+            region_epoch: self.view.region()?.region_epoch,
+            kind: IntentKind::MountCustomize(intent),
+        }))
+    }
+
     /// ADR-0052: inspect the ranch or buy one listed individual at its quoted terms.
     pub(in crate::game) fn prepare_ranch(
         &self,
@@ -390,6 +404,16 @@ impl ClientSync {
                     .map_err(|_| SyncError::InvalidSequence)?;
                 self.last_gear = Some(seq);
                 self.gear_result = None;
+            }
+            ClientMsg::Intent(Intent {
+                kind: IntentKind::MountCustomize(intent),
+                ..
+            }) if self.prepare_mount_customization(*intent, now).as_ref() == Some(message) => {
+                self.sequence
+                    .observe(message)
+                    .map_err(|_| SyncError::InvalidSequence)?;
+                self.last_customization = Some(seq);
+                self.customization_result = None;
             }
             ClientMsg::Intent(Intent {
                 kind: IntentKind::Ranch { revision, action },

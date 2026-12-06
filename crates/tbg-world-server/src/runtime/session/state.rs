@@ -1,5 +1,6 @@
 //! Per-session state machine preparing player intents and resolving receipts.
 
+use std::collections::BTreeMap;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
@@ -49,6 +50,8 @@ pub(crate) struct SessionState {
     pub(super) stable_sent: tbg_world_protocol::StableView,
     /// ADR-0047: the custom looks this connection holds for the current region epoch.
     pub(super) looks: LookLedger,
+    /// ADR-0055: the cosmetic mount styles this connection holds for the current region epoch.
+    pub(super) mount_styles_sent: BTreeMap<EntityHandle, (u16, u16)>,
 }
 
 impl SessionState {
@@ -93,6 +96,7 @@ impl SessionState {
             force_view: true,
             stable_sent: tbg_world_protocol::StableView::default(),
             looks: LookLedger::new(),
+            mount_styles_sent: BTreeMap::new(),
         };
         let session = Session {
             hot_frozen,
@@ -279,6 +283,7 @@ impl SessionState {
                 IntentKind::MountGear { revision, action } => {
                     Operation::MountGear { revision, action }
                 }
+                IntentKind::MountCustomize(intent) => Operation::MountCustomize(intent),
                 IntentKind::Life { revision, action } => Operation::Life { revision, action },
                 IntentKind::Ranch { revision, action } => Operation::Ranch { revision, action },
                 // ADR-0052: the stable checks ownership, reach and health when it applies.
@@ -346,6 +351,7 @@ impl SessionState {
         self.previous.clear();
         // The client starts an empty appearance book with every RegionBegin.
         self.looks.forget();
+        self.mount_styles_sent.clear();
         self.identities_sent = None;
         self.snapshots.send_replace(None);
         self.force_view = true;
