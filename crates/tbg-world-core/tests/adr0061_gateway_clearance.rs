@@ -2,6 +2,7 @@
 //! content must agree with what the client draws there: the road between the pylons is open to
 //! every mount (at every Evolution size), the trigger sits between the pylons, and nobody
 //! arrives inside a trigger or behind a wall (a transfer must never repeat on arrival).
+//! G3 guards C005-I06 for the arrival pads; C005-I03 and C017 stay with the server.
 //!
 //! The placement arithmetic mirrors `Style::placement` in the client's gateway catalog
 //! (`assets/presentation/gateways.json`), the single source of the poses.

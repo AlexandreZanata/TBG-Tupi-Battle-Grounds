@@ -1,5 +1,6 @@
 //! Phase walks of the Ancestral Materialization machine (ADR-0061): crossings, refusals,
-//! admissions and reconnects.
+//! admissions and reconnects. C022-I03: the machine only follows what the authority already
+//! decided; a refused crossing reverses and nothing here commits a region change.
 
 use super::*;
 use tbg_world_core::RegionId;
