@@ -14,8 +14,16 @@ pub(in crate::game) struct PlacePin {
 pub(in crate::game) struct PlaceCaption;
 #[derive(Component)]
 pub(in crate::game) struct PlaceArt;
+/// The region whose pins are on each sheet: the compact one first, then the atlas.
 #[derive(Resource, Default)]
 pub(in crate::game) struct PinRegion([Option<String>; 2]);
+
+impl PinRegion {
+    /// The sheet of this scale was built anew and has no pins.
+    pub(super) fn forget(&mut self, scale: MapScale) {
+        self.0[usize::from(scale == MapScale::Full)] = None;
+    }
+}
 
 pub(in crate::game) fn populate(
     mut commands: Commands,

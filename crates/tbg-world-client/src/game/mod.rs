@@ -468,7 +468,7 @@ pub fn run(
                 mount_gear::setup,
                 outfit::setup,
                 farmers::setup,
-                settings::panel::setup,
+                settings::panel::preload,
                 diagnostics_overlay::setup,
             ),
         )
@@ -518,7 +518,12 @@ pub fn run(
         .init_resource::<crate::photo::PhotoMode>()
         .add_systems(
             Update,
-            (crate::photo::toggle, crate::photo::hide_roots).chain(),
+            (
+                crate::photo::toggle,
+                // After the HUD chain, so a panel spawned this frame is hidden on its first one.
+                crate::photo::hide_roots.after(apply_ui_font),
+            )
+                .chain(),
         )
         .add_systems(Last, open_connection)
         .init_resource::<orders::Orders>()
@@ -609,8 +614,16 @@ pub fn run(
                     autofarm::drive_autopilot,
                     (stable::cards, stable::update, stable::appearance).chain(),
                     farmers::update,
-                    settings::panel::update,
+                    // The modal is spawned on the frame it opens, between its input and its view.
                     (
+                        settings::panel::input,
+                        settings::panel::sync,
+                        settings::panel::update,
+                    )
+                        .chain(),
+                    (
+                        // The atlas is spawned on the frame the map opens, before it is filled.
+                        map::sync_atlas,
                         map::populate_places,
                         map::update_legend,
                         map::update,
@@ -684,7 +697,11 @@ pub fn run(
     {
         motion_trace::install(&mut app);
         frame_timeline::install(&mut app);
-        app.add_plugins(crate::desktop_update::Plugin);
+        app.add_plugins(crate::desktop_update::Plugin)
+            .configure_sets(
+                Update,
+                crate::desktop_update::Captions.after(settings::panel::sync),
+            );
     }
     #[cfg(target_arch = "wasm32")]
     app.add_plugins(

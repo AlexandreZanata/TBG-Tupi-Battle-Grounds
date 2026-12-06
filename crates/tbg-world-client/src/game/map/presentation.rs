@@ -22,6 +22,7 @@ pub(in crate::game) fn update(
     mut sheets: Query<(&Sheet, &mut ImageNode, &mut Node), Without<MapRoot>>,
     settings: Res<SettingsState>,
     mut captions: Query<(&Readout, &mut Text)>,
+    fresh: Query<(), Added<Readout>>,
     mut hud: Query<&mut Visibility, With<super::GameplayHud>>,
     mut previous: Local<
         Option<(
@@ -35,6 +36,10 @@ pub(in crate::game) fn update(
         )>,
     >,
 ) {
+    // The atlas is built when the map opens, with its captions still to be written.
+    if !fresh.is_empty() {
+        *previous = None;
+    }
     let visibility = if state.open {
         Visibility::Hidden
     } else {

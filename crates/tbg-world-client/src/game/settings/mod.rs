@@ -10,6 +10,8 @@ pub mod calibrate;
 mod copy;
 pub mod graphics;
 pub mod hardware;
+mod input;
+mod lifecycle;
 pub mod panel;
 pub mod quality;
 pub mod storage;

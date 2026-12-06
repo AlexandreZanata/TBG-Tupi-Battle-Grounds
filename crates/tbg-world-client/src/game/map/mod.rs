@@ -1,5 +1,6 @@
 //! One north-up regional survey shared by the compact instrument and tactical route planner.
 
+mod atlas;
 mod chart;
 mod fog;
 mod icons;
@@ -22,6 +23,7 @@ use tbg_world_core::{
     content::{Catalog, RegionDefinition},
 };
 
+pub(super) use atlas::sync as sync_atlas;
 pub(super) use interaction::{WorldInput, input, world_input_enabled};
 pub(super) use landmarks::{populate as populate_places, update as update_places};
 pub(super) use layout::setup;

@@ -6,7 +6,7 @@ use bevy::prelude::*;
 #[derive(Component)]
 pub(in crate::game) struct LegendText(&'static str, &'static str);
 
-pub(super) fn setup(commands: &mut Commands, parent: Entity, icons: &MapIcons) {
+pub(super) fn setup(commands: &mut Commands, parent: Entity, icons: &MapIcons, locale: Locale) {
     for (key, pt, en) in [
         (
             "safe",
@@ -59,7 +59,8 @@ pub(super) fn setup(commands: &mut Commands, parent: Entity, icons: &MapIcons) {
         ));
         commands.spawn((
             LegendText(pt, en),
-            Text::new(en),
+            // `update` rewrites a legend only when the language changes, so it is built in it.
+            Text::new(if locale == Locale::PtBr { pt } else { en }),
             TextFont::from_font_size(13.),
             TextColor(crate::game::hud::theme::TEXT_IVORY),
             ChildOf(row),

@@ -5,6 +5,7 @@ use bevy::{prelude::*, ui::RelativeCursorPosition};
 use super::{
     SettingsState, audio,
     copy::{self, Label},
+    lifecycle::Art,
     panel::{Modal, Page, PointerChoice, ScrollArea, Section, SelectedMark, visible},
     quality,
 };
@@ -28,15 +29,11 @@ impl Fonts<'_> {
     }
 }
 
-pub(in crate::game) fn setup(
-    mut commands: Commands,
-    font: Res<UiFont>,
-    assets: Res<AssetServer>,
-    settings: Res<SettingsState>,
-) {
+/// The open modal, built from the settings as they stand: it is in the tree only while open.
+pub(super) fn spawn(commands: &mut Commands, font: &UiFont, art: &Art, settings: &SettingsState) {
     let fonts = Fonts {
-        body: &font,
-        title: ui::title_font(&assets),
+        body: font,
+        title: art.title.clone(),
     };
     commands
         .spawn((
@@ -51,7 +48,6 @@ pub(in crate::game) fn setup(
                 height: percent(100),
                 align_items: AlignItems::Center,
                 justify_content: JustifyContent::Center,
-                display: Display::None,
                 ..default()
             },
             BackgroundColor(ui::SCRIM),
@@ -75,14 +71,14 @@ pub(in crate::game) fn setup(
                 ))
                 .with_children(|card| {
                     let locale = settings.active_locale();
-                    header(card, &assets, &fonts, locale);
-                    body(card, &fonts, &settings);
+                    header(card, art, &fonts, locale);
+                    body(card, &fonts, settings);
                     footer(card, &fonts, locale);
                 });
         });
 }
 
-fn header(parent: &mut ChildSpawnerCommands, assets: &AssetServer, fonts: &Fonts, locale: Locale) {
+fn header(parent: &mut ChildSpawnerCommands, art: &Art, fonts: &Fonts, locale: Locale) {
     parent
         .spawn((
             Node {
@@ -113,7 +109,7 @@ fn header(parent: &mut ChildSpawnerCommands, assets: &AssetServer, fonts: &Fonts
                     },
                     ..default()
                 },
-                ImageNode::new(assets.load("ui/main_menu/frontier_1280.png"))
+                ImageNode::new(art.banner.clone())
                     .with_rect(Rect::new(560., 180., 1280., 324.))
                     .with_color(Color::srgba(0.58, 0.53, 0.36, 0.55)),
             ));
@@ -130,7 +126,7 @@ fn header(parent: &mut ChildSpawnerCommands, assets: &AssetServer, fonts: &Fonts
                             height: px(29),
                             ..default()
                         },
-                        ImageNode::new(assets.load("ui/main_menu/icons/settings.png")),
+                        ImageNode::new(art.icon.clone()),
                     ));
                     copy::text(
                         title,

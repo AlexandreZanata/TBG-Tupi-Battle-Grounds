@@ -28,6 +28,14 @@ impl MapIcons {
             tiles,
         }
     }
+    /// Icons with no texture behind them, for tests that only build the nodes.
+    #[cfg(test)]
+    pub(super) fn blank() -> Self {
+        Self {
+            texture: default(),
+            tiles: BTreeMap::new(),
+        }
+    }
     pub fn tile(&self, key: &str) -> Option<Rect> {
         self.tiles
             .get(key)

@@ -26,6 +26,10 @@ struct Caption;
 struct LauncherCaption;
 #[derive(Message)]
 pub(crate) struct LauncherActivation;
+/// The system that writes the captions. An app that spawns the widget during a frame orders
+/// this set after the spawn, so the caption is written on the widget's first frame.
+#[derive(SystemSet, Debug, Clone, PartialEq, Eq, Hash)]
+pub(crate) struct Captions;
 
 pub(crate) fn launcher_caption(commands: &mut Commands, text: Entity) {
     commands
@@ -67,7 +71,7 @@ impl bevy::app::Plugin for Plugin {
         })
         .add_message::<LauncherActivation>()
         .add_systems(Startup, tbg_origins_updater::ready)
-        .add_systems(Update, update);
+        .add_systems(Update, update.in_set(Captions));
     }
 }
 pub(crate) fn widget(c: &mut Commands, parent: Entity, font: &UiFont, game: bool) {
