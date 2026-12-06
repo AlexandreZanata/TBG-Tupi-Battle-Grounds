@@ -5719,7 +5719,7 @@
           "bytes": 7616828,
           "media_type": "model/gltf-binary",
           "path": "characters/identity_human/lod0.glb",
-          "sha256": "3a7b7ca0fa7284b5100e9a1dc00092270013dbfc06aae2d8d812265b23587374",
+          "sha256": "2ae76354fd0ff98f8227ab350a787f90a7560fbc2c69725280aa4e3c95cc2448",
           "triangles": 21470
         },
         "lod1": {
@@ -5733,7 +5733,7 @@
       "placeholder": false,
       "provenance": {
         "path": "characters/identity_human/provenance.json",
-        "sha256": "389ffe0b504c29b19c2bbf338703f24a6e382025a948ca20a8b86f8be824c2c2"
+        "sha256": "88ad2c1787180bdc4fbc1b5a14087a2c0f47747d9809f88aa6291eb36859aa5d"
       },
       "rig": "humanoid_v2",
       "sockets": {
@@ -8386,6 +8386,6 @@
     }
   },
   "retired": [],
-  "revision": 771,
+  "revision": 772,
   "schema_version": 1
 }

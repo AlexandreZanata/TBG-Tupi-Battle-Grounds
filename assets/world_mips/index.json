@@ -299,13 +299,13 @@
  },
  "characters/identity_human/lod0.glb": {
   "file": "f1f0fae24c8a12a1ac25bdaa.png",
-  "recipe": "de823b1fcf9eae0e1f731245348707f062d78748658273104b26604f34c8c5bc",
+  "recipe": "11bb2446563d8faf396dd0685109dbf1979bf4873a1b40b30091a0f3947e7d35",
   "textures": [
    {
     "height": 1024,
     "index": 0,
     "role": "normal",
-    "stamp": 3304622671,
+    "stamp": 959361700,
     "width": 2048
    },
    {
