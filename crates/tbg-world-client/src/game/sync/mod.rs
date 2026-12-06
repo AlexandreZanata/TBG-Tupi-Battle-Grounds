@@ -8,10 +8,12 @@ mod climate_clock;
 mod contact;
 mod inbound;
 mod intents;
+mod lead;
 mod life;
 mod playback;
 mod prediction;
 mod remote;
+mod stats;
 mod types;
 
 #[cfg(test)]
@@ -28,6 +30,7 @@ pub(super) mod tests;
 pub(crate) use appearance_book::AppearanceBook;
 pub(crate) use attire_book::AttireBook;
 pub(super) use climate::ClimateFrame;
+pub(in crate::game) use stats::SyncStats;
 pub(super) use types::{
     ACTION_DISMOUNTING, ACTION_DUAL_ATTACK, ACTION_MOUNTING, ACTION_RELOAD, ACTION_SHOOT,
     decode_facing,
@@ -65,7 +68,15 @@ pub(super) struct ClientSync {
     resolved_by_view: u64,
     outstanding: VecDeque<u64>,
     pending_moves: VecDeque<PendingMove>,
-    last_sample_step: Option<u128>,
+    /// Local fixed prediction steps begun, and the one that last sampled movement.
+    step: u64,
+    last_sample_step: Option<u64>,
+    /// The direction the authority held at the baseline: the newest retired sample.
+    held: tbg_world_core::Direction,
+    /// The baseline's server tick, and whether the authority keeps the character in place.
+    baseline_tick: u64,
+    still: bool,
+    lead: lead::TickLead,
     motion: Option<LocalMotion>,
     /// Snapshot bodies the local prediction resolves contacts against (ADR-0044).
     contacts: contact::ContactField,
@@ -136,6 +147,7 @@ pub(super) struct ClientSync {
     last_outfit: Option<u64>,
     outfit_result: Option<tbg_world_protocol::ResultCode>,
     outfit: Option<std::sync::Arc<tbg_world_protocol::OutfitView>>,
+    stats: SyncStats,
 }
 
 impl Default for ClientSync {
@@ -155,7 +167,12 @@ impl ClientSync {
             resolved_by_view: 0,
             outstanding: VecDeque::new(),
             pending_moves: VecDeque::new(),
+            step: 0,
             last_sample_step: None,
+            held: tbg_world_core::Direction::NEUTRAL,
+            baseline_tick: 0,
+            still: false,
+            lead: lead::TickLead::default(),
             motion: None,
             contacts: contact::ContactField::default(),
             tracks: BTreeMap::new(),
@@ -210,6 +227,7 @@ impl ClientSync {
             last_outfit: None,
             outfit_result: None,
             outfit: None,
+            stats: SyncStats::default(),
         }
     }
 
@@ -250,6 +268,7 @@ impl ClientSync {
         if matches!(self.status, ClientStatus::Closed(_)) {
             return Ok(());
         }
+        self.stats.messages += 1;
         match message {
             ServerMsg::Welcome(welcome) if matches!(self.status, ClientStatus::Connecting) => {
                 self.wallet = Some((welcome.wallet_balance, welcome.wallet_revision));
@@ -433,6 +452,33 @@ impl ClientSync {
         &self.attires
     }
 
+    /// Counters for the opt-in frame timeline.
+    pub(in crate::game) const fn stats(&self) -> SyncStats {
+        self.stats
+    }
+
+    /// A fixed step wanted to steer and the client's own gates refused it.
+    pub(in crate::game) fn note_gated_move(&mut self) {
+        self.stats.moves_gated += 1;
+    }
+
+    /// Unacknowledged predicted moves, the remote playback rate, and the ticks the local
+    /// prediction runs ahead of its baseline.
+    pub(in crate::game) fn timeline_probe(&self) -> (usize, f32, i64) {
+        let signed = |value: u64| i64::try_from(value).unwrap_or(i64::MAX);
+        let ahead = self
+            .lead
+            .offset()
+            .map_or(signed(self.pending_moves.len() as u64), |offset| {
+                signed(self.step) + offset - signed(self.baseline_tick)
+            });
+        (
+            self.pending_moves.len(),
+            self.anchor.map_or(1.0, PlaybackClock::velocity_scale),
+            ahead,
+        )
+    }
+
     pub(super) fn local_position(&self) -> Option<Position> {
         self.motion.as_ref().map(|motion| motion.predicted.position)
     }
@@ -563,7 +609,15 @@ impl ClientSync {
         }
     }
 
+    /// The frame at the end of the current fixed step; tests present whole steps.
+    #[cfg(test)]
     pub(super) fn frame(&self, now: Duration) -> GameFrame {
+        self.present(now, 1.0)
+    }
+
+    /// The frame `alpha` of the way through the current local fixed step. `now` drives the
+    /// remote playback clock and must be the same instant for the whole rendered frame.
+    pub(super) fn present(&self, now: Duration, alpha: f32) -> GameFrame {
         let region = self.view.region();
         let local_key = region.map(|begin| (begin.self_entity_id, begin.self_entity_generation));
         let sample_time = if matches!(self.status, ClientStatus::ResyncPending) {
@@ -582,7 +636,7 @@ impl ClientSync {
                     let motion = self.motion.as_ref()?;
                     let (pose, (draw_x_cm, draw_z_cm)) =
                         if matches!(self.status, ClientStatus::Active) {
-                            (motion.predicted, motion.shown(now))
+                            (motion.predicted, motion.shown(alpha, now))
                         } else {
                             let position = motion.baseline.position;
                             (
@@ -600,7 +654,7 @@ impl ClientSync {
                         z_cm: pose.position.z_cm as f32,
                         draw_x_cm,
                         draw_z_cm,
-                        travel: motion.travel_at(sample_time),
+                        travel: motion.travel_at(alpha),
                         facing_radians: pose.facing as u8 as f32 * FRAC_PI_4,
                         local: true,
                         hp: row.hp,

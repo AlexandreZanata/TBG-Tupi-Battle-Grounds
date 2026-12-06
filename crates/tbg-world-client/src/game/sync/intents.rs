@@ -2,7 +2,7 @@
 
 use std::time::Duration;
 
-use tbg_world_core::{Direction, content::Catalog, step_movement};
+use tbg_world_core::{Direction, content::Catalog};
 use tbg_world_protocol::{
     ClientMsg, EntityLife, EntityRow, Intent, IntentKind, Resync, TransferPhase,
 };
@@ -10,7 +10,7 @@ use tbg_world_protocol::{
 use super::budget::STEERING_RESERVE;
 use super::types::{
     ACTION_DISMOUNTING, ACTION_MOUNTING, EntityKey, IN_FLIGHT_LIMIT, MOVEMENT_HISTORY_LIMIT,
-    PendingMove, RESYNC_INTERVAL, SyncError, VIEW_DEADLINE, prediction_step,
+    PendingMove, RESYNC_INTERVAL, STEERING_SLOTS, SyncError, VIEW_DEADLINE,
 };
 use super::{ClientStatus, ClientSync};
 
@@ -307,18 +307,29 @@ impl ClientSync {
             }) if self.prepare_movement(*dir_x, *dir_z, now).as_ref() == Some(message) => {
                 let direction =
                     Direction::steer(*dir_x, *dir_z).ok_or(SyncError::InvalidPrediction)?;
-                let context = self
-                    .movement_context(catalog)
+                self.movement_context(catalog)
                     .ok_or(SyncError::UnsupportedRegion)?;
-                let motion = self.motion.as_mut().ok_or(SyncError::InvalidPrediction)?;
+                let baseline = self
+                    .motion
+                    .as_ref()
+                    .map(|motion| motion.baseline)
+                    .ok_or(SyncError::InvalidPrediction)?;
                 self.sequence
                     .observe(message)
                     .map_err(|_| SyncError::InvalidSequence)?;
-                self.pending_moves.push_back(PendingMove { seq, direction });
-                self.last_sample_step = Some(prediction_step(now));
-                let proposed = step_movement(context.0, motion.predicted, context.1, direction);
-                let pose = self.contacts.step(context.0, motion.predicted, proposed);
-                motion.predicted_step(pose, now);
+                self.pending_moves.push_back(PendingMove {
+                    seq,
+                    direction,
+                    step: self.step,
+                });
+                self.last_sample_step = Some(self.step);
+                // The sample is expected to apply on this step's tick: it replaces the
+                // direction the step opened with.
+                let pose = self.replayed(catalog, baseline);
+                if let Some(motion) = &mut self.motion {
+                    motion.advance(pose);
+                }
+                self.stats.moves_sent += 1;
             }
             ClientMsg::Intent(Intent {
                 kind: IntentKind::AttackTarget { .. },
@@ -546,9 +557,12 @@ impl ClientSync {
             })
     }
 
-    /// An intent other than steering may be sent now without eating steering's reserve.
+    /// An intent other than steering may be sent now without eating steering's reserve:
+    /// its message credits and the in-flight slot its one sample per fixed step needs.
     pub(super) fn can_intend(&self, now: Duration) -> bool {
-        self.can_act(now) && self.budget.allows(now, STEERING_RESERVE)
+        self.can_act(now)
+            && self.outstanding.len() + STEERING_SLOTS < IN_FLIGHT_LIMIT
+            && self.budget.allows(now, STEERING_RESERVE)
     }
 
     pub(in crate::game) fn can_act_now(&self, now: Duration) -> bool {
@@ -563,9 +577,7 @@ impl ClientSync {
         self.can_act(now)
             && self.budget.allows(now, 0)
             && self.pending_moves.len() < MOVEMENT_HISTORY_LIMIT
-            && self
-                .last_sample_step
-                .is_none_or(|step| prediction_step(now) > step)
+            && self.last_sample_step.is_none_or(|step| self.step > step)
     }
 
     pub(super) fn can_resync(&self, now: Duration) -> bool {

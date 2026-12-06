@@ -107,10 +107,23 @@ pub(in crate::game) fn start(catalog: &Catalog, rows: &[EntityRow]) -> ClientSyn
     sync
 }
 
-fn send_movement(sync: &mut ClientSync, catalog: &Catalog, now: Duration) -> ClientMsg {
-    let message = sync.prepare_movement(1, 0, now).unwrap();
+/// One local fixed prediction step that samples a steering direction.
+fn steer(
+    sync: &mut ClientSync,
+    catalog: &Catalog,
+    direction: (i8, i8),
+    now: Duration,
+) -> ClientMsg {
+    sync.begin_step(catalog);
+    let message = sync
+        .prepare_movement(direction.0, direction.1, now)
+        .unwrap();
     sync.record_sent(catalog, &message, now).unwrap();
     message
+}
+
+fn send_movement(sync: &mut ClientSync, catalog: &Catalog, now: Duration) -> ClientMsg {
+    steer(sync, catalog, (1, 0), now)
 }
 
 fn x(sync: &ClientSync, id: u64, time: Duration) -> f32 {
@@ -309,6 +322,7 @@ fn c017_i07_transfer_notice_keeps_authoritative_source_and_fences_local_predicti
     };
     sync.receive(&catalog, ServerMsg::TransferNotice(aborted), ms(110))
         .unwrap();
+    sync.begin_step(&catalog);
     assert!(sync.prepare_movement(1, 0, ms(120)).is_some());
     sync.receive(&catalog, begin(2), ms(130)).unwrap();
     sync.receive(&catalog, ServerMsg::TransferNotice(pending), ms(140))
@@ -384,7 +398,9 @@ fn c009_i04_i05_receipts_and_snapshot_watermarks_cover_different_work() {
     new.last_resolved_client_seq = 2;
     sync.receive(&catalog, ServerMsg::Snapshot(new), ms(175))
         .unwrap();
-    assert_eq!(x(&sync, 1, ms(175)), 120.0 + stride);
+    // The view retired the first sample two ticks after its step, so the third is due at
+    // tick 5: the authority holds east through tick 4 and applies it on tick 5 (C011-I02).
+    assert_eq!(x(&sync, 1, ms(175)), 120.0 + 2.0 * stride);
     assert_eq!(sync.pending_moves.len(), 1);
 
     sync.receive(&catalog, begin(2), ms(210)).unwrap();
@@ -566,9 +582,118 @@ fn c009_i05_reconciliation_can_move_the_visual_root_without_inventing_a_step() {
     sync.receive(&catalog, ServerMsg::Snapshot(correction), ms(100))
         .unwrap();
     let first = sync.frame(ms(100)).entities[0];
-    let last = sync.frame(ms(150)).entities[0];
     assert_eq!(before.draw_x_cm, first.draw_x_cm);
+    assert_eq!(first.x_cm, 85.0);
+    // The picture closes the difference without a jump and without overshooting.
+    let mut previous = first.draw_x_cm;
+    for now in (110..=340).step_by(10) {
+        let drawn = sync.frame(ms(now)).entities[0].draw_x_cm;
+        assert!(drawn >= previous && drawn <= 85.0, "{drawn} at {now} ms");
+        assert!(
+            drawn - previous < 12.0,
+            "{drawn} after {previous} at {now} ms"
+        );
+        previous = drawn;
+    }
+    // A step that samples nothing adds no stride.
+    sync.begin_step(&catalog);
+    let last = sync.frame(ms(350)).entities[0];
     assert_eq!(last.draw_x_cm, 85.0);
     assert_eq!(last.travel.distance_m, before.travel.distance_m);
     assert_eq!(last.travel.velocity_mps, bevy::prelude::Vec2::ZERO);
+}
+
+/// The authority's rule (C011-I02): hold the newest applied direction, one step per tick.
+/// `applied` is the last sample each two-tick view reports, bunched or late at will.
+fn walk_east(sync: &mut ClientSync, catalog: &Catalog, applied: &[u64]) -> f32 {
+    let stride = catalog.mount().step_cm() as f32;
+    for (view, &last_applied) in applied.iter().enumerate() {
+        let tick = (view as u64 + 1) * 2;
+        for step in tick - 1..=tick {
+            send_movement(sync, catalog, ms(step * 50));
+            assert_eq!(
+                x(sync, 1, ms(step * 50)),
+                stride * step as f32,
+                "step {step}"
+            );
+        }
+        // The first sample applies on tick 3: the authority has walked `tick - 2` strides.
+        let walked = stride as i32 * (tick as i32 - 2).max(0);
+        let mut view = snapshot(1, tick, tick, &[row(1, 1, walked)]);
+        view.last_applied_move_seq = last_applied;
+        view.last_resolved_client_seq = last_applied;
+        sync.receive(catalog, ServerMsg::Snapshot(view), ms(tick * 50 + 5))
+            .unwrap();
+        assert_eq!(
+            x(sync, 1, ms(tick * 50 + 5)),
+            stride * tick as f32,
+            "view of tick {tick}"
+        );
+    }
+    stride
+}
+
+#[test]
+fn c009_i04_c011_i02_bunched_and_late_intents_never_move_the_prediction() {
+    let catalog = fixture_catalog();
+    let mut sync = start(&catalog, &[row(1, 1, 0)]);
+    // On time, one late, three bunched, on time, two late, caught up.
+    walk_east(&mut sync, &catalog, &[0, 2, 3, 7, 8, 9, 12, 14]);
+    assert_eq!(sync.stats().corrections, 0);
+}
+
+#[test]
+fn c009_i04_a_stop_shows_at_once_and_holds_while_the_authority_catches_up() {
+    let catalog = fixture_catalog();
+    let mut sync = start(&catalog, &[row(1, 1, 0)]);
+    let stride = walk_east(&mut sync, &catalog, &[0, 2, 4, 6]);
+    let stopped = stride * 8.0;
+    // Steps 9 and 10 sample neutral; the authority still walks ticks 9 and 10.
+    for step in 9..=10 {
+        steer(&mut sync, &catalog, (0, 0), ms(step * 50));
+        assert_eq!(x(&sync, 1, ms(step * 50)), stopped);
+    }
+    let mut view = snapshot(1, 10, 10, &[row(1, 1, stopped as i32)]);
+    view.last_applied_move_seq = 8;
+    view.last_resolved_client_seq = 8;
+    sync.receive(&catalog, ServerMsg::Snapshot(view), ms(505))
+        .unwrap();
+    assert_eq!(x(&sync, 1, ms(505)), stopped);
+    assert_eq!(sync.stats().corrections, 0);
+}
+
+#[test]
+fn c009_i04_the_picture_crosses_one_stride_evenly_within_a_fixed_step() {
+    let catalog = fixture_catalog();
+    let mut sync = start(&catalog, &[row(1, 1, 0)]);
+    let stride = walk_east(&mut sync, &catalog, &[0, 2]);
+    let drawn = |alpha: f32| sync.present(ms(210), alpha).entities[0];
+    assert_eq!(drawn(0.0).draw_x_cm, stride * 3.0);
+    assert_eq!(drawn(0.5).draw_x_cm, stride * 3.5);
+    assert_eq!(drawn(1.0).draw_x_cm, stride * 4.0);
+    // Stride distance follows the same fraction, at a constant speed.
+    let (half, whole) = (drawn(0.5).travel, drawn(1.0).travel);
+    assert!((whole.distance_m - half.distance_m - f64::from(stride) * 0.005).abs() < 1e-6);
+    assert_eq!(half.velocity_mps, whole.velocity_mps);
+    assert!(half.velocity_mps.x > 0.0);
+}
+
+#[test]
+fn adr0027_c009_i04_a_climbing_character_is_not_predicted_forward() {
+    let catalog = fixture_catalog();
+    let mut sync = start(&catalog, &[row(1, 1, 0)]);
+    let stride = walk_east(&mut sync, &catalog, &[0, 2]);
+    // The authority does not integrate a body that is climbing down, whatever it holds.
+    let climbing = EntityRow {
+        action: ACTION_DISMOUNTING,
+        ..row(1, 1, (stride * 2.0) as i32)
+    };
+    let mut view = snapshot(1, 6, 6, &[climbing]);
+    view.last_applied_move_seq = 4;
+    view.last_resolved_client_seq = 4;
+    sync.receive(&catalog, ServerMsg::Snapshot(view), ms(305))
+        .unwrap();
+    assert_eq!(x(&sync, 1, ms(305)), stride * 2.0);
+    sync.begin_step(&catalog);
+    assert_eq!(x(&sync, 1, ms(350)), stride * 2.0);
 }

@@ -1,4 +1,12 @@
-//! Local movement prediction, input replay reconciliation, and baseline snapshots.
+//! Local movement prediction on the server's tick timeline, and its reconciliation.
+//!
+//! The authority integrates the held steering direction once per tick (C011-I02), so the
+//! local character is predicted the same way: from the newest baseline, one step per tick
+//! up to the tick the newest sample is expected to reach, changing direction where each
+//! unconfirmed sample is scheduled to apply. How intents bunch on the wire then changes
+//! nothing on screen. Presentation blends the last two fixed steps by the elapsed fraction
+//! of the current one, and a reconciliation moves the prediction without moving the picture:
+//! the difference fades out instead.
 
 use std::collections::VecDeque;
 use std::time::Duration;
@@ -6,133 +14,172 @@ use std::time::Duration;
 use crate::game::PresentedTravel;
 use bevy::prelude::Vec2;
 use tbg_world_core::{
-    MovePose, MoveProfile, Position, TICK_DURATION_MS,
+    Direction, MovePose, MoveProfile, Position, TICK_DURATION_MS,
     content::{Catalog, DefinitionKind, RegionDefinition},
     step_movement,
 };
-use tbg_world_protocol::{EntityRow, Snapshot, WireError};
+use tbg_world_protocol::{EntityLife, EntityRow, Snapshot, WireError};
 
 use super::ClientSync;
 use super::contact::ContactField;
-use super::types::{PendingMove, decode_facing};
+use super::types::{
+    ACTION_DISMOUNTING, ACTION_MOUNTING, MOVEMENT_HISTORY_LIMIT, PendingMove, decode_facing,
+};
 use crate::game::ClientStatus;
 
-/// Corrections up to this size (a contact push, a slide) glide instead of snapping.
-const SOFT_CORRECTION_CM: f32 = 60.0;
-const CORRECTION_GLIDE_TICKS: f32 = 2.0;
+/// A reconciliation error beyond this is a cut, not a blend (a teleport or a recall).
+const SNAP_CM: f32 = 300.0;
+/// How long the picture takes to absorb a reconciliation error.
+const ERROR_BLEND: Duration = Duration::from_millis(250);
 
 #[derive(Clone, Copy)]
 pub(super) struct LocalMotion {
     pub baseline: MovePose,
     pub predicted: MovePose,
-    /// Where the last fixed step started on screen; drawing glides from it
-    /// to `predicted` over one tick instead of jumping at 20 Hz.
-    pub shown_from: (f32, f32),
-    pub stepped_at: Duration,
-    /// Ticks the glide toward `predicted` lasts: one for a step, more for a small
-    /// authoritative correction such as a contact push, so it never reads as a jump.
-    glide_ticks: f32,
+    /// The picture at the start of the current fixed step; drawing blends from it to
+    /// `predicted` by the step's elapsed fraction.
+    from: Vec2,
+    /// What reconciliation left between the picture and the prediction at `error_at`.
+    error: Vec2,
+    error_at: Duration,
     pub travel: PresentedTravel,
     travel_from: f64,
-    travel_started: Duration,
+}
+
+fn planar(pose: MovePose) -> Vec2 {
+    Vec2::new(pose.position.x_cm as f32, pose.position.z_cm as f32)
 }
 
 impl LocalMotion {
-    pub(super) fn shown(&self, now: Duration) -> (f32, f32) {
-        let tick = Duration::from_millis(u64::from(TICK_DURATION_MS)).as_secs_f32()
-            * self.glide_ticks.max(1.0);
-        let alpha = (now.saturating_sub(self.stepped_at).as_secs_f32() / tick).clamp(0.0, 1.0);
-        let to = (
-            self.predicted.position.x_cm as f32,
-            self.predicted.position.z_cm as f32,
-        );
-        (
-            self.shown_from.0 + (to.0 - self.shown_from.0) * alpha,
-            self.shown_from.1 + (to.1 - self.shown_from.1) * alpha,
-        )
-    }
-
-    pub(super) fn travel_at(&self, now: Duration) -> PresentedTravel {
-        let tick = f64::from(TICK_DURATION_MS) * 0.001;
-        let t = (now.saturating_sub(self.travel_started).as_secs_f64() / tick).min(1.0);
-        PresentedTravel {
-            distance_m: self.travel_from + (self.travel.distance_m - self.travel_from) * t,
-            velocity_mps: if t < 1.0 {
-                self.travel.velocity_mps
-            } else {
-                Vec2::ZERO
-            },
-            cut: self.travel.cut,
+    pub(super) fn resting(baseline: MovePose) -> Self {
+        Self {
+            baseline,
+            predicted: baseline,
+            from: planar(baseline),
+            error: Vec2::ZERO,
+            error_at: Duration::ZERO,
+            travel: PresentedTravel::default(),
+            travel_from: 0.0,
         }
     }
 
-    pub(super) fn predicted_step(&mut self, pose: MovePose, now: Duration) {
-        let delta = Vec2::new(
-            (i64::from(pose.position.x_cm) - i64::from(self.predicted.position.x_cm)) as f32,
-            (i64::from(pose.position.z_cm) - i64::from(self.predicted.position.z_cm)) as f32,
-        ) * 0.01;
-        self.travel_from = self.travel_at(now).distance_m;
-        self.travel.distance_m += f64::from(delta.length());
+    /// The drawn position `alpha` of the way through the current fixed step.
+    pub(super) fn shown(&self, alpha: f32, now: Duration) -> (f32, f32) {
+        let at = self
+            .from
+            .lerp(planar(self.predicted), alpha.clamp(0.0, 1.0))
+            + self.residual(now);
+        (at.x, at.y)
+    }
+
+    /// The part of the last reconciliation error still on screen: an ease with no jump in
+    /// speed at either end.
+    fn residual(&self, now: Duration) -> Vec2 {
+        let t =
+            (now.saturating_sub(self.error_at).as_secs_f32() / ERROR_BLEND.as_secs_f32()).min(1.0);
+        self.error * (1.0 - t * t * (3.0 - 2.0 * t))
+    }
+
+    pub(super) fn travel_at(&self, alpha: f32) -> PresentedTravel {
+        PresentedTravel {
+            distance_m: self.travel_from
+                + (self.travel.distance_m - self.travel_from) * f64::from(alpha.clamp(0.0, 1.0)),
+            ..self.travel
+        }
+    }
+
+    /// Open the next fixed step: the last prediction is where its drawing starts.
+    pub(super) fn begin_step(&mut self) {
+        self.from = planar(self.predicted);
+        self.travel_from = self.travel.distance_m;
+        self.travel.velocity_mps = Vec2::ZERO;
+    }
+
+    /// Set the current step's prediction; its own sample may set it once more.
+    pub(super) fn advance(&mut self, pose: MovePose) {
+        let delta = (planar(pose) - self.from) * 0.01;
+        self.travel.distance_m = self.travel_from + f64::from(delta.length());
         self.travel.velocity_mps = delta / (TICK_DURATION_MS as f32 * 0.001);
-        self.travel_started = now;
-        self.shown_from = self.shown(now);
-        self.stepped_at = now;
-        self.glide_ticks = 1.0;
         self.predicted = pose;
     }
 
-    pub(super) fn reconcile(&mut self, previous: &Self, now: Duration) {
-        self.travel = previous.travel;
-        self.travel_from = previous.travel_from;
-        self.travel_started = previous.travel_started;
-        if self.predicted.position == previous.predicted.position {
-            self.shown_from = previous.shown_from;
-            self.stepped_at = previous.stepped_at;
-            self.glide_ticks = previous.glide_ticks;
+    /// Move the prediction to a reconciled pose and leave the picture where it is: the
+    /// difference becomes an offset that fades out (C009-I05).
+    pub(super) fn correct(&mut self, pose: MovePose, now: Duration) {
+        let shift = planar(pose) - planar(self.predicted);
+        self.predicted = pose;
+        if shift == Vec2::ZERO {
             return;
         }
-        let shown = previous.shown(now);
-        let at = (
-            self.predicted.position.x_cm as f32,
-            self.predicted.position.z_cm as f32,
-        );
-        if (at.0 - shown.0).hypot(at.1 - shown.1) > 300.0 {
-            self.shown_from = at;
+        let error = self.residual(now) - shift;
+        self.error_at = now;
+        if error.length() > SNAP_CM {
+            self.from = planar(pose);
+            self.error = Vec2::ZERO;
             self.travel.cut += 1;
-            self.travel.velocity_mps = Vec2::ZERO;
-            self.travel_from = self.travel.distance_m;
+            self.stop_stride();
         } else {
-            self.shown_from = shown;
-            let error = (at.0 - shown.0).hypot(at.1 - shown.1);
-            self.glide_ticks = if error <= SOFT_CORRECTION_CM {
-                CORRECTION_GLIDE_TICKS
-            } else {
-                1.0
-            };
+            self.from += shift;
+            self.error = error;
         }
-        self.stepped_at = now;
     }
 
-    pub(super) fn stop_stride(&mut self, now: Duration) {
-        self.travel = self.travel_at(now);
+    pub(super) fn stop_stride(&mut self) {
         self.travel.velocity_mps = Vec2::ZERO;
         self.travel_from = self.travel.distance_m;
-        self.travel_started = now;
     }
+}
 
-    /// Replay the unacknowledged moves from the authoritative baseline, resolving
-    /// simple contacts against the snapshot's bodies as the server will (ADR-0044).
+/// What the authority is expected to do after the baseline tick.
+pub(super) struct Timeline<'a> {
+    pub moves: &'a VecDeque<PendingMove>,
+    /// The direction the authority held at the baseline.
+    pub held: Direction,
+    /// The baseline's server tick and the tick the newest local step reaches, when the
+    /// offset between the two clocks has been measured.
+    pub ticks: Option<(u64, i64)>,
+    /// Local step to server tick, valid with `ticks`.
+    pub offset: i64,
+}
+
+impl Timeline<'_> {
+    /// Run the baseline forward, resolving simple contacts against the snapshot's bodies as
+    /// the server will (ADR-0044).
     pub(super) fn replay(
-        &mut self,
-        moves: &VecDeque<PendingMove>,
+        &self,
+        baseline: MovePose,
         geometry: &RegionDefinition,
         profile: MoveProfile,
         contacts: &mut ContactField,
-    ) {
-        self.predicted = moves.iter().fold(self.baseline, |pose, movement| {
-            let proposed = step_movement(geometry, pose, profile, movement.direction);
+    ) -> MovePose {
+        let mut step = |pose: MovePose, direction: Direction| {
+            let proposed = step_movement(geometry, pose, profile, direction);
             contacts.step(geometry, pose, proposed)
-        });
+        };
+        let Some((base, horizon)) = self.ticks else {
+            // No view has retired a move yet: one step per sample, in sequence order.
+            return self
+                .moves
+                .iter()
+                .fold(baseline, |pose, movement| step(pose, movement.direction));
+        };
+        let first = i64::try_from(base).unwrap_or(i64::MAX).saturating_add(1);
+        let last = horizon.min(first.saturating_add(MOVEMENT_HISTORY_LIMIT as i64 - 1));
+        let (mut pose, mut held) = (baseline, self.held);
+        let mut waiting = self.moves.iter().peekable();
+        for tick in first..=last {
+            // A sample the baseline does not cover applies no earlier than the next tick.
+            while let Some(movement) = waiting.next_if(|movement| {
+                i64::try_from(movement.step)
+                    .unwrap_or(i64::MAX)
+                    .saturating_add(self.offset)
+                    <= tick
+            }) {
+                held = movement.direction;
+            }
+            pose = step(pose, held);
+        }
+        pose
     }
 }
 
@@ -157,22 +204,60 @@ impl ClientSync {
             self.request_recovery(now);
             return;
         }
-        let Some(mut motion) = self.next_local_motion(catalog, &snapshot) else {
+        let Some((baseline, still)) = self.next_baseline(catalog, &snapshot) else {
             self.request_recovery(now);
             return;
         };
         self.resolved_by_view = snapshot.last_resolved_client_seq;
         self.outstanding.retain(|seq| *seq > self.resolved_by_view);
         let covered = snapshot.last_applied_move_seq.max(self.resolved_by_view);
+        // The newest retired sample is the direction the authority now holds, and when it
+        // left tells how far its ticks run from the local steps.
+        if let Some(retired) = self
+            .pending_moves
+            .iter()
+            .rev()
+            .find(|movement| movement.seq <= covered)
+        {
+            self.held = retired.direction;
+            if retired.seq <= snapshot.last_applied_move_seq {
+                self.lead.observe(
+                    i64::try_from(snapshot.server_tick).unwrap_or(i64::MAX)
+                        - i64::try_from(retired.step).unwrap_or(i64::MAX),
+                );
+            }
+        }
         self.pending_moves.retain(|movement| movement.seq > covered);
-        if let Some((geometry, profile)) = self.movement_context(catalog) {
+        self.baseline_tick = snapshot.server_tick;
+        self.still = still;
+        if let Some((_, profile)) = self.movement_context(catalog) {
             let local = progress.region().map_or(0, |begin| begin.self_entity_id);
             self.contacts
                 .rebuild(catalog, &snapshot.rows, local, profile.half_extent_cm());
-            motion.replay(&self.pending_moves, geometry, profile, &mut self.contacts);
         }
-        if let Some(previous) = &self.motion {
-            motion.reconcile(previous, now);
+        let pose = self.replayed(catalog, baseline);
+        let motion = match self.motion {
+            Some(mut motion) => {
+                let before = motion.predicted.position;
+                motion.baseline = baseline;
+                motion.correct(pose, now);
+                if pose.position != before {
+                    self.stats.corrections += 1;
+                    self.stats.correction_cm = ((pose.position.x_cm - before.x_cm) as f32)
+                        .hypot((pose.position.z_cm - before.z_cm) as f32);
+                }
+                motion
+            }
+            None => {
+                let mut motion = LocalMotion::resting(baseline);
+                motion.predicted = pose;
+                motion.begin_step();
+                motion
+            }
+        };
+        self.stats.snapshots += 1;
+        if let Some(last) = self.last_snapshot_at {
+            self.stats.snapshot_gap_ms = now.saturating_sub(last).as_secs_f32() * 1000.0;
         }
         self.view = progress;
         self.motion = Some(motion);
@@ -190,11 +275,9 @@ impl ClientSync {
         self.last_snapshot_at = Some(now);
     }
 
-    pub(super) fn next_local_motion(
-        &self,
-        catalog: &Catalog,
-        snapshot: &Snapshot,
-    ) -> Option<LocalMotion> {
+    /// The local row of a view as a walkable baseline, and whether the authority keeps the
+    /// character in place: it does not integrate a climbing or a fallen body.
+    fn next_baseline(&self, catalog: &Catalog, snapshot: &Snapshot) -> Option<(MovePose, bool)> {
         let begin = self.view.region()?;
         let local = snapshot
             .rows
@@ -210,18 +293,63 @@ impl ClientSync {
             position: Position::new(local.x_cm, local.z_cm),
             facing: decode_facing(local.facing)?,
         };
+        let still = local.hp == 0
+            || local.life != EntityLife::Live
+            || matches!(local.action, ACTION_MOUNTING | ACTION_DISMOUNTING);
         geometry
             .is_walkable(baseline.position, profile.half_extent_cm())
-            .then_some(LocalMotion {
-                baseline,
-                predicted: baseline,
-                shown_from: (baseline.position.x_cm as f32, baseline.position.z_cm as f32),
-                stepped_at: Duration::ZERO,
-                glide_ticks: 1.0,
-                travel: PresentedTravel::default(),
-                travel_from: 0.0,
-                travel_started: Duration::ZERO,
-            })
+            .then_some((baseline, still))
+    }
+
+    /// Where the authority is expected to have the local character once the newest local
+    /// step has reached it (C009-I04).
+    pub(super) fn replayed(&mut self, catalog: &Catalog, baseline: MovePose) -> MovePose {
+        if self.still {
+            return baseline;
+        }
+        let Some((geometry, profile)) = self.movement_context(catalog) else {
+            return baseline;
+        };
+        let offset = self.lead.offset();
+        let timeline = Timeline {
+            moves: &self.pending_moves,
+            held: self.held,
+            ticks: offset.map(|offset| {
+                (
+                    self.baseline_tick,
+                    i64::try_from(self.step)
+                        .unwrap_or(i64::MAX)
+                        .saturating_add(offset),
+                )
+            }),
+            offset: offset.unwrap_or(0),
+        };
+        timeline.replay(baseline, geometry, profile, &mut self.contacts)
+    }
+
+    /// Open the next local fixed prediction step: the held direction runs one tick further
+    /// whether or not this step samples a new one (C009-I04).
+    pub(in crate::game) fn begin_step(&mut self, catalog: &Catalog) {
+        self.step += 1;
+        let Some(baseline) = self.motion.as_ref().map(|motion| motion.baseline) else {
+            return;
+        };
+        let pose = self.replayed(catalog, baseline);
+        if let Some(motion) = &mut self.motion {
+            motion.begin_step();
+            motion.advance(pose);
+        }
+    }
+
+    /// Replay after the journal lost a sample and keep the picture continuous (C009-I05).
+    pub(super) fn reconcile(&mut self, catalog: &Catalog, now: Duration) {
+        let Some(baseline) = self.motion.as_ref().map(|motion| motion.baseline) else {
+            return;
+        };
+        let pose = self.replayed(catalog, baseline);
+        if let Some(motion) = &mut self.motion {
+            motion.correct(pose, now);
+        }
     }
 
     pub(in crate::game) fn local_row(&self) -> Option<EntityRow> {

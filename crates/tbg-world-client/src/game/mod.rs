@@ -266,6 +266,20 @@ pub(in crate::game) struct Session {
     pub sync: ClientSync,
 }
 
+impl Session {
+    /// The session clock at the instant Bevy stamped the current frame. Receiving, stepping
+    /// and presenting all read this one value: a clock sampled where each system happens to
+    /// run moves by the work done before it and shows up as uneven motion.
+    pub(in crate::game) fn frame_time(&self, time: &Time<Real>) -> std::time::Duration {
+        #[cfg(not(target_arch = "wasm32"))]
+        if let Some(at) = time.last_update() {
+            return at.saturating_duration_since(self.clock);
+        }
+        let _ = time;
+        self.clock.elapsed()
+    }
+}
+
 #[derive(Default)]
 pub(super) struct Link(pub Option<Connection>);
 

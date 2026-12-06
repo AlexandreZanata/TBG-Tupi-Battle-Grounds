@@ -22,12 +22,15 @@ pub(super) fn send_movement(
     bodies: Res<bodies::Bodies>,
     catalog: Res<GameCatalog>,
     mut link: NonSendMut<Link>,
+    time: Res<Time<Real>>,
 ) {
     let Some(connection) = link.0.as_mut() else {
         return;
     };
     let focused = window.single().is_ok_and(|window| window.focused);
-    let now = session.clock.elapsed();
+    let now = session.frame_time(&time);
+    // One fixed update is one local prediction step, sampled or not (C009-I04).
+    session.sync.begin_step(&catalog.0);
     let keyed = look.steering(input::direction(&keys, focused && !settings.open));
     if keyed != (0, 0) && !matches!(orders.order, orders::Order::Engage(_)) {
         orders.cancel();
@@ -41,10 +44,12 @@ pub(super) fn send_movement(
         None if due => Some(orders.steering(&session.sync, &catalog, &bodies)),
         None => None,
     };
-    if let Some((x, z)) = steer
-        && let Some(movement) = session.sync.prepare_movement(x, z, now)
-    {
-        send(&mut session.sync, &catalog.0, connection, &movement, now);
+    if let Some((x, z)) = steer {
+        match session.sync.prepare_movement(x, z, now) {
+            Some(movement) => send(&mut session.sync, &catalog.0, connection, &movement, now),
+            None if (x, z) != (0, 0) => session.sync.note_gated_move(),
+            None => {}
+        }
     }
     if matches!(session.sync.status(), ClientStatus::Closed(_)) {
         link.0 = None;

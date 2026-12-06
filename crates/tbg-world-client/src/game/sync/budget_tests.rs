@@ -160,6 +160,7 @@ fn run(strikes: Strikes, flip_aim: bool) -> Server {
     let mut sync = start(&catalog, &rows);
     sync.select_target(&catalog, ms(0));
     let mut server = Server::new(strikes);
+    let mut steps = 0;
     for t in 0..RUN_MS {
         while server.outbox.front().is_some_and(|(at, _)| *at <= t) {
             let (_, message) = server.outbox.pop_front().unwrap();
@@ -183,9 +184,14 @@ fn run(strikes: Strikes, flip_aim: bool) -> Server {
                 server.arriving.push_back((t + LATENCY_MS, message));
             }
         };
-        if sync.movement_due(now) {
-            let steer = sync.prepare_movement(0, 0, now);
-            send(&mut sync, steer);
+        // Fixed updates run inside a frame: one prediction step per 50 ms crossed.
+        while steps < t / 50 {
+            steps += 1;
+            sync.begin_step(&catalog);
+            if sync.movement_due(now) {
+                let steer = sync.prepare_movement(0, 0, now);
+                send(&mut sync, steer);
+            }
         }
         if sync.attack_ready() {
             let strike = sync.prepare_attack(now);

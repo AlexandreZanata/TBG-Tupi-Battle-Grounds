@@ -49,6 +49,9 @@ impl ClientSync {
         self.player_identities = None;
         self.pending_moves.clear();
         self.last_sample_step = None;
+        self.held = tbg_world_core::Direction::NEUTRAL;
+        self.lead = Default::default();
+        self.still = false;
         self.motion = None;
         self.tracks.clear();
         self.anchor = None;
@@ -85,12 +88,12 @@ impl ClientSync {
         self.passage = Some(notice);
         self.passage_notice_seq = self.passage_notice_seq.wrapping_add(1);
         if notice.phase == TransferPhase::Pending {
+            // The authority fenced the character and dropped its held direction.
             self.pending_moves.clear();
+            self.held = tbg_world_core::Direction::NEUTRAL;
             if let Some(motion) = &mut self.motion {
-                let previous = *motion;
-                motion.predicted = motion.baseline;
-                motion.reconcile(&previous, now);
-                motion.stop_stride(now);
+                motion.correct(motion.baseline, now);
+                motion.stop_stride();
             }
         }
         Ok(())
@@ -163,15 +166,12 @@ impl ClientSync {
             let pending = self.pending_moves.len();
             self.pending_moves
                 .retain(|movement| movement.seq != result.client_seq);
-            if self.pending_moves.len() != pending
-                && let (Some((geometry, profile)), Some(motion)) =
-                    (self.movement_context(catalog), self.motion.as_mut())
-            {
-                let previous = *motion;
-                motion.replay(&self.pending_moves, geometry, profile, &mut self.contacts);
-                motion.reconcile(&previous, now);
-                if self.pending_moves.is_empty() {
-                    motion.stop_stride(now);
+            if self.pending_moves.len() != pending {
+                self.reconcile(catalog, now);
+                if self.pending_moves.is_empty()
+                    && let Some(motion) = &mut self.motion
+                {
+                    motion.stop_stride();
                 }
             }
         }
