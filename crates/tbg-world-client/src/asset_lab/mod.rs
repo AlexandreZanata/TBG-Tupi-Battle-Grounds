@@ -10,6 +10,7 @@ pub mod look;
 mod overlay;
 mod panel;
 mod subject;
+pub mod wear;
 
 use std::path::PathBuf;
 
@@ -20,7 +21,7 @@ use crate::assets::AssetId;
 
 /// Instance counts offered by the lab. Counts above the interactive ceiling
 /// need `--allow-large-scenario` because they are capacity runs (AF09).
-pub const SCENARIOS: [usize; 7] = [1, 10, 25, 50, 100, 200, 500];
+pub const SCENARIOS: [usize; 8] = [1, 10, 25, 50, 100, 200, 300, 500];
 pub const INTERACTIVE_CEILING: usize = 50;
 
 /// Launch options parsed from the command line.
@@ -75,6 +76,10 @@ pub struct LabOptions {
     pub timeline: Option<String>,
     /// ADR-0047: the recipe the parametric family's instances wear.
     pub look: Option<look::LabLook>,
+    /// ADR-0056: the pieces they wear over it.
+    pub wear: Option<wear::LabWear>,
+    /// The graphics profile whose texture filtering the lab applies (`--detail`).
+    pub(crate) detail: Option<crate::game::settings::quality::Detail>,
 }
 
 impl Default for LabOptions {
@@ -110,7 +115,25 @@ impl Default for LabOptions {
             trace_frames: false,
             timeline: None,
             look: None,
+            wear: None,
+            detail: None,
         }
+    }
+}
+
+impl LabOptions {
+    /// `--detail low|medium|high|ultra`: the graphics profile the lab runs under. Only the
+    /// profile's texture filtering reaches a lab subject; world dressing and atmosphere do not.
+    pub fn set_detail(&mut self, text: &str) -> Result<(), String> {
+        use crate::game::settings::quality::Detail;
+        self.detail = Some(match text {
+            "low" => Detail::Low,
+            "medium" => Detail::Medium,
+            "high" => Detail::High,
+            "ultra" => Detail::Ultra,
+            _ => return Err("--detail expects low, medium, high or ultra".to_owned()),
+        });
+        Ok(())
     }
 }
 
@@ -129,6 +152,11 @@ impl Plugin for AssetLabPlugin {
         }
         if self.options.show_volumes {
             crate::game::lab_volumes::install(app);
+        }
+        if let Some(detail) = self.options.detail {
+            let mut settings = crate::game::settings::SettingsState::default();
+            settings.detail = detail;
+            app.insert_resource(settings);
         }
         app.insert_resource(self.options.clone())
             .insert_resource(subject::LabState::from_options(&self.options))

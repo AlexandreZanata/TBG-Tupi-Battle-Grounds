@@ -26,6 +26,7 @@ owns view membership. [C007](C007-wire-protocol.md) owns wire representation.
 | Reliable `RegionBegin` | Establishes a newly authorized `RegionEpoch`, local entity handle and fresh view sequence domain. The next applicable full snapshot initializes the baseline. |
 | Full snapshot | Supplies the epoch, monotonic view sequence, server tick, complete public AOI entity rows, `lastAppliedMoveSeq` for this epoch, and the session's `lastResolvedClientSeq`. Resolve entity handles with their lifetime generation under [C003](C003-identity-and-authority.md). |
 | Reliable `IntentResult` | Correlates terminal acceptance or rejection with the client sequence in the active session. A receipt alone does not supply a position or a replacement baseline. |
+| `ClimateSync` | Reconstructs the virtual clock and the bounded weather forecast for the current world and region epoch. [C029](C029-living-skies.md) owns its sampling, validation and presentation rules. |
 | Local input and presentation clock | Produce intentions and client-only rendering samples. Render cadence is independent of [fixed simulation ticks](C004-simulation-and-time.md). |
 
 Outputs are a complete projected entity set, local speculative movement and

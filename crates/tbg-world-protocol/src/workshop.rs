@@ -2,12 +2,14 @@
 //! the player's quantities, the next operation revision and private receipts) and the
 //! bounded crafting requests that name it. ECO04 (1.17) adds individual weapons: weapon
 //! recipes with their profile, and upgrades and repairs of one carried instance. ECO05
-//! (1.18) adds saddle and armor recipes and the mount artisan's services on owned gear.
+//! (1.18) adds saddle and armor recipes and the mount artisan's services on owned gear;
+//! ADR-0056 (1.21) adds the explorer's wear recipes and services on worn and bagged pieces.
 use crate::{
     WireError,
     armory::{self, ServiceQuote, WeaponCard, WeaponOffer, WeaponStats},
     codec::{Reader, Writer},
     gear::{self, GearCard, GearMods},
+    outfit::{self, WearCard, WearMods},
 };
 
 /// Most gear pieces quoted at the mount artisan in one view (ECO05). ponytail: the active
@@ -15,6 +17,9 @@ use crate::{
 pub const MAX_GEAR_OFFERS: usize = 8;
 /// Most coats one gear recipe lists as fitting.
 pub const MAX_GEAR_FITS: usize = 8;
+/// Most wearables quoted at the outfitter in one view (ADR-0056). ponytail: worn pieces come
+/// first, then the bag by slot; page the offers if players hoard clothing.
+pub const MAX_WEAR_OFFERS: usize = 20;
 
 /// A saddle or armor recipe's piece: its slot, modifiers and the dinosaurs it fits.
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -34,9 +39,20 @@ pub struct GearOffer {
     pub upgraded: Option<GearMods>,
     pub repair: Option<ServiceQuote>,
 }
+
+/// A worn or bagged wearable at the outfitter with what each service would do now;
+/// `upgraded` is its bonuses after the next level.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct WearOffer {
+    pub card: WearCard,
+    pub upgrade: Option<ServiceQuote>,
+    pub upgraded: Option<WearMods>,
+    pub repair: Option<ServiceQuote>,
+}
 use serde::{Deserialize, Serialize};
 
-pub const MAX_WORKSHOP_RECIPES: usize = 24;
+/// 32 from 1.21, for the outfitter's catalog (ADR-0056).
+pub const MAX_WORKSHOP_RECIPES: usize = 32;
 pub const MAX_WORKSHOP_INPUTS: usize = 4;
 pub const MAX_WORKSHOP_STOCK: usize = 48;
 pub const MAX_WORKSHOP_HISTORY: usize = 8;
@@ -116,7 +132,8 @@ pub struct CraftGood {
     pub quantity: u16,
 }
 
-/// 1 refinement, 2 components, 3 weapons, 4 saddles, 5 armor, 6 consumables (1.19); status 0 available,
+/// 1 refinement, 2 components, 3 weapons, 4 saddles, 5 armor, 6 consumables (1.19), 7 explorer
+/// wear (1.21); status 0 available,
 /// 1 awaiting a source, 2 disabled. A weapon recipe carries the model's profile, a gear
 /// recipe its piece.
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -130,6 +147,8 @@ pub struct CraftRecipe {
     pub max_durability: u16,
     /// ECO05: a saddle or armor recipe's piece.
     pub gear: Option<GearRecipe>,
+    /// ADR-0056: a wear recipe's piece bonuses as made.
+    pub wear: Option<WearMods>,
 }
 
 /// `CraftReceipt::operation`.
@@ -153,6 +172,8 @@ pub struct CraftReceipt {
     pub weapon: Option<WeaponCard>,
     /// ECO05: the saddle or armor piece made or serviced, as it is now.
     pub gear: Option<GearCard>,
+    /// ADR-0056: the wearable made or serviced, as it is now.
+    pub wear: Option<WearCard>,
 }
 
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -174,6 +195,8 @@ pub struct CraftView {
     pub services: Vec<WeaponOffer>,
     /// ECO05: the owner's gear (bag, vault, installed) with quotes at the mount artisan.
     pub gear_services: Vec<GearOffer>,
+    /// ADR-0056: the explorer's worn and bagged wearables with quotes at the outfitter.
+    pub wear_services: Vec<WearOffer>,
     /// Unreserved bag quantities of every item the recipes use or make.
     pub stock: Vec<CraftGood>,
     pub result: CraftResult,
@@ -212,7 +235,11 @@ fn receipt_ok(r: &CraftReceipt) -> bool {
         && r.operation <= REPAIR_OPERATION
         && r.weapon.as_ref().is_none_or(armory::card_ok)
         && r.gear.as_ref().is_none_or(gear::card_ok)
-        && !(r.weapon.is_some() && r.gear.is_some())
+        && r.wear.as_ref().is_none_or(outfit::card_ok)
+        && usize::from(r.weapon.is_some())
+            + usize::from(r.gear.is_some())
+            + usize::from(r.wear.is_some())
+            <= 1
 }
 
 fn gear_recipe_ok(g: &GearRecipe) -> bool {
@@ -222,7 +249,7 @@ fn gear_recipe_ok(g: &GearRecipe) -> bool {
 }
 
 fn recipe_ok(r: &CraftRecipe) -> bool {
-    (1..=6).contains(&r.category)
+    (1..=7).contains(&r.category)
         && r.status <= 2
         && key(&r.output.item_id)
         && r.output.quantity > 0
@@ -230,8 +257,17 @@ fn recipe_ok(r: &CraftRecipe) -> bool {
         && goods_ok(&r.inputs, true)
         && (r.category == 3) == r.stats.is_some()
         && matches!(r.category, 4 | 5) == r.gear.is_some()
-        && (3..=5).contains(&r.category) == (r.max_durability > 0)
+        && (r.category == 7) == r.wear.is_some()
+        && matches!(r.category, 3..=5 | 7) == (r.max_durability > 0)
         && r.gear.as_ref().is_none_or(gear_recipe_ok)
+        && r.wear.is_none_or(|m| m.bag <= outfit::MAX_WEAR_BAG)
+}
+
+fn wear_offer_ok(o: &WearOffer) -> bool {
+    outfit::card_ok(&o.card)
+        && o.upgrade.as_ref().is_none_or(armory::quote_ok)
+        && o.repair.as_ref().is_none_or(armory::quote_ok)
+        && o.upgrade.is_some() == o.upgraded.is_some()
 }
 
 fn offer_ok(o: &GearOffer) -> bool {
@@ -264,10 +300,23 @@ impl CraftView {
             && self.gear_services.len() <= MAX_GEAR_OFFERS
             && self.gear_services.iter().all(offer_ok)
             && (!self.station.is_empty() || self.gear_services.is_empty())
-            // A station services weapons or mount gear, never both, and a history page carries
-            // no gear offers (the client keeps the last ones), so either fits one frame.
-            && (self.services.is_empty() || self.gear_services.is_empty())
+            && self.wear_services.len() <= MAX_WEAR_OFFERS
+            && self.wear_services.iter().all(wear_offer_ok)
+            && (!self.station.is_empty() || self.wear_services.is_empty())
+            // A station services weapons, mount gear or wear, never two of them, and a history
+            // page carries no gear or wear offers (the client keeps the last ones), so either
+            // fits one frame.
+            && [
+                self.services.is_empty(),
+                self.gear_services.is_empty(),
+                self.wear_services.is_empty(),
+            ]
+            .iter()
+            .filter(|empty| !**empty)
+            .count()
+                <= 1
             && (self.history.is_empty() || self.gear_services.is_empty())
+            && (self.history.is_empty() || self.wear_services.is_empty())
             && self.stock.iter().all(|g| key(&g.item_id))
             && self.receipt.as_ref().is_none_or(receipt_ok)
             && self.history.iter().all(receipt_ok);
@@ -304,6 +353,7 @@ impl CraftView {
                 gear::mods(w, g.mods)?;
                 w.append(&g.fits)?;
             }
+            w.append(&r.wear.map(|m| (m.hp, m.defense, m.speed_bps, m.bag)))?;
         }
         goods(w, &self.stock)?;
         armory::offers(w, &self.services)?;
@@ -312,6 +362,13 @@ impl CraftView {
             gear::card(w, &o.card)?;
             armory::quote(w, o.upgrade.as_ref())?;
             w.append(&o.upgraded.map(|m| (m.hp, m.damage, m.defense, m.speed_bps)))?;
+            armory::quote(w, o.repair.as_ref())?;
+        }
+        w.append(&(self.wear_services.len() as u8))?;
+        for o in &self.wear_services {
+            outfit::card(w, &o.card)?;
+            armory::quote(w, o.upgrade.as_ref())?;
+            w.append(&o.upgraded.map(|m| (m.hp, m.defense, m.speed_bps, m.bag)))?;
             armory::quote(w, o.repair.as_ref())?;
         }
         w.append(&(u8::from(self.receipt.is_some()), self.history.len() as u8))?;
@@ -327,6 +384,10 @@ impl CraftView {
             w.append(&u8::from(r.gear.is_some()))?;
             if let Some(card) = &r.gear {
                 gear::card(w, card)?;
+            }
+            w.append(&u8::from(r.wear.is_some()))?;
+            if let Some(card) = &r.wear {
+                outfit::card(w, card)?;
             }
         }
         Ok(())
@@ -362,11 +423,13 @@ impl CraftView {
                 output: read_good(r)?,
                 inputs: read_goods(r, MAX_WORKSHOP_INPUTS)?,
                 gear: read_gear_recipe(r)?,
+                wear: read_wear_mods(r)?,
             });
         }
         let stock = read_goods(r, MAX_WORKSHOP_STOCK)?;
         let services = armory::read_offers(r)?;
         let gear_services = read_gear_offers(r)?;
+        let wear_services = read_wear_offers(r)?;
         let (present, count): (u8, u8) = r.take()?;
         if present > 1 || usize::from(count) > MAX_WORKSHOP_HISTORY {
             return Err(WireError::InvalidCount);
@@ -388,6 +451,7 @@ impl CraftView {
             recipes,
             services,
             gear_services,
+            wear_services,
             stock,
             result,
             receipt,
@@ -465,6 +529,33 @@ fn read_gear_offers(r: &mut Reader<'_>) -> Result<Vec<GearOffer>, WireError> {
         .collect()
 }
 
+fn read_wear_mods(r: &mut Reader<'_>) -> Result<Option<WearMods>, WireError> {
+    let mods: Option<(i16, i16, i16, u8)> = r.take()?;
+    Ok(mods.map(|(hp, defense, speed_bps, bag)| WearMods {
+        hp,
+        defense,
+        speed_bps,
+        bag,
+    }))
+}
+
+fn read_wear_offers(r: &mut Reader<'_>) -> Result<Vec<WearOffer>, WireError> {
+    let count = usize::from(r.take::<u8>()?);
+    if count > MAX_WEAR_OFFERS {
+        return Err(WireError::InvalidCount);
+    }
+    (0..count)
+        .map(|_| {
+            Ok(WearOffer {
+                card: outfit::read_card(r)?,
+                upgrade: armory::read_quote(r)?,
+                upgraded: read_wear_mods(r)?,
+                repair: armory::read_quote(r)?,
+            })
+        })
+        .collect()
+}
+
 fn read_receipt(r: &mut Reader<'_>) -> Result<CraftReceipt, WireError> {
     let (revision, batch, coins, unix_seconds, operation) = r.take()?;
     let station = r.take()?;
@@ -480,6 +571,11 @@ fn read_receipt(r: &mut Reader<'_>) -> Result<CraftReceipt, WireError> {
         1 => Some(gear::read_card(r)?),
         _ => return Err(WireError::InvalidCount),
     };
+    let wear = match r.take::<u8>()? {
+        0 => None,
+        1 => Some(outfit::read_card(r)?),
+        _ => return Err(WireError::InvalidCount),
+    };
     Ok(CraftReceipt {
         revision,
         batch,
@@ -491,5 +587,6 @@ fn read_receipt(r: &mut Reader<'_>) -> Result<CraftReceipt, WireError> {
         consumed,
         weapon,
         gear,
+        wear,
     })
 }

@@ -28,8 +28,8 @@ fn every_counter_can_be_reached_mounted_from_the_plaza() {
     let grid = NavGrid::build(city, clearance);
     let plaza = city.default_spawn_position();
     // ADR-0050 adds the Frontier Tannery and the Fiber Workshop to the 16 counters; ADR-0051
-    // adds the Grand Frontier Ranch.
-    assert_eq!(city.settlement_services().len(), 19);
+    // adds the Grand Frontier Ranch; ADR-0056 adds Explorer's Outfitter and Ancestral Armoury.
+    assert_eq!(city.settlement_services().len(), 21);
     for service in city.settlement_services() {
         let counter = city.settlement_place(service).unwrap().position();
         assert_eq!(

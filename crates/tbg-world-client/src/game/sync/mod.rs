@@ -1,7 +1,10 @@
 //! Ordered view application, local prediction, and delayed remote projection.
 
 mod appearance_book;
+mod attire_book;
 mod budget;
+mod climate;
+mod climate_clock;
 mod contact;
 mod inbound;
 mod intents;
@@ -14,11 +17,17 @@ mod types;
 #[cfg(test)]
 mod budget_tests;
 #[cfg(test)]
+mod climate_tests;
+#[cfg(test)]
+mod crowd_bench;
+#[cfg(test)]
 mod life_tests;
 #[cfg(test)]
 pub(super) mod tests;
 
 pub(crate) use appearance_book::AppearanceBook;
+pub(crate) use attire_book::AttireBook;
+pub(super) use climate::ClimateFrame;
 pub(super) use types::{
     ACTION_DISMOUNTING, ACTION_DUAL_ATTACK, ACTION_MOUNTING, ACTION_RELOAD, ACTION_SHOOT,
     decode_facing,
@@ -41,6 +50,7 @@ use tbg_world_protocol::{
 
 use super::{ClientStatus, GameFrame, RenderEntity};
 use budget::SendBudget;
+use climate::ClientClimate;
 use playback::PlaybackClock;
 use prediction::LocalMotion;
 use remote::RemoteTrack;
@@ -49,6 +59,7 @@ use types::{EntityKey, PendingMove, SyncError, VIEW_DEADLINE};
 pub(super) struct ClientSync {
     status: ClientStatus,
     view: ClientView,
+    player_identities: Option<std::sync::Arc<tbg_world_protocol::PlayerIdentities>>,
     sequence: ClientSequence,
     last_receipt: u64,
     resolved_by_view: u64,
@@ -60,6 +71,7 @@ pub(super) struct ClientSync {
     contacts: contact::ContactField,
     tracks: BTreeMap<EntityKey, RemoteTrack>,
     anchor: Option<PlaybackClock>,
+    climate: ClientClimate,
     server_tick: Option<u64>,
     not_ready_since: Option<Duration>,
     last_snapshot_at: Option<Duration>,
@@ -82,6 +94,11 @@ pub(super) struct ClientSync {
     last_gear: Option<u64>,
     gear_result: Option<tbg_world_protocol::ResultCode>,
     gear: Option<std::sync::Arc<tbg_world_protocol::GearView>>,
+    /// ADR-0055: cosmetic mount customization view, result code, and public AOI styles.
+    last_customization: Option<u64>,
+    customization_result: Option<tbg_world_protocol::ResultCode>,
+    mount_customization: Option<std::sync::Arc<tbg_world_protocol::MountCustomizationView>>,
+    mount_styles: BTreeMap<EntityKey, (u16, u16)>,
     /// ADR-0052: the latest ranch request, its result code, the buyer's private view and the
     /// public stock board the authority pushes inside the ranch's region.
     last_ranch: Option<u64>,
@@ -112,6 +129,13 @@ pub(super) struct ClientSync {
     individuals: Vec<tbg_world_protocol::MountInstanceRow>,
     /// ADR-0047: custom looks for this region epoch; a new connection starts empty.
     appearances: AppearanceBook,
+    /// ADR-0056: worn pieces of the explorers in view, for the same epoch.
+    attires: AttireBook,
+    /// ADR-0056: the latest outfit request, its result code and the owner's outfit view (also
+    /// pushed after the outfitter changes a piece and when the session attaches).
+    last_outfit: Option<u64>,
+    outfit_result: Option<tbg_world_protocol::ResultCode>,
+    outfit: Option<std::sync::Arc<tbg_world_protocol::OutfitView>>,
 }
 
 impl Default for ClientSync {
@@ -125,6 +149,7 @@ impl ClientSync {
         Self {
             status: ClientStatus::Connecting,
             view: ClientView::default(),
+            player_identities: None,
             sequence: ClientSequence::new(),
             last_receipt: 0,
             resolved_by_view: 0,
@@ -135,6 +160,7 @@ impl ClientSync {
             contacts: contact::ContactField::default(),
             tracks: BTreeMap::new(),
             anchor: None,
+            climate: ClientClimate::default(),
             server_tick: None,
             not_ready_since: None,
             last_snapshot_at: None,
@@ -154,6 +180,10 @@ impl ClientSync {
             last_gear: None,
             gear_result: None,
             gear: None,
+            last_customization: None,
+            customization_result: None,
+            mount_customization: None,
+            mount_styles: BTreeMap::new(),
             last_ranch: None,
             ranch_result: None,
             ranch: None,
@@ -176,6 +206,10 @@ impl ClientSync {
             stable: Vec::new(),
             individuals: Vec::new(),
             appearances: AppearanceBook::default(),
+            attires: AttireBook::default(),
+            last_outfit: None,
+            outfit_result: None,
+            outfit: None,
         }
     }
 
@@ -219,12 +253,23 @@ impl ClientSync {
         match message {
             ServerMsg::Welcome(welcome) if matches!(self.status, ClientStatus::Connecting) => {
                 self.wallet = Some((welcome.wallet_balance, welcome.wallet_revision));
+                self.climate.enter_world(welcome.world_id);
                 self.status = ClientStatus::AwaitingRegion;
                 self.not_ready_since = Some(now);
             }
             ServerMsg::Welcome(_) => return Err(SyncError::UnexpectedControl),
             ServerMsg::RegionBegin(begin) => self.begin(catalog, begin, now)?,
             ServerMsg::Snapshot(snapshot) => self.snapshot(catalog, snapshot, now),
+            ServerMsg::PlayerIdentities(identities) => {
+                if self
+                    .view
+                    .region()
+                    .is_some_and(|region| region.region_epoch == identities.epoch)
+                {
+                    self.player_identities = Some(std::sync::Arc::new(identities));
+                }
+            }
+            ServerMsg::ClimateSync(sync) => self.climate.receive(self.view.region(), sync, now),
             ServerMsg::IntentResult(result) => self.receipt(catalog, result, now)?,
             ServerMsg::TransferNotice(notice) => self.passage_notice(catalog, notice, now)?,
             ServerMsg::Forage(mut view) => {
@@ -309,6 +354,25 @@ impl ClientSync {
                     self.gear = Some(std::sync::Arc::new(view));
                 }
             }
+            ServerMsg::MountCustomization(view) => {
+                self.mount_customization = Some(std::sync::Arc::new(view));
+            }
+            ServerMsg::MountStyles(styles) => {
+                if self
+                    .view
+                    .region()
+                    .is_some_and(|r| r.region_epoch == styles.region_epoch)
+                {
+                    for row in styles.rows {
+                        let key = (row.entity_id, row.entity_generation);
+                        if (row.skin, row.saddle_skin) == (0, 0) {
+                            self.mount_styles.remove(&key);
+                        } else {
+                            self.mount_styles.insert(key, (row.skin, row.saddle_skin));
+                        }
+                    }
+                }
+            }
             ServerMsg::Ranch(view) => {
                 if self
                     .view
@@ -347,6 +411,13 @@ impl ClientSync {
                 self.appearances
                     .record(catalog, notice, |key| tracks.contains_key(key));
             }
+            ServerMsg::Attire(notice) => {
+                let tracks = &self.tracks;
+                self.attires.record(&notice, |key| tracks.contains_key(key));
+            }
+            // ADR-0056: the outfit follows the character, so a pushed view is kept across
+            // regions; a request's answer replaces it.
+            ServerMsg::Outfit(view) => self.outfit = Some(std::sync::Arc::new(view)),
             ServerMsg::ProtocolError(_) => self.close("Server rejected the connection"),
         }
         Ok(())
@@ -355,6 +426,11 @@ impl ClientSync {
     /// ADR-0047: the recipes behind rows that show the custom appearance ordinal.
     pub(in crate::game) const fn appearances(&self) -> &AppearanceBook {
         &self.appearances
+    }
+
+    /// ADR-0056: what the explorers in view wear.
+    pub(in crate::game) const fn attires(&self) -> &AttireBook {
+        &self.attires
     }
 
     pub(super) fn local_position(&self) -> Option<Position> {
@@ -556,7 +632,9 @@ impl ClientSync {
         GameFrame {
             region_id: region.and_then(|begin| RegionId::new(begin.region_id)),
             epoch: region.map_or(0, |begin| begin.region_epoch),
+            climate: self.climate.sample(now),
             entities,
+            player_identities: self.player_identities.clone(),
             status: self.status,
             server_tick: self.server_tick,
             interpolation_underrun: matches!(self.status, ClientStatus::Active)
@@ -574,9 +652,14 @@ impl ClientSync {
             workshop_result: self.craft_result,
             gear: self.gear.clone(),
             gear_result: self.gear_result,
+            mount_customization: self.mount_customization.clone(),
+            customization_result: self.customization_result,
+            mount_styles: self.mount_styles.clone(),
             ranch: self.ranch.clone(),
             ranch_result: self.ranch_result,
             ranch_board: self.ranch_board.clone(),
+            outfit: self.outfit.clone(),
+            outfit_result: self.outfit_result,
             arsenal: self.arsenal.clone(),
             life: self.life.clone(),
             wanted: self.wanted.clone(),
@@ -636,7 +719,12 @@ impl ClientSync {
         });
         let profile = if on_foot {
             let rider = mount.rider();
-            MoveProfile::new(rider.step_cm(), rider.footprint_half_extent_cm())?
+            // ADR-0056: the outfit's walking step, as the authority computed it.
+            let step = self
+                .outfit
+                .as_ref()
+                .map_or(rider.step_cm(), |view| i32::from(view.step_cm));
+            MoveProfile::new(step, rider.footprint_half_extent_cm())?
         } else if let Some(stable) = row
             .and_then(|r| catalog.definition_id(r.content_ref))
             .filter(|id| id.kind == DefinitionKind::Mount)

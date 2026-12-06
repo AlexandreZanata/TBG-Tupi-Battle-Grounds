@@ -2,11 +2,13 @@
 //! (`ADR-0027`, `ADR-0028`, `ADR-0030`, `MOTION01-06`). Presentation only.
 
 mod aim;
+mod customize;
 mod equip;
 mod pose;
 mod transition;
 
 pub(super) use aim::aim_upper_body;
+pub(super) use customize::{MountStyleTarget, customize};
 pub(super) use equip::equip;
 pub(super) use pose::pose;
 
@@ -46,6 +48,8 @@ pub(super) struct Equipped {
     pub armor_visual: u8,
     /// ADR-0047: the recipe the seated human wears now.
     pub look: Option<tbg_world_core::CharacterAppearance>,
+    /// ADR-0056: the pieces the seated human wears now.
+    pub attire: crate::appearance::Attire,
 }
 
 impl Equipped {

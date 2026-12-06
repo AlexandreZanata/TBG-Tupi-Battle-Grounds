@@ -3,6 +3,7 @@
 #![forbid(unsafe_code)]
 
 pub mod appearance;
+pub mod climate;
 pub mod collision;
 mod combat;
 pub mod contact;
@@ -14,6 +15,7 @@ pub const NO_WEAPON: u8 = u8::MAX;
 mod identity;
 mod movement;
 pub mod navigation;
+mod player_identity;
 mod region;
 mod rider_aim;
 mod rng;
@@ -42,6 +44,7 @@ pub use movement::{
     Direction, Facing, MovePose, MoveProfile, Position, TICK_DURATION_MS, TICKS_PER_SECOND,
     step_movement, step_movement_with,
 };
+pub use player_identity::{PlayerIdentity, PlayerIdentityError, suggest_player_id};
 pub use region::{
     AGGRESSION_TICKS, BANDIT_CAP_TICKS, BANDIT_KILL_TICKS, BANDIT_TICKS, INITIATOR_TAG_TICKS,
     OUTSIDER_TICKS, Reputation, Standing,
@@ -59,6 +62,10 @@ pub use region::{
 pub use region::{
     DEFAULT_HUMAN_HP, HumanVitals, INCAPACITATION_WEAR_PERCENT, LifeEvent, MountHealth,
     PVE_DEATH_WEAR_PERCENT, PVP_DEATH_WEAR_PERCENT,
+};
+pub use region::{
+    MAX_WEAR_SLOTS, OutfitTotals, WEAR_DEFENSE_MAX, WEAR_HP_MAX, WEAR_SPEED_MAX_BPS,
+    WEAR_SPEED_MIN_BPS, WearModifiers, WornPiece, outfit_totals, walking_step,
 };
 pub use rider_aim::mounted_shot_in_arc;
 pub use rng::SimulationRng;

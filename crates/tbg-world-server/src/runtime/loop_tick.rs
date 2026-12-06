@@ -95,6 +95,9 @@ impl Owner {
                 }
                 next_tick += STEP;
             }
+            if drain.running() {
+                self.update_climate(Instant::now());
+            }
             tokio::task::yield_now().await;
         }
     }
@@ -159,6 +162,7 @@ impl Owner {
         self.revoke_closed(now);
         self.start_passages(now);
         self.admit_ready(now);
+        self.apply_player_identities();
         self.take_inputs();
         let staged = self.stage_inputs(now);
         let Some((results, defeats)) = self.advance_regions(&staged, due) else {

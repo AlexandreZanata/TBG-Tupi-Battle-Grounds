@@ -2,7 +2,8 @@
 //! and loot: the character's progression and bag rows, then its wallet (only when the recipe
 //! costs coins), then the receipt and the outbox event, published only after commit. A weapon
 //! recipe mints one individual instance into the bag, or the vault when the belt is full; a
-//! saddle or armor recipe mints one into a free bag slot (ECO05).
+//! saddle or armor recipe mints one into a free bag slot (ECO05), and so does a wear recipe
+//! (ADR-0056).
 use super::{Request, armory, goods, plan::Plan};
 use crate::persistence::{StorageError, statement_failure, uuid_text};
 use sha2::{Digest, Sha256};
@@ -73,6 +74,8 @@ pub(super) struct Entry<'a> {
     pub cost: i64,
     /// `craft`, `upgrade` or `repair`.
     pub operation: &'static str,
+    /// The item made or serviced (a family service names no output of its own).
+    pub output: &'a str,
     /// ECO04: the weapon made or serviced and its upgrade level and durability afterwards.
     pub weapon: Option<(String, i16, i32)>,
 }
@@ -111,7 +114,7 @@ pub(super) async fn record(
             &op,
             &who,
             &entry.recipe.id,
-            &entry.recipe.output_item_id,
+            &entry.output,
             &made,
             &entry.cost,
             &revision,
@@ -134,7 +137,7 @@ pub(super) async fn record(
     // Quests, achievements and profession progress consume this after the commit, once.
     let event = serde_json::json!({
         "world": 1, "character": who, "revision": revision, "station": station.id,
-        "recipe": entry.recipe.id, "batch": entry.batch, "output": entry.recipe.output_item_id,
+        "recipe": entry.recipe.id, "batch": entry.batch, "output": entry.output,
         "output_qty": made, "cost": entry.cost, "operation": entry.operation,
         "instance": instance, "upgrade_level": level, "durability": durability,
     });
@@ -219,6 +222,7 @@ pub(super) async fn apply(
         goods: &plan.goods,
         cost: plan.cost,
         operation: "craft",
+        output: &plan.recipe.output_item_id,
         weapon,
     };
     record(tx, req, station, &entry, (revision, operation), charged).await?;

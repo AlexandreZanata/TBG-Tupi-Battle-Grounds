@@ -221,7 +221,10 @@ pub(in crate::game) fn icon(key: &str) -> &'static str {
         "fine_cloth" => "ui/field-kit/fine_cloth.png",
         "seeds" => "ui/field-kit/seeds.png",
         "animal_feed" => "ui/field-kit/animal_feed.png",
-        _ => "ui/field-kit/unknown.png",
+        // ADR-0056: every wearable has its ART-017 icon.
+        _ => crate::appearance::wear::wear_catalog()
+            .item(key)
+            .map_or("ui/field-kit/unknown.png", |item| item.icon.as_str()),
     }
 }
 pub(super) fn recipe_title(locale: Locale, r: &Recipe) -> &str {

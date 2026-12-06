@@ -195,6 +195,34 @@ exact version check.
 [Canonical 1.12 fixtures](../../crates/tbg-world-protocol/tests/fixtures/v1_12.hex)
 pin the inherited bytes, an empty ledger and a two-mount ledger.
 
+### Version 1.26 (ADR-0053, ADR-0054)
+
+The exact wire envelope uses minor byte `26` (`0x1a`). Both peers require
+this version and the admitted catalog digest. The existing incompatible-client
+path rejects older Hello frames. (The Living Skies and Lunar Frontier fronts
+were written as 1.20 and 1.21; they ship together as 1.26 on the consolidated
+0.9.1 base, after the appearance, delta, ranch and identity minors.)
+
+Server opcode `0x98 ClimateSync` carries `world_id`, `region_id`,
+`region_epoch`, `revision` and `virtual_time_ms` as `u64` in that order,
+followed by `day_duration_ms`, `transition_elapsed_ms` and
+`transition_duration_ms` as `u32`. Two parameter records `current` and
+`target` follow. Each record carries temperature (`i16` tenths of a degree
+Celsius), then `u16` humidity, cloud cover, cloud density, precipitation,
+fog, visibility, wind bearing, sustained wind, gust, storm and wetness.
+Fractions are in permille, wind speed is in cm/s and bearing increases
+clockwise from positive Z over 65,536 values. The sample ends with
+`lunar_phase_offset_turns: u16` in one full turn of 65,536 units. The client
+advances this offset with the absolute virtual time and the catalog lunar
+period. It stays the same in each region and after restart. It contains no
+private climate seed. See [C029](C029-living-skies.md) and
+[C030](C030-lunar-frontier.md).
+The maximum canonical climate payload is 114 B, or 122 B with the eight-byte
+envelope. The climate sample has its own transport slot. Snapshot and
+reliable control bodies keep their inherited layouts.
+[Canonical 1.26 fixtures](../../crates/tbg-world-protocol/tests/fixtures/v1_26.hex)
+pin the inherited bytes, the identity frame and the climate sample.
+
 ## Invariants
 
 | Stable ID | Requirement |
@@ -340,3 +368,50 @@ drop the baseline at each `RegionBegin`. Every inherited layout matches 1.20
 with the minor version byte set to 21.
 [Canonical 1.21 fixtures](../../crates/tbg-world-protocol/tests/fixtures/v1_21.hex)
 pin the inherited bytes and a baseline with two deltas.
+
+### Version 1.27 (ADR-0055)
+
+Adds per-individual cosmetic mount customization on top of 1.26 without
+duplicating ECO05 functional equipment (`0x10` / `0x90`):
+
+- Client intent kind `0x14 MountCustomize(MountIntent)`: `mount_instance_id`
+  (`u64`, nonzero bigint), `action` (`0` Browse, `1` ApplySkin(`u16`), `2`
+  UnlockSkin(`u16`, nonzero), `3` ApplySaddleSkin(`u16`), `4` RestoreDefaults),
+  optimistic `revision` (`u64`, `0` for Browse, nonzero bigint for mutations),
+  and 16-byte `operation` (`[0; 16]` for Browse, canonical UUIDv7 for mutations).
+- Server opcode `0x99 MountCustomization`: private `MountCustomizationView`
+  carrying `client_seq`, `mount_instance_id`, `MountResult`, `MountStyle`
+  (`skin: u16`, `saddle_skin: u16`, `revision: u64`), and up to 64 strictly
+  ascending `MountSkinOption` entries (`definition`, `unlocked`, `has_token`).
+- Server opcode `0x9a MountStyles`: public AOI change-only cosmetic styles
+  carrying `region_epoch` and `1..=32` `MountStyleRow` entries in strictly
+  ascending `entity_id` order (`entity_id`, `entity_generation`, `skin`,
+  `saddle_skin`; `(0, 0)` clears a departed or reset style).
+
+Every inherited layout matches 1.26 with the minor version byte set to 27
+(`0x1b`).
+[Canonical 1.27 fixtures](../../crates/tbg-world-protocol/tests/fixtures/v1_27.hex)
+pin the inherited frames alongside `MountCustomize`, `MountCustomization`, and
+`MountStyles`.
+
+### Version 1.28 (ADR-0056)
+
+Adds human equipment, dyes, outfitter workshop wear offers, a 72-slot bag
+ceiling, and 32 KiB server non-snapshot frames on top of 1.27:
+
+- Client intent kind `0x15 Outfit`: `(revision: u64, action: OutfitAction)` to
+  inspect, wear, remove, or dye the explorer's equipment across 14 wear slots
+  (`0..=13`, dyes `0..=63`).
+- Server opcode `0x9b Outfit`: private `OutfitView` carrying the owner's worn
+  and wearable `WearCard` entries, authoritative on-foot stat totals, result
+  code, and monotonic revision.
+- Server opcode `0x9c Attire`: public `AttireNotice` outside movement snapshots
+  (`entity_id`, `entity_generation`, `revision`, and up to 14 visible
+  `(slot, visual, dye, pattern)` pieces), governed by the same per-epoch notice
+  book and per-tick cap as `0x93 Appearance`.
+
+Every inherited layout matches 1.27 with the minor version byte set to 28
+(`0x1c`).
+[Canonical 1.28 fixtures](../../crates/tbg-world-protocol/tests/fixtures/v1_28.hex)
+pin the inherited frames alongside `outfit_wear`, `attire_notice_empty`, and
+`attire_notice_max`.

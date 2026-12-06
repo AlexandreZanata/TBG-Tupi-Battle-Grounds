@@ -6,21 +6,21 @@ use bevy::{
 };
 
 use super::super::{
-    water::{self, WaterMaterial},
+    water::WaterMaterials,
     world_layout::{Layout, pond_rim_offset},
 };
 
 pub(super) fn spawn_water(
     commands: &mut Commands,
     meshes: &mut Assets<Mesh>,
-    materials: &mut Assets<WaterMaterial>,
+    materials: &WaterMaterials,
     layout: &Layout,
     root: Entity,
 ) {
     for area in &layout.water {
         let center = area.center();
         let (_, mud, _) = layout.ground_biome(center);
-        let water = materials.add(water::pond_material(mud > 0.0));
+        let water = materials.shore(mud > 0.0);
         commands.spawn((
             Name::new("Pond"),
             Mesh3d(meshes.add(organic_pond_mesh(*area))),

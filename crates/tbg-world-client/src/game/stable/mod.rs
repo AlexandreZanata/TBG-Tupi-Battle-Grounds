@@ -2,10 +2,12 @@
 //! one card per owned individual (ADR-0052), so two animals of one coat are told apart and
 //! chosen by their MountInstanceId.
 
+mod appearance;
 mod interaction;
 mod layout;
 mod ledger;
 
+pub(super) use appearance::update as appearance;
 pub(super) use interaction::update;
 pub(super) use layout::{cards, setup};
 
@@ -32,6 +34,15 @@ pub(in crate::game) struct StableUiState {
     /// The individuals on the shown page, in card order.
     pub cards: Vec<u64>,
     pub page: usize,
+    /// ADR-0055: individual whose cosmetic skins were requested, and any live hover preview.
+    pub browsed_mount: Option<u64>,
+    pub preview_style: Option<(u16, u16)>,
+}
+
+impl StableUiState {
+    pub(in crate::game) fn preview_style(&self) -> Option<(u16, u16)> {
+        self.open.then_some(self.preview_style).flatten()
+    }
 }
 
 #[derive(Component)]
@@ -39,6 +50,24 @@ pub(super) struct StableModal;
 
 #[derive(Component)]
 pub(super) struct StableGrid;
+
+#[derive(Component)]
+pub(super) struct StableAppearanceStrip;
+
+#[derive(Component, Clone, Copy, PartialEq, Eq)]
+pub(super) enum StableSkinButton {
+    Body {
+        ordinal: u16,
+        unlocked: bool,
+        has_token: bool,
+    },
+    Saddle {
+        ordinal: u16,
+        unlocked: bool,
+        has_token: bool,
+    },
+    Restore,
+}
 
 #[derive(Component)]
 pub(super) struct StableCloseButton;

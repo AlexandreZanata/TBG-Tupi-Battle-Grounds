@@ -154,6 +154,8 @@ fn connected(service: &str, capability: &str) -> bool {
             | ("explorer_lodge", "wanted")
             // ADR-0052: the ranch shows its stock and sells individual dinosaurs.
             | ("grand_ranch", "exhibits" | "mount_trade")
+            // ADR-0056: the outfitter and the armoury preview wearables on the explorer.
+            | ("explorer_outfitter" | "ancestral_armory", "fitting")
     )
 }
 

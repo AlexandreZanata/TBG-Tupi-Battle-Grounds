@@ -19,7 +19,7 @@ import bmesh
 import bpy
 from mathutils import Matrix, Quaternion, Vector
 
-from .anatomy import AXIAL_STATIONS, arm_stations, leg_stations, shaped_ring_offset
+from .anatomy import AXIAL_STATIONS, arm_stations, leg_stations, rostrum_y, shaped_ring_offset
 
 
 # Semantic region IDs stored in custom BMesh face layer `cr_region`.
@@ -214,24 +214,21 @@ def _build_skull_and_jaw(bm, occiput_ring, region_layer):
         + [pharynx[6], pharynx[5], pharynx[4]]
     )
 
-    # --- UPPER CRANIUM & MAXILLA LOFT (12 rings from occiput to predatory arched snout tip) ---
-    # Authentic *Deinonychus* / *Utahraptor* / ARK Raptor skull silhouette:
-    # raised cranial dome -> fierce stepped lacrimal brow -> long arched predatory snout ->
-    # convex premaxillary hook (NOT a flat needle ramp!) + subtle S-curved lip line!
+    # Carry a raised nasal bridge into a blunt premaxilla and a deep cheek.
+    # Preserve the existing stations around the inset loops and the jaw pivot.
     upper_stations = [
-        ("cr_post",   -0.805, 1.772, 1.576, 0.076, 0.098, 0.008, 0.000, 0.036),
-        ("cr_temp",   -0.862, 1.792, 1.572, 0.080, 0.100, 0.015, 0.000, 0.044),
-        ("cr_orb_b",  -0.912, 1.800, 1.568, 0.082, 0.092, 0.024, 0.000, 0.048),
-        ("cr_orb_m",  -0.958, 1.796, 1.564, 0.076, 0.084, 0.028, 0.000, 0.048),
-        ("cr_orb_f",  -1.004, 1.778, 1.560, 0.068, 0.078, 0.022, 0.005, 0.044),
-        # Crisp pre-orbital step down onto deep, arched predatory maxilla!
-        ("sn_ant_b",  -1.055, 1.744, 1.558, 0.056, 0.071, 0.006, 0.016, 0.040),
-        ("sn_ant_m",  -1.110, 1.724, 1.556, 0.048, 0.064, 0.000, 0.019, 0.036),
-        ("sn_ant_f",  -1.164, 1.708, 1.555, 0.042, 0.057, 0.000, 0.013, 0.032),
-        ("sn_nar_b",  -1.214, 1.694, 1.556, 0.037, 0.050, 0.000, 0.004, 0.026),
-        ("sn_nar_m",  -1.260, 1.676, 1.558, 0.033, 0.043, 0.000, 0.000, 0.020),
-        ("sn_premax", -1.302, 1.648, 1.558, 0.026, 0.034, 0.000, 0.000, 0.014),
-        ("sn_tip",    -1.335, 1.608, 1.558, 0.015, 0.020, 0.000, 0.000, 0.006),
+        ("cr_post",   -0.805, 1.769, 1.579, 0.079, 0.102, 0.010, 0.000, 0.036),
+        ("cr_temp",   -0.862, 1.794, 1.568, 0.090, 0.117, 0.021, 0.000, 0.043),
+        ("cr_orb_b",  -0.912, 1.798, 1.567, 0.094, 0.110, 0.025, 0.000, 0.046),
+        ("cr_orb_m",  -0.958, 1.796, 1.564, 0.090, 0.104, 0.027, 0.000, 0.046),
+        ("cr_orb_f",  -1.004, 1.778, 1.561, 0.078, 0.094, 0.024, 0.004, 0.043),
+        ("sn_ant_b",  -1.055, 1.752, 1.553, 0.069, 0.084, 0.015, 0.011, 0.038),
+        ("sn_ant_m",  -1.110, 1.736, 1.542, 0.059, 0.074, 0.009, 0.011, 0.034),
+        ("sn_ant_f",  -1.164, 1.725, 1.536, 0.054, 0.067, 0.005, 0.008, 0.029),
+        ("sn_nar_b",  -1.214, 1.715, 1.533, 0.050, 0.062, 0.002, 0.005, 0.024),
+        ("sn_nar_m",  -1.260, 1.701, 1.532, 0.048, 0.058, 0.000, 0.000, 0.019),
+        ("sn_premax", -1.302, 1.679, 1.532, 0.044, 0.053, 0.000, 0.000, 0.014),
+        ("sn_tip",    -1.335, 1.635, 1.535, 0.033, 0.040, 0.000, 0.000, 0.009),
     ]
 
     upper_rings = [upper_start]
@@ -256,7 +253,7 @@ def _build_skull_and_jaw(bm, occiput_ring, region_layer):
                 w_base -= ant_in * (1.0 if j == 4 else 0.75)
             # Crisp maxillary lip shelf jutting out slightly at cols 7..8!
             if j == 7:
-                w_base += 0.0035
+                w_base += 0.0025
             z = z_top * (1.0 - f) + z_lip * f
             # Brow arch lifts slightly over col 2.
             if j == 2:
@@ -297,7 +294,7 @@ def _build_skull_and_jaw(bm, occiput_ring, region_layer):
 
     # Close snout tip cleanly (24-vert ring -> symmetric pairs across X=0).
     tip = upper_rings[-1]
-    tip_front = [bm.verts.new(Vector((v.co.x * 0.42, v.co.y - 0.014, v.co.z * 0.85 + 1.560 * 0.15))) for v in tip]
+    tip_front = [bm.verts.new(Vector((v.co.x * 0.60, v.co.y - 0.012, v.co.z * 0.84 + 1.553 * 0.16))) for v in tip]
     for k in range(24):
         kn = (k + 1) % 24
         reg = REGION_ORAL_UPPER if 8 <= k <= 15 else REGION_HEAD
@@ -312,7 +309,7 @@ def _build_skull_and_jaw(bm, occiput_ring, region_layer):
     bmesh.ops.recalc_face_normals(bm, faces=list(bm.faces))
 
     # --- REAL RECESSED 3D EYE SOCKETS & CONCENTRIC EYELID RINGS (Left & Right!) ---
-    # Align socket strictly to exact eyeball center (±0.062, -0.942, 1.716), radius 0.0255 m!
+    # Align socket strictly to exact eyeball center (±0.062, -0.942, 1.716), radius 0.027 m!
     # r_idx = 2, 3 spans y = -0.862 -> -0.958, cols 3..4 on left (19..20 on right) sit right over the orbit!
     for side, cols in ((1, (3, 4)), (-1, (19, 20))):
         eye_faces = [upper_face_grid[(r, c)] for r in (2, 3) for c in cols if upper_face_grid[(r, c)].is_valid]
@@ -366,10 +363,10 @@ def _build_skull_and_jaw(bm, occiput_ring, region_layer):
             mag = max((rel.y * rel.y + rel.z * rel.z) ** 0.5, 1e-4)
             dy, dz = rel.y / mag, rel.z / mag
             # Smooth teardrop-almond predatory aperture: front tear duct tapers gently forward!
-            scowl = -0.0036 * max(0.0, -dy) if dz > 0.1 else 0.0
+            scowl = -0.0045 * max(0.0, -dy) * max(0.0, dz)
             tear_taper = 0.0032 * max(0.0, -dy) ** 2
-            v.co.y = eye_center.y + dy * (0.0230 * 1.18) - tear_taper
-            v.co.z = eye_center.z + dz * 0.0195 + scowl
+            v.co.y = eye_center.y + dy * (0.0245 * 1.18) - tear_taper
+            v.co.z = eye_center.z + dz * 0.0180 + scowl
             v.co.x = eye_center.x + side * (0.0218 if dz > 0.2 else 0.0192)
         # Pass 3: Deep recessed dark orbital socket cup tucked cleanly BEHIND the eyeball!
         res3 = bmesh.ops.inset_region(bm, faces=eye_faces, thickness=0.005, depth=-0.016,
@@ -381,36 +378,38 @@ def _build_skull_and_jaw(bm, occiput_ring, region_layer):
             for v in f.verts:
                 v.co.x = eye_center.x - side * 0.016
 
-    # --- SCULPTED RECESSED TEARDROP NOSTRILS (Left & Right — GUARANTEED INWARD PIT!) ---
+    # Recess each naris on a six-vertex perimeter so it reads as an oblique oval.
     for side, col in ((1, 3), (-1, 20)):
-        nf = [upper_face_grid[(9, col)]]
-        if nf[0].is_valid:
-            # First ring: crisp fleshy nostril hood rim slightly proud!
-            r1 = bmesh.ops.inset_region(bm, faces=nf, thickness=0.0032, depth=0.0018, use_even_offset=True)
-            for f in r1["faces"]:
-                f[region_layer] = REGION_NOSTRIL
-            # Second ring: recessed dark teardrop nostril pit pushed explicitly inward toward X=0!
-            r2 = bmesh.ops.inset_region(bm, faces=nf, thickness=0.0032, depth=0.0, use_even_offset=True)
-            for f in r2["faces"]:
-                f[region_layer] = REGION_NOSTRIL
-            nf[0][region_layer] = REGION_NOSTRIL
-            for v in nf[0].verts:
-                v.co.x = v.co.x * 0.36
-                v.co.y += 0.010
-                v.co.z -= 0.002
+        faces = [upper_face_grid[(row, col)] for row in (8, 9)]
+        center = (faces[0].calc_center_median() + faces[1].calc_center_median()) * 0.5
+        inset = bmesh.ops.inset_region(bm, faces=faces, thickness=0.004, depth=0.0,
+                                      use_boundary=True, use_even_offset=True)
+        for face in inset["faces"]:
+            face[region_layer] = REGION_NOSTRIL
+        for vertex in {v for face in faces for v in face.verts}:
+            delta = vertex.co - center
+            dy, dz = delta.y / 0.039, delta.z / 0.012
+            radius = max((dy * dy + dz * dz) ** 0.5, 1e-4)
+            vertex.co.y = center.y + 0.022 * dy / radius
+            vertex.co.z = center.z + (0.0085 * dz + 0.0045 * dy) / radius
+            vertex.co.x -= side * 0.0025
+        pit = bmesh.ops.inset_region(bm, faces=faces, thickness=0.0034, depth=-0.0065,
+                                    use_boundary=True, use_even_offset=True)
+        for face in [*pit["faces"], *faces]:
+            face[region_layer] = REGION_NOSTRIL
 
-    # --- LOWER MANDIBLE LOFT (9 rings from jaw hinge to sleek tapering predator chin) ---
-    # Sleeker, sharper dromaeosaurid lower jaw from front and side views (zero bulky box chin!).
+    # A deep angular heel carries the lower edge into a stronger, rounded dentary.
+    # The narrower lower tooth arcade interlocks inside the upper lips in rest pose.
     lower_stations = [
-        ("jw_hinge",  -0.835, 1.556, 1.464, 0.088, 0.064, 0.030),
-        ("jw_surang", -0.895, 1.554, 1.468, 0.081, 0.058, 0.035),
-        ("jw_mid_b",  -0.960, 1.552, 1.476, 0.072, 0.050, 0.036),
-        ("jw_mid",    -1.028, 1.550, 1.484, 0.062, 0.043, 0.034),
-        ("jw_dent_b", -1.096, 1.548, 1.492, 0.053, 0.036, 0.030),
-        ("jw_dent_m", -1.162, 1.547, 1.498, 0.045, 0.030, 0.024),
-        ("jw_dent_f", -1.224, 1.546, 1.504, 0.037, 0.025, 0.018),
-        ("jw_chin",   -1.278, 1.546, 1.510, 0.028, 0.019, 0.012),
-        ("jw_tip",    -1.312, 1.546, 1.518, 0.016, 0.011, 0.005),
+        ("jw_hinge",  -0.835, 1.563, 1.458, 0.104, 0.071, 0.032),
+        ("jw_surang", -0.895, 1.566, 1.444, 0.103, 0.077, 0.035),
+        ("jw_mid_b",  -0.960, 1.562, 1.457, 0.097, 0.071, 0.036),
+        ("jw_mid",    -1.028, 1.555, 1.465, 0.085, 0.058, 0.034),
+        ("jw_dent_b", -1.096, 1.544, 1.470, 0.073, 0.050, 0.030),
+        ("jw_dent_m", -1.162, 1.537, 1.472, 0.065, 0.045, 0.024),
+        ("jw_dent_f", -1.224, 1.533, 1.473, 0.059, 0.042, 0.018),
+        ("jw_chin",   -1.280, 1.532, 1.477, 0.051, 0.036, 0.013),
+        ("jw_tip",    -1.333, 1.535, 1.490, 0.035, 0.027, 0.008),
     ]
 
     lower_rings = [lower_start]
@@ -458,7 +457,7 @@ def _build_skull_and_jaw(bm, occiput_ring, region_layer):
 
     # Close chin tip cleanly with symmetric quads.
     ltip = lower_rings[-1]
-    ltip_f = [bm.verts.new(Vector((v.co.x * 0.42, v.co.y - 0.012, v.co.z * 0.88 + 1.520 * 0.12))) for v in ltip]
+    ltip_f = [bm.verts.new(Vector((v.co.x * 0.56, v.co.y - 0.011, v.co.z * 0.86 + 1.508 * 0.14))) for v in ltip]
     for k in range(24):
         kn = (k + 1) % 24
         reg = REGION_ORAL_LOWER if (k <= 3 or k >= 20) else REGION_JAW
@@ -844,6 +843,9 @@ def build_cage(name="Raptor_Cage"):
     if socket_verts:
         for _ in range(3):
             bmesh.ops.smooth_vert(bm, verts=socket_verts, factor=0.45, use_axis_x=True, use_axis_y=True, use_axis_z=True)
+
+    for vert in bm.verts:
+        vert.co.y = rostrum_y(vert.co.y, vert.co.x, vert.co.z)
 
     # 7. Ensure strictly consistent outward winding and clean normals!
     bmesh.ops.recalc_face_normals(bm, faces=list(bm.faces))

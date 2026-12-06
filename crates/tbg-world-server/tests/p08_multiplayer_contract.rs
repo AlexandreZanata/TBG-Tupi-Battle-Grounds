@@ -428,6 +428,7 @@ impl WireClient {
                 self.last_receipt = reply.client_seq;
                 None
             }
+            ServerMsg::ClimateSync(_) => None,
             other => panic!("unexpected server message: {other:?}"),
         }
     }

@@ -29,18 +29,26 @@ pub const VERSION_MAJOR: u8 = 1;
 /// the rows of the revision 18 starter lines (ADR-0049).
 /// 1.23 adds production rates and supply orders to the market view (ECO07, ADR-0050); 1.24 the
 /// ranch (individual selection, ranch intent, public board and buyer view, ADR-0052).
-pub const VERSION_MINOR: u8 = 24;
+/// 1.25 adds the opt-in public player identities (`player_identity=1`, display name and ID).
+/// 1.26 adds region-scoped climate synchronization with the public Lunar Frontier calendar
+/// offset (ADR-0053, C029).
+/// 1.27 adds per-individual cosmetic mount customization intents, private views and AOI style
+/// broadcasts (ADR-0055).
+/// 1.28 adds the explorer's equipment view and request and public attire notices, wear
+/// recipes and services at the workshop, a 72-slot bag ceiling and 32 KiB server frames
+/// (ADR-0056).
+pub const VERSION_MINOR: u8 = 28;
 pub const HEADER_LEN: usize = 8;
 pub const MAX_CLIENT_FRAME: usize = 512;
 pub const MAX_CONTROL_FRAME: usize = 1024;
-pub const MAX_SERVER_FRAME: usize = 20 * 1024;
+/// 32 KiB from 1.21: the outfitter's 32 recipes with every wear offer still fit (ADR-0056).
+pub const MAX_SERVER_FRAME: usize = 32 * 1024;
 pub const MAX_SNAPSHOT_FRAME: usize = 9 * 1024;
 pub const MAX_SNAPSHOT_ROWS: usize = 128;
 pub const MAX_ENTITY_ROW: usize = 64;
 
-// The largest fixed group is the 1.3 snapshot header: six u64 varints, one
-// u32 varint and the row count reach 68 bytes (ADR-0024).
-const FIXED_GROUP_CAPACITY: usize = 72;
+// ClimateSync stays within its own frame limit. Other fixed groups are smaller.
+const FIXED_GROUP_CAPACITY: usize = crate::MAX_CLIMATE_FRAME - HEADER_LEN;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum WireError {
@@ -60,6 +68,7 @@ pub enum WireError {
     InvalidAction,
     InvalidHealth,
     InvalidEconomy,
+    InvalidClimate,
     InvalidOrdinal,
     InvalidCount,
     UnorderedEntities,
@@ -93,6 +102,9 @@ impl fmt::Display for WireError {
             Self::InvalidAction => f.write_str("entity action is outside its range"),
             Self::InvalidHealth => f.write_str("HP does not match entity health and life bounds"),
             Self::InvalidEconomy => f.write_str("wallet or receipt is outside its durable bounds"),
+            Self::InvalidClimate => {
+                f.write_str("climate parameters or timing are outside their bounds")
+            }
             Self::InvalidOrdinal => f.write_str("invalid public content ordinal"),
             Self::InvalidCount => f.write_str("snapshot entity count is outside its range"),
             Self::UnorderedEntities => f.write_str("snapshot entity IDs are not strictly ordered"),
@@ -138,6 +150,9 @@ pub(crate) fn envelope(bytes: &[u8], direction: Direction) -> Result<(u8, Reader
     }
     let opcode = header[6];
     validate_opcode(opcode, direction)?;
+    if opcode == crate::server::CLIMATE_SYNC && bytes.len() > crate::MAX_CLIMATE_FRAME {
+        return Err(WireError::Oversized);
+    }
     if matches!(
         opcode,
         crate::server::SNAPSHOT | crate::server::FORAGE | crate::delta::SNAPSHOT_DELTA
@@ -157,6 +172,8 @@ pub(crate) fn envelope(bytes: &[u8], direction: Direction) -> Result<(u8, Reader
                 | crate::server::GEAR
                 | crate::server::LIFE
                 | crate::server::WANTED
+                | crate::server::PLAYER_IDENTITIES
+                | crate::server::OUTFIT
         )
         && bytes.len() > MAX_CONTROL_FRAME
     {
@@ -173,9 +190,9 @@ pub(crate) fn envelope(bytes: &[u8], direction: Direction) -> Result<(u8, Reader
 fn validate_opcode(opcode: u8, direction: Direction) -> Result<(), WireError> {
     match (direction, opcode) {
         (Direction::Client, crate::client::HELLO..=crate::client::PONG)
-        | (Direction::Server, crate::server::WELCOME..=crate::server::RANCH) => Ok(()),
+        | (Direction::Server, crate::server::WELCOME..=crate::server::ATTIRE) => Ok(()),
         (_, crate::client::HELLO..=crate::client::PONG)
-        | (_, crate::server::WELCOME..=crate::server::RANCH) => Err(WireError::WrongDirection),
+        | (_, crate::server::WELCOME..=crate::server::ATTIRE) => Err(WireError::WrongDirection),
         _ => Err(WireError::UnknownOpcode),
     }
 }
@@ -244,6 +261,21 @@ impl<'a> Reader<'a> {
             Err(WireError::TrailingBytes)
         }
     }
+
+    pub(crate) fn text(&mut self, limit: usize) -> Result<String, WireError> {
+        let size = usize::from(self.take::<u8>()?);
+        if size > limit {
+            return Err(WireError::Oversized);
+        }
+        let (text, remaining) = self
+            .remaining
+            .split_at_checked(size)
+            .ok_or(WireError::Truncated)?;
+        self.remaining = remaining;
+        std::str::from_utf8(text)
+            .map(str::to_owned)
+            .map_err(|_| WireError::Malformed)
+    }
 }
 
 pub(crate) struct Writer {
@@ -294,5 +326,14 @@ impl Writer {
 
     pub(crate) fn finish(self) -> Vec<u8> {
         self.bytes
+    }
+
+    pub(crate) fn text(&mut self, text: &str) -> Result<(), WireError> {
+        self.append(&u8::try_from(text.len()).map_err(|_| WireError::Oversized)?)?;
+        if text.len() > self.limit - self.bytes.len() {
+            return Err(WireError::Oversized);
+        }
+        self.bytes.extend_from_slice(text.as_bytes());
+        Ok(())
     }
 }

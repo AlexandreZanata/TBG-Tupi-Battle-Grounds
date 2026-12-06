@@ -3,6 +3,8 @@
 mod appearance;
 mod armory;
 mod checkpoint;
+mod climate;
+mod customization;
 pub(crate) mod cutover;
 mod drain;
 mod farmers;
@@ -14,6 +16,7 @@ mod life_service;
 mod loop_tick;
 mod market;
 mod mount_gear;
+mod outfit;
 mod progress;
 mod ranch;
 mod reward;
@@ -34,16 +37,20 @@ use reward::PendingReward;
 pub use session::{CloseReason, Reliable, Session, SubmitError};
 use session::{Operation, QueuedInput, SessionState};
 use tbg_world_core::{
-    CharacterId, ClientSeq, ControlLease, EncounterEvent, EntityHandle, PassageEntry, Position,
-    RegionId, TICK_DURATION_MS, WorldError, WorldState, content::Catalog,
+    CharacterId, ClientSeq, ControlLease, EncounterEvent, EntityHandle, PassageEntry,
+    PlayerIdentity, Position, RegionId, TICK_DURATION_MS, WorldError, WorldState, content::Catalog,
 };
 use tbg_world_protocol::ResultCode;
 use tokio::sync::{OwnedSemaphorePermit, mpsc, oneshot, watch};
 use tokio::task::JoinHandle;
 use tokio::time::Instant;
 
-use crate::metrics::{ContactTotals, StepTiming};
-use crate::persistence::{AuthenticatedCharacter, Database, StoredCharacter, Wallet};
+pub(crate) use climate::ClimateNotice;
+
+use crate::metrics::{ContactTotals, Latency, StepTiming};
+use crate::persistence::{
+    AuthenticatedCharacter, Database, StoredCharacter, VersionedIdentity, Wallet,
+};
 
 pub(super) const STEP: Duration = Duration::from_millis(TICK_DURATION_MS as u64);
 pub(super) const ADMISSIONS: usize = 16;
@@ -71,6 +78,7 @@ pub struct RuntimeHealth {
     pub lag_micros_total: u64,
     pub lag_micros_max: u64,
     pub(crate) owner_timing: StepTiming,
+    pub(crate) climate_evaluation: Latency,
     pub(crate) region_timings: Vec<(String, StepTiming)>,
     /// Dynamic Body Contact counters, in `region_timings` order (ADR-0044).
     pub(crate) region_contacts: Vec<ContactTotals>,
@@ -170,6 +178,7 @@ pub struct WorldHandle {
     hot: mpsc::Sender<cutover::Request>,
     digest: [u8; 32],
     admissions: mpsc::Sender<Admission>,
+    identities: mpsc::Sender<(CharacterId, VersionedIdentity)>,
     shutdown: watch::Sender<bool>,
     pub(crate) health: watch::Receiver<RuntimeHealth>,
     gate: Arc<AdmissionGate>,
@@ -185,6 +194,7 @@ impl WorldHandle {
     ) -> Option<(Self, JoinHandle<DrainReport>)> {
         let (hot_requests, hot_receiver) = mpsc::channel(32);
         let (admissions, admission_rx) = mpsc::channel(ADMISSIONS);
+        let (identities, identity_rx) = mpsc::channel(ADMISSIONS);
         let (ingress, input_rx) = mpsc::channel(INPUTS);
         let (shutdown, shutdown_rx) = watch::channel(false);
         let digest = world.catalog_digest();
@@ -206,11 +216,23 @@ impl WorldHandle {
             ..RuntimeHealth::default()
         });
         let gate = Arc::new(AdmissionGate::default());
+        let climate = match (db.climate(), catalog.climate()) {
+            (Some(record), Some(config)) => {
+                let now = Instant::now();
+                let utc = crate::persistence::climate::utc_ms(SystemTime::now())?;
+                Some(climate::ClimateRuntime::new(
+                    record, config, &world, now, utc,
+                )?)
+            }
+            (None, None) => None,
+            _ => return None,
+        };
         let mut owner = Owner {
             hot: cutover::Cutover::new(hot_receiver, path),
             db,
             world,
             catalog,
+            climate,
             regions,
             residents: BTreeMap::new(),
             rewards: Vec::new(),
@@ -219,6 +241,7 @@ impl WorldHandle {
             ranch: Default::default(),
             gate: Arc::clone(&gate),
             admissions: admission_rx,
+            identities: identity_rx,
             ingress,
             input_rx,
             pending: VecDeque::new(),
@@ -236,6 +259,7 @@ impl WorldHandle {
             hot: hot_requests,
             digest,
             admissions,
+            identities,
             shutdown,
             health,
             gate,
@@ -263,13 +287,34 @@ impl WorldHandle {
         &self,
         authenticated: AuthenticatedCharacter,
     ) -> Result<Session, AdmitError> {
-        self.attach_with_peer(authenticated, None).await
+        self.attach_with_peer(authenticated, None, false).await
+    }
+
+    pub(crate) async fn update_player_identity(
+        &self,
+        character: CharacterId,
+        identity: PlayerIdentity,
+        revision: u64,
+    ) {
+        // The write is already durable. Reattachment reloads it if the owner is shutting down.
+        let _ = tokio::time::timeout(
+            Duration::from_secs(1),
+            self.identities.send((
+                character,
+                VersionedIdentity {
+                    profile: identity,
+                    revision,
+                },
+            )),
+        )
+        .await;
     }
 
     pub(crate) async fn attach_with_peer(
         &self,
         authenticated: AuthenticatedCharacter,
         peer: Option<cutover::Peer>,
+        wants_player_identities: bool,
     ) -> Result<Session, AdmitError> {
         if !self.gate.accepting() {
             return Err(AdmitError::Busy);
@@ -297,12 +342,16 @@ impl WorldHandle {
                 roster: authenticated.roster,
                 belt: authenticated.belt,
                 gear: authenticated.gear,
+                customization: authenticated.customization,
+                outfit: authenticated.outfit,
                 life: authenticated.life,
                 carried_weapons: authenticated.carried_weapons,
                 entitled_weapons: authenticated.entitled_weapons,
                 carriage_revision: authenticated.carriage_revision,
                 appearance: authenticated.appearance,
                 identity: authenticated.identity,
+                public_identity: authenticated.public_identity,
+                wants_player_identities,
                 account_session: authenticated.account_session,
                 wallet: authenticated.wallet,
                 expires_at,
@@ -321,6 +370,8 @@ pub(super) struct Admission {
     pub appearance: u8,
     /// ADR-0047: the permanent custom look, if the explorer has one.
     pub(super) identity: Option<crate::persistence::accounts::StoredIdentity>,
+    pub(super) public_identity: Option<VersionedIdentity>,
+    pub(super) wants_player_identities: bool,
     pub account_session: Option<[u8; 32]>,
     pub(super) stored: StoredCharacter,
     /// ADR-0031: experience of the mounts other than the starter.
@@ -332,6 +383,10 @@ pub(super) struct Admission {
     pub(super) belt: Option<Vec<tbg_world_protocol::WeaponCard>>,
     /// ECO05: the gear installed on the owned dinosaurs, without catalog stats.
     pub(super) gear: Vec<tbg_world_protocol::GearCard>,
+    /// ADR-0055: per-individual cosmetic mount skins read at authentication.
+    pub(super) customization: Vec<crate::persistence::customization::MountState>,
+    /// ADR-0056: the attire revision and the worn pieces, without catalog stats.
+    pub(super) outfit: Option<(u32, Vec<tbg_world_protocol::WearCard>)>,
     /// ECO06: the stored health and record; `None` without independent life.
     pub(super) life: Option<crate::persistence::life::StoredLife>,
     pub(super) carried_weapons: u16,
@@ -343,6 +398,7 @@ pub(super) struct Admission {
 
 pub(super) struct Resident {
     appearance: appearance::AppearanceState,
+    public_identity: Option<Arc<VersionedIdentity>>,
     farm: Option<farmers::Pending>,
     vault: Option<vault::Pending>,
     market: Option<market::Pending>,
@@ -366,8 +422,25 @@ pub(super) struct Resident {
     pub(super) armory: armory::Armory,
     /// ECO05: the stable gear request in flight and gear rereads.
     pub(super) gear: mount_gear::GearState,
+    /// ADR-0055: per-individual cosmetic styles and the customization request in flight.
+    pub(super) customization: BTreeMap<u64, tbg_world_protocol::MountStyle>,
+    customization_pending: Option<customization::Pending>,
     /// ECO06: the batched life writes, the life request in flight and the owner's view.
     pub(super) life: life_service::LifeState,
+    /// ADR-0056: the outfit request in flight and outfit rereads.
+    pub(super) outfit: outfit::OutfitState,
+}
+
+impl Resident {
+    fn update_player_identity(&mut self, identity: VersionedIdentity) {
+        if self
+            .public_identity
+            .as_ref()
+            .is_none_or(|current| current.revision < identity.revision)
+        {
+            self.public_identity = Some(Arc::new(identity));
+        }
+    }
 }
 
 pub(super) struct Staged {
@@ -380,6 +453,7 @@ pub(super) struct Owner {
     hot: cutover::Cutover,
     pub(super) world: WorldState,
     pub(super) catalog: Catalog,
+    climate: Option<climate::ClimateRuntime>,
     pub(super) regions: Vec<RegionId>,
     pub(super) db: Database,
     pub(super) residents: BTreeMap<CharacterId, Resident>,
@@ -391,6 +465,7 @@ pub(super) struct Owner {
     ranch: ranch::BoardState,
     pub(super) gate: Arc<AdmissionGate>,
     pub(super) admissions: mpsc::Receiver<Admission>,
+    identities: mpsc::Receiver<(CharacterId, VersionedIdentity)>,
     pub(super) ingress: mpsc::Sender<QueuedInput>,
     pub(super) input_rx: mpsc::Receiver<QueuedInput>,
     pub(super) pending: VecDeque<QueuedInput>,

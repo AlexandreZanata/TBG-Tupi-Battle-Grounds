@@ -32,10 +32,10 @@ messages belong to the application, so the browser can echo a nonce
 without relying on the browser exposing protocol-level pings.
 [RFC 6455 data and control frames](https://www.rfc-editor.org/rfc/rfc6455.html#section-5)
 
-The write adapter takes a reliable FIFO and a single replaceable full-view
-mailbox per active connection. Handshake and region control,
+The write adapter takes a reliable FIFO, a replaceable full-view mailbox
+and a separate replaceable climate mailbox per active connection. Handshake and region control,
 `IntentResult`, errors, heartbeat and any future nonreplaceable notice
-use the FIFO. Only complete `Snapshot` values use the mailbox. A single
+use the FIFO. Complete `Snapshot` and `ClimateSync` samples use their respective mailboxes. A single
 writer owns serialization, transport send and flush. From 1.21 it serializes
 the selected view as a delta from the last view it wrote on that connection
 (ADR-0048), so coalescing still drops whole unsent views and never a delta.
@@ -45,9 +45,9 @@ the selected view as a delta from the last view it wrote on that connection
 | Stable ID | Requirement |
 | --- | --- |
 | `C008-I01` | Set finite native frame, message, read and write bounds before accepting application data. Require binary messages with exact C007 validation. Decline compression extension offers without rejecting an otherwise valid upgrade. Reject text messages, malformed fragmentation, oversized messages and compressed or reserved-bit frames outside the negotiated profile. |
-| `C008-I02` | Replace only the unsent snapshot held in the mailbox. A writer-held message and bytes handed to the adapter, OS or TCP cannot be replaced or retracted by a newer view. |
+| `C008-I02` | Replace only the unsent snapshot or climate sample held in its mailbox. A writer-held message and bytes handed to the adapter, OS or TCP cannot be replaced or retracted by a newer sample. |
 | `C008-I03` | Handshake, region and terminal controls, and future transaction notices remain reliable and in FIFO production order. Freeing a slot for a snapshot removes no reliable item. On saturation, reject work before admission or disconnect a stalled connection rather than dropping a required control from an open session. |
-| `C008-I04` | The writer prioritizes ready reliable control. A new epoch changes the sender's eligible view only after its `RegionBegin` is sent in the same ordered stream. Discard unsent obsolete snapshots on the transition. |
+| `C008-I04` | The writer prioritizes ready reliable control. A new epoch changes the sender's eligible view and climate sample only after its `RegionBegin` is sent in the same ordered stream. Skip unsent data for obsolete epochs. |
 | `C008-I05` | Socket or database delay never blocks an authoritative tick. Enqueue uses bounded nonblocking capacity or a typed failure. Revalidate the current lease and owner when taking inputs for application. |
 | `C008-I06` | Limit pending work and paced encoded bytes per connection. Scheduler catch-up cannot release a backlog of stale snapshots or manufacture additional wall-clock send capacity. |
 | `C008-I07` | A transport close releases only the closing lease's local resources. Durable outcomes remain authoritative and are recovered under the owning contracts through a current session. |
@@ -67,7 +67,8 @@ include the C007 header and exclude TLS, TCP and WebSocket framing.
 | Reliable write queue | 16 slots of no more than 1 KiB each. Reservations for pending reliable results count against the 16-slot limit. Reserve 4 slots for connection/region control and closure handling. Routine intent replies cannot consume those slots. A resync reserves a result slot and a region-control slot before admission. |
 | Reliable send rate | 32 KiB/s encoded application bytes on monotonic refill, burst at most 16 KiB. Wait only within the close deadline if the FIFO head is temporarily rate-limited. Capacity is reserved before accepting work that needs a terminal control. A FIFO head that remains unable to send for 2 s closes the connection. At 30 incoming requests/s even worst-case 1 KiB terminal results consume only 30 KiB/s, leaving headroom in v1.0 where results are small. |
 | Full snapshot send rate | One replaceable unsent snapshot up to 9 KiB per connection. Pace sends at least 100 ms apart on monotonic time and use a 90 KiB/s encoded-byte bucket with a one-snapshot burst. A healthy nominal 10 Hz stream of largest snapshots uses 90 KiB/s, plus reliable controls and framing. Tick catch-up cannot replenish this bucket or waive the interval. Close if a ready epoch cannot send a view for 2 s despite continued opportunities. Replacing the pending view or exchanging heartbeats does not reset that starvation timer. |
-| Outbound application memory | 16 KiB queued reliable payload + 9 KiB pending view + one writer-held message up to 9 KiB = 34 KiB maximum encoded payload. Together with up to 4.5 KiB inbound application payload, the encoded application staging bound is 38.5 KiB. This excludes per-slot metadata, parsed values, allocator overhead, adapter buffers and OS/TLS/network buffers. C024 requires separate measurements. |
+| Climate send rate | One replaceable unsent sample up to 122 B per connection. The existing control byte budget and write deadline apply. The region barrier and increasing revision gate eligibility. |
+| Outbound application memory | 16 KiB queued reliable payload + 9 KiB pending view + 122 B pending climate sample + one writer-held message up to 9 KiB. Total application staging also includes up to 4.5 KiB inbound application payload. This excludes per-slot metadata, parsed values, allocator overhead, adapter buffers and OS/TLS/network buffers. C024 requires separate measurements. |
 | Handshake, idle, send and heartbeat | At most 5 s from upgrade until handshake completion. Close an active connection after 30 s of no valid application activity. A ready queued write plus send and flush has a 2 s deadline from its blocked/selected point. Challenge with an application heartbeat every 10 s when there is no outstanding nonce. Start the proposed 10 s response deadline at actual application Ping send and flush. Close without a matching Pong by that deadline independently of other valid traffic. A mismatched nonce or malformed payload cannot extend liveness. |
 
 The native adapter controls can be located before the application using

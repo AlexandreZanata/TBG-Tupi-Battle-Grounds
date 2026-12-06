@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "id": "portable_campfire",
+  "template": "env_portable_campfire_v1",
+  "seed": 35106,
+  "placeholder": false
+}

@@ -19,6 +19,7 @@ mod combat_dispatch;
 mod contact_reaction;
 mod counter_kit;
 mod cues;
+mod customization;
 mod diagnostics_overlay;
 mod effects;
 mod farmers;
@@ -36,6 +37,7 @@ pub(crate) mod lab_mount;
 pub(crate) mod lab_timeline;
 pub(crate) mod lab_volumes;
 mod life;
+mod lighting;
 mod living;
 mod locomotion;
 mod map;
@@ -52,6 +54,7 @@ mod mp_capture;
 mod nameplates;
 mod obstacles;
 mod orders;
+mod outfit;
 mod pose_order;
 mod presentation;
 mod profiling;
@@ -188,7 +191,9 @@ pub(super) struct RenderEntity {
 pub(super) struct GameFrame {
     pub region_id: Option<RegionId>,
     pub epoch: u64,
+    climate: Option<sync::ClimateFrame>,
     pub entities: Vec<RenderEntity>,
+    pub player_identities: Option<std::sync::Arc<tbg_world_protocol::PlayerIdentities>>,
     pub status: ClientStatus,
     pub server_tick: Option<u64>,
     pub interpolation_underrun: bool,
@@ -207,10 +212,17 @@ pub(super) struct GameFrame {
     /// ECO05: the stable's gear view and the last gear request's result.
     pub gear: Option<std::sync::Arc<tbg_world_protocol::GearView>>,
     pub gear_result: Option<ResultCode>,
+    /// ADR-0055: cosmetic mount customization view, result code, and public AOI styles.
+    pub mount_customization: Option<std::sync::Arc<tbg_world_protocol::MountCustomizationView>>,
+    pub customization_result: Option<ResultCode>,
+    pub mount_styles: std::collections::BTreeMap<(u64, u64), (u16, u16)>,
     /// ADR-0052: the buyer's ranch view, the last ranch request's result and the public board.
     pub ranch: Option<std::sync::Arc<tbg_world_protocol::RanchView>>,
     pub ranch_result: Option<ResultCode>,
     pub ranch_board: Option<std::sync::Arc<tbg_world_protocol::RanchBoard>>,
+    /// ADR-0056: the owner's outfit and the last outfit request's terminal code.
+    pub outfit: Option<std::sync::Arc<tbg_world_protocol::OutfitView>>,
+    pub outfit_result: Option<ResultCode>,
     /// ECO04: the carried weapon instances, live durability and the armed position.
     pub arsenal: Option<std::sync::Arc<tbg_world_protocol::ArsenalView>>,
     /// ECO06: the owner's life view (both bodies, cooldowns, record, loot, last death) and
@@ -227,6 +239,20 @@ pub(super) struct GameFrame {
     pub mount_experience: Vec<tbg_world_protocol::MountExperience>,
     /// The recipient's dinosaurs as individuals, authority-computed (ADR-0035, wire 1.14).
     pub mount_individuals: Vec<tbg_world_protocol::MountInstanceRow>,
+}
+
+impl GameFrame {
+    fn public_identity(
+        &self,
+        entity: &RenderEntity,
+    ) -> Option<&tbg_world_protocol::PlayerIdentityRow> {
+        let rows = &self.player_identities.as_ref()?.rows;
+        let index = rows
+            .binary_search_by_key(&entity.id, |row| row.entity_id)
+            .ok()?;
+        let row = &rows[index];
+        (row.generation == entity.generation).then_some(row)
+    }
 }
 
 #[derive(Resource)]
@@ -339,6 +365,7 @@ pub fn run(
         )
         .add_plugins(MaterialPlugin::<crate::scenery::wind::Foliage>::default())
         .add_plugins(scene::AtmospherePlugin)
+        .add_plugins(lighting::LightingPlugin)
         .add_plugins(ambient_life::AmbientLifePlugin)
         .add_plugins(audio::AudioPlugin)
         .add_plugins(effects::ShotVisualsPlugin)
@@ -371,6 +398,7 @@ pub fn run(
                 market::setup,
                 workshop::setup,
                 mount_gear::setup,
+                outfit::setup,
                 farmers::setup,
                 settings::panel::setup,
                 diagnostics_overlay::setup,
@@ -384,6 +412,10 @@ pub fn run(
                 workshop::update.after(publish).before(hunter_bag::update),
                 mount_gear::update.after(publish).before(hunter_bag::update),
                 ranch::trade.after(publish).before(hunter_bag::update),
+                outfit::update
+                    .after(publish)
+                    .after(mount_gear::update)
+                    .before(hunter_bag::update),
             ),
         )
         // Retire counter actors before the asset systems inspect their sockets and mesh children.
@@ -438,7 +470,7 @@ pub fn run(
             enabled: options.diagnostics || std::env::var_os("TBG_DIAGNOSTICS").is_some(),
         })
         .add_plugins(MaterialPlugin::<terrain::TerrainMaterial>::default())
-        .add_plugins(MaterialPlugin::<water::WaterMaterial>::default())
+        .add_plugins(water::WaterPlugin)
         .add_plugins(gateway::GatewayPlugin)
         .add_plugins(ground_items::GroundItemsPlugin)
         .add_plugins(camera_mode::CameraModePlugin)
@@ -473,6 +505,7 @@ pub fn run(
                     publish.run_if(still::live),
                     scene::update,
                     riders::equip,
+                    riders::customize,
                     world_dressing::update,
                     effects::prepare_shots,
                     avatar::present,
@@ -501,7 +534,7 @@ pub fn run(
                     autofarm::scan_nearby,
                     autofarm::update_panel.run_if(map::world_input_enabled),
                     autofarm::drive_autopilot,
-                    (stable::cards, stable::update).chain(),
+                    (stable::cards, stable::update, stable::appearance).chain(),
                     farmers::update,
                     settings::panel::update,
                     (
@@ -510,6 +543,7 @@ pub fn run(
                         map::update,
                         map::update_places,
                         map::update_markers,
+                        hud::lunar::update,
                         map::draw_route,
                         map::update_zone,
                     )

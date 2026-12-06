@@ -141,6 +141,19 @@ class Workshop(OutpostBuilder):
                 zz = z + (1 if i % 2 else -1) * 0.08
                 self.box((xx, y - 0.067, zz), (w * 0.20, 0.026, h * 0.48), "linen" if i != 2 else "ochre")
 
+    def outline(self, profile):
+        # Distant turned forms keep every other ring of their profile, always both ends.
+        if self.middle:
+            return profile
+        return [p for i, p in enumerate(profile) if i % 2 == 0 or i == len(profile) - 1]
+
+    def stand(self, x, y, top):
+        # Three splayed feet and a centre pole carry a dressed form or a suit of armour.
+        self.beam((x, y, 0.03), (x, y, top), 0.045)
+        for i in range(3 if self.middle else 0):
+            a = tau * i / 3 + pi / 2
+            self.beam((x + 0.32 * cos(a), y + 0.32 * sin(a), 0.02), (x, y, 0.40), 0.03)
+
     def vessel(self, x, y, z, r, h, mat):
         self.turned(
             x,

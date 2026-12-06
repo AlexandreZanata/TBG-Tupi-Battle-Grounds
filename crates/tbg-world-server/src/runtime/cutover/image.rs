@@ -5,7 +5,7 @@ use super::super::{
     progress::Progress, session::SessionState,
 };
 use super::{Peer, Ready};
-use crate::persistence::{StoredCharacter, Wallet, accounts::StoredIdentity};
+use crate::persistence::{StoredCharacter, VersionedIdentity, Wallet, accounts::StoredIdentity};
 use serde::{Deserialize, Serialize};
 use std::{
     collections::{BTreeMap, BTreeSet},
@@ -14,14 +14,16 @@ use std::{
 };
 use tbg_world_core::{
     CharacterAppearance, CharacterId, CharacterRevision, ControlLease, EntityHandle, MountLedger,
-    Tick, content::Catalog,
+    PlayerIdentity, Tick, content::Catalog,
 };
 use tokio::time::Instant;
 
 /// 2: residents carry each mount's own experience (ADR-0031). 4: residents carry their
-/// permanent custom look (ADR-0047). 5: experience is per individual (ADR-0052). An
-/// authority that writes another version hands off through the cold path.
-const VERSION: u8 = 5;
+/// permanent custom look (ADR-0047). 5: experience is per individual (ADR-0052). 6: the image
+/// carries the climate clock floor and each session's last climate revision (ADR-0053). 7:
+/// residents carry per-individual cosmetic mount styles (ADR-0055). An authority that writes
+/// another version hands off through the cold path.
+const VERSION: u8 = 7;
 
 /// Each ledger's experience as the region holds it, the selected individual first.
 fn mount_experience(
@@ -50,12 +52,46 @@ fn custom_restored(
     (revision > 0).then_some(Some(StoredIdentity { recipe, revision }))
 }
 
+/// ADR-0055: validate saved per-individual mount styles against the sealed catalog.
+fn styles_restored(
+    catalog: &Catalog,
+    saved: Vec<(u64, tbg_world_protocol::MountStyle)>,
+) -> Option<BTreeMap<u64, tbg_world_protocol::MountStyle>> {
+    let customization = catalog.mount().customization();
+    let mut restored = BTreeMap::new();
+    for (mount_id, style) in saved {
+        if mount_id == 0 || style.revision == 0 {
+            return None;
+        }
+        if style.skin != 0
+            && customization
+                .skin(style.skin)
+                .is_none_or(|skin| skin.target != tbg_world_core::content::MountSkinTarget::Body)
+        {
+            return None;
+        }
+        if style.saddle_skin != 0
+            && customization
+                .skin(style.saddle_skin)
+                .is_none_or(|skin| skin.target != tbg_world_core::content::MountSkinTarget::Saddle)
+        {
+            return None;
+        }
+        if restored.insert(mount_id, style).is_some() {
+            return None;
+        }
+    }
+    Some(restored)
+}
+
 #[derive(Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct Image {
     pub version: u8,
     nonce: [u8; 16],
     pub digest: [u8; 32],
+    #[serde(default)]
+    pub(super) climate_utc_floor_ms: Option<i64>,
     residents: Vec<ResidentImage>,
 }
 
@@ -71,10 +107,15 @@ pub(super) struct ResidentImage {
     wallet_revision: u64,
     carriage_revision: u64,
     appearance: u8,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    public_identity: Option<(u64, String, String)>,
     account: Option<[u8; 32]>,
     appearance_cooldown_ms: u64,
     /// ADR-0047: the permanent look as (revision, recipe hex).
     custom_look: Option<(u32, String)>,
+    /// ADR-0055: per-individual cosmetic mount styles as (mount_instance_id, style).
+    #[serde(default)]
+    customization: Vec<(u64, tbg_world_protocol::MountStyle)>,
     retired_ms: Option<u64>,
     combat_ms: Option<u64>,
     session: Option<SessionImage>,
@@ -88,9 +129,13 @@ pub(in crate::runtime) struct SessionImage {
     pub expires_unix_ms: u64,
     pub epoch: u64,
     pub view_seq: u64,
+    #[serde(default)]
+    pub climate_revision: u64,
     pub applied: u64,
     pub resolved: u64,
     pub previous: Vec<EntityHandle>,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub wants_player_identities: bool,
 }
 
 impl Owner {
@@ -124,9 +169,21 @@ impl Owner {
                 wallet_revision: r.wallet.revision,
                 carriage_revision: r.carriage_revision,
                 appearance,
+                public_identity: r.public_identity.as_ref().map(|identity| {
+                    (
+                        identity.revision,
+                        identity.profile.display_name.clone(),
+                        identity.profile.player_id.clone(),
+                    )
+                }),
                 account,
                 appearance_cooldown_ms,
                 custom_look: custom_image(r.appearance.custom()),
+                customization: r
+                    .customization
+                    .iter()
+                    .map(|(&mount_id, &style)| (mount_id, style))
+                    .collect(),
                 retired_ms: r.retired_at.and_then(remaining),
                 combat_ms: r.combat_retained_until.and_then(remaining),
                 session,
@@ -138,6 +195,7 @@ impl Owner {
             version: VERSION,
             nonce,
             digest: self.world.catalog_digest(),
+            climate_utc_floor_ms: self.climate.as_ref().map(|climate| climate.utc_at(now)),
             residents,
         })
     }
@@ -167,6 +225,7 @@ impl Owner {
         let processed = saved.resolved;
         let credential = saved.peer.credential;
         state.continue_hot(saved, &mut socket)?;
+        state.publish_climate(self.climate.as_ref());
         let ready = Ready {
             session: socket,
             credential,
@@ -270,6 +329,16 @@ impl Owner {
                     custom_restored(&self.catalog, row.custom_look)?,
                     now,
                 )?,
+                public_identity: match row.public_identity {
+                    Some((revision, display_name, player_id)) if revision != 0 => {
+                        Some(Arc::new(VersionedIdentity {
+                            profile: PlayerIdentity::new(&display_name, &player_id).ok()?,
+                            revision,
+                        }))
+                    }
+                    Some(_) => return None,
+                    None => None,
+                },
                 farm: None,
                 vault: None,
                 market: None,
@@ -291,7 +360,10 @@ impl Owner {
                 // ECO04: the actor kept its belt; provenance is reread on the next tick.
                 armory: Default::default(),
                 gear: Default::default(),
+                customization: styles_restored(&self.catalog, row.customization)?,
+                customization_pending: None,
                 life: Default::default(),
+                outfit: Default::default(),
             };
             if residents.insert(row.character, r).is_some() {
                 return None;
@@ -313,6 +385,7 @@ mod tests {
             version: VERSION,
             nonce: [3; 16],
             digest: [9; 32],
+            climate_utc_floor_ms: None,
             residents: vec![ResidentImage {
                 character: CharacterId::FIRST,
                 entity: EntityHandle {
@@ -337,9 +410,11 @@ mod tests {
                 wallet_revision: 1,
                 carriage_revision: 1,
                 appearance: 0,
+                public_identity: None,
                 account: None,
                 appearance_cooldown_ms: 0,
                 custom_look: None,
+                customization: Vec::new(),
                 retired_ms: None,
                 combat_ms: None,
                 session: None,
@@ -350,8 +425,8 @@ mod tests {
     #[test]
     fn adr0031_image_carries_every_mount_and_refuses_the_shared_value_shape() {
         assert_eq!(
-            VERSION, 5,
-            "residents carry one ledger per individual (ADR-0052)"
+            VERSION, 7,
+            "residents carry per-individual mount customization styles (ADR-0055)"
         );
         let text = serde_json::to_string(&sealed()).unwrap();
         let mounts = r#""mounts":[[{"Coat":"carnotaurus-forest"},45],[{"Instance":{"id":7,"coat":"starter-mount","primary":true}},120]]"#;
@@ -393,6 +468,68 @@ mod tests {
         assert_eq!(
             custom_restored(&catalog, Some((0, look.recipe.to_hex()))),
             None
+        );
+    }
+
+    #[test]
+    fn adr0055_image_carries_per_individual_mount_styles_and_rejects_unknown_skins() {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
+        let catalog = crate::load_catalog(&root).unwrap();
+        let body = catalog
+            .mount()
+            .customization()
+            .skins
+            .iter()
+            .find(|s| s.id == "raptor_ember")
+            .unwrap()
+            .ordinal;
+        let saddle = catalog
+            .mount()
+            .customization()
+            .skins
+            .iter()
+            .find(|s| s.id == "raptor_saddle_sun")
+            .unwrap()
+            .ordinal;
+        let style = tbg_world_protocol::MountStyle {
+            skin: body,
+            saddle_skin: saddle,
+            revision: 3,
+        };
+        let mut image = sealed();
+        image.residents[0].customization = vec![(7, style)];
+        let text = serde_json::to_string(&image).unwrap();
+        let restored: Image = serde_json::from_str(&text).expect("version 7 image decodes");
+        let map = styles_restored(&catalog, restored.residents[0].customization.clone()).unwrap();
+        assert_eq!(map.get(&7), Some(&style));
+        // Wrong target (saddle ordinal in body slot) or unknown ordinal forces cold path.
+        assert!(
+            styles_restored(
+                &catalog,
+                vec![(
+                    7,
+                    tbg_world_protocol::MountStyle {
+                        skin: saddle,
+                        saddle_skin: 0,
+                        revision: 2,
+                    }
+                )]
+            )
+            .is_none()
+        );
+        assert!(
+            styles_restored(
+                &catalog,
+                vec![(
+                    7,
+                    tbg_world_protocol::MountStyle {
+                        skin: 999,
+                        saddle_skin: 0,
+                        revision: 2,
+                    }
+                )]
+            )
+            .is_none()
         );
     }
 }

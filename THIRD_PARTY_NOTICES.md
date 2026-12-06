@@ -40,6 +40,17 @@ New audition candidates are created by the
 [Procedural Audio Factory](tools/audio/README.md). Its dependency licenses,
 tooling boundary and candidate provenance are documented separately.
 [Procedural audio provenance](docs/audio/PROVENANCE.md)
+## Experimental Blender human anatomy study
+
+BodyParts3D, © The Database Center for Life Science licensed under CC Attribution
+4.0 International. Selected atlas surfaces were repositioned, scaled, assigned
+study materials and fitted to an armature. [Official data license](https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html)
+· [Archive notice about old OBJ headers](https://dbarchive.biosciencedbc.jp/update_histories/180)
+
+The study uses the MPFB 2.0.17 GameEngine rig and weights by the MakeHuman
+Community. Upstream core graphical assets are CC0 1.0. MPFB executes as a
+separately installed GPLv3 Blender extension. [MPFB license](https://github.com/makehumancommunity/mpfb2/blob/v2.0.17/LICENSE.md)
+· [Source versions and hashes](docs/creature-realism/HUMAN-BODYPARTS3D-PROVENANCE.json)
 
 ## Native authentication dependencies (P68-A)
 

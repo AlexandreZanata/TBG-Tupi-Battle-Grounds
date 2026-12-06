@@ -15,7 +15,8 @@ pub(super) struct Plan<'a> {
     pub cost: i64,
     /// ECO04: the output is one individual weapon, minted instead of stacked.
     pub weapon: bool,
-    /// ECO05: the output is one individual saddle or armor piece, minted into the bag.
+    /// ECO05: the output is one individual saddle or armor piece, minted into the bag;
+    /// ADR-0056: likewise one piece of explorer wear.
     pub gear: bool,
 }
 
@@ -37,13 +38,14 @@ pub(super) fn resolve<'a>(
     let weapon = def.category == Some(RecipeCategory::Weapons);
     let gear = matches!(
         def.category,
-        Some(RecipeCategory::Saddles | RecipeCategory::Armor)
+        Some(RecipeCategory::Saddles | RecipeCategory::Armor | RecipeCategory::Wear)
     );
     let open = match def.category {
         Some(RecipeCategory::Refinement) => req.counter.refine,
         Some(RecipeCategory::Components) => req.counter.components,
         Some(RecipeCategory::Weapons) => req.counter.weapons,
         Some(RecipeCategory::Saddles | RecipeCategory::Armor) => req.counter.gear,
+        Some(RecipeCategory::Wear) => req.counter.wear,
         _ => false,
     };
     if def.status != RecipeStatus::Available || !open {

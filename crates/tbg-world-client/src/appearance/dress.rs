@@ -1,15 +1,17 @@
 //! Dresses a rigged body: its shape baked into shared mesh copies and its skin material
-//! (ADR-0047 §2, §4). Runs once per bound scene and again in place whenever its recipe changes.
+//! (ADR-0047 §2, §4). Runs once per bound scene and again in place whenever its recipe or attire
+//! changes. ADR-0056: the body drops the triangles its worn pieces cover.
 
 use bevy::{mesh::skinning::SkinnedMesh, prelude::*};
 
-use super::bake::{Displacement, bake_body, slab_extent};
+use super::bake::{Displacement, bake_body, hide_triangles, slab_extent};
 use super::bind::{LookRig, RigBase, RiggedLook};
 use super::cache::{LookCache, LookKey};
 use super::family::IdentityFamily;
 use super::material::{HumanSkin, SkinMaterial, skin_uniform};
 use super::modules::LookModule;
 use super::sidecar::{LODS, Sidecar};
+use super::wear::{Attire, joint_region};
 use super::{AppearanceLook, BodyMetrics};
 use crate::assets::{
     AimBones, AnimationBinding, AssetInstance, AttachedTo, InstanceState, ResolvedSockets,
@@ -19,38 +21,39 @@ use crate::assets::{
 #[derive(Component)]
 pub struct BodyDressed;
 
-/// The published primitive and material a dressed body mesh was baked from, so a later look
-/// bakes from the canonical body again rather than from the previous look.
+/// The published primitive and material a dressed body mesh was baked from, so a later look or
+/// attire bakes from the canonical body again rather than from the previous look.
 #[derive(Component, Clone)]
 pub(super) struct CanonicalBody {
     mesh: Handle<Mesh>,
     material: Handle<StandardMaterial>,
 }
 
-/// A recipe changed on a live body. The bound scene is re-posed in place and dressed again, so
-/// the body keeps its clip and never shows its bind pose (the character creator edits looks
-/// every frame). Only a body that cannot be re-posed drops its scene and binds afresh, the way a
-/// LOD switch rebinds (attachments wait hidden until the new sockets resolve).
+/// A recipe or attire changed on a live body. The bound scene is re-posed in place and dressed
+/// again, so the body keeps its clip and never shows its bind pose (the character creator edits
+/// looks every frame). Only a body that cannot be re-posed drops its scene and binds afresh, the
+/// way a LOD switch rebinds (attachments wait hidden until the new sockets resolve).
 pub(super) fn redress_on_change(
     mut commands: Commands,
     mut changed: Query<
         (
             Entity,
             &AppearanceLook,
+            Option<&Attire>,
             &RiggedLook,
             Option<&RigBase>,
             Option<&BodyMetrics>,
             &mut AssetInstance,
         ),
-        Changed<AppearanceLook>,
+        Or<(Changed<AppearanceLook>, Changed<Attire>)>,
     >,
     attachments: Query<(Entity, &AttachedTo)>,
     mut rig: LookRig,
     mut transforms: Query<&mut Transform>,
     mut aims: Query<&mut AimBones>,
 ) {
-    for (entity, look, rigged, base, metrics, mut instance) in &mut changed {
-        if rigged.look == look.0 {
+    for (entity, look, attire, rigged, base, metrics, mut instance) in &mut changed {
+        if rigged.look == look.0 && rigged.attire == attire.copied().unwrap_or_default() {
             continue;
         }
         let girth = metrics.map_or(1.0, |metrics| metrics.girth);
@@ -131,9 +134,11 @@ pub(super) fn dress_bodies(
             &Mesh3d,
             Option<&MeshMaterial3d<StandardMaterial>>,
             Option<&CanonicalBody>,
+            &SkinnedMesh,
         ),
-        (With<SkinnedMesh>, Without<LookModule>),
+        Without<LookModule>,
     >,
+    names: Query<&Name>,
     mut wardrobe: Wardrobe,
 ) {
     let Some(family) = family.filter(|family| family.ready(&sidecars)) else {
@@ -144,9 +149,12 @@ pub(super) fn dress_bodies(
     };
     for (root, look, mut metrics) in &mut rigged {
         let key = look.look.encode();
+        let mask = look
+            .attire
+            .hidden_mask(&|id| sidecar.modules.contains_key(id));
         let mut displacements: [Option<Displacement>; LODS] = Default::default();
         for entity in children.iter_descendants(look.scene) {
-            let Ok((mesh, material, canonical)) = bodies.get(entity) else {
+            let Ok((mesh, material, canonical, skin)) = bodies.get(entity) else {
                 continue;
             };
             // A body dressed before bakes from what it was published as, not its last look.
@@ -159,9 +167,25 @@ pub(super) fn dress_bodies(
             let Some(canonical) = canonical else {
                 continue;
             };
-            let Some(baked) =
-                wardrobe.body_mesh(&key, &canonical.mesh, sidecar, look, &mut displacements)
-            else {
+            // The body's own joints, flagged where a worn piece hides their region.
+            let hidden: Vec<bool> = skin
+                .joints
+                .iter()
+                .map(|joint| {
+                    names
+                        .get(*joint)
+                        .ok()
+                        .and_then(|name| joint_region(name.as_str()))
+                        .is_some_and(|bit| mask & bit != 0)
+                })
+                .collect();
+            let Some(baked) = wardrobe.body_mesh(
+                (&key, mask, &hidden),
+                &canonical.mesh,
+                sidecar,
+                look,
+                &mut displacements,
+            ) else {
                 continue;
             };
             if let Some(metrics) = metrics.as_deref_mut()
@@ -196,16 +220,17 @@ impl Wardrobe<'_> {
         Some(ratio.clamp(GIRTH_RANGE.0, GIRTH_RANGE.1))
     }
 
-    /// The look's copy of a canonical body primitive; `None` for any other skinned primitive.
+    /// The look's copy of a canonical body primitive, without the triangles its attire hides;
+    /// `None` for any other skinned primitive.
     fn body_mesh(
         &mut self,
-        key: &LookKey,
+        (key, mask, hidden): (&LookKey, u16, &[bool]),
         base: &Handle<Mesh>,
         sidecar: &Sidecar,
         look: &RiggedLook,
         displacements: &mut [Option<Displacement>; LODS],
     ) -> Option<Handle<Mesh>> {
-        if let Some(baked) = self.cache.meshes.get(&(*key, base.id())) {
+        if let Some(baked) = self.cache.meshes.get(&(*key, mask, base.id())) {
             return Some(baked.clone());
         }
         let mesh = self.meshes.get(base)?;
@@ -217,8 +242,11 @@ impl Wardrobe<'_> {
         let displacement = displacements[lod]
             .get_or_insert_with(|| Displacement::new(sidecar, &look.shape.weights, lod));
         let baked = bake_body(mesh, displacement)?;
+        let baked = hide_triangles(&baked, hidden).unwrap_or(baked);
         let handle = self.meshes.add(baked);
-        self.cache.meshes.insert((*key, base.id()), handle.clone());
+        self.cache
+            .meshes
+            .insert((*key, mask, base.id()), handle.clone());
         Some(handle)
     }
 

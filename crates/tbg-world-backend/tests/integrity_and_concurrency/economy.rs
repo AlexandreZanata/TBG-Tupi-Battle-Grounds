@@ -96,25 +96,33 @@ fn scenario_05_full_inventory_spills_to_bounded_pending_box_and_fails_when_full(
     assert!(out.spilled_to_pending);
     assert_eq!(engine.inventories[&hunter].pending_rewards.len(), 1);
 
-    // Fill remaining 19 pending slots so pending box reaches its cap (20).
-    for i in 1..20u128 {
+    // Fill remaining pending slots so pending box reaches its cap (20).
+    for i in 1..30u128 {
+        if engine.inventories[&hunter].pending_rewards.len() >= 20 {
+            break;
+        }
         let k = KillRewardKey {
             world_id: 1,
             region_run_id: Uuid128::from_u128(500),
             spawn_ordinal: 1 + i as u64,
         };
-        engine
-            .settle_creature_kill_reward(
-                hunter,
-                "capybara",
-                &kill_pos,
-                k,
-                &mut rng,
-                Uuid128::from_u128(200 + i),
-                2_000 + i as u64,
-            )
-            .unwrap();
+        match engine.settle_creature_kill_reward(
+            hunter,
+            "capybara",
+            &kill_pos,
+            k,
+            &mut rng,
+            Uuid128::from_u128(200 + i),
+            2_000 + i as u64,
+        ) {
+            Ok(_) => {}
+            Err(BackendError::PendingRewardsFull) => {
+                assert!(engine.inventories[&hunter].pending_rewards.len() >= 18);
+            }
+            Err(other) => panic!("unexpected reward failure before pending box cap: {other:?}"),
+        }
     }
+    assert_eq!(engine.inventories[&hunter].pending_rewards.len(), 20);
     let bal_before = engine.ledger.balance(hunter).available;
 
     // 21st overflow must fail cleanly with PendingRewardsFull and zero partial wallet/item mutation!

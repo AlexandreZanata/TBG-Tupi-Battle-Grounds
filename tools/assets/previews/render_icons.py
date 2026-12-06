@@ -20,6 +20,12 @@ OUT = ASSETS / "ui" / "icons"
 ICONS = [
     ("bag_hunter_satchel", "equipment/bag_hunter_satchel/lod0.glb", (0.58, -1.0, 0.28), 2.15, 0.02),
     ("bag_explorer_pack", "equipment/bag_explorer_pack/lod0.glb", (0.58, -1.0, 0.26), 2.15, 0.02),
+    ("explorer_torch", "equipment/explorer_torch/lod0.glb", (0.62, -1.0, 0.34), 1.98, 0.0),
+    ("resin_torch", "equipment/resin_torch/lod0.glb", (0.58, -1.0, 0.39), 1.98, 0.0),
+    ("clay_oil_lamp", "equipment/clay_oil_lamp/lod0.glb", (1.0, -0.75, 0.72), 2.05, 0.0),
+    ("frontier_belt_lantern", "equipment/frontier_belt_lantern/lod0.glb", (0.58, -1.0, 0.30), 2.05, 0.0),
+    ("saddle_lantern", "equipment/saddle_lantern/lod0.glb", (0.70, -1.0, 0.35), 2.05, 0.0),
+    ("portable_campfire", "environment/portable_campfire/lod0.glb", (0.76, -1.0, 0.83), 2.05, 0.0),
     ("besta_tupi", "equipment/besta_tupi/lod0.glb", (-0.82, -0.42, 0.36), 1.95, 0.0),
     ("bacamarte_silex", "equipment/bacamarte_silex/lod0.glb", (-0.88, -0.34, 0.24), 1.88, 0.0),
     # Starter-path apprentice recolours share their originals' geometry and framing.
@@ -138,12 +144,15 @@ def _setup_studio(scene, use_gpu, size):
     return cam
 
 
-def _render_one(scene, cam, name, rel_path, direction, zoom, z_bias, out=OUT):
+def _render_one(scene, cam, name, rel_path, direction, zoom, z_bias, out=OUT, keep=None):
     glb = ASSETS / rel_path
     before = set(bpy.data.objects)
     bpy.ops.import_scene.gltf(filepath=str(glb))
     added = [obj for obj in bpy.data.objects if obj not in before]
     bpy.context.view_layer.update()
+    if keep:
+        keep(added)
+        bpy.context.view_layer.update()
 
     meshes = [obj for obj in added if obj.type == "MESH" and obj.visible_get() and not obj.hide_render]
     corners = [obj.matrix_world @ Vector(corner) for obj in meshes for corner in obj.bound_box]
@@ -195,4 +204,5 @@ def main():
     print(f"Rendered {len(icons)} UI icons into {out}")
 
 
-main()
+if __name__ == "__main__":
+    main()

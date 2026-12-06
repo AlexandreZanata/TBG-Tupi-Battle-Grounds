@@ -70,6 +70,8 @@ enum Choice {
     Quit,
     Back,
     Signup,
+    EditIdentity,
+    SuggestPlayerId,
     Renew,
     Logout,
     Web,

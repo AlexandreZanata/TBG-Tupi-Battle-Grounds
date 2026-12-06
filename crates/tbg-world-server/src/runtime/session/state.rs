@@ -1,5 +1,6 @@
 //! Per-session state machine preparing player intents and resolving receipts.
 
+use std::collections::BTreeMap;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
@@ -14,13 +15,15 @@ use tbg_world_protocol::{
 use tokio::sync::{OwnedSemaphorePermit, Semaphore, mpsc, watch};
 use tokio::time::Instant;
 
-use super::super::{AdmissionGate, CredentialExpiry};
-use super::looks::{LookLedger, MAX_APPEARANCE_NOTICES};
+use super::super::{AdmissionGate, ClimateNotice, CredentialExpiry, climate::ClimateRuntime};
+use super::attires::MAX_ATTIRE_NOTICES;
+use super::ledger::NoticeLedger;
+use super::looks::MAX_APPEARANCE_NOTICES;
 use super::{
     CONTROL_RESERVE, CloseReason, InputBinding, MAX_PENDING, Operation, QueuedInput,
     RELIABLE_CAPACITY, Reliable, Request, Session, SessionInput, reserve,
 };
-use crate::persistence::Wallet;
+use crate::persistence::{VersionedIdentity, Wallet};
 
 pub(crate) struct SessionState {
     pub(in crate::runtime) hot_peer: Option<crate::runtime::cutover::Peer>,
@@ -32,6 +35,8 @@ pub(crate) struct SessionState {
     reliable: mpsc::Sender<Reliable>,
     controls: Arc<Semaphore>,
     pub(super) snapshots: watch::Sender<Option<Arc<tbg_world_protocol::Snapshot>>>,
+    climate: watch::Sender<Option<ClimateNotice>>,
+    climate_revision: u64,
     revoked: watch::Sender<Option<CloseReason>>,
     next_request: u64,
     pub(super) epoch: RegionEpoch,
@@ -39,12 +44,18 @@ pub(crate) struct SessionState {
     pub(super) last_applied: u64,
     pub(super) last_resolved: u64,
     pub(super) previous: Vec<EntityHandle>,
+    pub(in crate::runtime) wants_player_identities: bool,
+    pub(super) identities_sent: Option<Vec<(EntityHandle, Arc<VersionedIdentity>)>>,
     pub(super) force_view: bool,
     /// The stable ledger this connection last received (ADR-0032). A new
     /// connection starts from the empty ledger its client also assumes.
     pub(super) stable_sent: tbg_world_protocol::StableView,
     /// ADR-0047: the custom looks this connection holds for the current region epoch.
-    pub(super) looks: LookLedger,
+    pub(super) looks: NoticeLedger,
+    /// ADR-0055: the cosmetic mount styles this connection holds for the current region epoch.
+    pub(super) mount_styles_sent: BTreeMap<EntityHandle, (u16, u16)>,
+    /// ADR-0056: the attire of the explorers in view, for the same epoch.
+    pub(super) attires: NoticeLedger,
 }
 
 impl SessionState {
@@ -57,9 +68,11 @@ impl SessionState {
         sender: mpsc::Sender<QueuedInput>,
     ) -> (Self, Session) {
         let closed = Arc::new(AtomicBool::new(false));
-        // Appearance notices hold their own credit beside receipts and controls.
-        let (reliable, reliable_rx) = mpsc::channel(RELIABLE_CAPACITY + MAX_APPEARANCE_NOTICES);
+        // Appearance and attire notices hold their own credits beside receipts and controls.
+        let (reliable, reliable_rx) =
+            mpsc::channel(RELIABLE_CAPACITY + MAX_APPEARANCE_NOTICES + MAX_ATTIRE_NOTICES);
         let (snapshots, snapshots_rx) = watch::channel(None);
+        let (climate, climate_rx) = watch::channel(None);
         let (revoked, revoked_rx) = watch::channel(None);
         let binding = lease.binding();
         let controls = Arc::new(Semaphore::new(CONTROL_RESERVE));
@@ -74,6 +87,8 @@ impl SessionState {
             reliable,
             controls: Arc::clone(&controls),
             snapshots,
+            climate,
+            climate_revision: 0,
             revoked,
             next_request: 1,
             epoch: RegionEpoch::FIRST,
@@ -81,9 +96,13 @@ impl SessionState {
             last_applied: 0,
             last_resolved: 0,
             previous: Vec::new(),
+            wants_player_identities: false,
+            identities_sent: None,
             force_view: true,
             stable_sent: tbg_world_protocol::StableView::default(),
-            looks: LookLedger::new(),
+            looks: NoticeLedger::new(MAX_APPEARANCE_NOTICES),
+            mount_styles_sent: BTreeMap::new(),
+            attires: NoticeLedger::new(MAX_ATTIRE_NOTICES),
         };
         let session = Session {
             hot_frozen,
@@ -97,6 +116,7 @@ impl SessionState {
             begin: state.begin(tick),
             reliable: reliable_rx,
             snapshots: snapshots_rx,
+            climate: climate_rx,
             revoked: revoked_rx,
             input: SessionInput {
                 inner: Arc::new(InputBinding {
@@ -134,9 +154,11 @@ impl SessionState {
             expires_unix_ms: u64::try_from(expiry.as_millis()).ok()?,
             epoch: self.epoch.get(),
             view_seq: self.view_seq,
+            climate_revision: self.climate_revision,
             applied: self.last_applied,
             resolved: self.last_resolved,
             previous: self.previous.clone(),
+            wants_player_identities: self.wants_player_identities,
         })
     }
 
@@ -149,9 +171,11 @@ impl SessionState {
         self.next_request = saved.resolved.checked_add(1)?;
         self.epoch = RegionEpoch::new(saved.epoch)?;
         self.view_seq = saved.view_seq;
+        self.climate_revision = saved.climate_revision;
         self.last_applied = saved.applied;
         self.last_resolved = saved.resolved;
         self.previous = saved.previous;
+        self.wants_player_identities = saved.wants_player_identities;
         socket.begin.region_epoch = self.epoch.get();
         *socket.input.inner.sequence.lock().ok()? =
             ClientSequence::after_committed(saved.resolved)?;
@@ -262,9 +286,11 @@ impl SessionState {
                     catalog,
                     action,
                 },
+                IntentKind::Outfit { revision, action } => Operation::Outfit { revision, action },
                 IntentKind::MountGear { revision, action } => {
                     Operation::MountGear { revision, action }
                 }
+                IntentKind::MountCustomize(intent) => Operation::MountCustomize(intent),
                 IntentKind::Life { revision, action } => Operation::Life { revision, action },
                 IntentKind::Ranch { revision, action } => Operation::Ranch { revision, action },
                 // ADR-0052: the stable checks ownership, reach and health when it applies.
@@ -330,8 +356,11 @@ impl SessionState {
         self.view_seq = 0;
         self.last_applied = 0;
         self.previous.clear();
-        // The client starts an empty appearance book with every RegionBegin.
+        // The client starts empty appearance and attire books with every RegionBegin.
         self.looks.forget();
+        self.mount_styles_sent.clear();
+        self.identities_sent = None;
+        self.attires.forget();
         self.snapshots.send_replace(None);
         self.force_view = true;
         Some(())
@@ -451,6 +480,18 @@ impl SessionState {
         }
         self.last_resolved = input.seq.get();
         true
+    }
+
+    pub(in crate::runtime) fn publish_climate(&mut self, climate: Option<&ClimateRuntime>) {
+        let Some(revision) = self.climate_revision.checked_add(1) else {
+            return;
+        };
+        if let Some(notice) =
+            climate.and_then(|climate| climate.notice(self.lease, self.epoch.get(), revision))
+        {
+            self.climate_revision = revision;
+            self.climate.send_replace(Some(notice));
+        }
     }
 
     pub(in crate::runtime) fn ground_epoch(&self) -> u64 {

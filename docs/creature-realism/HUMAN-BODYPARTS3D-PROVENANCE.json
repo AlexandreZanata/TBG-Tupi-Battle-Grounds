@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "study": "BodyParts3D human anatomy for Blender",
+  "status": "experimental offline study",
+  "third_party_inputs": [
+    {
+      "author": "Database Center for Life Science",
+      "asset": "partof_BP3D_4.0_obj_99.zip",
+      "revision": "BodyParts3D 4.0 official LSDB Archive",
+      "source": "https://dbarchive.biosciencedbc.jp/data/bodyparts3d/LATEST/partof_BP3D_4.0_obj_99.zip",
+      "license": "CC-BY-4.0",
+      "sha256": "1fba9424c85fafa28ccebf939fd4a6b36cce216f51ae5936f790b0419cccee11"
+    },
+    {
+      "author": "Database Center for Life Science",
+      "asset": "isa_BP3D_4.0_obj_99.zip",
+      "revision": "BodyParts3D 4.0 official LSDB Archive",
+      "source": "https://dbarchive.biosciencedbc.jp/data/bodyparts3d/LATEST/isa_BP3D_4.0_obj_99.zip",
+      "license": "CC-BY-4.0",
+      "sha256": "ac7d9ab0b3d75b4c75445f0f39e3782f309bbb321d2191f449773107ae504793"
+    },
+    {
+      "author": "Database Center for Life Science",
+      "asset": "partof_element_parts.txt",
+      "revision": "BodyParts3D 4.0 official LSDB Archive",
+      "source": "https://dbarchive.biosciencedbc.jp/data/bodyparts3d/LATEST/partof_element_parts.txt",
+      "license": "CC-BY-4.0",
+      "sha256": "3f5f6df1028eb122b30de77c711597b6bb8e5541658e5985859fd228adbf88ea"
+    },
+    {
+      "author": "Database Center for Life Science",
+      "asset": "isa_element_parts.txt",
+      "revision": "BodyParts3D 4.0 official LSDB Archive",
+      "source": "https://dbarchive.biosciencedbc.jp/data/bodyparts3d/LATEST/isa_element_parts.txt",
+      "license": "CC-BY-4.0",
+      "sha256": "a3de74423f943b0d724ae8f59b3a817f87c423a544f8db98113b1980817cbeaf"
+    },
+    {
+      "author": "MakeHuman Community",
+      "asset": "MPFB source distribution with core GameEngine rig and weights",
+      "revision": "v2.0.17",
+      "source": "https://github.com/makehumancommunity/mpfb2/tree/v2.0.17",
+      "license": "Core assets CC0-1.0; extension code GPL-3.0-or-later",
+      "sha256": "92409ef66fa1108fa13a9b842048e0568a5a7dec5983cc5ccb728e0696195bbe"
+    }
+  ],
+  "modifications": [
+    "Curated anatomical structure meshes and converted native coordinates from millimeters to meters.",
+    "Fitted MPFB GameEngine bone axes and transferred deformation weights from the corresponding MPFB template.",
+    "Assigned studio materials and built an original, removable presentation garment."
+  ]
+}

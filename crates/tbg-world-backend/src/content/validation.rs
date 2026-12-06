@@ -99,7 +99,12 @@ impl BackendCatalog {
             }
         }
         for table in self.loot_tables.values() {
-            for entry in table.guaranteed.iter().chain(table.entries.iter()) {
+            for entry in table
+                .guaranteed
+                .iter()
+                .chain(&table.entries)
+                .chain(&table.bonus)
+            {
                 if !self.items.contains_key(&entry.item_id) {
                     return Err(BackendError::ContentValidation(format!(
                         "loot table {} references unknown item {}",
@@ -112,6 +117,12 @@ impl BackendCatalog {
                         table.id
                     )));
                 }
+            }
+            if table.bonus.len() > 8 || table.bonus.iter().any(|entry| entry.weight > 100) {
+                return Err(BackendError::ContentValidation(format!(
+                    "invalid independent bonus roll in {}",
+                    table.id
+                )));
             }
         }
         for creature in self.creatures.values() {
@@ -161,6 +172,7 @@ impl BackendCatalog {
     }
 
     fn validate_stations_and_recipes(&self) -> BackendResult<()> {
+        self.validate_wear()?;
         self.validate_workshops()?;
         for station in self.stations.values() {
             if station.region_id.trim().is_empty() {
@@ -171,7 +183,10 @@ impl BackendCatalog {
             }
         }
         for recipe in self.recipes.values() {
-            if !self.items.contains_key(&recipe.output_item_id)
+            // ADR-0056: a wear family service names no output model.
+            let output =
+                recipe.service_family.is_some() || self.items.contains_key(&recipe.output_item_id);
+            if !output
                 || recipe.output_qty == 0
                 || recipe.cost_tokens < 0
                 // ECO04: a basic repair (the starter bow's) may need no materials.

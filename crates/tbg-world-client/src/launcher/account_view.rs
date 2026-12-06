@@ -29,6 +29,13 @@ pub(super) fn account(c: &mut Commands, body: Entity, form: &Form, l: Locale, fo
         link(
             c,
             r,
+            Choice::EditIdentity,
+            w(l, "Edit public profile", "Editar perfil público"),
+            font,
+        );
+        link(
+            c,
+            r,
             Choice::Renew,
             w(l, "Renew session", "Renovar sessão"),
             font,
@@ -44,6 +51,7 @@ pub(super) fn account(c: &mut Commands, body: Entity, form: &Form, l: Locale, fo
         fields(c, body, form, l, font);
         let submit = match form.page {
             Page::Register | Page::KeyRegister => w(l, "Create account", "Criar conta"),
+            Page::PublicIdentity => w(l, "Save profile", "Salvar perfil"),
             Page::Forgot => w(l, "Send recovery link", "Enviar link de recuperação"),
             Page::Reset => w(l, "Save new password", "Salvar nova senha"),
             Page::Verify => w(l, "Confirm email", "Confirmar e-mail"),
@@ -160,67 +168,18 @@ fn fields(c: &mut Commands, p: Entity, form: &Form, l: Locale, f: &UiFont) {
             .collect();
         segmented(c, p, &looks, f);
     }
-    for (index, field) in form.page.fields().iter().enumerate() {
-        // The label row names the field; the first one offers pasting from the clipboard.
-        let head = spread(c, p);
-        c.entity(head).insert(Node {
-            width: percent(100),
-            margin: UiRect::top(px(4)),
-            justify_content: JustifyContent::SpaceBetween,
-            align_items: AlignItems::End,
-            ..default()
-        });
-        let focused = form.focus == Some(*field);
-        label(
-            c,
-            head,
-            labels::field(*field, l),
-            14.,
-            if focused { GOLD_BRIGHT } else { INK },
-            f,
-        );
-        if index == 0 {
-            link(
-                c,
-                head,
-                Choice::Paste,
-                w(l, "Paste  Ctrl+V", "Colar  Ctrl+V"),
-                f,
-            );
-        }
-        let line = row(c, p);
-        c.entity(line).insert(Node {
-            width: percent(100),
-            column_gap: px(6),
-            align_items: AlignItems::Stretch,
-            ..default()
-        });
-        let input = c
-            .spawn((
-                Choice::Focus(*field),
-                RelativeCursorPosition::default(),
-                Node {
-                    flex_grow: 1.,
-                    min_width: px(0),
-                    min_height: px(42),
-                    padding: UiRect::axes(px(12), px(5)),
-                    overflow: Overflow::clip(),
-                    align_items: AlignItems::Center,
-                    border: UiRect::all(px(1)),
-                    border_radius: frontier_ui::small_radius(),
-                    ..default()
-                },
-                BorderColor::all(if focused { GOLD_BRIGHT } else { BORDER }),
-                BackgroundColor(FIELD),
-                ChildOf(line),
-            ))
-            .id();
-        let id = label(c, input, "", 16., INK, f);
-        c.entity(id)
-            .insert((FieldText(*field), TextLayout::default().with_no_wrap()));
-        if field.secret() && *field != Field::Proof {
-            button(c, line, Choice::Reveal, show(l, form.reveal), false, f);
-        }
+    if form.page.signup() || form.page == Page::PublicIdentity {
+        identity_fields(c, p, form, l, f);
+    }
+    let credentials = form
+        .page
+        .fields()
+        .iter()
+        .copied()
+        .filter(|f| !matches!(f, Field::DisplayName | Field::PlayerId));
+    for (index, field) in credentials.enumerate() {
+        let paste = (index == 0).then(|| (Choice::Paste, w(l, "Paste  Ctrl+V", "Colar  Ctrl+V")));
+        editor(c, p, form, field, l, f, paste);
     }
     if form.page == Page::KeyRegister {
         let key = if form.reveal {
@@ -272,6 +231,131 @@ fn fields(c: &mut Commands, p: Entity, form: &Form, l: Locale, f: &UiFont) {
             form.backed_up,
             f,
         );
+    }
+}
+
+fn identity_fields(c: &mut Commands, p: Entity, form: &Form, l: Locale, f: &UiFont) {
+    let card = c
+        .spawn((
+            Node {
+                width: percent(100),
+                padding: UiRect::axes(px(11), px(8)),
+                row_gap: px(4),
+                flex_direction: FlexDirection::Column,
+                flex_shrink: 0.,
+                border: UiRect::all(px(1)),
+                border_radius: frontier_ui::small_radius(),
+                ..default()
+            },
+            BorderColor::all(BORDER),
+            BackgroundColor(frontier_ui::CARD),
+            ChildOf(p),
+        ))
+        .id();
+    let columns = row(c, card);
+    for field in [Field::DisplayName, Field::PlayerId] {
+        let column = c
+            .spawn((
+                Node {
+                    flex_grow: 1.,
+                    flex_basis: px(148),
+                    min_width: px(148),
+                    row_gap: px(3),
+                    flex_direction: FlexDirection::Column,
+                    ..default()
+                },
+                ChildOf(columns),
+            ))
+            .id();
+        let suggest = (field == Field::PlayerId).then(|| {
+            (
+                Choice::SuggestPlayerId,
+                w(l, "Use suggestion", "Usar sugestão"),
+            )
+        });
+        editor(c, column, form, field, l, f, suggest);
+    }
+    label(
+        c,
+        card,
+        w(
+            l,
+            "Your name appears above your character. The ID is unique and editable.",
+            "Seu nome aparece sobre o personagem. O ID é único e editável.",
+        ),
+        13.,
+        MUTED,
+        f,
+    );
+}
+
+fn editor(
+    c: &mut Commands,
+    p: Entity,
+    form: &Form,
+    field: Field,
+    l: Locale,
+    f: &UiFont,
+    action: Option<(Choice, &str)>,
+) {
+    let head = spread(c, p);
+    c.entity(head).insert(Node {
+        width: percent(100),
+        min_height: px(23),
+        column_gap: px(8),
+        flex_wrap: FlexWrap::Wrap,
+        align_items: AlignItems::Center,
+        justify_content: JustifyContent::SpaceBetween,
+        ..default()
+    });
+    let focused = form.focus == Some(field);
+    label(
+        c,
+        head,
+        labels::field(field, l),
+        14.,
+        if focused { GOLD_BRIGHT } else { INK },
+        f,
+    );
+    if let Some((choice, text)) = action {
+        link(c, head, choice, text, f);
+    }
+    let line = c
+        .spawn((
+            Node {
+                width: percent(100),
+                column_gap: px(6),
+                align_items: AlignItems::Stretch,
+                ..default()
+            },
+            ChildOf(p),
+        ))
+        .id();
+    let input = c
+        .spawn((
+            Choice::Focus(field),
+            RelativeCursorPosition::default(),
+            Node {
+                flex_grow: 1.,
+                min_width: px(0),
+                min_height: px(42),
+                padding: UiRect::axes(px(12), px(5)),
+                overflow: Overflow::clip(),
+                align_items: AlignItems::Center,
+                border: UiRect::all(px(1)),
+                border_radius: frontier_ui::small_radius(),
+                ..default()
+            },
+            BorderColor::all(if focused { GOLD_BRIGHT } else { BORDER }),
+            BackgroundColor(FIELD),
+            ChildOf(line),
+        ))
+        .id();
+    let id = label(c, input, "", 16., INK, f);
+    c.entity(id)
+        .insert((FieldText(field), TextLayout::default().with_no_wrap()));
+    if field.secret() && field != Field::Proof {
+        button(c, line, Choice::Reveal, show(l, form.reveal), false, f);
     }
 }
 fn show(l: Locale, reveal: bool) -> &'static str {

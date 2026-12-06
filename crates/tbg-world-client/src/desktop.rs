@@ -19,7 +19,7 @@ usage: tbg-world-client --asset-lab [options]
   --asset-root DIR         directory holding registry.json (default: ./assets)
   --asset ID               asset selected at start
   --animation STATE        animation state selected at start
-  --instances N            1, 10, 25, 50, 100, 200 or 500
+  --instances N            1, 10, 25, 50, 100, 200, 300 or 500
   --profile-grip           measure the gameplay solver on each attached weapon
   --allow-large-scenario   permit more than 50 instances (a capacity run)
   --skeleton --sockets     start with the overlays visible
@@ -51,6 +51,9 @@ usage: tbg-world-client --asset-lab [options]
   --spacing M              meters between instances, 0.8 to 20 (default 2.5)
   --look L                 ADR-0047 identity_human instances wear a recipe: 96 hex digits,
                            preset:N, or varied:SEED for a distinct look per instance
+  --wear W                 ADR-0056 pieces over the look: set:NAME[@DYE], items:A,B[@DYE],
+                           or varied:SEED for a different set and dye per instance
+  --detail D               graphics profile: low, medium, high or ultra (texture filtering)
 ";
 
 struct Launch {
@@ -114,6 +117,10 @@ fn parse(mut args: impl Iterator<Item = String>) -> Result<Launch, String> {
             "--look" => {
                 options.look = Some(tbg_world_client::asset_lab::look::LabLook::parse(&value()?)?);
             }
+            "--wear" => {
+                options.wear = Some(tbg_world_client::asset_lab::wear::LabWear::parse(&value()?)?);
+            }
+            "--detail" => options.set_detail(&value()?)?,
             "--rest-after" => options.rest_after = Some(number(&value()?, "--rest-after")?),
             "--asset-root" => launch.asset_root = Some(PathBuf::from(value()?)),
             "--asset" => options.asset = Some(asset_id(&value()?)?),

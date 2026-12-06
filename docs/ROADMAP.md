@@ -69,7 +69,17 @@ family, a 48-byte recipe stored and replicated by the server, and the
 | Stage | Work | State |
 | --- | --- | --- |
 | 1 | Character creator, parametric body and face, skin, hair and markings, legacy one-time customization, replication | Implemented and validated on Linux ([evidence](evidence/ORIGINS-LIVING-IDENTITY.md)); owner look sign-off and Windows pending |
-| [2](phases/LIVING-IDENTITY-02-EQUIPMENT.md) | Human equipment, armour sets, crafting chain, equipment UI | Queued after stage 1 |
+| [2](phases/LIVING-IDENTITY-02-EQUIPMENT.md) | Human equipment, armour sets, crafting chain, equipment UI ([ADR-0056](decisions/ADR-0056-human-equipment.md), [guide](economy/HUMAN-EQUIPMENT.md)) | In progress: protocol, server, persistence and client implemented; wear modules in sibling asset PR; captures, benchmarks and Windows pending; not deployed |
+
+## Living Skies track
+
+[CLM00–CLM11](climate/ROADMAP.md) adds persistent world time, regional weather
+and shared desktop presentation under [ADR-0053](decisions/ADR-0053-living-skies.md).
+The [status report](climate/STATUS.md) records the authority and presentation gates.
+
+[Lunar Frontier LUN00–LUN12](climate/LUNAR-FRONTIER.md) extends the same clock
+and climate with a persistent lunar calendar, celestial rendering, civic fire
+and the expedition equipment track. [ADR-0054](decisions/ADR-0054-lunar-frontier.md)
 
 ## Asset Factory track
 

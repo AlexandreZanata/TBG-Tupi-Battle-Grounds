@@ -175,5 +175,103 @@
         }
       ]
     }
-  ]
+  ],
+  "customization": {
+    "families": [
+      {
+        "id": "raptor",
+        "members": [
+          "starter-mount",
+          "starter-mount-adult",
+          "starter-mount-alpha"
+        ],
+        "rig": "theropod_light_v1",
+        "sockets": ["saddle", "rider"]
+      },
+      {
+        "id": "carnotaurus",
+        "members": [
+          "carnotaurus-forest",
+          "carnotaurus-crimson",
+          "carnotaurus-obsidian"
+        ],
+        "rig": "carnotaurus_heavy_v1",
+        "sockets": ["saddle", "rider"]
+      },
+      {
+        "id": "ankylosaurus",
+        "members": [
+          "ankylosaurus-moss",
+          "ankylosaurus-iron",
+          "ankylosaurus-ember"
+        ],
+        "rig": "ankylosaurus_tank_v1",
+        "sockets": ["saddle", "rider"]
+      },
+      {
+        "id": "parasaurolophus",
+        "members": [
+          "parasaurolophus",
+          "parasaurolophus-adult",
+          "parasaurolophus-alpha"
+        ],
+        "rig": "parasaurolophus_v1",
+        "sockets": ["saddle", "rider"]
+      },
+      {
+        "id": "triceratops",
+        "members": [
+          "triceratops",
+          "triceratops-adult",
+          "triceratops-alpha"
+        ],
+        "rig": "triceratops_v1",
+        "sockets": ["saddle", "rider"]
+      }
+    ],
+    "skins": [
+      {
+        "ordinal": 1,
+        "id": "raptor_ember",
+        "token_item": "raptor_ember_skin",
+        "name_pt_br": "Brasa",
+        "name_en_us": "Ember",
+        "description": "A warm pigment variant for every Raptor form.",
+        "description_pt_br": "Pigmentação quente para todas as formas de Raptor.",
+        "icon": "rare_fossil",
+        "rarity": "uncommon",
+        "species": ["raptor"],
+        "target": "body",
+        "tint_rgb": [255, 133, 91]
+      },
+      {
+        "ordinal": 2,
+        "id": "raptor_moss",
+        "token_item": "raptor_moss_skin",
+        "name_pt_br": "Musgo",
+        "name_en_us": "Moss",
+        "description": "A cool green pigment variant for every Raptor form.",
+        "description_pt_br": "Pigmentação verde para todas as formas de Raptor.",
+        "icon": "plant_fiber",
+        "rarity": "uncommon",
+        "species": ["raptor"],
+        "target": "body",
+        "tint_rgb": [118, 220, 153]
+      },
+      {
+        "ordinal": 3,
+        "id": "raptor_saddle_sun",
+        "token_item": "raptor_saddle_sun_skin",
+        "name_pt_br": "Couro Solar",
+        "name_en_us": "Sun-dyed Tack",
+        "description": "Warm dyed leather for Raptor saddles.",
+        "description_pt_br": "Tingimento quente para o couro das selas de Raptor.",
+        "icon": "raptor_saddle",
+        "rarity": "uncommon",
+        "species": ["raptor"],
+        "target": "saddle",
+        "tint_rgb": [255, 164, 96]
+      }
+    ]
+  }
 }

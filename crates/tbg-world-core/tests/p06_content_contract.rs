@@ -3,9 +3,10 @@
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 use tbg_world_core::Position;
+use tbg_world_core::climate::LunarTuning;
 use tbg_world_core::content::{
-    Catalog, CatalogError, CatalogErrorClass, ContentFile, ContentId, DefinitionKind,
-    MAX_DEFINITION_BYTES, MAX_MANIFEST_BYTES,
+    CLIMATE_REVISION, Catalog, CatalogError, CatalogErrorClass, ContentFile, ContentId,
+    DefinitionKind, LUNAR_REVISION, MAX_DEFINITION_BYTES, MAX_MANIFEST_BYTES,
 };
 
 use tbg_world_core::content::{SHIPPED_DEFINITIONS, SHIPPED_MANIFEST as MANIFEST};
@@ -19,7 +20,14 @@ fn files<'a>() -> Vec<ContentFile<'a>> {
 }
 
 fn load_changed(path: &str, edit: impl FnOnce(&mut Value)) -> Result<Catalog, CatalogError> {
-    let mut catalog = manifest();
+    load_with_manifest(manifest(), path, edit)
+}
+
+fn load_with_manifest(
+    mut catalog: Value,
+    path: &str,
+    edit: impl FnOnce(&mut Value),
+) -> Result<Catalog, CatalogError> {
     let original = SHIPPED_DEFINITIONS
         .iter()
         .find(|file| file.path == path)
@@ -73,7 +81,15 @@ fn c007_c014_catalog_loads_with_exact_digest_and_public_ordinals() {
     // Revision 19 adds the productive establishments and their counters (ADR-0050).
     // Revision 20 extends Explorer City with the Grand Frontier Ranch district (ADR-0051).
     // Revision 21 is the consolidation of the starter-line and Living Economy stacks.
-    assert_eq!(catalog.revision(), 21);
+    // Revision 22 adds the Living Skies climate definition with its authored Lunar Frontier
+    // tuning, without changing any public ordinals (ADR-0053).
+    // Revision 23 adds per-individual cosmetic mount customization families and skins (ADR-0055).
+    // Revision 24 adds human equipment dyes and the Explorer's Outfitter & Ancestral Armoury
+    // counters in Explorer City (ADR-0056).
+    assert_eq!(
+        catalog.revision(),
+        tbg_world_core::content::LIVING_EQUIPMENT_REVISION
+    );
     assert_eq!(
         catalog
             .regions()
@@ -145,6 +161,7 @@ fn c007_c014_catalog_loads_with_exact_digest_and_public_ordinals() {
     }
     for (kind, key) in [
         (DefinitionKind::Attack, "contact-strike"),
+        (DefinitionKind::Climate, "world-climate"),
         (DefinitionKind::Region, "capital"),
         (DefinitionKind::Region, "outer-forest"),
         (DefinitionKind::Reward, "forest-encounter-reward"),
@@ -159,6 +176,70 @@ fn c007_c014_catalog_loads_with_exact_digest_and_public_ordinals() {
     assert_eq!(catalog.attack().tuning().cooldown_ticks, 20);
     assert_eq!(catalog.creature().reward_key(), catalog.reward().key());
     assert_eq!(catalog.reward().delta(), 1);
+}
+
+#[test]
+fn c014_climate_bundle_matches_region_keys_and_historical_catalogs_remain_readable() {
+    let catalog = Catalog::shipped().unwrap();
+    let climate = catalog.climate().unwrap();
+    assert_eq!(climate.day_duration_ms(), 5_400_000);
+    for region in catalog.regions() {
+        assert!(climate.sample(3, region.key(), 0, 0).is_some());
+    }
+
+    let error = load_changed("climate/world.json", |world| {
+        world["regions"][0]["region"] = json!("nonexistent");
+    })
+    .unwrap_err();
+    assert_eq!(error.field, "climate.regions");
+
+    let mut predecessor = manifest();
+    predecessor["revision"] = json!(CLIMATE_REVISION - 1);
+    predecessor["entries"]
+        .as_array_mut()
+        .unwrap()
+        .retain(|entry| entry["kind"] != "climate");
+    let bytes = serde_json::to_vec(&predecessor).unwrap();
+    let definitions: Vec<_> = files()
+        .into_iter()
+        .filter(|file| file.path != "climate/world.json")
+        .collect();
+    assert!(
+        Catalog::load_for_migration(&bytes, &definitions)
+            .unwrap()
+            .climate()
+            .is_none()
+    );
+}
+
+#[test]
+fn c014_lunar_tuning_is_authored_and_bounded() {
+    let climate = Catalog::shipped().unwrap();
+    let climate = climate.climate().unwrap();
+    assert_eq!(climate.lunar_cycle_days(), 8);
+    assert_eq!(climate.lunar(), LunarTuning::default());
+
+    let missing_lunar = |world: &mut Value| {
+        world.as_object_mut().unwrap().remove("lunar");
+    };
+    let error = load_changed("climate/world.json", missing_lunar).unwrap_err();
+    assert_eq!(error.field, "climate.lunar");
+
+    for (key, value) in [
+        ("orbit_inclination_millidegrees", 31_000),
+        ("max_illuminance_lux", 3_001),
+        ("shadow_min_illuminance_lux", 781),
+    ] {
+        let invalid = load_changed("climate/world.json", |world| {
+            world["lunar"][key] = json!(value);
+        })
+        .unwrap_err();
+        assert_eq!(invalid.field, "climate.lunar");
+    }
+
+    // Climate and lunar tuning share revision 22 on this base, so no earlier climate bundle
+    // without the lunar block exists to stay readable.
+    assert_eq!(CLIMATE_REVISION, LUNAR_REVISION);
 }
 
 #[test]

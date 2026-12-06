@@ -34,12 +34,19 @@ impl ClientSync {
         }
         // ADR-0047: the authority resends every custom look after each region begin.
         self.appearances.clear();
+        self.climate.change_region();
+        self.attires.clear();
         self.forage = None;
         self.vault = None;
         self.market = None;
         self.workshop = None;
         self.gear = None;
+        self.mount_customization = None;
+        self.mount_styles.clear();
+        self.last_customization = None;
+        self.customization_result = None;
         self.wanted = None;
+        self.player_identities = None;
         self.pending_moves.clear();
         self.last_sample_step = None;
         self.motion = None;
@@ -133,8 +140,14 @@ impl ClientSync {
         if self.last_craft == Some(result.client_seq) {
             self.craft_result = Some(result.result_code);
         }
+        if self.last_outfit == Some(result.client_seq) {
+            self.outfit_result = Some(result.result_code);
+        }
         if self.last_gear == Some(result.client_seq) {
             self.gear_result = Some(result.result_code);
+        }
+        if self.last_customization == Some(result.client_seq) {
+            self.customization_result = Some(result.result_code);
         }
         if self.last_ranch == Some(result.client_seq) {
             self.ranch_result = Some(result.result_code);

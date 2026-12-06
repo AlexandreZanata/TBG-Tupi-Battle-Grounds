@@ -12,10 +12,10 @@ use tbg_world_backend::{
 };
 use tbg_world_core::{CharacterId, Position, content::Catalog};
 use tbg_world_protocol::{
-    ArsenalView, ClientMsg, CraftAction, CraftView, GearAction, GearView, Hello, Intent,
-    IntentKind, LifeAction, LifeView, MarketAction, MarketView, RanchAction, RanchBoard, RanchView,
-    RegionBegin, ResultCode, ServerDecoder, ServerMsg, StableView, VaultAction, VaultView,
-    encode_client,
+    ArsenalView, AttireNotice, ClientMsg, CraftAction, CraftView, GearAction, GearView, Hello,
+    Intent, IntentKind, LifeAction, LifeView, MarketAction, MarketView, OutfitAction, OutfitView,
+    RanchAction, RanchBoard, RanchView, RegionBegin, ResultCode, ServerDecoder, ServerMsg,
+    StableView, VaultAction, VaultView, encode_client,
 };
 use tbg_world_server::{
     RunningServer, ServerConfig, load_catalog,
@@ -231,6 +231,9 @@ pub struct WireClient {
     pub life: Option<LifeView>,
     /// ADR-0052: the latest public ranch board the authority pushed.
     pub board: Option<RanchBoard>,
+    /// ADR-0056: the latest outfit view, and every attire notice received.
+    pub outfit: Option<OutfitView>,
+    pub attires: Vec<AttireNotice>,
 }
 
 impl WireClient {
@@ -259,10 +262,14 @@ impl WireClient {
             stable: None,
             life: None,
             board: None,
+            outfit: None,
+            attires: Vec::new(),
         }
     }
 
     pub async fn request(&mut self, kind: IntentKind) -> (ResultCode, Option<ServerMsg>) {
+        // A pushed outfit view answers only an outfit request.
+        let outfit = matches!(kind, IntentKind::Outfit { .. });
         self.seq += 1;
         let seq = self.seq;
         let intent = Intent {
@@ -282,6 +289,7 @@ impl WireClient {
                     | ServerMsg::Vault(_)
                     | ServerMsg::Workshop(_)
                     | ServerMsg::Gear(_)
+                    | ServerMsg::MountCustomization(_)
                     | ServerMsg::Ranch(_)) => private = Some(m),
                     ServerMsg::RanchBoard(board) => self.board = Some(board),
                     ServerMsg::Life(view) => {
@@ -294,6 +302,13 @@ impl WireClient {
                         }
                     }
                     m @ ServerMsg::Wanted(_) => private = Some(m),
+                    ServerMsg::Outfit(view) => {
+                        self.outfit = Some(view.clone());
+                        if outfit {
+                            private = Some(ServerMsg::Outfit(view));
+                        }
+                    }
+                    ServerMsg::Attire(notice) => self.attires.push(notice),
                     ServerMsg::RegionBegin(begin) => self.begin = begin,
                     ServerMsg::Arsenal(belt) => self.arsenal = Some(belt),
                     ServerMsg::Stable(view) => self.stable = Some(view),
@@ -340,6 +355,18 @@ impl WireClient {
         }
     }
 
+    /// ADR-0056: an outfit request; the result code and the view answering it.
+    pub async fn outfit(
+        &mut self,
+        revision: u64,
+        action: OutfitAction,
+    ) -> (ResultCode, OutfitView) {
+        match self.request(IntentKind::Outfit { revision, action }).await {
+            (code, Some(ServerMsg::Outfit(view))) => (code, view),
+            other => panic!("expected an outfit view, got {:?}", other.0),
+        }
+    }
+
     /// ECO06: a life request; the view answering it.
     pub async fn life(&mut self, revision: u64, action: LifeAction) -> (ResultCode, LifeView) {
         match self.request(IntentKind::Life { revision, action }).await {
@@ -355,6 +382,8 @@ impl WireClient {
                 match receive(&mut self.socket).await {
                     ServerMsg::Life(view) => self.life = Some(view),
                     ServerMsg::RanchBoard(board) => self.board = Some(board),
+                    ServerMsg::Outfit(view) => self.outfit = Some(view),
+                    ServerMsg::Attire(notice) => self.attires.push(notice),
                     ServerMsg::RegionBegin(begin) => self.begin = begin,
                     ServerMsg::Arsenal(belt) => self.arsenal = Some(belt),
                     ServerMsg::Stable(view) => self.stable = Some(view),
@@ -394,6 +423,8 @@ pub async fn receive(socket: &mut Socket) -> ServerMsg {
             match socket.inner.next().await {
                 Some(Ok(Message::Binary(frame))) => match socket.decoder.decode(&frame).unwrap() {
                     ServerMsg::Ping { nonce } => send(socket, &ClientMsg::Pong { nonce }).await,
+                    // The climate sample is presentation data no city scenario waits for.
+                    ServerMsg::ClimateSync(_) => {}
                     message => return message,
                 },
                 Some(Ok(_)) => {}

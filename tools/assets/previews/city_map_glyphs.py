@@ -11,6 +11,8 @@ SERVICES = (
     "forest_sawmill", "basalt_quarry", "highland_mine", "frontier_tannery", "fiber_workshop",
     # Grand Frontier Ranch (ADR-0051), appended likewise.
     "grand_ranch",
+    # ADR-0056 outfitter and ancestral armory counters, appended likewise.
+    "explorer_outfitter", "ancestral_armory",
 )
 
 
@@ -135,3 +137,18 @@ def paint(name, poly, line, oval):
         for x in (36,39,42): line([(x,30),(x,32)], pale, 1.2)
         for tip in ((24,36),(32,33),(40,36)): line([(32,45),tip], copper, 3)
         oval((28,41,36,48), copper)
+    elif name == "explorer_outfitter":
+        # A tunic on its hanger, with the needle and thread that made it.
+        line([(25,17),(32,13),(39,17)], dark, 1.6)
+        poly([(24,18),(29,16),(32,20),(35,16),(40,18),(47,26),(42,30),(40,27),(40,45),(24,45),(24,27),(22,30),(17,26)], copper)
+        line([(32,20),(32,44)], dark, 1.4)
+        line([(25,34),(39,34)], gold, 2)
+        line([(43,44),(50,36)], pale, 1.6)
+        oval((48,33,51,36), pale)
+    elif name == "ancestral_armory":
+        # A bone-plated chest guard under a crested helmet.
+        poly([(22,30),(32,27),(42,30),(41,46),(32,50),(23,46)], pale)
+        for y in (34,39,44):
+            line([(24,y),(32,y-2),(40,y)], dark, 1.4)
+        poly([(24,26),(25,19),(32,15),(39,19),(40,26),(32,24)], gold)
+        line([(32,15),(32,11)], copper, 2.4)

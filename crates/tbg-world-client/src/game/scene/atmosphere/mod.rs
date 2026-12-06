@@ -1,76 +1,134 @@
-//! Per-region atmosphere (ENV04–ENV06): sky dome, fog, sun, ambient and skylight follow the
-//! region's declarative profile and blend smoothly across a passage.
-//!
-//! The profile is written once per change (region, quality tier or prepared climate), never
-//! every frame, so the sky material is not re-uploaded while nothing moves.
+//! Compose region, celestial motion and the authoritative weather forecast into the shared sky.
 
+mod celestial;
+mod lighting;
+mod preview;
 mod profiles;
+mod weather;
 
 use bevy::{
     light::EnvironmentMapLight,
     pbr::{DistanceFog, FogFalloff},
     prelude::*,
 };
-use tbg_world_core::RegionId;
-
-pub(crate) use profiles::{Atmosphere, TimeOfDay, Weather};
+use tbg_world_core::{
+    RegionId,
+    climate::{WeatherState, WorldTime},
+};
 
 use super::{WorldCamera, sky::Sky};
-use crate::game::{GameCatalog, GameFrame, settings::SettingsState, settings::quality::Detail};
+use crate::game::{
+    GameCatalog, GameFrame, Session, publish,
+    settings::{SettingsState, quality::Detail},
+};
+use celestial::{Celestial, smooth};
+pub(in crate::game) use lighting::CelestialLight;
+use preview::Preview;
+use profiles::Atmosphere;
+use weather::CloudDrift;
 
-/// Seconds a passage takes to carry one region's air into the next.
 const BLEND_S: f32 = 2.4;
-/// Cloud drift in noise tiles per second on the tiers that animate.
-const DRIFT: f32 = 0.0011;
-/// Yaw of the daytime sun (Bevy YXZ euler y); shared by every profile.
-const SUN_YAW: f32 = -0.74;
+const UPDATE_S: f32 = 1.0 / 30.0;
+const FALLBACK_TIME_MS: u64 = 36_000_000;
 
-/// The scene's sun; only this light follows the atmosphere.
+/// The main directional light follows the sun and gives way to the moon at night.
 #[derive(Component)]
 pub(in crate::game) struct Sun;
 
 #[derive(Resource)]
 pub(in crate::game) struct SkyMaterial(pub(in crate::game) Handle<Sky>);
 
-/// Prepared hour and weather. ponytail: read once from `TBG_TIME_OF_DAY` / `TBG_WEATHER` for
-/// captures; a server world clock will drive it once the game has one.
-#[derive(Resource, Clone, Copy, Debug, Default)]
-pub(in crate::game) struct Climate {
-    time: TimeOfDay,
-    weather: Weather,
-}
-
-impl Climate {
-    fn from_env() -> Self {
-        let read = |name: &str| std::env::var(name).unwrap_or_default().to_ascii_lowercase();
-        Self {
-            time: TimeOfDay::parse(&read("TBG_TIME_OF_DAY")).unwrap_or_default(),
-            weather: Weather::parse(&read("TBG_WEATHER")).unwrap_or_default(),
-        }
-    }
-}
-
 pub(in crate::game) struct AtmospherePlugin;
+
+#[derive(Clone, Copy)]
+struct SkySample {
+    time: WorldTime,
+    weather: Option<WeatherState>,
+    lunar_phase_offset_turns: u16,
+}
 
 impl Plugin for AtmospherePlugin {
     fn build(&self, app: &mut App) {
         app.add_plugins(MaterialPlugin::<Sky>::default())
-            .insert_resource(Climate::from_env())
-            .add_systems(Update, apply);
+            .init_resource::<Preview>()
+            .init_resource::<CelestialLight>()
+            .add_systems(Startup, read_preview)
+            .add_systems(Update, apply.after(publish));
+    }
+}
+
+fn read_preview(session: Res<Session>, mut preview: ResMut<Preview>) {
+    *preview = Preview::from_env(&session.endpoint);
+}
+
+#[derive(Default)]
+struct RegionBlend {
+    region: Option<RegionId>,
+    elapsed: f32,
+    from: Option<Atmosphere>,
+    shown: Option<Atmosphere>,
+    weather_from: Option<WeatherState>,
+    shown_weather: Option<WeatherState>,
+    /// Seconds the new region's forecast has been available. It starts on arrival, which can
+    /// be later than the region packet, so a late forecast eases in instead of popping.
+    weather_elapsed: f32,
+}
+
+impl RegionBlend {
+    fn sample(
+        &mut self,
+        region: Option<RegionId>,
+        base: Atmosphere,
+        weather: Option<WeatherState>,
+        dt: f32,
+    ) -> (Atmosphere, Option<WeatherState>) {
+        if self.region != region {
+            let blend_passage = self.region.is_some() && region.is_some();
+            self.from = self.shown.filter(|_| blend_passage);
+            self.weather_from = self.shown_weather.filter(|_| blend_passage);
+            if region.is_none() {
+                self.shown_weather = None;
+            }
+            self.elapsed = if blend_passage { 0.0 } else { BLEND_S };
+            self.weather_elapsed = self.elapsed;
+            self.region = region;
+        }
+        self.elapsed = (self.elapsed + dt).min(BLEND_S);
+        if weather.is_some() {
+            self.weather_elapsed = (self.weather_elapsed + dt).min(BLEND_S);
+        }
+        let weight = smooth(0.0, BLEND_S, self.elapsed);
+        if weight >= 1.0 {
+            self.from = None;
+        }
+        let shown = self.from.map_or(base, |from| from.mix(&base, weight));
+        // The world clock carries across an epoch while the region packet arrives.
+        // Keep the previous rendered weather during that short handoff.
+        let target = weather.or(self.weather_from).or(self.shown_weather);
+        let weather_weight = smooth(0.0, BLEND_S, self.weather_elapsed);
+        let shown_weather = target.map(|target| {
+            self.weather_from.map_or(target, |from| {
+                from.interpolate(target, (weather_weight * 1000.0).round() as u16)
+            })
+        });
+        if weather_weight >= 1.0 && weather.is_some() {
+            self.weather_from = None;
+        }
+        self.shown = Some(shown);
+        self.shown_weather = shown_weather;
+        (shown, shown_weather)
     }
 }
 
 #[derive(Default)]
-struct Blend {
-    region: Option<RegionId>,
-    shown: Option<Atmosphere>,
-    from: Option<Atmosphere>,
-    target: Option<Atmosphere>,
-    t: f32,
-    tier: Option<u8>,
+struct Presentation {
+    blend: RegionBlend,
+    clouds: CloudDrift,
+    until_update: f32,
+    last_tier: Option<u8>,
 }
 
-/// Sky quality per graphics profile: static clouds, drifting clouds, sun-shaded clouds.
+/// Static clouds, drifting clouds, and drifting clouds with sun-facing shading taps.
 const fn tier(detail: Detail) -> u8 {
     match detail {
         Detail::Low => 0,
@@ -84,7 +142,7 @@ fn apply(
     frame: Res<GameFrame>,
     catalog: Res<GameCatalog>,
     settings: Res<SettingsState>,
-    climate: Res<Climate>,
+    preview: Res<Preview>,
     time: Res<Time>,
     sky: Option<Res<SkyMaterial>>,
     mut skies: ResMut<Assets<Sky>>,
@@ -92,60 +150,94 @@ fn apply(
     mut sun: Query<(&mut DirectionalLight, &mut Transform), With<Sun>>,
     mut ambient: ResMut<GlobalAmbientLight>,
     mut clear: ResMut<ClearColor>,
-    mut blend: Local<Blend>,
+    mut celestial_light: ResMut<CelestialLight>,
+    mut presentation: Local<Presentation>,
 ) {
     let Some(sky) = sky else { return };
+    let sample = preview.sample().unwrap_or_else(|| {
+        frame.climate.map_or_else(
+            || SkySample {
+                time: WorldTime::at(FALLBACK_TIME_MS),
+                weather: None,
+                lunar_phase_offset_turns: 0,
+            },
+            |climate| SkySample {
+                time: WorldTime::at(climate.virtual_time_ms),
+                weather: climate.weather,
+                lunar_phase_offset_turns: climate.lunar_phase_offset_turns,
+            },
+        )
+    });
+    let dt = time.delta_secs();
+    let tier = tier(settings.detail);
+    if tier != 0 {
+        let wind = sample.weather.or(presentation.blend.shown_weather);
+        presentation.clouds.advance(wind, dt);
+    }
+    presentation.until_update -= dt;
+    let region_changed = presentation.blend.region != frame.region_id;
+    if presentation.until_update > 0.0 && presentation.last_tier == Some(tier) && !region_changed {
+        return;
+    }
+    let blend_dt = if presentation.last_tier.is_none() {
+        0.0
+    } else {
+        (UPDATE_S - presentation.until_update).max(0.0)
+    };
+    presentation.until_update = UPDATE_S;
+    presentation.last_tier = Some(tier);
     let key = frame
         .region_id
         .and_then(|id| catalog.0.region_by_id(id))
         .map_or("outer-forest", |region| region.key());
-    let target = climate
-        .weather
-        .apply(climate.time.apply(profiles::region(key)));
-    let tier = tier(settings.detail);
-    // The first region after login appears at once; later passages blend.
-    let snap = blend.region.is_none() || blend.shown.is_none();
-    if blend.region != frame.region_id {
-        blend.region = frame.region_id;
+    let (base, weather) = presentation.blend.sample(
+        frame.region_id,
+        profiles::region(key),
+        sample.weather,
+        blend_dt,
+    );
+    let air = profiles::at_hour(base, sample.time);
+    let air = weather.map_or(air, |state| weather::shade(air, state));
+    let (lunar_days, lunar) = catalog.0.climate().map_or_else(
+        || (8, Default::default()),
+        |climate| (climate.lunar_cycle_days(), climate.lunar()),
+    );
+    let phase = sample
+        .time
+        .lunar_phase_with_offset(lunar_days, sample.lunar_phase_offset_turns);
+    let inclination = f32::from(lunar.orbit_inclination_millidegrees) * 0.001;
+    let celestial = Celestial::at(sample.time, phase, inclination.to_radians(), weather);
+    let transmitted = CelestialLight::sample(celestial, base.sun_lux, &air, lunar);
+    let key_light = transmitted.key(celestial, &air, lunar);
+    if *celestial_light != transmitted {
+        *celestial_light = transmitted;
     }
-    if blend.target != Some(target) {
-        blend.from = if snap { None } else { blend.shown };
-        blend.target = Some(target);
-        blend.t = 0.0;
-    }
-    if blend.t >= 1.0 && blend.tier == Some(tier) {
-        return;
-    }
-    blend.t = if blend.from.is_none() {
-        1.0
-    } else {
-        (blend.t + time.delta_secs() / BLEND_S).min(1.0)
-    };
-    let eased = blend.t * blend.t * (3.0 - 2.0 * blend.t);
-    let shown = blend.from.map_or(target, |from| from.mix(&target, eased));
-    blend.shown = Some(shown);
-    blend.tier = Some(tier);
-    if let Some(mut material) = skies.get_mut(&sky.0) {
-        material.extension.params = sky_parameters(&shown, tier);
+    let params = sky_parameters(&air, celestial, tier, presentation.clouds.packed());
+    if skies
+        .get(&sky.0)
+        .is_some_and(|material| material.extension.params != params)
+        && let Some(mut material) = skies.get_mut(&sky.0)
+    {
+        material.extension.params = params;
     }
     for (mut fog, mut skylight) in &mut camera {
-        fog.color = srgb(shown.haze);
-        let glow = shown.fog_sun;
-        fog.directional_light_color = Color::srgba(glow.x, glow.y, glow.z, glow.w);
+        fog.color = srgb(air.haze);
+        fog.directional_light_color = key_light.fog_color;
         fog.falloff = FogFalloff::Linear {
-            start: shown.fog.x,
-            end: shown.fog.y,
+            start: air.fog.x,
+            end: air.fog.y,
         };
-        skylight.intensity = shown.skylight;
+        skylight.intensity = air.skylight;
     }
     for (mut light, mut transform) in &mut sun {
-        light.color = srgb(shown.sun);
-        light.illuminance = shown.sun_lux;
-        transform.rotation = Quat::from_euler(EulerRot::YXZ, SUN_YAW, shown.sun_pitch, 0.0);
+        transform.look_to(-key_light.direction, key_light.up);
+        light.color = key_light.color;
+        light.illuminance = key_light.illuminance;
+        light.shadow_maps_enabled = key_light.shadows(light.shadow_maps_enabled);
     }
-    ambient.color = srgb(shown.ambient);
-    ambient.brightness = shown.ambient_lux;
-    clear.0 = srgb(shown.haze);
+    ambient.color = srgb(air.ambient);
+    ambient.brightness = air.ambient_lux;
+    clear.0 = srgb(air.haze);
 }
 
 fn srgb(c: Vec3) -> Color {
@@ -157,17 +249,85 @@ fn linear(c: Vec3) -> Vec3 {
     Vec3::new(l.red, l.green, l.blue)
 }
 
-/// Pack a profile into the dome's uniform layout (see `SkyDome::params`).
-fn sky_parameters(a: &Atmosphere, tier: u8) -> [Vec4; 8] {
-    let drift = if tier == 0 { 0.0 } else { DRIFT };
+/// Pack one shared atmosphere into the dome's uniform layout.
+fn sky_parameters(a: &Atmosphere, celestial: Celestial, tier: u8, cloud: [Vec4; 2]) -> [Vec4; 14] {
     [
         linear(a.zenith).extend(a.brightness),
-        linear(a.horizon).extend(a.warmth),
+        linear(a.horizon).extend(a.warmth * celestial.daybreak),
         linear(a.haze).extend(a.mist),
         linear(a.cloud_lit).extend(a.cover),
         linear(a.cloud_shade).extend(a.softness),
-        Vec4::new(drift, a.cirrus, f32::from(tier), 1.0),
+        Vec4::new(0.0, a.cirrus, f32::from(tier), 1.0),
         a.ridges.extend(a.roughness),
         linear(a.ridge_tint).extend(a.ridge_mist),
+        celestial.sun.extend(celestial.daybreak),
+        celestial.moon.extend(celestial.moon_visibility),
+        cloud[0],
+        cloud[1],
+        linear(a.sun).extend(celestial.sun_strength),
+        celestial.moon_right.extend(celestial.illuminated_fraction),
     ]
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn changing_weather_does_not_restart_the_regional_blend() {
+        let mut blend = RegionBlend::default();
+        let city = profiles::region("capital");
+        let basin = profiles::region("river-basin");
+        blend.sample(RegionId::new(1), city, Some(WeatherState::default()), 0.0);
+        for rain in [180, 250, 300, 550] {
+            blend.sample(
+                RegionId::new(3),
+                basin,
+                Some(WeatherState {
+                    precipitation_permille: rain,
+                    ..WeatherState::default()
+                }),
+                0.6,
+            );
+        }
+        assert!((blend.elapsed - BLEND_S).abs() < 1e-6);
+        let (base, weather) = blend.sample(RegionId::new(3), basin, None, 0.1);
+        assert!(base.haze.distance(basin.haze) < 1e-6);
+        assert_eq!(weather.unwrap().precipitation_permille, 550);
+    }
+
+    #[test]
+    fn a_forecast_that_arrives_after_the_regional_blend_eases_in_instead_of_popping() {
+        let mut blend = RegionBlend::default();
+        let city = profiles::region("capital");
+        let basin = profiles::region("river-basin");
+        let clear = WeatherState::default();
+        blend.sample(RegionId::new(1), city, Some(clear), 0.0);
+        // The new region's forecast is late: the geometry blend finishes without it.
+        for _ in 0..12 {
+            let (_, held) = blend.sample(RegionId::new(3), basin, None, 0.5);
+            assert_eq!(
+                held.unwrap().precipitation_permille,
+                0,
+                "keeps the last weather"
+            );
+        }
+        let storm = WeatherState {
+            precipitation_permille: 800,
+            ..clear
+        };
+        let (_, first) = blend.sample(RegionId::new(3), basin, Some(storm), 0.1);
+        assert!(
+            first.unwrap().precipitation_permille < 100,
+            "no one-frame jump"
+        );
+        let mut previous = first.unwrap().precipitation_permille;
+        for _ in 0..30 {
+            let (_, now) = blend.sample(RegionId::new(3), basin, Some(storm), 0.1);
+            let now = now.unwrap().precipitation_permille;
+            assert!(now >= previous);
+            previous = now;
+        }
+        assert_eq!(previous, 800, "settles on the forecast");
+    }
 }

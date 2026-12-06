@@ -1,12 +1,13 @@
 //! The cinematic sky dome (ENV04, ENV05): a camera-centred sphere drawn by `sky.wesl`.
 //!
 //! The dome replaces the old baked cubemap. Its gradient, haze, cloud colours and distant
-//! ridgelines come from the region's [`super::atmosphere`] profile; the sun disk and the light
-//! on the clouds read the scene's real directional light in the shader, so the visible sun,
-//! the shadows and the leaf back-lighting always agree. Clouds are two layers sampled from one
+//! ridgelines come from the region's [`super::atmosphere`] profile. The sun disk and directional
+//! light use the same celestial direction. Clouds are two layers sampled from one
 //! small tiling noise texture baked here (no ray marching): broken cumulus masses with sunlit
 //! tops and shaded bases, and thin high streaks. The quality tier decides whether they drift
 //! and how many samples shade them.
+
+mod lunar_surface;
 
 use bevy::{
     asset::RenderAssetUsages,
@@ -29,11 +30,13 @@ const NOISE_EDGE: u32 = 256;
 #[derive(Asset, Reflect, AsBindGroup, Clone, Debug)]
 pub(crate) struct SkyDome {
     /// 0 zenith rgb + brightness, 1 horizon rgb + sun-side warmth, 2 haze rgb + low mist,
-    /// 3 cloud lit rgb + cover, 4 cloud shade rgb + softness, 5 drift speed, cirrus opacity,
-    /// quality tier, cloud scale, 6 ridge tier heights (radians) + roughness,
-    /// 7 ridge tint rgb + ridge mist. Written by [`super::atmosphere`].
+    /// 3 cloud lit rgb + cover, 4 cloud shade rgb + softness, 5 cirrus opacity, quality and
+    /// scale, 6 ridge tier heights (radians) + roughness, 7 ridge tint rgb + ridge mist,
+    /// 8 solar direction + daylight, 9 lunar direction + horizon visibility,
+    /// 10–11 independently wrapped cloud offsets, 12 solar rgb + direct strength,
+    /// 13 lunar right tangent + illuminated fraction.
     #[uniform(100)]
-    pub(crate) params: [Vec4; 8],
+    pub(crate) params: [Vec4; 14],
     #[texture(101)]
     #[sampler(102)]
     pub(crate) noise: Handle<Image>,
@@ -61,7 +64,7 @@ pub(super) fn spawn(
             ..default()
         },
         extension: SkyDome {
-            params: [Vec4::ZERO; 8],
+            params: [Vec4::ZERO; 14],
             noise: images.add(noise_texture()),
         },
     });
@@ -78,18 +81,21 @@ pub(super) fn spawn(
     material
 }
 
-/// A seamless, mip-mapped noise tile: R broad cloud masses, G billow detail, B fine grain.
-/// Integer hashing keeps it bit-identical on every platform.
+/// One mip-mapped texture serves both the clouds and the Moon's albedo.
+/// RGB is seamless noise, while the disk occupies a padded region of alpha.
 fn noise_texture() -> Image {
     let mut data = Vec::new();
-    let mut level: Vec<[f32; 3]> = (0..NOISE_EDGE * NOISE_EDGE)
+    let mut level: Vec<[f32; 4]> = (0..NOISE_EDGE * NOISE_EDGE)
         .map(|i| {
             let s = (i % NOISE_EDGE) as f32 / NOISE_EDGE as f32;
             let t = (i / NOISE_EDGE) as f32 / NOISE_EDGE as f32;
+            let broad = stretch(fbm(s, t, 4, 5, 11));
+            let grain = stretch(fbm(s, t, 16, 4, 37));
             [
-                stretch(fbm(s, t, 4, 5, 11)),
+                broad,
                 stretch(fbm(s, t, 8, 5, 23)),
-                stretch(fbm(s, t, 16, 4, 37)),
+                grain,
+                lunar_surface::albedo(s, t, broad, grain),
             ]
         })
         .collect();
@@ -97,12 +103,7 @@ fn noise_texture() -> Image {
     let mut levels = 0;
     loop {
         for texel in &level {
-            data.extend_from_slice(&[
-                (texel[0] * 255.0).round() as u8,
-                (texel[1] * 255.0).round() as u8,
-                (texel[2] * 255.0).round() as u8,
-                255,
-            ]);
+            data.extend(texel.map(|channel| (channel * 255.0).round() as u8));
         }
         levels += 1;
         if edge == 1 {
@@ -136,7 +137,7 @@ fn noise_texture() -> Image {
 }
 
 /// Box-filter one mip level down, wrapping at the edges like the sampler.
-fn halve(level: &[[f32; 3]], edge: u32) -> Vec<[f32; 3]> {
+fn halve(level: &[[f32; 4]], edge: u32) -> Vec<[f32; 4]> {
     let half = edge / 2;
     let at = |x: u32, y: u32| level[((y % edge) * edge + (x % edge)) as usize];
     (0..half * half)

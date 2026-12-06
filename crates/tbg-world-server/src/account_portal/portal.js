@@ -1,11 +1,13 @@
 "use strict";
 const words = {
   en: {
+    publicName:"Public name",playerId:"Player ID",playerIdHint:"Suggested from your name. Use 3–24 letters, numbers, hyphens or underscores.",player_id_taken:"This player ID is already in use. Choose another.",invalid_display_name:"Enter a public name of 2–32 characters.",invalid_player_id:"Enter a player ID of 3–24 characters starting with a letter or number.",
     reveal:"Show key",hidekey:"Hide key",copykey:"Copy key",copied:"Key copied.",pick:"Choose your character",outpost:"Explorer Outpost",localkey:"New accounts in this world use a personal key.",loadRoster:"Loading characters…",retry:"Load characters again",signup:"Create a new account",
     login:"Explorer account",register:"Create an account",forgot:"Recover access",verify:"Verify your email",reset:"Set a new password",home:"Expedition ready",key_register:"Create your account",key_rotate:"Replace your key",key_revoke:"Revoke your key",
     email:"Email",password:"Password",newpass:"Password · at least 12 characters",key:"Personal key",shown:"Save this private key now. You will need it to return.",saved:"I saved my key",keylogin:"Sign in with a key",signin:"Sign in",new:"Create account",recover:"Forgot password",back:"Back to sign in",send:"Send email",confirm:"Confirm",keynew:"Generate a key instead",wait:"Working…",accepted:"If this address is eligible, an email will arrive with the next step.",done:"Complete. You can now sign in.",rate:"Too many attempts. Try again later.",denied:"These credentials could not be accepted.",invalid:"Check the fields and try again.",unavailable:"This service is unavailable. Try again later.",choose:"Character",save:"Save appearance",applied:"Appearance saved.",custom:"This explorer has a custom look made in the game launcher. It is permanent.",file:"Download game session",drop:"Drag the downloaded .token file into the game launcher, or choose it in the web client.",rotate:"Replace personal key",revoke:"Revoke personal key",risk:"Revoking this key ends access to this key-only account.",out:"Sign out",scout:"Adventurer",soldier:"Soldier",explorer:"Explorer",verifybutton:"Verify",confirming:"Confirming your email…",confirmed:"Email confirmed. Return to the TBG Origins app and sign in with your email and password.",linkexpired:"This link has expired or was already used. If you cannot sign in yet, create your account again.",resetbutton:"Save password",account:"Account",ek:"Personal key",regbutton:"Register",usekey:"Use my saved key",mailtab:"Email and password"
   },
   pt: {
+    publicName:"Nome público",playerId:"ID de jogador",playerIdHint:"Sugestão baseada no seu nome. Use de 3 a 24 letras, números, hífens ou sublinhados.",player_id_taken:"Esse ID de jogador já está em uso. Escolha outro.",invalid_display_name:"Digite um nome público de 2 a 32 caracteres.",invalid_player_id:"Digite um ID de 3 a 24 caracteres começando com letra ou número.",
     reveal:"Mostrar chave",hidekey:"Ocultar chave",copykey:"Copiar chave",copied:"Chave copiada.",pick:"Escolha seu personagem",outpost:"Posto do Explorador",localkey:"As novas contas deste mundo usam uma chave pessoal.",loadRoster:"Carregando personagens…",retry:"Carregar os personagens novamente",signup:"Criar nova conta",
     login:"Conta do explorador",register:"Criar uma conta",forgot:"Recuperar acesso",verify:"Verificar seu e-mail",reset:"Criar nova senha",home:"Tudo pronto para a expedição",key_register:"Crie sua conta",key_rotate:"Substituir sua chave",key_revoke:"Revogar sua chave",
     email:"E-mail",password:"Senha",newpass:"Senha · pelo menos 12 caracteres",key:"Chave pessoal",shown:"Guarde esta chave privada agora. Você precisará dela para voltar.",saved:"Guardei minha chave",keylogin:"Entrar com chave",signin:"Entrar",new:"Criar conta",recover:"Esqueci minha senha",back:"Voltar para entrar",send:"Enviar e-mail",confirm:"Confirmar",keynew:"Gerar chave pessoal",wait:"Aguarde…",accepted:"Se este endereço puder receber a mensagem, chegará um e-mail com o próximo passo.",done:"Concluído. Você já pode entrar.",rate:"Muitas tentativas. Tente novamente mais tarde.",denied:"As credenciais não foram aceitas.",invalid:"Confira os campos e tente de novo.",unavailable:"Serviço indisponível. Tente novamente mais tarde.",choose:"Personagem",save:"Salvar aparência",applied:"Aparência salva.",custom:"Este explorador tem uma aparência personalizada, criada no lançador do jogo. Ela é permanente.",file:"Baixar sessão de jogo",drop:"Arraste o arquivo .token baixado para o inicializador do jogo ou selecione-o no cliente web.",rotate:"Substituir chave pessoal",revoke:"Revogar chave pessoal",risk:"Revogar a chave encerra o acesso a esta conta criada por chave.",out:"Sair",scout:"Aventureira",soldier:"Soldado",explorer:"Explorador",verifybutton:"Verificar",confirming:"Confirmando seu e-mail…",confirmed:"E-mail confirmado! Volte ao aplicativo TBG Origins e entre com seu e-mail e senha.",linkexpired:"Este link expirou ou já foi usado. Se ainda não conseguir entrar, crie sua conta novamente.",resetbutton:"Salvar senha",account:"Conta",ek:"Chave pessoal",regbutton:"Cadastrar",usekey:"Usar minha chave",mailtab:"E-mail e senha"
@@ -21,6 +23,8 @@ const fragment = new URLSearchParams(location.hash.slice(1));
 const firstVisit = new URLSearchParams(location.search).get("signup") === "1";
 let roster = [], mailAvailable = null, chosen = "human_base", rosterFailed = false;
 let action = firstVisit ? "key_register" : "login", proof = "", freshKey = "", session = null, keyMode = false, busy = false;
+let publicName = "", playerId = "", customPlayerId = false;
+const accountErrors = ["invalid", "rate", "denied", "player_id_taken", "invalid_display_name", "invalid_player_id"];
 // A verification link confirms by itself: opening it proves the mailbox, and the password
 // chosen at sign-up stays the account's. Only a reset link asks for a new password.
 let confirmToken = tokenPattern.test(fragment.get("verify") || "") ? fragment.get("verify") : "";
@@ -49,6 +53,33 @@ function field(name,label,type,autocomplete) {
   title.htmlFor = name; title.textContent = t(label);
   input.id = name; input.name = name; input.type = type; input.required = true;
   input.autocomplete = autocomplete; byId("fields").append(title,input); return input;
+}
+function suggestedPlayerId(name) {
+  const slug = name.normalize("NFD").toLowerCase().replace(/\p{M}/gu, "")
+    .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 24).replace(/-$/g, "");
+  if (!slug) return "explorador";
+  return slug.length < 3 ? "explorador-" + slug : slug;
+}
+function identityFields(fields) {
+  const name = field("display_name", "publicName", "text", "nickname");
+  name.maxLength = 64;
+  name.value = publicName;
+  const id = field("player_id", "playerId", "text", "off");
+  id.maxLength = 24;
+  id.value = playerId;
+  id.autocapitalize = "none";
+  id.spellcheck = false;
+  const hint = document.createElement("p");
+  hint.id = "player-id-hint";
+  hint.className = "hint";
+  hint.textContent = t("playerIdHint");
+  id.setAttribute("aria-describedby", hint.id);
+  fields.append(hint);
+  name.oninput = () => {
+    publicName = name.value;
+    if (!customPlayerId) id.value = playerId = publicName.trim() ? suggestedPlayerId(publicName) : "";
+  };
+  id.oninput = () => { playerId = id.value; customPlayerId = true; };
 }
 function presentCharacter(showDossier) {
   const role = roster.find(look => look.id === chosen);
@@ -118,6 +149,7 @@ function render() {
       if (rosterFailed) button(actions,"retry",loadOptions);
     }
   }
+  if (["register", "key_register"].includes(action)) identityFields(fields);
   if (["register","login","forgot"].includes(action)) field("email","email","email","email").maxLength=254;
   if (["register","login","verify","reset"].includes(action)) {
     const isNew = ["register","reset"].includes(action);
@@ -173,10 +205,11 @@ async function submitRequest(request) {
   if (busy) return;
   busy=true; form.inert=true; byId("actions").inert=true; byId("tabs").inert=true; language.disabled=true;
   byId("status").textContent=t("wait");
+  let focusField;
   try {
     const response=await fetch("api",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"omit",cache:"no-store",body:JSON.stringify(request)});
     if (!response.ok) {
-      const problem=await response.json().catch(()=>({})); throw new Error(["invalid","rate","denied"].includes(problem.error)?problem.error:"unavailable");
+      const problem=await response.json().catch(()=>({})); throw new Error(accountErrors.includes(problem.error)?problem.error:"unavailable");
     }
     let message="";
     if (["login","key_login","key_register"].includes(request.action)) {
@@ -189,18 +222,24 @@ async function submitRequest(request) {
       if (["logout","key_rotate","key_revoke","reset","verify"].includes(request.action)) {session=null;proof="";}
       action="login"; message=["register","forgot"].includes(request.action)?"accepted":"done";
     }
+    if (["register", "key_register"].includes(request.action)) {
+      publicName = playerId = "";
+      customPlayerId = false;
+    }
     freshKey=""; render(); byId("status").textContent=t(message);
   } catch (error) {
-    byId("status").textContent=t(["invalid","rate","denied"].includes(error.message)?error.message:"unavailable");
+    byId("status").textContent=t(accountErrors.includes(error.message)?error.message:"unavailable");
+    focusField = {player_id_taken:"player_id",invalid_player_id:"player_id",invalid_display_name:"display_name"}[error.message];
   } finally {
     busy=false; form.inert=false; byId("actions").inert=false; byId("tabs").inert=false; language.disabled=false;
     document.querySelectorAll("button").forEach(button=>button.disabled=false);
+    if (focusField) byId(focusField)?.focus();
   }
 }
 form.onsubmit=event=>{
   event.preventDefault();
   const data=new FormData(form), payload={action};
-  for (const name of ["email","password","key","appearance"]) if (data.has(name)) payload[name]=data.get(name);
+  for (const name of ["email","password","key","appearance","display_name","player_id"]) if (data.has(name)) payload[name]=data.get(name);
   if (payload.password && (Array.from(payload.password).length<12 || new TextEncoder().encode(payload.password).length>128)) {byId("status").textContent=t("invalid");return;}
   if (proof && ["verify","reset"].includes(action)) payload.token=proof;
   if (freshKey) payload.key=freshKey;

@@ -81,6 +81,44 @@ impl RegionState {
         Ok(())
     }
 
+    /// ADR-0055: one authorization sample after the current tick's movement and combat.
+    /// Cosmetic customization requires standing at Casa da Montaria while alive, out of
+    /// combat, not climbing on/off, and not passage-fenced.
+    pub fn can_customize_mount(&self, handle: EntityHandle) -> bool {
+        self.entity(handle).is_ok_and(|entity| {
+            let open = self.definition.settlement_services().is_empty()
+                || self
+                    .definition
+                    .settlement_at(entity.pose.position)
+                    .is_some_and(|s| s.id == "mount_stable" && s.offers("mounts"));
+            self.definition
+                .stable()
+                .is_some_and(|zone| zone.contains(entity.pose.position))
+                && open
+                && entity.vitals.hp > 0
+                && self.tick >= entity.vitals.locked_until
+                && self.player_combat_flags(handle) & 1 == 0
+                && entity.character().is_ok_and(|actor| {
+                    !actor.passage_fenced
+                        && !matches!(
+                            actor.riding,
+                            Riding::Mounting { .. } | Riding::Dismounting { .. }
+                        )
+                })
+        })
+    }
+
+    /// ADR-0055: the current evolution form key for one owned dinosaur individual.
+    pub fn owned_mount_form(&self, handle: EntityHandle, instance_id: u64) -> Option<String> {
+        let owned = self.owned_mounts(handle).ok()?;
+        let view = owned
+            .into_iter()
+            .find(|view| view.individual.instance == instance_id)?;
+        self.line_form(&view.mount_key, view.experience)
+            .map(|form| form.key.clone())
+            .or(Some(view.mount_key))
+    }
+
     fn select_weapon(&mut self, handle: EntityHandle, weapon_id: u8) -> Result<(), WorldError> {
         let index = usize::from(weapon_id);
         if index >= self.weapons.len() {

@@ -194,6 +194,20 @@ impl ClientSync {
         }))
     }
 
+    /// ADR-0055: inspect, unlock or apply per-individual cosmetic mount skins at Casa da Montaria.
+    pub(in crate::game) fn prepare_mount_customization(
+        &self,
+        intent: tbg_world_protocol::MountIntent,
+        now: Duration,
+    ) -> Option<ClientMsg> {
+        self.can_intend(now).then_some(())?;
+        Some(ClientMsg::Intent(Intent {
+            client_seq: self.sequence.next_expected(),
+            region_epoch: self.view.region()?.region_epoch,
+            kind: IntentKind::MountCustomize(intent),
+        }))
+    }
+
     /// ADR-0052: inspect the ranch or buy one listed individual at its quoted terms.
     pub(in crate::game) fn prepare_ranch(
         &self,
@@ -220,6 +234,21 @@ impl ClientSync {
             client_seq: self.sequence.next_expected(),
             region_epoch: self.view.region()?.region_epoch,
             kind: IntentKind::SelectIndividual { instance_id },
+        }))
+    }
+
+    /// ADR-0056: inspect, wear, remove or dye at the view's outfit revision.
+    pub(in crate::game) fn prepare_outfit(
+        &self,
+        revision: u64,
+        action: tbg_world_protocol::OutfitAction,
+        now: Duration,
+    ) -> Option<ClientMsg> {
+        self.can_intend(now).then_some(())?;
+        Some(ClientMsg::Intent(Intent {
+            client_seq: self.sequence.next_expected(),
+            region_epoch: self.view.region()?.region_epoch,
+            kind: IntentKind::Outfit { revision, action },
         }))
     }
 
@@ -392,6 +421,16 @@ impl ClientSync {
                 self.gear_result = None;
             }
             ClientMsg::Intent(Intent {
+                kind: IntentKind::MountCustomize(intent),
+                ..
+            }) if self.prepare_mount_customization(*intent, now).as_ref() == Some(message) => {
+                self.sequence
+                    .observe(message)
+                    .map_err(|_| SyncError::InvalidSequence)?;
+                self.last_customization = Some(seq);
+                self.customization_result = None;
+            }
+            ClientMsg::Intent(Intent {
                 kind: IntentKind::Ranch { revision, action },
                 ..
             }) if self.prepare_ranch(*revision, *action, now).as_ref() == Some(message) => {
@@ -408,6 +447,16 @@ impl ClientSync {
                 self.sequence
                     .observe(message)
                     .map_err(|_| SyncError::InvalidSequence)?;
+            }
+            ClientMsg::Intent(Intent {
+                kind: IntentKind::Outfit { revision, action },
+                ..
+            }) if self.prepare_outfit(*revision, *action, now).as_ref() == Some(message) => {
+                self.sequence
+                    .observe(message)
+                    .map_err(|_| SyncError::InvalidSequence)?;
+                self.last_outfit = Some(seq);
+                self.outfit_result = None;
             }
             ClientMsg::Intent(Intent {
                 kind: IntentKind::Life { revision, action },

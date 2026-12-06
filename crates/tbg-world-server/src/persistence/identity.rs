@@ -4,7 +4,7 @@ use std::time::SystemTime;
 
 use sha2::{Digest, Sha256};
 use tbg_world_backend::pg_store::monetary;
-use tbg_world_core::{CharacterId, CharacterRevision, Position, RegionId, WorldId};
+use tbg_world_core::{CharacterId, CharacterRevision, PlayerIdentity, Position, RegionId, WorldId};
 use tokio_postgres::{Client, Row, Transaction};
 
 use super::schema::CatalogBinding;
@@ -34,6 +34,7 @@ pub struct StoredCharacter {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct AuthenticatedCharacter {
     pub character: StoredCharacter,
+    pub(crate) public_identity: Option<VersionedIdentity>,
     /// ADR-0031: what the character's other mounts earned, in mount key order.
     pub carried_weapons: u16,
     pub carriage_revision: u64,
@@ -48,6 +49,10 @@ pub struct AuthenticatedCharacter {
     /// ECO05: the gear installed on the owned dinosaurs, without catalog stats (the authority
     /// fills them); empty on a schema without mount gear.
     pub gear: Vec<tbg_world_protocol::GearCard>,
+    /// ADR-0055: per-individual cosmetic skin overrides; empty before migration 1016.
+    pub(crate) customization: Vec<super::customization::MountState>,
+    /// ADR-0056: the attire revision and every worn piece, without catalog stats.
+    pub outfit: Option<(u32, Vec<tbg_world_protocol::WearCard>)>,
     /// ECO06: the explorer's and dinosaurs' stored health and record; `None` on a schema
     /// without independent life.
     pub life: Option<super::life::StoredLife>,
@@ -59,6 +64,12 @@ pub struct AuthenticatedCharacter {
     /// ADR-0047: the permanent custom look, which replaces the legacy `appearance` slot.
     pub(crate) identity: Option<super::accounts::StoredIdentity>,
     pub(crate) account_session: Option<CredentialDigest>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) struct VersionedIdentity {
+    pub profile: PlayerIdentity,
+    pub revision: u64,
 }
 
 /// Bound on the mounts read for one character; the catalog allows 16 stable mounts.
@@ -212,6 +223,19 @@ pub(super) async fn authenticate(
     } else {
         Vec::new()
     };
+    let customization = if roster.is_some() {
+        super::customization::load_all(client, row.get::<_, i64>("character_id")).await?
+    } else {
+        Vec::new()
+    };
+    let outfit = if super::outfit::enabled(client).await? {
+        let who = row.get::<_, i64>("character_id");
+        let mut cards = super::outfit::cards(client, who).await?;
+        cards.retain(|c| c.place == tbg_world_protocol::WEAR_WORN);
+        Some((super::outfit::attire_revision(client, who).await?, cards))
+    } else {
+        None
+    };
     let life = if roster.is_some() && super::life::enabled(client).await? {
         Some(super::life::load(client, row.get::<_, i64>("character_id")).await?)
     } else {
@@ -220,11 +244,15 @@ pub(super) async fn authenticate(
     let identity =
         super::accounts::stored_identity(client, binding, row.get::<_, i64>("character_id"))
             .await?;
+    let public_identity = load_public_identity(client, &character).await?;
     Ok(AuthenticatedCharacter {
         identity,
         belt,
         gear,
+        customization,
+        outfit,
         life,
+        public_identity,
         carried_weapons,
         carriage_revision,
         character,
@@ -244,6 +272,47 @@ pub(super) async fn authenticate(
         )
         .ok_or(StorageError::Incompatible)?,
     })
+}
+
+async fn load_public_identity(
+    client: &Client,
+    character: &StoredCharacter,
+) -> Result<Option<VersionedIdentity>, StorageError> {
+    let world = i64::try_from(character.world.get()).map_err(|_| StorageError::Incompatible)?;
+    let character =
+        i64::try_from(character.character.get()).map_err(|_| StorageError::Incompatible)?;
+    let row = match client
+        .query_opt(
+            "SELECT display_name, player_id, revision FROM tbg_origins.player_identities
+             WHERE world_id = $1 AND character_id = $2",
+            &[&world, &character],
+        )
+        .await
+    {
+        Ok(row) => row,
+        Err(error) if error.code() == Some(&tokio_postgres::error::SqlState::UNDEFINED_TABLE) => {
+            return Ok(None);
+        }
+        Err(error) => return Err(super::statement_failure(error)),
+    };
+    row.map(|row| {
+        let display_name = row
+            .try_get::<_, &str>(0)
+            .map_err(|_| StorageError::Incompatible)?;
+        let player_id = row
+            .try_get::<_, &str>(1)
+            .map_err(|_| StorageError::Incompatible)?;
+        let profile =
+            PlayerIdentity::new(display_name, player_id).map_err(|_| StorageError::Incompatible)?;
+        let revision = row
+            .try_get::<_, i64>(2)
+            .ok()
+            .and_then(|value| u64::try_from(value).ok())
+            .filter(|&revision| revision > 0)
+            .ok_or(StorageError::Incompatible)?;
+        Ok(VersionedIdentity { profile, revision })
+    })
+    .transpose()
 }
 
 pub(super) fn read_character(

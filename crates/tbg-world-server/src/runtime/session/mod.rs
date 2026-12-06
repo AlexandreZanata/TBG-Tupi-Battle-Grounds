@@ -1,6 +1,10 @@
 //! Bounded session ingress channels, sequencing validation, and public session handles.
 
+mod attires;
+mod ledger;
 mod looks;
+mod mount_styles;
+mod player_identities;
 mod projection;
 mod stable;
 mod state;
@@ -58,6 +62,7 @@ pub struct Session {
     pub begin: RegionBegin,
     pub reliable: mpsc::Receiver<Reliable>,
     pub snapshots: watch::Receiver<Option<Arc<Snapshot>>>,
+    pub(crate) climate: watch::Receiver<Option<super::ClimateNotice>>,
     pub revoked: watch::Receiver<Option<CloseReason>>,
     pub input: SessionInput,
 }
@@ -190,10 +195,17 @@ pub(crate) enum Operation {
         revision: u64,
         action: tbg_world_protocol::GearAction,
     },
+    /// ADR-0055: a per-individual cosmetic skin request at Casa da Montaria.
+    MountCustomize(tbg_world_protocol::MountIntent),
     /// ECO06: a recovery, consumption, loot claim, inspection or wanted board page.
     Life {
         revision: u64,
         action: tbg_world_protocol::LifeAction,
+    },
+    /// ADR-0056: inspect, wear, remove or dye the explorer's outfit.
+    Outfit {
+        revision: u64,
+        action: tbg_world_protocol::OutfitAction,
     },
     Appearance(u8),
     Farm {

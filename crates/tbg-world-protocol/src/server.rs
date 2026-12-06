@@ -3,8 +3,8 @@
 use serde::{Deserialize, Serialize};
 
 use crate::{
-    MAX_CONTROL_FRAME, MAX_ENTITY_ROW, MAX_SNAPSHOT_FRAME, MAX_SNAPSHOT_ROWS, RewardNotice,
-    WireError,
+    ClimateSync, MAX_CLIMATE_FRAME, MAX_CONTROL_FRAME, MAX_ENTITY_ROW, MAX_SNAPSHOT_FRAME,
+    MAX_SNAPSHOT_ROWS, RewardNotice, WireError,
     codec::{Direction, Reader, Writer, envelope, require_bigint, require_nonzero},
 };
 
@@ -37,6 +37,16 @@ pub(crate) const APPEARANCE: u8 = 0x93;
 /// ADR-0052 wire 1.24: the public ranch stock board and the buyer's private result.
 pub(crate) const RANCH_BOARD: u8 = 0x95;
 pub(crate) const RANCH: u8 = 0x96;
+/// Wire 1.25: public player names, sent only when the WebSocket explicitly opts in.
+pub(crate) const PLAYER_IDENTITIES: u8 = 0x97;
+/// ADR-0053 wire 1.26: the region's climate sample and public lunar calendar offset.
+pub(crate) const CLIMATE_SYNC: u8 = 0x98;
+/// ADR-0055 wire 1.27: private mount skin view and public AOI mount finish sync.
+pub(crate) const MOUNT_CUSTOMIZATION: u8 = 0x99;
+pub(crate) const MOUNT_STYLES: u8 = 0x9a;
+/// ADR-0056 wire 1.28: the recipient's equipment; one entity's public attire.
+pub(crate) const OUTFIT: u8 = 0x9b;
+pub(crate) const ATTIRE: u8 = 0x9c;
 pub(crate) const STABLE: u8 = 0x8b;
 const MIN_ROW_LEN: usize = 11;
 const MAX_HP: u16 = 10_000;
@@ -69,6 +79,18 @@ pub enum ServerMsg {
     /// The ranch's public stock (1.24, ADR-0052).
     RanchBoard(crate::RanchBoard),
     Ranch(crate::RanchView),
+    /// Public names of the players in the recipient's area (1.25, opt-in).
+    PlayerIdentities(crate::PlayerIdentities),
+    /// Region-scoped climate sample (1.26, ADR-0053).
+    ClimateSync(ClimateSync),
+    /// Private mount customization state and skin options (1.27, ADR-0055).
+    MountCustomization(crate::MountCustomizationView),
+    /// Public AOI mount finishes for visible mounts in the region (1.27, ADR-0055).
+    MountStyles(crate::MountStyles),
+    /// The recipient's equipment screen (1.28, ADR-0056).
+    Outfit(crate::OutfitView),
+    /// What one explorer in view wears (1.28, ADR-0056); never part of a snapshot.
+    Attire(crate::AttireNotice),
 }
 
 /// The recipe behind an `APPEARANCE_CUSTOM` row, for the entity its snapshot rows name.
@@ -358,6 +380,10 @@ pub fn encode_server(message: &ServerMsg) -> Result<Vec<u8>, WireError> {
         ServerMsg::Gear(_) => (GEAR, crate::MAX_SERVER_FRAME),
         ServerMsg::Life(_) => (LIFE, crate::MAX_SERVER_FRAME),
         ServerMsg::Wanted(_) => (WANTED, crate::MAX_SERVER_FRAME),
+        ServerMsg::PlayerIdentities(_) => (PLAYER_IDENTITIES, crate::MAX_SERVER_FRAME),
+        ServerMsg::ClimateSync(_) => (CLIMATE_SYNC, MAX_CLIMATE_FRAME),
+        ServerMsg::MountCustomization(_) => (MOUNT_CUSTOMIZATION, MAX_CONTROL_FRAME),
+        ServerMsg::MountStyles(_) => (MOUNT_STYLES, MAX_CONTROL_FRAME),
         ServerMsg::Forage(_) => (FORAGE, MAX_SNAPSHOT_FRAME),
         ServerMsg::Stable(_) => (STABLE, MAX_CONTROL_FRAME),
         ServerMsg::FarmNotice(_) => (FARM_NOTICE, MAX_CONTROL_FRAME),
@@ -365,6 +391,8 @@ pub fn encode_server(message: &ServerMsg) -> Result<Vec<u8>, WireError> {
         ServerMsg::Appearance(_) => (APPEARANCE, MAX_CONTROL_FRAME),
         ServerMsg::RanchBoard(_) => (RANCH_BOARD, crate::MAX_SERVER_FRAME),
         ServerMsg::Ranch(_) => (RANCH, MAX_CONTROL_FRAME),
+        ServerMsg::Outfit(_) => (OUTFIT, crate::MAX_SERVER_FRAME),
+        ServerMsg::Attire(_) => (ATTIRE, MAX_CONTROL_FRAME),
     };
     let mut writer = Writer::new(opcode, limit);
     match message {
@@ -388,6 +416,10 @@ pub fn encode_server(message: &ServerMsg) -> Result<Vec<u8>, WireError> {
         ServerMsg::Gear(view) => view.encode(&mut writer)?,
         ServerMsg::Life(view) => view.encode(&mut writer)?,
         ServerMsg::Wanted(view) => view.encode(&mut writer)?,
+        ServerMsg::PlayerIdentities(view) => view.encode(&mut writer)?,
+        ServerMsg::ClimateSync(sample) => writer.append(sample)?,
+        ServerMsg::MountCustomization(view) => view.encode(&mut writer)?,
+        ServerMsg::MountStyles(styles) => styles.encode(&mut writer)?,
         ServerMsg::Forage(view) => view.encode(&mut writer)?,
         ServerMsg::Stable(view) => view.encode(&mut writer)?,
         ServerMsg::FarmNotice(notice) => writer.append(notice)?,
@@ -395,6 +427,8 @@ pub fn encode_server(message: &ServerMsg) -> Result<Vec<u8>, WireError> {
         ServerMsg::Appearance(notice) => notice.encode(&mut writer)?,
         ServerMsg::RanchBoard(board) => board.encode(&mut writer)?,
         ServerMsg::Ranch(view) => view.encode(&mut writer)?,
+        ServerMsg::Outfit(view) => view.encode(&mut writer)?,
+        ServerMsg::Attire(notice) => notice.encode(&mut writer)?,
     }
     Ok(writer.finish())
 }
@@ -452,6 +486,14 @@ pub(crate) fn decode_frame(
         GEAR => ServerMsg::Gear(crate::GearView::decode(&mut reader)?),
         LIFE => ServerMsg::Life(crate::LifeView::decode(&mut reader)?),
         WANTED => ServerMsg::Wanted(crate::WantedView::decode(&mut reader)?),
+        PLAYER_IDENTITIES => {
+            ServerMsg::PlayerIdentities(crate::PlayerIdentities::decode(&mut reader)?)
+        }
+        CLIMATE_SYNC => ServerMsg::ClimateSync(reader.take()?),
+        MOUNT_CUSTOMIZATION => {
+            ServerMsg::MountCustomization(crate::MountCustomizationView::decode(&mut reader)?)
+        }
+        MOUNT_STYLES => ServerMsg::MountStyles(crate::MountStyles::decode(&mut reader)?),
         FORAGE => ServerMsg::Forage(crate::ForageView::decode(&mut reader)?),
         STABLE => ServerMsg::Stable(crate::StableView::decode(&mut reader)?),
         FARM_NOTICE => ServerMsg::FarmNotice(reader.take()?),
@@ -459,6 +501,8 @@ pub(crate) fn decode_frame(
         APPEARANCE => ServerMsg::Appearance(AppearanceNotice::decode(&mut reader)?),
         RANCH_BOARD => ServerMsg::RanchBoard(crate::RanchBoard::decode(&mut reader)?),
         RANCH => ServerMsg::Ranch(crate::RanchView::decode(&mut reader)?),
+        OUTFIT => ServerMsg::Outfit(crate::OutfitView::decode(&mut reader)?),
+        ATTIRE => ServerMsg::Attire(crate::AttireNotice::decode(&mut reader)?),
         _ => return Err(WireError::UnknownOpcode),
     };
     reader.finish()?;
@@ -479,6 +523,8 @@ impl ServerMsg {
             Self::Appearance(notice) => notice.validate(),
             Self::RanchBoard(board) => board.validate(),
             Self::Ranch(view) => view.validate(),
+            Self::Outfit(view) => view.validate(),
+            Self::Attire(notice) => notice.validate(),
             Self::Forage(view) => view.validate(),
             Self::Vault(view) => view.validate(),
             Self::Market(view) => view.validate(),
@@ -487,6 +533,10 @@ impl ServerMsg {
             Self::Gear(view) => view.validate(),
             Self::Life(view) => view.validate(),
             Self::Wanted(view) => view.validate(),
+            Self::PlayerIdentities(view) => view.validate(),
+            Self::ClimateSync(sample) => sample.validate(),
+            Self::MountCustomization(view) => view.validate(),
+            Self::MountStyles(styles) => styles.validate(),
             Self::Stable(view) => view.validate(),
             Self::FarmNotice(v) => ((1..=3).contains(&v.farmer)
                 && v.result <= 5

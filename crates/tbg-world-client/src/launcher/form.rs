@@ -7,6 +7,7 @@ use super::{
 };
 use bevy::prelude::Resource;
 use serde_json::{Value, json};
+use tbg_world_core::{PlayerIdentity, PlayerIdentityError, suggest_player_id};
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(super) enum Page {
@@ -20,6 +21,7 @@ pub(super) enum Page {
     Forgot,
     Reset,
     Session,
+    PublicIdentity,
     /// ADR-0035 onboarding: the permanent human, the starter dinosaur, the starter weapon,
     /// the confirmation and the receipt the server returns. The human is made in the ADR-0047
     /// character creator, whose tabs live on this one page.
@@ -36,6 +38,8 @@ pub(super) enum Field {
     Confirm,
     Key,
     Proof,
+    DisplayName,
+    PlayerId,
 }
 impl Field {
     pub(super) fn secret(self) -> bool {
@@ -50,6 +54,8 @@ impl Field {
             Self::Password | Self::Confirm => 128,
             Self::Key => 64,
             Self::Proof => 512,
+            Self::DisplayName => 32 * 4,
+            Self::PlayerId => 24,
         }
     }
 }
@@ -58,13 +64,13 @@ impl Page {
         use Field::*;
         match self {
             Self::Login => &[Email, Password],
-            Self::Register => &[Email, Password, Confirm],
+            Self::Register => &[DisplayName, PlayerId, Email, Password, Confirm],
+            Self::KeyRegister | Self::PublicIdentity => &[DisplayName, PlayerId],
             Self::KeyLogin => &[Key],
             Self::Verify => &[Proof, Password],
             Self::Forgot => &[Email],
             Self::Reset => &[Proof, Password, Confirm],
-            Self::KeyRegister
-            | Self::Home
+            Self::Home
             | Self::Settings
             | Self::Session
             | Self::OnboardExplorer
@@ -96,6 +102,15 @@ pub(super) struct Editor {
     pub(super) anchor: usize,
 }
 impl Editor {
+    fn with_value(value: String) -> Self {
+        let end = value.len();
+        Self {
+            value,
+            caret: end,
+            anchor: end,
+        }
+    }
+
     fn selected(&self) -> std::ops::Range<usize> {
         self.caret.min(self.anchor)..self.caret.max(self.anchor)
     }
@@ -133,11 +148,11 @@ impl Editor {
             self.anchor = next;
         }
     }
-    pub(super) fn erase(&mut self, forward: bool) {
+    pub(super) fn erase(&mut self, forward: bool) -> bool {
         if self.anchor == self.caret {
             self.anchor = if forward { self.after() } else { self.before() };
         }
-        self.replace("", usize::MAX);
+        self.anchor != self.caret && self.replace("", usize::MAX)
     }
     pub(super) fn replace(&mut self, text: &str, limit: usize) -> bool {
         let range = self.selected();
@@ -186,6 +201,7 @@ pub(super) enum Notice {
     None,
     Enter,
     Saved,
+    IdentitySaved,
     MailSent,
     Verified,
     /// A registration is waiting for its emailed link to be opened.
@@ -210,7 +226,8 @@ pub(crate) struct Form {
     pub(super) keyboard: Option<super::Choice>,
     pub(super) page: Page,
     pub(super) focus: Option<Field>,
-    pub(super) editors: [Editor; 5],
+    pub(super) editors: [Editor; 7],
+    player_id_edited: bool,
     pub(super) appearance: usize,
     pub(super) generated: String,
     pub(super) backed_up: bool,
@@ -231,6 +248,7 @@ impl Form {
             keyboard: None,
             focus: None,
             editors: Default::default(),
+            player_id_edited: false,
             appearance: 0,
             generated: String::new(),
             backed_up: false,
@@ -247,6 +265,9 @@ impl Form {
     pub(super) fn open(&mut self, page: Page) {
         for field in [Field::Key, Field::Password, Field::Confirm, Field::Proof] {
             self.editors[field as usize] = Editor::default();
+        }
+        if (page.signup() && !self.page.signup()) || page == Page::PublicIdentity {
+            self.load_identity(None);
         }
         self.generated.clear();
         self.backed_up = false;
@@ -273,6 +294,65 @@ impl Form {
     pub(super) fn field(&self, f: Field) -> &str {
         &self.editors[f as usize].value
     }
+    pub(super) fn field_edited(&mut self, field: Field) {
+        match field {
+            Field::DisplayName if !self.player_id_edited => self.use_suggested_player_id(),
+            Field::PlayerId => self.player_id_edited = true,
+            _ => {}
+        }
+        if matches!(field, Field::DisplayName | Field::PlayerId)
+            && matches!(
+                self.notice,
+                Notice::Failure(Problem::DisplayName | Problem::PlayerId | Problem::PlayerIdTaken)
+            )
+        {
+            self.notice = Notice::None;
+            self.changed();
+        }
+    }
+
+    pub(super) fn use_suggested_player_id(&mut self) {
+        self.player_id_edited = false;
+        let name = self.field(Field::DisplayName);
+        let suggested = if name.trim().is_empty() {
+            String::new()
+        } else {
+            suggest_player_id(name)
+        };
+        self.editors[Field::PlayerId as usize] = Editor::with_value(suggested);
+    }
+
+    pub(super) fn load_identity(&mut self, identity: Option<PlayerIdentity>) {
+        self.player_id_edited = identity.is_some();
+        let (display_name, player_id) = identity
+            .map(|identity| (identity.display_name, identity.player_id))
+            .unwrap_or_default();
+        self.editors[Field::DisplayName as usize] = Editor::with_value(display_name);
+        self.editors[Field::PlayerId as usize] = Editor::with_value(player_id);
+    }
+
+    pub(super) fn identity(&self) -> Result<PlayerIdentity, Problem> {
+        PlayerIdentity::new(self.field(Field::DisplayName), self.field(Field::PlayerId)).map_err(
+            |error| match error {
+                PlayerIdentityError::DisplayName => Problem::DisplayName,
+                PlayerIdentityError::PlayerId => Problem::PlayerId,
+            },
+        )
+    }
+
+    pub(super) fn show_problem(&mut self, problem: Problem) {
+        let field = match problem {
+            Problem::DisplayName => Some(Field::DisplayName),
+            Problem::PlayerId | Problem::PlayerIdTaken => Some(Field::PlayerId),
+            _ => None,
+        };
+        if let Some(field) = field {
+            self.focus = Some(field);
+            self.keyboard = None;
+        }
+        self.notice = Notice::Failure(problem);
+    }
+
     pub(crate) fn is_registration(&self) -> bool {
         self.page.signup()
     }
@@ -280,6 +360,7 @@ impl Form {
         (self.is_registration() || self.page.onboarding()).then(|| LOOKS[self.appearance].0)
     }
     pub(super) fn request(&self, endpoint: &str) -> Result<(Job, Value), Problem> {
+        let identity = self.page.signup().then(|| self.identity()).transpose()?;
         let email = self.field(Field::Email).trim();
         let pass = self.field(Field::Password);
         if self.page.fields().contains(&Field::Email) && !valid_email(email) {
@@ -294,7 +375,7 @@ impl Form {
             return Err(Problem::Confirm);
         }
         let appearance = LOOKS.get(self.appearance).ok_or(Problem::Invalid)?.0;
-        Ok(match self.page {
+        let (job, mut payload) = match self.page {
             Page::Register => (
                 Job::Register,
                 json!({"action":"register","email":email,"password":pass,"appearance":appearance}),
@@ -331,7 +412,12 @@ impl Form {
                 (Job::Login, json!({"action":"key_login","key":key}))
             }
             _ => return Err(Problem::Invalid),
-        })
+        };
+        if let Some(identity) = identity {
+            payload["display_name"] = Value::String(identity.display_name);
+            payload["player_id"] = Value::String(identity.player_id);
+        }
+        Ok((job, payload))
     }
 }
 pub(super) const LOOKS: [(&str, &str, &str); 3] = [
@@ -393,6 +479,7 @@ mod tests {
     fn native_account_requires_a_saved_key_and_the_selected_character() {
         let mut f = Form::new(false);
         f.open(Page::KeyRegister);
+        f.load_identity(Some(PlayerIdentity::new("Iara", "iara").unwrap()));
         f.appearance = 2;
         assert!(matches!(f.request("wss://site/ws"), Err(Problem::Backup)));
         f.backed_up = true;
@@ -400,6 +487,35 @@ mod tests {
             f.request("wss://site/ws").unwrap().1["appearance"],
             "relic_scout"
         );
+    }
+    #[test]
+    fn native_account_preserves_a_custom_player_id_on_both_signup_paths() {
+        let mut f = Form::new(false);
+        f.open(Page::Register);
+        f.editors[Field::DisplayName as usize] = Editor::with_value("João da Mata".into());
+        f.field_edited(Field::DisplayName);
+        assert_eq!(f.field(Field::PlayerId), "joao-da-mata");
+        f.editors[Field::PlayerId as usize] = Editor::with_value("Guia_42".into());
+        f.field_edited(Field::PlayerId);
+        f.editors[Field::DisplayName as usize] = Editor::with_value("João da Serra".into());
+        f.field_edited(Field::DisplayName);
+        assert_eq!(f.field(Field::PlayerId), "Guia_42");
+
+        f.editors[Field::Email as usize] = Editor::with_value("joao@example.invalid".into());
+        let password = Editor::with_value("password-test-42".into());
+        f.editors[Field::Password as usize] = password.clone();
+        f.editors[Field::Confirm as usize] = password;
+        let (_, email) = f.request("wss://world.test/ws").unwrap();
+        f.open(Page::KeyRegister);
+        f.backed_up = true;
+        let (_, key) = f.request("wss://world.test/ws").unwrap();
+        for payload in [email, key] {
+            assert_eq!(payload["display_name"], "João da Serra");
+            assert_eq!(payload["player_id"], "guia_42");
+        }
+        f.show_problem(Problem::PlayerIdTaken);
+        assert!(matches!(f.focus, Some(Field::PlayerId)));
+        assert_eq!(f.field(Field::PlayerId), "Guia_42");
     }
     #[test]
     fn native_account_recovery_accepts_only_the_matching_proof_and_origin() {

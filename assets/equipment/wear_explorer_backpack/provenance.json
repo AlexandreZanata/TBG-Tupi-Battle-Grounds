@@ -1,0 +1,52 @@
+{
+  "asset_id": "wear_explorer_backpack",
+  "author": "TBG Asset Factory (procedural, original project work)",
+  "blender_version": "4.5.17 LTS",
+  "export_settings": {
+    "export_all_influences": false,
+    "export_anim_single_armature": true,
+    "export_animation_mode": "ACTIONS",
+    "export_animations": false,
+    "export_apply": true,
+    "export_cameras": false,
+    "export_def_bones": true,
+    "export_draco_mesh_compression_enable": false,
+    "export_extras": false,
+    "export_force_sampling": true,
+    "export_format": "GLB",
+    "export_frame_range": false,
+    "export_frame_step": 1,
+    "export_image_format": "AUTO",
+    "export_lights": false,
+    "export_materials": "EXPORT",
+    "export_morph": false,
+    "export_normals": true,
+    "export_optimize_animation_keep_anim_armature": false,
+    "export_optimize_animation_size": true,
+    "export_skins": true,
+    "export_tangents": true,
+    "export_texcoords": true,
+    "export_yup": true,
+    "use_selection": false
+  },
+  "generator_sources_sha256": "1e543962bc940c61edae529ddbe84de87256f33a68a882702c04f0e00810cac0",
+  "generator_version": "0.1.0",
+  "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+  "recipe": {
+    "path": "asset_source/equipment/wear_explorer_backpack.json",
+    "sha256": "f407ae571dd4ff6cec4c7af58256901c2b2e44a678870241dda162c1c8eff487"
+  },
+  "schema_version": 1,
+  "seed": 5006,
+  "template": "identity_wear_v1",
+  "third_party_inputs": [
+    {
+      "asset": "hm08 base mesh, body and face modifier targets",
+      "author": "MakeHuman Community",
+      "license": "CC0-1.0",
+      "revision": "MPFB v2.0.17",
+      "sha256": "92409ef66fa1108fa13a9b842048e0568a5a7dec5983cc5ccb728e0696195bbe",
+      "source": "https://github.com/makehumancommunity/mpfb2/tree/v2.0.17/src/mpfb/data"
+    }
+  ]
+}

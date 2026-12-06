@@ -28,9 +28,11 @@ pub(in crate::game) fn update(
     asset_catalog: Res<AssetCatalog>,
     assets: Res<SceneAssets>,
     orders: Res<Orders>,
+    stable: Res<crate::game::stable::StableUiState>,
     session: Option<Res<crate::game::Session>>,
     mut scene: ResMut<RegionScene>,
     mut targets: Query<&mut AvatarTarget>,
+    mut mount_styles: Query<&mut crate::game::riders::MountStyleTarget>,
     mut visible: Local<Vec<(u64, u64)>>,
 ) {
     if scene.region != frame.region_id {
@@ -143,7 +145,43 @@ pub(in crate::game) fn update(
                     .as_deref()
                     .and_then(|session| session.sync.appearances().get(key.0, key.1)),
             ),
+            attire: session
+                .as_deref()
+                .and_then(|session| session.sync.attires().get(key.0, key.1))
+                .map(|(_, attire)| attire)
+                .unwrap_or_default(),
             rider: entity.rider,
+        };
+        // ADR-0056: a dressed roster explorer renders as its preset on the parametric body,
+        // the only body the wear modules are fitted to.
+        let target = AvatarTarget {
+            look: target.look.or_else(|| {
+                target.attire.visible().then(|| {
+                    crate::game::roster::dressed_look(entity.appearance, entity.local, &settings)
+                })?
+            }),
+            ..target
+        };
+        let own_parked = session
+            .as_deref()
+            .and_then(|session| session.sync.own_parked())
+            == Some(key);
+        let style_pair = if saddled {
+            let committed = frame.mount_styles.get(&key).copied().unwrap_or((0, 0));
+            if (entity.local || own_parked)
+                && let Some(preview) = stable.preview_style()
+            {
+                preview
+            } else {
+                committed
+            }
+        } else {
+            (0, 0)
+        };
+        let style_target = crate::game::riders::MountStyleTarget {
+            content_ref: entity.content_ref,
+            skin: style_pair.0,
+            saddle_skin: style_pair.1,
         };
         let asset_name = if on_foot && target.look.is_some() {
             Some(crate::appearance::BODY_ASSET)
@@ -160,10 +198,19 @@ pub(in crate::game) fn update(
             // An Evolution keeps the same model and grows it in place.
             if avatar.asset.as_str() == asset_name && avatar.local == entity.local {
                 if let Ok(mut current) = targets.get_mut(avatar.entity) {
-                    if on_foot && current.look != target.look {
-                        wear(&mut commands, avatar.entity, target.look);
+                    if on_foot && (current.look, current.attire) != (target.look, target.attire) {
+                        wear(&mut commands, avatar.entity, &target);
                     }
                     *current = target;
+                }
+                if saddled {
+                    if let Ok(mut current_style) = mount_styles.get_mut(avatar.entity) {
+                        if *current_style != style_target {
+                            *current_style = style_target;
+                        }
+                    } else {
+                        commands.entity(avatar.entity).insert(style_target);
+                    }
                 }
                 continue;
             }
@@ -191,8 +238,11 @@ pub(in crate::game) fn update(
         commands
             .entity(root)
             .insert((target, AvatarState::new(&target), Locomotion::default()));
+        if saddled {
+            commands.entity(root).insert(style_target);
+        }
         if on_foot {
-            wear(&mut commands, root, target.look);
+            wear(&mut commands, root, &target);
         }
         if entity.local {
             commands.spawn((
@@ -215,13 +265,13 @@ pub(in crate::game) fn update(
     }
 }
 
-/// ADR-0047: an on-foot explorer of the parametric family wears its recipe; the runtime re-dresses
-/// it when a newer revision arrives.
-fn wear(commands: &mut Commands, root: Entity, look: Option<tbg_world_core::CharacterAppearance>) {
-    if let Some(look) = look {
+/// ADR-0047/0048: an on-foot explorer of the parametric family wears its recipe and its pieces;
+/// the runtime re-dresses it when a newer revision of either arrives.
+fn wear(commands: &mut Commands, root: Entity, target: &AvatarTarget) {
+    if let Some(look) = target.look {
         commands
             .entity(root)
-            .insert(crate::appearance::AppearanceLook(look));
+            .insert((crate::appearance::AppearanceLook(look), target.attire));
     }
 }
 

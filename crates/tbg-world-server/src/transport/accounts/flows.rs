@@ -7,6 +7,7 @@ use super::{
     mail::Letter,
 };
 use crate::persistence::accounts::{Reply, Request};
+use crate::runtime::WorldHandle;
 use axum::{
     http::StatusCode,
     response::{IntoResponse, Response},
@@ -16,6 +17,7 @@ use tbg_world_backend::accounts::AuthConfig;
 pub(super) async fn submit(
     state: &Accounts,
     db: &Database,
+    world: &WorldHandle,
     form: Form,
 ) -> Result<Response, Failure> {
     let params = AuthConfig::production().argon2_params();
@@ -35,7 +37,11 @@ pub(super) async fn submit(
             email,
             password,
             appearance,
+            display_name,
+            player_id,
         } => {
+            let identity =
+                input::registration_identity(display_name.as_deref(), player_id.as_deref())?;
             let mail = state.mail.reserve()?;
             let phc = state
                 .hashes
@@ -50,6 +56,7 @@ pub(super) async fn submit(
                     email: email.clone(),
                     phc,
                     proof: input::proof(&token)?,
+                    identity,
                 },
             )
             .await?;
@@ -111,13 +118,52 @@ pub(super) async fn submit(
             .await?;
             finish(state, reply, Some(token))
         }
+        Form::SetIdentity {
+            session,
+            character,
+            display_name,
+            player_id,
+        } => {
+            let identity = input::player_identity(&display_name, &player_id)?;
+            let reply = run(
+                db,
+                Request::SetIdentity {
+                    session: input::session_hash(&session)?,
+                    character: optional_id(character)?,
+                    identity,
+                },
+            )
+            .await?;
+            if let Reply::Identity {
+                identity: Some(identity),
+                character,
+                revision,
+            } = &reply
+            {
+                let character = u64::try_from(*character)
+                    .ok()
+                    .and_then(tbg_world_core::CharacterId::new)
+                    .ok_or(Failure::Unavailable)?;
+                world
+                    .update_player_identity(character, identity.clone(), *revision)
+                    .await;
+            }
+            finish(state, reply, None)
+        }
         other => key_or_session(state, db, other).await,
     }
 }
 async fn key_or_session(state: &Accounts, db: &Database, form: Form) -> Result<Response, Failure> {
     let mut secret = None;
     let request = match form {
-        Form::KeyRegister { key, appearance } => {
+        Form::KeyRegister {
+            key,
+            appearance,
+            display_name,
+            player_id,
+        } => {
+            let identity =
+                input::registration_identity(display_name.as_deref(), player_id.as_deref())?;
             let token = input::fresh()?;
             let session = input::session_hash(&token)?;
             secret = Some(token);
@@ -125,6 +171,7 @@ async fn key_or_session(state: &Accounts, db: &Database, form: Form) -> Result<R
                 appearance,
                 key: input::key_hash(&key)?,
                 session,
+                identity,
             }
         }
         Form::KeyLogin { key } => {
@@ -152,6 +199,10 @@ async fn key_or_session(state: &Accounts, db: &Database, form: Form) -> Result<R
             appearance,
         },
         Form::Onboarding { session, character } => Request::Onboarding {
+            session: input::session_hash(&session)?,
+            character: optional_id(character)?,
+        },
+        Form::GetIdentity { session, character } => Request::GetIdentity {
             session: input::session_hash(&session)?,
             character: optional_id(character)?,
         },
@@ -217,6 +268,9 @@ fn send(
     kind: &'static str,
     reply: Reply,
 ) -> Result<Response, Failure> {
+    if matches!(reply, Reply::PlayerIdTaken) {
+        return Err(Failure::PlayerIdTaken);
+    }
     let Reply::Mail(send) = reply else {
         return Err(Failure::Unavailable);
     };
@@ -249,6 +303,16 @@ fn finish(state: &Accounts, reply: Reply, session: Option<String>) -> Result<Res
             )
         }
         Reply::Onboarding(onboarding) => (json(StatusCode::OK, onboarding_json(&onboarding)), None),
+        Reply::Identity { identity, .. } => (
+            json(
+                StatusCode::OK,
+                serde_json::json!({"state":"identity", "identity":identity.map(|identity| {
+                    serde_json::json!({"display_name":identity.display_name, "player_id":identity.player_id})
+                })}),
+            ),
+            None,
+        ),
+        Reply::PlayerIdTaken => return Err(Failure::PlayerIdTaken),
         Reply::Denied => return Err(Failure::Denied),
         _ => return Err(Failure::Unavailable),
     };

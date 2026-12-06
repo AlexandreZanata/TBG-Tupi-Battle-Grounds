@@ -212,7 +212,7 @@ def build(asset_id, force=False):
                                     *VEGETATION_LOD_TEMPLATES):
             has_levels = all(k in current["lods"] for k in ("lod0", "lod1", "lod2"))
         elif recipe["template"] in ("humanoid_base_v1", "identity_human_v1", "identity_module_v1",
-                                    "env_ancestral_gateway_ruin", *GROUND_COVER_LOD_TEMPLATES):
+                                    "identity_wear_v1", "env_ancestral_gateway_ruin", *GROUND_COVER_LOD_TEMPLATES):
             has_levels = "lod1" in current["lods"]
         else:
             has_levels = True
@@ -268,6 +268,11 @@ def publish_generated(recipe, out_dir, generated, work):
         from validators import identity as identity_validator  # numpy: only when an identity family is built
 
         findings.extend(identity_validator.inspect(out_dir, ASSETS))
+    if recipe["template"] == "identity_wear_v1":
+        # ART-017: anchors per vertex, rigid islands, slot budgets, head joints and the dye mask.
+        from validators import wear as wear_validator  # numpy: only when a wear module is built
+
+        findings.extend(wear_validator.inspect(out_dir, wear_validator.item_of(recipe)))
     asset_id = recipe["id"]
     if findings:
         write_report(asset_id, "failed", generated, levels, checks, findings)
@@ -304,6 +309,10 @@ def validate_published(asset_id):
         from validators import identity as identity_validator  # numpy: only when an identity family is validated
 
         findings += identity_validator.inspect(ASSETS / "characters" / asset_id, ASSETS)
+    if recipe["template"] == "identity_wear_v1":
+        from validators import wear as wear_validator  # numpy: only when a wear module is validated
+
+        findings += wear_validator.inspect(ASSETS / "equipment" / asset_id, wear_validator.item_of(recipe))
     registry_failed = any(item["code"].split(".")[0] in ("registry", "asset") for item in findings)
     checks.update({"registry": "failed" if registry_failed else "passed", "license": "passed",
                    "visual_review": entry["visual_review"]})

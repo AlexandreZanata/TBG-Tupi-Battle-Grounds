@@ -3,7 +3,9 @@
 pub(crate) mod accounts;
 pub(crate) mod armory;
 mod checkpoint;
+pub(crate) mod climate;
 mod config;
+pub(crate) mod customization;
 mod economy_report;
 pub use economy_report::report_window;
 pub(crate) mod farmers;
@@ -14,6 +16,7 @@ pub(crate) mod market;
 #[cfg(test)]
 mod mount_experience_pg_test;
 pub(crate) mod mount_gear;
+pub(crate) mod outfit;
 pub(crate) mod ranch;
 mod reward;
 mod roster;
@@ -37,6 +40,7 @@ use tokio_postgres::error::SqlState;
 
 pub use checkpoint::Checkpoint;
 pub use config::{DatabaseConfig, DatabasePurpose};
+pub(crate) use identity::VersionedIdentity;
 pub use identity::{AuthenticatedCharacter, CredentialDigest, StoredCharacter, credential_digest};
 pub use reward::{RewardReceipt, RewardRequest, Wallet};
 pub use transfer::{TransferDecision, TransferReceipt, TransferRequest};
@@ -173,6 +177,7 @@ pub struct Database {
     checkpoints: Option<CheckpointWriter>,
     binding: Arc<CatalogBinding>,
     telemetry: Arc<Telemetry>,
+    climate: Option<climate::ClimateRecord>,
 }
 
 impl Database {
@@ -215,10 +220,21 @@ impl Database {
             runtime_client(config, &binding, exit_two),
         )?;
 
+        let mut climate = None;
         let checkpoints = if authority {
             let (driver_exit, lost) = watch::channel(false);
             let client = runtime_client(config, &binding, driver_exit).await?;
             schema::admit_authority(&client).await?;
+            if let Some(profile) = catalog.climate() {
+                climate = Some(
+                    tokio::time::timeout(
+                        OPERATION_DEADLINE,
+                        climate::load(&client, WorldId::FIRST, profile),
+                    )
+                    .await
+                    .map_err(|_| StorageError::Unavailable)??,
+                );
+            }
             let (requests, receiver) = mpsc::channel(CHECKPOINT_QUEUE);
             let (released, closed) = watch::channel(false);
             tokio::spawn(checkpoint_worker(
@@ -256,7 +272,12 @@ impl Database {
             checkpoints,
             binding,
             telemetry,
+            climate,
         })
+    }
+
+    pub(crate) fn climate(&self) -> Option<climate::ClimateRecord> {
+        self.climate
     }
 
     /// Observe the writer draining and PostgreSQL confirming release of its lock.
@@ -389,6 +410,24 @@ impl Database {
     ) -> Result<Received<mount_gear::Outcome>, StorageError> {
         let (complete, result) = oneshot::channel();
         self.submit_identity(IdentityRequest::MountGear(request, complete))?;
+        Ok(result)
+    }
+    /// ADR-0055: inspect, unlock or apply per-individual cosmetic mount skins.
+    pub(crate) fn try_customization(
+        &self,
+        request: customization::Request,
+    ) -> Result<Received<customization::Reply>, StorageError> {
+        let (complete, result) = oneshot::channel();
+        self.submit_identity(IdentityRequest::MountCustomization(request, complete))?;
+        Ok(result)
+    }
+    /// ADR-0056: inspect, wear, remove or dye the explorer's outfit.
+    pub(crate) fn try_outfit(
+        &self,
+        request: outfit::Request,
+    ) -> Result<Received<outfit::Outcome>, StorageError> {
+        let (complete, result) = oneshot::channel();
+        self.submit_identity(IdentityRequest::Outfit(request, complete))?;
         Ok(result)
     }
     /// ECO04: reread the carried weapons after a pickup changed the bag.

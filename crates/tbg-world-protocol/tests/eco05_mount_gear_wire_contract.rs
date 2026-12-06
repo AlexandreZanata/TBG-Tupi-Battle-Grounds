@@ -117,6 +117,7 @@ fn eco05_largest_mount_artisan_view_round_trips_within_one_frame() {
         operation: REPAIR_OPERATION,
         weapon: None,
         gear: Some(card(revision as u8, GEAR_IN_BAG, 0)),
+        wear: None,
     };
     let view = CraftView {
         epoch: 1,
@@ -142,6 +143,7 @@ fn eco05_largest_mount_artisan_view_round_trips_within_one_frame() {
                     mods: mods(),
                     fits: vec![u16::MAX; MAX_GEAR_FITS],
                 }),
+                wear: None,
             })
             .collect(),
         services: Vec::new(),
@@ -153,6 +155,7 @@ fn eco05_largest_mount_artisan_view_round_trips_within_one_frame() {
                 repair: Some(quote()),
             })
             .collect(),
+        wear_services: Vec::new(),
         stock: (0..MAX_WORKSHOP_STOCK).map(|_| good(0)).collect(),
         result: CraftResult::Applied,
         receipt: Some(receipt(3)),

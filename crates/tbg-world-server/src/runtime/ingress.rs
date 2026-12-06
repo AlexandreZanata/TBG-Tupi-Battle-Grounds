@@ -9,7 +9,7 @@ use tbg_world_core::{
 use tbg_world_protocol::ResultCode;
 use tokio::time::Instant;
 
-use crate::persistence::{StoredCharacter, Wallet};
+use crate::persistence::{StoredCharacter, VersionedIdentity, Wallet};
 
 use super::checkpoint::{Completion, Dispatch, Location};
 use super::life::finish_respawn;
@@ -33,6 +33,8 @@ impl Owner {
                 peer,
                 appearance,
                 identity,
+                public_identity,
+                wants_player_identities,
                 account_session,
                 stored,
                 stabled,
@@ -43,6 +45,8 @@ impl Owner {
                 roster,
                 belt,
                 gear,
+                customization,
+                outfit,
                 life,
                 carried_weapons,
                 entitled_weapons,
@@ -55,13 +59,14 @@ impl Owner {
                     stored,
                     &stabled,
                     roster.as_deref(),
-                    (belt, gear, carried_weapons, entitled_weapons),
-                    life,
+                    (belt, gear, customization, carried_weapons, entitled_weapons),
+                    (outfit, life),
                     carriage_revision,
                     wallet,
                     expires_at,
                     now,
                     (appearance, identity),
+                    (public_identity, wants_player_identities),
                     account_session,
                     peer,
                 )
@@ -77,18 +82,23 @@ impl Owner {
         stored: StoredCharacter,
         stabled: &[(String, u32)],
         roster: Option<&[tbg_world_core::RosterEntry]>,
-        (belt, gear, carried_weapons, entitled_weapons): (
+        (belt, gear, customization, carried_weapons, entitled_weapons): (
             Option<Vec<tbg_world_protocol::WeaponCard>>,
             Vec<tbg_world_protocol::GearCard>,
+            Vec<crate::persistence::customization::MountState>,
             u16,
             u16,
         ),
-        life: Option<crate::persistence::life::StoredLife>,
+        (outfit, life): (
+            Option<(u32, Vec<tbg_world_protocol::WearCard>)>,
+            Option<crate::persistence::life::StoredLife>,
+        ),
         carriage_revision: u64,
         wallet: Wallet,
         expires_at: CredentialExpiry,
         now: Instant,
         (appearance, identity): (u8, Option<crate::persistence::accounts::StoredIdentity>),
+        (public_identity, wants_player_identities): (Option<VersionedIdentity>, bool),
         account_session: Option<[u8; 32]>,
         peer: Option<super::cutover::Peer>,
     ) -> Result<Session, AdmitError> {
@@ -160,11 +170,16 @@ impl Owner {
             .region(handle.region)
             .and_then(|region| region.character_mount_experience(handle).ok())
             .unwrap_or_default();
+        state.wants_player_identities = wants_player_identities;
+        state.publish_climate(self.climate.as_ref());
+        let restored_styles =
+            super::customization::restore(self.catalog.mount().customization(), customization);
         let resident = self
             .residents
             .entry(stored.character)
             .or_insert_with(|| Resident {
                 appearance: super::appearance::AppearanceState::new(now),
+                public_identity: None,
                 farm: None,
                 vault: None,
                 market: None,
@@ -185,8 +200,20 @@ impl Owner {
                 progress: Progress::new(stored_experience, now),
                 armory: Default::default(),
                 gear: Default::default(),
+                customization: restored_styles.clone(),
+                customization_pending: None,
                 life: Default::default(),
+                outfit: Default::default(),
             });
+        for (mount_id, style) in restored_styles {
+            if resident
+                .customization
+                .get(&mount_id)
+                .is_none_or(|current| style.revision > current.revision)
+            {
+                resident.customization.insert(mount_id, style);
+            }
+        }
         if install
             && let Some(belt) = &belt
             && !Self::install_belt(&mut self.world, resident, belt)
@@ -203,6 +230,9 @@ impl Owner {
         resident
             .appearance
             .attach(appearance, account_session, identity);
+        if let Some(identity) = public_identity {
+            resident.update_player_identity(identity);
+        }
         resident.retired_at = None;
         resident.wallet = wallet;
         resident.carriage_revision = resident.carriage_revision.max(carriage_revision);
@@ -211,6 +241,20 @@ impl Owner {
         // resident keeps its live gear and wear.
         if fresh && !gear.is_empty() && !self.install_spawned_gear(character, gear) {
             return Err(AdmitError::InvalidLocation);
+        }
+        // ADR-0056: the outfit, after the dinosaurs' gear and before the life it raises.
+        if fresh
+            && let Some(outfit) = outfit
+            && !self.install_spawned_outfit(character, outfit)
+        {
+            return Err(AdmitError::InvalidLocation);
+        }
+        // A new session receives the outfit view (and its walking step) on its first ticks.
+        if let (Some(resident), Ok(who)) = (
+            self.residents.get_mut(&character),
+            i64::try_from(character.get()),
+        ) {
+            Self::reload_outfit(&self.db, &self.ground, resident, who);
         }
         // ECO06: the stored health and record, after the gear that sets the maxima.
         if fresh && let Some(life) = life {
@@ -249,6 +293,9 @@ impl Owner {
         self.finish_ranches(now);
         self.finish_workshops(now);
         self.finish_gear(now);
+        self.finish_customization(now);
+        self.finish_outfits(now);
+        let dyes = self.dye_count();
         let mut staged = Vec::new();
         let mut counts = BTreeMap::new();
         for _ in 0..self.pending.len() {
@@ -273,6 +320,8 @@ impl Owner {
                 || resident.ranch.is_some()
                 || resident.workshop.is_some()
                 || resident.gear.pending.is_some()
+                || resident.customization_pending.is_some()
+                || resident.outfit.pending.is_some()
                 || resident.life.holds_input()
                 || resident.appearance.pending()
                 || *count >= APPLICATIONS_PER_SESSION
@@ -366,6 +415,29 @@ impl Owner {
                     *count += 1;
                     continue;
                 }
+                if let Operation::Outfit { revision, action } = operation {
+                    let started = if resident.outfit.pending.is_some() {
+                        Err((input, ResultCode::Busy))
+                    } else {
+                        super::outfit::Pending::start(
+                            &self.db,
+                            session,
+                            input,
+                            (self.world.region(route.entity().region), &self.ground, dyes),
+                            (revision, action),
+                        )
+                        .map(|p| resident.outfit.pending = Some(p))
+                    };
+                    if let Err((input, result)) = started {
+                        staged.push(Staged {
+                            input,
+                            operation: Operation::Resolve(result),
+                            route,
+                        });
+                    }
+                    *count += 1;
+                    continue;
+                }
                 if let Operation::MountGear { revision, action } = operation {
                     match super::mount_gear::Pending::start(
                         &self.db,
@@ -375,6 +447,29 @@ impl Owner {
                         (revision, action),
                     ) {
                         Ok(p) => resident.gear.pending = Some(p),
+                        Err((input, result)) => staged.push(Staged {
+                            input,
+                            operation: Operation::Resolve(result),
+                            route,
+                        }),
+                    }
+                    *count += 1;
+                    continue;
+                }
+                if let Operation::MountCustomize(intent) = operation {
+                    let started = match self.world.region(route.entity().region) {
+                        Some(region) => super::customization::Pending::start(
+                            &self.db,
+                            session,
+                            region,
+                            &self.catalog,
+                            input,
+                            intent,
+                        ),
+                        None => Err((input, ResultCode::Busy)),
+                    };
+                    match started {
+                        Ok(pending) => resident.customization_pending = Some(pending),
                         Err((input, result)) => staged.push(Staged {
                             input,
                             operation: Operation::Resolve(result),
@@ -629,6 +724,8 @@ impl Owner {
                 | Operation::Market { .. }
                 | Operation::Ranch { .. }
                 | Operation::MountGear { .. }
+                | Operation::MountCustomize(_)
+                | Operation::Outfit { .. }
                 | Operation::Life { .. }
                 | Operation::Craft { .. } => None,
                 Operation::Resolve(result) => Some(result),
@@ -640,8 +737,11 @@ impl Owner {
             if input.overloaded && result == Some(ResultCode::Busy) {
                 self.health.overload_rejections = self.health.overload_rejections.saturating_add(1);
             }
+            let refresh_climate = matches!(operation, Operation::Resync(_));
             if !result.is_some_and(|result| session.resolve(input, operation, result, now)) {
                 detach(&mut self.world, resident, now, CloseReason::Detached);
+            } else if refresh_climate {
+                session.publish_climate(self.climate.as_ref());
             }
         }
     }
@@ -654,10 +754,12 @@ impl Owner {
                 let look = super::session::Look {
                     wire: r.appearance.wire(),
                     custom: r.appearance.custom(),
+                    public: r.public_identity.clone(),
                 };
                 (r.handle, look)
             })
             .collect();
+        let mount_styles = super::customization::public_styles(self);
         // Candidates and public rows are built once per pass and shared by every view.
         let mut pass = super::session::ProjectionPass::default();
         for resident in self.residents.values_mut() {
@@ -671,6 +773,9 @@ impl Owner {
                     if matches!(projection, Projection::Published(_)) {
                         session.publish_stable(region, &self.catalog, now);
                         session.publish_looks(&appearances, now);
+                        session.publish_player_identities(&appearances, now);
+                        session.publish_mount_styles(&mount_styles, now);
+                        session.publish_attires(region, now);
                     }
                     projection
                 }
@@ -695,6 +800,17 @@ impl Owner {
         }
     }
 
+    pub(super) fn apply_player_identities(&mut self) {
+        for _ in 0..ADMISSIONS {
+            let Ok((character, identity)) = self.identities.try_recv() else {
+                break;
+            };
+            if let Some(resident) = self.residents.get_mut(&character) {
+                resident.update_player_identity(identity);
+            }
+        }
+    }
+
     pub(super) fn confirm_checkpoints(&mut self, now: Instant) {
         for (&character, resident) in &mut self.residents {
             match resident
@@ -715,6 +831,9 @@ impl Owner {
                 }
                 Completion::Respawned(stored) => {
                     if finish_respawn(&mut self.world, resident, stored, now) {
+                        if let Some(session) = resident.session.as_mut() {
+                            session.publish_climate(self.climate.as_ref());
+                        }
                         self.health.player_respawns = self.health.player_respawns.saturating_add(1);
                     } else {
                         self.health.checkpoint_failures =
@@ -754,6 +873,7 @@ impl Owner {
             let position = entity.pose.position;
             let defeated = entity.life == EntityLife::Defeated;
             let expired = resident.vault.is_none()
+                && resident.customization_pending.is_none()
                 && resident.retired_at.is_some_and(|deadline| now >= deadline)
                 && !region.retained_combat(resident.handle)
                 && resident.armory.settled(region, resident.handle);

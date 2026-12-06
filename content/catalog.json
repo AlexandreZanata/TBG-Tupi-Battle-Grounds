@@ -1,18 +1,24 @@
 {
   "schema_version": 1,
-  "revision": 21,
+  "revision": 24,
   "entries": [
     {
       "path": "appearance/catalog.json",
       "kind": "appearance",
       "id": "appearance",
-      "sha256": "6865278c01ddd7221604c17e20ff33dcd3b9e2f9ff3aef6a92cddbd84457fdfc"
+      "sha256": "e36b3fc2893ddabc33cc442db3b9662fc4531ba7a723fb3c7a9e7fa9b62fe061"
     },
     {
       "path": "attacks/contact-strike.json",
       "kind": "attack",
       "id": "contact-strike",
       "sha256": "08bf74f0dd3a9dfd0bc666be5b887ba6510ff01a345f89fd62ed15813301df83"
+    },
+    {
+      "path": "climate/world.json",
+      "kind": "climate",
+      "id": "world-climate",
+      "sha256": "f606ea22d769670db5905fb38615960e37026401aaddb747760897946c196ced"
     },
     {
       "path": "creatures/forest-creature.json",
@@ -30,7 +36,7 @@
       "path": "mounts/starter-mount.json",
       "kind": "mount",
       "id": "starter-mount",
-      "sha256": "dd9ec7ebe652703a3c8def9da756231c32680d35dd2d3620505738148a905962"
+      "sha256": "d3de0eefb16b0632334a3019f0e969116aa2ff73a78886a655701d0536c50840"
     },
     {
       "path": "onboarding/onboarding.json",
@@ -54,7 +60,7 @@
       "path": "regions/capital.json",
       "kind": "region",
       "id": "capital",
-      "sha256": "e5165fefb0a481133c28bdca3bb5b67e944971bfd65dcc8b0c22c233a873b14e"
+      "sha256": "6a1956cf4045f51e7d5af06e2016d6826157d5ac6690260fd7ba373dda2ca53b"
     },
     {
       "path": "regions/outer-forest.json",

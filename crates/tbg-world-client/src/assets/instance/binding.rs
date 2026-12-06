@@ -1,13 +1,14 @@
 //! Scene binding, bone-socket extraction, and placeholder fallback helpers (AF01).
 
-use bevy::prelude::*;
 use bevy::world_serialization::WorldInstanceReady;
+use bevy::{gltf::GltfMaterialName, prelude::*};
 
 use super::super::catalog::AssetCatalog;
 use super::super::layers;
 use super::{
     ARTICULATED_JOINTS, AimBones, AnimationBinding, ArticulatedJoint, ArticulatedJoints,
-    AssetInstance, HandBones, InstanceState, Presentation, ResolvedSockets, digit_joint_names,
+    AssetInstance, HandBones, InstanceState, InstanceSurfaces, Presentation, ResolvedSockets,
+    digit_joint_names,
 };
 
 pub(super) fn spawn_placeholder(
@@ -42,6 +43,7 @@ pub(super) fn bind_scene(
     mut graphs: ResMut<Assets<AnimationGraph>>,
     players: Query<(), With<AnimationPlayer>>,
     mut transforms: Query<&mut Transform>,
+    materials: Query<(&MeshMaterial3d<StandardMaterial>, Option<&GltfMaterialName>)>,
     mut instances: Query<&mut AssetInstance>,
     mut look_rig: crate::appearance::bind::LookRig,
 ) {
@@ -55,10 +57,20 @@ pub(super) fn bind_scene(
     let Some(entry) = catalog.entry(&instance.id) else {
         return;
     };
+    let customized = entry.sockets.contains_key("saddle")
+        || entry.asset_type == crate::assets::AssetType::Equipment;
+    let mut surfaces = InstanceSurfaces::default();
     let mut by_name = std::collections::HashMap::new();
     let mut player = None;
     let descendants: Vec<Entity> = children.iter_descendants(scene).collect();
     for &entity in &descendants {
+        if customized && let Ok((material, name)) = materials.get(entity) {
+            surfaces.base.push(super::material::SurfaceSlot {
+                entity,
+                base: material.0.clone(),
+                name: name.map(|name| name.0.clone()),
+            });
+        }
         if let Ok(name) = names.get(entity) {
             by_name.entry(name.as_str()).or_insert(entity);
         }
@@ -275,6 +287,9 @@ pub(super) fn bind_scene(
         commands.entity(root).insert(joints);
     }
     commands.entity(root).insert(sockets);
+    if customized {
+        commands.entity(root).insert(surfaces);
+    }
     instance.state = InstanceState::Ready;
 }
 

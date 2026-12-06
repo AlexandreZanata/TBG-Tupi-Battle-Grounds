@@ -37,6 +37,7 @@ pub(super) fn validate_definitions(
     validate_rider(mount)?;
     validate_weapons(mount)?;
     validate_stable_mounts(mount)?;
+    mount.customization().validate(mount)?;
     // Pads and passages must admit the largest Evolution form or stable mount.
     let largest_extent = mount
         .evolution
