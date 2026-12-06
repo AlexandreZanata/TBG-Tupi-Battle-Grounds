@@ -43,7 +43,7 @@ desktop in use: its load average was 4 to 14 during every capture.
    types each iterated in parallel twice a frame over filters that match nothing on almost
    every frame (`third_party/bevy_pbr/ORIGINS-PATCH.md`).
 
-`crates/tbg-world-client/src/schedule_executor.rs` holds decisions 1, 2 and 5.
+`crates/tbg-world-client/src/perf/executor.rs` holds decisions 1, 2 and 5.
 
 ## Consequences
 
