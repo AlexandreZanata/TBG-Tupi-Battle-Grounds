@@ -376,48 +376,63 @@ pub(super) fn paint(
         }
     }
 
-    // Eligible bag resources to load onto the mount.
-    if let Some(inv) = frame.inventory.as_ref()
-        && !inv.stacks.is_empty()
-    {
-        ui.label(
-            body,
-            tr(l, "Carregar da Mochila", "Load from Bag"),
-            13.,
-            GOLD,
-        );
-        for item in inv.stacks.iter().take(6) {
-            if item.quantity == 0 {
-                continue;
-            }
-            let row = ui.node(
-                body,
-                Node {
-                    width: percent(100),
-                    padding: UiRect::axes(px(8), px(4)),
-                    justify_content: JustifyContent::SpaceBetween,
-                    align_items: AlignItems::Center,
-                    ..default()
-                },
-                CARD,
-            );
-            let left = ui.row(row, 8.);
-            ui.trade_image(left, item_icon(&item.item_id), 28., 2.);
+    // Eligible bag resources to load onto the mount (never weapons, attire, or saddles).
+    if let Some(inv) = frame.inventory.as_ref() {
+        let loadable: Vec<_> = inv
+            .stacks
+            .iter()
+            .filter(|item| {
+                item.quantity > 0
+                    && !item.item_id.starts_with("weapon_")
+                    && !item.item_id.starts_with("arco_")
+                    && !item.item_id.starts_with("besta_")
+                    && !item.item_id.starts_with("bacamarte_")
+                    && !item.item_id.starts_with("mosquete_")
+                    && !item.item_id.starts_with("carabina_")
+                    && !item.item_id.starts_with("pistola_")
+                    && !item.item_id.starts_with("wear_")
+                    && !item.item_id.contains("saddle")
+                    && !item.item_id.contains("barding")
+            })
+            .take(6)
+            .collect();
+        if !loadable.is_empty() {
             ui.label(
-                left,
-                format!("{}× {}", item.quantity, item_title(l, &item.item_id)),
+                body,
+                tr(l, "Carregar da Mochila", "Load from Bag"),
                 13.,
-                PAPER,
+                GOLD,
             );
-            let qty = item.quantity.min(5);
-            let free = view.cargo_capacity.saturating_sub(view.cargo_used);
-            ui.button(
-                row,
-                &format!("+{} {}", qty, tr(l, "Carregar", "Load")),
-                (!view.in_combat && free > 0 && qty > 0)
-                    .then(|| LawlessAction::LoadCargo(item.item_id.clone(), qty.min(free))),
-                false,
-            );
+            for item in loadable {
+                let row = ui.node(
+                    body,
+                    Node {
+                        width: percent(100),
+                        padding: UiRect::axes(px(8), px(4)),
+                        justify_content: JustifyContent::SpaceBetween,
+                        align_items: AlignItems::Center,
+                        ..default()
+                    },
+                    CARD,
+                );
+                let left = ui.row(row, 8.);
+                ui.trade_image(left, item_icon(&item.item_id), 28., 2.);
+                ui.label(
+                    left,
+                    format!("{}× {}", item.quantity, item_title(l, &item.item_id)),
+                    13.,
+                    PAPER,
+                );
+                let qty = item.quantity.min(5);
+                let free = view.cargo_capacity.saturating_sub(view.cargo_used);
+                ui.button(
+                    row,
+                    &format!("+{} {}", qty, tr(l, "Carregar", "Load")),
+                    (!view.in_combat && free > 0 && qty > 0)
+                        .then(|| LawlessAction::LoadCargo(item.item_id.clone(), qty.min(free))),
+                    false,
+                );
+            }
         }
     }
 

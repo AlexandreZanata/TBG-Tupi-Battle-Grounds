@@ -35,9 +35,9 @@ pub(super) fn setup(mut commands: Commands) {
         bevy::ui::FocusPolicy::Pass,
         Node {
             position_type: PositionType::Absolute,
-            top: px(164),
+            top: px(286),
             left: vw(1.2),
-            width: px(225),
+            width: px(235),
             flex_direction: FlexDirection::Column,
             row_gap: px(4),
             ..default()
@@ -65,8 +65,8 @@ pub(super) fn setup(mut commands: Commands) {
         Node {
             position_type: PositionType::Absolute,
             bottom: px(14),
-            left: vw(1.2),
-            width: px(390),
+            right: vw(1.2),
+            width: px(400),
             flex_direction: FlexDirection::Column,
             row_gap: px(4),
             ..default()
@@ -132,7 +132,11 @@ pub(super) fn paint_party_hud(
         false,
     );
     for m in &view.members {
-        let crown = if m.leader { "★ " } else { "" };
+        let crown = if m.leader {
+            tr(l, "[Líder] ", "[Leader] ")
+        } else {
+            ""
+        };
         ui.label(
             box_id,
             format!("{crown}{} ({}%)", m.name, m.hp_pct),
@@ -310,7 +314,11 @@ pub(super) fn paint_party_modal(
             },
             CARD,
         );
-        let crown = if m.leader { "★ " } else { "" };
+        let crown = if m.leader {
+            tr(l, "[Líder] ", "[Leader] ")
+        } else {
+            ""
+        };
         ui.label(
             row,
             format!(
