@@ -26,6 +26,15 @@ pub struct Colored {
     pub srgb: String,
 }
 
+/// ADR-0056: a shared dye; natural (first) has no colour of its own.
+#[derive(Deserialize, Debug)]
+pub struct Dye {
+    pub id: String,
+    pub name: Names,
+    #[serde(default)]
+    pub srgb: Option<String>,
+}
+
 #[derive(Deserialize, Debug)]
 pub struct HairStyle {
     pub id: String,
@@ -88,6 +97,8 @@ pub struct AppearanceCatalog {
     pub paints: Vec<Paint>,
     pub tattoos: Vec<Named>,
     pub presets: Vec<Preset>,
+    #[serde(default)]
+    pub dyes: Vec<Dye>,
 }
 
 static CATALOG: LazyLock<AppearanceCatalog> = LazyLock::new(|| {

@@ -46,6 +46,7 @@ impl Owner {
                 belt,
                 gear,
                 customization,
+                outfit,
                 life,
                 carried_weapons,
                 entitled_weapons,
@@ -59,7 +60,7 @@ impl Owner {
                     &stabled,
                     roster.as_deref(),
                     (belt, gear, customization, carried_weapons, entitled_weapons),
-                    life,
+                    (outfit, life),
                     carriage_revision,
                     wallet,
                     expires_at,
@@ -88,7 +89,10 @@ impl Owner {
             u16,
             u16,
         ),
-        life: Option<crate::persistence::life::StoredLife>,
+        (outfit, life): (
+            Option<(u32, Vec<tbg_world_protocol::WearCard>)>,
+            Option<crate::persistence::life::StoredLife>,
+        ),
         carriage_revision: u64,
         wallet: Wallet,
         expires_at: CredentialExpiry,
@@ -199,6 +203,7 @@ impl Owner {
                 customization: restored_styles.clone(),
                 customization_pending: None,
                 life: Default::default(),
+                outfit: Default::default(),
             });
         for (mount_id, style) in restored_styles {
             if resident
@@ -236,6 +241,20 @@ impl Owner {
         // resident keeps its live gear and wear.
         if fresh && !gear.is_empty() && !self.install_spawned_gear(character, gear) {
             return Err(AdmitError::InvalidLocation);
+        }
+        // ADR-0056: the outfit, after the dinosaurs' gear and before the life it raises.
+        if fresh
+            && let Some(outfit) = outfit
+            && !self.install_spawned_outfit(character, outfit)
+        {
+            return Err(AdmitError::InvalidLocation);
+        }
+        // A new session receives the outfit view (and its walking step) on its first ticks.
+        if let (Some(resident), Ok(who)) = (
+            self.residents.get_mut(&character),
+            i64::try_from(character.get()),
+        ) {
+            Self::reload_outfit(&self.db, &self.ground, resident, who);
         }
         // ECO06: the stored health and record, after the gear that sets the maxima.
         if fresh && let Some(life) = life {
@@ -275,6 +294,8 @@ impl Owner {
         self.finish_workshops(now);
         self.finish_gear(now);
         self.finish_customization(now);
+        self.finish_outfits(now);
+        let dyes = self.dye_count();
         let mut staged = Vec::new();
         let mut counts = BTreeMap::new();
         for _ in 0..self.pending.len() {
@@ -300,6 +321,7 @@ impl Owner {
                 || resident.workshop.is_some()
                 || resident.gear.pending.is_some()
                 || resident.customization_pending.is_some()
+                || resident.outfit.pending.is_some()
                 || resident.life.holds_input()
                 || resident.appearance.pending()
                 || *count >= APPLICATIONS_PER_SESSION
@@ -382,6 +404,29 @@ impl Owner {
                             (revision, action),
                         )
                         .map(|p| resident.life.pending = Some(p)),
+                    };
+                    if let Err((input, result)) = started {
+                        staged.push(Staged {
+                            input,
+                            operation: Operation::Resolve(result),
+                            route,
+                        });
+                    }
+                    *count += 1;
+                    continue;
+                }
+                if let Operation::Outfit { revision, action } = operation {
+                    let started = if resident.outfit.pending.is_some() {
+                        Err((input, ResultCode::Busy))
+                    } else {
+                        super::outfit::Pending::start(
+                            &self.db,
+                            session,
+                            input,
+                            (self.world.region(route.entity().region), &self.ground, dyes),
+                            (revision, action),
+                        )
+                        .map(|p| resident.outfit.pending = Some(p))
                     };
                     if let Err((input, result)) = started {
                         staged.push(Staged {
@@ -680,6 +725,7 @@ impl Owner {
                 | Operation::Ranch { .. }
                 | Operation::MountGear { .. }
                 | Operation::MountCustomize(_)
+                | Operation::Outfit { .. }
                 | Operation::Life { .. }
                 | Operation::Craft { .. } => None,
                 Operation::Resolve(result) => Some(result),
@@ -729,6 +775,7 @@ impl Owner {
                         session.publish_looks(&appearances, now);
                         session.publish_player_identities(&appearances, now);
                         session.publish_mount_styles(&mount_styles, now);
+                        session.publish_attires(region, now);
                     }
                     projection
                 }

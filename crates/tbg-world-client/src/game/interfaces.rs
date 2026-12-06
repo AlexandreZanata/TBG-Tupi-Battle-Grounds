@@ -5,17 +5,18 @@ use bevy::{ecs::system::SystemParam, prelude::*};
 
 use super::{
     city::ServiceContext, farmers, hud, hunter_bag::HunterBagState, map::TacticalMap,
-    roster::RosterState, settings::SettingsState, stable::StableUiState,
+    outfit::OutfitUi, roster::RosterState, settings::SettingsState, stable::StableUiState,
 };
 
 /// Every interface that takes the pointer from first-person play while open: the counters of
-/// every establishment and farmer, the bag, settings, map, stable, roster, help and the
+/// every establishment and farmer, the bag, outfit, settings, map, stable, roster, help and the
 /// Auto-Farm menu.
 #[derive(SystemParam)]
 pub(in crate::game) struct Interfaces<'w> {
     settings: Res<'w, SettingsState>,
     services: Res<'w, ServiceContext>,
     bag: Res<'w, HunterBagState>,
+    outfit: Res<'w, OutfitUi>,
     stable: Res<'w, StableUiState>,
     roster: Res<'w, RosterState>,
     map: Res<'w, TacticalMap>,
@@ -29,6 +30,7 @@ impl Interfaces<'_> {
         self.settings.open
             || self.services.open
             || self.bag.open
+            || self.outfit.open
             || self.stable.open
             || self.roster.open
             || self.map.open

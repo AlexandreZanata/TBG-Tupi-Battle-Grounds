@@ -172,6 +172,7 @@ impl BackendCatalog {
     }
 
     fn validate_stations_and_recipes(&self) -> BackendResult<()> {
+        self.validate_wear()?;
         self.validate_workshops()?;
         for station in self.stations.values() {
             if station.region_id.trim().is_empty() {
@@ -182,7 +183,10 @@ impl BackendCatalog {
             }
         }
         for recipe in self.recipes.values() {
-            if !self.items.contains_key(&recipe.output_item_id)
+            // ADR-0056: a wear family service names no output model.
+            let output =
+                recipe.service_family.is_some() || self.items.contains_key(&recipe.output_item_id);
+            if !output
                 || recipe.output_qty == 0
                 || recipe.cost_tokens < 0
                 // ECO04: a basic repair (the starter bow's) may need no materials.

@@ -393,3 +393,25 @@ Every inherited layout matches 1.26 with the minor version byte set to 27
 [Canonical 1.27 fixtures](../../crates/tbg-world-protocol/tests/fixtures/v1_27.hex)
 pin the inherited frames alongside `MountCustomize`, `MountCustomization`, and
 `MountStyles`.
+
+### Version 1.28 (ADR-0056)
+
+Adds human equipment, dyes, outfitter workshop wear offers, a 72-slot bag
+ceiling, and 32 KiB server non-snapshot frames on top of 1.27:
+
+- Client intent kind `0x15 Outfit`: `(revision: u64, action: OutfitAction)` to
+  inspect, wear, remove, or dye the explorer's equipment across 14 wear slots
+  (`0..=13`, dyes `0..=63`).
+- Server opcode `0x9b Outfit`: private `OutfitView` carrying the owner's worn
+  and wearable `WearCard` entries, authoritative on-foot stat totals, result
+  code, and monotonic revision.
+- Server opcode `0x9c Attire`: public `AttireNotice` outside movement snapshots
+  (`entity_id`, `entity_generation`, `revision`, and up to 14 visible
+  `(slot, visual, dye, pattern)` pieces), governed by the same per-epoch notice
+  book and per-tick cap as `0x93 Appearance`.
+
+Every inherited layout matches 1.27 with the minor version byte set to 28
+(`0x1c`).
+[Canonical 1.28 fixtures](../../crates/tbg-world-protocol/tests/fixtures/v1_28.hex)
+pin the inherited frames alongside `outfit_wear`, `attire_notice_empty`, and
+`attire_notice_max`.

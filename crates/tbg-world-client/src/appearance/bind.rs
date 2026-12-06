@@ -19,6 +19,7 @@ use super::pelvis::PelvisScale;
 use super::rig::RigPose;
 use super::shape::Shape;
 use super::sidecar::Sidecar;
+use super::wear::Attire;
 use super::{AppearanceLook, BodyMetrics};
 
 /// A look's skeleton as bound to one scene: what dressing and module binding need.
@@ -26,6 +27,8 @@ use super::{AppearanceLook, BodyMetrics};
 pub struct RiggedLook {
     pub scene: Entity,
     pub look: CharacterAppearance,
+    /// ADR-0056: the worn pieces the scene is dressed with.
+    pub attire: Attire,
     pub shape: Shape,
     /// Joint entities in sidecar order.
     pub joints: Vec<Entity>,
@@ -45,6 +48,7 @@ pub struct SceneNodes<'a> {
 #[derive(SystemParam)]
 pub struct LookRig<'w, 's> {
     looks: Query<'w, 's, &'static AppearanceLook>,
+    attires: Query<'w, 's, &'static Attire>,
     family: Option<Res<'w, IdentityFamily>>,
     sidecars: Res<'w, Assets<Sidecar>>,
     skins: Query<'w, 's, &'static mut SkinnedMesh>,
@@ -97,10 +101,11 @@ impl LookRig<'_, '_> {
             return;
         };
         // A new scene (first spawn or a LOD switch) is dressed afresh.
+        let attire = self.attires.get(root).copied().unwrap_or_default();
         commands
             .entity(root)
             .remove::<(BodyDressed, ModulesDressed, ModuleLoads)>();
-        settle(commands, root, nodes.scene, look, posed, 1.0);
+        settle(commands, root, nodes.scene, look, attire, posed, 1.0);
         commands.entity(root).insert(base);
     }
 
@@ -134,7 +139,8 @@ impl LookRig<'_, '_> {
         ) else {
             return false;
         };
-        settle(commands, root, scene, look, posed, girth);
+        let attire = self.attires.get(root).copied().unwrap_or_default();
+        settle(commands, root, scene, look, attire, posed, girth);
         true
     }
 }
@@ -282,6 +288,7 @@ fn settle(
     root: Entity,
     scene: Entity,
     look: CharacterAppearance,
+    attire: Attire,
     posed: Posed,
     girth: f32,
 ) {
@@ -314,6 +321,7 @@ fn settle(
         RiggedLook {
             scene,
             look,
+            attire,
             shape,
             joints,
             inverse_bindposes: rig.inverse_bindposes,

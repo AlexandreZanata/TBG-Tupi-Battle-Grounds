@@ -16,6 +16,7 @@ pub(crate) mod market;
 #[cfg(test)]
 mod mount_experience_pg_test;
 pub(crate) mod mount_gear;
+pub(crate) mod outfit;
 pub(crate) mod ranch;
 mod reward;
 mod roster;
@@ -418,6 +419,15 @@ impl Database {
     ) -> Result<Received<customization::Reply>, StorageError> {
         let (complete, result) = oneshot::channel();
         self.submit_identity(IdentityRequest::MountCustomization(request, complete))?;
+        Ok(result)
+    }
+    /// ADR-0056: inspect, wear, remove or dye the explorer's outfit.
+    pub(crate) fn try_outfit(
+        &self,
+        request: outfit::Request,
+    ) -> Result<Received<outfit::Outcome>, StorageError> {
+        let (complete, result) = oneshot::channel();
+        self.submit_identity(IdentityRequest::Outfit(request, complete))?;
         Ok(result)
     }
     /// ECO04: reread the carried weapons after a pickup changed the bag.

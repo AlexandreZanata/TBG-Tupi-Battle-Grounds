@@ -30,6 +30,18 @@ impl WorldState {
             .set_mount_gear(handle, gear, spawned)
     }
 
+    /// ADR-0056: install the outfit persistence confirmed at `revision`. Install it before
+    /// the stored life at a login, so health above the base maximum survives.
+    pub fn set_outfit(
+        &mut self,
+        handle: EntityHandle,
+        pieces: Vec<crate::WornPiece>,
+        revision: u32,
+    ) -> Result<(), WorldError> {
+        self.owning_region(handle)?
+            .set_outfit(handle, pieces, revision)
+    }
+
     /// ECO06: install the explorer's and each dinosaur's stored health (a login). Nothing
     /// heals here; a dinosaur stored as fallen leaves its explorer on foot.
     pub fn set_life(

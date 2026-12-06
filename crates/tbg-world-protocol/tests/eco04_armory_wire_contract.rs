@@ -54,6 +54,7 @@ fn receipt(revision: u64) -> CraftReceipt {
         operation: UPGRADE_OPERATION,
         weapon: Some(card(revision as u8, WEAPON_IN_BAG)),
         gear: None,
+        wear: None,
     }
 }
 
@@ -80,6 +81,7 @@ fn eco04_largest_armory_view_round_trips_within_one_frame() {
                 stats: Some(card(0, 0).stats),
                 max_durability: 160,
                 gear: None,
+                wear: None,
             })
             .collect(),
         services: (0..MAX_ARMED_WEAPONS as u8)
@@ -90,6 +92,7 @@ fn eco04_largest_armory_view_round_trips_within_one_frame() {
             })
             .collect(),
         gear_services: Vec::new(),
+        wear_services: Vec::new(),
         stock: (0..MAX_WORKSHOP_STOCK).map(|_| good(0)).collect(),
         result: CraftResult::Applied,
         receipt: Some(receipt(3)),

@@ -363,6 +363,7 @@ impl Owner {
                 customization: styles_restored(&self.catalog, row.customization)?,
                 customization_pending: None,
                 life: Default::default(),
+                outfit: Default::default(),
             };
             if residents.insert(row.character, r).is_some() {
                 return None;

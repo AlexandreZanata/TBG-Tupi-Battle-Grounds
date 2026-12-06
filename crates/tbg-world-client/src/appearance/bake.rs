@@ -1,7 +1,9 @@
 //! Bakes a look's shape into mesh copies once, on the CPU (ADR-0047 §2): no per-frame morph cost.
+//! ADR-0056: a body under worn pieces also drops the triangles they cover, once per look and
+//! coverage, so cloth never fights the skin in depth or shadow.
 
 use bevy::{
-    mesh::{VertexAttributeValues, skinning::SkinnedMeshBounds},
+    mesh::{Indices, VertexAttributeValues, skinning::SkinnedMeshBounds},
     prelude::*,
 };
 
@@ -121,6 +123,58 @@ fn finish(base: &Mesh, positions: Vec<[f32; 3]>, normals: Option<Vec<[f32; 3]>>)
     let bounds = SkinnedMeshBounds::from_mesh(&mesh).ok();
     mesh.set_skinned_mesh_bounds(bounds);
     mesh
+}
+
+/// Each vertex's dominant skin joint (the mesh's own joint index), or `None` without skinning.
+fn dominant_joints(mesh: &Mesh) -> Option<Vec<u16>> {
+    let (
+        Some(VertexAttributeValues::Uint16x4(joints)),
+        Some(VertexAttributeValues::Float32x4(weights)),
+    ) = (
+        mesh.attribute(Mesh::ATTRIBUTE_JOINT_INDEX),
+        mesh.attribute(Mesh::ATTRIBUTE_JOINT_WEIGHT),
+    )
+    else {
+        return None;
+    };
+    Some(
+        joints
+            .iter()
+            .zip(weights)
+            .map(|(joint, weight)| {
+                let strongest = (0..4)
+                    .max_by(|a, b| weight[*a].total_cmp(&weight[*b]))
+                    .unwrap_or(0);
+                joint[strongest]
+            })
+            .collect(),
+    )
+}
+
+/// The mesh without the triangles whose three vertices all have their dominant joint in
+/// `hidden` (indexed by the mesh's joint index; ART-017). `None` when nothing would change.
+pub fn hide_triangles(mesh: &Mesh, hidden: &[bool]) -> Option<Mesh> {
+    let dominant = dominant_joints(mesh)?;
+    let covered = |vertex: usize| {
+        dominant
+            .get(vertex)
+            .is_some_and(|joint| hidden.get(usize::from(*joint)).copied().unwrap_or(false))
+    };
+    let kept: Vec<u32> = mesh
+        .indices()?
+        .iter()
+        .collect::<Vec<_>>()
+        .chunks_exact(3)
+        .filter(|triangle| !triangle.iter().all(|v| covered(*v)))
+        .flatten()
+        .map(|v| *v as u32)
+        .collect();
+    if kept.len() == mesh.indices()?.len() {
+        return None;
+    }
+    let mut cut = mesh.clone();
+    cut.insert_indices(Indices::U32(kept));
+    Some(cut)
 }
 
 /// Half-width (x) and half-depth (z) of the body in a horizontal slab, for capsule scaling.
@@ -250,6 +304,53 @@ mod tests {
         assert!(
             per_look < 50.0,
             "one look's bake must fit a loading hitch budget"
+        );
+    }
+
+    #[test]
+    fn adr0056_covered_regions_drop_only_triangles_wholly_inside_them() {
+        // Two triangles: one skinned to joint 1 (covered), one straddling joints 1 and 2.
+        let mesh = Mesh::new(
+            PrimitiveTopology::TriangleList,
+            RenderAssetUsages::default(),
+        )
+        .with_inserted_attribute(Mesh::ATTRIBUTE_POSITION, vec![[0.0, 0.0, 0.0]; 5])
+        .with_inserted_attribute(
+            Mesh::ATTRIBUTE_JOINT_INDEX,
+            VertexAttributeValues::Uint16x4(vec![
+                [1, 2, 0, 0],
+                [1, 0, 0, 0],
+                [2, 1, 0, 0],
+                [2, 0, 0, 0],
+                [1, 0, 0, 0],
+            ]),
+        )
+        .with_inserted_attribute(
+            Mesh::ATTRIBUTE_JOINT_WEIGHT,
+            vec![
+                [0.7, 0.3, 0.0, 0.0],
+                [1.0, 0.0, 0.0, 0.0],
+                [0.6, 0.4, 0.0, 0.0],
+                [1.0, 0.0, 0.0, 0.0],
+                [1.0, 0.0, 0.0, 0.0],
+            ],
+        )
+        .with_inserted_indices(Indices::U32(vec![0, 1, 4, 1, 2, 3]));
+        let hidden = [false, true, false];
+        let cut = hide_triangles(&mesh, &hidden).unwrap();
+        let kept: Vec<usize> = cut.indices().unwrap().iter().collect();
+        assert_eq!(
+            kept,
+            vec![1, 2, 3],
+            "the straddling triangle keeps the seam closed"
+        );
+        assert!(
+            hide_triangles(&mesh, &[false; 3]).is_none(),
+            "nothing covered: no copy"
+        );
+        assert!(
+            hide_triangles(&triangle(), &hidden).is_none(),
+            "unskinned: untouched"
         );
     }
 }

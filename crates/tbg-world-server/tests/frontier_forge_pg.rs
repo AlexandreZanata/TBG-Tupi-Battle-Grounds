@@ -76,8 +76,8 @@ async fn eco03_forge_refines_once_conserves_goods_and_mints_nothing() {
         ("capital_forge", 1, 20)
     );
     // ADR-0042 adds the dinosaur hide, osteoderm, shell and tooth alternatives to the nine forge
-    // recipes; ADR-0050 adds copper fittings.
-    assert_eq!(view.recipes.len(), 14);
+    // recipes; ADR-0050 adds copper fittings; ADR-0056 adds woven cloth for explorer wear.
+    assert_eq!(view.recipes.len(), 15);
     let cat = view.catalog;
     let plate = recipe(&view, "bone_plate");
     let rope = recipe(&view, "fiber_rope");

@@ -1461,5 +1461,134 @@
       "paint": "river_line_ochre",
       "tattoo": "raptor_track"
     }
+  ],
+  "dyes": [
+    {
+      "id": "natural",
+      "name": {
+        "pt-BR": "Natural",
+        "en-US": "Natural"
+      }
+    },
+    {
+      "id": "urucum",
+      "name": {
+        "pt-BR": "Urucum",
+        "en-US": "Annatto red"
+      },
+      "srgb": "#a8321e"
+    },
+    {
+      "id": "jenipapo",
+      "name": {
+        "pt-BR": "Jenipapo",
+        "en-US": "Genipap blue-black"
+      },
+      "srgb": "#1e2430"
+    },
+    {
+      "id": "acafrao",
+      "name": {
+        "pt-BR": "Açafrão-da-terra",
+        "en-US": "Turmeric yellow"
+      },
+      "srgb": "#c9952a"
+    },
+    {
+      "id": "anil",
+      "name": {
+        "pt-BR": "Anil",
+        "en-US": "Indigo"
+      },
+      "srgb": "#2c3f78"
+    },
+    {
+      "id": "barro",
+      "name": {
+        "pt-BR": "Barro",
+        "en-US": "Clay ochre"
+      },
+      "srgb": "#9a5a2e"
+    },
+    {
+      "id": "carvao",
+      "name": {
+        "pt-BR": "Carvão",
+        "en-US": "Charcoal"
+      },
+      "srgb": "#2a2826"
+    },
+    {
+      "id": "tabatinga",
+      "name": {
+        "pt-BR": "Tabatinga",
+        "en-US": "Pale clay"
+      },
+      "srgb": "#d8cdb4"
+    },
+    {
+      "id": "musgo",
+      "name": {
+        "pt-BR": "Musgo",
+        "en-US": "Moss green"
+      },
+      "srgb": "#4f5f2c"
+    },
+    {
+      "id": "mata",
+      "name": {
+        "pt-BR": "Mata",
+        "en-US": "Forest green"
+      },
+      "srgb": "#24452f"
+    },
+    {
+      "id": "cacau",
+      "name": {
+        "pt-BR": "Cacau",
+        "en-US": "Cacao brown"
+      },
+      "srgb": "#4a2c1c"
+    },
+    {
+      "id": "pau_brasil",
+      "name": {
+        "pt-BR": "Pau-brasil",
+        "en-US": "Brazilwood rose"
+      },
+      "srgb": "#9c3348"
+    },
+    {
+      "id": "rio",
+      "name": {
+        "pt-BR": "Rio",
+        "en-US": "River teal"
+      },
+      "srgb": "#2a6466"
+    },
+    {
+      "id": "sol",
+      "name": {
+        "pt-BR": "Sol",
+        "en-US": "Sun gold"
+      },
+      "srgb": "#d1a43a"
+    },
+    {
+      "id": "cinza",
+      "name": {
+        "pt-BR": "Cinza",
+        "en-US": "Ash grey"
+      },
+      "srgb": "#77736b"
+    },
+    {
+      "id": "acai",
+      "name": {
+        "pt-BR": "Açaí",
+        "en-US": "Açaí purple"
+      },
+      "srgb": "#4a1f3d"
+    }
   ]
 }

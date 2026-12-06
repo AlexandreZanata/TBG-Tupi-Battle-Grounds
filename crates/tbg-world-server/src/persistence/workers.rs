@@ -63,6 +63,8 @@ pub(super) enum IdentityRequest {
         super::customization::Request,
         Completion<super::customization::Reply>,
     ),
+    /// ADR-0056: an outfit request.
+    Outfit(super::outfit::Request, Completion<super::outfit::Outcome>),
     /// ECO04: the carried weapons after a pickup changed the bag.
     Belt(i64, Completion<(u64, Vec<tbg_world_protocol::WeaponCard>)>),
     /// ECO06: one page of the wanted board.
@@ -84,6 +86,7 @@ impl IdentityRequest {
             | Self::RanchRefresh(..)
             | Self::MountGear(..)
             | Self::MountCustomization(..)
+            | Self::Outfit(..)
             | Self::Belt(..)
             | Self::Wanted(..)
             | Self::Account(..)
@@ -261,6 +264,15 @@ pub(super) async fn identity_worker(
                         completion,
                         StorageError::UnknownOutcome,
                         super::customization::execute(&mut client, request),
+                    )
+                    .await
+            }
+            IdentityRequest::Outfit(request, completion) => {
+                attempt
+                    .finish(
+                        completion,
+                        StorageError::UnknownOutcome,
+                        super::outfit::perform(&mut client, request),
                     )
                     .await
             }

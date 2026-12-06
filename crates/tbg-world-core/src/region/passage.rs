@@ -143,6 +143,10 @@ impl RegionState {
         if returning_home {
             destination.remount(arrival);
             destination.protect_pvp_respawn(arrival);
+        } else {
+            // The arrival starts from a fresh character: armor, natural attack, walking step
+            // and public level come back from the ridden individual or the outfit.
+            destination.refresh_mount(arrival, super::mount_individual::HpPolicy::Keep);
         }
         Ok((arrival, lease))
     }

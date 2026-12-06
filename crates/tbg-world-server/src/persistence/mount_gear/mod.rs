@@ -4,7 +4,7 @@
 //! and anatomical fit comes from the rig map, never from asset names.
 mod stable;
 
-pub(crate) use stable::{Outcome, Request, perform};
+pub(crate) use stable::{Outcome, Request, perform, to_bag};
 
 use super::{StorageError, armory::instance_from_text, ground::rules::Hunting, statement_failure};
 use tbg_world_backend::content::{BackendCatalog, ItemCategory, ItemDef};

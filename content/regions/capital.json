@@ -40,7 +40,9 @@
     {"id": "city-frontier-apothecary", "icon": "frontier_apothecary", "pt_br": "Botica da Fronteira", "en_us": "Frontier Apothecary", "x_cm": -2100, "z_cm": -3765, "radius_cm": 260, "ink": [223, 154, 102]},
     {"id": "city-frontier-tannery", "icon": "frontier_tannery", "pt_br": "Curtume da Fronteira", "en_us": "Frontier Tannery", "x_cm": -3550, "z_cm": -3765, "radius_cm": 260, "ink": [196, 132, 92]},
     {"id": "city-fiber-workshop", "icon": "fiber_workshop", "pt_br": "Oficina de Fibras", "en_us": "Fiber Workshop", "x_cm": -2665, "z_cm": 4300, "radius_cm": 260, "ink": [205, 186, 132]},
-    {"id": "city-grand-ranch", "icon": "grand_ranch", "pt_br": "Grande Criatório da Fronteira", "en_us": "Grand Frontier Ranch", "x_cm": 0, "z_cm": -7350, "radius_cm": 280, "ink": [214, 168, 96]}
+    {"id": "city-grand-ranch", "icon": "grand_ranch", "pt_br": "Grande Criatório da Fronteira", "en_us": "Grand Frontier Ranch", "x_cm": 0, "z_cm": -7350, "radius_cm": 280, "ink": [214, 168, 96]},
+    {"id": "city-explorer-outfitter", "icon": "explorer_outfitter", "pt_br": "Ateliê do Explorador", "en_us": "Explorer's Outfitter", "x_cm": 2800, "z_cm": -3765, "radius_cm": 260, "ink": [223, 154, 102]},
+    {"id": "city-ancestral-armory", "icon": "ancestral_armory", "pt_br": "Armaria Ancestral", "en_us": "Ancestral Armoury", "x_cm": -2825, "z_cm": -3765, "radius_cm": 260, "ink": [223, 154, 102]}
   ],
   "default_spawn_pad": "capital-arrival",
   "plaza": {
@@ -113,7 +115,9 @@
     {"min_x_cm": -2700, "min_z_cm": -9050, "max_x_cm": -1100, "max_z_cm": -7850},
     {"min_x_cm": -4100, "min_z_cm": -9050, "max_x_cm": -2900, "max_z_cm": -7850},
     {"min_x_cm": 1100, "min_z_cm": -9050, "max_x_cm": 2100, "max_z_cm": -7850},
-    {"min_x_cm": 2200, "min_z_cm": -9050, "max_x_cm": 3200, "max_z_cm": -7850}
+    {"min_x_cm": 2200, "min_z_cm": -9050, "max_x_cm": 3200, "max_z_cm": -7850},
+    {"min_x_cm": 2470, "min_z_cm": -4480, "max_x_cm": 3130, "max_z_cm": -4020},
+    {"min_x_cm": -3155, "min_z_cm": -4480, "max_x_cm": -2495, "max_z_cm": -4020}
   ],
   "spawn_pads": [
     {
@@ -289,7 +293,9 @@
     {"id": "city-ranch-pen-triceratops", "asset_id": "city_ranch_pen_triceratops_a", "kind": "enclosure", "x_cm": -1900, "z_cm": -8450, "yaw_deg": 0, "footprint": {"min_x_cm": -2700, "min_z_cm": -9050, "max_x_cm": -1100, "max_z_cm": -7850}},
     {"id": "city-ranch-nursery", "asset_id": "city_ranch_nursery_a", "kind": "enclosure", "x_cm": -3500, "z_cm": -8450, "yaw_deg": 0, "footprint": {"min_x_cm": -4100, "min_z_cm": -9050, "max_x_cm": -2900, "max_z_cm": -7850}},
     {"id": "city-ranch-recovery", "asset_id": "city_ranch_recovery_a", "kind": "enclosure", "x_cm": 1600, "z_cm": -8450, "yaw_deg": 0, "footprint": {"min_x_cm": 1100, "min_z_cm": -9050, "max_x_cm": 2100, "max_z_cm": -7850}},
-    {"id": "city-ranch-training", "asset_id": "city_ranch_training_ring_a", "kind": "enclosure", "x_cm": 2700, "z_cm": -8450, "yaw_deg": 0, "footprint": {"min_x_cm": 2200, "min_z_cm": -9050, "max_x_cm": 3200, "max_z_cm": -7850}}
+    {"id": "city-ranch-training", "asset_id": "city_ranch_training_ring_a", "kind": "enclosure", "x_cm": 2700, "z_cm": -8450, "yaw_deg": 0, "footprint": {"min_x_cm": 2200, "min_z_cm": -9050, "max_x_cm": 3200, "max_z_cm": -7850}},
+    {"id": "city-explorer-outfitter", "asset_id": "city_explorer_outfitter_a", "kind": "building", "x_cm": 2800, "z_cm": -4250, "yaw_deg": 0, "footprint": {"min_x_cm": 2470, "min_z_cm": -4480, "max_x_cm": 3130, "max_z_cm": -4020}},
+    {"id": "city-ancestral-armory", "asset_id": "city_ancestral_armory_a", "kind": "building", "x_cm": -2825, "z_cm": -4250, "yaw_deg": 0, "footprint": {"min_x_cm": -3155, "min_z_cm": -4480, "max_x_cm": -2495, "max_z_cm": -4020}}
   ],
   "ranch": {
     "id": "grand-frontier-ranch",
@@ -569,6 +575,34 @@
         {"id": "exhibits", "label": {"pt_br": "Exemplares", "en_us": "Animals on show"}, "availability": "available"},
         {"id": "mount_trade", "label": {"pt_br": "Comércio de montarias", "en_us": "Mount trade"}, "availability": "available"},
         {"id": "breeding", "label": {"pt_br": "Criação", "en_us": "Breeding"}, "availability": "coming_soon"}
+      ]
+    },
+    {
+      "id": "explorer_outfitter",
+      "structure_id": "city-explorer-outfitter",
+      "marker_id": "city-explorer-outfitter",
+      "sector": "crafts",
+      "description": {"pt_br": "Fabrique, aprimore e repare roupas, couros, mochilas e acessórios com Jaci.", "en_us": "Craft, upgrade and repair clothing, leathers, packs and accessories with Jaci."},
+      "npc": {"id": "resident-explorer-outfitter", "name": "Jaci", "role": {"pt_br": "Mestra artesã", "en_us": "Master outfitter"}, "model": "relic_scout", "animation": "idle", "x_cm": 2905, "z_cm": -3930, "yaw_deg": 0},
+      "capabilities": [
+        {"id": "craft", "label": {"pt_br": "Fabricar", "en_us": "Craft"}, "availability": "available", "allowed_reputations": ["citizen", "outsider"]},
+        {"id": "upgrade", "label": {"pt_br": "Aprimorar", "en_us": "Upgrade"}, "availability": "available", "allowed_reputations": ["citizen", "outsider"]},
+        {"id": "repair", "label": {"pt_br": "Reparar", "en_us": "Repair"}, "availability": "available", "allowed_reputations": ["citizen", "outsider"]},
+        {"id": "fitting", "label": {"pt_br": "Provador", "en_us": "Fitting room"}, "availability": "available", "allowed_reputations": ["citizen", "outsider"]}
+      ]
+    },
+    {
+      "id": "ancestral_armory",
+      "structure_id": "city-ancestral-armory",
+      "marker_id": "city-ancestral-armory",
+      "sector": "crafts",
+      "description": {"pt_br": "Fabrique, aprimore e repare armaduras de osso, osteodermo e metal e trajes cerimoniais com Ubiratã.", "en_us": "Craft, upgrade and repair bone, osteoderm and metal armour and ceremonial garb with Ubiratã."},
+      "npc": {"id": "resident-ancestral-armory", "name": "Ubiratã", "role": {"pt_br": "Armeiro ancestral", "en_us": "Ancestral armourer"}, "model": "frontier_soldier", "animation": "idle", "x_cm": -2720, "z_cm": -3930, "yaw_deg": 0},
+      "capabilities": [
+        {"id": "craft", "label": {"pt_br": "Fabricar", "en_us": "Craft"}, "availability": "available", "allowed_reputations": ["citizen", "outsider"]},
+        {"id": "upgrade", "label": {"pt_br": "Aprimorar", "en_us": "Upgrade"}, "availability": "available", "allowed_reputations": ["citizen", "outsider"]},
+        {"id": "repair", "label": {"pt_br": "Reparar", "en_us": "Repair"}, "availability": "available", "allowed_reputations": ["citizen", "outsider"]},
+        {"id": "fitting", "label": {"pt_br": "Provador", "en_us": "Fitting room"}, "availability": "available", "allowed_reputations": ["citizen", "outsider"]}
       ]
     }
   ]

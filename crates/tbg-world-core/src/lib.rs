@@ -63,6 +63,10 @@ pub use region::{
     DEFAULT_HUMAN_HP, HumanVitals, INCAPACITATION_WEAR_PERCENT, LifeEvent, MountHealth,
     PVE_DEATH_WEAR_PERCENT, PVP_DEATH_WEAR_PERCENT,
 };
+pub use region::{
+    MAX_WEAR_SLOTS, OutfitTotals, WEAR_DEFENSE_MAX, WEAR_HP_MAX, WEAR_SPEED_MAX_BPS,
+    WEAR_SPEED_MIN_BPS, WearModifiers, WornPiece, outfit_totals, walking_step,
+};
 pub use rider_aim::mounted_shot_in_arc;
 pub use rng::SimulationRng;
 pub use spatial::{CELL_SIDE_CM, Cell, ENTER_RADIUS_CM, EXIT_RADIUS_CM};
