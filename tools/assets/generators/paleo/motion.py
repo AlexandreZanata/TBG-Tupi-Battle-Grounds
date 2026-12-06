@@ -326,6 +326,16 @@ class Library:
         self.tail(pose, 0.0, lift=-8.0 * rear)
         return feet
 
+    def max_lateral_deg(self, limb):
+        """Anatomical lateral bend-plane bound per body plan; None preserves sprawled reptiles."""
+        if self.plan == "chelonian":
+            return None
+        if self.plan == "biped":
+            return 2.5
+        if limb == "fore" and self.spec.get("fore", {}).get("abduct"):
+            return 14.0
+        return 4.0 if limb == "hind" else 5.0
+
     # -- dispatch ---------------------------------------------------------------------------
     def pose(self, pose, clip, index, frames):
         for bone in pose.bones:
@@ -364,7 +374,7 @@ class Library:
             feet = self.death_feet(pose, roll)
         for limb, side in self.limbs:
             offset, sole, toes = feet[(limb, side)]
-            pose.leg(limb, side, offset, sole, toes, stable_plane=clip in ("Walk", "Run", "Charge"))
+            pose.leg(limb, side, offset, sole, toes, max_lateral_deg=self.max_lateral_deg(limb))
 
 
 def bake(armature, rest, library):

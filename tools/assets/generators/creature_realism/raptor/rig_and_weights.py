@@ -151,41 +151,82 @@ def compute_body_weights(body_obj, bones):
         W[idx, b_idx["head"]] = z_frac
         W[idx, b_idx["jaw"]] = 1.0 - z_frac
 
-    # 4. AXIAL BODY (Torso, Pelvis, Neck) -> smooth spine/neck chain (never steals limbs!)
+    # 4. AXIAL BODY (Torso, Pelvis, Neck) -> smooth spine/neck chain + localized hip-socket musculature
     body_mask = reg == REGION_BODY
     if body_mask.any():
         idx = np.nonzero(body_mask)[0]
+        p = pts[idx]
         chain = ["pelvis", "spine_01", "spine_02", "neck_01", "neck_02", "tail_01"]
-        wb = _softmax_bones(pts[idx], bones, chain, spread=0.115)
-        # Keep the rear occiput ring smoothly tied to `head`/`neck_02`.
+        wb = _softmax_bones(p, bones, chain, spread=0.115)
         for j, bname in enumerate(chain):
             W[idx, b_idx[bname]] = wb[:, j]
+        # Soft localized acetabulum / groin / gluteal follow around each hip socket so
+        # the body flank transitions smoothly into the thigh instead of jumping 0 -> 0.58
+        # across a single stitch ring. Strictly bounded below the saddle back (`z < 1.28`)
+        # and behind the saddle waist (`y > 0.05`) so `socket_saddle` remains untouched.
+        for side, sgn in (("l", 1.0), ("r", -1.0)):
+            hip = bones[f"thigh_{side}"][0]
+            sx = sgn * p[:, 0]
+            dx = (sx - abs(hip.x)) / 0.13
+            dy = (p[:, 1] - (hip.y + 0.03)) / 0.25
+            dz = (p[:, 2] - (hip.z + 0.01)) / 0.19
+            d2 = dx * dx + dy * dy + dz * dz
+            u = np.clip(1.0 - np.sqrt(d2), 0.0, 1.0)
+            # Side gate keeps opposite flank strictly 0; dorsal/anterior gates guard saddle waist.
+            side_gate = np.clip((sx - 0.035) / 0.055, 0.0, 1.0)
+            dorsal_gate = np.clip((1.29 - p[:, 2]) / 0.09, 0.0, 1.0)
+            front_gate = np.clip((p[:, 1] - 0.04) / 0.10, 0.0, 1.0)
+            follow = 0.30 * (u * u * (3.0 - 2.0 * u)) * side_gate * dorsal_gate * front_gate
+            if follow.any():
+                W[idx] *= (1.0 - follow)[:, None]
+                W[idx, b_idx[f"thigh_{side}"]] += follow
 
-    # 5. TAIL -> smooth 6-bone tail chain blending seamlessly into `pelvis` at the caudofemoralis root!
+    # 5. TAIL -> smooth 6-bone tail chain blending seamlessly into `pelvis` and caudofemoralis!
     tail_mask = reg == REGION_TAIL
     if tail_mask.any():
         idx = np.nonzero(tail_mask)[0]
+        p = pts[idx]
         chain = ["pelvis", "tail_01", "tail_02", "tail_03", "tail_04", "tail_05", "tail_06"]
-        wt = _softmax_bones(pts[idx], bones, chain, spread=0.135)
+        wt = _softmax_bones(p, bones, chain, spread=0.135)
         for j, bname in enumerate(chain):
             W[idx, b_idx[bname]] = wt[:, j]
+        # Subtle caudofemoralis follow on the lower-lateral tail root just behind the hips.
+        for side, sgn in (("l", 1.0), ("r", -1.0)):
+            hip = bones[f"thigh_{side}"][0]
+            sx = sgn * p[:, 0]
+            dy = np.clip(1.0 - np.maximum(p[:, 1] - (hip.y + 0.05), 0.0) / 0.28, 0.0, 1.0)
+            dz = np.clip((1.24 - p[:, 2]) / 0.16, 0.0, 1.0)
+            side_gate = np.clip((sx - 0.055) / 0.065, 0.0, 1.0)
+            u = dy * dz * side_gate
+            caudo = 0.20 * (u * u * (3.0 - 2.0 * u))
+            if caudo.any():
+                W[idx] *= (1.0 - caudo)[:, None]
+                W[idx, b_idx[f"thigh_{side}"]] += caudo
 
     # 6. HINDLIMBS & FEET (Left & Right strictly isolated by side!)
-    for side, leg_r, foot_r in (("l", REGION_LEG_L, REGION_FOOT_L), ("r", REGION_LEG_R, REGION_FOOT_R)):
-        # Upper leg (`thigh`, `shin`, `foot`) + soft hip root blend into `pelvis`/`tail_01` at top of thigh!
+    for side, sgn, leg_r, foot_r in (("l", 1.0, REGION_LEG_L, REGION_FOOT_L), ("r", -1.0, REGION_LEG_R, REGION_FOOT_R)):
+        # Upper leg (`thigh`, `shin`, `foot`) + soft hip-socket & inner-groin blend into `pelvis`/`tail_01`.
         l_mask = reg == leg_r
         if l_mask.any():
             idx = np.nonzero(l_mask)[0]
             p = pts[idx]
             leg_bones = [f"thigh_{side}", f"shin_{side}", f"foot_{side}"]
             wl = _softmax_bones(p, bones, leg_bones, spread=0.072)
-            # Soft anatomical hip-socket blend near hip height (z > 0.98) so thigh flows smoothly off pelvis!
-            hip_z = bones[f"thigh_{side}"][0].z
-            pel_blend = np.clip((p[:, 2] - (hip_z - 0.11)) / 0.18, 0.0, 0.42)
+            hip = bones[f"thigh_{side}"][0]
+            # Upper gluteal/ilium blend: smooth cubic ramp over the upper thigh socket.
+            uz = np.clip((p[:, 2] - (hip.z - 0.16)) / 0.28, 0.0, 1.0)
+            upper_blend = 0.62 * (uz * uz * (3.0 - 2.0 * uz))
+            # Inner groin / medial adductor blend so inner thigh folds organically without a sharp crease.
+            sx = sgn * p[:, 0]
+            ug_x = np.clip((abs(hip.x) + 0.015 - sx) / 0.095, 0.0, 1.0)
+            ug_z = np.clip((p[:, 2] - (hip.z - 0.24)) / 0.18, 0.0, 1.0)
+            groin_u = ug_x * ug_z
+            groin_blend = 0.56 * (groin_u * groin_u * (3.0 - 2.0 * groin_u))
+            pel_blend = np.clip(np.maximum(upper_blend, groin_blend), 0.0, 0.64)
             for j, bname in enumerate(leg_bones):
                 W[idx, b_idx[bname]] = wl[:, j] * (1.0 - pel_blend)
             # Split hip blend between pelvis and tail_01 (caudofemoralis!)
-            tail_share = np.clip((p[:, 1] - 0.34) / 0.18, 0.0, 0.45)
+            tail_share = np.clip((p[:, 1] - (hip.y + 0.02)) / 0.20, 0.0, 0.48)
             W[idx, b_idx["pelvis"]] += pel_blend * (1.0 - tail_share)
             W[idx, b_idx["tail_01"]] += pel_blend * tail_share
 

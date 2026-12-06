@@ -11,6 +11,7 @@ import numpy as np
 from . import sdf
 
 MEMBERSHIP = 0.020  # meters of distance difference per e-fold of membership
+ROOT_MEMBERSHIP = 0.036  # softer muscular blend across the hip/shoulder root junction
 BONE_SPREAD = 0.060  # meters, joint blending inside a multi-joint mass
 MAX_INFLUENCES = 4
 MIN_WEIGHT = 0.02
@@ -73,9 +74,12 @@ def skin(points, prims, bones, split=None, scale=1.0):
         if family == "body":
             # A body vertex, or a vertex on a limb's root mass, may take body joints.
             allowed = (owner_family == "body") | owner_root
+            cross_junction = (owner_family != "body") & owner_root
         else:
             allowed = (owner_family == family) | ((owner_family == "body") & prim.root)
-        membership = np.where(allowed, np.exp(-(distance[index] - nearest) / (MEMBERSHIP * scale)), 0.0)
+            cross_junction = (owner_family == "body") & prim.root
+        falloff = np.where(cross_junction, ROOT_MEMBERSHIP, MEMBERSHIP) * scale
+        membership = np.where(allowed, np.exp(-(distance[index] - nearest) / falloff), 0.0)
         if not membership.any():
             continue
         for bone, share in _bone_shares(prim, points, bones, BONE_SPREAD * scale).items():

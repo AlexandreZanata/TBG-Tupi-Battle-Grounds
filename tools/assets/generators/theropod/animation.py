@@ -5,6 +5,7 @@ from math import cos, radians, sin, sqrt, tau
 import bpy
 from mathutils import Quaternion, Vector
 
+from generators import limb_ik
 from generators.theropod_family import BITE_CONTACT_FRAME, CLIP_FRAMES, WALK_SPEED_MM_PER_S
 
 FORWARD = Vector((0.0, -1.0, 0.0))
@@ -61,15 +62,16 @@ def _walk_foot(phase):
 
 
 def _bend_leg(hip, target, rest_hip, rest_knee, rest_ankle):
-    thigh = (rest_knee - rest_hip).length
-    shin = (rest_ankle - rest_knee).length
-    direction = (target - hip).normalized()
-    distance = min(thigh + shin - 1e-5, max(abs(thigh - shin) + 1e-5, (target - hip).length))
-    pole = rest_knee - rest_hip
-    bend = (pole - direction * pole.dot(direction)).normalized()
-    pivot = (thigh * thigh - shin * shin + distance * distance) / (2 * distance)
-    height = sqrt(max(0.0, thigh * thigh - pivot * pivot))
-    return hip + direction * pivot + bend * height, hip + direction * distance
+    knee, ankle = limb_ik.solve_two_bone(
+        hip,
+        target,
+        rest_hip,
+        rest_knee,
+        rest_ankle,
+        max_lateral_deg=2.5,
+        eps=1e-5,
+    )
+    return Vector(knee), Vector(ankle)
 
 
 def _aim(bone, old, new):

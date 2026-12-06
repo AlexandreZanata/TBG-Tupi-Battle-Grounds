@@ -61,7 +61,7 @@ def _setup_quadruped_ik(arm, bones):
 
     specs = []
     for sgn, s in ((1.0, "l"), (-1.0, "r")):
-        # Forelimb: ankle/wrist target at hand[0], elbow pole behind (+Y)
+        # Forelimb: ankle/wrist target at hand[0], elbow pole cleanly behind (+Y)
         specs.append(
             (
                 f"fore_{s}",
@@ -69,11 +69,11 @@ def _setup_quadruped_ik(arm, bones):
                 f"forearm_{s}",
                 f"hand_{s}",
                 Vector(bones[f"hand_{s}"][0]),
-                Vector(bones[f"arm_{s}"][1]) + Vector((sgn * 0.4, 3.0, 0.0)),
+                Vector(bones[f"arm_{s}"][1]) + Vector((sgn * 0.08, 3.0, 0.0)),
                 Vector(bones[f"arm_{s}"][1]),
             )
         )
-        # Hindlimb: ankle target at foot[0], knee pole in front (-Y)
+        # Hindlimb: ankle target at foot[0], knee pole cleanly in front (-Y)
         specs.append(
             (
                 f"hind_{s}",
@@ -81,7 +81,7 @@ def _setup_quadruped_ik(arm, bones):
                 f"shin_{s}",
                 f"foot_{s}",
                 Vector(bones[f"foot_{s}"][0]),
-                Vector(bones[f"thigh_{s}"][1]) + Vector((sgn * 0.4, -3.5, 0.0)),
+                Vector(bones[f"thigh_{s}"][1]) + Vector((sgn * 0.08, -3.5, 0.0)),
                 Vector(bones[f"thigh_{s}"][1]),
             )
         )
@@ -359,7 +359,7 @@ def bake_all(arm, landmarks):
 
         def pose_walk(u, f, n):
             ph = 2.0 * pi * u
-            sway_x = (0.14 * L) * sin(ph)
+            sway_x = (0.09 * L) * sin(ph)
             drop_z = (0.065 * L) * (-cos(2.0 * ph))
             roll_y = 2.2 * sin(ph)
             pitch_x = 1.6 * cos(2.0 * ph)

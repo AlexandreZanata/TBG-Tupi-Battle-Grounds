@@ -53,7 +53,7 @@ def hop_track(t, land, takeoff, distance, lag):
 class Tetra:
     """Pose helpers for one frame of a small tetrapod (reference-space amounts, scaled here)."""
 
-    def __init__(self, pose, sp, rest, scale, parents):
+    def __init__(self, pose, sp, rest, scale, parents, max_lateral_deg=None):
         self.p = pose
         self.sp = sp
         self.rest = rest
@@ -61,6 +61,7 @@ class Tetra:
         self.chain = chains(sp)
         self.neck = "neck" in parents
         self.tail_bones = [name for name in parents if name.startswith("tail_")]
+        self.max_lateral_deg = max_lateral_deg
 
     def trunk(self, pitch=0.0, yaw=0.0, roll=0.0, lift=0.0, forward=0.0, side=0.0):
         """Pelvis: pitch < 0 raises the nose; translation in meters (reference size)."""
@@ -102,7 +103,13 @@ class Tetra:
         joint = Vector(self.rest[names[1]][1])
         contact = tip + (offset if offset is not None else Vector()) * self.s
         tilt = Quaternion(ACROSS, radians(roll))
-        parent_rotation = self.p.two_bone(names[0], names[1], contact + tilt @ (joint - tip), pole)
+        parent_rotation = self.p.two_bone(
+            names[0],
+            names[1],
+            contact + tilt @ (joint - tip),
+            pole,
+            max_lateral_deg=self.max_lateral_deg,
+        )
         for name in names[2:]:
             wanted = tilt @ self.p.rest_rotation(name)
             self.p.orient(name, parent_rotation, wanted)
@@ -131,8 +138,10 @@ class Library:
         self.speed = {state: mm / 1000.0 for state, mm in GROUND_MM_PER_S[key].items()}
         self.hip = sp["midline"]["hip"][2]
 
+    MAX_LATERAL_DEG = None
+
     def body(self, pose):
-        return Tetra(pose, self.sp, self.rest, self.scale, self.parents)
+        return Tetra(pose, self.sp, self.rest, self.scale, self.parents, max_lateral_deg=self.MAX_LATERAL_DEG)
 
     def frames(self, seconds):
         return max(2, int(round(seconds * self.fps)))
@@ -165,6 +174,8 @@ HALF_BOUND = {("hind", "l"): 0.0, ("hind", "r"): 0.06, ("front", "l"): 0.42, ("f
 
 class MammalClips(Library):
     """Eomaia: quick, nervous shrew-like motion; rears up to look, nose down to sniff."""
+
+    MAX_LATERAL_DEG = 6.0
 
     def idle(self):
         count = self.frames(3.2)

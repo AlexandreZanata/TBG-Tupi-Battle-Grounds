@@ -187,7 +187,7 @@ class Bird:
             ball = ball_rest + (offsets[side] if offsets else Vector())
             tilt = Quaternion(ACROSS, radians(-crouch))
             ankle = ball + tilt @ (ankle_rest - ball_rest)
-            shin_rotation = self.p.two_bone(f"thigh_{side}", f"shin_{side}", ankle)
+            shin_rotation = self.p.two_bone(f"thigh_{side}", f"shin_{side}", ankle, max_lateral_deg=3.0)
             tarsus_rotation = tilt @ self.p.rest_rotation(f"tarsus_{side}")
             self.p.orient(f"tarsus_{side}", shin_rotation, tarsus_rotation)
             curl = Quaternion(ACROSS, radians(toe_curl))
