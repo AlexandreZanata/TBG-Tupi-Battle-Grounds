@@ -109,26 +109,37 @@ impl Standing {
     }
 }
 
+/// Combat tag applied to legitimate Red Zone PvP engagements (10 s) to prevent combat-logging
+/// or instant portal escape without turning players into criminals (`ADR-0057`).
+pub(super) const LAWLESS_COMBAT_TAG_TICKS: u16 = 200;
+
 /// How a hit or a kill stood before the law.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub(super) struct Verdict {
     /// The victim had struck the attacker first, recently.
     self_defense: bool,
-    /// Lawful: the victim is a criminal, or this is self-defense.
+    /// Lawful: red-zone free PvP, self-defense, or the victim is a criminal.
     lawful: bool,
+    /// Both combatants are inside an enabled Red Lawless Zone (`ADR-0057`).
+    lawless: bool,
 }
 
 impl RegionState {
     fn verdict(&self, hitter: EntityHandle, target: EntityHandle) -> Option<Verdict> {
-        let attacker = self.entity(hitter).ok()?.character().ok()?;
-        let victim = self.entity(target).ok()?.character().ok()?;
+        let attacker_entity = self.entity(hitter).ok()?;
+        let victim_entity = self.entity(target).ok()?;
+        let attacker = attacker_entity.character().ok()?;
+        let victim = victim_entity.character().ok()?;
+        let lawless = self.risk_tier_at(attacker_entity.pose.position) == crate::RiskTier::Red
+            && self.risk_tier_at(victim_entity.pose.position) == crate::RiskTier::Red;
         let self_defense = attacker
             .aggressors
             .get(&victim.id)
             .is_some_and(|until| self.tick < *until);
         Some(Verdict {
             self_defense,
-            lawful: self_defense || victim.standing.reputation != Reputation::Citizen,
+            lawful: lawless || self_defense || victim.standing.reputation != Reputation::Citizen,
+            lawless,
         })
     }
 
@@ -161,7 +172,9 @@ impl RegionState {
                 .aggressors
                 .insert(id, Tick::new(tick.get().saturating_add(AGGRESSION_TICKS)));
         }
-        if verdict.self_defense {
+        if verdict.lawless {
+            LAWLESS_COMBAT_TAG_TICKS
+        } else if verdict.self_defense {
             super::combat::COMBAT_TAG_TICKS
         } else {
             INITIATOR_TAG_TICKS
@@ -229,7 +242,7 @@ impl RegionState {
             if actor.standing.reputation != Reputation::Citizen
                 && actor.lease.is_some()
                 && calm
-                && !self.definition.is_safe_zone(pos)
+                && !self.definition.is_protected_zone(pos)
             {
                 actor.standing.serve();
             }
@@ -252,16 +265,19 @@ impl RegionState {
         Ok(())
     }
 
-    /// Public row bits: 0–1 reputation, 2–4 notoriety, 5 in combat as an initiator.
+    /// Public row bits: 0–1 reputation, 2–4 notoriety, 5 in combat as initiator, 6–7 cargo tier (ADR-0057).
     pub fn standing_flags(&self, handle: EntityHandle) -> u8 {
         self.entity(handle).map_or(0, |e| {
-            let record = e.character().map(|c| c.standing.flags()).unwrap_or(0);
+            let (record, cargo) = e
+                .character()
+                .map(|c| (c.standing.flags(), (c.cargo_tier & 0x03) << 6))
+                .unwrap_or((0, 0));
             let tagged = e.vitals.pvp_tag_until.get()
                 > self
                     .tick
                     .get()
                     .saturating_add(u64::from(super::combat::COMBAT_TAG_TICKS));
-            record | (u8::from(tagged) << 5)
+            record | (u8::from(tagged) << 5) | cargo
         })
     }
 }

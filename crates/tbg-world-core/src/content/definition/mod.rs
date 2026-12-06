@@ -3,7 +3,7 @@
 mod entity;
 mod map;
 mod region;
-pub(in crate::content) use map::MAX_SAFE_ZONES;
+pub(in crate::content) use map::{MAX_RED_ZONES, MAX_SAFE_ZONES};
 pub use map::{MAX_MAP_PLACES, MapPalette, MapPlace};
 
 pub use entity::{

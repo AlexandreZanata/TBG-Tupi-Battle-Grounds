@@ -86,9 +86,11 @@ fn c007_c014_catalog_loads_with_exact_digest_and_public_ordinals() {
     // Revision 23 adds per-individual cosmetic mount customization families and skins (ADR-0055).
     // Revision 24 adds human equipment dyes and the Explorer's Outfitter & Ancestral Armoury
     // counters in Explorer City (ADR-0056).
+    // Revision 25 adds Lawless Frontier universal risk zones, portal arrival sanctuaries,
+    // dynamic feature flags, and activates the Clan Hall and World Event Center (ADR-0057).
     assert_eq!(
         catalog.revision(),
-        tbg_world_core::content::LIVING_EQUIPMENT_REVISION
+        tbg_world_core::content::LAWLESS_FRONTIER_REVISION
     );
     assert_eq!(
         catalog

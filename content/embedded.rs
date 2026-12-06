@@ -24,6 +24,10 @@ pub const SHIPPED_DEFINITIONS: &[ContentFile<'static>] = &[
         bytes: include_bytes!("genetics/genetics.json"),
     },
     ContentFile {
+        path: "lawless/config.json",
+        bytes: include_bytes!("lawless/config.json"),
+    },
+    ContentFile {
         path: "mounts/starter-mount.json",
         bytes: include_bytes!("mounts/starter-mount.json"),
     },

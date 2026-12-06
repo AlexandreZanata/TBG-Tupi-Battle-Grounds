@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "id": "lawless-frontier",
+  "flags": {
+    "red_zones_enabled": true,
+    "pvp_loot_enabled": true,
+    "world_events_enabled": true,
+    "ancestral_treasure_enabled": true,
+    "ancestral_vein_enabled": true,
+    "caravans_enabled": true,
+    "transport_contracts_enabled": true,
+    "cargo_looting_enabled": true,
+    "clans_enabled": true,
+    "alliances_enabled": true,
+    "local_chat_enabled": true
+  },
+  "risk_policies": {
+    "green": {
+      "pvp_allowed": false,
+      "crime_active": false,
+      "material_loot_pct": 0,
+      "material_loot_cap": 0,
+      "common_gear_loot_cap": 0,
+      "cargo_loot_pct": 0,
+      "pve_reward_bps": 10000,
+      "winner_priority_s": 0,
+      "loot_expiry_s": 0,
+      "protection_min": 10,
+      "expiry_policy": "return_to_victim"
+    },
+    "yellow": {
+      "pvp_allowed": true,
+      "crime_active": true,
+      "material_loot_pct": 25,
+      "material_loot_cap": 40,
+      "common_gear_loot_cap": 0,
+      "cargo_loot_pct": 25,
+      "pve_reward_bps": 15000,
+      "winner_priority_s": 45,
+      "loot_expiry_s": 120,
+      "protection_min": 10,
+      "expiry_policy": "return_to_victim"
+    },
+    "red": {
+      "pvp_allowed": true,
+      "crime_active": false,
+      "material_loot_pct": 100,
+      "material_loot_cap": 200,
+      "common_gear_loot_cap": 1,
+      "cargo_loot_pct": 100,
+      "pve_reward_bps": 25000,
+      "winner_priority_s": 15,
+      "loot_expiry_s": 180,
+      "protection_min": 3,
+      "expiry_policy": "destroy_on_expiry"
+    }
+  },
+  "world_events": {
+    "max_concurrent": 2,
+    "min_interval_s": 180,
+    "max_interval_s": 420,
+    "treasure_channel_s": 6,
+    "treasure_duration_s": 600,
+    "treasure_coin_budget": 250,
+    "vein_stock": 16,
+    "vein_duration_s": 600,
+    "vein_coin_budget": 160
+  },
+  "caravans": {
+    "base_capacity_units": 50,
+    "family_capacity_pct": {
+      "raptor": 40,
+      "carnotaurus": 50,
+      "triceratops": 80,
+      "parasaurolophus": 100,
+      "ankylosaurus": 120
+    },
+    "contract_deadline_s": 900,
+    "max_active_contracts_per_character": 1
+  },
+  "chat": {
+    "local_radius_cm": 3600,
+    "max_message_bytes": 200,
+    "rate_limit_count": 5,
+    "rate_limit_window_s": 10
+  }
+}

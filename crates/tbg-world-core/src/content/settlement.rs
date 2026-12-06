@@ -156,6 +156,9 @@ fn connected(service: &str, capability: &str) -> bool {
             | ("grand_ranch", "exhibits" | "mount_trade")
             // ADR-0056: the outfitter and the armoury preview wearables on the explorer.
             | ("explorer_outfitter" | "ancestral_armory", "fitting")
+            // ADR-0057: Lawless Frontier clan hall and world event center counters.
+            | ("clan_hall", "my_clan" | "invites" | "alliances")
+            | ("world_event_center", "active" | "rewards")
     )
 }
 

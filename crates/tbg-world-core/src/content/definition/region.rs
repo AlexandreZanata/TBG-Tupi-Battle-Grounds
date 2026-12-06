@@ -109,6 +109,21 @@ pub struct RegionSource {
         deserialize_with = "limited_vec::<_, _, {super::MAX_SAFE_ZONES}>"
     )]
     pub(in crate::content) safe_zones: Vec<Bounds>,
+    /// Portal arrival sanctuary corridors protecting arriving players from camping (`ADR-0057`).
+    #[serde(
+        default,
+        deserialize_with = "limited_vec::<_, _, {super::MAX_SAFE_ZONES}>"
+    )]
+    pub(in crate::content) arrival_sanctuaries: Vec<Bounds>,
+    /// High-risk Lawless Red zones (`ADR-0057`); free PvP without new crimes.
+    #[serde(
+        default,
+        deserialize_with = "limited_vec::<_, _, {super::MAX_RED_ZONES}>"
+    )]
+    pub(in crate::content) red_zones: Vec<Bounds>,
+    /// Region baseline risk tier outside safe zones, sanctuaries, and red zones (`ADR-0057`).
+    #[serde(default)]
+    pub(in crate::content) default_risk: super::super::RiskTier,
     #[serde(
         default,
         deserialize_with = "limited_vec::<_, _, {super::MAX_MAP_PLACES}>"

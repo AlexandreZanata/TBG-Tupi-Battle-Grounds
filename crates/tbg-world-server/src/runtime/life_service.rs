@@ -416,6 +416,7 @@ impl Owner {
                     character,
                     life: lost,
                     by,
+                    ..
                 } => {
                     if let Some(resident) = self.residents.get_mut(&character) {
                         resident.life.urgent = true;

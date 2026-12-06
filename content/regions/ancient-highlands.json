@@ -10,8 +10,15 @@
     "max_x_cm": 4850,
     "max_z_cm": 4600
   },
+  "default_risk": "yellow",
   "safe_zones": [
     {"min_x_cm": -3850, "min_z_cm": 1500, "max_x_cm": -2450, "max_z_cm": 2950}
+  ],
+  "arrival_sanctuaries": [
+    {"min_x_cm": -4600, "min_z_cm": -450, "max_x_cm": -3550, "max_z_cm": 450}
+  ],
+  "red_zones": [
+    {"min_x_cm": -1600, "min_z_cm": -4100, "max_x_cm": 4700, "max_z_cm": 4400}
   ],
   "map_palette": {
     "safe": [
@@ -23,6 +30,16 @@
       170,
       81,
       84
+    ],
+    "frontier": [
+      208,
+      162,
+      74
+    ],
+    "lawless": [
+      176,
+      56,
+      54
     ]
   },
   "map_places": [

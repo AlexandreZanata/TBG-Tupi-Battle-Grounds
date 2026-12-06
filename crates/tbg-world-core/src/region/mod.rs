@@ -164,6 +164,8 @@ pub struct RegionState {
     contact_scratch: contact::ContactScratch,
     /// Reusable handle buffer for per-tick character passes (zero per-tick heap churn).
     pub(super) scratch_handles: Vec<EntityHandle>,
+    /// ADR-0057: dynamic feature flag gating Red Zone lawless rules (falls back to Yellow if false).
+    pub(super) red_zones_enabled: bool,
 }
 
 impl RegionState {
@@ -216,7 +218,34 @@ impl RegionState {
             contact: None,
             contact_scratch: contact::ContactScratch::default(),
             scratch_handles: Vec::with_capacity(MAX_CHARACTERS_PER_REGION),
+            red_zones_enabled: true,
         }
+    }
+
+    pub(crate) fn configure_lawless(&mut self, red_zones_enabled: bool) {
+        self.red_zones_enabled = red_zones_enabled;
+    }
+
+    /// Resolve the active risk tier at `position` honoring the region's feature flags (`ADR-0057`).
+    pub fn risk_tier_at(&self, position: crate::Position) -> crate::RiskTier {
+        self.definition
+            .risk_tier_with_flags(position, self.red_zones_enabled)
+    }
+
+    /// True if `handle` currently holds an active PvP combat tag.
+    pub fn is_pvp_tagged(&self, handle: EntityHandle) -> bool {
+        self.entity(handle)
+            .is_ok_and(|entity| self.tick < entity.vitals.pvp_tag_until)
+    }
+
+    /// Update the 2-bit visual commercial cargo tier (0..=3) carried by `handle`'s mount.
+    pub(crate) fn set_cargo_tier(
+        &mut self,
+        handle: EntityHandle,
+        tier: u8,
+    ) -> Result<(), WorldError> {
+        self.entity_mut(handle)?.character_mut()?.cargo_tier = tier.min(3);
+        Ok(())
     }
 
     pub(crate) fn configure_encounter(&mut self, home: crate::Position, tuning: CreatureTuning) {

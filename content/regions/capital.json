@@ -10,14 +10,11 @@
     {"id":"farmer-storekeeper","name":"Bento","path":[[-1520,1430],[-1150,1430]],"work_ticks":190,"give":[2,1],"take":[0,2]},
     {"id":"farmer-carter","name":"Rosa","path":[[-1870,800],[-1530,800]],"work_ticks":115,"give":[1,1],"take":[0,2]}
   ],
+  "default_risk": "green",
   "safe_zones": [
-    {"min_x_cm": -3500, "min_z_cm": -2250, "max_x_cm": 2250, "max_z_cm": 3500},
-    {"min_x_cm": -5350, "min_z_cm": -5150, "max_x_cm": -3500, "max_z_cm": 5200},
-    {"min_x_cm": -3500, "min_z_cm": -5150, "max_x_cm": 3400, "max_z_cm": -3500},
-    {"min_x_cm": -3500, "min_z_cm": 3500, "max_x_cm": 3400, "max_z_cm": 5200},
-    {"min_x_cm": -5350, "min_z_cm": -9350, "max_x_cm": 3500, "max_z_cm": -5150}
+    {"min_x_cm": -5350, "min_z_cm": -9350, "max_x_cm": 3500, "max_z_cm": 5200}
   ],
-  "map_palette": {"safe": [102, 171, 122], "pvp": [177, 79, 73]},
+  "map_palette": {"safe": [102, 171, 122], "pvp": [177, 79, 73], "frontier": [208, 162, 74], "lawless": [176, 56, 54]},
   "map_places": [
     {"id": "outpost-capybara-pen", "icon": "farm", "pt_br": "Fazenda de Caça", "en_us": "Hunting Farm", "x_cm": -2020, "z_cm": 2275, "radius_cm": 920, "ink": [176, 199, 134]},
     {"id": "outpost-vault", "icon": "explorer_bank", "pt_br": "Banco dos Exploradores", "en_us": "Explorer Bank", "x_cm": 1500, "z_cm": 1760, "radius_cm": 270, "ink": [231, 188, 103]},
@@ -421,9 +418,9 @@
       "description": {"pt_br": "Conheça o salão de reuniões, os estandartes e o registro dos clãs.", "en_us": "Visit the meeting hall, clan banners and membership register."},
       "npc": {"id": "resident-clan-hall", "name": "Raul", "role": {"pt_br": "Arauto dos clãs", "en_us": "Clan herald"}, "model": "frontier_soldier", "animation": "idle", "x_cm": -4110, "z_cm": -1955, "yaw_deg": 90},
       "capabilities": [
-        {"id": "my_clan", "label": {"pt_br": "Meu clã", "en_us": "My clan"}, "availability": "coming_soon"},
-        {"id": "search", "label": {"pt_br": "Procurar", "en_us": "Search"}, "availability": "coming_soon"},
-        {"id": "invites", "label": {"pt_br": "Convites", "en_us": "Invitations"}, "availability": "coming_soon"},
+        {"id": "my_clan", "label": {"pt_br": "Meu clã", "en_us": "My clan"}, "availability": "available"},
+        {"id": "invites", "label": {"pt_br": "Convites", "en_us": "Invitations"}, "availability": "available"},
+        {"id": "alliances", "label": {"pt_br": "Alianças", "en_us": "Alliances"}, "availability": "available"},
         {"id": "ranking", "label": {"pt_br": "Ranking", "en_us": "Rankings"}, "availability": "coming_soon"}
       ]
     },
@@ -517,10 +514,10 @@
       "description": {"pt_br": "Leia os anúncios de eventos e a pauta das expedições contra os grandes dinossauros.", "en_us": "Read event notices and expedition briefs for encounters with colossal dinosaurs."},
       "npc": {"id": "resident-world-event-center", "name": "Sol", "role": {"pt_br": "Mensageira de eventos", "en_us": "Event herald"}, "model": "human_base", "animation": "idle", "x_cm": -785, "z_cm": 4150, "yaw_deg": 180},
       "capabilities": [
-        {"id": "active", "label": {"pt_br": "Eventos ativos", "en_us": "Active events"}, "availability": "coming_soon"},
+        {"id": "active", "label": {"pt_br": "Eventos ativos", "en_us": "Active events"}, "availability": "available"},
+        {"id": "rewards", "label": {"pt_br": "Recompensas", "en_us": "Rewards"}, "availability": "available"},
         {"id": "calendar", "label": {"pt_br": "Calendário", "en_us": "Calendar"}, "availability": "coming_soon"},
-        {"id": "bosses", "label": {"pt_br": "World Bosses", "en_us": "World Bosses"}, "availability": "coming_soon"},
-        {"id": "rewards", "label": {"pt_br": "Recompensas", "en_us": "Rewards"}, "availability": "coming_soon"}
+        {"id": "bosses", "label": {"pt_br": "World Bosses", "en_us": "World Bosses"}, "availability": "coming_soon"}
       ]
     },
     {

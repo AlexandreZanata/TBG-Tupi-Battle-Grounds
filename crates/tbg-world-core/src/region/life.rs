@@ -64,6 +64,12 @@ pub enum LifeEvent {
         /// The explorer's life counter for this death: a stable death identity.
         life: u32,
         by: Option<CharacterId>,
+        /// Authoritative death location and risk tier recorded at defeat (`ADR-0057`).
+        region: crate::RegionId,
+        position: crate::Position,
+        risk: crate::RiskTier,
+        /// Active mount instance whose commercial cargo is subject to territorial loot policy.
+        mount_instance: Option<u64>,
     },
 }
 
