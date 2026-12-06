@@ -1,0 +1,43 @@
+{
+  "asset_id": "city_explorer_outfitter_a",
+  "author": "TBG Asset Factory (procedural, original project work)",
+  "blender_version": "4.5.17 LTS",
+  "export_settings": {
+    "export_all_influences": false,
+    "export_anim_single_armature": true,
+    "export_animation_mode": "ACTIONS",
+    "export_animations": true,
+    "export_apply": true,
+    "export_cameras": false,
+    "export_def_bones": true,
+    "export_draco_mesh_compression_enable": false,
+    "export_extras": false,
+    "export_force_sampling": true,
+    "export_format": "GLB",
+    "export_frame_range": false,
+    "export_frame_step": 1,
+    "export_image_format": "AUTO",
+    "export_lights": false,
+    "export_materials": "EXPORT",
+    "export_morph": false,
+    "export_normals": true,
+    "export_optimize_animation_keep_anim_armature": false,
+    "export_optimize_animation_size": true,
+    "export_skins": true,
+    "export_tangents": true,
+    "export_texcoords": true,
+    "export_yup": true,
+    "use_selection": false
+  },
+  "generator_sources_sha256": "10bdb26fc3f8407634f1297ee777002129cc798f1323fd0c7fc6875d0de369f8",
+  "generator_version": "0.1.0",
+  "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+  "recipe": {
+    "path": "asset_source/environment/city_explorer_outfitter_a.json",
+    "sha256": "29fd2f3b6665f7fab2feb616d69ac27b641866a8e922365aa29547ebaec4f498"
+  },
+  "schema_version": 1,
+  "seed": 7116,
+  "template": "env_explorer_city_v1",
+  "third_party_inputs": []
+}

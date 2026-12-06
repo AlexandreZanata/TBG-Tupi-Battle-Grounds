@@ -5,8 +5,21 @@ from math import radians
 import bmesh
 import bpy
 
-from . import commerce, crafts, gathering, industry, landmarks, ranch, ranch_hall, ranch_pens, ranch_yards, surfaces
-from .catalog import BUILDINGS, EXTRAS
+from . import (
+    armoury,
+    commerce,
+    crafts,
+    gathering,
+    industry,
+    landmarks,
+    ranch,
+    ranch_hall,
+    ranch_pens,
+    ranch_yards,
+    surfaces,
+    tailoring,
+)
+from .catalog import DESIGNS
 from .joinery import Workshop
 
 MODELS = {
@@ -43,12 +56,14 @@ MODELS = {
     "ranch_recovery": ranch_yards.ranch_recovery,
     "ranch_training_ring": ranch_yards.ranch_training_ring,
     "ranch_plaque": ranch.ranch_plaque,
+    "explorer_outfitter": tailoring.outfitter,
+    "ancestral_armory": armoury.armory,
 }
 
 
 def build(recipe, lod=0):
     params = recipe["sections"]["shape"]
-    kind = (BUILDINGS + EXTRAS)[int(params["design"])]
+    kind = DESIGNS[int(params["design"])]
     shop = Workshop(recipe["seed"], lod)
     MODELS[kind](shop)
     data = shop.finish()

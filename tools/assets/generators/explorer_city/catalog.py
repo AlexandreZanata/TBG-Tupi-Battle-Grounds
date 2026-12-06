@@ -23,4 +23,7 @@ EXTRAS = (
     "ranch_pen_ankylosaurus", "ranch_pen_parasaurolophus", "ranch_pen_triceratops", "ranch_nursery",
     "ranch_recovery", "ranch_training_ring", "ranch_plaque",
 )
+# ADR-0056 counters follow the extras so every published recipe keeps its design index.
+COUNTERS = ("explorer_outfitter", "ancestral_armory")
+DESIGNS = BUILDINGS + EXTRAS + COUNTERS
 TEMPLATE = "env_explorer_city_v1"

@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "id": "city_ancestral_armory_a",
+  "template": "env_explorer_city_v1",
+  "seed": 7117,
+  "shape": {
+    "design": 34
+  },
+  "placeholder": false
+}

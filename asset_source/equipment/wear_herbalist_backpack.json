@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "id": "wear_herbalist_backpack",
+  "template": "identity_wear_v1",
+  "seed": 5016,
+  "piece": {
+    "visual": 16
+  },
+  "placeholder": false
+}

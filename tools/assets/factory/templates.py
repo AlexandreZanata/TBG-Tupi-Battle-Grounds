@@ -11,6 +11,7 @@ from generators import (ankylosaurus_family, capybara_family, carnotaurus_family
                         terror_bird_family, theropod_colossal_family, toxodon_family)
 from generators import ambient_fauna_family, identity_family, lightgear_spec, paleo_family
 from generators import parasaurolophus_family, prehistoric_flora_family, triceratops_family
+from generators.identity.wear import catalog as wear_catalog
 
 # Parameter specs are (minimum, maximum, default) in the unit named by the key.
 TEMPLATES = {
@@ -871,6 +872,23 @@ TEMPLATES[identity_family.MODULE_TEMPLATE] = {
                "materials": 2, "primitives": 2, "asset_bytes": 6291456},
 }
 
+# ADR-0056 human wear: one skinned module per wearable item with `wear.visual > 0`, fitted to the canonical
+# and dressed by `identity.bin` anchors (ART-017). `visual` names the item; the joint set is `humanoid_v2`
+# less the distal ring and little finger phalanges (the equipment ceiling is 50 bones).
+TEMPLATES[wear_catalog.TEMPLATE] = {
+    "third_party_inputs": list(TEMPLATES[identity_family.TEMPLATE]["third_party_inputs"][-1:]),
+    "type": "equipment",
+    "rig": None,
+    "sections": {"piece": {"visual": (1, 255, 1)}},
+    "bones": list(wear_catalog.JOINTS),
+    "animations": {},
+    "loops": [],
+    "sockets": {},
+    "markers": {},
+    "aabb": None,
+    "attach": {"mode": "skinned", "rigs": [humanoid_family.RIG]},
+}
+
 # Explorer Outpost modular frontier settlement kit (ADR-0029): static
 # environment architecture and props sharing one weathered frontier palette.
 _OUTPOST_PALETTE = {
@@ -883,10 +901,10 @@ _OUTPOST_PALETTE = {
     **_rgb("iron", 0.24, 0.23, 0.22),
 }
 
-from generators.explorer_city.catalog import BUILDINGS as CITY_BUILDINGS, EXTRAS as CITY_EXTRAS
+from generators.explorer_city.catalog import DESIGNS as CITY_DESIGNS
 
 TEMPLATES["env_explorer_city_v1"] = _environment({
-    **dict(_OUTPOST_PALETTE), "design": (0, len(CITY_BUILDINGS + CITY_EXTRAS) - 1, 0),
+    **dict(_OUTPOST_PALETTE), "design": (0, len(CITY_DESIGNS) - 1, 0),
 })
 
 for _outpost_kind in ("lodge", "stable", "fence", "gate_post", "crates", "signpost", "vault"):

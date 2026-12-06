@@ -16,6 +16,7 @@ from mathutils.kdtree import KDTree
 from generators import identity_family
 
 from . import body_targets, face_targets, glb_arrays, overlay, sidecar, space
+from .wear import fitfile
 from .head_model import HeadModel
 
 BODY_ORDER = ("frame+", "mass+", "mass-", "fat+", "fat-", "muscle+", "muscle-", "shoulders+", "shoulders-",
@@ -113,18 +114,39 @@ def anchors(canonical, points):
 
 
 def module_anchors(lods, assets=ASSETS):
-    """(module id, asset id, {lod: anchors}) for every published module file of the family."""
+    """(module id, asset id, {lod: anchors}) for every published module file of the family. Wear modules
+    (ADR-0056) carry their anchors in `fit.bin`, where rigid islands share one anchor (ART-017)."""
     rows = []
-    for module_id, asset, _kind, _style in identity_family.module_ids():
+    for module_id, asset, kind, _style in identity_family.module_ids():
         found = {}
+        if kind == "wear":
+            found = _wear_anchors(module_id, assets / "equipment" / asset, lods)
         for lod, canonical in lods.items():
             path = assets / "equipment" / asset / f"lod{lod}.glb"
-            if path.exists():
+            if kind != "wear" and path.exists():
                 points = space.to_reference(glb_arrays.mesh_positions(path), canonical.ground)
                 found[lod] = anchors(canonical, points)
         if found:
             rows.append((module_id, asset, found))
     return rows
+
+
+def _wear_anchors(module_id, directory, lods):
+    """{lod: anchors} from a published wear module's `fit.bin`, checked against its files and the canonical."""
+    path = directory / fitfile.NAME
+    if not path.exists():
+        return {}
+    header, blocks = fitfile.load(path)
+    layout = lods[0].arrays["layout"]
+    if header["module"] != module_id or header["layout"] != layout:
+        raise ValueError(f"{module_id}: fit.bin was fitted to another canonical; rebuild {directory.name}")
+    found = {}
+    for lod, (anchor_block, _islands) in blocks.items():
+        vertices = len(glb_arrays.mesh_positions(directory / f"lod{lod}.glb"))
+        if vertices != len(anchor_block):
+            raise ValueError(f"{module_id} LOD {lod}: fit.bin has {len(anchor_block)} anchors for {vertices} vertices")
+        found[lod] = np.array(anchor_block, dtype=np.uint32)
+    return found
 
 
 def write(out_dir, reference, modules=None):

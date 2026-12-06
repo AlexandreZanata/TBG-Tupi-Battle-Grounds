@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "id": "wear_hunter_pouch",
+  "template": "identity_wear_v1",
+  "seed": 5012,
+  "piece": {
+    "visual": 12
+  },
+  "placeholder": false
+}

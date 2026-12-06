@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "id": "wear_hunter_hood",
+  "template": "identity_wear_v1",
+  "seed": 5008,
+  "piece": {
+    "visual": 8
+  },
+  "placeholder": false
+}

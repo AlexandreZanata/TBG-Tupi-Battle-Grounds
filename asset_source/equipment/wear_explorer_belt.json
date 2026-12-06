@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "id": "wear_explorer_belt",
+  "template": "identity_wear_v1",
+  "seed": 5005,
+  "piece": {
+    "visual": 5
+  },
+  "placeholder": false
+}
