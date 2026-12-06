@@ -419,13 +419,9 @@ fn encode_intent(writer: &mut Writer, intent: &Intent) -> Result<(), WireError> 
         IntentKind::Aim { target } => {
             writer.append(&(intent.client_seq, intent.region_epoch, AIM, *target))
         }
-        IntentKind::Move { dir_x, dir_z } => writer.append(&(
-            intent.client_seq,
-            intent.region_epoch,
-            MOVE,
-            *dir_x,
-            *dir_z,
-        )),
+        IntentKind::Move { dir_x, dir_z } => {
+            writer.append(&(intent.client_seq, intent.region_epoch, MOVE, *dir_x, *dir_z))
+        }
         IntentKind::Steer { dir_x, dir_z } => writer.append(&(
             intent.client_seq,
             intent.region_epoch,
@@ -528,12 +524,9 @@ fn encode_intent(writer: &mut Writer, intent: &Intent) -> Result<(), WireError> 
             *revision,
             *action,
         )),
-        IntentKind::WorldEvent { action } => writer.append(&(
-            intent.client_seq,
-            intent.region_epoch,
-            WORLD_EVENT,
-            *action,
-        )),
+        IntentKind::WorldEvent { action } => {
+            writer.append(&(intent.client_seq, intent.region_epoch, WORLD_EVENT, *action))
+        }
         IntentKind::Caravan { revision, action } => {
             writer.append(&(intent.client_seq, intent.region_epoch, CARAVAN, *revision))?;
             action.encode(writer)

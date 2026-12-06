@@ -173,7 +173,14 @@ fn eco06_row_standing_is_reputation_notoriety_and_the_initiator_tag() {
         })
     };
     // ADR-0057 (wire 1.29): bits 6..7 carry 2-bit mount cargo visual tier (0..=3).
-    for valid in [0, 1, 1 | STANDING_INITIATOR, bandit, 1 << 6, bandit | (3 << 6)] {
+    for valid in [
+        0,
+        1,
+        1 | STANDING_INITIATOR,
+        bandit,
+        1 << 6,
+        bandit | (3 << 6),
+    ] {
         let bytes = encode_server(&snapshot(valid)).unwrap();
         assert_eq!(decode_server(&bytes), Ok(snapshot(valid)));
     }

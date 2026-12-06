@@ -25,7 +25,10 @@ fn round_trip_client(kind: IntentKind) {
 
 fn round_trip_server(msg: ServerMsg, expected_opcode: u8) {
     let bytes = encode_server(&msg).expect("server message must encode");
-    assert_eq!(&bytes[..HEADER_LEN], &[b'T', b'B', b'G', b'O', 1, 29, expected_opcode, 0]);
+    assert_eq!(
+        &bytes[..HEADER_LEN],
+        &[b'T', b'B', b'G', b'O', 1, 29, expected_opcode, 0]
+    );
     assert_eq!(decode_server(&bytes).expect("must decode"), msg);
 }
 
