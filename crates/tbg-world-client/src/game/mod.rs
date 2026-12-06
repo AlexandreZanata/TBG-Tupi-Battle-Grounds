@@ -623,8 +623,6 @@ pub fn run(
     {
         motion_trace::install(&mut app);
         frame_timeline::install(&mut app);
-        #[cfg(feature = "system-trace")]
-        crate::system_trace::install(&mut app);
         app.add_plugins(crate::desktop_update::Plugin);
     }
     #[cfg(target_arch = "wasm32")]
@@ -634,7 +632,7 @@ pub fn run(
         >::default(),
     );
     #[cfg(not(target_arch = "wasm32"))]
-    crate::schedule_executor::install(&mut app);
+    crate::perf::install(&mut app);
     app.run();
     Ok(())
 }
@@ -643,7 +641,7 @@ pub fn run(
 fn log_plugin() -> bevy::log::LogPlugin {
     bevy::log::LogPlugin {
         #[cfg(all(feature = "system-trace", not(target_arch = "wasm32")))]
-        custom_layer: crate::system_trace::layer,
+        custom_layer: crate::perf::system_trace::layer,
         ..default()
     }
 }

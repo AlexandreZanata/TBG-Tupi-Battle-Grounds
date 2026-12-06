@@ -379,6 +379,9 @@ def capture(plan_path):
         TBG_FRAME_TIMELINE=str(out / "timeline.csv"),
     )
     env.update(plan["env"])
+    if "TBG_SYSTEM_TRACE" in env and "bevy_ecs=" not in env["RUST_LOG"]:
+        # The per-system trace times the ECS spans, which exist only at this level.
+        env["RUST_LOG"] += ",bevy_ecs=info"
     endpoint = f"127.0.0.1:{plan['game']}"
     relay, via = None, endpoint
     if plan["delay"] or plan["jitter"]:

@@ -1,4 +1,4 @@
-//! Runs the frame's schedules of many small systems in order on their own thread.
+//! Runs the frame's schedules of many small systems in order on their own thread (ADR-0059).
 //!
 //! Bevy's default executor hands every system to a task-pool thread and is woken again when
 //! the system ends. The game's main world runs about 170 systems a frame and its render world
@@ -21,7 +21,7 @@ use bevy::{
 const KEEP_MULTITHREADED: &str = "TBG_MULTITHREADED_SCHEDULES";
 
 /// Call after every plugin has added its schedules and before the app runs.
-pub fn install(app: &mut App) {
+pub(super) fn install(app: &mut App) {
     if std::env::var_os(KEEP_MULTITHREADED).is_some() {
         info!("Schedules keep the multithreaded executor");
         return;

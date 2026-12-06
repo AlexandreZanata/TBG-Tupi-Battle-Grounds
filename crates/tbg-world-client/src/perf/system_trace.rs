@@ -1,8 +1,10 @@
 //! Diagnostic per-system wall time from Bevy's trace spans (`--features system-trace`).
 //!
 //! `TBG_SYSTEM_TRACE=FILE` writes one line per slow frame naming the spans that took longest
-//! in it, and `FILE.summary` with every span's cost per frame. Normal builds do not compile
-//! this module: the feature turns on the ECS `trace` spans, which cost time on every system.
+//! in it, and `FILE.summary` with every span's cost per frame. The spans exist only when
+//! `RUST_LOG` lets `bevy_ecs=info` through; the fluidity lab adds that. Normal builds do not
+//! compile this module: the feature turns on the ECS `trace` spans, which cost time on every
+//! system.
 
 use std::{
     cell::RefCell,
@@ -151,7 +153,7 @@ struct TraceOut {
 }
 
 /// Close each frame in `Last` and write the summary when the app exits.
-pub fn install(app: &mut App) {
+pub(super) fn install(app: &mut App) {
     let Some(path) = std::env::var_os("TBG_SYSTEM_TRACE").map(PathBuf::from) else {
         return;
     };
