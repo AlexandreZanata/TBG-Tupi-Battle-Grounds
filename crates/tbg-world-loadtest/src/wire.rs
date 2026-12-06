@@ -236,8 +236,12 @@ impl Wire {
             {
                 self.transfer_pending = notice.phase == TransferPhase::Pending;
             }
-            // Personal panels (ECO02–ECO06) arrive on join and change nothing a bot steers by.
+            // Personal panels (ECO02–ECO06), the ranch boards and the identity roster arrive on
+            // join and change nothing a bot steers by.
             ServerMsg::FarmNotice(_)
+            | ServerMsg::RanchBoard(_)
+            | ServerMsg::Ranch(_)
+            | ServerMsg::PlayerIdentities(_)
             | ServerMsg::Forage(_)
             | ServerMsg::Stable(_)
             | ServerMsg::Vault(_)
