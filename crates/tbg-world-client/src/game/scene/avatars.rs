@@ -28,9 +28,11 @@ pub(in crate::game) fn update(
     asset_catalog: Res<AssetCatalog>,
     assets: Res<SceneAssets>,
     orders: Res<Orders>,
+    stable: Res<crate::game::stable::StableUiState>,
     session: Option<Res<crate::game::Session>>,
     mut scene: ResMut<RegionScene>,
     mut targets: Query<&mut AvatarTarget>,
+    mut mount_styles: Query<&mut crate::game::riders::MountStyleTarget>,
     mut visible: Local<Vec<(u64, u64)>>,
 ) {
     if scene.region != frame.region_id {
@@ -145,6 +147,27 @@ pub(in crate::game) fn update(
             ),
             rider: entity.rider,
         };
+        let own_parked = session
+            .as_deref()
+            .and_then(|session| session.sync.own_parked())
+            == Some(key);
+        let style_pair = if saddled {
+            let committed = frame.mount_styles.get(&key).copied().unwrap_or((0, 0));
+            if (entity.local || own_parked)
+                && let Some(preview) = stable.preview_style()
+            {
+                preview
+            } else {
+                committed
+            }
+        } else {
+            (0, 0)
+        };
+        let style_target = crate::game::riders::MountStyleTarget {
+            content_ref: entity.content_ref,
+            skin: style_pair.0,
+            saddle_skin: style_pair.1,
+        };
         let asset_name = if on_foot && target.look.is_some() {
             Some(crate::appearance::BODY_ASSET)
         } else if on_foot {
@@ -164,6 +187,15 @@ pub(in crate::game) fn update(
                         wear(&mut commands, avatar.entity, target.look);
                     }
                     *current = target;
+                }
+                if saddled {
+                    if let Ok(mut current_style) = mount_styles.get_mut(avatar.entity) {
+                        if *current_style != style_target {
+                            *current_style = style_target;
+                        }
+                    } else {
+                        commands.entity(avatar.entity).insert(style_target);
+                    }
                 }
                 continue;
             }
@@ -191,6 +223,9 @@ pub(in crate::game) fn update(
         commands
             .entity(root)
             .insert((target, AvatarState::new(&target), Locomotion::default()));
+        if saddled {
+            commands.entity(root).insert(style_target);
+        }
         if on_foot {
             wear(&mut commands, root, target.look);
         }

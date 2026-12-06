@@ -83,7 +83,11 @@ fn c007_c014_catalog_loads_with_exact_digest_and_public_ordinals() {
     // Revision 21 is the consolidation of the starter-line and Living Economy stacks.
     // Revision 22 adds the Living Skies climate definition with its authored Lunar Frontier
     // tuning, without changing any public ordinals (ADR-0053).
-    assert_eq!(catalog.revision(), LUNAR_REVISION);
+    // Revision 23 adds per-individual cosmetic mount customization families and skins (ADR-0055).
+    assert_eq!(
+        catalog.revision(),
+        tbg_world_core::content::MOUNT_CUSTOMIZATION_REVISION
+    );
     assert_eq!(
         catalog
             .regions()

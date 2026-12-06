@@ -282,6 +282,7 @@ impl WireClient {
                     | ServerMsg::Vault(_)
                     | ServerMsg::Workshop(_)
                     | ServerMsg::Gear(_)
+                    | ServerMsg::MountCustomization(_)
                     | ServerMsg::Ranch(_)) => private = Some(m),
                     ServerMsg::RanchBoard(board) => self.board = Some(board),
                     ServerMsg::Life(view) => {

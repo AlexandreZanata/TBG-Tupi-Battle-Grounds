@@ -151,3 +151,7 @@ policy and evidence.
 ### A single coat for each owned species
 
 Under [ADR-0034](../decisions/ADR-0034-owned-stable-and-vault.md) the private stable lists only the character's own dinosaurs. The authority refuses selection of another coat or an unowned species. Ownership may have zero experience.
+
+### Per-individual cosmetic customization (ADR-0055)
+
+Under [ADR-0055](../decisions/ADR-0055-mount-customization.md) cosmetic body skins and saddle finishes are bound to each owned `MountInstanceId` (`tbg_origins.mount_instance_styles`), while unlocked skin entitlements belong to the character (`tbg_origins.mount_unlocked_skins`). Functional saddles and armor remain owned solely by ECO05 (`tbg_origins.mount_equipment`). Transferring custody of an individual clears its applied cosmetic style so the new owner receives an unpainted animal.

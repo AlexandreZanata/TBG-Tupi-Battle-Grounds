@@ -5,6 +5,7 @@
 mod armory;
 mod client;
 mod climate;
+mod customization;
 mod forage;
 mod gear;
 pub use armory::{
@@ -60,6 +61,10 @@ pub use climate::{ClimateParameters, ClimateSync, MAX_CLIMATE_FRAME};
 pub use codec::{
     HEADER_LEN, MAGIC, MAX_CLIENT_FRAME, MAX_CONTROL_FRAME, MAX_ENTITY_ROW, MAX_SERVER_FRAME,
     MAX_SNAPSHOT_FRAME, MAX_SNAPSHOT_ROWS, VERSION_MAJOR, VERSION_MINOR, WireError,
+};
+pub use customization::{
+    MAX_MOUNT_SKINS, MAX_STYLE_ROWS, MountAction, MountCustomizationView, MountIntent, MountResult,
+    MountSkinOption, MountStyle, MountStyleRow, MountStyles,
 };
 pub use player_identity::{
     MAX_PLAYER_IDENTITIES, PLAYER_IDENTITY_QUERY, PlayerIdentities, PlayerIdentityRow,

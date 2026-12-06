@@ -7,9 +7,9 @@ use tbg_world_protocol::{INSTANCE_ACTIVE, MountInstanceRow};
 
 use super::super::{GameCatalog, GameFrame, i18n, ranch::stock, settings::SettingsState};
 use super::{
-    BORDER_ACTIVE, BORDER_BRASS, CARD_BG, PAGE, StableCloseButton, StableGrid, StableLabel,
-    StableModal, StableMountButton, StablePageButton, StableUiState, TEXT_GOLD, TEXT_IVORY,
-    TEXT_MUTED, ledger,
+    BORDER_ACTIVE, BORDER_BRASS, CARD_BG, PAGE, StableAppearanceStrip, StableCloseButton,
+    StableGrid, StableLabel, StableModal, StableMountButton, StablePageButton, StableUiState,
+    TEXT_GOLD, TEXT_IVORY, TEXT_MUTED, ledger,
 };
 
 pub(in crate::game) fn setup(
@@ -114,6 +114,21 @@ pub(in crate::game) fn setup(
             justify_content: JustifyContent::Center,
             ..default()
         },
+        ChildOf(modal),
+    ));
+
+    commands.spawn((
+        StableAppearanceStrip,
+        Node {
+            width: percent(100),
+            flex_direction: FlexDirection::Column,
+            row_gap: px(8),
+            padding: UiRect::top(px(10)),
+            border: UiRect::top(px(1.)),
+            display: Display::None,
+            ..default()
+        },
+        BorderColor::all(theme::BORDER),
         ChildOf(modal),
     ));
 }

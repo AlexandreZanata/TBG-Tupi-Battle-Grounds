@@ -16,7 +16,7 @@ pub use catalog::{AssetCatalog, CatalogState};
 pub use instance::{
     ARTICULATED_JOINTS, AimBones, AnimalChain, AnimationBinding, AnimationRequest,
     ArticulatedJoint, ArticulatedJoints, AssetInstance, AttachedTo, AttachmentPose, FallbackReason,
-    HandBones, InstanceState, ResolvedSockets, digit_joint_names,
+    HandBones, InstanceState, InstanceSurfaces, ResolvedSockets, SurfaceStyle, digit_joint_names,
 };
 pub use registry::{AssetEntry, AssetId, AssetType, Registry, RegistryError};
 
@@ -45,6 +45,7 @@ impl Plugin for AssetRegistryPlugin {
                     catalog::track_registry,
                     instance::apply_lod_requests,
                     instance::resolve_instances,
+                    instance::material::apply,
                     instance::bind_attachments.in_set(AssetSystems::BindAttachments),
                     instance::apply_animation_requests,
                     catalog::release_unused_models,

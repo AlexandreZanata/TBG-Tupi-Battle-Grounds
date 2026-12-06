@@ -1,6 +1,8 @@
 //! Per-entity asset state: loading, socket resolution, animation, and fallback (AF01).
 
 mod binding;
+pub(super) mod material;
+pub use material::{InstanceSurfaces, SurfaceStyle};
 
 use std::collections::BTreeMap;
 use std::time::Duration;
@@ -378,9 +380,13 @@ pub(super) fn apply_lod_requests(
                 commands.entity(*child).despawn();
             }
         }
-        commands
-            .entity(entity)
-            .remove::<(AnimationBinding, ResolvedSockets, AimBones, AnimalChain)>();
+        commands.entity(entity).remove::<(
+            AnimationBinding,
+            ResolvedSockets,
+            AimBones,
+            AnimalChain,
+            InstanceSurfaces,
+        )>();
         instance.lod = requested.0;
         instance.state = InstanceState::Loading;
     }

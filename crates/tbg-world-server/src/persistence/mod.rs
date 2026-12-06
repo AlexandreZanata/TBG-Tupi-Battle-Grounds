@@ -5,6 +5,7 @@ pub(crate) mod armory;
 mod checkpoint;
 pub(crate) mod climate;
 mod config;
+pub(crate) mod customization;
 mod economy_report;
 pub use economy_report::report_window;
 pub(crate) mod farmers;
@@ -408,6 +409,15 @@ impl Database {
     ) -> Result<Received<mount_gear::Outcome>, StorageError> {
         let (complete, result) = oneshot::channel();
         self.submit_identity(IdentityRequest::MountGear(request, complete))?;
+        Ok(result)
+    }
+    /// ADR-0055: inspect, unlock or apply per-individual cosmetic mount skins.
+    pub(crate) fn try_customization(
+        &self,
+        request: customization::Request,
+    ) -> Result<Received<customization::Reply>, StorageError> {
+        let (complete, result) = oneshot::channel();
+        self.submit_identity(IdentityRequest::MountCustomization(request, complete))?;
         Ok(result)
     }
     /// ECO04: reread the carried weapons after a pickup changed the bag.

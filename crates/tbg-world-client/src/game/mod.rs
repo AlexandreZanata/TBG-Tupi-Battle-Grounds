@@ -19,6 +19,7 @@ mod combat_dispatch;
 mod contact_reaction;
 mod counter_kit;
 mod cues;
+mod customization;
 mod diagnostics_overlay;
 mod effects;
 mod farmers;
@@ -210,6 +211,10 @@ pub(super) struct GameFrame {
     /// ECO05: the stable's gear view and the last gear request's result.
     pub gear: Option<std::sync::Arc<tbg_world_protocol::GearView>>,
     pub gear_result: Option<ResultCode>,
+    /// ADR-0055: cosmetic mount customization view, result code, and public AOI styles.
+    pub mount_customization: Option<std::sync::Arc<tbg_world_protocol::MountCustomizationView>>,
+    pub customization_result: Option<ResultCode>,
+    pub mount_styles: std::collections::BTreeMap<(u64, u64), (u16, u16)>,
     /// ADR-0052: the buyer's ranch view, the last ranch request's result and the public board.
     pub ranch: Option<std::sync::Arc<tbg_world_protocol::RanchView>>,
     pub ranch_result: Option<ResultCode>,
@@ -491,6 +496,7 @@ pub fn run(
                     publish.run_if(still::live),
                     scene::update,
                     riders::equip,
+                    riders::customize,
                     world_dressing::update,
                     effects::prepare_shots,
                     avatar::present,
@@ -519,7 +525,7 @@ pub fn run(
                     autofarm::scan_nearby,
                     autofarm::update_panel.run_if(map::world_input_enabled),
                     autofarm::drive_autopilot,
-                    (stable::cards, stable::update).chain(),
+                    (stable::cards, stable::update, stable::appearance).chain(),
                     farmers::update,
                     settings::panel::update,
                     (

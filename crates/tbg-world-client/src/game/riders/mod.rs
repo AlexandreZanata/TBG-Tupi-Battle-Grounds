@@ -2,11 +2,13 @@
 //! (`ADR-0027`, `ADR-0028`, `ADR-0030`, `MOTION01-06`). Presentation only.
 
 mod aim;
+mod customize;
 mod equip;
 mod pose;
 mod transition;
 
 pub(super) use aim::aim_upper_body;
+pub(super) use customize::{MountStyleTarget, customize};
 pub(super) use equip::equip;
 pub(super) use pose::pose;
 

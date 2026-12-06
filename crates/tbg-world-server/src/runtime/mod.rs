@@ -4,6 +4,7 @@ mod appearance;
 mod armory;
 mod checkpoint;
 mod climate;
+mod customization;
 pub(crate) mod cutover;
 mod drain;
 mod farmers;
@@ -340,6 +341,7 @@ impl WorldHandle {
                 roster: authenticated.roster,
                 belt: authenticated.belt,
                 gear: authenticated.gear,
+                customization: authenticated.customization,
                 life: authenticated.life,
                 carried_weapons: authenticated.carried_weapons,
                 entitled_weapons: authenticated.entitled_weapons,
@@ -379,6 +381,8 @@ pub(super) struct Admission {
     pub(super) belt: Option<Vec<tbg_world_protocol::WeaponCard>>,
     /// ECO05: the gear installed on the owned dinosaurs, without catalog stats.
     pub(super) gear: Vec<tbg_world_protocol::GearCard>,
+    /// ADR-0055: per-individual cosmetic mount skins read at authentication.
+    pub(super) customization: Vec<crate::persistence::customization::MountState>,
     /// ECO06: the stored health and record; `None` without independent life.
     pub(super) life: Option<crate::persistence::life::StoredLife>,
     pub(super) carried_weapons: u16,
@@ -414,6 +418,9 @@ pub(super) struct Resident {
     pub(super) armory: armory::Armory,
     /// ECO05: the stable gear request in flight and gear rereads.
     pub(super) gear: mount_gear::GearState,
+    /// ADR-0055: per-individual cosmetic styles and the customization request in flight.
+    pub(super) customization: BTreeMap<u64, tbg_world_protocol::MountStyle>,
+    customization_pending: Option<customization::Pending>,
     /// ECO06: the batched life writes, the life request in flight and the owner's view.
     pub(super) life: life_service::LifeState,
 }

@@ -7,6 +7,9 @@
       "guaranteed": [],
       "entries": [
         { "item_id": "capybara_pelt", "weight": 100, "min_qty": 1, "max_qty": 1 }
+      ],
+      "bonus": [
+        { "item_id": "raptor_ember_skin", "weight": 30, "min_qty": 1, "max_qty": 1 }
       ]
     },
     {
@@ -18,6 +21,9 @@
         { "item_id": "capybara_pelt", "weight": 55, "min_qty": 1, "max_qty": 2 },
         { "item_id": "animal_bone", "weight": 30, "min_qty": 1, "max_qty": 1 },
         { "item_id": "healing_herb", "weight": 15, "min_qty": 1, "max_qty": 2 }
+      ],
+      "bonus": [
+        { "item_id": "raptor_moss_skin", "weight": 16, "min_qty": 1, "max_qty": 1 }
       ]
     },
     {
@@ -29,6 +35,10 @@
         { "item_id": "toxodon_hide", "weight": 50, "min_qty": 1, "max_qty": 2 },
         { "item_id": "animal_bone", "weight": 35, "min_qty": 1, "max_qty": 3 },
         { "item_id": "rare_fossil", "weight": 15, "min_qty": 1, "max_qty": 1 }
+      ],
+      "bonus": [
+        { "item_id": "raptor_ember_skin", "weight": 18, "min_qty": 1, "max_qty": 1 },
+        { "item_id": "raptor_saddle_sun_skin", "weight": 12, "min_qty": 1, "max_qty": 1 }
       ]
     },
     {

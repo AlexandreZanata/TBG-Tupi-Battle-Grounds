@@ -242,6 +242,8 @@ impl LivePlayer {
             | ServerMsg::Workshop(_)
             | ServerMsg::Arsenal(_)
             | ServerMsg::Gear(_)
+            | ServerMsg::MountCustomization(_)
+            | ServerMsg::MountStyles(_)
             | ServerMsg::Life(_)
             | ServerMsg::Wanted(_)
             | ServerMsg::Appearance(_)

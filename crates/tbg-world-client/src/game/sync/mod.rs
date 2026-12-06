@@ -92,6 +92,11 @@ pub(super) struct ClientSync {
     last_gear: Option<u64>,
     gear_result: Option<tbg_world_protocol::ResultCode>,
     gear: Option<std::sync::Arc<tbg_world_protocol::GearView>>,
+    /// ADR-0055: cosmetic mount customization view, result code, and public AOI styles.
+    last_customization: Option<u64>,
+    customization_result: Option<tbg_world_protocol::ResultCode>,
+    mount_customization: Option<std::sync::Arc<tbg_world_protocol::MountCustomizationView>>,
+    mount_styles: BTreeMap<EntityKey, (u16, u16)>,
     /// ADR-0052: the latest ranch request, its result code, the buyer's private view and the
     /// public stock board the authority pushes inside the ranch's region.
     last_ranch: Option<u64>,
@@ -166,6 +171,10 @@ impl ClientSync {
             last_gear: None,
             gear_result: None,
             gear: None,
+            last_customization: None,
+            customization_result: None,
+            mount_customization: None,
+            mount_styles: BTreeMap::new(),
             last_ranch: None,
             ranch_result: None,
             ranch: None,
@@ -330,6 +339,25 @@ impl ClientSync {
                     .is_some_and(|r| r.region_epoch == view.epoch)
                 {
                     self.gear = Some(std::sync::Arc::new(view));
+                }
+            }
+            ServerMsg::MountCustomization(view) => {
+                self.mount_customization = Some(std::sync::Arc::new(view));
+            }
+            ServerMsg::MountStyles(styles) => {
+                if self
+                    .view
+                    .region()
+                    .is_some_and(|r| r.region_epoch == styles.region_epoch)
+                {
+                    for row in styles.rows {
+                        let key = (row.entity_id, row.entity_generation);
+                        if (row.skin, row.saddle_skin) == (0, 0) {
+                            self.mount_styles.remove(&key);
+                        } else {
+                            self.mount_styles.insert(key, (row.skin, row.saddle_skin));
+                        }
+                    }
                 }
             }
             ServerMsg::Ranch(view) => {
@@ -599,6 +627,9 @@ impl ClientSync {
             workshop_result: self.craft_result,
             gear: self.gear.clone(),
             gear_result: self.gear_result,
+            mount_customization: self.mount_customization.clone(),
+            customization_result: self.customization_result,
+            mount_styles: self.mount_styles.clone(),
             ranch: self.ranch.clone(),
             ranch_result: self.ranch_result,
             ranch_board: self.ranch_board.clone(),

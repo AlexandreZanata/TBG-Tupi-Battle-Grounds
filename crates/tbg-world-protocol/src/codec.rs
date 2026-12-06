@@ -32,7 +32,9 @@ pub const VERSION_MAJOR: u8 = 1;
 /// 1.25 adds the opt-in public player identities (`player_identity=1`, display name and ID).
 /// 1.26 adds region-scoped climate synchronization with the public Lunar Frontier calendar
 /// offset (ADR-0053, C029).
-pub const VERSION_MINOR: u8 = 26;
+/// 1.27 adds per-individual cosmetic mount customization intents, private views and AOI style
+/// broadcasts (ADR-0055).
+pub const VERSION_MINOR: u8 = 27;
 pub const HEADER_LEN: usize = 8;
 pub const MAX_CLIENT_FRAME: usize = 512;
 pub const MAX_CONTROL_FRAME: usize = 1024;
@@ -183,9 +185,9 @@ pub(crate) fn envelope(bytes: &[u8], direction: Direction) -> Result<(u8, Reader
 fn validate_opcode(opcode: u8, direction: Direction) -> Result<(), WireError> {
     match (direction, opcode) {
         (Direction::Client, crate::client::HELLO..=crate::client::PONG)
-        | (Direction::Server, crate::server::WELCOME..=crate::server::CLIMATE_SYNC) => Ok(()),
+        | (Direction::Server, crate::server::WELCOME..=crate::server::MOUNT_STYLES) => Ok(()),
         (_, crate::client::HELLO..=crate::client::PONG)
-        | (_, crate::server::WELCOME..=crate::server::CLIMATE_SYNC) => {
+        | (_, crate::server::WELCOME..=crate::server::MOUNT_STYLES) => {
             Err(WireError::WrongDirection)
         }
         _ => Err(WireError::UnknownOpcode),

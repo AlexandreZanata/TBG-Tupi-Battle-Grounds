@@ -40,6 +40,10 @@ impl ClientSync {
         self.market = None;
         self.workshop = None;
         self.gear = None;
+        self.mount_customization = None;
+        self.mount_styles.clear();
+        self.last_customization = None;
+        self.customization_result = None;
         self.wanted = None;
         self.player_identities = None;
         self.pending_moves.clear();
@@ -137,6 +141,9 @@ impl ClientSync {
         }
         if self.last_gear == Some(result.client_seq) {
             self.gear_result = Some(result.result_code);
+        }
+        if self.last_customization == Some(result.client_seq) {
+            self.customization_result = Some(result.result_code);
         }
         if self.last_ranch == Some(result.client_seq) {
             self.ranch_result = Some(result.result_code);

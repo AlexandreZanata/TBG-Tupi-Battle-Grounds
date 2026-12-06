@@ -45,6 +45,7 @@ impl Owner {
                 roster,
                 belt,
                 gear,
+                customization,
                 life,
                 carried_weapons,
                 entitled_weapons,
@@ -57,7 +58,7 @@ impl Owner {
                     stored,
                     &stabled,
                     roster.as_deref(),
-                    (belt, gear, carried_weapons, entitled_weapons),
+                    (belt, gear, customization, carried_weapons, entitled_weapons),
                     life,
                     carriage_revision,
                     wallet,
@@ -80,9 +81,10 @@ impl Owner {
         stored: StoredCharacter,
         stabled: &[(String, u32)],
         roster: Option<&[tbg_world_core::RosterEntry]>,
-        (belt, gear, carried_weapons, entitled_weapons): (
+        (belt, gear, customization, carried_weapons, entitled_weapons): (
             Option<Vec<tbg_world_protocol::WeaponCard>>,
             Vec<tbg_world_protocol::GearCard>,
+            Vec<crate::persistence::customization::MountState>,
             u16,
             u16,
         ),
@@ -166,6 +168,8 @@ impl Owner {
             .unwrap_or_default();
         state.wants_player_identities = wants_player_identities;
         state.publish_climate(self.climate.as_ref());
+        let restored_styles =
+            super::customization::restore(self.catalog.mount().customization(), customization);
         let resident = self
             .residents
             .entry(stored.character)
@@ -192,8 +196,19 @@ impl Owner {
                 progress: Progress::new(stored_experience, now),
                 armory: Default::default(),
                 gear: Default::default(),
+                customization: restored_styles.clone(),
+                customization_pending: None,
                 life: Default::default(),
             });
+        for (mount_id, style) in restored_styles {
+            if resident
+                .customization
+                .get(&mount_id)
+                .is_none_or(|current| style.revision > current.revision)
+            {
+                resident.customization.insert(mount_id, style);
+            }
+        }
         if install
             && let Some(belt) = &belt
             && !Self::install_belt(&mut self.world, resident, belt)
@@ -259,6 +274,7 @@ impl Owner {
         self.finish_ranches(now);
         self.finish_workshops(now);
         self.finish_gear(now);
+        self.finish_customization(now);
         let mut staged = Vec::new();
         let mut counts = BTreeMap::new();
         for _ in 0..self.pending.len() {
@@ -283,6 +299,7 @@ impl Owner {
                 || resident.ranch.is_some()
                 || resident.workshop.is_some()
                 || resident.gear.pending.is_some()
+                || resident.customization_pending.is_some()
                 || resident.life.holds_input()
                 || resident.appearance.pending()
                 || *count >= APPLICATIONS_PER_SESSION
@@ -385,6 +402,29 @@ impl Owner {
                         (revision, action),
                     ) {
                         Ok(p) => resident.gear.pending = Some(p),
+                        Err((input, result)) => staged.push(Staged {
+                            input,
+                            operation: Operation::Resolve(result),
+                            route,
+                        }),
+                    }
+                    *count += 1;
+                    continue;
+                }
+                if let Operation::MountCustomize(intent) = operation {
+                    let started = match self.world.region(route.entity().region) {
+                        Some(region) => super::customization::Pending::start(
+                            &self.db,
+                            session,
+                            region,
+                            &self.catalog,
+                            input,
+                            intent,
+                        ),
+                        None => Err((input, ResultCode::Busy)),
+                    };
+                    match started {
+                        Ok(pending) => resident.customization_pending = Some(pending),
                         Err((input, result)) => staged.push(Staged {
                             input,
                             operation: Operation::Resolve(result),
@@ -639,6 +679,7 @@ impl Owner {
                 | Operation::Market { .. }
                 | Operation::Ranch { .. }
                 | Operation::MountGear { .. }
+                | Operation::MountCustomize(_)
                 | Operation::Life { .. }
                 | Operation::Craft { .. } => None,
                 Operation::Resolve(result) => Some(result),
@@ -672,6 +713,7 @@ impl Owner {
                 (r.handle, look)
             })
             .collect();
+        let mount_styles = super::customization::public_styles(self);
         // Candidates and public rows are built once per pass and shared by every view.
         let mut pass = super::session::ProjectionPass::default();
         for resident in self.residents.values_mut() {
@@ -686,6 +728,7 @@ impl Owner {
                         session.publish_stable(region, &self.catalog, now);
                         session.publish_looks(&appearances, now);
                         session.publish_player_identities(&appearances, now);
+                        session.publish_mount_styles(&mount_styles, now);
                     }
                     projection
                 }
@@ -783,6 +826,7 @@ impl Owner {
             let position = entity.pose.position;
             let defeated = entity.life == EntityLife::Defeated;
             let expired = resident.vault.is_none()
+                && resident.customization_pending.is_none()
                 && resident.retired_at.is_some_and(|deadline| now >= deadline)
                 && !region.retained_combat(resident.handle)
                 && resident.armory.settled(region, resident.handle);
