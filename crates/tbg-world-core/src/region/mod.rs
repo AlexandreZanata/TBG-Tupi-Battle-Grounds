@@ -238,6 +238,33 @@ impl RegionState {
             .is_ok_and(|entity| self.tick < entity.vitals.pvp_tag_until)
     }
 
+    /// Return `(mount_instance_id, mount_coat_key)` for `handle`'s active dinosaur, if any.
+    pub fn active_mount_info(&self, handle: EntityHandle) -> Option<(u64, String)> {
+        let character = self.entity(handle).ok()?.character().ok()?;
+        let instance = character.ridden_instance()?;
+        Some((instance, character.mount_key.clone()))
+    }
+
+    /// Return all player characters within Euclidean `radius_cm` of `origin` using the spatial index.
+    pub fn nearby_characters(&self, origin: crate::Position, radius_cm: i32) -> Vec<CharacterId> {
+        let limit_sq = i64::from(radius_cm.max(0)).pow(2);
+        let mut out = Vec::new();
+        for handle in self.spatial.nearby(origin, radius_cm) {
+            let Some(entity) = self.entities.get(&handle.id) else {
+                continue;
+            };
+            let Ok(character) = entity.character() else {
+                continue;
+            };
+            let dx = i64::from(entity.pose.position.x_cm) - i64::from(origin.x_cm);
+            let dz = i64::from(entity.pose.position.z_cm) - i64::from(origin.z_cm);
+            if dx * dx + dz * dz <= limit_sq {
+                out.push(character.id);
+            }
+        }
+        out
+    }
+
     /// Update the 2-bit visual commercial cargo tier (0..=3) carried by `handle`'s mount.
     pub(crate) fn set_cargo_tier(
         &mut self,

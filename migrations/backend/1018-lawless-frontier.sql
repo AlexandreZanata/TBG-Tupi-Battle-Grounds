@@ -39,6 +39,7 @@ GRANT UPDATE, DELETE ON tbg_origins.death_loot_goods TO tbg_origins_runtime;
 
 -- Common non-bound equipment instances held inside a Red Zone physical loot bag escrow.
 CREATE TABLE IF NOT EXISTS tbg_origins.death_loot_instances (
+    bag_entry_id bigint GENERATED ALWAYS AS IDENTITY UNIQUE,
     loot_id bigint NOT NULL REFERENCES tbg_origins.death_loot (loot_id),
     instance_id uuid PRIMARY KEY REFERENCES tbg_origins.item_instances (instance_id),
     item_id text COLLATE "C" NOT NULL REFERENCES tbg_origins.item_definitions (item_id),
@@ -135,6 +136,7 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON tbg_origins.mount_cargo_items TO tbg_ori
 
 -- 5. Clans, invites, bilateral alliances, activity log, parties, and chat moderation.
 ALTER TABLE tbg_origins.guilds
+    ADD COLUMN IF NOT EXISTS numeric_id bigint GENERATED ALWAYS AS IDENTITY UNIQUE,
     ADD COLUMN IF NOT EXISTS tag text COLLATE "C" NOT NULL DEFAULT ''
         CHECK (length(tag) <= 5),
     ADD COLUMN IF NOT EXISTS emblem_id smallint NOT NULL DEFAULT 0
@@ -207,6 +209,9 @@ CREATE TABLE IF NOT EXISTS tbg_origins.guild_activity_log (
 CREATE INDEX IF NOT EXISTS idx_guild_activity_log_guild
     ON tbg_origins.guild_activity_log (world_id, guild_id, log_id DESC);
 
+ALTER TABLE tbg_origins.parties
+    ADD COLUMN IF NOT EXISTS numeric_id bigint GENERATED ALWAYS AS IDENTITY UNIQUE;
+
 CREATE TABLE IF NOT EXISTS tbg_origins.party_invites (
     invite_id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     world_id bigint NOT NULL REFERENCES tbg_origins.worlds (world_id),
@@ -251,3 +256,5 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON tbg_origins.party_invites TO tbg_origins
 GRANT SELECT, INSERT, DELETE ON tbg_origins.blocked_accounts TO tbg_origins_runtime;
 GRANT SELECT ON tbg_origins.account_mutes TO tbg_origins_runtime;
 GRANT SELECT, INSERT ON tbg_origins.chat_reports TO tbg_origins_runtime;
+GRANT SELECT, INSERT, UPDATE ON tbg_origins.issuance_budgets TO tbg_origins_runtime;
+GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA tbg_origins TO tbg_origins_runtime;

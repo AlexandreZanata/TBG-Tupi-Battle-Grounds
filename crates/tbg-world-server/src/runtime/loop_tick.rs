@@ -66,6 +66,7 @@ impl Owner {
                 self.advance_transfers(now);
                 self.advance_rewards(now);
                 self.advance_ground(now, drain.running() && self.gate.accepting());
+                self.advance_lawless(now, drain.running() && self.gate.accepting());
                 self.expire_combat_retention(now);
                 self.dispatch_respawns(now);
                 self.freeze_for_checkpoints(&mut drain, now);

@@ -38,6 +38,10 @@ impl ReservedReward {
         let permit = db.try_reserve_reward().ok()?;
         let actor = event.lease.entity();
         let reward = catalog.reward();
+        let base_delta = u64::try_from(reward.delta()).ok()?;
+        let lawless = catalog.lawless_or_default();
+        let pve_bps = u64::from(lawless.policy_for(event.risk).pve_reward_bps);
+        let scaled_delta = base_delta.saturating_mul(pve_bps).div_ceil(10_000).max(1);
         let request = RewardRequest {
             world: actor.world,
             origin: actor.region,
@@ -47,7 +51,7 @@ impl ReservedReward {
             catalog_digest: catalog.digest(),
             reward_key: reward.key().to_owned(),
             currency_key: reward.currency_key().to_owned(),
-            delta: u64::try_from(reward.delta()).ok()?,
+            delta: scaled_delta,
         };
         Some(Self {
             event,

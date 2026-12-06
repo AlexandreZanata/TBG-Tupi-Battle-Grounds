@@ -416,8 +416,12 @@ impl Owner {
                     character,
                     life: lost,
                     by,
-                    ..
+                    region,
+                    position,
+                    risk,
+                    mount_instance,
                 } => {
+                    self.cancel_world_event_channel(character, now);
                     if let Some(resident) = self.residents.get_mut(&character) {
                         resident.life.urgent = true;
                     }
@@ -427,10 +431,20 @@ impl Owner {
                     ) else {
                         continue;
                     };
+                    let lawless_cfg = self.catalog.lawless_or_default();
+                    let policy = lawless_cfg.policy_for(risk);
                     let seizure = life::Seizure {
                         victim,
                         winner,
                         life: lost,
+                        region: region.get() as i64,
+                        pos_x_cm: position.x_cm,
+                        pos_z_cm: position.z_cm,
+                        risk,
+                        mount_instance: mount_instance.and_then(|v| i64::try_from(v).ok()),
+                        policy,
+                        pvp_loot_enabled: lawless_cfg.flags.pvp_loot_enabled,
+                        cargo_looting_enabled: lawless_cfg.flags.cargo_looting_enabled,
                     };
                     if let Ok(receiver) = self.db.try_seize(seizure) {
                         self.life_settlement.deaths.push((character, by, receiver));
@@ -571,10 +585,21 @@ impl Owner {
 
     fn finish_settlement(&mut self, now: Instant) {
         let mut refresh = Vec::new();
+        let mut bags_changed = false;
+        let mut zero_cargo_victims = Vec::new();
         self.life_settlement
             .deaths
             .retain_mut(|(victim, winner, receiver)| match receiver.try_recv() {
                 Err(TryRecvError::Empty) => true,
+                Ok(Ok(taken)) => {
+                    if !taken.is_empty() {
+                        bags_changed = true;
+                        zero_cargo_victims.push(*victim);
+                    }
+                    refresh.push(*victim);
+                    refresh.extend(*winner);
+                    false
+                }
                 _ => {
                     refresh.push(*victim);
                     refresh.extend(*winner);
@@ -587,10 +612,19 @@ impl Owner {
                 Ok(Ok(returned)) => {
                     self.life_settlement.expiry = None;
                     if returned > 0 {
+                        bags_changed = true;
                         refresh.extend(self.residents.keys().copied());
                     }
                 }
                 _ => self.life_settlement.expiry = None,
+            }
+        }
+        if bags_changed {
+            self.mark_loot_bags_dirty();
+        }
+        for victim in zero_cargo_victims {
+            if let Some(resident) = self.residents.get(&victim) {
+                let _ = self.world.set_cargo_tier(resident.handle, 0);
             }
         }
         if self.life_settlement.expiry.is_none()

@@ -207,6 +207,28 @@ pub(crate) enum Operation {
         revision: u64,
         action: tbg_world_protocol::OutfitAction,
     },
+    /// ADR-0057: Lawless Frontier world events, caravans, clans, chat, loot bags, and parties.
+    WorldEvent {
+        action: tbg_world_protocol::WorldEventAction,
+    },
+    Caravan {
+        revision: u64,
+        action: tbg_world_protocol::CaravanAction,
+    },
+    Clan {
+        revision: u64,
+        action: tbg_world_protocol::ClanAction,
+    },
+    Chat {
+        action: tbg_world_protocol::ChatAction,
+    },
+    LootBag {
+        action: tbg_world_protocol::LootBagAction,
+    },
+    Party {
+        _revision: u64,
+        action: tbg_world_protocol::PartyAction,
+    },
     Appearance(u8),
     Farm {
         farmer: u8,
