@@ -12,7 +12,7 @@ use super::types::{
     ACTION_DISMOUNTING, ACTION_MOUNTING, EntityKey, IN_FLIGHT_LIMIT, MOVEMENT_HISTORY_LIMIT,
     PendingMove, RESYNC_INTERVAL, SyncError, VIEW_DEADLINE, prediction_step,
 };
-use super::{ClientStatus, ClientSync};
+use super::{ClientStatus, ClientSync, huntable_life};
 
 impl ClientSync {
     pub(in crate::game) fn prepare_movement(
@@ -59,11 +59,15 @@ impl ClientSync {
             .is_some_and(|row| row.action == ACTION_MOUNTING || row.action == ACTION_DISMOUNTING)
     }
 
-    pub(in crate::game) fn prepare_attack(&self, now: Duration) -> Option<ClientMsg> {
+    pub(in crate::game) fn prepare_attack(
+        &self,
+        catalog: &Catalog,
+        now: Duration,
+    ) -> Option<ClientMsg> {
         self.can_intend(now).then_some(())?;
         let (entity_id, entity_generation) = self.target?;
         let target = self.combat_row((entity_id, entity_generation))?;
-        (target.life == EntityLife::Live).then_some(())?;
+        huntable_life(catalog, target.content_ref, target.life).then_some(())?;
         Some(ClientMsg::Intent(Intent {
             client_seq: self.sequence.next_expected(),
             region_epoch: self.view.region()?.region_epoch,
@@ -74,11 +78,15 @@ impl ClientSync {
         }))
     }
 
-    pub(in crate::game) fn prepare_shoot(&self, now: Duration) -> Option<ClientMsg> {
+    pub(in crate::game) fn prepare_shoot(
+        &self,
+        catalog: &Catalog,
+        now: Duration,
+    ) -> Option<ClientMsg> {
         self.can_intend(now).then_some(())?;
         let (entity_id, entity_generation) = self.target?;
         let target = self.combat_row((entity_id, entity_generation))?;
-        (target.life == EntityLife::Live).then_some(())?;
+        huntable_life(catalog, target.content_ref, target.life).then_some(())?;
         Some(ClientMsg::Intent(Intent {
             client_seq: self.sequence.next_expected(),
             region_epoch: self.view.region()?.region_epoch,
@@ -323,7 +331,7 @@ impl ClientSync {
             ClientMsg::Intent(Intent {
                 kind: IntentKind::AttackTarget { .. },
                 ..
-            }) if self.prepare_attack(now).as_ref() == Some(message) => {
+            }) if self.prepare_attack(catalog, now).as_ref() == Some(message) => {
                 self.sequence
                     .observe(message)
                     .map_err(|_| SyncError::InvalidSequence)?;
@@ -333,7 +341,7 @@ impl ClientSync {
             ClientMsg::Intent(Intent {
                 kind: IntentKind::ShootTarget { .. },
                 ..
-            }) if self.prepare_shoot(now).as_ref() == Some(message) => {
+            }) if self.prepare_shoot(catalog, now).as_ref() == Some(message) => {
                 self.sequence
                     .observe(message)
                     .map_err(|_| SyncError::InvalidSequence)?;

@@ -17,6 +17,7 @@ use crate::game::{
     orders::{Order, Orders},
     settings::SettingsState,
     stable::StableUiState,
+    sync::huntable_life,
 };
 
 /// Another hunted animal must be this much nearer before the chase leaves the current one.
@@ -30,9 +31,10 @@ pub(in crate::game) struct Prey {
     pub hp: u16,
 }
 
-/// The current target while it stays live, hunted and near; otherwise the nearest live animal
-/// of any hunted species within `radius_m` of the explorer. `eligible` drops set-aside animals
-/// and anything the authority would refuse.
+/// The current target while it stays huntable, hunted and near; otherwise the nearest huntable
+/// animal of any hunted species within `radius_m` of the explorer. A passive animal fleeing home
+/// stays huntable, as the authority allows (ADR-0025). `eligible` drops set-aside animals and
+/// anything the authority would refuse.
 pub(in crate::game) fn pick_next_target(
     frame: &GameFrame,
     catalog: &Catalog,
@@ -48,7 +50,8 @@ pub(in crate::game) fn pick_next_target(
         let hunted = catalog
             .definition_id(entity.content_ref)
             .is_some_and(|id| id.kind == DefinitionKind::Creature && species.contains(id.key));
-        if entity.local || entity.life != EntityLife::Live || !hunted || !eligible(key) {
+        let huntable = huntable_life(catalog, entity.content_ref, entity.life);
+        if entity.local || !huntable || !hunted || !eligible(key) {
             continue;
         }
         let prey = Prey {

@@ -7,6 +7,8 @@
 //! route and chooses one steering vector per sent step, and the server still
 //! decides every step and strike.
 
+#[cfg(test)]
+mod engage_tests;
 mod travel;
 pub(super) use travel::connected_sectors;
 
@@ -132,7 +134,7 @@ impl Orders {
         &mut self,
         sync: &ClientSync,
         catalog: &GameCatalog,
-        _bodies: &Bodies,
+        bodies: &Bodies,
     ) -> (i8, i8) {
         let (Some(from), Some((region, profile))) =
             (sync.local_position(), sync.movement_context(&catalog.0))
@@ -153,7 +155,7 @@ impl Orders {
                 return (0, 0);
             }
         }
-        let Some(goal) = self.goal(sync, catalog, profile) else {
+        let Some(goal) = self.goal(sync, catalog, bodies, profile) else {
             self.cancel();
             return (0, 0);
         };
@@ -194,13 +196,13 @@ impl Orders {
             Order::Engage(key) | Order::Follow(key) | Order::MountAt(key) => Some(key),
             _ => None,
         };
-        let bodies = living_bodies(sync, &catalog.0, except);
+        let obstacles = living_bodies(sync, &catalog.0, except);
         let step = self.pilot.step(&PilotRequest {
             region,
             profile,
             from,
             goal: goal.lead,
-            bodies: &bodies,
+            bodies: &obstacles,
         });
         match step {
             PilotStep::Steer(direction) => direction.components(),
@@ -220,7 +222,13 @@ impl Orders {
     }
 
     /// Where to go, where to aim and how close is close enough.
-    fn goal(&self, sync: &ClientSync, catalog: &GameCatalog, profile: MoveProfile) -> Option<Goal> {
+    fn goal(
+        &self,
+        sync: &ClientSync,
+        catalog: &GameCatalog,
+        bodies: &Bodies,
+        profile: MoveProfile,
+    ) -> Option<Goal> {
         let own = profile.half_extent_cm();
         let (key, engage) = match self.order {
             Order::Idle => return None,
@@ -264,9 +272,10 @@ impl Orders {
                 Some(weapon) => {
                     (weapon - RANGED_ENGAGE_MARGIN_CM).max(own + other + TOUCH_SLACK_CM)
                 }
-                // Auto-Farm, or no weapon in hand (ADR-0049): close into the mount's reach.
-                None => (reach(catalog, own, other) - STRIKE_MARGIN_CM)
-                    .max(own + other + TOUCH_SLACK_CM),
+                // Auto-Farm, or no weapon in hand (ADR-0049): close into the mount's reach, and
+                // no farther than where the mouth meets the skin (ADR-0025), since the strike
+                // waits for that touch; stopping at the server's reach left the claw idle.
+                None => melee_stop(sync, catalog, bodies, key, own, other),
             }
         } else {
             own + other + FOLLOW_GAP_CM
@@ -300,7 +309,7 @@ impl Orders {
         let Order::Engage(key) = self.order else {
             return None;
         };
-        let row = sync.row(key).filter(|row| row.life == EntityLife::Live)?;
+        let row = sync.row(key).filter(|_| sync.can_target(&catalog.0, key))?;
         let from = sync.local_position()?;
         let (region, profile) = sync.movement_context(&catalog.0)?;
         let (to, other) = contact_point(catalog, &row, from);
@@ -319,7 +328,7 @@ impl Orders {
         let Order::Engage(key) = self.order else {
             return None;
         };
-        let row = sync.row(key).filter(|row| row.life == EntityLife::Live)?;
+        let row = sync.row(key).filter(|_| sync.can_target(&catalog.0, key))?;
         let from = sync.local_position()?;
         let (region, profile) = sync.movement_context(&catalog.0)?;
         let (to, other) = contact_point(catalog, &row, from);
@@ -383,6 +392,26 @@ fn mount_side(sync: &ClientSync, catalog: &GameCatalog, key: EntityKey) -> Optio
 /// C012-I01 with ADR-0024: range plus both half extents.
 pub(super) fn reach(catalog: &GameCatalog, own_cm: i32, other_cm: i32) -> i32 {
     catalog.0.attack().tuning().range_cm + own_cm + other_cm
+}
+
+/// Where a melee chase stops: inside the server's reach (C012-I01) and just short of the mouth
+/// touching the target, which `strike_target` requires with the lunge (ADR-0025).
+fn melee_stop(
+    sync: &ClientSync,
+    catalog: &GameCatalog,
+    bodies: &Bodies,
+    key: EntityKey,
+    own_cm: i32,
+    other_cm: i32,
+) -> i32 {
+    let server = reach(catalog, own_cm, other_cm) - STRIKE_MARGIN_CM;
+    let touch = sync
+        .local_key()
+        .and_then(|local| bodies.touch_distance(local, key))
+        .map(|meters| (meters * 100.0) as i32 - TOUCH_SLACK_CM);
+    touch
+        .map_or(server, |touch| touch.min(server))
+        .max(own_cm + other_cm + TOUCH_SLACK_CM)
 }
 
 /// ADR-0028 / ADR-0030: the held weapon's reach plus both half extents; `None` for no weapon,

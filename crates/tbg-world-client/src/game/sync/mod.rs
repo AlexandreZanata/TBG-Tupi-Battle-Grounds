@@ -6,6 +6,7 @@ mod budget;
 mod climate;
 mod climate_clock;
 mod contact;
+mod huntable;
 mod inbound;
 mod intents;
 mod life;
@@ -28,6 +29,7 @@ pub(super) mod tests;
 pub(crate) use appearance_book::AppearanceBook;
 pub(crate) use attire_book::AttireBook;
 pub(super) use climate::ClimateFrame;
+pub(super) use huntable::huntable_life;
 pub(super) use types::{
     ACTION_DISMOUNTING, ACTION_DUAL_ATTACK, ACTION_MOUNTING, ACTION_RELOAD, ACTION_SHOOT,
     decode_facing,
@@ -528,7 +530,8 @@ impl ClientSync {
         let Some(target) = self.combat_row(key) else {
             return false;
         };
-        if target.life != EntityLife::Live || Some(key) == self.local_key() {
+        if !huntable_life(catalog, target.content_ref, target.life) || Some(key) == self.local_key()
+        {
             return false;
         }
         match catalog

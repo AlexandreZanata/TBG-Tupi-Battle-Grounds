@@ -97,6 +97,46 @@ fn radar_deduplicates_sorts_by_distance_and_picks_nearest_in_area() {
     assert_eq!(skipped.map(|prey| prey.key), Some((2, 1)));
 }
 
+/// ADR-0025: a frightened herd walking home stays on the strip and in the hunt, since the
+/// authority still accepts strikes and shots on a passive animal; a returning combatant does not
+/// (C013-I04). The hunt used to stand idle beside a herd that had turned home.
+#[test]
+fn autofarm_keeps_hunting_a_passive_herd_walking_home() {
+    let catalog: Catalog = fixture_catalog();
+    let content = |key| {
+        catalog
+            .content_ref(ContentId {
+                kind: DefinitionKind::Creature,
+                key,
+            })
+            .unwrap()
+    };
+    let rider_ref = catalog
+        .content_ref(ContentId {
+            kind: DefinitionKind::Mount,
+            key: "starter-mount",
+        })
+        .unwrap();
+    let returning = |id, key, x_cm| RenderEntity {
+        life: EntityLife::Returning,
+        ..entity(id, content(key), x_cm, 0.0, false)
+    };
+    let frame = GameFrame {
+        entities: vec![
+            entity(1, rider_ref, 0.0, 0.0, true),
+            returning(2, "capybara", 900.0),
+            returning(3, "toxodon", 400.0),
+        ],
+        ..default()
+    };
+    let scanned = scan_species(&frame, &catalog);
+    assert_eq!(scanned.len(), 1, "{scanned:?}");
+    assert_eq!(scanned[0].key, "capybara");
+    let species: BTreeSet<String> = ["capybara".to_owned(), "toxodon".to_owned()].into();
+    let prey = pick_next_target(&frame, &catalog, &species, 40.0, |_| true);
+    assert_eq!(prey.map(|prey| prey.key), Some((2, 1)));
+}
+
 #[test]
 fn autofarm_hunts_several_species_and_cancel_clears_them() {
     let mut state = AutoFarmState::default();
