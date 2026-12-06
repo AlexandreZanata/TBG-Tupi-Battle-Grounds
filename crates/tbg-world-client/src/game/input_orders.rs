@@ -14,6 +14,7 @@ pub(super) fn send_movement(
     vault: Res<super::vault::VaultUi>,
     market: Res<super::market::MarketUi>,
     workshop: Res<super::workshop::WorkshopUi>,
+    lawless: Res<super::lawless_ui::LawlessUiState>,
     look: Res<super::camera_mode::Look>,
     settings: Res<super::settings::SettingsState>,
     window: Query<&Window, With<PrimaryWindow>>,
@@ -28,7 +29,10 @@ pub(super) fn send_movement(
     };
     let focused = window.single().is_ok_and(|window| window.focused);
     let now = session.clock.elapsed();
-    let keyed = look.steering(input::direction(&keys, focused && !settings.open));
+    let keyed = look.steering(input::direction(
+        &keys,
+        focused && !settings.open && !lawless.captures_input(),
+    ));
     if keyed != (0, 0) && !matches!(orders.order, orders::Order::Engage(_)) {
         orders.cancel();
     }

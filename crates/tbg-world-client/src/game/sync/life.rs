@@ -54,7 +54,8 @@ impl ClientSync {
         let explorer = matches!(kind, DefinitionKind::Mount | DefinitionKind::Rider);
         let local = self.local_row()?;
         let (region, _) = self.movement_context(catalog)?;
-        let frontier = !region.is_safe_zone(Position::new(local.x_cm, local.z_cm));
+        let frontier = region.risk_tier(Position::new(local.x_cm, local.z_cm))
+            == tbg_world_core::content::RiskTier::Yellow;
         let citizen = standing::decode(target.standing).reputation == Reputation::Citizen;
         (explorer && frontier && citizen && self.own_reputation() == Reputation::Citizen)
             .then_some(key)

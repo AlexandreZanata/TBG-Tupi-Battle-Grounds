@@ -54,11 +54,51 @@ fn armor_for(catalog: &AssetCatalog, mount: &AssetId, visual: u8) -> Option<&'st
         .then_some(id)
 }
 
+/// Cached shared primitives for ADR-0057 mount commercial cargo packs (zero per-frame allocs).
+pub(in crate::game) struct CargoPackAssets {
+    crate_mesh: Handle<Mesh>,
+    bundle_mesh: Handle<Mesh>,
+    strap_mesh: Handle<Mesh>,
+    wood_mat: Handle<StandardMaterial>,
+    cloth_mat: Handle<StandardMaterial>,
+    strap_mat: Handle<StandardMaterial>,
+}
+
+fn cargo_assets<'a>(
+    cache: &'a mut Option<CargoPackAssets>,
+    meshes: &mut Assets<Mesh>,
+    materials: &mut Assets<StandardMaterial>,
+) -> &'a CargoPackAssets {
+    cache.get_or_insert_with(|| CargoPackAssets {
+        crate_mesh: meshes.add(Cuboid::new(0.24, 0.22, 0.34)),
+        bundle_mesh: meshes.add(Capsule3d::new(0.11, 0.28)),
+        strap_mesh: meshes.add(Cuboid::new(0.54, 0.04, 0.06)),
+        wood_mat: materials.add(StandardMaterial {
+            base_color: Color::srgb(0.49, 0.34, 0.20),
+            perceptual_roughness: 0.84,
+            ..default()
+        }),
+        cloth_mat: materials.add(StandardMaterial {
+            base_color: Color::srgb(0.68, 0.56, 0.38),
+            perceptual_roughness: 0.90,
+            ..default()
+        }),
+        strap_mat: materials.add(StandardMaterial {
+            base_color: Color::srgb(0.24, 0.16, 0.10),
+            perceptual_roughness: 0.78,
+            ..default()
+        }),
+    })
+}
+
 /// Attach/remove per-family saddles, riders, and active Hunter's Bag weapons as lifetimes change.
 pub(in crate::game) fn equip(
     mut commands: Commands,
     catalog: Res<AssetCatalog>,
     settings: Res<crate::game::settings::SettingsState>,
+    mut meshes: ResMut<Assets<Mesh>>,
+    mut materials: ResMut<Assets<StandardMaterial>>,
+    mut cargo_cache: Local<Option<CargoPackAssets>>,
     avatars: Query<(Entity, &AvatarTarget, &AssetInstance, Option<&Equipped>), Without<Pooled>>,
 ) {
     let ids = &*EQUIPMENT_IDS;
@@ -150,6 +190,72 @@ pub(in crate::game) fn equip(
             after.armor = Some(item);
         }
         after.armor_visual = shown;
+
+        // 1c. ADR-0057 visual commercial cargo packs on `socket_saddle` scaled by 2-bit cargo_tier.
+        let cargo_tier = if target.saddled { target.cargo_tier } else { 0 };
+        if after.cargo_tier != cargo_tier
+            && let Some(old) = after.cargo.take()
+        {
+            commands.entity(old).despawn();
+        }
+        if cargo_tier > 0 && after.cargo.is_none() {
+            let assets = cargo_assets(&mut cargo_cache, &mut meshes, &mut materials);
+            let root = commands
+                .spawn((
+                    Transform::from_xyz(0.0, 0.04, -0.18),
+                    Visibility::Inherited,
+                    AttachedTo {
+                        owner,
+                        socket: "saddle".to_owned(),
+                    },
+                ))
+                .id();
+            // Tier 1+: left & right leather saddlebags / cloth bundles.
+            for side in [-1.0_f32, 1.0_f32] {
+                commands.spawn((
+                    Mesh3d(assets.bundle_mesh.clone()),
+                    MeshMaterial3d(assets.cloth_mat.clone()),
+                    Transform::from_xyz(side * 0.30, -0.05, 0.0)
+                        .with_rotation(Quat::from_rotation_x(std::f32::consts::FRAC_PI_2)),
+                    ChildOf(root),
+                ));
+            }
+            // Tier 2+: strapped wooden supply crates on each flank.
+            if cargo_tier >= 2 {
+                for side in [-1.0_f32, 1.0_f32] {
+                    commands.spawn((
+                        Mesh3d(assets.crate_mesh.clone()),
+                        MeshMaterial3d(assets.wood_mat.clone()),
+                        Transform::from_xyz(side * 0.34, 0.06, -0.06),
+                        ChildOf(root),
+                    ));
+                }
+                commands.spawn((
+                    Mesh3d(assets.strap_mesh.clone()),
+                    MeshMaterial3d(assets.strap_mat.clone()),
+                    Transform::from_xyz(0.0, 0.16, -0.06),
+                    ChildOf(root),
+                ));
+            }
+            // Tier 3 (Heavy caravan load): top rear cargo bundle & lashings.
+            if cargo_tier >= 3 {
+                commands.spawn((
+                    Mesh3d(assets.crate_mesh.clone()),
+                    MeshMaterial3d(assets.wood_mat.clone()),
+                    Transform::from_xyz(0.0, 0.22, -0.24).with_scale(Vec3::new(1.25, 0.92, 0.85)),
+                    ChildOf(root),
+                ));
+                commands.spawn((
+                    Mesh3d(assets.bundle_mesh.clone()),
+                    MeshMaterial3d(assets.cloth_mat.clone()),
+                    Transform::from_xyz(0.0, 0.34, -0.24)
+                        .with_rotation(Quat::from_rotation_z(std::f32::consts::FRAC_PI_2)),
+                    ChildOf(root),
+                ));
+            }
+            after.cargo = Some(root);
+        }
+        after.cargo_tier = cargo_tier;
 
         // 2. Seated human at `socket_rider` with SecondaryMotion, AimTracker, and RiderIkState.
         match (target.ridden, after.seat) {

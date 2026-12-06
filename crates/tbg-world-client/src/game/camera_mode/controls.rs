@@ -14,7 +14,7 @@ use bevy::{
 };
 
 /// Keys that open an interface: the pointer yields on the press, before the interface appears.
-const MENU_KEYS: [KeyCode; 8] = [
+const MENU_KEYS: [KeyCode; 12] = [
     KeyCode::KeyB,
     KeyCode::KeyI,
     KeyCode::KeyO,
@@ -22,6 +22,10 @@ const MENU_KEYS: [KeyCode; 8] = [
     KeyCode::KeyJ,
     KeyCode::KeyH,
     KeyCode::KeyG,
+    KeyCode::KeyN,
+    KeyCode::KeyL,
+    KeyCode::KeyU,
+    KeyCode::KeyP,
     KeyCode::F6,
 ];
 #[derive(PartialEq, Eq, Debug)]

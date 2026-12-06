@@ -24,6 +24,7 @@ pub(in crate::game) struct WorldInput<'w> {
     city: Res<'w, crate::game::city::ServiceContext>,
     map: Res<'w, TacticalMap>,
     roster: Res<'w, crate::game::roster::RosterState>,
+    lawless: Res<'w, crate::game::lawless_ui::LawlessUiState>,
 }
 
 impl WorldInput<'_> {
@@ -33,6 +34,8 @@ impl WorldInput<'_> {
             && !self.map.captures_input()
             && !self.roster.open
             && !self.roster.consumed
+            && !self.lawless.captures_input()
+            && !self.lawless.consumed
     }
 }
 
@@ -97,6 +100,7 @@ impl HitSurfaces<'_, '_> {
 pub(in crate::game) struct MapPanels<'w> {
     city: Res<'w, crate::game::city::ServiceContext>,
     roster: Res<'w, crate::game::roster::RosterState>,
+    lawless: Res<'w, crate::game::lawless_ui::LawlessUiState>,
     bag: ResMut<'w, HunterBagState>,
     stable: ResMut<'w, StableUiState>,
     settings: ResMut<'w, SettingsState>,
@@ -157,7 +161,12 @@ pub(in crate::game) fn input(
     if interrupted {
         orders.cancel_travel();
     }
-    if !window.focused || panels.roster.open || panels.roster.consumed {
+    if !window.focused
+        || panels.roster.open
+        || panels.roster.consumed
+        || panels.lawless.captures_input()
+        || panels.lawless.consumed
+    {
         return;
     }
     let Some((home, local)) = frame.region_id.zip(sketch.as_deref()) else {

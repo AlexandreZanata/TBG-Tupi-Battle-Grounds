@@ -151,7 +151,7 @@ impl TacticalMap {
         }
     }
 
-    fn show(
+    pub(in crate::game) fn show(
         &mut self,
         id: RegionId,
         local: RegionId,

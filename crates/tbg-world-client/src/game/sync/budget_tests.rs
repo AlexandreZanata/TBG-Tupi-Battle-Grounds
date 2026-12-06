@@ -104,10 +104,11 @@ impl Server {
             let Some(ClientMsg::Intent(intent)) = self.queued.pop_front() else {
                 break;
             };
+            let seq = intent.client_seq;
             let result_code = self.resolve(intent);
-            self.resolved = intent.client_seq;
+            self.resolved = seq;
             let receipt = ServerMsg::IntentResult(IntentResult {
-                client_seq: intent.client_seq,
+                client_seq: seq,
                 result_code,
             });
             self.outbox.push_back((now + LATENCY_MS, receipt));
