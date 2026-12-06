@@ -37,7 +37,10 @@ pub const VERSION_MAJOR: u8 = 1;
 /// 1.28 adds the explorer's equipment view and request and public attire notices, wear
 /// recipes and services at the workshop, a 72-slot bag ceiling and 32 KiB server frames
 /// (ADR-0056).
-pub const VERSION_MINOR: u8 = 28;
+/// 1.29 adds Lawless Frontier world events, mount caravans and transport contracts,
+/// clans and bilateral alliances, parties, AOI/clan/party chat, physical PvP loot bags,
+/// and 2-bit visual cargo tier packed into `EntityRow.standing` bits 6..7 (ADR-0057).
+pub const VERSION_MINOR: u8 = 29;
 pub const HEADER_LEN: usize = 8;
 pub const MAX_CLIENT_FRAME: usize = 512;
 pub const MAX_CONTROL_FRAME: usize = 1024;
@@ -174,6 +177,13 @@ pub(crate) fn envelope(bytes: &[u8], direction: Direction) -> Result<(u8, Reader
                 | crate::server::WANTED
                 | crate::server::PLAYER_IDENTITIES
                 | crate::server::OUTFIT
+                | crate::server::WORLD_EVENTS
+                | crate::server::CARAVAN
+                | crate::server::CLAN
+                | crate::server::CHAT
+                | crate::server::LOOT_BAGS
+                | crate::server::LOOT_BAG_DETAIL
+                | crate::server::PARTY
         )
         && bytes.len() > MAX_CONTROL_FRAME
     {
@@ -190,9 +200,9 @@ pub(crate) fn envelope(bytes: &[u8], direction: Direction) -> Result<(u8, Reader
 fn validate_opcode(opcode: u8, direction: Direction) -> Result<(), WireError> {
     match (direction, opcode) {
         (Direction::Client, crate::client::HELLO..=crate::client::PONG)
-        | (Direction::Server, crate::server::WELCOME..=crate::server::ATTIRE) => Ok(()),
+        | (Direction::Server, crate::server::WELCOME..=crate::server::PARTY) => Ok(()),
         (_, crate::client::HELLO..=crate::client::PONG)
-        | (_, crate::server::WELCOME..=crate::server::ATTIRE) => Err(WireError::WrongDirection),
+        | (_, crate::server::WELCOME..=crate::server::PARTY) => Err(WireError::WrongDirection),
         _ => Err(WireError::UnknownOpcode),
     }
 }
