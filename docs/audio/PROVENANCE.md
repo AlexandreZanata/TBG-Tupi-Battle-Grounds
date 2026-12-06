@@ -36,3 +36,9 @@ original duration and level targets, seed, code hashes and codec measurements.
 The synthesizer takes those metadata inputs and generates new audio without
 reading the old samples. The Lab can still read shipped files for comparison.
 [Creature rollout evidence](evidence/BIO07-CREATURE-ROLLOUT.md)
+
+The ADR-0061 portal cues are new procedural cues with no earlier release
+audio. Their receipts use the `ancestral-portal` generator and record the
+seed, code hashes, loop flag, seam rotation, level target and codec
+measurements.
+[Portal cue evidence](evidence/PORTAL-CUES.md)

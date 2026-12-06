@@ -204,6 +204,21 @@ def work_bank(args) -> int:
     return 0
 
 
+def portal_bank(args) -> int:
+    from game_bank import portal_bank as bank
+
+    family = bank.FAMILIES[args.family]
+    if args.action == "build":
+        count, cached = bank.build(family, args.out, args.jobs)
+        print(f"{count} {family.name} cues staged ({cached} cached)")
+    else:
+        operation = bank.install if args.action == "install" else bank.verify
+        changed, preserved = operation(family, args.out)
+        done = "installed" if args.action == "install" else "verified"
+        print(f"{changed} {family.name} cues {done}, {preserved} other cues verified unchanged")
+    return 0
+
+
 def _seed(text: str) -> int:
     value = int(text)
     if not 0 <= value < 2**32:
@@ -272,6 +287,12 @@ def main() -> int:
     cmd.add_argument("action", choices=("install",))
     cmd.add_argument("--out", type=Path, required=True, help="staging directory outside shipped assets")
     cmd.set_defaults(run=work_bank)
+    cmd = commands.add_parser("portal-bank",
+                              help="render, verify and install the ADR-0061 ancestral gateway hums and transit cues")
+    cmd.add_argument("action", choices=("build", "verify", "install"))
+    cmd.add_argument("--out", type=Path, required=True, help="staging directory outside shipped assets")
+    cmd.add_argument("--jobs", type=int, choices=range(1, 5), default=2)
+    cmd.set_defaults(run=portal_bank, family="portal")
     args = parser.parse_args()
     try:
         return args.run(args)
