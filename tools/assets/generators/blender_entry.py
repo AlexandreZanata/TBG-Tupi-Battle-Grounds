@@ -24,6 +24,7 @@ from generators import ambient_fauna, paleo, prehistoric_flora  # noqa: E402
 from generators import parasaurolophus, parasaurolophus_family, triceratops, triceratops_family  # noqa: E402
 from generators import identity_family  # noqa: E402
 from generators.identity import modules as identity_modules, publish as identity_publish  # noqa: E402
+from generators.identity.wear import catalog as wear_catalog, module as wear_module  # noqa: E402
 from generators.equipment import lightgear  # noqa: E402
 from generators.explorer_city import buildings as city_buildings  # noqa: E402
 from generators.creature_realism import raptor as realism_raptor  # noqa: E402
@@ -124,6 +125,9 @@ BUILDERS[identity_family.TEMPLATE] = identity_publish.build
 # Each hair or beard module exports both LODs fitted to the published canonical.
 SELF_EXPORTING.add(identity_family.MODULE_TEMPLATE)
 BUILDERS[identity_family.MODULE_TEMPLATE] = identity_modules.build
+# ADR-0056 human wear modules export both LODs fitted to the published canonical (ART-017).
+SELF_EXPORTING.add(wear_catalog.TEMPLATE)
+BUILDERS[wear_catalog.TEMPLATE] = wear_module.build
 # ENV03/ENV09 forest vegetation exports its own LOD chain with woody/canopy metadata.
 SELF_EXPORTING |= set(forest_kit.LOD_BUILDERS)
 BUILDERS.update(forest_kit.LOD_BUILDERS)

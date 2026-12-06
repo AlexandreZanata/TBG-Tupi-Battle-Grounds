@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "id": "wear_herbalist_coat",
+  "template": "identity_wear_v1",
+  "seed": 5013,
+  "piece": {
+    "visual": 13
+  },
+  "placeholder": false
+}

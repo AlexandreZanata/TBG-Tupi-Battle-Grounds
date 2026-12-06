@@ -14,7 +14,8 @@ pub use schema::is_safe_relative_path;
 use schema::{check_entry, is_identifier};
 
 pub const SCHEMA_VERSION: u64 = 1;
-pub const MAX_REGISTRY_BYTES: usize = 256 * 1024;
+// ADR-0056: matches the factory's registry_bytes (384 KiB) once wear modules are registered.
+pub const MAX_REGISTRY_BYTES: usize = 384 * 1024;
 pub const MAX_ASSETS: usize = 1024;
 pub const MAX_PATH_BYTES: usize = 128;
 // ART-010 limits any one GLB to the same 32 MiB in the factory and the runtime.
