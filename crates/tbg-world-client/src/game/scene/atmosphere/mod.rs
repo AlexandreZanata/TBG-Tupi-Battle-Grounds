@@ -69,6 +69,9 @@ struct RegionBlend {
     shown: Option<Atmosphere>,
     weather_from: Option<WeatherState>,
     shown_weather: Option<WeatherState>,
+    /// Seconds the new region's forecast has been available. It starts on arrival, which can
+    /// be later than the region packet, so a late forecast eases in instead of popping.
+    weather_elapsed: f32,
 }
 
 impl RegionBlend {
@@ -87,9 +90,13 @@ impl RegionBlend {
                 self.shown_weather = None;
             }
             self.elapsed = if blend_passage { 0.0 } else { BLEND_S };
+            self.weather_elapsed = self.elapsed;
             self.region = region;
         }
         self.elapsed = (self.elapsed + dt).min(BLEND_S);
+        if weather.is_some() {
+            self.weather_elapsed = (self.weather_elapsed + dt).min(BLEND_S);
+        }
         let weight = smooth(0.0, BLEND_S, self.elapsed);
         if weight >= 1.0 {
             self.from = None;
@@ -98,12 +105,13 @@ impl RegionBlend {
         // The world clock carries across an epoch while the region packet arrives.
         // Keep the previous rendered weather during that short handoff.
         let target = weather.or(self.weather_from).or(self.shown_weather);
+        let weather_weight = smooth(0.0, BLEND_S, self.weather_elapsed);
         let shown_weather = target.map(|target| {
             self.weather_from.map_or(target, |from| {
-                from.interpolate(target, (weight * 1000.0).round() as u16)
+                from.interpolate(target, (weather_weight * 1000.0).round() as u16)
             })
         });
-        if weight >= 1.0 && weather.is_some() {
+        if weather_weight >= 1.0 && weather.is_some() {
             self.weather_from = None;
         }
         self.shown = Some(shown);
@@ -225,7 +233,7 @@ fn apply(
         transform.look_to(-key_light.direction, key_light.up);
         light.color = key_light.color;
         light.illuminance = key_light.illuminance;
-        light.shadow_maps_enabled = key_light.shadows;
+        light.shadow_maps_enabled = key_light.shadows(light.shadow_maps_enabled);
     }
     ambient.color = srgb(air.ambient);
     ambient.brightness = air.ambient_lux;
@@ -286,5 +294,40 @@ mod tests {
         let (base, weather) = blend.sample(RegionId::new(3), basin, None, 0.1);
         assert!(base.haze.distance(basin.haze) < 1e-6);
         assert_eq!(weather.unwrap().precipitation_permille, 550);
+    }
+
+    #[test]
+    fn a_forecast_that_arrives_after_the_regional_blend_eases_in_instead_of_popping() {
+        let mut blend = RegionBlend::default();
+        let city = profiles::region("capital");
+        let basin = profiles::region("river-basin");
+        let clear = WeatherState::default();
+        blend.sample(RegionId::new(1), city, Some(clear), 0.0);
+        // The new region's forecast is late: the geometry blend finishes without it.
+        for _ in 0..12 {
+            let (_, held) = blend.sample(RegionId::new(3), basin, None, 0.5);
+            assert_eq!(
+                held.unwrap().precipitation_permille,
+                0,
+                "keeps the last weather"
+            );
+        }
+        let storm = WeatherState {
+            precipitation_permille: 800,
+            ..clear
+        };
+        let (_, first) = blend.sample(RegionId::new(3), basin, Some(storm), 0.1);
+        assert!(
+            first.unwrap().precipitation_permille < 100,
+            "no one-frame jump"
+        );
+        let mut previous = first.unwrap().precipitation_permille;
+        for _ in 0..30 {
+            let (_, now) = blend.sample(RegionId::new(3), basin, Some(storm), 0.1);
+            let now = now.unwrap().precipitation_permille;
+            assert!(now >= previous);
+            previous = now;
+        }
+        assert_eq!(previous, 800, "settles on the forecast");
     }
 }

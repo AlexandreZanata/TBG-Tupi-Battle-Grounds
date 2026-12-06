@@ -14,7 +14,7 @@ use super::{
     water::WaterMaterials,
     world_layout::{self, Layout},
 };
-use crate::scenery::statics::StaticProps;
+use crate::scenery::statics::{Placement, StaticProps};
 use ground_mesh::{Ground, spawn_ground};
 use water_mesh::spawn_water;
 
@@ -28,6 +28,11 @@ pub(super) struct Dressing {
     ground: Vec<Entity>,
     /// The terrain material generation the ground was built with.
     ground_generation: Option<u32>,
+    /// Every placement as authored, before the preset thins and shortens vegetation, so a
+    /// preset change re-dresses the same region without reading its layout again.
+    pristine: Vec<Placement>,
+    /// Parent of the static props alone: a preset change replaces it and leaves the rest.
+    props_root: Option<Entity>,
 }
 
 /// Half-weight distances of the painted wet margin, worn route and plaza edge (ground splat).
@@ -105,7 +110,11 @@ pub(super) fn update(
     water_materials: Res<WaterMaterials>,
 ) {
     let key = frame.region_id;
-    if key == dressing.region && dressing.detail == settings.detail {
+    if key == dressing.region && (dressing.detail == settings.detail || dressing.root.is_some()) {
+        if dressing.detail != settings.detail {
+            // Only vegetation follows the preset: ground, water, gateways and the map stay.
+            retune_props(&mut commands, &mut dressing, &mut props, settings.detail);
+        }
         let wanted = terrain.material.as_ref().map(|_| terrain.generation);
         if wanted != dressing.ground_generation
             && let (Some(root), Some(layout)) = (dressing.root, dressing.layout.take())
@@ -123,6 +132,8 @@ pub(super) fn update(
     if let Some(root) = dressing.root.take() {
         commands.entity(root).despawn();
     }
+    dressing.props_root = None;
+    dressing.pristine.clear();
     dressing.region = key;
     dressing.detail = settings.detail;
     props.wind = matches!(
@@ -182,9 +193,157 @@ pub(super) fn update(
             ChildOf(root),
         ));
     }
-    super::settings::quality::dress(settings.detail, &mut layout.placements);
-    props.replace(std::mem::take(&mut layout.placements), Some(root));
+    dressing.pristine = std::mem::take(&mut layout.placements);
     commands.insert_resource(super::map::MapSketch::new(&layout, region));
     dressing.layout = Some(layout);
     dressing.root = Some(root);
+    retune_props(&mut commands, &mut dressing, &mut props, settings.detail);
+}
+
+/// Replace only the static props of the dressed region for `detail`, from the authored
+/// placements. Ground, water, passages, gateways and the map are untouched.
+fn retune_props(
+    commands: &mut Commands,
+    dressing: &mut Dressing,
+    props: &mut StaticProps,
+    detail: super::settings::quality::Detail,
+) {
+    if let Some(previous) = dressing.props_root.take() {
+        commands.entity(previous).despawn();
+    }
+    dressing.detail = detail;
+    props.wind = matches!(
+        detail,
+        super::settings::quality::Detail::High | super::settings::quality::Detail::Ultra
+    );
+    let Some(root) = dressing.root else {
+        return;
+    };
+    let props_root = commands
+        .spawn((
+            Name::new("Static props"),
+            Transform::default(),
+            Visibility::default(),
+            ChildOf(root),
+        ))
+        .id();
+    let mut placements = dressing.pristine.clone();
+    super::settings::quality::dress(detail, &mut placements);
+    props.replace(placements, Some(props_root));
+    dressing.props_root = Some(props_root);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{
+        assets::AssetId, game::settings::quality::Detail, scenery::statics::PropPresentation,
+    };
+    use bevy::ecs::world::CommandQueue;
+
+    fn cover(count: u32) -> Vec<Placement> {
+        (0..count)
+            .map(|index| Placement {
+                id: AssetId::parse("forest_grass_a").unwrap(),
+                transform: Transform::from_xyz(index as f32 * 1.37, 0.0, (index % 13) as f32),
+                presentation: PropPresentation {
+                    shadows: false,
+                    visible_until: Some(40.0),
+                },
+            })
+            .collect()
+    }
+
+    /// Run `retune_props` against a world the way the update system would.
+    fn retune(world: &mut World, dressing: &mut Dressing, props: &mut StaticProps, detail: Detail) {
+        let mut queue = CommandQueue::default();
+        retune_props(
+            &mut Commands::new(&mut queue, world),
+            dressing,
+            props,
+            detail,
+        );
+        queue.apply(world);
+    }
+
+    #[test]
+    fn a_preset_change_replaces_only_the_vegetation_of_the_same_region() {
+        let mut world = World::new();
+        let root = world.spawn_empty().id();
+        let ground = world.spawn(ChildOf(root)).id();
+        let water = world.spawn(ChildOf(root)).id();
+        let old_props = world.spawn(ChildOf(root)).id();
+        let old_part = world.spawn(ChildOf(old_props)).id();
+        let mut dressing = Dressing {
+            root: Some(root),
+            props_root: Some(old_props),
+            ground: vec![ground],
+            pristine: cover(240),
+            ..default()
+        };
+        let mut props = StaticProps::default();
+
+        retune(&mut world, &mut dressing, &mut props, Detail::Low);
+
+        for kept in [root, ground, water] {
+            assert!(
+                world.get_entity(kept).is_ok(),
+                "{kept:?} must survive a preset change"
+            );
+        }
+        assert!(
+            world.get_entity(old_props).is_err(),
+            "old props must be replaced"
+        );
+        assert!(
+            world.get_entity(old_part).is_err(),
+            "their parts go with them"
+        );
+        let props_root = dressing.props_root.expect("new props parent");
+        assert_ne!(props_root, old_props);
+        assert_eq!(
+            world.get::<ChildOf>(props_root).map(ChildOf::parent),
+            Some(root)
+        );
+        assert_eq!(props.parent(), Some(props_root));
+        assert_eq!(dressing.detail, Detail::Low);
+        assert!(!props.wind, "Low keeps the wind off");
+        let low = props.pending().len();
+        assert!(
+            low > 0 && low < 240,
+            "Low thins short cover: kept {low} of 240"
+        );
+        assert!(props.pending().iter().all(|p| {
+            p.presentation
+                .visible_until
+                .is_some_and(|range| (range - 22.0).abs() < 1e-3)
+        }));
+    }
+
+    #[test]
+    fn switching_presets_back_and_forth_never_compounds_the_thinning() {
+        let mut world = World::new();
+        let root = world.spawn_empty().id();
+        let mut dressing = Dressing {
+            root: Some(root),
+            pristine: cover(240),
+            ..default()
+        };
+        let mut props = StaticProps::default();
+        for detail in [Detail::Low, Detail::Medium, Detail::Low, Detail::High] {
+            retune(&mut world, &mut dressing, &mut props, detail);
+        }
+        assert_eq!(
+            props.pending().len(),
+            240,
+            "High restores every authored placement"
+        );
+        assert!(
+            props
+                .pending()
+                .iter()
+                .all(|p| p.presentation.visible_until == Some(40.0))
+        );
+        assert!(props.wind);
+    }
 }

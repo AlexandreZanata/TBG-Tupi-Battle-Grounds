@@ -12,8 +12,7 @@
 //! enough to block the camera ties the canopy of every LOD level to a single fade state.
 //!
 //! Every mesh entity is culled, extracted and queued for each view and render phase every
-//! frame, so light models draw a single level (fewer entities and no crossfade pairs) and
-//! knee-high cover owns no fade group.
+//! frame, so light models load and draw a single level and knee-high cover owns no fade group.
 
 use std::collections::HashMap;
 
@@ -31,7 +30,7 @@ use bevy::{
 };
 
 use super::botany::Label;
-use crate::assets::{AssetCatalog, AssetId};
+use crate::assets::{AssetCatalog, AssetId, registry::LodFile};
 
 /// Presentation policy for one prop: shadows and the distance it stays drawn.
 #[derive(Clone, Copy)]
@@ -40,6 +39,7 @@ pub(crate) struct PropPresentation {
     pub(crate) visible_until: Option<f32>,
 }
 
+#[derive(Clone)]
 pub(crate) struct Placement {
     pub(crate) id: AssetId,
     pub(crate) transform: Transform,
@@ -54,12 +54,95 @@ struct Part {
     label: Label,
 }
 
+struct Model {
+    authored_levels: usize,
+    handles: Vec<Handle<Gltf>>,
+    deferred: Vec<String>,
+    shape: Option<Shape>,
+    parts: Vec<Vec<Part>>,
+}
+
+impl Model {
+    fn request(lods: &[LodFile], server: &AssetServer) -> Option<Self> {
+        let estimate = lods.first()?.triangles;
+        let (requested, deferred) = lods.split_at(initial_levels(estimate, lods.len()));
+        Some(Self {
+            authored_levels: lods.len(),
+            handles: requested
+                .iter()
+                .map(|lod| server.load(lod.path.clone()))
+                .collect(),
+            deferred: deferred.iter().map(|lod| lod.path.clone()).collect(),
+            shape: None,
+            parts: Vec::new(),
+        })
+    }
+
+    fn resolve(
+        &mut self,
+        server: &AssetServer,
+        gltfs: &Assets<Gltf>,
+        meshes: &Assets<GltfMesh>,
+        nodes: &Assets<GltfNode>,
+        mesh_data: &Assets<Mesh>,
+    ) {
+        let read = |handle: &Handle<Gltf>| parts(gltfs.get(handle)?, meshes, nodes, server);
+        if self.shape.is_none() {
+            let Some(lod0) = self.handles.first().and_then(read) else {
+                return;
+            };
+            let Some(shape) = Shape::of(&lod0, mesh_data) else {
+                return;
+            };
+            let selected = shape.levels_shown(self.authored_levels);
+            self.handles.truncate(selected);
+            let needed = selected - self.handles.len();
+            self.handles.extend(
+                self.deferred
+                    .drain(..)
+                    .take(needed)
+                    .map(|path| server.load(path)),
+            );
+            self.parts.push(lod0);
+            self.shape = Some(shape);
+        }
+        for handle in &self.handles[self.parts.len()..] {
+            let Some(level) = read(handle) else { break };
+            self.parts.push(level);
+        }
+    }
+
+    fn ready(&self) -> Option<(Shape, &[Vec<Part>])> {
+        if self.parts.len() == self.handles.len() {
+            Some((self.shape?, &self.parts))
+        } else {
+            None
+        }
+    }
+
+    /// True when the first level can never load. A failed deeper level only shortens the chain,
+    /// so the model still settles with the levels that did load.
+    fn unusable(&mut self, failed: impl Fn(&Handle<Gltf>) -> bool) -> bool {
+        match self.handles.iter().position(failed) {
+            Some(0) => true,
+            Some(level) => {
+                self.handles.truncate(level);
+                self.deferred.clear();
+                false
+            }
+            None => false,
+        }
+    }
+
+    fn draw_range(&self, authored_range: Option<f32>) -> Option<f32> {
+        authored_range.or((self.authored_levels > 1).then_some(LAST_LEVEL_END_M))
+    }
+}
+
 #[derive(Resource, Default)]
 pub(crate) struct StaticProps {
     pending: Vec<Placement>,
-    models: HashMap<AssetId, Vec<Handle<Gltf>>>,
-    parts: HashMap<AssetId, Vec<Vec<Part>>>,
-    shapes: HashMap<AssetId, Shape>,
+    models: HashMap<AssetId, Model>,
     wind_materials: HashMap<
         (Handle<StandardMaterial>, Option<super::botany::Wind>),
         Handle<super::wind::Foliage>,
@@ -82,6 +165,35 @@ impl StaticProps {
             pending,
             ..default()
         }
+    }
+
+    /// Forget every model whose first level failed to load and leave its placements out, so a
+    /// broken file cannot keep the scene pending for ever. Returns the dropped model IDs.
+    pub(crate) fn drop_failed(&mut self, failed: impl Fn(&Handle<Gltf>) -> bool) -> Vec<AssetId> {
+        let mut lost = Vec::new();
+        self.models.retain(|id, model| {
+            let unusable = model.unusable(&failed);
+            if unusable {
+                lost.push(id.clone());
+            }
+            !unusable
+        });
+        if !lost.is_empty() {
+            self.pending
+                .retain(|placement| !lost.contains(&placement.id));
+        }
+        lost.sort();
+        lost
+    }
+
+    #[cfg(test)]
+    pub(crate) fn pending(&self) -> &[Placement] {
+        &self.pending
+    }
+
+    #[cfg(test)]
+    pub(crate) fn parent(&self) -> Option<Entity> {
+        self.parent
     }
 
     /// Replace the pending placements; loaded models stay shared.
@@ -111,14 +223,16 @@ pub(crate) fn load(
     // warning per ID, so the region still settles and the log stays readable.
     let mut missing = std::collections::BTreeSet::new();
     pending.retain(|placement| {
-        let known = registry.get(&placement.id).is_some();
+        let known = registry
+            .get(&placement.id)
+            .is_some_and(|entry| !entry.lods.is_empty());
         if !known {
             missing.insert(placement.id.to_string());
         }
         known
     });
     for id in missing {
-        warn!("Static prop {id} is not in the asset registry");
+        warn!("Static prop {id} is not in the asset registry or has no model level");
     }
     for placement in pending.iter() {
         if models.contains_key(&placement.id) {
@@ -127,13 +241,8 @@ pub(crate) fn load(
         let Some(entry) = registry.get(&placement.id) else {
             continue;
         };
-        if !entry.lods.is_empty() {
-            let levels = entry
-                .lods
-                .iter()
-                .map(|lod| server.load(lod.path.clone()))
-                .collect();
-            models.insert(placement.id.clone(), levels);
+        if let Some(model) = Model::request(&entry.lods, &server) {
+            models.insert(placement.id.clone(), model);
         }
     }
 }
@@ -154,35 +263,20 @@ pub(crate) fn spawn(
     if props.pending.is_empty() {
         return;
     }
-    let StaticProps {
-        models,
-        parts: resolved,
-        shapes,
-        ..
-    } = &mut *props;
-    for (id, levels) in models.iter() {
-        if resolved.contains_key(id) {
-            continue;
-        }
-        let groups: Option<Vec<_>> = levels
-            .iter()
-            .map(|level| {
-                gltfs
-                    .get(level)
-                    .and_then(|g| parts(g, &meshes, &nodes, &server))
-            })
-            .collect();
-        if let Some(groups) = groups
-            && let Some(shape) = Shape::of(&groups[0], &mesh_data)
-        {
-            shapes.insert(id.clone(), shape);
-            resolved.insert(id.clone(), groups);
+    let failed = |handle: &Handle<Gltf>| {
+        matches!(server.load_state(handle), bevy::asset::LoadState::Failed(_))
+    };
+    for id in props.drop_failed(failed) {
+        warn!("Static prop {id} failed to load; its placements are left out");
+    }
+    for model in props.models.values_mut() {
+        if model.ready().is_none() {
+            model.resolve(&server, &gltfs, &meshes, &nodes, &mesh_data);
         }
     }
     let StaticProps {
         pending,
-        parts,
-        shapes,
+        models,
         parent,
         wind,
         wind_materials,
@@ -192,8 +286,10 @@ pub(crate) fn spawn(
     let (wind_on, has_foliage) = (*wind, foliage.is_some());
     let settling = !pending.is_empty();
     pending.retain(|placement| {
-        let (Some(levels), Some(shape)) = (parts.get(&placement.id), shapes.get(&placement.id))
-        else {
+        let Some(model) = models.get(&placement.id) else {
+            return true;
+        };
+        let Some((shape, shown)) = model.ready() else {
             return true;
         };
         let legacy = legacy_wind(placement.id.as_str());
@@ -212,7 +308,6 @@ pub(crate) fn spawn(
                 .is_some_and(|bounds| super::canopy::may_block(bounds, &placement.transform));
         // Canopy keeps the leaf surface (light through leaves) whether or not it may fade.
         let extended = |part: &Part| has_foliage && (sway(part) || part.label.canopy);
-        let shown = &levels[..shape.levels_shown(levels.len())];
         if shown
             .iter()
             .flatten()
@@ -221,10 +316,7 @@ pub(crate) fn spawn(
             return true;
         }
         // A chain cut to one level keeps the far end the full chain had.
-        let visible_until = placement
-            .presentation
-            .visible_until
-            .or((levels.len() > 1).then_some(LAST_LEVEL_END_M));
+        let visible_until = model.draw_range(placement.presentation.visible_until);
         let group = fading.then(|| commands.spawn_empty().id());
         census[0] += 1;
         census[1] += shown.iter().map(Vec::len).sum::<usize>();
@@ -338,6 +430,15 @@ fn swaying_bounds(part: &Part, class: super::botany::Wind, meshes: &Assets<Mesh>
 /// the CPU every frame; for a model this light that costs more than its triangles save.
 const SINGLE_LEVEL_TRIANGLES: usize = 1000;
 
+/// Optimistically prefetch dense or unmeasured chains. The actual LOD0 mesh remains authoritative.
+fn initial_levels(estimate: u32, count: usize) -> usize {
+    if matches!(estimate as usize, 1..=SINGLE_LEVEL_TRIANGLES) {
+        count.min(1)
+    } else {
+        count
+    }
+}
+
 /// Far end of the last LOD level of a chain without its own draw range.
 const LAST_LEVEL_END_M: f32 = 134.0;
 
@@ -447,9 +548,10 @@ fn parts(
     let mut result = Vec::new();
     for handle in &gltf.nodes {
         let node = nodes.get(handle)?;
-        let Some(mesh) = node.mesh.as_ref().and_then(|mesh| meshes.get(mesh)) else {
+        let Some(mesh) = node.mesh.as_ref() else {
             continue;
         };
+        let mesh = meshes.get(mesh)?;
         let transform = world(handle.clone())?;
         for primitive in &mesh.primitives {
             let label = server.get_path(primitive.material.as_ref()?.id())?;
@@ -475,6 +577,70 @@ fn parts(
 mod tests {
     use super::*;
 
+    fn handle(n: u8) -> Handle<Gltf> {
+        let ids = [
+            bevy::asset::uuid_handle!("00000000-0000-0000-0000-000000000001"),
+            bevy::asset::uuid_handle!("00000000-0000-0000-0000-000000000002"),
+            bevy::asset::uuid_handle!("00000000-0000-0000-0000-000000000003"),
+            bevy::asset::uuid_handle!("00000000-0000-0000-0000-000000000004"),
+            bevy::asset::uuid_handle!("00000000-0000-0000-0000-000000000005"),
+        ];
+        ids[usize::from(n)].clone()
+    }
+
+    #[test]
+    fn a_model_that_fails_to_load_leaves_the_scene_settled_instead_of_pending_for_ever() {
+        let placement = |id: &str| Placement {
+            id: AssetId::parse(id).unwrap(),
+            transform: Transform::default(),
+            presentation: PropPresentation {
+                shadows: false,
+                visible_until: None,
+            },
+        };
+        let model = |handles: Vec<Handle<Gltf>>| Model {
+            authored_levels: handles.len(),
+            handles,
+            deferred: vec!["far_level.glb".to_owned()],
+            shape: None,
+            parts: Vec::new(),
+        };
+        let mut props = StaticProps::new(vec![placement("broken"), placement("broken")]);
+        props.models.insert(
+            AssetId::parse("broken").unwrap(),
+            model(vec![handle(0), handle(1)]),
+        );
+        let failing = |h: &Handle<Gltf>| *h == handle(0) || *h == handle(3);
+        assert!(!props.settled());
+        assert_eq!(
+            props.drop_failed(failing),
+            vec![AssetId::parse("broken").unwrap()]
+        );
+        assert!(
+            props.settled(),
+            "a broken file must not keep the region pending"
+        );
+        assert!(props.models.is_empty());
+
+        // A failed deeper level only shortens the chain; a healthy model is untouched.
+        props.pending = vec![placement("shortened"), placement("fine")];
+        props.models.insert(
+            AssetId::parse("shortened").unwrap(),
+            model(vec![handle(2), handle(3)]),
+        );
+        props
+            .models
+            .insert(AssetId::parse("fine").unwrap(), model(vec![handle(4)]));
+        assert!(props.drop_failed(failing).is_empty());
+        let shortened = &props.models[&AssetId::parse("shortened").unwrap()];
+        assert_eq!(shortened.handles, vec![handle(2)]);
+        assert!(
+            shortened.deferred.is_empty(),
+            "no deferred level after a failed one"
+        );
+        assert_eq!(props.pending.len(), 2);
+    }
+
     #[test]
     fn light_models_draw_one_level_out_to_the_range_their_chain_had() {
         let shape = |triangles| Shape {
@@ -496,5 +662,51 @@ mod tests {
             lod_range(0, 1, Some(LAST_LEVEL_END_M)).unwrap().end_margin,
             chain_end
         );
+    }
+
+    #[test]
+    fn c022_static_prefetch_preserves_authored_chains_and_checks_actual_geometry() {
+        let registry =
+            crate::assets::Registry::parse(include_bytes!("../../../../assets/registry.json"))
+                .expect("the shipped registry parses");
+        let asset = |key| {
+            registry
+                .get(&AssetId::parse(key).expect("static asset ID"))
+                .expect("static asset in the registry")
+        };
+        let fern = asset("forest_fern_a");
+        let tree = asset("forest_tree_a");
+        assert!(fern.lods.len() > 1 && tree.lods.len() > 1);
+        assert_eq!(initial_levels(fern.lods[0].triangles, fern.lods.len()), 1);
+        assert_eq!(
+            initial_levels(tree.lods[0].triangles, tree.lods.len()),
+            tree.lods.len()
+        );
+        assert_eq!(initial_levels(0, tree.lods.len()), tree.lods.len());
+
+        // A stale low estimate merely defers requests for a dense mesh. The shape chooses its chain.
+        let dense = Shape {
+            triangles: SINGLE_LEVEL_TRIANGLES + 1,
+            ..default()
+        };
+        assert_eq!(dense.levels_shown(tree.lods.len()), tree.lods.len());
+        let model = Model {
+            authored_levels: fern.lods.len(),
+            handles: vec![Handle::default()],
+            deferred: Vec::new(),
+            shape: Some(Shape {
+                triangles: 952,
+                ..default()
+            }),
+            parts: vec![Vec::new()],
+        };
+        assert_eq!(model.ready().map(|(_, parts)| parts.len()), Some(1));
+        assert_eq!(model.draw_range(None), Some(LAST_LEVEL_END_M));
+        assert_eq!(model.draw_range(Some(42.0)), Some(42.0));
+        let single = Model {
+            authored_levels: 1,
+            ..model
+        };
+        assert_eq!(single.draw_range(None), None);
     }
 }

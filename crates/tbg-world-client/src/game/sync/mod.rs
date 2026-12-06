@@ -18,6 +18,8 @@ mod budget_tests;
 #[cfg(test)]
 mod climate_tests;
 #[cfg(test)]
+mod crowd_bench;
+#[cfg(test)]
 mod life_tests;
 #[cfg(test)]
 pub(super) mod tests;
