@@ -103,12 +103,17 @@ pub(super) fn update(
     catalog: Res<GameCatalog>,
     settings: Res<super::settings::SettingsState>,
     terrain: Res<Terrain>,
+    hold: Res<super::transit::Hold>,
     mut dressing: ResMut<Dressing>,
     mut props: ResMut<StaticProps>,
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
     water_materials: Res<WaterMaterials>,
 ) {
+    // ADR-0061: the region being left stays dressed until the traveller has dissolved.
+    if hold.0 {
+        return;
+    }
     let key = frame.region_id;
     if key == dressing.region && (dressing.detail == settings.detail || dressing.root.is_some()) {
         if dressing.detail != settings.detail {

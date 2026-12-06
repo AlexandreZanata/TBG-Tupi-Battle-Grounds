@@ -73,6 +73,7 @@ mod titan_skins;
 mod titans;
 #[cfg(not(target_arch = "wasm32"))]
 mod tour;
+mod transit;
 mod transport;
 mod vault;
 mod water;
@@ -187,6 +188,18 @@ pub(super) struct RenderEntity {
     pub standing: u8,
 }
 
+/// How the region now viewed began (ADR-0061): the session's admission, or a crossing the
+/// authority committed after a `Pending` passage notice. A respawn or resync of the same region
+/// is neither. Recorded when the `RegionBegin` arrives, so a crossing is never missed when its
+/// `Pending` notice and the new region land in one frame.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) struct Arrival {
+    pub seq: u64,
+    pub from: Option<RegionId>,
+    pub to: RegionId,
+    pub after_pending: bool,
+}
+
 #[derive(Default, Resource)]
 pub(super) struct GameFrame {
     pub region_id: Option<RegionId>,
@@ -199,6 +212,7 @@ pub(super) struct GameFrame {
     pub interpolation_underrun: bool,
     pub passage: Option<TransferNotice>,
     pub passage_notice_seq: u64,
+    pub arrival: Option<Arrival>,
     pub target: Option<(u64, u64)>,
     pub attack_result: Option<ResultCode>,
     pub attack_ready_tick: u64,
@@ -472,6 +486,7 @@ pub fn run(
         .add_plugins(MaterialPlugin::<terrain::TerrainMaterial>::default())
         .add_plugins(water::WaterPlugin)
         .add_plugins(gateway::GatewayPlugin)
+        .add_plugins(transit::TransitPlugin)
         .add_plugins(ground_items::GroundItemsPlugin)
         .add_plugins(camera_mode::CameraModePlugin)
         .insert_resource(terrain::Terrain::new(options.terrain))

@@ -37,6 +37,9 @@ pub struct RenderBudget {
     pub sun_shadow_map: usize,
     /// Whether point and spot lights keep the shadows their models author.
     pub light_shadows: bool,
+    /// Light motes one Ancestral Materialization draws (ADR-0061). Simultaneous effects share
+    /// this number, so a crowd at a gateway costs no more than one traveller.
+    pub transit_particles: u32,
 }
 
 const HIGH: RenderBudget = RenderBudget {
@@ -45,11 +48,13 @@ const HIGH: RenderBudget = RenderBudget {
     contact_shade: ContactShade::Medium,
     sun_shadow_map: 2048,
     light_shadows: true,
+    transit_particles: 384,
 };
 
 const ULTRA: RenderBudget = RenderBudget {
     contact_shade: ContactShade::High,
     sun_shadow_map: 4096,
+    transit_particles: 768,
     ..HIGH
 };
 
@@ -57,6 +62,7 @@ const MEDIUM: RenderBudget = RenderBudget {
     render_scale: 0.85,
     contact_shade: ContactShade::Off,
     light_shadows: false,
+    transit_particles: 192,
     ..HIGH
 };
 
@@ -66,6 +72,7 @@ const LOW: RenderBudget = RenderBudget {
     contact_shade: ContactShade::Off,
     sun_shadow_map: 1024,
     light_shadows: false,
+    transit_particles: 96,
 };
 
 impl Detail {

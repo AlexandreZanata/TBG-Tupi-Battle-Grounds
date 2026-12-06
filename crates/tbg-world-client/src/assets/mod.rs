@@ -15,8 +15,9 @@ use bevy::prelude::*;
 pub use catalog::{AssetCatalog, CatalogState};
 pub use instance::{
     ARTICULATED_JOINTS, AimBones, AnimalChain, AnimationBinding, AnimationRequest,
-    ArticulatedJoint, ArticulatedJoints, AssetInstance, AttachedTo, AttachmentPose, FallbackReason,
-    HandBones, InstanceState, InstanceSurfaces, ResolvedSockets, SurfaceStyle, digit_joint_names,
+    ArticulatedJoint, ArticulatedJoints, AssetInstance, AttachedTo, AttachmentPose,
+    DisplacedSurface, FallbackReason, HandBones, InstanceState, InstanceSurfaces, ResolvedSockets,
+    SurfaceStyle, digit_joint_names,
 };
 pub use registry::{AssetEntry, AssetId, AssetType, Registry, RegistryError};
 

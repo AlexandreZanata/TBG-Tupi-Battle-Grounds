@@ -14,7 +14,8 @@ use super::sidecar::{LODS, Sidecar};
 use super::wear::{Attire, joint_region};
 use super::{AppearanceLook, BodyMetrics};
 use crate::assets::{
-    AimBones, AnimationBinding, AssetInstance, AttachedTo, InstanceState, ResolvedSockets,
+    AimBones, AnimationBinding, AssetInstance, AttachedTo, DisplacedSurface, InstanceState,
+    ResolvedSockets,
 };
 
 /// On a look's root once its body meshes and skin material are in place.
@@ -133,6 +134,7 @@ pub(super) fn dress_bodies(
         (
             &Mesh3d,
             Option<&MeshMaterial3d<StandardMaterial>>,
+            Option<&DisplacedSurface>,
             Option<&CanonicalBody>,
             &SkinnedMesh,
         ),
@@ -154,14 +156,19 @@ pub(super) fn dress_bodies(
             .hidden_mask(&|id| sidecar.modules.contains_key(id));
         let mut displacements: [Option<Displacement>; LODS] = Default::default();
         for entity in children.iter_descendants(look.scene) {
-            let Ok((mesh, material, canonical, skin)) = bodies.get(entity) else {
+            let Ok((mesh, material, parked, canonical, skin)) = bodies.get(entity) else {
                 continue;
             };
-            // A body dressed before bakes from what it was published as, not its last look.
+            // A body dressed before bakes from what it was published as, not its last look. One
+            // whose published material an effect stands in for (ADR-0061) is dressed from the
+            // parked handle, so a body that arrives through a gateway still gets its skin.
+            let published = material
+                .map(|material| &material.0)
+                .or(parked.map(|parked| &parked.0));
             let canonical = canonical.cloned().or_else(|| {
-                material.map(|material| CanonicalBody {
+                published.map(|material| CanonicalBody {
                     mesh: mesh.0.clone(),
-                    material: material.0.clone(),
+                    material: material.clone(),
                 })
             });
             let Some(canonical) = canonical else {
@@ -197,7 +204,7 @@ pub(super) fn dress_bodies(
             commands
                 .entity(entity)
                 .insert((Mesh3d(baked), MeshMaterial3d(skin), canonical))
-                .remove::<MeshMaterial3d<StandardMaterial>>();
+                .remove::<(MeshMaterial3d<StandardMaterial>, DisplacedSurface)>();
         }
         commands.entity(root).insert(BodyDressed);
     }

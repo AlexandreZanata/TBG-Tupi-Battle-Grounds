@@ -30,11 +30,16 @@ pub(in crate::game) fn update(
     orders: Res<Orders>,
     stable: Res<crate::game::stable::StableUiState>,
     session: Option<Res<crate::game::Session>>,
+    crossings: crate::game::transit::Crossings,
     mut scene: ResMut<RegionScene>,
     mut targets: Query<&mut AvatarTarget>,
     mut mount_styles: Query<&mut crate::game::riders::MountStyleTarget>,
     mut visible: Local<Vec<(u64, u64)>>,
 ) {
+    // ADR-0061: the traveller is still dissolving in the region being left.
+    if crossings.holds_scene() {
+        return;
+    }
     if scene.region != frame.region_id {
         scene.region = frame.region_id;
         clear_avatars(&mut commands, &mut scene);
@@ -54,6 +59,16 @@ pub(in crate::game) fn update(
     avatars.retain(|key, avatar| {
         let stays = visible.binary_search(key).is_ok();
         if !stays {
+            // A bystander who steps into a gateway's trigger dissolves where they stood (ADR-0061).
+            if avatar.traveller
+                && !avatar.local
+                && targets
+                    .get(avatar.entity)
+                    .is_ok_and(|last| crossings.left_by_gateway(last.position.xz()))
+            {
+                crate::game::transit::depart(&mut commands, avatar.entity, frame.region_id);
+                return false;
+            }
             let parked = pool.entry(avatar.asset.clone()).or_default();
             if !avatar.poolable || avatar.local || parked.len() >= POOL_PER_ASSET {
                 commands.entity(avatar.entity).despawn();
@@ -194,6 +209,8 @@ pub(in crate::game) fn update(
         let Some(asset_name) = asset_name else {
             continue;
         };
+        // A model swapped for another under the same lifetime is not a new arrival.
+        let known = scene.avatars.contains_key(&key);
         if let Some(avatar) = scene.avatars.get(&key) {
             // An Evolution keeps the same model and grows it in place.
             if avatar.asset.as_str() == asset_name && avatar.local == entity.local {
@@ -250,8 +267,15 @@ pub(in crate::game) fn update(
                 MeshMaterial3d(assets.local_marker_material.clone()),
                 Transform::from_xyz(0.0, 0.02, 0.0)
                     .with_rotation(Quat::from_rotation_x(-FRAC_PI_2)),
+                // The ring marks the explorer's place; it is not part of the traveller's body.
+                crate::game::transit::Untouched,
                 ChildOf(root),
             ));
+        }
+        // ADR-0061: a remote traveller set down on an arrival pad condenses out of light.
+        let traveller = on_foot || ridden;
+        if traveller && !entity.local && !known && crossings.came_by_gateway(target.position.xz()) {
+            crate::game::transit::arrive(&mut commands, root);
         }
         scene.avatars.insert(
             key,
@@ -260,6 +284,7 @@ pub(in crate::game) fn update(
                 asset,
                 local: entity.local,
                 poolable,
+                traveller,
             },
         );
     }

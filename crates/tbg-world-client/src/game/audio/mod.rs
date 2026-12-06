@@ -10,6 +10,7 @@ mod interface_events;
 pub(crate) mod launcher_audio;
 pub mod mixer;
 mod moment_events;
+mod portal;
 pub mod profile;
 mod sink;
 pub mod triggers;

@@ -2,7 +2,7 @@
 
 mod binding;
 pub(super) mod material;
-pub use material::{InstanceSurfaces, SurfaceStyle};
+pub use material::{DisplacedSurface, InstanceSurfaces, SurfaceStyle};
 
 use std::collections::BTreeMap;
 use std::time::Duration;
