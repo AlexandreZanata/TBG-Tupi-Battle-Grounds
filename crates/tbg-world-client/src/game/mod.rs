@@ -625,6 +625,8 @@ pub fn run(
             scene::web_sharpening::WorldSharpening,
         >::default(),
     );
+    #[cfg(not(target_arch = "wasm32"))]
+    crate::schedule_executor::install(&mut app);
     app.run();
     Ok(())
 }
