@@ -169,6 +169,7 @@ async fn serve(mut socket: UnixStream, state: Arc<Ingress>) -> io::Result<()> {
     let request = timeout(HANDSHAKE_TIMEOUT, edge_wire::read_request(&mut socket))
         .await
         .map_err(|_| io::ErrorKind::TimedOut)??;
+    let player_identities = matches!(request, ToRuntime::OpenWithPlayerIdentities { .. });
     let bootstrap = match request {
         ToRuntime::Status => {
             use crate::runtime::cutover::AuthorityStatus as Status;
@@ -199,7 +200,7 @@ async fn serve(mut socket: UnixStream, state: Arc<Ingress>) -> io::Result<()> {
             )
             .await;
         }
-        ToRuntime::Open { ip, hello } => {
+        ToRuntime::Open { ip, hello } | ToRuntime::OpenWithPlayerIdentities { ip, hello } => {
             if state.admission == Admission::Closed
                 || !state
                     .ip_attempts
@@ -208,7 +209,7 @@ async fn serve(mut socket: UnixStream, state: Arc<Ingress>) -> io::Result<()> {
             {
                 Err(1)
             } else {
-                open(&state, &hello).await
+                open(&state, &hello, player_identities).await
             }
         }
         ToRuntime::Resume { ticket, generation } => resume(&state, ticket, generation).await,
@@ -263,7 +264,7 @@ async fn serve(mut socket: UnixStream, state: Arc<Ingress>) -> io::Result<()> {
     }
     Ok(())
 }
-async fn open(state: &Ingress, hello: &[u8]) -> Result<Binding, u8> {
+async fn open(state: &Ingress, hello: &[u8], player_identities: bool) -> Result<Binding, u8> {
     let _pending = state.pending.clone().try_acquire_owned().map_err(|_| 3)?;
     let hello = decode_hello(hello, &state.world.catalog_digest()).map_err(|e| {
         if e == WireError::CatalogMismatch || e == WireError::Version {
@@ -291,7 +292,7 @@ async fn open(state: &Ingress, hello: &[u8]) -> Result<Binding, u8> {
     let peer = Peer { ticket, credential };
     let session = state
         .world
-        .attach_with_peer(auth, Some(peer))
+        .attach_with_peer(auth, Some(peer), player_identities)
         .await
         .map_err(|_| 3)?;
     Ok(Binding {

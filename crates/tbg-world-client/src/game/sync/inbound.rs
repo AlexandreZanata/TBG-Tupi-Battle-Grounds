@@ -40,6 +40,7 @@ impl ClientSync {
         self.workshop = None;
         self.gear = None;
         self.wanted = None;
+        self.player_identities = None;
         self.pending_moves.clear();
         self.last_sample_step = None;
         self.motion = None;

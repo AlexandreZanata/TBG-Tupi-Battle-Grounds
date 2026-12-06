@@ -162,6 +162,8 @@ fn secure(response: &mut Response) {
 #[derive(Debug)]
 pub(super) enum Failure {
     Invalid,
+    Identity(tbg_world_core::PlayerIdentityError),
+    PlayerIdTaken,
     Denied,
     Rate,
     Unavailable,
@@ -170,6 +172,13 @@ impl IntoResponse for Failure {
     fn into_response(self) -> Response {
         let (status, message) = match self {
             Self::Invalid => (StatusCode::BAD_REQUEST, "invalid"),
+            Self::Identity(tbg_world_core::PlayerIdentityError::DisplayName) => {
+                (StatusCode::BAD_REQUEST, "invalid_display_name")
+            }
+            Self::Identity(tbg_world_core::PlayerIdentityError::PlayerId) => {
+                (StatusCode::BAD_REQUEST, "invalid_player_id")
+            }
+            Self::PlayerIdTaken => (StatusCode::CONFLICT, "player_id_taken"),
             Self::Denied => (StatusCode::UNAUTHORIZED, "denied"),
             Self::Rate => (StatusCode::TOO_MANY_REQUESTS, "rate"),
             Self::Unavailable => (StatusCode::SERVICE_UNAVAILABLE, "unavailable"),
@@ -268,7 +277,13 @@ async fn handle(
     // A disconnect after committing a logout must still fence the matching game socket.
     tokio::spawn(async move {
         let _permit = permit;
-        flows::submit(&transport.state.accounts, &transport.state.database, form).await
+        flows::submit(
+            &transport.state.accounts,
+            &transport.state.database,
+            &transport.state.world,
+            form,
+        )
+        .await
     })
     .await
     .map_err(|_| Failure::Unavailable)?

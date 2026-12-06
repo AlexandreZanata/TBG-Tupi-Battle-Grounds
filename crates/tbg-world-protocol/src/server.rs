@@ -37,6 +37,8 @@ pub(crate) const APPEARANCE: u8 = 0x93;
 /// ADR-0052 wire 1.24: the public ranch stock board and the buyer's private result.
 pub(crate) const RANCH_BOARD: u8 = 0x95;
 pub(crate) const RANCH: u8 = 0x96;
+/// Wire 1.25: public player names, sent only when the WebSocket explicitly opts in.
+pub(crate) const PLAYER_IDENTITIES: u8 = 0x97;
 pub(crate) const STABLE: u8 = 0x8b;
 const MIN_ROW_LEN: usize = 11;
 const MAX_HP: u16 = 10_000;
@@ -69,6 +71,8 @@ pub enum ServerMsg {
     /// The ranch's public stock (1.24, ADR-0052).
     RanchBoard(crate::RanchBoard),
     Ranch(crate::RanchView),
+    /// Public names of the players in the recipient's area (1.25, opt-in).
+    PlayerIdentities(crate::PlayerIdentities),
 }
 
 /// The recipe behind an `APPEARANCE_CUSTOM` row, for the entity its snapshot rows name.
@@ -358,6 +362,7 @@ pub fn encode_server(message: &ServerMsg) -> Result<Vec<u8>, WireError> {
         ServerMsg::Gear(_) => (GEAR, crate::MAX_SERVER_FRAME),
         ServerMsg::Life(_) => (LIFE, crate::MAX_SERVER_FRAME),
         ServerMsg::Wanted(_) => (WANTED, crate::MAX_SERVER_FRAME),
+        ServerMsg::PlayerIdentities(_) => (PLAYER_IDENTITIES, crate::MAX_SERVER_FRAME),
         ServerMsg::Forage(_) => (FORAGE, MAX_SNAPSHOT_FRAME),
         ServerMsg::Stable(_) => (STABLE, MAX_CONTROL_FRAME),
         ServerMsg::FarmNotice(_) => (FARM_NOTICE, MAX_CONTROL_FRAME),
@@ -388,6 +393,7 @@ pub fn encode_server(message: &ServerMsg) -> Result<Vec<u8>, WireError> {
         ServerMsg::Gear(view) => view.encode(&mut writer)?,
         ServerMsg::Life(view) => view.encode(&mut writer)?,
         ServerMsg::Wanted(view) => view.encode(&mut writer)?,
+        ServerMsg::PlayerIdentities(view) => view.encode(&mut writer)?,
         ServerMsg::Forage(view) => view.encode(&mut writer)?,
         ServerMsg::Stable(view) => view.encode(&mut writer)?,
         ServerMsg::FarmNotice(notice) => writer.append(notice)?,
@@ -452,6 +458,9 @@ pub(crate) fn decode_frame(
         GEAR => ServerMsg::Gear(crate::GearView::decode(&mut reader)?),
         LIFE => ServerMsg::Life(crate::LifeView::decode(&mut reader)?),
         WANTED => ServerMsg::Wanted(crate::WantedView::decode(&mut reader)?),
+        PLAYER_IDENTITIES => {
+            ServerMsg::PlayerIdentities(crate::PlayerIdentities::decode(&mut reader)?)
+        }
         FORAGE => ServerMsg::Forage(crate::ForageView::decode(&mut reader)?),
         STABLE => ServerMsg::Stable(crate::StableView::decode(&mut reader)?),
         FARM_NOTICE => ServerMsg::FarmNotice(reader.take()?),
@@ -487,6 +496,7 @@ impl ServerMsg {
             Self::Gear(view) => view.validate(),
             Self::Life(view) => view.validate(),
             Self::Wanted(view) => view.validate(),
+            Self::PlayerIdentities(view) => view.validate(),
             Self::Stable(view) => view.validate(),
             Self::FarmNotice(v) => ((1..=3).contains(&v.farmer)
                 && v.result <= 5

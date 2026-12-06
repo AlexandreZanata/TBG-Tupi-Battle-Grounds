@@ -49,6 +49,7 @@ use types::{EntityKey, PendingMove, SyncError, VIEW_DEADLINE};
 pub(super) struct ClientSync {
     status: ClientStatus,
     view: ClientView,
+    player_identities: Option<std::sync::Arc<tbg_world_protocol::PlayerIdentities>>,
     sequence: ClientSequence,
     last_receipt: u64,
     resolved_by_view: u64,
@@ -125,6 +126,7 @@ impl ClientSync {
         Self {
             status: ClientStatus::Connecting,
             view: ClientView::default(),
+            player_identities: None,
             sequence: ClientSequence::new(),
             last_receipt: 0,
             resolved_by_view: 0,
@@ -225,6 +227,15 @@ impl ClientSync {
             ServerMsg::Welcome(_) => return Err(SyncError::UnexpectedControl),
             ServerMsg::RegionBegin(begin) => self.begin(catalog, begin, now)?,
             ServerMsg::Snapshot(snapshot) => self.snapshot(catalog, snapshot, now),
+            ServerMsg::PlayerIdentities(identities) => {
+                if self
+                    .view
+                    .region()
+                    .is_some_and(|region| region.region_epoch == identities.epoch)
+                {
+                    self.player_identities = Some(std::sync::Arc::new(identities));
+                }
+            }
             ServerMsg::IntentResult(result) => self.receipt(catalog, result, now)?,
             ServerMsg::TransferNotice(notice) => self.passage_notice(catalog, notice, now)?,
             ServerMsg::Forage(mut view) => {
@@ -557,6 +568,7 @@ impl ClientSync {
             region_id: region.and_then(|begin| RegionId::new(begin.region_id)),
             epoch: region.map_or(0, |begin| begin.region_epoch),
             entities,
+            player_identities: self.player_identities.clone(),
             status: self.status,
             server_tick: self.server_tick,
             interpolation_underrun: matches!(self.status, ClientStatus::Active)

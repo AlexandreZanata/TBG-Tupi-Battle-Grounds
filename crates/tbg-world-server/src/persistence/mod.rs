@@ -37,6 +37,7 @@ use tokio_postgres::error::SqlState;
 
 pub use checkpoint::Checkpoint;
 pub use config::{DatabaseConfig, DatabasePurpose};
+pub(crate) use identity::VersionedIdentity;
 pub use identity::{AuthenticatedCharacter, CredentialDigest, StoredCharacter, credential_digest};
 pub use reward::{RewardReceipt, RewardRequest, Wallet};
 pub use transfer::{TransferDecision, TransferReceipt, TransferRequest};

@@ -176,7 +176,11 @@ async fn connect(endpoint: &str, deadline: Instant) -> Result<Socket, CloseCause
         .max_message_size(Some(MAX_SERVER_FRAME));
     timeout_at(
         deadline,
-        connect_async_with_config(endpoint, Some(config), true),
+        connect_async_with_config(
+            format!("{endpoint}?{}", tbg_world_protocol::PLAYER_IDENTITY_QUERY),
+            Some(config),
+            true,
+        ),
     )
     .await
     .map_err(|_| CloseCause::TimedOut)?

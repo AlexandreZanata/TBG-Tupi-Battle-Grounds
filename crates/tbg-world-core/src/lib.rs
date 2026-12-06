@@ -14,6 +14,7 @@ pub const NO_WEAPON: u8 = u8::MAX;
 mod identity;
 mod movement;
 pub mod navigation;
+mod player_identity;
 mod region;
 mod rider_aim;
 mod rng;
@@ -42,6 +43,7 @@ pub use movement::{
     Direction, Facing, MovePose, MoveProfile, Position, TICK_DURATION_MS, TICKS_PER_SECOND,
     step_movement, step_movement_with,
 };
+pub use player_identity::{PlayerIdentity, PlayerIdentityError, suggest_player_id};
 pub use region::{
     AGGRESSION_TICKS, BANDIT_CAP_TICKS, BANDIT_KILL_TICKS, BANDIT_TICKS, INITIATOR_TAG_TICKS,
     OUTSIDER_TICKS, Reputation, Standing,

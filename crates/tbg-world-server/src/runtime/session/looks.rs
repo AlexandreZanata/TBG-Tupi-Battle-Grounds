@@ -10,7 +10,7 @@ use tokio::sync::Semaphore;
 use tokio::time::Instant;
 
 use super::{SessionState, reserve};
-use crate::persistence::accounts::StoredIdentity;
+use crate::persistence::{VersionedIdentity, accounts::StoredIdentity};
 
 /// GAME-DESIGN (Proposed, ADR-0047): appearance notices one session receives per tick.
 pub(super) const MAX_APPEARANCE_NOTICES: usize = 8;
@@ -19,11 +19,13 @@ pub(super) const MAX_APPEARANCE_NOTICES: usize = 8;
 /// the age of the last sighting.
 const MAX_REMEMBERED_LOOKS: usize = 512;
 
-/// What a projected row shows and, for a custom look, the recipe behind its ordinal.
-#[derive(Clone, Copy, Debug)]
+/// What a projected row shows, the recipe behind a custom look's ordinal, and the public name.
+#[derive(Clone, Debug)]
 pub(in crate::runtime) struct Look {
     pub(in crate::runtime) wire: u8,
     pub(in crate::runtime) custom: Option<StoredIdentity>,
+    /// Wire 1.25: the public name and ID, shown to connections that opted in.
+    pub(in crate::runtime) public: Option<Arc<VersionedIdentity>>,
 }
 
 /// The looks this connection holds. The client keeps the same book for one region epoch,

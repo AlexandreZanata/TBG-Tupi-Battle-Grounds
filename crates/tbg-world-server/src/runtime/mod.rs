@@ -34,8 +34,8 @@ use reward::PendingReward;
 pub use session::{CloseReason, Reliable, Session, SubmitError};
 use session::{Operation, QueuedInput, SessionState};
 use tbg_world_core::{
-    CharacterId, ClientSeq, ControlLease, EncounterEvent, EntityHandle, PassageEntry, Position,
-    RegionId, TICK_DURATION_MS, WorldError, WorldState, content::Catalog,
+    CharacterId, ClientSeq, ControlLease, EncounterEvent, EntityHandle, PassageEntry,
+    PlayerIdentity, Position, RegionId, TICK_DURATION_MS, WorldError, WorldState, content::Catalog,
 };
 use tbg_world_protocol::ResultCode;
 use tokio::sync::{OwnedSemaphorePermit, mpsc, oneshot, watch};
@@ -43,7 +43,9 @@ use tokio::task::JoinHandle;
 use tokio::time::Instant;
 
 use crate::metrics::{ContactTotals, StepTiming};
-use crate::persistence::{AuthenticatedCharacter, Database, StoredCharacter, Wallet};
+use crate::persistence::{
+    AuthenticatedCharacter, Database, StoredCharacter, VersionedIdentity, Wallet,
+};
 
 pub(super) const STEP: Duration = Duration::from_millis(TICK_DURATION_MS as u64);
 pub(super) const ADMISSIONS: usize = 16;
@@ -170,6 +172,7 @@ pub struct WorldHandle {
     hot: mpsc::Sender<cutover::Request>,
     digest: [u8; 32],
     admissions: mpsc::Sender<Admission>,
+    identities: mpsc::Sender<(CharacterId, VersionedIdentity)>,
     shutdown: watch::Sender<bool>,
     pub(crate) health: watch::Receiver<RuntimeHealth>,
     gate: Arc<AdmissionGate>,
@@ -185,6 +188,7 @@ impl WorldHandle {
     ) -> Option<(Self, JoinHandle<DrainReport>)> {
         let (hot_requests, hot_receiver) = mpsc::channel(32);
         let (admissions, admission_rx) = mpsc::channel(ADMISSIONS);
+        let (identities, identity_rx) = mpsc::channel(ADMISSIONS);
         let (ingress, input_rx) = mpsc::channel(INPUTS);
         let (shutdown, shutdown_rx) = watch::channel(false);
         let digest = world.catalog_digest();
@@ -219,6 +223,7 @@ impl WorldHandle {
             ranch: Default::default(),
             gate: Arc::clone(&gate),
             admissions: admission_rx,
+            identities: identity_rx,
             ingress,
             input_rx,
             pending: VecDeque::new(),
@@ -236,6 +241,7 @@ impl WorldHandle {
             hot: hot_requests,
             digest,
             admissions,
+            identities,
             shutdown,
             health,
             gate,
@@ -263,13 +269,34 @@ impl WorldHandle {
         &self,
         authenticated: AuthenticatedCharacter,
     ) -> Result<Session, AdmitError> {
-        self.attach_with_peer(authenticated, None).await
+        self.attach_with_peer(authenticated, None, false).await
+    }
+
+    pub(crate) async fn update_player_identity(
+        &self,
+        character: CharacterId,
+        identity: PlayerIdentity,
+        revision: u64,
+    ) {
+        // The write is already durable. Reattachment reloads it if the owner is shutting down.
+        let _ = tokio::time::timeout(
+            Duration::from_secs(1),
+            self.identities.send((
+                character,
+                VersionedIdentity {
+                    profile: identity,
+                    revision,
+                },
+            )),
+        )
+        .await;
     }
 
     pub(crate) async fn attach_with_peer(
         &self,
         authenticated: AuthenticatedCharacter,
         peer: Option<cutover::Peer>,
+        wants_player_identities: bool,
     ) -> Result<Session, AdmitError> {
         if !self.gate.accepting() {
             return Err(AdmitError::Busy);
@@ -303,6 +330,8 @@ impl WorldHandle {
                 carriage_revision: authenticated.carriage_revision,
                 appearance: authenticated.appearance,
                 identity: authenticated.identity,
+                public_identity: authenticated.public_identity,
+                wants_player_identities,
                 account_session: authenticated.account_session,
                 wallet: authenticated.wallet,
                 expires_at,
@@ -321,6 +350,8 @@ pub(super) struct Admission {
     pub appearance: u8,
     /// ADR-0047: the permanent custom look, if the explorer has one.
     pub(super) identity: Option<crate::persistence::accounts::StoredIdentity>,
+    pub(super) public_identity: Option<VersionedIdentity>,
+    pub(super) wants_player_identities: bool,
     pub account_session: Option<[u8; 32]>,
     pub(super) stored: StoredCharacter,
     /// ADR-0031: experience of the mounts other than the starter.
@@ -343,6 +374,7 @@ pub(super) struct Admission {
 
 pub(super) struct Resident {
     appearance: appearance::AppearanceState,
+    public_identity: Option<Arc<VersionedIdentity>>,
     farm: Option<farmers::Pending>,
     vault: Option<vault::Pending>,
     market: Option<market::Pending>,
@@ -370,6 +402,18 @@ pub(super) struct Resident {
     pub(super) life: life_service::LifeState,
 }
 
+impl Resident {
+    fn update_player_identity(&mut self, identity: VersionedIdentity) {
+        if self
+            .public_identity
+            .as_ref()
+            .is_none_or(|current| current.revision < identity.revision)
+        {
+            self.public_identity = Some(Arc::new(identity));
+        }
+    }
+}
+
 pub(super) struct Staged {
     pub(super) input: QueuedInput,
     pub(super) operation: Operation,
@@ -391,6 +435,7 @@ pub(super) struct Owner {
     ranch: ranch::BoardState,
     pub(super) gate: Arc<AdmissionGate>,
     pub(super) admissions: mpsc::Receiver<Admission>,
+    identities: mpsc::Receiver<(CharacterId, VersionedIdentity)>,
     pub(super) ingress: mpsc::Sender<QueuedInput>,
     pub(super) input_rx: mpsc::Receiver<QueuedInput>,
     pub(super) pending: VecDeque<QueuedInput>,
