@@ -87,7 +87,8 @@ pub(super) fn plant(
         if target.distance_squared(tip) < 0.000_001 {
             continue;
         }
-        let (joint, end) = solve_two_bone_positions(a.translation(), target, first, l1, l2);
+        let pole = anatomical_pole(a.translation(), b.translation(), tip, state.yaw, i < 2);
+        let (joint, end) = solve_two_bone_positions(a.translation(), target, pole, l1, l2);
         let upper_delta = Quat::from_rotation_arc(
             first / l1,
             (joint - a.translation()).normalize_or(first / l1),
@@ -100,8 +101,77 @@ pub(super) fn plant(
     }
 }
 
+/// Bend direction orthogonal to the current animated chord `root -> tip`.
+///
+/// Passing the raw upper-segment vector as the two-bone pole hint degrades near collinearity
+/// whenever the ground target crosses the animated shin/forearm line, amplifying small lateral
+/// offsets into an unnatural sideways knee/ankle snap. Orthogonalizing against the current chord
+/// keeps the pole perpendicular to the reach axis and falls back deterministically to the mount's
+/// sagittal plane when the lower limb approaches full extension.
+fn anatomical_pole(root: Vec3, mid: Vec3, tip: Vec3, yaw: f32, hind: bool) -> Vec3 {
+    let first = mid - root;
+    let chord = (tip - root).normalize_or_zero();
+    let bend = if chord.length_squared() > 0.5 {
+        first - chord * first.dot(chord)
+    } else {
+        Vec3::ZERO
+    };
+    if bend.length_squared() > 1e-4 {
+        bend.normalize()
+    } else {
+        // Nearly straight lower limb: hind ankles bend backward (-forward), fore wrists forward.
+        let forward = Quat::from_rotation_y(yaw) * Vec3::Z;
+        if hind { -forward } else { forward }
+    }
+}
+
 pub(super) fn rotate_in_world(bone: Entity, parent: Quat, delta: Quat, frames: &mut BoneFrames) {
     if let Some(local) = frames.local_mut(bone) {
         local.rotation = (parent.inverse() * delta * parent * local.rotation).normalize();
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn anatomical_pole_stays_in_sagittal_plane_when_target_crosses_upper_segment() {
+        // Digitigrade hind shin -> foot -> toe facing +Z with a slight 1.5 cm lateral rest offset.
+        let root = Vec3::new(0.18, 0.70, 0.06);
+        let mid = Vec3::new(0.165, 0.28, -0.34);
+        let tip = Vec3::new(0.16, 0.05, -0.22);
+        let l1 = root.distance(mid);
+        let l2 = mid.distance(tip);
+
+        // Ground contact sits directly along the upper-segment direction from `root`,
+        // where raw `first` as pole hint collapses toward lateral noise.
+        let target = root + (mid - root).normalize() * (l1 + l2 * 0.72);
+        let pole = anatomical_pole(root, mid, tip, 0.0, true);
+        let (joint, _) = solve_two_bone_positions(root, target, pole, l1, l2);
+
+        // Joint must remain backward (-Z) and within 3 cm laterally of the root-target chord.
+        assert!(
+            joint.z < root.z,
+            "hind ankle must flex backward, got {joint:?}"
+        );
+        assert!(
+            (joint.x - root.x).abs() < 0.03,
+            "hind ankle must not snap sideways: root.x={}, joint.x={}",
+            root.x,
+            joint.x
+        );
+    }
+
+    #[test]
+    fn straight_lower_limb_uses_deterministic_sagittal_fallback() {
+        let root = Vec3::new(0.15, 0.70, 0.0);
+        let mid = Vec3::new(0.15, 0.35, 0.0);
+        let tip = Vec3::new(0.15, 0.0, 0.0);
+
+        let hind = anatomical_pole(root, mid, tip, 0.0, true);
+        let fore = anatomical_pole(root, mid, tip, 0.0, false);
+        assert!((hind - Vec3::NEG_Z).length() < 1e-5);
+        assert!((fore - Vec3::Z).length() < 1e-5);
     }
 }

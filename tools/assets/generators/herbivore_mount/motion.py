@@ -58,7 +58,7 @@ class MountLibrary(paleo_motion.Library):
         self.strikes[clip](self, pose, index, self.contact[clip])
         bpy.context.view_layer.update()
         for limb, side in self.limbs:
-            pose.leg(limb, side, Vector(), 0.0, 0.0)
+            pose.leg(limb, side, Vector(), 0.0, 0.0, max_lateral_deg=self.max_lateral_deg(limb))
 
 
 def bake(armature, rest, library):

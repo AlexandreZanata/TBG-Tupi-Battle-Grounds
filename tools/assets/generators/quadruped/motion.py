@@ -11,7 +11,9 @@ from math import pi, radians, sin, sqrt
 import bpy
 from mathutils import Quaternion, Vector
 
-from generators import gait
+from generators import gait, limb_ik
+
+_DEFAULT_LATERAL = object()
 
 FPS = 30
 ACROSS = Vector((1.0, 0.0, 0.0))  # +rotation pitches a forward-pointing bone down
@@ -62,28 +64,30 @@ class Pose:
     def hip(self, limb, side):
         return self.bones[f"{self.segments[limb][0]}_{side}"].head.copy()
 
-    def leg(self, limb, side, ball_offset, sole, toes, *, stable_plane=False):
+    def leg(self, limb, side, ball_offset, sole, toes, *, stable_plane=True, max_lateral_deg=_DEFAULT_LATERAL):
         """Plant the ball at rest + offset; pitch the sole and toes in degrees."""
+        del stable_plane  # Every limb now solves on a stable orthogonal anatomical bend plane.
         upper, lower, foot, toe = (self.bones[f"{name}_{side}"] for name in self.segments[limb])
         hip_rest, knee_rest = (Vector(point) for point in self.rest[upper.name])
         ankle_rest, ball_rest = (Vector(point) for point in self.rest[foot.name])
         ball = ball_rest + ball_offset
         ankle = ball + Quaternion(ACROSS, radians(sole)) @ (ankle_rest - ball_rest)
         hip = upper.head.copy()
-        first, second = (knee_rest - hip_rest).length, (ankle_rest - knee_rest).length
-        reach = ankle - hip
-        direction = reach.normalized()
-        distance = min(first + second - 1e-4, max(abs(first - second) + 1e-4, reach.length))
-        pole = knee_rest - hip_rest
-        if stable_plane:
-            # The armored limbs pass through the resting upper-bone direction during travel.
-            # Transport the resting bend plane rather than letting the knee flip over its reach.
-            rest_axis = (ankle_rest - hip_rest).normalized()
-            pole -= rest_axis * pole.dot(rest_axis)
-        bend = (pole - direction * pole.dot(direction)).normalized()
-        along = (first * first - second * second + distance * distance) / (2 * distance)
-        knee = hip + direction * along + bend * sqrt(max(0.0, first * first - along * along))
-        ankle = hip + direction * distance
+        if max_lateral_deg is _DEFAULT_LATERAL:
+            max_lateral_deg = 4.0 if limb == "hind" else 5.0
+        parent_rot = upper.parent.matrix.to_quaternion()
+        parent_tilt = limb_ik.parent_tilt_quat(parent_rot, upper.parent.bone.matrix_local.to_quaternion())
+        knee_pt, ankle_pt = limb_ik.solve_two_bone(
+            hip,
+            ankle,
+            hip_rest,
+            knee_rest,
+            ankle_rest,
+            max_lateral_deg=max_lateral_deg,
+            parent_tilt=parent_tilt,
+        )
+        knee = Vector(knee_pt)
+        ankle = Vector(ankle_pt)
         ball = ankle - Quaternion(ACROSS, radians(sole)) @ (ankle_rest - ball_rest)
 
         def aim(bone, old, new):

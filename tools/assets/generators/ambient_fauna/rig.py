@@ -7,10 +7,12 @@ entity. Each clip is sampled at the species' key rate into its own action and
 NLA strip, so the glTF exporter writes one animation per clip.
 """
 
-from math import radians, sqrt
+from math import radians
 
 import bpy
 from mathutils import Quaternion, Vector
+
+from generators import limb_ik
 
 ACROSS = Vector((1.0, 0.0, 0.0))  # +turn pitches a forward-pointing bone down
 UP = Vector((0.0, 0.0, 1.0))  # +turn yaws a forward-pointing bone toward the animal's left
@@ -85,36 +87,40 @@ class Pose:
         rest = bone.parent.bone.matrix_local.to_quaternion().inverted() @ bone.bone.matrix_local.to_quaternion()
         bone.rotation_quaternion = (parent_rotation @ rest).inverted() @ wanted
 
-    def two_bone(self, upper, lower, target, pole=None):
+    def two_bone(self, upper, lower, target, pole=None, *, max_lateral_deg=None):
         """Aim `upper` and `lower` so the end of `lower` reaches `target` (armature space).
 
-        The bend stays in the plane of the rest pose (or of `pole`). Returns the
-        world rotation of `lower` so a child can be set after it.
+        The bend stays in the orthogonal anatomical plane of the rest pose (or
+        of `pole`). Returns the world rotation of `lower` so a child can be set
+        after it.
         """
         bpy.context.view_layer.update()
         up_bone, low_bone = self.bones[upper], self.bones[lower]
         hip_rest, knee_rest = (Vector(p) for p in self.rest[upper])
         _, ankle_rest = (Vector(p) for p in self.rest[lower])
         hip = up_bone.head.copy()
-        first, second = (knee_rest - hip_rest).length, (ankle_rest - knee_rest).length
-        reach = Vector(target) - hip
-        direction = reach.normalized()
-        distance = min(first + second - 1e-5, max(abs(first - second) + 1e-5, reach.length))
-        bend_hint = Vector(pole) if pole is not None else knee_rest - hip_rest
-        bend = bend_hint - direction * bend_hint.dot(direction)
-        if bend.length < 1e-9:
-            bend = (knee_rest - hip_rest) - direction * (knee_rest - hip_rest).dot(direction)
-        bend.normalize()
-        along = (first * first - second * second + distance * distance) / (2 * distance)
-        knee = hip + direction * along + bend * sqrt(max(0.0, first * first - along * along))
-        ankle = hip + direction * distance
+        parent_rot = up_bone.parent.matrix.to_quaternion()
+        parent_tilt = limb_ik.parent_tilt_quat(parent_rot, up_bone.parent.bone.matrix_local.to_quaternion())
+        knee_pt, ankle_pt = limb_ik.solve_two_bone(
+            hip,
+            Vector(target),
+            hip_rest,
+            knee_rest,
+            ankle_rest,
+            max_lateral_deg=max_lateral_deg,
+            parent_tilt=parent_tilt,
+            pole_override=pole,
+            eps=1e-5,
+        )
+        knee = Vector(knee_pt)
+        ankle = Vector(ankle_pt)
 
         def aim(bone, old, new):
             return old.rotation_difference(new) @ bone.bone.matrix_local.to_quaternion()
 
         upper_rotation = aim(up_bone, knee_rest - hip_rest, knee - hip)
         lower_rotation = aim(low_bone, ankle_rest - knee_rest, ankle - knee)
-        self._set_world(up_bone, up_bone.parent.matrix.to_quaternion(), upper_rotation)
+        self._set_world(up_bone, parent_rot, upper_rotation)
         self._set_world(low_bone, upper_rotation, lower_rotation)
         return lower_rotation
 

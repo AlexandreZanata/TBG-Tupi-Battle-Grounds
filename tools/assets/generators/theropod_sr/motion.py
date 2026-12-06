@@ -17,7 +17,7 @@ from math import cos, pi, radians, sin, sqrt, tau
 import bpy
 from mathutils import Quaternion, Vector
 
-from generators import gait
+from generators import gait, limb_ik
 from generators.theropod_family import (ATTACK_LOW_CONTACT_FRAME, ATTACK_LOW_FRAMES, BITE_CONTACT_FRAME, CLIP_FRAMES,
                                         RUN_SPEED_MM_PER_S, UPPER_BODY, WALK_SPEED_MM_PER_S)
 
@@ -141,15 +141,19 @@ class Pose:
         ball = ball_rest + ball_offset
         ankle = ball + Quaternion(ACROSS, radians(metatarsus)) @ (ankle_rest - ball_rest)
         hip = thigh.head.copy()
-        upper, lower = (knee_rest - hip_rest).length, (ankle_rest - knee_rest).length
-        reach = ankle - hip
-        direction = reach.normalized()
-        distance = min(upper + lower - 1e-4, max(abs(upper - lower) + 1e-4, reach.length))
-        pole = knee_rest - hip_rest
-        bend = (pole - direction * pole.dot(direction)).normalized()
-        along = (upper * upper - lower * lower + distance * distance) / (2 * distance)
-        knee = hip + direction * along + bend * sqrt(max(0.0, upper * upper - along * along))
-        ankle = hip + direction * distance
+        parent_rot = thigh.parent.matrix.to_quaternion()
+        parent_tilt = limb_ik.parent_tilt_quat(parent_rot, thigh.parent.bone.matrix_local.to_quaternion())
+        knee_pt, ankle_pt = limb_ik.solve_two_bone(
+            hip,
+            ankle,
+            hip_rest,
+            knee_rest,
+            ankle_rest,
+            max_lateral_deg=2.5,
+            parent_tilt=parent_tilt,
+        )
+        knee = Vector(knee_pt)
+        ankle = Vector(ankle_pt)
         ball = ankle - Quaternion(ACROSS, radians(metatarsus)) @ (ankle_rest - ball_rest)
 
         def aim(bone, old, new):
