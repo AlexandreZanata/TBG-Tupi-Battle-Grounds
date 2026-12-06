@@ -948,6 +948,13 @@ TEMPLATES["env_ancestral_gateway_ruin"] = {
     },
 }
 
+# Regional ancestral gateways share the original gateway's anchors exactly; the gateway catalog repeats them per look.
+for _gateway in ("forest_roots", "basin_basalt", "highlands_monolith"):
+    TEMPLATES[f"env_gateway_{_gateway}_v1"] = {
+        **_environment({}),
+        "markers": dict(TEMPLATES["env_ancestral_gateway_ruin"]["markers"]),
+    }
+
 # TITAN01: Colossal sauropod (`Brontosaurus excelsus`) — 39 bones, 18 clips, 4 LODs.
 TEMPLATES[sauropod_colossal_family.TEMPLATE] = {
     "type": "creature",

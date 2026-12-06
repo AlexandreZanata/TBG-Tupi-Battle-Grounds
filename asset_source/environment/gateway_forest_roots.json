@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "id": "gateway_forest_roots",
+  "template": "env_gateway_forest_roots_v1",
+  "seed": 24061,
+  "shape": {},
+  "placeholder": false
+}

@@ -31,6 +31,11 @@ def material(distant):
 
 
 class Model:
+    # Subclasses may publish a different atlas layout with the same surface roles.
+    tiles = TILES
+    grain = ("wood",)
+    rough = ("basalt", "sandstone", "shadow")
+
     def __init__(self, mat, seed, distant):
         self.mat = mat
         self.rng = random.Random(seed)
@@ -46,7 +51,7 @@ class Model:
         me.materials.append(self.mat)
         self.objects.append(ob)
         uv = me.uv_layers.new(name="SurfaceAtlas")
-        row, col = divmod(TILES.index(surface), 2)
+        row, col = divmod(self.tiles.index(surface), 2)
         arr = [v.co for v in me.vertices]
         ranges = [(min(v[i] for v in arr), max(v[i] for v in arr)) for i in range(3)]
         at = self.rng.uniform(0.04, 0.18)
@@ -54,7 +59,7 @@ class Model:
             major = max(range(3), key=lambda i: abs(poly.normal[i]))
             a, b = ((1, 2), (0, 2), (0, 1))[major]
             if (
-                surface == "wood"
+                surface in self.grain
                 and ranges[b][1] - ranges[b][0] > ranges[a][1] - ranges[a][0]
             ):
                 a, b = b, a
@@ -106,7 +111,7 @@ class Model:
             for px, py in xy:
                 jitter = (
                     self.rng.uniform(-0.026, 0.026) * min(w, d, h)
-                    if surface in ("basalt", "sandstone", "shadow")
+                    if surface in self.rough
                     else 0
                 )
                 ring.append(

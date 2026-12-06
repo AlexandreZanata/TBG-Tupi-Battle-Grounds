@@ -11371,6 +11371,330 @@
    }
   ]
  },
+ "environment/gateway_basin_basalt/lod0.glb": {
+  "file": "e647f563727b5a354ccb04b4.png",
+  "recipe": "56a43ab682a138997a502d16a048b7e048407b561f01bdadb74cd097fe8b520d",
+  "textures": [
+   {
+    "height": 1024,
+    "index": 0,
+    "role": "normal",
+    "stamp": 1411921760,
+    "width": 1024
+   },
+   {
+    "height": 1024,
+    "index": 1,
+    "role": "orm",
+    "stamp": 3415075076,
+    "width": 1024
+   },
+   {
+    "height": 1024,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 991235869,
+    "width": 1024
+   }
+  ]
+ },
+ "environment/gateway_basin_basalt/lod1.glb": {
+  "file": "3eb5c3be7cf0eef7c71341f8.png",
+  "recipe": "0be80b88a8a802cf610aeac92b66d53728d0b90220c14a39a92032ab601c3093",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "normal",
+    "stamp": 3218748785,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "orm",
+    "stamp": 95565907,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 459722619,
+    "width": 512
+   }
+  ]
+ },
+ "environment/gateway_basin_basalt/lod2.glb": {
+  "file": "ed9daa669a306172535b402e.png",
+  "recipe": "d6ed2c90245b304b193a29f8f1e784ef7b19f909edf048fee64a2b57dfe66730",
+  "textures": [
+   {
+    "height": 256,
+    "index": 0,
+    "role": "normal",
+    "stamp": 222579573,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 3288390816,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 754924115,
+    "width": 256
+   }
+  ]
+ },
+ "environment/gateway_basin_basalt/lod3.glb": {
+  "file": "e3d9323996418000223894ce.png",
+  "recipe": "dbd4dc930970b1b4d06ca103ef9bc3a583c6ff5f18b8ecc48cb5c588594400e2",
+  "textures": [
+   {
+    "height": 128,
+    "index": 0,
+    "role": "normal",
+    "stamp": 306604285,
+    "width": 128
+   },
+   {
+    "height": 128,
+    "index": 1,
+    "role": "orm",
+    "stamp": 576720317,
+    "width": 128
+   },
+   {
+    "height": 128,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 230139547,
+    "width": 128
+   }
+  ]
+ },
+ "environment/gateway_forest_roots/lod0.glb": {
+  "file": "081aade6107c1a8e67ad90a7.png",
+  "recipe": "0fa6e599aaeecca3b1bf59e0f8f8923aeed8399f49fedb878c44721dfeb02d68",
+  "textures": [
+   {
+    "height": 1024,
+    "index": 0,
+    "role": "normal",
+    "stamp": 456775554,
+    "width": 1024
+   },
+   {
+    "height": 1024,
+    "index": 1,
+    "role": "orm",
+    "stamp": 1727880068,
+    "width": 1024
+   },
+   {
+    "height": 1024,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 2933305576,
+    "width": 1024
+   }
+  ]
+ },
+ "environment/gateway_forest_roots/lod1.glb": {
+  "file": "ff5b72911c4c325c4b18202e.png",
+  "recipe": "25b30df25f999fdc264bd3b14c80c1bd887d0c38af03ed38d0e10fef8c28f570",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "normal",
+    "stamp": 3407256328,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "orm",
+    "stamp": 4276978007,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 1054664149,
+    "width": 512
+   }
+  ]
+ },
+ "environment/gateway_forest_roots/lod2.glb": {
+  "file": "57f6a1f3ecce85516f5c7dfe.png",
+  "recipe": "15fd02b22a2f1dcd5554ac8f8f108ad4aa1366933793e3c0646ecb192f13a6fd",
+  "textures": [
+   {
+    "height": 256,
+    "index": 0,
+    "role": "normal",
+    "stamp": 1929981684,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 4231142822,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 2728493064,
+    "width": 256
+   }
+  ]
+ },
+ "environment/gateway_forest_roots/lod3.glb": {
+  "file": "cd1fececd094b2caf89e7366.png",
+  "recipe": "34c1034cb82e8b02a9159015ba7fe16b4f48fbfa1d7c7df494c9ebd88b40503c",
+  "textures": [
+   {
+    "height": 128,
+    "index": 0,
+    "role": "normal",
+    "stamp": 3631336412,
+    "width": 128
+   },
+   {
+    "height": 128,
+    "index": 1,
+    "role": "orm",
+    "stamp": 4022866343,
+    "width": 128
+   },
+   {
+    "height": 128,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 2085529772,
+    "width": 128
+   }
+  ]
+ },
+ "environment/gateway_highlands_monolith/lod0.glb": {
+  "file": "dd363af0740df62edafc9fb7.png",
+  "recipe": "c2d56153f35a2147ca39b324939ed5cfaf6a4d6c352c6fa4cda3dd7cc4e80e94",
+  "textures": [
+   {
+    "height": 1024,
+    "index": 0,
+    "role": "normal",
+    "stamp": 4241591882,
+    "width": 1024
+   },
+   {
+    "height": 1024,
+    "index": 1,
+    "role": "orm",
+    "stamp": 839034182,
+    "width": 1024
+   },
+   {
+    "height": 1024,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 3825204949,
+    "width": 1024
+   }
+  ]
+ },
+ "environment/gateway_highlands_monolith/lod1.glb": {
+  "file": "1156da0385131af0d3b5aa1d.png",
+  "recipe": "2aaf9cd277a182adfedbb3ff145035d6b0ba94f4da8518d45a9d4ecc046b7f35",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "normal",
+    "stamp": 2673443010,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "orm",
+    "stamp": 3717209810,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 3716287371,
+    "width": 512
+   }
+  ]
+ },
+ "environment/gateway_highlands_monolith/lod2.glb": {
+  "file": "0d333396deb7cc437eca0449.png",
+  "recipe": "bde00efe079ba981f77a3de11f7c64dfd3133222504e9ae418b16544b454c639",
+  "textures": [
+   {
+    "height": 256,
+    "index": 0,
+    "role": "normal",
+    "stamp": 4197185874,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 2323510394,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 2331173149,
+    "width": 256
+   }
+  ]
+ },
+ "environment/gateway_highlands_monolith/lod3.glb": {
+  "file": "139d55d8f5c64c6138276c46.png",
+  "recipe": "f7671f77bbef25965cdd4605a6839b1553c806225ffccad7364d0d10c269ad78",
+  "textures": [
+   {
+    "height": 128,
+    "index": 0,
+    "role": "normal",
+    "stamp": 3040831749,
+    "width": 128
+   },
+   {
+    "height": 128,
+    "index": 1,
+    "role": "orm",
+    "stamp": 3163376697,
+    "width": 128
+   },
+   {
+    "height": 128,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 2288337647,
+    "width": 128
+   }
+  ]
+ },
  "environment/outpost_camp_hearth_a/lod0.glb": {
   "file": "7f635ce68b92b12bb7219b9f.png",
   "recipe": "290ef111c0b1069d834ecb3b2501ce3cb86ada4bda23d15bf084ff9076b0dcb0",

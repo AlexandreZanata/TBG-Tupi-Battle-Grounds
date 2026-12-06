@@ -1,0 +1,43 @@
+{
+  "asset_id": "gateway_basin_basalt",
+  "author": "TBG Asset Factory (procedural, original project work)",
+  "blender_version": "4.5.17 LTS",
+  "export_settings": {
+    "export_all_influences": false,
+    "export_anim_single_armature": true,
+    "export_animation_mode": "ACTIONS",
+    "export_animations": true,
+    "export_apply": true,
+    "export_cameras": false,
+    "export_def_bones": true,
+    "export_draco_mesh_compression_enable": false,
+    "export_extras": false,
+    "export_force_sampling": true,
+    "export_format": "GLB",
+    "export_frame_range": false,
+    "export_frame_step": 1,
+    "export_image_format": "AUTO",
+    "export_lights": false,
+    "export_materials": "EXPORT",
+    "export_morph": false,
+    "export_normals": true,
+    "export_optimize_animation_keep_anim_armature": false,
+    "export_optimize_animation_size": true,
+    "export_skins": true,
+    "export_tangents": true,
+    "export_texcoords": true,
+    "export_yup": true,
+    "use_selection": false
+  },
+  "generator_sources_sha256": "556c8e9bf9fdd918d5df4509ebf9f4eaa25b79c1f73a9b62ccace460040c2d12",
+  "generator_version": "0.1.0",
+  "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+  "recipe": {
+    "path": "asset_source/environment/gateway_basin_basalt.json",
+    "sha256": "6b263344657d0d7ef8b026e2fb8ce4e9c32313993991ab88fb0402f806069718"
+  },
+  "schema_version": 1,
+  "seed": 24062,
+  "template": "env_gateway_basin_basalt_v1",
+  "third_party_inputs": []
+}
