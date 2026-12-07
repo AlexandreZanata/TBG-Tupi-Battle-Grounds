@@ -15,47 +15,65 @@ const REPO: &str = "AlexandreZanata/TBG-Tupi-Battle-Grounds";
 const MAX_DOWNLOAD: u64 = 2 * 1024 * 1024 * 1024;
 type Http = ureq::http::Response<ureq::Body>;
 
-#[derive(Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd)]
+#[derive(Clone, Copy, Debug)]
 pub struct Version {
-    major: u32,
-    minor: u32,
-    patch: u32,
-    revision: Option<u32>,
+    segments: [u32; 5],
+    count: u8,
+    text: [u8; 32],
+    text_len: u8,
+}
+impl PartialEq for Version {
+    fn eq(&self, other: &Self) -> bool {
+        (self.segments, self.count) == (other.segments, other.count)
+    }
+}
+impl Eq for Version {}
+impl PartialOrd for Version {
+    fn partial_cmp(&self, other: &Self) -> Option<std::cmp::Ordering> {
+        Some(self.cmp(other))
+    }
+}
+impl Ord for Version {
+    fn cmp(&self, other: &Self) -> std::cmp::Ordering {
+        (self.segments, self.count).cmp(&(other.segments, other.count))
+    }
 }
 impl fmt::Display for Version {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self.revision {
-            Some(rev) => write!(f, "{}.{}.{}.{}", self.major, self.minor, self.patch, rev),
-            None => write!(f, "{}.{}.{}", self.major, self.minor, self.patch),
-        }
+        let raw = std::str::from_utf8(&self.text[..usize::from(self.text_len)]).unwrap_or("");
+        f.write_str(raw)
     }
 }
 impl FromStr for Version {
     type Err = Error;
     fn from_str(s: &str) -> Result<Self> {
-        let parse_part = |raw: &str| -> Result<u32> {
-            let value: u32 = raw.parse().map_err(|_| Error::InvalidPackage)?;
-            if value.to_string() != raw {
-                return Err(Error::InvalidPackage);
-            }
-            Ok(value)
-        };
-        let mut parts = s.split('.');
-        let major = parse_part(parts.next().ok_or(Error::InvalidPackage)?)?;
-        let minor = parse_part(parts.next().ok_or(Error::InvalidPackage)?)?;
-        let patch = parse_part(parts.next().ok_or(Error::InvalidPackage)?)?;
-        let revision = match parts.next() {
-            Some(raw) => Some(parse_part(raw)?),
-            None => None,
-        };
-        if parts.next().is_some() {
+        let bytes = s.as_bytes();
+        if bytes.is_empty() || bytes.len() > 32 {
             return Err(Error::InvalidPackage);
         }
+        let mut segments = [0u32; 5];
+        let mut count = 0usize;
+        for raw in s.split('.') {
+            if count >= 5 || raw.is_empty() || !raw.bytes().all(|b| b.is_ascii_digit()) {
+                return Err(Error::InvalidPackage);
+            }
+            let value: u32 = raw.parse().map_err(|_| Error::InvalidPackage)?;
+            if count < 3 && value.to_string() != raw {
+                return Err(Error::InvalidPackage);
+            }
+            segments[count] = value;
+            count += 1;
+        }
+        if count < 3 {
+            return Err(Error::InvalidPackage);
+        }
+        let mut text = [0u8; 32];
+        text[..bytes.len()].copy_from_slice(bytes);
         Ok(Self {
-            major,
-            minor,
-            patch,
-            revision,
+            segments,
+            count: count as u8,
+            text,
+            text_len: bytes.len() as u8,
         })
     }
 }
@@ -319,16 +337,17 @@ mod version_tests {
     use super::Version;
 
     #[test]
-    fn parses_three_and_four_part_versions_in_order() {
+    fn parses_three_to_five_part_versions_in_order() {
         let v093: Version = "0.9.3".parse().unwrap();
         let v0931: Version = "0.9.3.1".parse().unwrap();
+        let v093101: Version = "0.9.3.1.01".parse().unwrap();
         let v0932: Version = "0.9.3.2".parse().unwrap();
         let v094: Version = "0.9.4".parse().unwrap();
         assert_eq!(v093.to_string(), "0.9.3");
         assert_eq!(v0931.to_string(), "0.9.3.1");
-        assert!(v093 < v0931 && v0931 < v0932 && v0932 < v094);
+        assert_eq!(v093101.to_string(), "0.9.3.1.01");
+        assert!(v093 < v0931 && v0931 < v093101 && v093101 < v0932 && v0932 < v094);
         assert!("0.9".parse::<Version>().is_err());
-        assert!("0.9.3.01".parse::<Version>().is_err());
-        assert!("0.9.3.1.0".parse::<Version>().is_err());
+        assert!("0.9.3.1.2.3".parse::<Version>().is_err());
     }
 }

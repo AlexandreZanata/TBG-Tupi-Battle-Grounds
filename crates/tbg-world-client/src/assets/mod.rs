@@ -27,6 +27,7 @@ pub const REGISTRY_PATH: &str = "registry.json";
 /// Ordering sets exposed so gameplay systems can guarantee same-frame attachment binding.
 #[derive(SystemSet, Debug, Clone, PartialEq, Eq, Hash)]
 pub enum AssetSystems {
+    Pipeline,
     BindAttachments,
 }
 
@@ -51,7 +52,8 @@ impl Plugin for AssetRegistryPlugin {
                     instance::apply_animation_requests,
                     catalog::release_unused_models,
                 )
-                    .chain(),
+                    .chain()
+                    .in_set(AssetSystems::Pipeline),
             );
     }
 }

@@ -15,7 +15,7 @@ use tbg_world_core::RegionId;
 
 pub(in crate::game) use autopilot::drive_autopilot;
 pub(in crate::game) use panel::{setup, update_panel};
-pub(in crate::game) use radar::scan_nearby;
+pub(in crate::game) use radar::{scan_nearby, species_icon_path};
 #[cfg(test)]
 pub(in crate::game) use {autopilot::pick_next_target, radar::scan_species};
 
@@ -34,13 +34,15 @@ pub(in crate::game) struct NearbySpecies {
     pub count: usize,
 }
 
-/// Runtime Auto-Farm state: the hunted species, the drop toggle and the nearby radar.
+/// Runtime Auto-Farm state: the hunted species, the drop toggle, panel expansion and the nearby radar.
 #[derive(Resource, Debug, Default)]
 pub(in crate::game) struct AutoFarmState {
     /// Every species being hunted; the nearest live animal of any of them goes first.
     pub species: BTreeSet<String>,
     /// Walk over the loot of each kill before the next hunt ("Coletar itens").
     pub collect: bool,
+    /// User toggled the nearby species picker drawer open (`F6` or clicking header).
+    pub expanded: bool,
     pub nearby: Vec<NearbySpecies>,
     pub last_region: Option<RegionId>,
     hunt: hunt::Hunt,

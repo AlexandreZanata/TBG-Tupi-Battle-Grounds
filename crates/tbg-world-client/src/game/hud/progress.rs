@@ -16,9 +16,10 @@ pub(in crate::game) struct ProgressFill;
 pub(super) fn spawn_gauge(commands: &mut Commands, vitals: Entity) {
     let track = commands
         .spawn((
+            super::crest::CrestPart::ProgressTrack,
             Node {
                 width: percent(100),
-                height: px(19),
+                height: px(15),
                 align_items: AlignItems::Center,
                 justify_content: JustifyContent::Center,
                 border: UiRect::all(px(1.0)),
@@ -56,7 +57,7 @@ pub(super) fn spawn_gauge(commands: &mut Commands, vitals: Entity) {
             ..default()
         },
         BackgroundColor(DEEP.with_alpha(0.86)),
-        TextFont::from_font_size(13.),
+        TextFont::from_font_size(11.0),
         TextColor(Color::WHITE),
         TextLayout::default().with_no_wrap(),
         TextShadow {

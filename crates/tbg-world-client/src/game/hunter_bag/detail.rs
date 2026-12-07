@@ -5,7 +5,6 @@ use super::{
     catalog::{self, RECIPES, tr},
     live::{self, ReloadText, WearFill, WearText},
     model::{Entry, read_item},
-    quickbar,
     widgets::{AMBER, Kit, PAPER, abs, anchor},
 };
 use crate::{
@@ -19,8 +18,8 @@ use bevy::prelude::*;
 use tbg_world_protocol::ArsenalView;
 
 const WIDTH: f32 = 332.;
-/// The card docks right after the quick bar.
-const LEFT: f32 = quickbar::WIDTH + 8.;
+/// The inspection card docks neatly beside the centered open satchel drawer (`left: -409 + 478 + 8 = 77`).
+const LEFT: f32 = 77.;
 
 pub(super) fn paint(
     ui: &mut Kit,
@@ -31,7 +30,7 @@ pub(super) fn paint(
     (active, reloading): (u8, bool),
 ) {
     let l = ui.lang;
-    let panel = ui.frame(root, anchor(LEFT, 0., WIDTH, 114.));
+    let panel = ui.frame(root, anchor(LEFT, 108., WIDTH, 114.));
     let card = match entry {
         Entry::Armed(slot, _) => belt.and_then(|belt| belt.weapons.get(usize::from(*slot))),
         _ => None,
@@ -159,14 +158,14 @@ fn wear(ui: &mut Kit, panel: Entity, slot: u8, card: &tbg_world_protocol::Weapon
 /// The claw in hand (ADR-0049): only the dinosaur attacks, and the weapon stays on the belt.
 pub(super) fn claw(ui: &mut Kit, root: Entity) {
     let l = ui.lang;
-    let panel = ui.frame(root, anchor(LEFT, 0., WIDTH, 114.));
+    let panel = ui.frame(root, anchor(LEFT, 108., WIDTH, 114.));
     ui.title(
         panel,
         tr(l, "Garra do dinossauro", "Dinosaur claw"),
         19.,
         abs(112., 8., WIDTH - 126., 26.),
     );
-    ui.image(panel, quickbar::CLAW_ICON, abs(20., 16., 65., 65.));
+    ui.image(panel, super::quickbar::CLAW_ICON, abs(20., 16., 65., 65.));
     ui.text(
         panel,
         tr(

@@ -529,6 +529,7 @@ pub fn run(
         .add_systems(Last, open_connection)
         .init_resource::<orders::Orders>()
         .init_resource::<mounting::Mounting>()
+        .init_resource::<combat_dispatch::StrikeRequested>()
         .init_resource::<bodies::Bodies>()
         .init_resource::<scene::FittedMeshes>()
         .add_systems(
@@ -553,6 +554,7 @@ pub fn run(
         .add_plugins(discovery_ui::DiscoveryUiPlugin)
         .add_plugins(chronicles::ChroniclesPlugin)
         .add_plugins(camera_mode::CameraModePlugin)
+        .add_plugins(map::RadarPlugin)
         .insert_resource(terrain::Terrain::new(options.terrain))
         .add_systems(Update, (terrain::select, terrain::prepare).chain())
         .init_resource::<world_dressing::Dressing>()
@@ -603,6 +605,7 @@ pub fn run(
                         hud::look_portrait::stage,
                         hud::look_portrait::layer,
                         hud::look_portrait::settle,
+                        hud::sync_perspective,
                         hud::update,
                         hud::identity::update,
                         hud::identity::update_explorer_portrait,
@@ -647,7 +650,18 @@ pub fn run(
                 .chain(),
         )
         .add_systems(Startup, (effects::setup, map::setup, nameplates::setup))
-        .configure_sets(Update, AssetSystems::BindAttachments.after(riders::equip))
+        .configure_sets(
+            Update,
+            (
+                AssetSystems::Pipeline
+                    .after(effects::update)
+                    .before(hud::look_portrait::stage),
+                crate::appearance::AppearanceUpdateSystems
+                    .after(AssetSystems::Pipeline)
+                    .before(hud::look_portrait::stage),
+                AssetSystems::BindAttachments.after(riders::equip),
+            ),
+        )
         .add_systems(PostUpdate, pose_order::pose_chain())
         .add_systems(
             PostUpdate,

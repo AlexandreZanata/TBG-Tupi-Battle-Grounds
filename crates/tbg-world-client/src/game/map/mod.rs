@@ -13,6 +13,7 @@ mod layout;
 mod markers;
 mod places;
 mod presentation;
+mod radar;
 mod route;
 mod zones;
 
@@ -31,6 +32,7 @@ pub(super) use landmarks::{populate as populate_places, update as update_places}
 pub(super) use layout::setup;
 pub(super) use markers::update as update_markers;
 pub(super) use presentation::update;
+pub(in crate::game) use radar::RadarPlugin;
 pub(super) use route::draw as draw_route;
 pub(super) use zones::update_hud as update_zone;
 
@@ -74,10 +76,22 @@ impl MapScale {
 
     fn extent(self) -> f32 {
         match self {
-            Self::Mini => 242.,
+            Self::Mini => 192.,
             Self::Full => 438.,
         }
     }
+}
+
+/// True when a world position fits cleanly inside the circular minimap ring (`Mini`) or square atlas (`Full`).
+pub(super) fn in_radar_disc(scale: MapScale, window: Rect, at: Vec2) -> bool {
+    if !window.contains(at) {
+        return false;
+    }
+    if scale == MapScale::Full {
+        return true;
+    }
+    let uv = (at - window.min) / window.size();
+    (uv - Vec2::splat(0.5)).length() <= 0.44
 }
 
 /// The fullscreen atlas owns the screen while a gameplay HUD surface is underneath it.

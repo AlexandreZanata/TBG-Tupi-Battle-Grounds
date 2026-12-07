@@ -68,6 +68,10 @@ impl Default for BodyMetrics {
     }
 }
 
+/// `Update` set for parametric identity dressing so world spawns/despawns settle first.
+#[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub struct AppearanceUpdateSystems;
+
 /// `PostUpdate` set that adapts sampled clips to the body, between animation and the pose chain.
 #[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct AppearanceSystems;
@@ -88,7 +92,8 @@ pub(crate) fn install(app: &mut App) {
                 modules::dress_modules,
                 cache::evict,
             )
-                .chain(),
+                .chain()
+                .in_set(AppearanceUpdateSystems),
         )
         .configure_sets(
             PostUpdate,

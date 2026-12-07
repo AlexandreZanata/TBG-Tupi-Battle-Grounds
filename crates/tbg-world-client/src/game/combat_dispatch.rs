@@ -4,6 +4,10 @@ use bevy::{prelude::*, window::PrimaryWindow};
 
 use super::{GameCatalog, Link, Session, bodies, effects, life, orders, send};
 
+/// Programmatic trigger for the mount melee strike (`E`) from HUD hotbar clicks.
+#[derive(Resource, Default)]
+pub(in crate::game) struct StrikeRequested(pub bool);
+
 /// ECO06: an unprovoked attack on a citizen waits for a confirming second attempt; the first
 /// one only warns and drops the order, so an auto-hunt never confirms itself.
 fn confirmed(
@@ -86,10 +90,12 @@ pub(super) fn combat_input(
     mut session: ResMut<Session>,
     mut orders: ResMut<orders::Orders>,
     mut strikes: ResMut<effects::Strikes>,
+    mut strike_req: ResMut<StrikeRequested>,
     mut gate: ResMut<life::AttackGate>,
     catalog: Res<GameCatalog>,
     mut link: NonSendMut<Link>,
 ) {
+    let hotbar_strike = std::mem::take(&mut strike_req.0);
     if (look.first && !look.captured)
         || transit.as_deref().is_some_and(|t| t.fire_suppressed())
         || !window.single().is_ok_and(|window| window.focused)
@@ -97,7 +103,7 @@ pub(super) fn combat_input(
         return;
     }
     let now = session.clock.elapsed();
-    if keys.any_just_pressed([KeyCode::Space, KeyCode::KeyE, KeyCode::Tab]) {
+    if keys.any_just_pressed([KeyCode::Space, KeyCode::KeyE, KeyCode::Tab]) || hotbar_strike {
         orders.cancel_travel();
     }
     // Tab picks the nearest creature and auto-hunts it, in either perspective.
@@ -120,7 +126,7 @@ pub(super) fn combat_input(
     {
         send(&mut session.sync, &catalog.0, connection, &shot, now);
     }
-    if keys.just_pressed(KeyCode::KeyE)
+    if (keys.just_pressed(KeyCode::KeyE) || hotbar_strike)
         && let Some(connection) = link.0.as_mut()
         && let Some(attack) = session.sync.prepare_attack(&catalog.0, now)
         && confirmed(&mut gate, &session, &catalog, &mut orders)

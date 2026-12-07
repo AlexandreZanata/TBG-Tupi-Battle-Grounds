@@ -1,6 +1,6 @@
 //! Directional player crest, zone-aware peer markers, creatures and travel destination.
 
-use super::{MapScale, MapSketch, TacticalMap, fog, icons::MapIcons, window_bounds};
+use super::{MapScale, MapSketch, TacticalMap, fog, icons::MapIcons, in_radar_disc, window_bounds};
 use crate::game::{
     GameCatalog, GameFrame, RenderEntity,
     bodies::Bodies,
@@ -143,7 +143,7 @@ pub(in crate::game) fn update(
                 // (even when a regional chart was purchased); local player is always visible.
                 (e.local || fog.is_walked(sym.at)).then_some(sym)
             })
-            .filter(|a| window.contains(a.at)),
+            .filter(|a| in_radar_disc(active, window, a.at)),
     );
     // ADR-0057 / ADR-0064: plot active/scheduled world events only where walked.
     if let Some(events) = frame.world_events.as_deref() {
@@ -151,7 +151,7 @@ pub(in crate::game) fn update(
         for ev in &events.events {
             if ev.region_id == shown_id && matches!(ev.state, 1 | 2) {
                 let at = Vec2::new(ev.x_cm as f32, ev.z_cm as f32) * 0.01;
-                if window.contains(at) && fog.is_walked(at) {
+                if in_radar_disc(active, window, at) && fog.is_walked(at) {
                     actors.push(Symbol {
                         at,
                         key: "world_event_center",
@@ -167,7 +167,7 @@ pub(in crate::game) fn update(
     if here && let Some(bags) = frame.loot_bags.as_deref() {
         for bag in &bags.bags {
             let at = Vec2::new(bag.x_cm as f32, bag.z_cm as f32) * 0.01;
-            if window.contains(at) && fog.is_walked(at) {
+            if in_radar_disc(active, window, at) && fog.is_walked(at) {
                 actors.push(Symbol {
                     at,
                     key: "pvp",
@@ -204,7 +204,8 @@ pub(in crate::game) fn update(
             continue;
         }
         let symbol = if mark.slot == ACTORS {
-            goal.as_ref().filter(|s| window.contains(s.at))
+            goal.as_ref()
+                .filter(|s| active == MapScale::Mini || window.contains(s.at))
         } else {
             actors.get(mark.slot)
         };
@@ -214,7 +215,10 @@ pub(in crate::game) fn update(
             }
             continue;
         };
-        let at = (a.at - window.min) / window.size();
+        let mut at = (a.at - window.min) / window.size();
+        if active == MapScale::Mini && mark.slot == ACTORS {
+            at = (at - Vec2::splat(0.5)).clamp_length_max(0.42) + Vec2::splat(0.5);
+        }
         place(active, window, at, a, computed, node, transform);
         let rect = icons.tile(a.key);
         if image.rect != rect {

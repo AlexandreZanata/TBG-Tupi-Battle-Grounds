@@ -341,29 +341,52 @@ pub(super) fn fire(
 #[derive(Component)]
 pub(super) struct Reticle;
 pub(super) fn reticle(mut commands: Commands) {
-    commands.spawn((
-        Reticle,
-        FocusPolicy::Pass,
-        Node {
-            position_type: PositionType::Absolute,
-            left: percent(50),
-            top: percent(50),
-            width: px(5),
-            height: px(5),
-            margin: UiRect {
-                left: px(-2.5),
-                top: px(-2.5),
+    let center = commands
+        .spawn((
+            Reticle,
+            FocusPolicy::Pass,
+            Node {
+                position_type: PositionType::Absolute,
+                left: percent(50),
+                top: percent(50),
+                width: px(5),
+                height: px(5),
+                margin: UiRect {
+                    left: px(-2.5),
+                    top: px(-2.5),
+                    ..default()
+                },
+                border: UiRect::all(px(1)),
+                border_radius: BorderRadius::all(px(3)),
                 ..default()
             },
-            border: UiRect::all(px(1)),
-            border_radius: BorderRadius::all(px(3)),
-            ..default()
-        },
-        BorderColor::all(Color::srgba(0.08, 0.1, 0.08, 0.9)),
-        BackgroundColor(Color::srgb(0.97, 0.91, 0.76)),
-        GlobalZIndex(2),
-        Visibility::Hidden,
-    ));
+            BorderColor::all(Color::srgba(0.08, 0.1, 0.08, 0.9)),
+            BackgroundColor(Color::srgb(0.97, 0.91, 0.76)),
+            GlobalZIndex(2),
+            Visibility::Hidden,
+        ))
+        .id();
+    for (x, y, w, h) in [(-14., -1., 7., 2.), (7., -1., 7., 2.), (-1., -14., 2., 7.)] {
+        commands.spawn((
+            FocusPolicy::Pass,
+            Node {
+                position_type: PositionType::Absolute,
+                left: percent(50),
+                top: percent(50),
+                margin: UiRect {
+                    left: px(x),
+                    top: px(y),
+                    ..default()
+                },
+                width: px(w),
+                height: px(h),
+                border_radius: BorderRadius::all(px(1)),
+                ..default()
+            },
+            BackgroundColor(Color::srgba(0.95, 0.85, 0.56, 0.78)),
+            ChildOf(center),
+        ));
+    }
 }
 /// The reticle reads the aim: cream at rest, a red ring over a creature that can be hunted,
 /// muted over one that cannot, amber while auto-hunting, blue over a player.
