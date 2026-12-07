@@ -55,12 +55,13 @@ def mouth_split(points, totals, corner, tip, lip, cheek):
     totals["head"] = combined * (1.0 - share)
 
 
-def skin(points, prims, bones, split=None, scale=1.0):
+def skin(points, prims, bones, split=None, scale=1.0, root_membership=ROOT_MEMBERSHIP):
     """Per-vertex lists of (joint, weight), at most four, summing to one.
 
     `split(points, totals)` may reassign joint totals (a mouth) before the
     influences are chosen. `scale` widens both blends for bodies larger than
     the ~2 m animals the constants were tuned on, so a 6 m hip does not tear.
+    `root_membership` controls the cross-family blend across limb-root junctions.
     """
     unions = [prim for prim in prims if not prim.subtract]
     distance = np.stack([sdf.distance(prim, points) for prim in unions])
@@ -78,7 +79,7 @@ def skin(points, prims, bones, split=None, scale=1.0):
         else:
             allowed = (owner_family == family) | ((owner_family == "body") & prim.root)
             cross_junction = (owner_family == "body") & prim.root
-        falloff = np.where(cross_junction, ROOT_MEMBERSHIP, MEMBERSHIP) * scale
+        falloff = np.where(cross_junction, root_membership, MEMBERSHIP) * scale
         membership = np.where(allowed, np.exp(-(distance[index] - nearest) / falloff), 0.0)
         if not membership.any():
             continue

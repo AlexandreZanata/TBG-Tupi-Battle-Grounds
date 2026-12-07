@@ -140,7 +140,7 @@ fn c007_c014_catalog_loads_with_exact_digest_and_public_ordinals() {
     // (ADR-0024/0025) Evolution forms and Outer Forest species, then
     // (ADR-0027) the rider on foot, then (ADR-0029) Explorer Outpost species,
     // then (ADR-0030) Casa da Montaria stable mounts so earlier ordinals never move.
-    assert_eq!(catalog.public_definition_count(), 50);
+    assert_eq!(catalog.public_definition_count(), 52);
     for (kind, key, ordinal) in [
         (DefinitionKind::Creature, "forest-creature", 1),
         (DefinitionKind::Mount, "starter-mount", 2),
@@ -186,6 +186,14 @@ fn c007_c014_catalog_loads_with_exact_digest_and_public_ordinals() {
         (DefinitionKind::Mount, "triceratops", 42),
         (DefinitionKind::Mount, "triceratops-adult", 43),
         (DefinitionKind::Mount, "triceratops-alpha", 44),
+        (DefinitionKind::Mount, "tyrannosaurus-mount", 45),
+        (DefinitionKind::Mount, "brontosaurus-mount", 46),
+        (DefinitionKind::Creature, "bandit-raider", 47),
+        (DefinitionKind::Creature, "bandit-raider-alpha", 48),
+        (DefinitionKind::Creature, "bandit-pillager", 49),
+        (DefinitionKind::Creature, "bandit-pillager-alpha", 50),
+        (DefinitionKind::Creature, "bandit-marauder", 51),
+        (DefinitionKind::Creature, "bandit-marauder-alpha", 52),
     ] {
         let id = ContentId { kind, key };
         assert_eq!(catalog.content_ref(id), Some(ordinal));
@@ -202,7 +210,7 @@ fn c007_c014_catalog_loads_with_exact_digest_and_public_ordinals() {
         assert_eq!(catalog.content_ref(ContentId { kind, key }), None);
     }
     assert_eq!(catalog.definition_id(0), None);
-    assert_eq!(catalog.definition_id(51), None);
+    assert_eq!(catalog.definition_id(53), None);
     assert_eq!(catalog.definition_id(u16::MAX), None);
     assert_eq!(catalog.mount().step_cm(), 15);
     assert_eq!(catalog.attack().tuning().cooldown_ticks, 20);

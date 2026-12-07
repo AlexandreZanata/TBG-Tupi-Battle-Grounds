@@ -79,6 +79,8 @@ pub(super) fn samples(service: &str, tab: &str, l: Locale) -> Vec<Sample> {
                 "parasaurolophus_saddle",
                 "triceratops_saddle",
                 "carnotaurus_saddle",
+                "tyrannosaurus_saddle",
+                "brontosaurus_saddle",
             ],
         ),
         ("explorer_lodge", "available") => super::super::hunter_bag::settlement_quest_names(l)

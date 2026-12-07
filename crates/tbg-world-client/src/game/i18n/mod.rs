@@ -292,6 +292,8 @@ pub fn display_name(locale: Locale, key: &str) -> String {
         (Locale::PtBr, "triceratops") => Some("Triceratops"),
         (Locale::PtBr, "triceratops-adult") => Some("Triceratops Adulto"),
         (Locale::PtBr, "triceratops-alpha") => Some("Triceratops Alfa"),
+        (Locale::PtBr, "tyrannosaurus-mount") => Some("Tiranossauro Rex"),
+        (Locale::PtBr, "brontosaurus-mount") => Some("Brontossauro"),
         (Locale::EnUs, "starter-mount") => Some("Forest Raptor"),
         (Locale::EnUs, "starter-mount-adult") => Some("Adult Raptor"),
         (Locale::EnUs, "starter-mount-alpha") => Some("Alpha Raptor"),
@@ -315,6 +317,8 @@ pub fn display_name(locale: Locale, key: &str) -> String {
         (Locale::EnUs, "triceratops") => Some("Triceratops"),
         (Locale::EnUs, "triceratops-adult") => Some("Adult Triceratops"),
         (Locale::EnUs, "triceratops-alpha") => Some("Alpha Triceratops"),
+        (Locale::EnUs, "tyrannosaurus-mount") => Some("Tyrannosaurus Rex"),
+        (Locale::EnUs, "brontosaurus-mount") => Some("Brontosaurus"),
         _ => None,
     };
     if let Some(name) = translated {

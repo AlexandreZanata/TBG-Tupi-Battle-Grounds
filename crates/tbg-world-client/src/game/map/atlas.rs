@@ -246,7 +246,11 @@ mod tests {
             .scale;
         assert_eq!(scale, Vec2::splat(1920. / 1500.));
         let mut legend = world.query::<(&LegendText, &Text)>();
-        assert!(legend.iter(&world).any(|(_, text)| text.0 == "Zona segura"));
+        assert!(
+            legend
+                .iter(&world)
+                .any(|(_, text)| text.0 == "Zona Segura (Cidade / Santuário)")
+        );
 
         world.resource_mut::<TacticalMap>().open = false;
         world.run_system_once(sync).unwrap();

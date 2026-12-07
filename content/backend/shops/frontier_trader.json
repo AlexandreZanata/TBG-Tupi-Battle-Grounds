@@ -21,6 +21,8 @@
         { "item_id": "raptor_saddle", "buy_price": 130, "initial_stock": 5 },
         { "item_id": "carnotaurus_saddle", "buy_price": 250, "initial_stock": 4 },
         { "item_id": "ankylosaurus_saddle", "buy_price": 290, "initial_stock": 4 },
+        { "item_id": "tyrannosaurus_saddle", "buy_price": 480, "initial_stock": 2 },
+        { "item_id": "brontosaurus_saddle", "buy_price": 520, "initial_stock": 2 },
         { "item_id": "hunter_cloak", "buy_price": 90, "initial_stock": 8 }
       ]
     }

@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "id": "brontosaurus_mount",
+  "template": "brontosaurus_mount_v1",
+  "seed": 4102,
+  "anatomy": {
+    "length_m": 12.6
+  },
+  "appearance": {
+    "dorsal_r": 0.14,
+    "dorsal_g": 0.21,
+    "dorsal_b": 0.112,
+    "flank_r": 0.29,
+    "flank_g": 0.335,
+    "flank_b": 0.176,
+    "belly_r": 0.54,
+    "belly_g": 0.5,
+    "belly_b": 0.34,
+    "pattern_r": 0.094,
+    "pattern_g": 0.105,
+    "pattern_b": 0.063,
+    "accent_r": 0.41,
+    "accent_g": 0.32,
+    "accent_b": 0.16
+  },
+  "placeholder": false,
+  "definitions": [
+    {
+      "kind": "mount",
+      "id": "brontosaurus-mount"
+    }
+  ]
+}

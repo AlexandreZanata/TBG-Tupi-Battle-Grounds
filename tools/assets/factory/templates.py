@@ -948,13 +948,6 @@ TEMPLATES["env_ancestral_gateway_ruin"] = {
     },
 }
 
-# Regional ancestral gateways share the original gateway's anchors exactly; the gateway catalog repeats them per look.
-for _gateway in ("forest_roots", "basin_basalt", "highlands_monolith"):
-    TEMPLATES[f"env_gateway_{_gateway}_v1"] = {
-        **_environment({}),
-        "markers": dict(TEMPLATES["env_ancestral_gateway_ruin"]["markers"]),
-    }
-
 # TITAN01: Colossal sauropod (`Brontosaurus excelsus`) — 39 bones, 18 clips, 4 LODs.
 TEMPLATES[sauropod_colossal_family.TEMPLATE] = {
     "type": "creature",
@@ -1031,6 +1024,91 @@ TEMPLATES[theropod_colossal_family.TEMPLATE] = {
     "sockets": dict(theropod_colossal_family.SOCKETS),
     "markers": {},
     "aabb": None,
+}
+
+# Playable Tyrannosaurus Rex Mount (`tyrannosaurus_mount_v1`) + fitted Old West frontier saddle.
+TEMPLATES[theropod_colossal_family.MOUNT_TEMPLATE] = {
+    **TEMPLATES[theropod_colossal_family.TEMPLATE],
+    "rig": theropod_colossal_family.MOUNT_FAMILY,
+    "sections": {
+        "anatomy": {
+            "length_m": (5.5, 9.0, theropod_colossal_family.MOUNT_LENGTH_M),
+            "body_width_scale": (0.85, 1.20, 1.0),
+            "head_scale": (0.90, 1.20, 1.0),
+            "neck_length_scale": (0.90, 1.15, 1.0),
+            "tail_length_scale": (0.90, 1.15, 1.0),
+        },
+        "appearance": dict(TEMPLATES[theropod_colossal_family.TEMPLATE]["sections"]["appearance"]),
+    },
+    "animations": theropod_colossal_family.MOUNT_CLIPS,
+    "locomotion_mm_per_s": {
+        "walk": theropod_colossal_family.MOUNT_WALK_SPEED_MM_PER_S,
+        "run": theropod_colossal_family.MOUNT_RUN_SPEED_MM_PER_S,
+        "charge": theropod_colossal_family.MOUNT_CHARGE_SPEED_MM_PER_S,
+    },
+    "sockets": dict(theropod_colossal_family.SOCKETS),
+}
+
+TEMPLATES["equipment_tyrannosaurus_saddle_v1"] = {
+    "type": "equipment",
+    "rig": None,
+    "sections": {"appearance": {
+        **_rgb("leather", 0.30, 0.17, 0.09),
+        **_rgb("strap", 0.17, 0.10, 0.06),
+        **_rgb("blanket", 0.68, 0.58, 0.44),
+        **_rgb("pattern", 0.48, 0.22, 0.12),
+        **_rgb("pattern_dark", 0.12, 0.10, 0.08),
+        **_rgb("bone", 0.80, 0.74, 0.62),
+    }},
+    "bones": [],
+    "animations": {},
+    "loops": [],
+    "sockets": dict(_SADDLE_SOCKETS),
+    "markers": {},
+    "aabb": None,
+    "attach": {"mode": "socket", "rigs": [theropod_colossal_family.MOUNT_FAMILY], "socket": "saddle"},
+}
+
+# Playable Brontosaurus Mount (`brontosaurus_mount_v1`) + fitted Old West frontier saddle.
+TEMPLATES[sauropod_colossal_family.MOUNT_TEMPLATE] = {
+    **TEMPLATES[sauropod_colossal_family.TEMPLATE],
+    "rig": sauropod_colossal_family.MOUNT_FAMILY,
+    "sections": {
+        "anatomy": {
+            "length_m": (9.5, 16.0, sauropod_colossal_family.MOUNT_LENGTH_M),
+            "body_width_scale": (0.85, 1.20, 1.0),
+            "head_scale": (0.85, 1.20, 1.0),
+            "neck_length_scale": (0.90, 1.15, 1.0),
+            "tail_length_scale": (0.90, 1.15, 1.0),
+        },
+        "appearance": dict(TEMPLATES[sauropod_colossal_family.TEMPLATE]["sections"]["appearance"]),
+    },
+    "animations": sauropod_colossal_family.MOUNT_CLIPS,
+    "locomotion_mm_per_s": {
+        "walk": sauropod_colossal_family.MOUNT_WALK_SPEED_MM_PER_S,
+        "fast_walk": sauropod_colossal_family.MOUNT_FAST_WALK_SPEED_MM_PER_S,
+    },
+    "sockets": dict(sauropod_colossal_family.MOUNT_SOCKETS),
+}
+
+TEMPLATES["equipment_brontosaurus_saddle_v1"] = {
+    "type": "equipment",
+    "rig": None,
+    "sections": {"appearance": {
+        **_rgb("leather", 0.34, 0.21, 0.12),
+        **_rgb("strap", 0.19, 0.12, 0.07),
+        **_rgb("blanket", 0.66, 0.57, 0.43),
+        **_rgb("pattern", 0.42, 0.26, 0.14),
+        **_rgb("pattern_dark", 0.13, 0.11, 0.09),
+        **_rgb("bone", 0.80, 0.74, 0.62),
+    }},
+    "bones": [],
+    "animations": {},
+    "loops": [],
+    "sockets": dict(_SADDLE_SOCKETS),
+    "markers": {},
+    "aabb": None,
+    "attach": {"mode": "socket", "rigs": [sauropod_colossal_family.MOUNT_FAMILY], "socket": "saddle"},
 }
 
 

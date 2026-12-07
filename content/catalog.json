@@ -42,7 +42,7 @@
       "path": "mounts/starter-mount.json",
       "kind": "mount",
       "id": "starter-mount",
-      "sha256": "9134528c8f1df29054a8f7549a5e1456ac590f59603612857e3b208ac820ebcc"
+      "sha256": "f91dbdb4b6bbd551afc60ac42f92ae0c7c6e52962e0511a3cc0b598a9faf84a6"
     },
     {
       "path": "onboarding/onboarding.json",
@@ -54,7 +54,7 @@
       "path": "physics/bodies.json",
       "kind": "physics",
       "id": "bodies",
-      "sha256": "fefe26a93692303538895288059bc6a4bcdd7ec32bbd0e8161cfeb4257b5718b"
+      "sha256": "ec8753f9d7c39df68a95362ddd5e890213400a3cf80755cd6cc53960ca479a30"
     },
     {
       "path": "regions/ancient-highlands.json",

@@ -37,7 +37,7 @@ jobs:
           $releases = gh api "repos/$repo/releases?per_page=100" | ConvertFrom-Json
           if ($LASTEXITCODE -ne 0) { throw 'Could not read the official channel' }
           $release = $releases | Where-Object {
-            !$_.draft -and !$_.prerelease -and $_.tag_name -cmatch '^origins-v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$'
+            !$_.draft -and !$_.prerelease -and $_.tag_name -cmatch '^origins-v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(\.(0|[1-9]\d*))?$'
           } | Sort-Object { [version]$_.tag_name.Substring($prefix.Length) } -Descending | Select-Object -First 1
           if (!$release -or [version]$release.tag_name.Substring($prefix.Length) -lt [version]'0.5.0') {
             throw 'No public Origins release with the desktop updater'

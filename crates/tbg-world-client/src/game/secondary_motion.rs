@@ -272,4 +272,38 @@ mod tests {
         assert!(!AnimLodTier::Mid.run_procedural(1));
         assert!(!AnimLodTier::Far.run_procedural(2));
     }
+
+    #[test]
+    fn on_foot_bipedal_inertia_banks_turns_and_leans_acceleration_without_synthetic_bob() {
+        let mut walker = SecondaryMotion {
+            active: true,
+            bob_gain: 0.0,
+            turn_lean_gain: 0.52,
+            response: 15.0,
+            motion: MountMotionState {
+                stride_phase: 0.125,
+                presented_speed: 1.4,
+                angular_velocity: 2.0,
+                acceleration: 1.8,
+                run_blend: 0.0,
+                moving_blend: 1.0,
+                mount_scale: 1.0,
+                support_bias: 0.0,
+            },
+            ..default()
+        };
+        for _ in 0..40 {
+            walker.step(1.0 / 60.0);
+        }
+        // Acceleration induces gentle bounded pitch inertia; turning induces smooth corner bank.
+        assert!(walker.pitch.abs() > 0.01 && walker.pitch.abs() < 0.08);
+        assert!(walker.roll.abs() > 0.01 && walker.roll.abs() < 0.08);
+        // Steady straight walking with bob_gain=0 produces zero synthetic stride bob (clip owns it).
+        walker.motion.acceleration = 0.0;
+        walker.motion.angular_velocity = 0.0;
+        for _ in 0..80 {
+            walker.step(1.0 / 60.0);
+        }
+        assert!(walker.pitch.abs() < 0.002 && walker.roll.abs() < 0.002);
+    }
 }

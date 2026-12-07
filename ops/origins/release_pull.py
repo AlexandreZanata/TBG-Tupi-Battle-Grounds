@@ -159,7 +159,7 @@ def run():
         return
     tag = "origins-v" + version
     live = (BASE / "current").resolve(strict=True)
-    found = re.fullmatch(r"origins-v([0-9]+\.[0-9]+\.[0-9]+)(?:-[\w.-]+)?", live.name)
+    found = re.fullmatch(r"origins-v([0-9]+\.[0-9]+\.[0-9]+(?:\.[0-9]+)?)(?:-[\w.-]+)?", live.name)
     checked(
         found and live.parent == (BASE / "releases").resolve(strict=True),
         "Unknown installed release identity",

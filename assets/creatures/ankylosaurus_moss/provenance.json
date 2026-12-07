@@ -27,9 +27,9 @@
     "export_tangents": true,
     "export_texcoords": true,
     "export_yup": true,
-    "use_selection": false
+    "use_selection": true
   },
-  "generator_sources_sha256": "ffe5648adb4886fc35a971280aa0131cde7e60d9f76e7adb3a2e0d2c389fb53a",
+  "generator_sources_sha256": "f3036a5798640b33f3b7bba64aca0d5f694074a67fee7e63be7d5466fcd26d84",
   "generator_version": "0.1.0",
   "license": "LicenseRef-TBG-Visible-Attribution-1.0",
   "recipe": {

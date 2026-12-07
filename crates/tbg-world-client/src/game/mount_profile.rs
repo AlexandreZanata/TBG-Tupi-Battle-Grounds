@@ -15,6 +15,9 @@ pub(super) enum MountFamily {
     /// ADR-0049 starter lines: one model, saddle and seat per Evolution form.
     Parasaurolophus,
     Triceratops,
+    /// Playable colossal boss mount lines: Tyrannosaurus Rex & Brontosaurus.
+    Tyrannosaurus,
+    Brontosaurus,
 }
 
 pub(super) const RAPTOR_ADULT_SADDLE: &str = "raptor_adult_saddle";
@@ -230,8 +233,44 @@ impl MountProfile {
         (0.72, 0.62),
     );
 
+    pub const TYRANNOSAURUS: Self = Self::form(
+        MountFamily::Tyrannosaurus,
+        "tyrannosaurus_saddle",
+        (2.401, 0.040),
+        (
+            Vec3::new(0.0, -0.48, -0.32),
+            Vec3::new(0.0, -0.46, 0.34),
+            0.475,
+        ),
+        (
+            Vec3::new(0.0, -0.24, 0.92),
+            Vec3::new(0.0, 0.22, 1.56),
+            0.31,
+        ),
+        Vec3::new(0.92, 0.08, 0.45),
+        (1.05, 0.80),
+    );
+
+    pub const BRONTOSAURUS: Self = Self::form(
+        MountFamily::Brontosaurus,
+        "brontosaurus_saddle",
+        (2.321, 0.055),
+        (
+            Vec3::new(0.0, -0.66, -0.42),
+            Vec3::new(0.0, -0.66, 0.42),
+            0.655,
+        ),
+        (
+            Vec3::new(0.0, -0.18, 0.90),
+            Vec3::new(0.0, 1.15, 2.55),
+            0.29,
+        ),
+        Vec3::new(0.95, 0.12, 0.38),
+        (0.68, 0.56),
+    );
+
     /// Every family and published form, for saddle preloading and audits.
-    pub const ALL: [Self; 9] = [
+    pub const ALL: [Self; 11] = [
         Self::RAPTOR,
         Self::CARNOTAURUS,
         Self::ANKYLOSAURUS,
@@ -241,6 +280,8 @@ impl MountProfile {
         Self::TRICERATOPS_YOUNG,
         Self::TRICERATOPS_ADULT,
         Self::TRICERATOPS_ALPHA,
+        Self::TYRANNOSAURUS,
+        Self::BRONTOSAURUS,
     ];
 
     pub fn for_asset_id(asset_id: &str) -> Self {
@@ -270,6 +311,12 @@ impl MountProfile {
                 Self::TRICERATOPS_ADULT,
                 Self::TRICERATOPS_ALPHA,
             )
+        } else if asset_id.starts_with("tyrannosaurus") {
+            Self::TYRANNOSAURUS
+        } else if asset_id.starts_with("brontosaurus")
+            || asset_id.starts_with("ancestral_brontosaurus")
+        {
+            Self::BRONTOSAURUS
         } else {
             Self::RAPTOR
         }
@@ -608,6 +655,20 @@ pub(super) const STABLE_MOUNTS: &[StableMountCard] = &[
         icon_path: "ui/icons/triceratops_young.png",
         hp_label: "115-184 HP",
     },
+    StableMountCard {
+        catalog_key: "tyrannosaurus-mount",
+        display_name: "Tiranossauro Rex",
+        role: "Predador Apice",
+        icon_path: "ui/icons/tyrannosaurus_mount.png",
+        hp_label: "220 HP",
+    },
+    StableMountCard {
+        catalog_key: "brontosaurus-mount",
+        display_name: "Brontossauro",
+        role: "Colosso Titanico",
+        icon_path: "ui/icons/brontosaurus_mount.png",
+        hp_label: "280 HP",
+    },
 ];
 
 #[cfg(test)]
@@ -659,7 +720,15 @@ mod tests {
             9,
             "six arsenal weapons and three starter weapons"
         );
-        assert_eq!(STABLE_MOUNTS.len(), 9);
+        assert_eq!(
+            MountProfile::for_asset_id("tyrannosaurus_mount").family,
+            MountFamily::Tyrannosaurus
+        );
+        assert_eq!(
+            MountProfile::for_asset_id("brontosaurus_mount").family,
+            MountFamily::Brontosaurus
+        );
+        assert_eq!(STABLE_MOUNTS.len(), 11);
 
         let assets_root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets");
         for bag in HUNTER_BAGS {

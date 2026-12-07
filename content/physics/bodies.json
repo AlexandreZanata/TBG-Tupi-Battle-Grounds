@@ -1006,6 +1006,46 @@
           "to_cm": 204
         }
       ]
+    },
+    {
+      "key": "tyrannosaurus-mount",
+      "mass_kg": 1800,
+      "mobility_permille": 850,
+      "resistance_permille": 550,
+      "friction_permille": 320,
+      "max_push_cm_per_tick": 5,
+      "body": [
+        {
+          "radius_cm": 48,
+          "from_cm": -100,
+          "to_cm": 65
+        },
+        {
+          "radius_cm": 28,
+          "from_cm": 65,
+          "to_cm": 245
+        }
+      ]
+    },
+    {
+      "key": "brontosaurus-mount",
+      "mass_kg": 3200,
+      "mobility_permille": 750,
+      "resistance_permille": 650,
+      "friction_permille": 350,
+      "max_push_cm_per_tick": 4,
+      "body": [
+        {
+          "radius_cm": 60,
+          "from_cm": -120,
+          "to_cm": 90
+        },
+        {
+          "radius_cm": 34,
+          "from_cm": 90,
+          "to_cm": 285
+        }
+      ]
     }
   ]
 }

@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "id": "tyrannosaurus_mount",
+  "template": "tyrannosaurus_mount_v1",
+  "seed": 4202,
+  "anatomy": {
+    "length_m": 7.4
+  },
+  "appearance": {
+    "dorsal_r": 0.14,
+    "dorsal_g": 0.19,
+    "dorsal_b": 0.095,
+    "flank_r": 0.31,
+    "flank_g": 0.276,
+    "flank_b": 0.145,
+    "belly_r": 0.54,
+    "belly_g": 0.465,
+    "belly_b": 0.31,
+    "pattern_r": 0.083,
+    "pattern_g": 0.082,
+    "pattern_b": 0.046,
+    "accent_r": 0.51,
+    "accent_g": 0.317,
+    "accent_b": 0.108
+  },
+  "placeholder": false,
+  "definitions": [
+    {
+      "kind": "mount",
+      "id": "tyrannosaurus-mount"
+    }
+  ]
+}

@@ -16,28 +16,47 @@ const MAX_DOWNLOAD: u64 = 2 * 1024 * 1024 * 1024;
 type Http = ureq::http::Response<ureq::Body>;
 
 #[derive(Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd)]
-pub struct Version([u32; 3]);
+pub struct Version {
+    major: u32,
+    minor: u32,
+    patch: u32,
+    revision: Option<u32>,
+}
 impl fmt::Display for Version {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "{}.{}.{}", self.0[0], self.0[1], self.0[2])
+        match self.revision {
+            Some(rev) => write!(f, "{}.{}.{}.{}", self.major, self.minor, self.patch, rev),
+            None => write!(f, "{}.{}.{}", self.major, self.minor, self.patch),
+        }
     }
 }
 impl FromStr for Version {
     type Err = Error;
     fn from_str(s: &str) -> Result<Self> {
-        let mut parts = s.split('.');
-        let mut n = [0; 3];
-        for part in &mut n {
-            let raw = parts.next().ok_or(Error::InvalidPackage)?;
-            *part = raw.parse().map_err(|_| Error::InvalidPackage)?;
-            if part.to_string() != raw {
+        let parse_part = |raw: &str| -> Result<u32> {
+            let value: u32 = raw.parse().map_err(|_| Error::InvalidPackage)?;
+            if value.to_string() != raw {
                 return Err(Error::InvalidPackage);
             }
-        }
+            Ok(value)
+        };
+        let mut parts = s.split('.');
+        let major = parse_part(parts.next().ok_or(Error::InvalidPackage)?)?;
+        let minor = parse_part(parts.next().ok_or(Error::InvalidPackage)?)?;
+        let patch = parse_part(parts.next().ok_or(Error::InvalidPackage)?)?;
+        let revision = match parts.next() {
+            Some(raw) => Some(parse_part(raw)?),
+            None => None,
+        };
         if parts.next().is_some() {
             return Err(Error::InvalidPackage);
         }
-        Ok(Self(n))
+        Ok(Self {
+            major,
+            minor,
+            patch,
+            revision,
+        })
     }
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -292,5 +311,24 @@ pub(crate) fn fixture_release(platform: Platform, version: Version, data: &[u8])
         digest: format!("{:x}", Sha256::digest(data)),
         url: String::new(),
         platform,
+    }
+}
+
+#[cfg(test)]
+mod version_tests {
+    use super::Version;
+
+    #[test]
+    fn parses_three_and_four_part_versions_in_order() {
+        let v093: Version = "0.9.3".parse().unwrap();
+        let v0931: Version = "0.9.3.1".parse().unwrap();
+        let v0932: Version = "0.9.3.2".parse().unwrap();
+        let v094: Version = "0.9.4".parse().unwrap();
+        assert_eq!(v093.to_string(), "0.9.3");
+        assert_eq!(v0931.to_string(), "0.9.3.1");
+        assert!(v093 < v0931 && v0931 < v0932 && v0932 < v094);
+        assert!("0.9".parse::<Version>().is_err());
+        assert!("0.9.3.01".parse::<Version>().is_err());
+        assert!("0.9.3.1.0".parse::<Version>().is_err());
     }
 }

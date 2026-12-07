@@ -1,4 +1,9 @@
-"""Author bipedal IK contacts, gaze, cranial gestures and combat performances."""
+"""Author bipedal IK contacts, gaze, cranial gestures and combat performances for Tyrannosaurus rex.
+
+Supports both the 13.13 m colossal wild boss (`scale=1.0`, 20 clips) and the 7.40 m
+playable apex mount (`scale=0.5636`, `mount_mode=True`, 22 clips adding `Attack` & `AttackLow`)
+with all linear translations & foot strides cleanly scaled to leg length!
+"""
 
 from math import cos, pi, sin
 import bpy
@@ -35,14 +40,20 @@ FRAMES = dict(
     Death=108,
 )
 
+MOUNT_EXTRA_FRAMES = dict(
+    Attack=26,
+    AttackLow=34,
+)
+
 
 def ease(v):
     v = max(0, min(1, v))
     return v * v * (3 - 2 * v)
 
 
-def bake(arm, bones):
+def bake(arm, bones, scale=1.0, mount_mode=False):
     targets, helpers, constraints = {}, [], []
+    sc = float(scale)
     for side, s in (("l", 1), ("r", -1)):
         ankle = bones[f"foot_{side}"][0]
         knee = bones[f"shin_{side}"][0]
@@ -51,13 +62,17 @@ def bake(arm, bones):
         for obj in (target, pole):
             bpy.context.collection.objects.link(obj)
         target.location = ankle
-        pole.location = knee + Vector((s * 0.2, -2, 0))
+        pole.location = knee + Vector((s * 0.2 * sc, -2.0 * sc, 0.0))
         ik = _calibrate_pole_angle(
             arm, f"thigh_{side}", f"shin_{side}", target, pole, knee
         )
         constraints.append((arm.pose.bones[f"shin_{side}"], ik))
         helpers.extend((target, pole))
         targets[side] = (target, ankle, f"foot_{side}")
+
+    walk_mps = (family.MOUNT_WALK_SPEED_MM_PER_S if mount_mode else family.WALK_SPEED_MM_PER_S) / 1000.0
+    run_mps = (family.MOUNT_RUN_SPEED_MM_PER_S if mount_mode else family.RUN_SPEED_MM_PER_S) / 1000.0
+    charge_mps = (family.MOUNT_CHARGE_SPEED_MM_PER_S if mount_mode else family.CHARGE_SPEED_MM_PER_S) / 1000.0
 
     def anim(clip, frames):
         def pose(u, frame, n):
@@ -74,41 +89,43 @@ def bake(arm, bones):
             drop = 0.0
             reach = 0.0
             speed = {
-                "Walk": 1.8,
-                "Run": 4.6,
-                "Charge": 5.6,
-                "Start": 1.3,
-                "Stop": 1.2,
+                "Walk": walk_mps,
+                "Run": run_mps,
+                "Charge": charge_mps,
+                "Start": walk_mps * 0.72,
+                "Stop": walk_mps * 0.66,
             }.get(clip, 0.0)
             locomotion = speed > 0 or clip.startswith("Turn")
             if locomotion:
-                duty = 0.66 if clip == "Walk" or clip.startswith("Turn") else 0.52
-                distance = speed * n / 30 * duty if speed else 0.46
-                stride = 0.13 if speed < 2 else 0.29
+                fast = clip in ("Run", "Charge")
+                duty = 0.64 if (clip == "Walk" or clip.startswith("Turn") or not fast) else 0.48
+                # Cap stride length safely to anatomical leg swing envelope so feet stay flat and natural
+                distance = min(speed * n / 30.0 * duty, 1.48 * sc) if speed else 0.46 * sc
+                stride_lift = (0.28 if fast else 0.14) * sc
                 for side, s in (("l", 1), ("r", -1)):
                     fu = (u + (0.0 if s > 0 else 0.5)) % 1
                     target, base, _ = targets[side]
-                    pos, _, toe = _foot_cycle(fu, duty, distance, stride, base)
+                    pos, _, toe = _foot_cycle(fu, duty, distance, stride_lift, base)
                     if clip.startswith("Turn"):
-                        pos.x += s * 0.16 * sin(2 * pi * fu)
+                        pos.x += s * 0.16 * sc * sin(2 * pi * fu)
                     target.location = pos
                     arm.pose.bones[f"toe_{side}"].rotation_quaternion = _q(toe * 0.55)
-                drop = -0.055 * cos(2 * phase)
+                drop = (-0.055 * sc) * cos(2 * phase)
                 roll = 1.55 * osc
-                pitch = (7.0 if speed > 3 else 2.0) + 2 * cos(phase * 2)
+                pitch = (6.5 if fast else 2.0) + 2.0 * cos(phase * 2)
                 if clip == "Start":
                     pitch *= ease(3 * u)
-                    reach = 0.22 * envelope
+                    reach = 0.22 * sc * envelope
                 if clip == "Stop":
                     pitch = -6 * envelope
-                    reach = -0.19 * envelope
-                tail = 4.7 if speed > 3 else 3.6
+                    reach = -0.19 * sc * envelope
+                tail = 4.7 if fast else 3.6
                 if clip.startswith("Turn"):
                     head_yaw = (1 if clip.endswith("Left") else -1) * (7 + 5 * osc)
             elif clip in ("SniffGround", "Feed"):
                 pitch = (46 if clip == "Feed" else 38) * envelope
-                drop = -0.43 * envelope
-                reach = 0.32 * envelope
+                drop = -0.43 * sc * envelope
+                reach = 0.32 * sc * envelope
                 jaw = (6 + 5 * sin(3 * phase)) * envelope
                 head_yaw = 6 * sin(phase) * envelope
             elif clip in ("LookAround", "HeadShake"):
@@ -128,21 +145,24 @@ def bake(arm, bones):
                 pitch = -26 * rasp
                 jaw = 44 * rasp
                 head_yaw = 4 * sin(phase) * rasp
-            elif clip in ("Bite", "HeavyBite"):
+            elif clip in ("Bite", "HeavyBite", "Attack", "AttackLow"):
+                is_heavy = clip in ("HeavyBite", "AttackLow")
                 contact = (
-                    family.BITE_CONTACT_FRAME
-                    if clip == "Bite"
-                    else family.HEAVY_BITE_CONTACT_FRAME
-                ) / n
+                    0.36 if clip == "Attack"
+                    else 0.42 if clip == "AttackLow"
+                    else (family.BITE_CONTACT_FRAME if clip == "Bite" else family.HEAVY_BITE_CONTACT_FRAME) / n
+                )
                 open_jaw = ease(u / (contact * 0.71)) * (
                     1 - ease((u - contact * 0.71) / (contact * 0.29))
                 )
                 strike = ease((u - contact * 0.5) / (contact * 0.5)) * (
                     1 - ease((u - contact) / (1 - contact))
                 )
-                pitch = -10 * open_jaw + (25 if clip == "HeavyBite" else 16) * strike
-                jaw = (40 if clip == "HeavyBite" else 30) * open_jaw + 3 * strike
-                reach = 0.34 * strike
+                pitch = (-10 if clip != "AttackLow" else -6) * open_jaw + (26 if is_heavy else 18) * strike
+                jaw = (42 if is_heavy else 34) * open_jaw + 3 * strike
+                reach = (0.36 if is_heavy else 0.30) * sc * strike
+                if clip == "AttackLow":
+                    drop = -0.22 * sc * strike
             elif clip == "TailSweep":
                 wind = ease(u / 0.21) * (1 - ease((u - 0.21) / 0.15))
                 swing = ease((u - 0.19) / 0.12) * (1 - ease((u - 0.36) / 0.54))
@@ -151,19 +171,19 @@ def bake(arm, bones):
             elif clip == "Hit":
                 pitch = -11 * envelope
                 head_yaw = 15 * envelope
-                reach = -0.19 * envelope
+                reach = -0.19 * sc * envelope
             elif clip == "Death":
                 fall = ease((u - 0.12) / 0.65)
                 pitch = 21 * fall
                 roll = 82 * fall
-                drop = -2.77 * fall
-                reach = -0.29 * fall
+                drop = -2.77 * sc * fall
+                reach = -0.29 * sc * fall
                 jaw = 15 * fall
                 head_yaw = 21 * fall
                 for key, (t, base, _) in targets.items():
-                    t.location = base + Vector((0.91 * fall, -0.45 * fall, 0.32 * fall))
+                    t.location = base + Vector((0.91 * sc * fall, -0.45 * sc * fall, 0.32 * sc * fall))
             arm.pose.bones["pelvis"].location = Vector(
-                (0.03 * osc if locomotion else 0, -reach, drop)
+                (0.03 * sc * osc if locomotion else 0.0, -reach, drop)
             )
             arm.pose.bones["pelvis"].rotation_quaternion = _q(0, roll, twist * 0.22)
             for i in range(1, 4):
@@ -182,7 +202,7 @@ def bake(arm, bones):
                 arm.pose.bones[f"eye_{side}"].rotation_quaternion = _q(
                     0, 0, s * (1.5 * osc + head_yaw * 0.12)
                 )
-                arm.pose.bones[f"lid_{side}"].location = Vector((0, 0, -0.079 * blink))
+                arm.pose.bones[f"lid_{side}"].location = Vector((0, 0, -0.072 * sc * blink))
                 arm.pose.bones[f"arm_{side}"].rotation_quaternion = _q(
                     s * osc * 3 if locomotion else 0.75 * breath
                 )
@@ -196,7 +216,14 @@ def bake(arm, bones):
 
         return pose
 
-    for name, n in FRAMES.items():
+    clip_map = dict(FRAMES)
+    if mount_mode:
+        # Tighter stride durations for responsive playable mount feel
+        clip_map["Walk"] = 44
+        clip_map["Run"] = 26
+        clip_map.update(MOUNT_EXTRA_FRAMES)
+
+    for name, n in clip_map.items():
         _record_and_bake(
             arm,
             name,

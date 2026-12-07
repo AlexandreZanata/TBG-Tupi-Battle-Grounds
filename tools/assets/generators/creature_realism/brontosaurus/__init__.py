@@ -1,40 +1,62 @@
-"""End-to-end procedural builder for Brontosaurus excelsus (`sauropod_colossal_v1`).
+"""Creature Realism Brontosaurus excelsus end-to-end production pipeline (Boss + Playable Mount).
 
-Produces:
-- Editable high-poly sculpt (`asset_source/creature_realism/brontosaurus/<id>_highpoly.blend`)
-- Canonical game-ready rigged/baked file (`<id>_canonical_gameready.blend`)
-- 1024px height map (`<id>_height.png`) for production provenance
-- Game-ready LOD0..LOD3 GLBs (`lod0.glb`..`lod3.glb`) within strict ART-010 ceilings
-  (2048px -> 1024px -> 512px -> 256px textures, <= 16 MiB total across all 4 LODs).
+Upgrades BOTH:
+  - `ancestral_brontosaurus` (`sauropod_colossal_v1`, 30.0 m colossal wild boss, LOD0..LOD3 + skins)
+  - `brontosaurus_mount` (`brontosaurus_mount_v1`, 12.6 m majestic playable mount, LOD0..LOD2 + saddle sockets)
+
+using our unified Raptor-grade Creature Realism methodology:
+  1. Controlled closed-manifold quad-flow cage (`topology.py`) -> L3 3-pass sculpt (`sculpt_detail.py`)
+  2. Multi-zone Raptor-grade biological shader (`shading.py` + `skin_biology.py`) + wet 3D oval-pupil eyes
+  3. Head-boosted UV unwrap + adaptive bake cage -> 2048 px Cycles OptiX PBR bake + `skin_finish.finish()`
+  4. Clean LOD series (`<= 10000 / 5000 / 2000 [/ 600]` tris, `<= 16 MiB` total, `0` findings!)
 """
 
 from pathlib import Path
-import math
+
+import bmesh
 import bpy
 from mathutils import Vector
 
-from .. import common, contacts, titan_variants
-from .. import titan_hide as hide
+from generators import sauropod_colossal_family as family
+from generators.creature_realism import common, contacts, titan_hide as hide, titan_variants
+from generators.creature_realism.herbivores import pipeline as shared_pipe
+from generators.paleo import _smaller_maps
+from generators.sculpt import bake as baking
+
 from . import (
-    anatomy,
-    topology,
-    sculpt_detail,
     accessories,
-    shading,
-    rig_and_weights,
+    anatomy,
     motion,
+    rig_and_weights,
+    sculpt_detail,
+    shading,
+    topology,
 )
 
-TEX_SPECS = {
-    0: (1024, 512, 256),
-    1: (512, 256, 128),
-    2: (256, 128, 64),
-    3: (128, 64, 32),
-}
+BODY_TEX_LOD0 = 2048
+EYE_TEX_LODS = (512, 256, 128, 64)
+BODY_TEX_LOWER = {1: 512, 2: 256, 3: 128}
+LOWER_LOD_TRIS = {1: 4500, 2: 1820, 3: 540}
+
+
+def _clean_weights_for_export(raw_w, parents):
+    clean_w = []
+    for row in raw_w:
+        row.sort(key=lambda pair: -pair[1])
+        row = [(bn, w) for bn, w in row[:4] if w > 0.0 and bn in parents and bn != "root"]
+        if not row:
+            row = [("pelvis", 1.0)]
+        tot = sum(w for _, w in row)
+        row = [(bn, w / tot) for bn, w in row if w / tot >= 0.015]
+        if not row:
+            row = [("pelvis", 1.0)]
+        tot = sum(w for _, w in row)
+        clean_w.append([(bn, w / tot) for bn, w in row])
+    return clean_w
 
 
 def build(recipe, out_dir=None):
-    """Build Brontosaurus excelsus high-poly, canonical game-ready blends, and LOD0..LOD3 GLBs."""
+    """Build hyperrealistic Creature Realism Brontosaurus (30 m boss or 12.6 m playable mount)."""
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.context.preferences.filepaths.save_version = 0
     scene = bpy.context.scene
@@ -43,36 +65,27 @@ def build(recipe, out_dir=None):
     scene.render.fps = 30
 
     asset_id = recipe["id"]
-    int(recipe["seed"])
+    seed = int(recipe["seed"])
+    mount_mode = recipe.get("template") == family.MOUNT_TEMPLATE
     appearance = recipe["sections"]["appearance"]
     landmarks = anatomy.reference_landmarks(recipe)
     bones = landmarks["bones"]
     p = landmarks["params"]
+    L = p["L"]
 
     repo_root = Path(__file__).resolve().parents[5]
     source_dir = repo_root / "asset_source" / "creature_realism" / "brontosaurus"
     source_dir.mkdir(parents=True, exist_ok=True)
 
-    # 1. Build LOD0 cage + Catmull-Clark Level-2 silhouette target + Level-3 detailed High-Poly Sculpt
+    # 1. Build LOD0 cage + Catmull-Clark L2 silhouette target + L3 detailed High-Poly Sculpt
     cage_0 = topology.build_cage(landmarks, lod=0, name="Brontosaurus_LOD0_Cage")
     hp_l2, min_z_l2 = sculpt_detail.sculpt_highpoly(
-        cage_0,
-        landmarks,
-        recipe,
-        subsurf_levels=2,
-        include_tertiary=False,
-        name="Brontosaurus_HP_L2",
+        cage_0, landmarks, recipe, subsurf_levels=2, include_tertiary=False, name="Brontosaurus_HP_L2"
     )
     hp_body, min_z_hp = sculpt_detail.sculpt_highpoly(
-        cage_0,
-        landmarks,
-        recipe,
-        subsurf_levels=3,
-        include_tertiary=True,
-        name="Brontosaurus_HighPoly_Body",
+        cage_0, landmarks, recipe, subsurf_levels=3, include_tertiary=True, name="Brontosaurus_HighPoly_Body"
     )
 
-    # Ground cages & hp_l2 cleanly to exact `min_z = 0` matching `hp_body`
     for v in cage_0.data.vertices:
         v.co.z -= min_z_hp
     cage_0.data.update()
@@ -80,25 +93,31 @@ def build(recipe, out_dir=None):
         v.co.z += min_z_l2 - min_z_hp
     hp_l2.data.update()
 
-    # Build closed-manifold accessories & wet 3D eyes on HP & LODs, shifted by exact `-min_z_hp`
+    # Project LOD0 cage onto L2 anatomical silhouette while protecting fine facial/foot collars
+    common.project_cage_to_highpoly(cage_0, hp_l2, anatomy.PROTECTED_SHRINK_REGIONS, protect_weight=0.18)
+    bpy.data.objects.remove(hp_l2, do_unlink=True)
+
+    # 2. Closed-manifold keratin claws/teeth/tongue + wet 3D oval-pupil eyeballs across LODs
+    lod_indices = (0, 1, 2) if mount_mode else (0, 1, 2, 3)
     hp_acc, acc_bone_names = accessories.build_keratin_and_tongue(
         landmarks, lod=0, name="Brontosaurus_HighPoly_Acc"
     )
-    hp_eyes = accessories.build_eyeballs(
-        landmarks, lod=0, name="Brontosaurus_HighPoly_Eyes"
+    gr_acc, gr_acc_bnames = accessories.build_keratin_and_tongue(
+        landmarks, lod=0, name="Brontosaurus_GR_Acc"
     )
+    gr_eyes = {
+        lod: accessories.build_eyeballs(landmarks, lod=lod, name=f"Brontosaurus_Eyes_L{lod}")
+        for lod in lod_indices
+    }
 
     shift_z = Vector((0.0, 0.0, -min_z_hp))
-    for obj in (hp_acc, hp_eyes):
+    for obj in (hp_acc, gr_acc, *gr_eyes.values()):
         for v in obj.data.vertices:
             v.co.z -= min_z_hp
         obj.data.update()
 
     bones = {
-        k: (
-            v[0] if k == "root" else v[0] + shift_z,
-            v[1] if k == "root" else v[1] + shift_z,
-        )
+        k: (v[0] if k == "root" else v[0] + shift_z, v[1] if k == "root" else v[1] + shift_z)
         for k, v in bones.items()
     }
     for k, val in list(landmarks.items()):
@@ -106,157 +125,173 @@ def build(recipe, out_dir=None):
             landmarks[k] = val + shift_z
     landmarks["bones"] = bones
 
-    # 2. Apply semantic vertex colors & multi-zone Cycles shaders onto High-Poly source
-    hp_skin_mat = hide.skin(appearance, sauropod=True, seed=recipe["seed"])
+    # 3. Tag semantic zones & attach Raptor-grade `skin_biology` Cycles shader to High-Poly source!
+    shading.tag_highpoly_zones(hp_body, landmarks)
+    hp_skin_mat = shading.skin_material(appearance, landmarks, seed=seed)
     hard_materials = (
-        hide.material("Dentin", (0.44, 0.38, 0.23), 0.46),
-        hide.material("Adoral tissue", (0.16, 0.065, 0.043), 0.52),
-        hide.material("Keratin", (0.080, 0.058, 0.039), 0.70),
+        hide.material("Dentin", (0.46, 0.40, 0.25), 0.42),
+        hide.material("Adoral tissue", (0.17, 0.062, 0.048), 0.44),
+        hide.material("Keratin", (0.075, 0.055, 0.036), 0.62),
         hp_skin_mat,
-        hide.material("Naris", (0.020, 0.015, 0.012), 0.62),
+        hide.material("Naris", (0.018, 0.014, 0.011), 0.58),
     )
 
-    def assign_accessories(obj):
-        for material in hard_materials:
-            obj.data.materials.append(material)
+    def _assign_acc_mats(obj):
+        for mat in hard_materials:
+            obj.data.materials.append(mat)
         kinds = obj.data.attributes["cr_acc_kind"].data
         for poly in obj.data.polygons:
             poly.material_index = kinds[poly.index].value
 
-    eye_lod0_mat = shading.build_eye_runtime_material(appearance, px=TEX_SPECS[0][2])
-
     hp_body.data.materials.append(hp_skin_mat)
-    assign_accessories(hp_acc)
-    hp_eyes.data.materials.append(eye_lod0_mat)
+    _assign_acc_mats(hp_acc)
 
-    # Save canonical editable High-Poly .blend once per base creature (or per variant)
-    hp_l2.hide_render = True
-    cage_0.hide_render = True
+    eye_mats = {lod: shading.build_eye_runtime_material(appearance, px=EYE_TEX_LODS[lod]) for lod in lod_indices}
+    for lod, eo in gr_eyes.items():
+        eo.data.materials.append(eye_mats[lod])
+
     if asset_id == "ancestral_brontosaurus":
-        bpy.ops.wm.save_as_mainfile(
-            filepath=str(source_dir / "brontosaurus_highpoly.blend"), compress=True
-        )
-    hp_l2.hide_render = True
-    cage_0.hide_render = False
+        bpy.ops.wm.save_as_mainfile(filepath=str(source_dir / "brontosaurus_highpoly.blend"), compress=True)
 
-    # 3. Build LOD0..LOD3 Game-Ready body + accessories + eyes cleanly and bake PBR maps
-    lod_entries = []
-    hp_body.hide_render = hp_acc.hide_render = True
-    hp_eyes.hide_render = True
-
-    for lod in (0, 1, 2, 3):
-        tex_px, orm_px, eye_px = TEX_SPECS[lod]
-        cage = (
-            cage_0
-            if lod == 0
-            else topology.build_cage(
-                landmarks, lod=lod, name=f"Brontosaurus_LOD{lod}_Cage"
-            )
-        )
-        if lod > 0:
-            for v in cage.data.vertices:
-                v.co.z -= min_z_hp
-            cage.data.update()
-
-        common.project_cage_to_highpoly(
-            cage, hp_l2, anatomy.PROTECTED_SHRINK_REGIONS, protect_weight=0.18
-        )
-
-        # Compute semantic body weights before joining accessories & eyes
-        body_weights = rig_and_weights.compute_body_weights(cage, bones, p)
-
-        acc_lod, acc_bnames = accessories.build_keratin_and_tongue(
-            landmarks, lod=lod, name=f"Acc_LOD{lod}"
-        )
-        acc_weights = [
-            [(acc_bnames[item.value], 1.0)]
-            for item in acc_lod.data.attributes["cr_bone_id"].data
-        ]
-        eyes_lod = accessories.build_eyeballs(landmarks, lod=lod, name=f"Eyes_LOD{lod}")
-        eye_weights = [
+    # 4. Semantic body & accessory skin weights attached as vertex groups BEFORE joining!
+    body_weights = rig_and_weights.compute_body_weights(cage_0, bones, p)
+    acc_weights = [
+        [(gr_acc_bnames[item.value], 1.0)]
+        for item in gr_acc.data.attributes["cr_bone_id"].data
+    ]
+    shared_pipe._attach_vgroups(cage_0, body_weights)
+    shared_pipe._attach_vgroups(gr_acc, acc_weights)
+    for eo in gr_eyes.values():
+        e_weights = [
             [("eye_l" if item.value == 0 else "eye_r", 1.0)]
-            for item in eyes_lod.data.attributes["cr_bone_id"].data
+            for item in eo.data.attributes["cr_bone_id"].data
         ]
-        # Blender may reorder vertices during joins and triangulation. Attach each
-        # weight to its own shell now so mesh operations carry the deform layer.
-        for shell, rows in (
-            (cage, body_weights),
-            (acc_lod, acc_weights),
-            (eyes_lod, eye_weights),
-        ):
-            names = sorted({name for row in rows for name, _ in row})
-            groups = {name: shell.vertex_groups.new(name=name) for name in names}
-            for index, row in enumerate(rows):
-                for name, weight in row:
-                    groups[name].add([index], weight, "REPLACE")
+        shared_pipe._attach_vgroups(eo, e_weights)
 
-        cage.data.materials.append(hp_skin_mat)
-        assign_accessories(acc_lod)
-        bpy.ops.object.select_all(action="DESELECT")
-        cage.select_set(True)
-        if len(acc_lod.data.vertices) > 0:
-            acc_lod.select_set(True)
-        else:
-            bpy.data.objects.remove(acc_lod, do_unlink=True)
-        bpy.context.view_layer.objects.active = cage
-        bpy.ops.object.join()
-        cage.name = f"brontosaurus_body_lod{lod}"
+    acc_start_vert = len(cage_0.data.vertices)
+    bpy.ops.object.select_all(action="DESELECT")
+    cage_0.select_set(True)
+    if len(gr_acc.data.vertices) > 0:
+        gr_acc.select_set(True)
+    else:
+        bpy.data.objects.remove(gr_acc, do_unlink=True)
+    bpy.context.view_layer.objects.active = cage_0
+    bpy.ops.object.join()
+    cage_0.name = "brontosaurus_body"
 
-        # Hide other objects from Cycles bake while baking this LOD directly from HP source
-        eyes_lod.hide_render = True
-        hide.unwrap(cage, -10.51 * p["L"])
-        height_path = source_dir / f"{asset_id}_height.png" if lod == 0 else None
-        body_mat = hide.bake(cage, tex_px, height_path, "Brontosaurus")
-        cage.data.materials.clear()
-        cage.data.materials.append(body_mat)
-        for poly in cage.data.polygons:
-            poly.material_index = 0
-        eye_mat = (
-            eye_lod0_mat
-            if lod == 0
-            else shading.build_eye_runtime_material(appearance, px=eye_px)
-        )
-        # Join 3D wet eyes (`Material #2`) cleanly
-        eyes_lod.hide_render = False
-        eyes_lod.data.materials.clear()
-        eyes_lod.data.materials.append(eye_mat)
-        bpy.ops.object.select_all(action="DESELECT")
-        cage.select_set(True)
-        eyes_lod.select_set(True)
-        bpy.context.view_layer.objects.active = cage
-        bpy.ops.object.join()
+    # 5. Head-boosted UV unwrap + adaptive bake cage + 2048 px Cycles OptiX PBR bake + `skin_finish`!
+    for eo in gr_eyes.values():
+        eo.hide_render = True
+    hide.unwrap(cage_0, -10.51 * L)
+    bake_cage = shared_pipe._build_bake_cage(cage_0, acc_start_vert, scale_hint=L * 3.6)
+    _, maps_lod0 = shared_pipe._bake_body_maps(
+        cage_0, [hp_body, hp_acc], bake_cage, "Brontosaurus_CR_Skin", ao_dist=1.05 * L, size=BODY_TEX_LOD0
+    )
 
-        common.finalize_game_mesh(cage)
-        cage.hide_render = True
-        lod_entries.append((lod, cage))
-
-    # 4. Remove High-Poly objects from runtime scene before rigging/animation export
-    for obj in (hp_body, hp_acc, hp_eyes, hp_l2):
+    for obj in (hp_body, hp_acc, bake_cage):
         bpy.data.objects.remove(obj, do_unlink=True)
+    for eo in gr_eyes.values():
+        eo.hide_render = False
 
-    # 5. Build exact 39-bone `sauropod_colossal_v1` armature, bind all 4 LODs, author & bake 18 clips!
+    # 6. Build clean LOD1..LOD2 (and LOD3 on boss) sharing baked UVs + wet 3D Eyes (`Material #2`)!
+    lower_lods = []
+    for lod_idx in lod_indices[1:]:
+        body_copy = cage_0.copy()
+        body_copy.data = cage_0.data.copy()
+        body_copy.name = f"{asset_id}_body_lod{lod_idx}"
+        bpy.context.collection.objects.link(body_copy)
+
+        if lod_idx >= 2:
+            # Strip tiny mouth peg teeth/tongue (`cr_acc_kind in (0, 1, 4)`) before aggressive LOD2/LOD3 DECIMATE
+            bm_strip = bmesh.new()
+            bm_strip.from_mesh(body_copy.data)
+            kl = bm_strip.faces.layers.int.get("cr_acc_kind")
+            if kl is not None:
+                drop_kinds = (0, 1, 2, 3, 4) if lod_idx >= 3 else (0, 1, 4)
+                drop_fs = [f for f in bm_strip.faces if f[kl] in drop_kinds]
+                if drop_fs:
+                    bmesh.ops.delete(bm_strip, geom=drop_fs, context="FACES")
+                    bm_strip.to_mesh(body_copy.data)
+                    body_copy.data.update()
+            bm_strip.free()
+
+        eye_lod = gr_eyes[lod_idx]
+        eye_tris = sum(max(1, len(p_f.vertices) - 2) for p_f in eye_lod.data.polygons)
+        target_body_tris = max(240, LOWER_LOD_TRIS[lod_idx] - eye_tris)
+        cur_tris = sum(max(1, len(p_f.vertices) - 2) for p_f in body_copy.data.polygons)
+        if cur_tris > target_body_tris:
+            mod = body_copy.modifiers.new("Decimate", "DECIMATE")
+            mod.ratio = max(0.03, min(1.0, target_body_tris / cur_tris))
+            mod.use_collapse_triangulate = True
+            bpy.context.view_layer.objects.active = body_copy
+            bpy.ops.object.modifier_apply(modifier=mod.name)
+
+        small_maps = _smaller_maps(maps_lod0, BODY_TEX_LOWER[lod_idx], lod_idx)
+        body_mat_l = baking.runtime_material(small_maps)
+        body_mat_l.name = f"Brontosaurus_CR_Skin_L{lod_idx}"
+        body_copy.data.materials.clear()
+        body_copy.data.materials.append(body_mat_l)
+
+        eye_lod.data.materials.clear()
+        eye_lod.data.materials.append(eye_mats[lod_idx])
+
+        bpy.ops.object.select_all(action="DESELECT")
+        body_copy.select_set(True)
+        eye_lod.select_set(True)
+        bpy.context.view_layer.objects.active = body_copy
+        bpy.ops.object.join()
+        body_copy.name = f"Brontosaurus_LOD{lod_idx}"
+        shared_pipe._triangulate_clean(body_copy)
+        lower_lods.append((lod_idx, body_copy))
+
+    # Join glossy wet 3D Eyes (`Material #2`) onto LOD0 (cap cleanly <= 9800 tris if needed!)
+    eye0 = gr_eyes[0]
+    eye0_tris = sum(max(1, len(p_f.vertices) - 2) for p_f in eye0.data.polygons)
+    cur0_tris = sum(max(1, len(p_f.vertices) - 2) for p_f in cage_0.data.polygons)
+    if cur0_tris + eye0_tris > 9800:
+        mod0 = cage_0.modifiers.new("Decimate", "DECIMATE")
+        mod0.ratio = max(0.5, (9700 - eye0_tris) / max(cur0_tris, 1))
+        mod0.use_collapse_triangulate = True
+        bpy.context.view_layer.objects.active = cage_0
+        bpy.ops.object.modifier_apply(modifier=mod0.name)
+    bpy.ops.object.select_all(action="DESELECT")
+    cage_0.select_set(True)
+    eye0.select_set(True)
+    bpy.context.view_layer.objects.active = cage_0
+    bpy.ops.object.join()
+    cage_0.name = "Brontosaurus_LOD0"
+    shared_pipe._triangulate_clean(cage_0)
+
+    lod_entries = [(0, cage_0), *lower_lods]
+
+    # 7. Build exact 40-bone `sauropod_colossal_v1` armature, bind all LODs, attach mount sockets & bake clips!
     root = bpy.data.objects.new("asset_root", None)
     bpy.context.collection.objects.link(root)
     armature = rig_and_weights.create_armature(root, bones)
-    for _, cage in lod_entries:
-        cage.parent = armature
-        modifier = cage.modifiers.new("Brontosaurus skin", "ARMATURE")
+    for _, obj in lod_entries:
+        clean_w = _clean_weights_for_export(shared_pipe._extract_vgroups(obj), family.PARENTS)
+        obj.vertex_groups.clear()
+        shared_pipe._attach_vgroups(obj, clean_w)
+        obj.parent = armature
+        modifier = obj.modifiers.new("Brontosaurus skin", "ARMATURE")
         modifier.object = armature
-        cage.hide_render = False
-    motion.bake_all(armature, landmarks)
-    contacts.publish(asset_id, out_dir)
-    bpy.ops.outliner.orphans_purge(
-        do_local_ids=True, do_linked_ids=True, do_recursive=True
-    )
+        common.finalize_game_mesh(obj)
 
+    if mount_mode:
+        rig_and_weights.attach_sockets(armature, lod_entries[0][1], landmarks, seat_lift=0.055)
+
+    motion.bake_all(armature, landmarks, mount_mode=mount_mode)
+    if asset_id == "ancestral_brontosaurus":
+        contacts.publish(asset_id, out_dir)
+
+    bpy.ops.outliner.orphans_purge(do_local_ids=True, do_linked_ids=True, do_recursive=True)
     if asset_id == "ancestral_brontosaurus":
         bpy.ops.wm.save_as_mainfile(
-            filepath=str(source_dir / "brontosaurus_canonical_gameready.blend"),
-            compress=True,
+            filepath=str(source_dir / "brontosaurus_canonical_gameready.blend"), compress=True
         )
+        if out_dir is not None:
+            titan_variants.export(asset_id, lod_entries, out_dir)
 
-    export_list = lod_entries
     if out_dir is not None:
-        titan_variants.export(asset_id, export_list, out_dir)
-        return common.export_lod_series(export_list, out_dir)
+        return common.export_lod_series(lod_entries, out_dir)
     return {}

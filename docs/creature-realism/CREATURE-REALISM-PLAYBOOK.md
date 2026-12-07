@@ -317,3 +317,37 @@ Keep this checklist handy when building CR04–CR08 — every one of these pitfa
 | **CR06** | **Capybara** (`rodent_quadruped_v1`, + juvenile scaling) | Closed quad-flow quadruped cage, `CR_Zones`, clamshell UVs, 2048 px Cycles bake, glossy wet dark mammal eye PBR. | Barrel-chested semi-aquatic rodent silhouette, blunt rectangular snout + prominent sculpted rhinarium + split upper lip + curved orange-ivory incisors, small rounded sculpted ears (`REGION_EAR`), webbed 4-front/3-rear clawed paws, **layered directional coarse bristle fur shader + sculpted fur-clump normal flow** (no fuzzy uniform noise!). |
 | **CR07** | **Toxodon** (`ungulate_quadruped_v1`) | Quadruped quad-flow cage, `CR_Zones`, clamshell UVs, 2048 px bake, mammal eye PBR. | Massive sloped-shoulder prehistoric megaherbivore (rhino/hippo weight!), tall thoracic hump, broad shovel-like snout with exposed curved tusk-like incisors, thick **leathery dermal folds** at neck/shoulders/haunches, weathered hide wrinkles + mud/dust patina near sturdy 3-toed hoofed feet, subtle ancient scar wear (`toxodon_ancestral`). |
 | **CR08** | **Terror Bird** (`terror_bird_v1`) | Biped hindlimb/foot/talon architecture from Raptor + wet avian eye PBR + 2048 px Cycles bake. | Huge laterally compressed **raptor-hooked keratin beak** with sculpted cere & recessed slit nares, feathered crest/neck ruff + **layered sculpted plumage cards/overlapping feather tracts** (wings, mantle, tail plumes — never smooth plastic!), scaly avian reticulated legs + heavy hooked killing talons. |
+
+---
+
+## 5. Unified Playable Mount Library & Consolidated Shared Modules (2026-12-06)
+
+All **5 playable mount families** in TBG Origins now ship on the unified `CREATURE-REALISM` standard (`2048 px` LOD0 Albedo/Normal + `1024 px` ORM + `512 px` wet 3D Eyes, `2` materials, `6` textures, `LOD0–LOD2 <= 16 MiB`, `0` validator findings, preserving 100% of legacy rig hierarchies, sockets, saddles, clips, IDs, genetics, and variants):
+
+### Consolidated Reusable Production Modules
+
+| Module | Shared Capability | Used By |
+|---|---|---|
+| `tools/assets/generators/creature_realism/skin_biology.py` | Raptor-grade hyperrealistic biological skin nodes: organic 3D coordinate warp, anisotropic Voronoi scale domes/crevices, SAW-wave shingled dorsal armor, ribbed transverse ventral throat/belly scute bands, scale-fragmented diagonal pigment islands, weathered dry-keratin scale rims, `±21%` per-scale luminance life, `micro_pores`, and unified wet 3D eye PBR synthesizer (`slit` predator / `oval` herbivore). | `parasaurolophus`, `triceratops`, `carnotaurus`, `ankylosaurus` |
+| `tools/assets/generators/creature_realism/herbivores/cage_ops.py` | Closed-manifold BMesh quad-flow builders (`ring_points_axial`, `cap_symmetric_ring`, `extract_patch_loop`, `smooth_limb_collar`, `carve_eye_socket`, `carve_nostril`, `extrude_digit`, `build_quadruped_foot`, `assert_manifold`) and canonical `cr_region` IDs. | `parasaurolophus`, `triceratops`, `carnotaurus`, `ankylosaurus` |
+| `tools/assets/generators/creature_realism/herbivores/pipeline.py` | End-to-end LOD0–LOD2 orchestration (`_project_cage_to_highpoly`, `_unwrap_gameready`, `_build_bake_cage`, `_bake_body_maps` with Cycles OptiX + `skin_finish.finish()`, `_ensure_outward_winding`, `_triangulate_clean`, `_attach_vgroups`/`_extract_vgroups`). | `parasaurolophus`, `triceratops`, `carnotaurus`, `ankylosaurus` |
+| `tools/assets/generators/creature_realism/raptor/skin_finish.py` | Post-bake temporal anti-shimmer finish on dry reptile skin (`roughness >= 0.50`) while preserving sharp specular detail on beaks, horns, teeth, claws, and wet oral mucosa (`roughness <= 0.40`). | All 5 playable mount families |
+
+### Playable Mount Family Matrix (Published `assets/registry.json` rev. 848)
+
+| Family | Rig & Clips | Published Mount Assets | Architecture & Shared Base |
+|---|---|---|---|
+| **Raptor** | `theropod_light_v1` (28 bones, 7 clips) | `raptor_forest` (+ runtime `tint_rgb` skins `ember`/`moss`) | Canonical CR01–CR03 reference (`theropod_creature_realism_v1`). |
+| **Parasaurolophus** | `herbivore_mount_v1` (30 bones, 7 clips) | `parasaurolophus_young`, `parasaurolophus_adult`, `parasaurolophus_alpha` | Integrated cranial crest, keratin duckbill, wet 3D eyes, Raptor-grade `skin_biology` scales & ventral scute bands, LOD0–LOD2. |
+| **Triceratops** | `herbivore_mount_v1` (30 bones, 7 clips) | `triceratops_young`, `triceratops_adult`, `triceratops_alpha` | Integrated frill with epoccipitals & 3 fluted brow/nasal horns, rosette bosses, Raptor-grade `skin_biology`, wet 3D eyes, LOD0–LOD2. |
+| **Carnotaurus (CR04)** | `carnotaurus_heavy_v1` (28 bones, 7 clips) | `carnotaurus_forest`, `carnotaurus_crimson`, `carnotaurus_obsidian` | Shared bulldog skull + integrated stout curved bull horns + 36 teeth + vestigial arms + conical osteoderm rows; variant palettes/patterns only; LOD0–LOD2. |
+| **Ankylosaurus (CR05)** | `ankylosaurus_tank_v1` (26 bones, 8 clips) | `ankylosaurus_moss`, `ankylosaurus_iron`, `ankylosaurus_ember` | Shared armored carapace with skin-embedded keeled osteoderms + cervical half-rings + 4 integrated skull horns + keratin beak + sculpted twin-lobed bony tail club + contoured `spine_01` saddle cradle; `Metallic = 0.0` biological variants only; LOD0–LOD2. |
+
+### Additional Pitfalls Solved Across CR04–CR05 & Herbivores
+
+| # | Defect Observed | Exact Root Cause | Permanent Fix |
+|---|---|---|---|
+| 9 | Flattened/pinched rising theropod neck on Carnotaurus | Positive `pitch_deg` around `+X` tilted dorsal rings forward along the rising `-Y/+Z` neck axis instead of perpendicular to it. | Use negative `pitch_deg` (`-12°..-40°`) on rising anterior necks and positive `pitch_deg` (`+2°..+6°`) on downward-sloping necks; align occiput ring strictly at `skull_base.y`. |
+| 10 | `mesh.non_manifold` on aggressive LOD2 decimation (`1820` tris) | Decimating tiny 6-sided internal mouth teeth cones at `ratio ~ 0.25` pinched closed cones into non-manifold fins. | Strip internal mouth-only accessories (`cr_acc_kind in (1, 3)` on Carnotaurus, `3` on Ankylosaurus) prior to LOD2 `DECIMATE`, dedicating 100% of LOD2 budget to visible silhouette. |
+| 11 | `mesh.inverted` negative signed volume on multi-shell armored quadrupeds | Blender's `recalc_face_normals` ray-parity heuristic occasionally flipped the main body shell when lateral spike roots penetrated the surface. | Run per-connected-component signed-volume enforcement (`_ensure_outward_winding`) in both `topology.py` and `_triangulate_clean`. |
+| 12 | Smooth patch on outer shoulder cap & faint oral-pink ray bleed on Ankylosaurus brow | Joint wrinkle spheres centered on outer deltoid blurred scales; bake rays missing overhanging brows hit the internal palate. | Tuck joint wrinkle spheres medially into axilla/groin and gate `oral_mask` strictly below orbital Z height. |

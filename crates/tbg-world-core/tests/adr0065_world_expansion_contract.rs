@@ -228,9 +228,9 @@ fn adr0065_c014_five_trail_forests_scorched_and_portal_only_deserts() {
     ))
     .expect("gateways.json");
     let entries: serde_json::Value = serde_json::from_str(&raw).expect("valid json");
-    let dressed: BTreeSet<(String, String)> = entries
+    let dressed: BTreeSet<(String, String)> = entries["placements"]
         .as_array()
-        .expect("array")
+        .expect("placements array")
         .iter()
         .map(|e| {
             (

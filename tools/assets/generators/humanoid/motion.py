@@ -92,6 +92,11 @@ class Body:
     head: tuple = (0.0, 0.0)
     feet: dict = field(default_factory=dict)
     hands: dict = field(default_factory=dict)
+    # Optional independent counter-roll for spine & head (opposes pelvic obliquity in bipedal gait;
+    # `None` keeps legacy proportional roll for non-gait clips) and natural per-foot toe-out yaw.
+    spine_roll: float = None
+    head_roll: float = 0.0
+    foot_yaw: dict = None
 
 
 def _mix(a, b, t):
@@ -223,15 +228,26 @@ class Rig:
         pelvis.location = self._rest_rotation("pelvis").inverted() @ body.shift
         self.turn("pelvis", UP, body.yaw)
         self.turn("pelvis", ACROSS, body.tilt)
-        self.turn("pelvis", FORWARD, body.roll * 0.4)
-        for name, share in (("spine_01", 0.30), ("spine_02", 0.35), ("spine_03", 0.35)):
-            self.turn(name, ACROSS, body.lean * share)
-            self.turn(name, UP, body.twist * share)
-            self.turn(name, FORWARD, body.roll * share * 0.6)
+        pelvis_roll = body.roll if body.spine_roll is not None else body.roll * 0.4
+        spine_roll = body.spine_roll if body.spine_roll is not None else body.roll * 0.6
+        self.turn("pelvis", FORWARD, pelvis_roll)
+        # Anatomical facet-joint mobility: lumbar (`spine_01`) takes more lateral counter-bend &
+        # sagittal flexion, while thoracic (`spine_02`, `spine_03`) carries most axial counter-twist.
+        for name, l_share, t_share, r_share in (
+            ("spine_01", 0.36, 0.22, 0.42),
+            ("spine_02", 0.34, 0.38, 0.34),
+            ("spine_03", 0.30, 0.40, 0.24),
+        ):
+            self.turn(name, ACROSS, body.lean * l_share)
+            self.turn(name, UP, body.twist * t_share)
+            self.turn(name, FORWARD, spine_roll * r_share)
         self.turn("neck", ACROSS, body.head[0] * 0.4)
         self.turn("head", ACROSS, body.head[0] * 0.6)
         self.turn("neck", UP, body.head[1] * 0.4)
         self.turn("head", UP, body.head[1] * 0.6)
+        if body.head_roll:
+            self.turn("neck", FORWARD, body.head_roll * 0.4)
+            self.turn("head", FORWARD, body.head_roll * 0.6)
         # Move the arm roots before solving either wrist, preserving grip and stirrup contacts.
         for side in SIDES:
             reach = (body.shift.y - body.hands[side].target.y) / self.scale_body
@@ -241,7 +257,11 @@ class Rig:
         bpy.context.view_layer.update()
         named = CLIP_HANDS.get(clip, (None, None))
         for side, pose in zip(SIDES, named):
-            self.leg(side, body.feet[side], 0.0 if clip in ("Walk", "Run") else body.yaw)
+            if clip in ("Walk", "Run"):
+                foot_heading = body.foot_yaw[side] if body.foot_yaw else 0.0
+            else:
+                foot_heading = body.yaw
+            self.leg(side, body.feet[side], foot_heading)
             self.arm(side, body.hands[side], pose)
 
 
@@ -296,70 +316,234 @@ def idle(rig, phase, shift=Vector()):
     return body
 
 
-def _foot(phase, travel, duty, clearance):
-    """Ankle offset (back, up) and foot pitch for one loop phase; contact at 0."""
-    back, up, stance, swing = gait.foot_track(phase, travel, duty, clearance)
+def _foot_rocker(phase, travel, duty, clearance, strike_deg=15.0, push_deg=34.0, is_run=False):
+    """Three-rocker human foot trajectory (Heel -> Ankle -> Forefoot push-off) + crisp swing.
+
+    Returns `(back, up, pitch_deg, toe_curl_deg, heel_pivot_blend)`:
+      - `heel_pivot_blend = 1.0` pivots around the heel contact point (First Rocker heel strike,
+        lifting the forefoot cleanly without driving the heel underground!).
+      - `heel_pivot_blend = 0.0` pivots around the metatarsal ball (Second/Third Rocker flat
+        stance & gastrocnemius/soleus push-off with exact zero-slide ground speed!).
+      - Swing smoothly blends `heel_pivot_blend` from 0 -> 1 for C1-exact loop closure.
+    """
+    back, _, stance, swing = gait.foot_track(phase, travel, duty, clearance)
     if stance is not None:
-        strike = max(0.0, 1.0 - stance / 0.15)
-        heel = ease((stance - 0.62) / 0.38)
-        return back, 0.009 * strike, 5.0 * strike - 31.0 * heel, 25.0 * heel
-    landing = ease((swing - 0.55) / 0.45)
-    pitch = -31.0 * (1.0 - ease(swing / 0.55)) + 5.0 * landing
-    return back, up + 0.009 * landing, pitch, 25.0 * (1.0 - swing)
+        if is_run:
+            # Athletic midfoot/gentle-heel strike -> rapid load -> vigorous forefoot push-off
+            strike = ease(max(0.0, 1.0 - stance / 0.16))
+            heel_lift = ease((stance - 0.50) / 0.50)
+            pitch = strike_deg * strike - push_deg * heel_lift
+            return back, 0.0, pitch, push_deg * 0.90 * heel_lift, strike
+        # Walk 3-Rocker:
+        # 1) First Rocker (0.00..0.16): crisp heel strike (+15 deg dorsiflexion) lowering smoothly to flat
+        # 2) Second Rocker (0.16..0.58): 100% flat foot advancing tibia over ankle at exact ground speed
+        # 3) Third Rocker (0.58..1.00): forceful heel lift (-34 deg) pivoting around planted metatarsal ball
+        if stance < 0.16:
+            k = ease(1.0 - stance / 0.16)
+            return back, 0.0, strike_deg * k, 0.0, 1.0
+        if stance < 0.58:
+            return back, 0.0, 0.0, 0.0, 0.0
+        heel_lift = ease((stance - 0.58) / 0.42)
+        pitch = -push_deg * heel_lift
+        return back, 0.0, pitch, push_deg * 0.96 * heel_lift, 0.0
+
+    # Swing phase: rapid early-mid knee-flexion ground clearance + crisp terminal-swing heel presentation!
+    u_lift = swing ** (0.86 if is_run else 0.82)
+    up = clearance * (sin(pi * u_lift) ** 1.15)
+    if swing < 0.42:
+        # Initial swing: tibialis anterior clears toes rapidly from plantarflexed push-off to neutral (+2 deg)
+        t = ease(swing / 0.42)
+        pitch = -push_deg * (1.0 - t) + 2.0 * t
+        toes = push_deg * 0.96 * (1.0 - t)
+    else:
+        # Mid-to-terminal swing: prepare crisp dorsiflexed heel presentation right before touchdown
+        t = ease((swing - 0.42) / 0.58)
+        pitch = 2.0 * (1.0 - t) + strike_deg * t
+        toes = 0.0
+    # Blend pivot seamlessly from ball (0.0 at toe-off) to heel (1.0 at heel-strike)
+    return back, up, pitch, toes, ease(swing)
 
 
-def _gait(rig, phase, frames, speed_mm, duty, clearance):
+def _gait(rig, phase, frames, speed_mm, duty, clearance, stance_bias=0.052, medial_x=0.015,
+          strike_deg=15.0, push_deg=34.0, is_run=False):
+    s = rig.scale_body
     travel = gait.stance_travel(speed_mm / 1000, frames, FPS, duty)
     feet = {}
     for side, offset in (("l", 0.0), ("r", 0.5)):
-        back, up, pitch, toes = _foot((phase - offset) % 1.0, travel, duty, clearance)
-        # Roll around the planted ball, compensating the ankle as the heel lifts.
+        sgn = SIGN[side]
+        back, up, pitch, toes, heel_blend = _foot_rocker(
+            (phase - offset) % 1.0, travel, duty, clearance,
+            strike_deg=strike_deg, push_deg=push_deg, is_run=is_run,
+        )
         ball = rig.rest[f"toe_{side}"][0]
         ankle = rig.ankle(side)
-        rolled = Quaternion(ACROSS, radians(-pitch)) @ (ball - ankle)
-        target = ball + Vector((0.0, back, up)) - rolled
-        feet[side] = Limb(target, Vector((0.0, -1.0, -0.2)).normalized(), pitch, toes)
+        # Heel rocker pivot sits behind the ankle at sole height so dorsiflexion lifts the toes
+        # without pushing the heel boot underground!
+        heel_pivot = Vector((ball.x, ankle.y + 0.044 * s, ball.z))
+        pivot = ball.lerp(heel_pivot, heel_blend)
+        rolled = Quaternion(ACROSS, radians(-pitch)) @ (pivot - ankle)
+        # Natural narrow bipedal progression line (slight medial convergence) + stance center bias
+        # matching real human heel-strike (closer ahead) vs trailing push-off (further behind)!
+        target = pivot + Vector((-sgn * medial_x * s, back + stance_bias * s, up)) - rolled
+        # Natural femoral Q-angle knee pole (slightly outward, never knock-kneed or splayed)
+        pole = Vector((sgn * 0.10, -1.0, -0.14)).normalized()
+        feet[side] = Limb(target, pole, pitch, toes)
     return feet
 
 
 def walk(rig, phase):
+    """Biomechanically grounded human walk (Inman's 6 determinants + 3-rocker foot + pendular arms).
+
+    - Upright inverted-pendulum COM: vaults to -1.5 cm at mid-stance (near-straight knee ~8 deg),
+      dips smoothly to -4.9 cm during loading response (~3.4 cm natural excursion, ZERO crouch!).
+    - Pelvis transverse yaw (-5.6 deg) IN PHASE with heel strike (`cos`) + opposite thoracic
+      counter-rotation (+11.0 deg) + vestibulo-ocular head stabilization (< 1.2 deg world drift).
+    - Gluteus medius pelvic list (+3.5 deg drop on swing side) + OPPOSITE lumbar/thoracic lateral
+      counter-flexion (-4.0 deg) + lateral weight transfer (+2.1 cm over stance foot).
+    - Relaxed natural pendular arms tucked cleanly past hips (ZERO chicken-wing elbows!) with
+      circular shoulder arc, dynamic elbow bend, and forearm/wrist phase lag.
+    """
     s = rig.scale_body
     beat = tau * phase
-    body = Body(shift=Vector((0.014 * sin(beat + 0.4), 0.0, -0.062 + 0.012 * cos(2 * beat - pi))),
-                yaw=-5.0 * sin(beat), tilt=2.0, lean=3.0, roll=2.5 * sin(beat + 0.4), twist=9.0 * sin(beat),
-                head=(-1.0, 4.0 * sin(beat)),
-                feet=_gait(rig, phase, FRAMES["Walk"], WALK_SPEED_MM_PER_S, WALK_DUTY, 0.10))
-    swing_l = cos(beat)
-    swing_r = -cos(beat)
-    x_l = _hand_x(rig, 0.242, 0.155, 0.060) + body.shift.x
-    x_r = -_hand_x(rig, 0.235, 0.150, 0.055) + body.shift.x
+
+    # Vertical inverted-pendulum COM: lowest right after heel strike (loading response ~phase 0.07/0.57),
+    # highest vaulting over mid-stance (~phase 0.32/0.82) — upright, effortless, athletic!
+    com_z = (-0.032 - 0.017 * cos(2.0 * beat - 0.52) + 0.002 * sin(4.0 * beat - 0.5)) * s
+    # Subtle natural fore-aft speed cadence + lateral weight transfer peaking over single-limb stance
+    com_y = 0.007 * sin(2.0 * beat - 0.35) * s
+    com_x = 0.021 * sin(beat - 0.24) * s
+
+    # Transverse plane: pelvis leads with forward-striking hip (`-cos`), thoracic ribcage counter-twists
+    # (`+cos` with slight muscular lag) to propel the opposite arm & cancel angular momentum!
+    pelvis_yaw = -5.6 * cos(beat - 0.10)
+    spine_twist = 11.2 * cos(beat - 0.22)
+    head_yaw = -(pelvis_yaw + spine_twist) * 0.88  # calm vestibular gaze locked forward!
+
+    # Frontal plane: unsupported swing hip drops ~3.5 deg (`+sin` during L stance), while lumbar &
+    # thoracic spine counter-bend the OPPOSITE way (`-5.2 deg`) forming a living coronal S-curve!
+    pelvis_roll = 3.5 * sin(beat - 0.24)
+    spine_roll = -5.2 * sin(beat - 0.28)
+    head_roll = -(pelvis_roll + spine_roll) * 0.92
+
+    # Sagittal plane: subtle rhythmic lumbar lordosis & chest poise breathing with double-step cadence
+    pelvis_tilt = 2.4 + 1.1 * cos(2.0 * beat - 0.35)
+    spine_lean = 2.6 + 0.9 * cos(2.0 * beat - 0.90)
+    head_pitch = -(pelvis_tilt + spine_lean) * 0.45
+
+    body = Body(
+        shift=Vector((com_x, com_y, com_z)),
+        yaw=pelvis_yaw,
+        tilt=pelvis_tilt,
+        lean=spine_lean,
+        roll=pelvis_roll,
+        twist=spine_twist,
+        head=(head_pitch, head_yaw),
+        feet=_gait(
+            rig, phase, FRAMES["Walk"], WALK_SPEED_MM_PER_S, WALK_DUTY,
+            clearance=0.095 * s, stance_bias=0.052, medial_x=0.015,
+            strike_deg=15.0, push_deg=31.0, is_run=False,
+        ),
+        spine_roll=spine_roll,
+        head_roll=head_roll,
+        foot_yaw={"l": 4.5, "r": -4.5},  # natural ~4.5 deg external foot progression angle
+    )
+
+    # Relaxed natural pendular arm swing (out of phase with ipsilateral leg, slight inertial lag!)
+    # Circular shoulder arc + dynamic elbow flexion on forward swing + tucked anatomical elbow poles!
+    arm_l = cos(beat - 0.16)       # +1 = backswing at L heel strike, -1 = forward swing at R heel strike
+    arm_r = -cos(beat - 0.16)
+    wrist_lag_l = cos(beat - 0.52)
+
+    base_xl = _hand_x(rig, 0.205, 0.115, 0.022)
+    base_xr = _hand_x(rig, 0.205, 0.115, 0.024)
+    # Hands curve gently inward in front of the torso on forward swing and clear the hip on backswing
+    x_l = base_xl - 0.022 * max(0.0, -arm_l) * s + com_x * 0.40
+    x_r = -(base_xr - 0.016 * max(0.0, -arm_r) * s) + com_x * 0.40
+
+    y_l = (-0.012 + 0.190 * arm_l) * s
+    z_l = (0.868 + 0.044 * (arm_l * arm_l) + 0.032 * max(0.0, -arm_l)) * s + com_z * 0.55
+
+    # Composed athletic right arm (clean low-ready weapon carry when armed; natural swing when unarmed)
+    y_r = (-0.048 + 0.125 * arm_r) * s
+    z_r = (0.882 + 0.030 * (arm_r * arm_r) + 0.024 * max(0.0, -arm_r)) * s + com_z * 0.55
+
     body.hands = {
-        "l": Limb(Vector((x_l, (0.03 + 0.17 * swing_l) * s, (0.905 + 0.035 * max(0.0, -swing_l)) * s)),
-                  Vector((0.45, 1.0, 0.1)).normalized(), 10.0, 0.3),
-        "r": Limb(Vector((x_r, (-0.075 + 0.065 * swing_r) * s, (0.960 + 0.020 * max(0.0, -swing_r)) * s)),
-                  Vector((-0.55, 0.85, -0.2)).normalized(), 0.0, 0.90,
-                  weapon_rot=(28.0 + 4.0 * swing_r, -8.0, -14.0)),
+        "l": Limb(
+            Vector((x_l, y_l, z_l)),
+            Vector((0.15, 0.94, -0.30)).normalized(),  # tucked natural downward-back elbow (ZERO flare!)
+            4.0 - 7.5 * wrist_lag_l,
+            0.28,
+        ),
+        "r": Limb(
+            Vector((x_r, y_r, z_r)),
+            Vector((-0.18, 0.93, -0.32)).normalized(),
+            0.0,
+            0.88,
+            weapon_rot=(18.0 + 4.5 * arm_r, -2.0, -6.0),
+        ),
     }
     return body
 
 
 def run(rig, phase):
+    """Athletic upright human run phase-aligned with `Walk` for seamless Walk <-> Run blending."""
     s = rig.scale_body
     beat = tau * phase
-    body = Body(shift=Vector((0.010 * sin(beat + 0.4), 0.0, -0.080 + 0.035 * cos(2 * beat - pi))),
-                yaw=-7.0 * sin(beat), tilt=6.0, lean=12.0, roll=2.0 * sin(beat + 0.4), twist=14.0 * sin(beat),
-                head=(-9.0, 3.0 * sin(beat)),
-                feet=_gait(rig, phase, FRAMES["Run"], RUN_SPEED_MM_PER_S, RUN_DUTY, 0.26))
-    swing_l = cos(beat)
-    swing_r = -cos(beat)
-    x_l = _hand_x(rig, 0.220, 0.140, 0.050) + body.shift.x
-    x_r = -_hand_x(rig, 0.215, 0.140, 0.050) + body.shift.x
+
+    # Spring-mass bipedal running COM: highest during flight (~phase 0.42/0.92), lowest mid-stance (~0.18/0.68)
+    com_z = (-0.044 - 0.026 * cos(2.0 * beat - 1.10)) * s
+    com_y = 0.012 * sin(2.0 * beat - 0.60) * s
+    com_x = 0.014 * sin(beat - 0.20) * s
+
+    pelvis_yaw = -7.2 * cos(beat - 0.08)
+    spine_twist = 14.8 * cos(beat - 0.20)
+    head_yaw = -(pelvis_yaw + spine_twist) * 0.90
+
+    pelvis_roll = 3.2 * sin(beat - 0.20)
+    spine_roll = -4.9 * sin(beat - 0.24)
+    head_roll = -(pelvis_roll + spine_roll) * 0.92
+
+    pelvis_tilt = 5.5 + 1.8 * cos(2.0 * beat - 0.50)
+    spine_lean = 10.5 + 1.6 * cos(2.0 * beat - 0.95)
+    head_pitch = -(pelvis_tilt + spine_lean) * 0.58
+
+    body = Body(
+        shift=Vector((com_x, com_y, com_z)),
+        yaw=pelvis_yaw,
+        tilt=pelvis_tilt,
+        lean=spine_lean,
+        roll=pelvis_roll,
+        twist=spine_twist,
+        head=(head_pitch, head_yaw),
+        feet=_gait(
+            rig, phase, FRAMES["Run"], RUN_SPEED_MM_PER_S, RUN_DUTY,
+            clearance=0.25 * s, stance_bias=0.045, medial_x=0.020,
+            strike_deg=7.0, push_deg=34.0, is_run=True,
+        ),
+        spine_roll=spine_roll,
+        head_roll=head_roll,
+        foot_yaw={"l": 3.0, "r": -3.0},
+    )
+
+    arm_l = cos(beat - 0.14)
+    arm_r = -cos(beat - 0.14)
+    x_l = _hand_x(rig, 0.205, 0.115, 0.025) - 0.032 * max(0.0, -arm_l) * s + com_x * 0.45
+    x_r = -(_hand_x(rig, 0.205, 0.115, 0.028) - 0.022 * max(0.0, -arm_r) * s) + com_x * 0.45
+
     body.hands = {
-        "l": Limb(Vector((x_l, (-0.02 + 0.20 * swing_l) * s, (1.08 + 0.10 * max(0.0, -swing_l)) * s)),
-                  Vector((0.35, 1.0, -0.35)).normalized(), 18.0, 0.65),
-        "r": Limb(Vector((x_r, (-0.10 + 0.08 * swing_r) * s, (1.06 + 0.04 * max(0.0, -swing_r)) * s)),
-                  Vector((-0.45, 0.85, -0.35)).normalized(), 0.0, 0.92,
-                  weapon_rot=(22.0 + 5.0 * swing_r, -12.0, -12.0)),
+        "l": Limb(
+            Vector((x_l, (-0.04 + 0.22 * arm_l) * s, (0.97 + 0.095 * max(0.0, -arm_l) + 0.025 * (arm_l * arm_l)) * s + com_z * 0.45)),
+            Vector((0.18, 0.88, -0.44)).normalized(),
+            12.0 - 6.0 * arm_l,
+            0.65,
+        ),
+        "r": Limb(
+            Vector((x_r, (-0.08 + 0.12 * arm_r) * s, (0.95 + 0.050 * max(0.0, -arm_r) + 0.020 * (arm_r * arm_r)) * s + com_z * 0.45)),
+            Vector((-0.22, 0.86, -0.45)).normalized(),
+            0.0,
+            0.90,
+            weapon_rot=(18.0 + 5.0 * arm_r, -6.0, -8.0),
+        ),
     }
     return body
 

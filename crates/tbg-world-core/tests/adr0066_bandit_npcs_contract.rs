@@ -16,14 +16,15 @@ fn adr0066_c005_c007_bandit_organizations_alphas_levels_and_bandit_city() {
     assert_eq!(catalog.revision(), BANDIT_NPCS_REVISION);
     assert_eq!(catalog.regions().len(), 14);
 
-    // Verify stable wire ordinals 45..=50 for all 6 mounted bandit forms.
+    // Verify stable wire ordinals 47..=52 for all 6 mounted bandit forms
+    // (following colossal mounts tyrannosaurus-mount=45 and brontosaurus-mount=46).
     for (key, ordinal) in [
-        ("bandit-raider", 45),
-        ("bandit-raider-alpha", 46),
-        ("bandit-pillager", 47),
-        ("bandit-pillager-alpha", 48),
-        ("bandit-marauder", 49),
-        ("bandit-marauder-alpha", 50),
+        ("bandit-raider", 47),
+        ("bandit-raider-alpha", 48),
+        ("bandit-pillager", 49),
+        ("bandit-pillager-alpha", 50),
+        ("bandit-marauder", 51),
+        ("bandit-marauder-alpha", 52),
     ] {
         let id = ContentId {
             kind: DefinitionKind::Creature,

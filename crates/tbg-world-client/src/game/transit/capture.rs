@@ -77,8 +77,8 @@ fn run(
     let m = &tracker.machine;
     if cap.auto_cross && !cap.cross_sent && now >= 2.2 && m.phase() == Phase::Idle {
         cap.cross_sent = true;
-        // Walk directly into capital/forest-gate trigger center (3200, 0).
-        orders.give(Order::MoveTo(tbg_world_core::Position::new(3200, 0)));
+        // Walk directly into capital/forest-gate trigger center (8450, 0).
+        orders.give(Order::MoveTo(tbg_world_core::Position::new(8450, 0)));
         info!("Transit capture walking into capital/forest-gate");
     }
     if !cap.admission

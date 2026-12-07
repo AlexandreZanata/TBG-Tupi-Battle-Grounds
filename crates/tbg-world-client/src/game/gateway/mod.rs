@@ -365,7 +365,9 @@ mod tests {
         let expected = Quat::from_rotation_y((-72_f32).to_radians()) * Vec3::Z;
         assert!((tf.rotation * Vec3::Z).dot(expected) > 0.9999);
         assert_eq!(tf.scale, Vec3::new(1.15, 1., 1.));
-        assert!((area.min.x - 1.45 - tf.translation.x).abs() < 1e-4 && tf.translation.z.abs() < 1e-4);
+        assert!(
+            (area.min.x - 1.45 - tf.translation.x).abs() < 1e-4 && tf.translation.z.abs() < 1e-4
+        );
     }
 
     #[test]

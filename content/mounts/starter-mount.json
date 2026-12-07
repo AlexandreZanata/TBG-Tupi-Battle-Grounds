@@ -190,6 +190,22 @@
           "max_hp": 184
         }
       ]
+    },
+    {
+      "id": "tyrannosaurus-mount",
+      "step_cm": 14,
+      "footprint_half_extent_cm": 58,
+      "max_hp": 220,
+      "natural_damage_hp": 18,
+      "defense": 10
+    },
+    {
+      "id": "brontosaurus-mount",
+      "step_cm": 11,
+      "footprint_half_extent_cm": 60,
+      "max_hp": 280,
+      "natural_damage_hp": 14,
+      "defense": 14
     }
   ],
   "customization": {
@@ -202,7 +218,10 @@
           "starter-mount-alpha"
         ],
         "rig": "theropod_light_v1",
-        "sockets": ["saddle", "rider"]
+        "sockets": [
+          "saddle",
+          "rider"
+        ]
       },
       {
         "id": "carnotaurus",
@@ -212,7 +231,10 @@
           "carnotaurus-obsidian"
         ],
         "rig": "carnotaurus_heavy_v1",
-        "sockets": ["saddle", "rider"]
+        "sockets": [
+          "saddle",
+          "rider"
+        ]
       },
       {
         "id": "ankylosaurus",
@@ -222,7 +244,10 @@
           "ankylosaurus-ember"
         ],
         "rig": "ankylosaurus_tank_v1",
-        "sockets": ["saddle", "rider"]
+        "sockets": [
+          "saddle",
+          "rider"
+        ]
       },
       {
         "id": "parasaurolophus",
@@ -232,7 +257,10 @@
           "parasaurolophus-alpha"
         ],
         "rig": "parasaurolophus_v1",
-        "sockets": ["saddle", "rider"]
+        "sockets": [
+          "saddle",
+          "rider"
+        ]
       },
       {
         "id": "triceratops",
@@ -242,7 +270,32 @@
           "triceratops-alpha"
         ],
         "rig": "triceratops_v1",
-        "sockets": ["saddle", "rider"]
+        "sockets": [
+          "saddle",
+          "rider"
+        ]
+      },
+      {
+        "id": "tyrannosaurus",
+        "members": [
+          "tyrannosaurus-mount"
+        ],
+        "rig": "tyrannosaurus_mount_v1",
+        "sockets": [
+          "saddle",
+          "rider"
+        ]
+      },
+      {
+        "id": "brontosaurus",
+        "members": [
+          "brontosaurus-mount"
+        ],
+        "rig": "brontosaurus_mount_v1",
+        "sockets": [
+          "saddle",
+          "rider"
+        ]
       }
     ],
     "skins": [
@@ -253,12 +306,18 @@
         "name_pt_br": "Brasa",
         "name_en_us": "Ember",
         "description": "A warm pigment variant for every Raptor form.",
-        "description_pt_br": "Pigmentação quente para todas as formas de Raptor.",
+        "description_pt_br": "Pigmenta\u00e7\u00e3o quente para todas as formas de Raptor.",
         "icon": "rare_fossil",
         "rarity": "uncommon",
-        "species": ["raptor"],
+        "species": [
+          "raptor"
+        ],
         "target": "body",
-        "tint_rgb": [255, 133, 91]
+        "tint_rgb": [
+          255,
+          133,
+          91
+        ]
       },
       {
         "ordinal": 2,
@@ -267,12 +326,18 @@
         "name_pt_br": "Musgo",
         "name_en_us": "Moss",
         "description": "A cool green pigment variant for every Raptor form.",
-        "description_pt_br": "Pigmentação verde para todas as formas de Raptor.",
+        "description_pt_br": "Pigmenta\u00e7\u00e3o verde para todas as formas de Raptor.",
         "icon": "plant_fiber",
         "rarity": "uncommon",
-        "species": ["raptor"],
+        "species": [
+          "raptor"
+        ],
         "target": "body",
-        "tint_rgb": [118, 220, 153]
+        "tint_rgb": [
+          118,
+          220,
+          153
+        ]
       },
       {
         "ordinal": 3,
@@ -284,9 +349,15 @@
         "description_pt_br": "Tingimento quente para o couro das selas de Raptor.",
         "icon": "raptor_saddle",
         "rarity": "uncommon",
-        "species": ["raptor"],
+        "species": [
+          "raptor"
+        ],
         "target": "saddle",
-        "tint_rgb": [255, 164, 96]
+        "tint_rgb": [
+          255,
+          164,
+          96
+        ]
       }
     ]
   }

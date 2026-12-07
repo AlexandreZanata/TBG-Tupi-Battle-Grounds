@@ -34,7 +34,7 @@ def main():
     parser.add_argument("release_assets", type=Path)
     parser.add_argument("--output", type=Path, default=MANIFEST)
     args = parser.parse_args()
-    match = re.fullmatch(r"origins-v(\d+\.\d+\.\d+)", args.tag)
+    match = re.fullmatch(r"origins-v(\d+\.\d+\.\d+(?:\.\d+)?)", args.tag)
     if not match:
         parser.error("expected an origins-vMAJOR.MINOR.PATCH tag")
     manifest = json.loads(MANIFEST.read_text())

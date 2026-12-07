@@ -92,6 +92,7 @@ RULES = (
             "game/motion_trace.rs": DIAGNOSTIC,
             "game/mp_capture.rs": DIAGNOSTIC,
             "game/tour.rs": DIAGNOSTIC,
+            "game/transit/capture.rs": DIAGNOSTIC,
         },
     ),
 )

@@ -19,7 +19,7 @@ from generators import (ankylosaurus, ankylosaurus_family, blockout, capybara, c
                         humanoid_family, irritator, irritator_family, megatherium, megatherium_family,
                         outpost_kit, probes, sauropod_colossal_family, terror_bird, terror_bird_family,
                         theropod, theropod_colossal_family, theropod_sr, toxodon, toxodon_family)
-from generators import ancestral_gateway, biome_gateways  # noqa: E402
+from generators import ancestral_gateway  # noqa: E402
 from generators import ambient_fauna, paleo, prehistoric_flora  # noqa: E402
 from generators import parasaurolophus, parasaurolophus_family, triceratops, triceratops_family  # noqa: E402
 from generators import identity_family  # noqa: E402
@@ -65,11 +65,15 @@ BUILDERS = {
     capybara_family.TEMPLATE: capybara.build,
     toxodon_family.TEMPLATE: toxodon.build,
     sauropod_colossal_family.TEMPLATE: _build_colossal_brontosaurus,
+    sauropod_colossal_family.MOUNT_TEMPLATE: _build_colossal_brontosaurus,
     theropod_colossal_family.TEMPLATE: _build_colossal_tyrannosaurus,
+    theropod_colossal_family.MOUNT_TEMPLATE: _build_colossal_tyrannosaurus,
     "equipment_saddle_v1": equipment.build_saddle,
     "equipment_carnotaurus_saddle_v1": equipment.build_carnotaurus_saddle,
     "equipment_raptor_barding_v1": equipment.build_raptor_barding,
     "equipment_ankylosaurus_saddle_v1": equipment.build_ankylosaurus_saddle,
+    "equipment_tyrannosaurus_saddle_v1": equipment.build_tyrannosaurus_saddle,
+    "equipment_brontosaurus_saddle_v1": equipment.build_brontosaurus_saddle,
     "equipment_crossbow_v1": equipment.build_articulated,
     "equipment_blunderbuss_v1": equipment.build_articulated,
     "equipment_carbine_v1": equipment.build_articulated,
@@ -83,17 +87,18 @@ BUILDERS = {
     "env_rock_v1": forest_kit.builder("rock"),
     **dict.fromkeys(lightgear.MODELS, lightgear.build),
     **{f"env_{kind}_v1": outpost_kit.builder(kind) for kind in outpost_kit.KINDS},
-    **{template: biome_gateways.build for template in biome_gateways.TEMPLATES},
 }
 # Normal-mapped templates ship MikkTSpace tangents so the runtime matches the bake.
 EXPORT_OVERRIDES = {template: {"export_tangents": True}
                     for template in (SR_TEMPLATE, REALISM_TEMPLATE, carnotaurus_family.TEMPLATE, ankylosaurus_family.TEMPLATE,
-                                     sauropod_colossal_family.TEMPLATE, theropod_colossal_family.TEMPLATE,
+                                     sauropod_colossal_family.TEMPLATE, sauropod_colossal_family.MOUNT_TEMPLATE,
+                                     theropod_colossal_family.TEMPLATE, theropod_colossal_family.MOUNT_TEMPLATE,
                                      terror_bird_family.TEMPLATE, irritator_family.TEMPLATE,
                                      megatherium_family.TEMPLATE, capybara_family.TEMPLATE, toxodon_family.TEMPLATE,
                                      "equipment_saddle_v1", "equipment_carnotaurus_saddle_v1",
                                      "equipment_raptor_barding_v1",
-                                     "equipment_ankylosaurus_saddle_v1", "equipment_crossbow_v1",
+                                     "equipment_ankylosaurus_saddle_v1",
+                                     "equipment_tyrannosaurus_saddle_v1", "equipment_brontosaurus_saddle_v1", "equipment_crossbow_v1",
                                      "equipment_blunderbuss_v1", "equipment_carbine_v1",
                                      "equipment_twin_flintlock_v1", "equipment_warbow_v1",
                                      "equipment_explorer_bow_v1",
@@ -102,7 +107,6 @@ EXPORT_OVERRIDES = {template: {"export_tangents": True}
                                      humanoid_family.TEMPLATE,
                                      "env_camp_hearth_v1", "env_roost_track_v1", "env_fossil_ribs_v1", "env_roost_nest_v1", "env_strata_v1",
                                      "env_ancestral_gateway_ruin", "env_explorer_city_v1", "env_rock_v1",
-                                     *biome_gateways.TEMPLATES,
                                      *lightgear.MODELS,
                                      *(f"env_{kind}_v1" for kind in outpost_kit.KINDS))}
 
@@ -114,7 +118,8 @@ BUILDERS.update(ambient_fauna.BUILDERS)
 SELF_EXPORTING |= set(paleo.BUILDERS)
 BUILDERS.update(paleo.BUILDERS)
 # Starter herbivore mounts export their own lod0-lod2; each family's saddle is rigid equipment.
-SELF_EXPORTING |= {*parasaurolophus.BUILDERS, *triceratops.BUILDERS}
+SELF_EXPORTING |= {*parasaurolophus.BUILDERS, *triceratops.BUILDERS, carnotaurus_family.TEMPLATE, ankylosaurus_family.TEMPLATE,
+                   theropod_colossal_family.MOUNT_TEMPLATE, sauropod_colossal_family.MOUNT_TEMPLATE}
 BUILDERS.update(parasaurolophus.BUILDERS)
 BUILDERS.update(triceratops.BUILDERS)
 BUILDERS[parasaurolophus_family.SADDLE_TEMPLATE] = equipment.build_parasaurolophus_saddle
@@ -165,12 +170,6 @@ def main():
         bpy.ops.wm.read_factory_settings(use_empty=True)
         ancestral_gateway.build(recipe, distant=True)
         export_glb(out_dir / "lod1.glb", EXPORT_OVERRIDES[recipe["template"]])
-    if recipe["template"] in biome_gateways.TEMPLATES:
-        # Regional gateways rebuild every distance level from the recipe, with a smaller atlas each.
-        for lod in biome_gateways.LODS[1:]:
-            bpy.ops.wm.read_factory_settings(use_empty=True)
-            biome_gateways.build(recipe, lod=lod)
-            export_glb(out_dir / f"lod{lod}.glb", EXPORT_OVERRIDES[recipe["template"]])
     if recipe["template"] in equipment.ARTICULATED_TEMPLATES or recipe["template"] in lightgear.MODELS:
         # The third-person LOD preserves joints and attachment markers.
         bpy.ops.wm.read_factory_settings(use_empty=True)

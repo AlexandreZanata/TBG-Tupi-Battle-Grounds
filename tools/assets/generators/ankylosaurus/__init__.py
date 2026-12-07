@@ -126,7 +126,13 @@ def _sockets(armature, body, bones):
     return points
 
 
-def build(recipe):
+def build(recipe, out_dir=None):
+    """Build Creature Realism Ankylosaurus (`ankylosaurus_tank_v1`, LOD0-LOD2)."""
+    from generators.creature_realism import ankylosaurus as cr_ankylosaurus
+    return cr_ankylosaurus.build(recipe, out_dir=out_dir)
+
+
+def build_legacy_sr(recipe):
     anatomy = recipe["sections"]["anatomy"]
     appearance = recipe["sections"]["appearance"]
     prims = flesh.primitives()

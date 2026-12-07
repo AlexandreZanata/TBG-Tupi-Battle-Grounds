@@ -93,7 +93,12 @@ fn g1_every_passage_has_exactly_one_gateway_with_a_known_look() {
                 .filter(|p| p["region"] == region.key() && p["passage"] == passage.key())
                 .collect();
             if passage.kind() == PassageKind::Road {
-                assert!(found.is_empty(), "road {}/{} must not have a gateway", region.key(), passage.key());
+                assert!(
+                    found.is_empty(),
+                    "road {}/{} must not have a gateway",
+                    region.key(),
+                    passage.key()
+                );
                 continue;
             }
             assert_eq!(found.len(), 1, "{}/{}", region.key(), passage.key());
