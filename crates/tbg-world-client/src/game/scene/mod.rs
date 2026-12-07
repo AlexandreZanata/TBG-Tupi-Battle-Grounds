@@ -64,6 +64,8 @@ pub(super) struct Avatar {
     pub(super) asset: AssetId,
     pub(super) local: bool,
     pub(super) poolable: bool,
+    /// An explorer on foot or a ridden mount: what a gateway's effect may dissolve (ADR-0061).
+    pub(super) traveller: bool,
 }
 
 /// A model kept hidden for reuse: respawning creatures skip scene

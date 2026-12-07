@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "id": "gateway_highlands_monolith",
+  "template": "env_gateway_highlands_monolith_v1",
+  "seed": 24063,
+  "shape": {},
+  "placeholder": false
+}

@@ -27,10 +27,32 @@ impl ClientSync {
         {
             return Err(SyncError::UnsupportedRegion);
         }
+        let from = self
+            .view
+            .region()
+            .and_then(|region| RegionId::new(region.region_id));
         match self.view.begin(begin) {
             Ok(()) => {}
             Err(WireError::StaleView) => return Ok(()),
             Err(_) => return Err(SyncError::UnexpectedControl),
+        }
+        // ADR-0061: remember how this region began before the passage notice is cleared below.
+        if let Some(to) = RegionId::new(begin.region_id) {
+            let after_pending = self.passage.is_some_and(|notice| {
+                notice.phase == TransferPhase::Pending
+                    && notice.destination_region_id == begin.region_id
+            });
+            if from != Some(to) || after_pending {
+                let seq = self
+                    .arrival
+                    .map_or(1, |arrival| arrival.seq.wrapping_add(1));
+                self.arrival = Some(super::super::Arrival {
+                    seq,
+                    from,
+                    to,
+                    after_pending,
+                });
+            }
         }
         // ADR-0047: the authority resends every custom look after each region begin.
         self.appearances.clear();

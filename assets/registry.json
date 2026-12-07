@@ -4583,6 +4583,129 @@
       "type": "creature",
       "visual_review": "pending"
     },
+    "gateway_basin_basalt": {
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 6210240,
+          "media_type": "model/gltf-binary",
+          "path": "environment/gateway_basin_basalt/lod0.glb",
+          "sha256": "fe4dde05923e22c3fe2770f3e7c75a3f54b4e837b8e0b63ff94a29aca35373a1",
+          "triangles": 9084
+        },
+        "lod1": {
+          "bytes": 1907580,
+          "media_type": "model/gltf-binary",
+          "path": "environment/gateway_basin_basalt/lod1.glb",
+          "sha256": "d7bd557857d5747b295d87c1f23194d5a76b756182665db36919df1f0cf998e3",
+          "triangles": 4648
+        },
+        "lod2": {
+          "bytes": 457876,
+          "media_type": "model/gltf-binary",
+          "path": "environment/gateway_basin_basalt/lod2.glb",
+          "sha256": "0f627a0e98c50dd57259f320b918e00690aafe7508848f4abc1bc99a2d2256a7",
+          "triangles": 1016
+        },
+        "lod3": {
+          "bytes": 144824,
+          "media_type": "model/gltf-binary",
+          "path": "environment/gateway_basin_basalt/lod3.glb",
+          "sha256": "507ee32fdae767f7669053d161815a40eba0a7353456193d9afb607edfec916d",
+          "triangles": 456
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "environment/gateway_basin_basalt/provenance.json",
+        "sha256": "71a73aa009c61a36248ba127cb7a3da139dee6f6f5445997ecf332703d1bbbb7"
+      },
+      "type": "environment",
+      "visual_review": "pending"
+    },
+    "gateway_forest_roots": {
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 6649852,
+          "media_type": "model/gltf-binary",
+          "path": "environment/gateway_forest_roots/lod0.glb",
+          "sha256": "33f5c54dd89296d64f723bac1c6b2d9971a6bef687f282c572b3dba0c418ffb7",
+          "triangles": 8624
+        },
+        "lod1": {
+          "bytes": 2122196,
+          "media_type": "model/gltf-binary",
+          "path": "environment/gateway_forest_roots/lod1.glb",
+          "sha256": "2742a9de7d106854b0b60e2e6ae75f766a86f5ccd6305bc08f9a625a2c39e1e4",
+          "triangles": 4904
+        },
+        "lod2": {
+          "bytes": 604120,
+          "media_type": "model/gltf-binary",
+          "path": "environment/gateway_forest_roots/lod2.glb",
+          "sha256": "b1ce09b2ff306655eb8713b4d3973af8bfa330638a3e9366e1d77faed2d47a02",
+          "triangles": 1734
+        },
+        "lod3": {
+          "bytes": 167712,
+          "media_type": "model/gltf-binary",
+          "path": "environment/gateway_forest_roots/lod3.glb",
+          "sha256": "4a110f744338441bc1ec61530a9163e3da0a7e1473ab1d6e7a8f61785c0e5ecc",
+          "triangles": 518
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "environment/gateway_forest_roots/provenance.json",
+        "sha256": "dd0f8ee3d5f36f455f8be6727453f4e7814861ed15c2d8cba2e82be2e8e69925"
+      },
+      "type": "environment",
+      "visual_review": "pending"
+    },
+    "gateway_highlands_monolith": {
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 6331256,
+          "media_type": "model/gltf-binary",
+          "path": "environment/gateway_highlands_monolith/lod0.glb",
+          "sha256": "09f2d92d9a8ad5f86e99375e7802b0bad0df2edd1b7a9bbd946b47c6471ecc16",
+          "triangles": 6910
+        },
+        "lod1": {
+          "bytes": 1927036,
+          "media_type": "model/gltf-binary",
+          "path": "environment/gateway_highlands_monolith/lod1.glb",
+          "sha256": "c06ca3cc5852dc98f7bd3874975bea5748a36cfd532766c948bb01d30d66b29b",
+          "triangles": 3718
+        },
+        "lod2": {
+          "bytes": 559500,
+          "media_type": "model/gltf-binary",
+          "path": "environment/gateway_highlands_monolith/lod2.glb",
+          "sha256": "45e21f921055f999fa2f3c137ffe32b4fba2708ff00c53ccf6876db10d27f950",
+          "triangles": 1466
+        },
+        "lod3": {
+          "bytes": 138548,
+          "media_type": "model/gltf-binary",
+          "path": "environment/gateway_highlands_monolith/lod3.glb",
+          "sha256": "8ab9a5f0e8a4f6a68945ad7217193113d0b050fc74f058f842283637b0881d70",
+          "triangles": 336
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "environment/gateway_highlands_monolith/provenance.json",
+        "sha256": "1c9d6605ee2de4170a6e54c01faed436795e13cf3fd16d6e12b5f9a82a947bb9"
+      },
+      "type": "environment",
+      "visual_review": "pending"
+    },
     "human_base": {
       "animations": {
         "aim": "Aim",
@@ -8371,6 +8494,6 @@
     }
   },
   "retired": [],
-  "revision": 818,
+  "revision": 821,
   "schema_version": 1
 }

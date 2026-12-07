@@ -19,6 +19,7 @@ pub mod pelvis;
 pub mod rig;
 pub mod shape;
 pub mod sidecar;
+pub mod transit;
 pub mod wear;
 pub mod wear_material;
 
@@ -30,6 +31,7 @@ use tbg_world_core::CharacterAppearance;
 
 pub use family::{BODY_ASSET, IdentityFamily};
 pub use material::SkinMaterial;
+pub use transit::{SkinTransitMaterial, WearTransitMaterial};
 pub use wear::Attire;
 pub use wear_material::WearMaterial;
 

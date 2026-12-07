@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "id": "gateway_basin_basalt",
+  "template": "env_gateway_basin_basalt_v1",
+  "seed": 24062,
+  "shape": {},
+  "placeholder": false
+}

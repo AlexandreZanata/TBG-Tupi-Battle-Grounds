@@ -6,10 +6,12 @@ use tbg_world_core::RegionId;
 use crate::game::{
     ClientStatus, GameCatalog, GameFrame, RenderEntity,
     cues::{Cue, PresentationCues},
+    gateway::Gates,
     hunter_bag::HunterBagState,
     mount_profile::weapon_profile,
     scene::WorldCamera,
     settings::SettingsState,
+    transit::Sounds,
 };
 
 use super::{
@@ -21,6 +23,7 @@ use super::{
     interface_events::{self, InterfaceMemory},
     mixer::BusGains,
     moment_events::{self, MomentLog},
+    portal::Portal,
     profile::right_of_yaw,
     sink::PlaySink,
     variation::Variation,
@@ -48,6 +51,7 @@ pub(in crate::game) struct AudioTriggers {
     moments: MomentLog,
     wildlife: Wildlife,
     hearth: HearthCrackle,
+    portal: Portal,
     interface: InterfaceMemory,
     variation: Variation,
     warmed_weapon: Option<u8>,
@@ -78,6 +82,9 @@ pub(in crate::game) struct AudioWorld<'w, 's> {
     /// Calls of decorative ambient animals and micro-habitat spots (ENV15).
     ambient: Option<ResMut<'w, crate::game::ambient_life::AmbientCalls>>,
     hearths: Query<'w, 's, &'static crate::game::lighting::Emitter>,
+    /// The stages of travellers materializing, local and bystander (ADR-0061).
+    stages: Option<ResMut<'w, Sounds>>,
+    gates: Gates<'w, 's>,
 }
 
 /// Native driver: runs after `PostUpdate`, so the muzzle and contact moments of this frame
@@ -167,6 +174,7 @@ fn drive(world: &mut AudioWorld, sink: &mut PlaySink<'_>) {
         moments,
         wildlife,
         hearth,
+        portal,
         interface,
         variation,
         warmed_weapon,
@@ -229,6 +237,11 @@ fn drive(world: &mut AudioWorld, sink: &mut PlaySink<'_>) {
     }
     if !settings.muted {
         hearth.update(frame, &world.hearths, &mut emitter, now);
+        portal.hum(frame, &world.gates, &mut emitter, now);
+    }
+    // Every traveller's stage is heard; the queue is emptied even when nothing may sound.
+    if let Some(stages) = world.stages.as_deref_mut() {
+        Portal::stages(stages, &mut emitter);
     }
     let gains = interface_events::scan(frame, world.bag.as_deref(), interface, &mut emitter);
     if gains.experience {
