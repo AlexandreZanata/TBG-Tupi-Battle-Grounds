@@ -140,7 +140,76 @@
       }
     }
   ],
-  "trust_milestones": [],
+  "trust_milestones": [
+    {
+      "npc": "resident-aruan",
+      "at": 25,
+      "reward": {
+        "coins": 30,
+        "items": [
+          {
+            "item_id": "healing_herb",
+            "qty": 2
+          }
+        ]
+      }
+    },
+    {
+      "npc": "resident-aruan",
+      "at": 50,
+      "reward": {
+        "coins": 60
+      }
+    },
+    {
+      "npc": "resident-explorer-lodge",
+      "at": 25,
+      "reward": {
+        "coins": 40
+      }
+    },
+    {
+      "npc": "resident-explorer-lodge",
+      "at": 50,
+      "reward": {
+        "coins": 100
+      }
+    },
+    {
+      "npc": "resident-expedition-center",
+      "at": 25,
+      "reward": {
+        "coins": 40
+      }
+    },
+    {
+      "npc": "resident-forest-sawmill",
+      "at": 25,
+      "reward": {
+        "coins": 40,
+        "items": [
+          {
+            "item_id": "treated_wood",
+            "qty": 2
+          }
+        ]
+      }
+    },
+    {
+      "npc": "resident-ancestral-museum",
+      "at": 25,
+      "reward": {
+        "coins": 60
+      }
+    },
+    {
+      "npc": "resident-clan-hall",
+      "at": 25,
+      "reward": {
+        "coins": 80
+      }
+    }
+  ],
   "titles": [
     {
       "id": "title_apprentice",
@@ -182,6 +251,13 @@
       "name": {
         "pt_br": "Caçador de Colossos",
         "en_us": "Colossus Hunter"
+      }
+    },
+    {
+      "id": "title_tyrant_slayer",
+      "name": {
+        "pt_br": "Algoz do Tirano",
+        "en_us": "Tyrant Slayer"
       }
     }
   ]

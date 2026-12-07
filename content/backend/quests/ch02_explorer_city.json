@@ -1,0 +1,1098 @@
+{
+  "quests": [
+    {
+      "id": "ch02_q01_explorer_bank",
+      "category": "main",
+      "chapter": "ch02_explorer_city",
+      "order": 1,
+      "title": {
+        "pt_br": "O Banco dos Exploradores",
+        "en_us": "The Explorers' Bank"
+      },
+      "summary": {
+        "pt_br": "Joana manda você conhecer Lídia, a tesoureira, e guardar suas primeiras moedas no banco.",
+        "en_us": "Joana sends you to meet Lídia, the treasurer, and keep your first coins in the bank."
+      },
+      "giver": "resident-explorer-lodge",
+      "turn_in": "resident-explorer-bank",
+      "region": "capital",
+      "difficulty": "easy",
+      "risk": "safe",
+      "requires": [
+        "ch01_q10_road_to_explorer_city"
+      ],
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Vá ao banco",
+            "en_us": "Go to the bank"
+          },
+          "objectives": [
+            {
+              "id": "o_vault",
+              "kind": "visit_building",
+              "target": "outpost-vault",
+              "count": 1,
+              "text": {
+                "pt_br": "Visite o Banco dos Exploradores, ao sul da praça",
+                "en_us": "Visit the Explorers' Bank, south of the plaza"
+              },
+              "region": "capital",
+              "waypoint": {
+                "region": "capital",
+                "at": {
+                  "place": "outpost-vault"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "s2",
+          "mode": "all",
+          "title": {
+            "pt_br": "Use o cofre",
+            "en_us": "Use the vault"
+          },
+          "objectives": [
+            {
+              "id": "o_deposit",
+              "kind": "bank_deposit",
+              "target": "coins",
+              "count": 1,
+              "text": {
+                "pt_br": "Deposite moedas com Lídia",
+                "en_us": "Deposit coins with Lídia"
+              },
+              "waypoint": {
+                "region": "capital",
+                "at": {
+                  "npc": "resident-explorer-bank"
+                }
+              }
+            },
+            {
+              "id": "o_withdraw",
+              "kind": "bank_withdraw",
+              "target": "coins",
+              "count": 1,
+              "text": {
+                "pt_br": "Saque moedas com Lídia",
+                "en_us": "Withdraw coins with Lídia"
+              },
+              "waypoint": {
+                "region": "capital",
+                "at": {
+                  "npc": "resident-explorer-bank"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Moeda no bolso se perde na fronteira. Procure Lídia, no banco.",
+          "en_us": "Coins in your pocket get lost on the frontier. Look for Lídia at the bank."
+        },
+        "active": {
+          "pt_br": "Deposite e saque um pouco. Lídia explica o resto.",
+          "en_us": "Deposit and withdraw a little. Lídia will explain the rest."
+        },
+        "ready": {
+          "pt_br": "O que fica no cofre fica seguro, mesmo quando você cai lá fora.",
+          "en_us": "What stays in the vault stays safe, even when you fall out there."
+        },
+        "done": {
+          "pt_br": "Volte quando tiver mais para guardar.",
+          "en_us": "Come back when you have more to keep."
+        }
+      },
+      "rewards": {
+        "coins": 20,
+        "trust": [
+          {
+            "npc": "resident-explorer-bank",
+            "points": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": "ch02_q02_resource_market",
+      "category": "main",
+      "chapter": "ch02_explorer_city",
+      "order": 2,
+      "title": {
+        "pt_br": "O Mercado de Recursos",
+        "en_us": "The Resource Market"
+      },
+      "summary": {
+        "pt_br": "Davi compra e vende de tudo. Aprenda a negociar no Mercado de Recursos.",
+        "en_us": "Davi buys and sells a bit of everything. Learn to trade at the Resource Market."
+      },
+      "giver": "resident-explorer-bank",
+      "turn_in": "resident-resource-market",
+      "region": "capital",
+      "difficulty": "easy",
+      "risk": "safe",
+      "requires": [
+        "ch02_q01_explorer_bank"
+      ],
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Negocie com Davi",
+            "en_us": "Trade with Davi"
+          },
+          "objectives": [
+            {
+              "id": "o_sell",
+              "kind": "sell_item",
+              "target": "*",
+              "count": 1,
+              "text": {
+                "pt_br": "Venda qualquer item a Davi",
+                "en_us": "Sell any item to Davi"
+              },
+              "region": "capital",
+              "waypoint": {
+                "region": "capital",
+                "at": {
+                  "npc": "resident-resource-market"
+                }
+              }
+            },
+            {
+              "id": "o_buy",
+              "kind": "buy_item",
+              "target": "wood",
+              "count": 2,
+              "text": {
+                "pt_br": "Compre duas unidades de madeira",
+                "en_us": "Buy two pieces of wood"
+              },
+              "region": "capital",
+              "waypoint": {
+                "region": "capital",
+                "at": {
+                  "npc": "resident-resource-market"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Lídia guarda moedas; Davi faz elas circularem. Vá conhecê-lo, a oeste da praça.",
+          "en_us": "Lídia keeps coins; Davi keeps them moving. Go and meet him, west of the plaza."
+        },
+        "active": {
+          "pt_br": "Venda alguma coisa e compre madeira. Você vai precisar dela depois.",
+          "en_us": "Sell something and buy some wood. You will need it later."
+        },
+        "ready": {
+          "pt_br": "Negócio fechado! Preço justo para os dois lados.",
+          "en_us": "Deal! A fair price for both sides."
+        },
+        "done": {
+          "pt_br": "Os preços mudam com o estoque. Fique de olho.",
+          "en_us": "Prices change with the stock. Keep an eye on them."
+        }
+      },
+      "rewards": {
+        "coins": 25,
+        "trust": [
+          {
+            "npc": "resident-resource-market",
+            "points": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": "ch02_q03_weapon_workshop",
+      "category": "main",
+      "chapter": "ch02_explorer_city",
+      "order": 3,
+      "title": {
+        "pt_br": "A Oficina do Armeiro",
+        "en_us": "The Weaponsmith's Workshop"
+      },
+      "summary": {
+        "pt_br": "Gael, o armeiro, faz a manutenção de armas. A de aprendiz é de graça.",
+        "en_us": "Gael the weaponsmith maintains weapons. An apprentice's weapon is serviced for free."
+      },
+      "giver": "resident-resource-market",
+      "turn_in": "resident-weapon-workshop",
+      "region": "capital",
+      "difficulty": "easy",
+      "risk": "safe",
+      "requires": [
+        "ch02_q02_resource_market"
+      ],
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Leve sua arma a Gael",
+            "en_us": "Take your weapon to Gael"
+          },
+          "objectives": [
+            {
+              "id": "o_gael",
+              "kind": "interact_with_npc",
+              "target": "resident-weapon-workshop",
+              "count": 1,
+              "text": {
+                "pt_br": "Fale com Gael na Oficina do Armeiro",
+                "en_us": "Speak with Gael at the Weaponsmith's Workshop"
+              },
+              "waypoint": {
+                "region": "capital",
+                "at": {
+                  "npc": "resident-weapon-workshop"
+                }
+              }
+            },
+            {
+              "id": "o_repair",
+              "kind": "repair_item",
+              "target": "*",
+              "count": 1,
+              "text": {
+                "pt_br": "Faça a manutenção da sua arma",
+                "en_us": "Have your weapon serviced"
+              },
+              "region": "capital",
+              "waypoint": {
+                "region": "capital",
+                "at": {
+                  "npc": "resident-weapon-workshop"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Sua arma já viu algum uso. Gael, o armeiro, cuida disso.",
+          "en_us": "Your weapon has seen some use. Gael the weaponsmith takes care of that."
+        },
+        "active": {
+          "pt_br": "A oficina fica ao norte da praça. Peça a manutenção da sua arma.",
+          "en_us": "The workshop lies north of the plaza. Ask him to service your weapon."
+        },
+        "ready": {
+          "pt_br": "Pronto, corda nova e mecanismo limpo. Armas de aprendiz eu conserto de graça.",
+          "en_us": "Done: fresh string and a clean mechanism. Apprentice weapons I fix for free."
+        },
+        "done": {
+          "pt_br": "Quando quiser uma arma melhor, traga material e conversamos.",
+          "en_us": "When you want a better weapon, bring materials and we will talk."
+        }
+      },
+      "rewards": {
+        "coins": 25,
+        "trust": [
+          {
+            "npc": "resident-weapon-workshop",
+            "points": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": "ch02_q04_apothecary",
+      "category": "main",
+      "chapter": "ch02_explorer_city",
+      "order": 4,
+      "title": {
+        "pt_br": "A Botica da Fronteira",
+        "en_us": "The Frontier Apothecary"
+      },
+      "summary": {
+        "pt_br": "Alda, a boticária, vende ervas e remédios para você e sua montaria.",
+        "en_us": "Alda the apothecary sells herbs and remedies for you and your mount."
+      },
+      "giver": "resident-weapon-workshop",
+      "turn_in": "resident-frontier-apothecary",
+      "region": "capital",
+      "difficulty": "easy",
+      "risk": "safe",
+      "requires": [
+        "ch02_q03_weapon_workshop"
+      ],
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Abasteça-se na Botica",
+            "en_us": "Stock up at the Apothecary"
+          },
+          "objectives": [
+            {
+              "id": "o_alda",
+              "kind": "interact_with_npc",
+              "target": "resident-frontier-apothecary",
+              "count": 1,
+              "text": {
+                "pt_br": "Fale com Alda na Botica da Fronteira",
+                "en_us": "Speak with Alda at the Frontier Apothecary"
+              },
+              "waypoint": {
+                "region": "capital",
+                "at": {
+                  "npc": "resident-frontier-apothecary"
+                }
+              }
+            },
+            {
+              "id": "o_herb",
+              "kind": "buy_item",
+              "target": "healing_herb",
+              "count": 1,
+              "text": {
+                "pt_br": "Compre uma erva curativa",
+                "en_us": "Buy a healing herb"
+              },
+              "region": "capital",
+              "waypoint": {
+                "region": "capital",
+                "at": {
+                  "npc": "resident-frontier-apothecary"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Ninguém volta da floresta sem um arranhão. Passe na Botica antes de sair.",
+          "en_us": "Nobody comes back from the forest unscratched. Visit the Apothecary before you go."
+        },
+        "active": {
+          "pt_br": "A Botica fica na fileira das oficinas, ao norte. Compre ao menos uma erva.",
+          "en_us": "The Apothecary is on the workshop row to the north. Buy at least one herb."
+        },
+        "ready": {
+          "pt_br": "Fique com este bálsamo para a sua montaria. Por conta da casa.",
+          "en_us": "Keep this balm for your mount. On the house."
+        },
+        "done": {
+          "pt_br": "Ferida tratada cedo sara rápido.",
+          "en_us": "A wound treated early heals fast."
+        }
+      },
+      "rewards": {
+        "coins": 25,
+        "items": [
+          {
+            "item_id": "mount_healing_balm",
+            "qty": 1
+          }
+        ],
+        "trust": [
+          {
+            "npc": "resident-frontier-apothecary",
+            "points": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": "ch02_q05_mount_stable",
+      "category": "main",
+      "chapter": "ch02_explorer_city",
+      "order": 5,
+      "title": {
+        "pt_br": "A Casa da Montaria",
+        "en_us": "The Mount House"
+      },
+      "summary": {
+        "pt_br": "Nilo, o mestre do estábulo, cuida das montarias da cidade. Leve a sua até lá.",
+        "en_us": "Nilo, the stable master, looks after the city's mounts. Bring yours over."
+      },
+      "giver": "resident-frontier-apothecary",
+      "turn_in": "resident-mount-stable",
+      "region": "capital",
+      "difficulty": "easy",
+      "risk": "safe",
+      "requires": [
+        "ch02_q04_apothecary"
+      ],
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Apresente sua montaria",
+            "en_us": "Present your mount"
+          },
+          "objectives": [
+            {
+              "id": "o_mount",
+              "kind": "mount",
+              "target": "*",
+              "count": 1,
+              "text": {
+                "pt_br": "Monte seu dinossauro no pátio do estábulo",
+                "en_us": "Mount your dinosaur in the stable yard"
+              },
+              "region": "capital",
+              "waypoint": {
+                "region": "capital",
+                "at": {
+                  "place": "mount-stable"
+                }
+              }
+            },
+            {
+              "id": "o_dismount",
+              "kind": "dismount",
+              "target": "*",
+              "count": 1,
+              "text": {
+                "pt_br": "Desmonte diante de Nilo",
+                "en_us": "Dismount in front of Nilo"
+              },
+              "region": "capital",
+              "waypoint": {
+                "region": "capital",
+                "at": {
+                  "npc": "resident-mount-stable"
+                }
+              }
+            },
+            {
+              "id": "o_nilo",
+              "kind": "interact_with_npc",
+              "target": "resident-mount-stable",
+              "count": 1,
+              "text": {
+                "pt_br": "Fale com Nilo na Casa da Montaria",
+                "en_us": "Speak with Nilo at the Mount House"
+              },
+              "waypoint": {
+                "region": "capital",
+                "at": {
+                  "npc": "resident-mount-stable"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Alda cuida de gente; Nilo cuida de dinossauros. Leve sua montaria a ele.",
+          "en_us": "Alda tends to people; Nilo tends to dinosaurs. Take your mount to him."
+        },
+        "active": {
+          "pt_br": "O estábulo fica a leste da Cabana. Monte, desmonte e fale com Nilo.",
+          "en_us": "The stable lies east of the Lodge. Mount up, dismount and talk to Nilo."
+        },
+        "ready": {
+          "pt_br": "Montaria saudável e bem selada. Aqui ela se recupera quando se ferir.",
+          "en_us": "A healthy, well-saddled mount. This is where it recovers when hurt."
+        },
+        "done": {
+          "pt_br": "Se ela cair lá fora, traga-a de volta. Eu cuido do resto.",
+          "en_us": "If it falls out there, bring it back. I will handle the rest."
+        }
+      },
+      "rewards": {
+        "coins": 25,
+        "trust": [
+          {
+            "npc": "resident-mount-stable",
+            "points": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": "ch02_q06_grand_ranch",
+      "category": "main",
+      "chapter": "ch02_explorer_city",
+      "order": 6,
+      "title": {
+        "pt_br": "O Grande Criatório",
+        "en_us": "The Grand Ranch"
+      },
+      "summary": {
+        "pt_br": "No extremo norte da cidade, Tainá cria e vende dinossauros. Vá conhecer o criatório.",
+        "en_us": "At the far north of the city, Tainá breeds and sells dinosaurs. Go and see the ranch."
+      },
+      "giver": "resident-mount-stable",
+      "turn_in": "resident-grand-ranch",
+      "region": "capital",
+      "difficulty": "easy",
+      "risk": "safe",
+      "requires": [
+        "ch02_q05_mount_stable"
+      ],
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Visite o Grande Criatório",
+            "en_us": "Visit the Grand Ranch"
+          },
+          "objectives": [
+            {
+              "id": "o_ranch",
+              "kind": "reach_location",
+              "target": "city-grand-ranch",
+              "count": 1,
+              "text": {
+                "pt_br": "Chegue ao Grande Criatório da Fronteira",
+                "en_us": "Reach the Grand Frontier Ranch"
+              },
+              "region": "capital",
+              "waypoint": {
+                "region": "capital",
+                "at": {
+                  "place": "city-grand-ranch"
+                }
+              }
+            },
+            {
+              "id": "o_taina",
+              "kind": "interact_with_npc",
+              "target": "resident-grand-ranch",
+              "count": 1,
+              "text": {
+                "pt_br": "Fale com Tainá no salão do criatório",
+                "en_us": "Speak with Tainá in the ranch hall"
+              },
+              "waypoint": {
+                "region": "capital",
+                "at": {
+                  "npc": "resident-grand-ranch"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Um dia você vai querer outra montaria. Nilo indica o criatório de Tainá.",
+          "en_us": "One day you will want another mount. Nilo points you to Tainá's ranch."
+        },
+        "active": {
+          "pt_br": "Siga a avenida para o norte até os currais. Tainá fica no salão.",
+          "en_us": "Follow the avenue north to the pens. Tainá is in the hall."
+        },
+        "ready": {
+          "pt_br": "Bem-vindo ao criatório! Cada dinossauro aqui tem nome, linhagem e temperamento.",
+          "en_us": "Welcome to the ranch! Every dinosaur here has a name, a lineage and a temper."
+        },
+        "done": {
+          "pt_br": "Quando juntar moedas, venha escolher o seu.",
+          "en_us": "When you have saved some coins, come and choose yours."
+        }
+      },
+      "rewards": {
+        "coins": 20,
+        "trust": [
+          {
+            "npc": "resident-grand-ranch",
+            "points": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": "ch02_q07_cartographer",
+      "category": "main",
+      "chapter": "ch02_explorer_city",
+      "order": 7,
+      "title": {
+        "pt_br": "Cartas e Neblina",
+        "en_us": "Charts and Fog"
+      },
+      "summary": {
+        "pt_br": "Joana explica o mapa: o que você percorre se revela. Explore os jardins e as plantações.",
+        "en_us": "Joana explains the map: whatever you walk is revealed. Explore the gardens and plantations."
+      },
+      "giver": "resident-grand-ranch",
+      "turn_in": "resident-explorer-lodge",
+      "region": "capital",
+      "difficulty": "easy",
+      "risk": "safe",
+      "requires": [
+        "ch02_q06_grand_ranch"
+      ],
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Revele a cidade no mapa",
+            "en_us": "Reveal the city on the map"
+          },
+          "objectives": [
+            {
+              "id": "o_east",
+              "kind": "discover_area",
+              "target": "east-plantations",
+              "count": 1,
+              "text": {
+                "pt_br": "Descubra o Distrito das Plantações, a leste",
+                "en_us": "Discover the Plantation District to the east"
+              },
+              "region": "capital",
+              "waypoint": {
+                "region": "capital",
+                "at": {
+                  "place": "east-plantations"
+                }
+              }
+            },
+            {
+              "id": "o_west",
+              "kind": "discover_area",
+              "target": "west-gardens",
+              "count": 1,
+              "text": {
+                "pt_br": "Descubra os Jardins do Oeste",
+                "en_us": "Discover the West Gardens"
+              },
+              "region": "capital",
+              "waypoint": {
+                "region": "capital",
+                "at": {
+                  "place": "west-gardens"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "s2",
+          "mode": "all",
+          "title": {
+            "pt_br": "Volte à Cabana",
+            "en_us": "Return to the Lodge"
+          },
+          "objectives": [
+            {
+              "id": "o_joana",
+              "kind": "interact_with_npc",
+              "target": "resident-explorer-lodge",
+              "count": 1,
+              "text": {
+                "pt_br": "Conte a Joana o que você viu",
+                "en_us": "Tell Joana what you saw"
+              },
+              "waypoint": {
+                "region": "capital",
+                "at": {
+                  "npc": "resident-explorer-lodge"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "O mapa só mostra o que você já pisou, ou o que uma carta revela. Vamos testar.",
+          "en_us": "The map only shows what you have walked, or what a chart reveals. Let us test it."
+        },
+        "active": {
+          "pt_br": "Ande pelas plantações a leste e pelos jardins a oeste, depois volte.",
+          "en_us": "Walk the plantations to the east and the gardens to the west, then come back."
+        },
+        "ready": {
+          "pt_br": "Viu como a neblina some? Fique com esta carta da Floresta Exterior.",
+          "en_us": "See how the fog clears? Take this chart of the Outer Forest."
+        },
+        "done": {
+          "pt_br": "Comprar cartas aqui na Cabana poupa muitos passos perdidos.",
+          "en_us": "Buying charts here at the Lodge saves many wasted steps."
+        }
+      },
+      "rewards": {
+        "coins": 30,
+        "trust": [
+          {
+            "npc": "resident-explorer-lodge",
+            "points": 5
+          }
+        ],
+        "charts": [
+          "outer-forest"
+        ]
+      }
+    },
+    {
+      "id": "ch02_q08_museum",
+      "category": "main",
+      "chapter": "ch02_explorer_city",
+      "order": 8,
+      "title": {
+        "pt_br": "O Museu dos Ancestrais",
+        "en_us": "The Ancestral Museum"
+      },
+      "summary": {
+        "pt_br": "Luzia, a curadora, estuda a fauna antiga. Ela pede ajuda com as tartarugas do lago.",
+        "en_us": "Luzia, the curator, studies ancient fauna. She asks for help with the pond turtles."
+      },
+      "giver": "resident-explorer-lodge",
+      "turn_in": "resident-ancestral-museum",
+      "region": "capital",
+      "difficulty": "easy",
+      "risk": "safe",
+      "requires": [
+        "ch02_q07_cartographer"
+      ],
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Conheça Luzia",
+            "en_us": "Meet Luzia"
+          },
+          "objectives": [
+            {
+              "id": "o_museum",
+              "kind": "visit_building",
+              "target": "city-ancestral-museum",
+              "count": 1,
+              "text": {
+                "pt_br": "Visite o Museu dos Ancestrais, a oeste",
+                "en_us": "Visit the Ancestral Museum to the west"
+              },
+              "region": "capital",
+              "waypoint": {
+                "region": "capital",
+                "at": {
+                  "place": "city-ancestral-museum"
+                }
+              }
+            },
+            {
+              "id": "o_luzia",
+              "kind": "interact_with_npc",
+              "target": "resident-ancestral-museum",
+              "count": 1,
+              "text": {
+                "pt_br": "Fale com Luzia no museu",
+                "en_us": "Speak with Luzia at the museum"
+              },
+              "waypoint": {
+                "region": "capital",
+                "at": {
+                  "npc": "resident-ancestral-museum"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "s2",
+          "mode": "all",
+          "title": {
+            "pt_br": "Estude as tartarugas",
+            "en_us": "Study the turtles"
+          },
+          "objectives": [
+            {
+              "id": "o_turtles",
+              "kind": "kill_creature",
+              "target": "bauruemys",
+              "count": 2,
+              "text": {
+                "pt_br": "Derrote duas bauruemys no lago do jardim",
+                "en_us": "Defeat two bauruemys at the garden pond"
+              },
+              "region": "capital",
+              "waypoint": {
+                "region": "capital",
+                "at": {
+                  "territory": "city-pond-turtles"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Luzia, do museu, precisa de alguém com pontaria. Passe por lá.",
+          "en_us": "Luzia at the museum needs someone with good aim. Pay her a visit."
+        },
+        "active": {
+          "pt_br": "As bauruemys do lago estão demais. Duas bastam para o meu estudo.",
+          "en_us": "There are too many bauruemys at the pond. Two will do for my study."
+        },
+        "ready": {
+          "pt_br": "Obrigada! Cascos assim contam a história de milhões de anos.",
+          "en_us": "Thank you! Shells like these tell the story of millions of years."
+        },
+        "done": {
+          "pt_br": "O museu ainda está crescendo. Volte quando encontrar algo raro.",
+          "en_us": "The museum is still growing. Come back when you find something rare."
+        }
+      },
+      "rewards": {
+        "coins": 30,
+        "trust": [
+          {
+            "npc": "resident-ancestral-museum",
+            "points": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": "ch02_q09_tavern",
+      "category": "main",
+      "chapter": "ch02_explorer_city",
+      "order": 9,
+      "title": {
+        "pt_br": "Taverna e Treino",
+        "en_us": "Tavern and Training"
+      },
+      "summary": {
+        "pt_br": "Antes da floresta, ouça os conselhos de Rui, o instrutor, e as histórias de Tadeu.",
+        "en_us": "Before the forest, hear Rui the drill instructor's advice and Tadeu's stories."
+      },
+      "giver": "resident-ancestral-museum",
+      "turn_in": "resident-explorer-tavern",
+      "region": "capital",
+      "difficulty": "easy",
+      "risk": "safe",
+      "requires": [
+        "ch02_q08_museum"
+      ],
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Ouça quem já esteve lá fora",
+            "en_us": "Listen to those who have been out there"
+          },
+          "objectives": [
+            {
+              "id": "o_rui",
+              "kind": "interact_with_npc",
+              "target": "resident-training-ground",
+              "count": 1,
+              "text": {
+                "pt_br": "Fale com Rui na Área de Treinamento",
+                "en_us": "Speak with Rui at the Training Ground"
+              },
+              "waypoint": {
+                "region": "capital",
+                "at": {
+                  "npc": "resident-training-ground"
+                }
+              }
+            },
+            {
+              "id": "o_tavern",
+              "kind": "visit_building",
+              "target": "city-explorer-tavern",
+              "count": 1,
+              "text": {
+                "pt_br": "Visite a Taverna dos Exploradores",
+                "en_us": "Visit the Explorers' Tavern"
+              },
+              "region": "capital",
+              "waypoint": {
+                "region": "capital",
+                "at": {
+                  "place": "city-explorer-tavern"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Rui treina os novatos e Tadeu conhece todas as histórias. Os dois ficam ao sul.",
+          "en_us": "Rui trains the newcomers and Tadeu knows every story. Both are to the south."
+        },
+        "active": {
+          "pt_br": "Fale com Rui e depois venha à taverna. Tem caldo quente esperando.",
+          "en_us": "Talk to Rui, then come to the tavern. There is hot broth waiting."
+        },
+        "ready": {
+          "pt_br": "Rui mandou você? Ele diz isso a todos: nunca entre na mata sem saber voltar.",
+          "en_us": "Rui sent you? He tells everyone the same: never enter the woods without a way back."
+        },
+        "done": {
+          "pt_br": "A floresta fica depois do portão leste. Volte para contar a sua história.",
+          "en_us": "The forest lies past the east gate. Come back and tell your story."
+        }
+      },
+      "rewards": {
+        "coins": 25,
+        "trust": [
+          {
+            "npc": "resident-explorer-tavern",
+            "points": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": "ch02_q10_forest_gate",
+      "category": "main",
+      "chapter": "ch02_explorer_city",
+      "order": 10,
+      "title": {
+        "pt_br": "O Portão da Floresta",
+        "en_us": "The Forest Gate"
+      },
+      "summary": {
+        "pt_br": "Atravesse o Portão da Floresta e encontre Caetano, o mestre serrador, no refúgio da serraria.",
+        "en_us": "Cross the Forest Gate and find Caetano, the master sawyer, at the sawmill refuge."
+      },
+      "giver": "resident-explorer-tavern",
+      "turn_in": "resident-forest-sawmill",
+      "region": "capital",
+      "difficulty": "easy",
+      "risk": "wild",
+      "requires": [
+        "ch02_q09_tavern"
+      ],
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Atravesse o portão leste",
+            "en_us": "Cross the east gate"
+          },
+          "objectives": [
+            {
+              "id": "o_gate",
+              "kind": "reach_location",
+              "target": "forest-gate",
+              "count": 1,
+              "text": {
+                "pt_br": "Chegue ao Portão da Floresta",
+                "en_us": "Reach the Forest Gate"
+              },
+              "region": "capital",
+              "waypoint": {
+                "region": "capital",
+                "at": {
+                  "place": "forest-gate"
+                }
+              }
+            },
+            {
+              "id": "o_pass",
+              "kind": "use_passage",
+              "target": "forest-gate",
+              "count": 1,
+              "text": {
+                "pt_br": "Passe pelo portal para a Floresta Exterior",
+                "en_us": "Go through the portal to the Outer Forest"
+              },
+              "region": "capital",
+              "waypoint": {
+                "region": "capital",
+                "at": {
+                  "passage": "forest-gate"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "s2",
+          "mode": "all",
+          "title": {
+            "pt_br": "Encontre a serraria",
+            "en_us": "Find the sawmill"
+          },
+          "objectives": [
+            {
+              "id": "o_forest",
+              "kind": "visit_region",
+              "target": "outer-forest",
+              "count": 1,
+              "text": {
+                "pt_br": "Entre na Floresta Exterior",
+                "en_us": "Enter the Outer Forest"
+              },
+              "waypoint": {
+                "region": "outer-forest",
+                "at": {
+                  "place": "capital-gate"
+                }
+              }
+            },
+            {
+              "id": "o_caetano",
+              "kind": "interact_with_npc",
+              "target": "resident-forest-sawmill",
+              "count": 1,
+              "text": {
+                "pt_br": "Fale com Caetano na Serraria da Floresta",
+                "en_us": "Speak with Caetano at the Forest Sawmill"
+              },
+              "waypoint": {
+                "region": "outer-forest",
+                "at": {
+                  "npc": "resident-forest-sawmill"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Lá fora ninguém protege você. A serraria de Caetano é o único refúgio seguro.",
+          "en_us": "Out there nobody protects you. Caetano's sawmill is the only safe refuge."
+        },
+        "active": {
+          "pt_br": "Saia pelo portão leste e, na floresta, siga para o sul até a serraria.",
+          "en_us": "Leave through the east gate and, once in the forest, head south to the sawmill."
+        },
+        "ready": {
+          "pt_br": "Mais um aprendiz de Aruan! Aqui dentro da cerca você está seguro.",
+          "en_us": "Another one of Aruan's apprentices! Inside this fence you are safe."
+        },
+        "done": {
+          "pt_br": "Fora daqui, a floresta é de quem tem dentes. Ande com cuidado.",
+          "en_us": "Beyond this point, the forest belongs to whatever has teeth. Tread carefully."
+        }
+      },
+      "rewards": {
+        "coins": 40,
+        "trust": [
+          {
+            "npc": "resident-explorer-tavern",
+            "points": 5
+          },
+          {
+            "npc": "resident-forest-sawmill",
+            "points": 5
+          }
+        ]
+      }
+    }
+  ]
+}

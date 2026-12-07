@@ -1,0 +1,1172 @@
+{
+  "quests": [
+    {
+      "id": "contract_daily_capybara_cull",
+      "category": "daily",
+      "title": {
+        "pt_br": "Controle das Capivaras",
+        "en_us": "Capybara Cull"
+      },
+      "summary": {
+        "pt_br": "Mantenha o bando da lagoa sob controle.",
+        "en_us": "Keep the pond herd in check."
+      },
+      "giver": "resident-forest-sawmill",
+      "turn_in": "resident-forest-sawmill",
+      "region": "outer-forest",
+      "difficulty": "easy",
+      "risk": "wild",
+      "requires": [
+        "ch03_q01_capybara_meadow"
+      ],
+      "repeat": "daily",
+      "pool": "daily_hunt",
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Controle das Capivaras",
+            "en_us": "Capybara Cull"
+          },
+          "objectives": [
+            {
+              "id": "o_kill",
+              "kind": "kill_creature",
+              "target": "capybara",
+              "count": 6,
+              "text": {
+                "pt_br": "Derrote seis capivaras na Floresta Exterior",
+                "en_us": "Defeat six capybaras in the Outer Forest"
+              },
+              "region": "outer-forest",
+              "waypoint": {
+                "region": "outer-forest",
+                "at": {
+                  "territory": "capybara-meadow"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "As capivaras voltaram a cercar a lagoa. Contrato de hoje?",
+          "en_us": "The capybaras are crowding the pond again. Today's contract?"
+        },
+        "active": {
+          "pt_br": "O contrato vale até o fim do dia.",
+          "en_us": "The contract runs until the end of the day."
+        },
+        "ready": {
+          "pt_br": "Bando sob controle. Pagamento na mão.",
+          "en_us": "Herd under control. Payment in hand."
+        },
+        "done": {
+          "pt_br": "Amanhã tem mais.",
+          "en_us": "There is more tomorrow."
+        }
+      },
+      "rewards": {
+        "coins": 25,
+        "trust": [
+          {
+            "npc": "resident-forest-sawmill",
+            "points": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "contract_daily_fern_grove",
+      "category": "daily",
+      "title": {
+        "pt_br": "Guarda do Bosque",
+        "en_us": "Grove Watch"
+      },
+      "summary": {
+        "pt_br": "Proteja as mudas do Bosque das Samambaias.",
+        "en_us": "Protect the saplings of the Fern Grove."
+      },
+      "giver": "resident-forest-sawmill",
+      "turn_in": "resident-forest-sawmill",
+      "region": "outer-forest",
+      "difficulty": "easy",
+      "risk": "wild",
+      "requires": [
+        "ch03_q02_fern_grove"
+      ],
+      "repeat": "daily",
+      "pool": "daily_hunt",
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Guarda do Bosque",
+            "en_us": "Grove Watch"
+          },
+          "objectives": [
+            {
+              "id": "o_kill",
+              "kind": "kill_creature",
+              "target": "gasparinisaura",
+              "count": 4,
+              "text": {
+                "pt_br": "Derrote quatro gasparinissauros no bosque",
+                "en_us": "Defeat four gasparinisaurs in the grove"
+              },
+              "region": "outer-forest",
+              "waypoint": {
+                "region": "outer-forest",
+                "at": {
+                  "territory": "fern-grove"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "As mudas precisam de vigia hoje também.",
+          "en_us": "The saplings need a guard today as well."
+        },
+        "active": {
+          "pt_br": "O contrato vale até o fim do dia.",
+          "en_us": "The contract runs until the end of the day."
+        },
+        "ready": {
+          "pt_br": "Bosque protegido por mais um dia.",
+          "en_us": "The grove is safe for another day."
+        },
+        "done": {
+          "pt_br": "Amanhã tem mais.",
+          "en_us": "There is more tomorrow."
+        }
+      },
+      "rewards": {
+        "coins": 20,
+        "trust": [
+          {
+            "npc": "resident-forest-sawmill",
+            "points": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "contract_daily_toxodon",
+      "category": "daily",
+      "title": {
+        "pt_br": "Caça ao Toxodonte",
+        "en_us": "Toxodon Hunt"
+      },
+      "summary": {
+        "pt_br": "O curtume quer couro fresco de toxodonte.",
+        "en_us": "The tannery wants fresh toxodon hide."
+      },
+      "giver": "resident-explorer-lodge",
+      "turn_in": "resident-explorer-lodge",
+      "region": "outer-forest",
+      "difficulty": "easy",
+      "risk": "wild",
+      "requires": [
+        "ch03_q05_toxodon_wallow"
+      ],
+      "repeat": "daily",
+      "pool": "daily_hunt",
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Caça ao Toxodonte",
+            "en_us": "Toxodon Hunt"
+          },
+          "objectives": [
+            {
+              "id": "o_kill",
+              "kind": "kill_creature",
+              "target": "toxodon",
+              "count": 3,
+              "text": {
+                "pt_br": "Derrote três toxodontes na Floresta Exterior",
+                "en_us": "Defeat three toxodons in the Outer Forest"
+              },
+              "region": "outer-forest",
+              "waypoint": {
+                "region": "outer-forest",
+                "at": {
+                  "territory": "toxodon-wallow"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Três toxodontes hoje e o quadro fica limpo.",
+          "en_us": "Three toxodons today and the board is clear."
+        },
+        "active": {
+          "pt_br": "O contrato vale até o fim do dia.",
+          "en_us": "The contract runs until the end of the day."
+        },
+        "ready": {
+          "pt_br": "Caçada difícil, pagamento justo.",
+          "en_us": "A hard hunt, a fair payment."
+        },
+        "done": {
+          "pt_br": "Amanhã tem mais.",
+          "en_us": "There is more tomorrow."
+        }
+      },
+      "rewards": {
+        "coins": 35,
+        "trust": [
+          {
+            "npc": "resident-explorer-lodge",
+            "points": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "contract_daily_marsh_turtles",
+      "category": "daily",
+      "title": {
+        "pt_br": "Brejo Livre",
+        "en_us": "Clear Marsh"
+      },
+      "summary": {
+        "pt_br": "Abra o caminho das carroças no Brejo Primordial.",
+        "en_us": "Clear the carts' path in the Primordial Marsh."
+      },
+      "giver": "resident-basalt-quarry",
+      "turn_in": "resident-basalt-quarry",
+      "region": "river-basin",
+      "difficulty": "easy",
+      "risk": "wild",
+      "requires": [
+        "ch05_q08_primordial_marsh"
+      ],
+      "repeat": "daily",
+      "pool": "daily_hunt",
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Brejo Livre",
+            "en_us": "Clear Marsh"
+          },
+          "objectives": [
+            {
+              "id": "o_kill",
+              "kind": "kill_creature",
+              "target": "bauruemys",
+              "count": 4,
+              "text": {
+                "pt_br": "Derrote quatro bauruemys na Bacia Ribeirinha",
+                "en_us": "Defeat four bauruemys in the River Basin"
+              },
+              "region": "river-basin",
+              "waypoint": {
+                "region": "river-basin",
+                "at": {
+                  "territory": "primordial-marsh"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "As tartarugas voltaram ao brejo.",
+          "en_us": "The turtles are back in the marsh."
+        },
+        "active": {
+          "pt_br": "O contrato vale até o fim do dia.",
+          "en_us": "The contract runs until the end of the day."
+        },
+        "ready": {
+          "pt_br": "Carroças passando de novo.",
+          "en_us": "The carts are rolling again."
+        },
+        "done": {
+          "pt_br": "Amanhã tem mais.",
+          "en_us": "There is more tomorrow."
+        }
+      },
+      "rewards": {
+        "coins": 30,
+        "trust": [
+          {
+            "npc": "resident-basalt-quarry",
+            "points": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "contract_daily_city_grazers",
+      "category": "daily",
+      "title": {
+        "pt_br": "Horta Protegida",
+        "en_us": "Guarded Garden"
+      },
+      "summary": {
+        "pt_br": "Afaste os gasparinissauros das plantações.",
+        "en_us": "Keep the gasparinisaurs out of the plantations."
+      },
+      "giver": "resident-resource-farm",
+      "turn_in": "resident-resource-farm",
+      "region": "capital",
+      "difficulty": "easy",
+      "risk": "safe",
+      "requires": [
+        "ch02_q10_forest_gate"
+      ],
+      "repeat": "daily",
+      "pool": "daily_hunt",
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Horta Protegida",
+            "en_us": "Guarded Garden"
+          },
+          "objectives": [
+            {
+              "id": "o_kill",
+              "kind": "kill_creature",
+              "target": "gasparinisaura",
+              "count": 5,
+              "text": {
+                "pt_br": "Derrote cinco gasparinissauros nas plantações",
+                "en_us": "Defeat five gasparinisaurs in the plantations"
+              },
+              "region": "capital",
+              "waypoint": {
+                "region": "capital",
+                "at": {
+                  "territory": "city-plantation-grazers"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Os gasparinissauros voltaram à horta!",
+          "en_us": "The gasparinisaurs are back in the garden!"
+        },
+        "active": {
+          "pt_br": "O contrato vale até o fim do dia.",
+          "en_us": "The contract runs until the end of the day."
+        },
+        "ready": {
+          "pt_br": "Horta salva mais uma vez.",
+          "en_us": "The garden is saved once more."
+        },
+        "done": {
+          "pt_br": "Amanhã tem mais.",
+          "en_us": "There is more tomorrow."
+        }
+      },
+      "rewards": {
+        "coins": 20,
+        "trust": [
+          {
+            "npc": "resident-resource-farm",
+            "points": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "contract_daily_tannery_order",
+      "category": "daily",
+      "title": {
+        "pt_br": "Pedido do Curtume",
+        "en_us": "Tannery Request"
+      },
+      "summary": {
+        "pt_br": "Atenda uma encomenda do Curtume da Fronteira.",
+        "en_us": "Fill a Frontier Tannery supply order."
+      },
+      "giver": "resident-frontier-tannery",
+      "turn_in": "resident-frontier-tannery",
+      "region": "capital",
+      "difficulty": "easy",
+      "risk": "safe",
+      "requires": [
+        "ch04_q07_tannery_order"
+      ],
+      "repeat": "daily",
+      "pool": "daily_supply",
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Pedido do Curtume",
+            "en_us": "Tannery Request"
+          },
+          "objectives": [
+            {
+              "id": "o_order",
+              "kind": "supply_order",
+              "target": "frontier_tanner",
+              "count": 1,
+              "text": {
+                "pt_br": "Atenda uma encomenda do curtume",
+                "en_us": "Fill a tannery supply order"
+              },
+              "region": "capital",
+              "waypoint": {
+                "region": "capital",
+                "at": {
+                  "npc": "resident-frontier-tannery"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Os tanques não param. Tem material?",
+          "en_us": "The vats never stop. Got materials?"
+        },
+        "active": {
+          "pt_br": "O contrato vale até o fim do dia.",
+          "en_us": "The contract runs until the end of the day."
+        },
+        "ready": {
+          "pt_br": "Obrigada, os tanques agradecem.",
+          "en_us": "Thank you, the vats are grateful."
+        },
+        "done": {
+          "pt_br": "Amanhã tem mais.",
+          "en_us": "There is more tomorrow."
+        }
+      },
+      "rewards": {
+        "coins": 30,
+        "trust": [
+          {
+            "npc": "resident-frontier-tannery",
+            "points": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "contract_daily_weaver_order",
+      "category": "daily",
+      "title": {
+        "pt_br": "Pedido da Tecelã",
+        "en_us": "Weaver's Request"
+      },
+      "summary": {
+        "pt_br": "Atenda uma encomenda da Oficina de Fibras.",
+        "en_us": "Fill a Fiber Workshop supply order."
+      },
+      "giver": "resident-fiber-workshop",
+      "turn_in": "resident-fiber-workshop",
+      "region": "capital",
+      "difficulty": "easy",
+      "risk": "safe",
+      "requires": [
+        "ch04_q08_weaver_barter"
+      ],
+      "repeat": "daily",
+      "pool": "daily_supply",
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Pedido da Tecelã",
+            "en_us": "Weaver's Request"
+          },
+          "objectives": [
+            {
+              "id": "o_order",
+              "kind": "supply_order",
+              "target": "fiber_weaver",
+              "count": 1,
+              "text": {
+                "pt_br": "Atenda uma encomenda da Oficina de Fibras",
+                "en_us": "Fill a Fiber Workshop supply order"
+              },
+              "region": "capital",
+              "waypoint": {
+                "region": "capital",
+                "at": {
+                  "npc": "resident-fiber-workshop"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Casca para tingir, ervas ou madeira de lei. O que você trouxer ajuda.",
+          "en_us": "Bark for dye, herbs or hardwood. Whatever you bring helps."
+        },
+        "active": {
+          "pt_br": "O contrato vale até o fim do dia.",
+          "en_us": "The contract runs until the end of the day."
+        },
+        "ready": {
+          "pt_br": "Os teares agradecem.",
+          "en_us": "The looms thank you."
+        },
+        "done": {
+          "pt_br": "Amanhã tem mais.",
+          "en_us": "There is more tomorrow."
+        }
+      },
+      "rewards": {
+        "coins": 30,
+        "trust": [
+          {
+            "npc": "resident-fiber-workshop",
+            "points": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "contract_daily_farm_order",
+      "category": "daily",
+      "title": {
+        "pt_br": "Pedido da Fazenda",
+        "en_us": "Farm Request"
+      },
+      "summary": {
+        "pt_br": "Atenda uma encomenda da Fazenda de Recursos.",
+        "en_us": "Fill a Resource Farm supply order."
+      },
+      "giver": "resident-resource-farm",
+      "turn_in": "resident-resource-farm",
+      "region": "capital",
+      "difficulty": "easy",
+      "risk": "safe",
+      "requires": [
+        "ch04_q10_farm_order"
+      ],
+      "repeat": "daily",
+      "pool": "daily_supply",
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Pedido da Fazenda",
+            "en_us": "Farm Request"
+          },
+          "objectives": [
+            {
+              "id": "o_order",
+              "kind": "supply_order",
+              "target": "farm_steward",
+              "count": 1,
+              "text": {
+                "pt_br": "Atenda uma encomenda da fazenda",
+                "en_us": "Fill a farm supply order"
+              },
+              "region": "capital",
+              "waypoint": {
+                "region": "capital",
+                "at": {
+                  "npc": "resident-resource-farm"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "A fazenda precisa de uma mão hoje.",
+          "en_us": "The farm needs a hand today."
+        },
+        "active": {
+          "pt_br": "O contrato vale até o fim do dia.",
+          "en_us": "The contract runs until the end of the day."
+        },
+        "ready": {
+          "pt_br": "Obrigada! Leve uma erva da horta.",
+          "en_us": "Thank you! Take a herb from the garden."
+        },
+        "done": {
+          "pt_br": "Amanhã tem mais.",
+          "en_us": "There is more tomorrow."
+        }
+      },
+      "rewards": {
+        "coins": 25,
+        "trust": [
+          {
+            "npc": "resident-resource-farm",
+            "points": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "contract_daily_sawmill_order",
+      "category": "daily",
+      "title": {
+        "pt_br": "Pedido da Serraria",
+        "en_us": "Sawmill Request"
+      },
+      "summary": {
+        "pt_br": "Atenda uma encomenda da Serraria da Floresta.",
+        "en_us": "Fill a Forest Sawmill supply order."
+      },
+      "giver": "resident-forest-sawmill",
+      "turn_in": "resident-forest-sawmill",
+      "region": "outer-forest",
+      "difficulty": "easy",
+      "risk": "wild",
+      "requires": [
+        "ch03_q03_sawmill_order"
+      ],
+      "repeat": "daily",
+      "pool": "daily_supply",
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Pedido da Serraria",
+            "en_us": "Sawmill Request"
+          },
+          "objectives": [
+            {
+              "id": "o_order",
+              "kind": "supply_order",
+              "target": "forest_sawyer",
+              "count": 1,
+              "text": {
+                "pt_br": "Atenda uma encomenda da serraria",
+                "en_us": "Fill a sawmill supply order"
+              },
+              "waypoint": {
+                "region": "outer-forest",
+                "at": {
+                  "npc": "resident-forest-sawmill"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "A serra precisa de peças e couro. Pode ajudar hoje?",
+          "en_us": "The saw needs parts and leather. Can you help today?"
+        },
+        "active": {
+          "pt_br": "O contrato vale até o fim do dia.",
+          "en_us": "The contract runs until the end of the day."
+        },
+        "ready": {
+          "pt_br": "A serra canta de novo.",
+          "en_us": "The saw is singing again."
+        },
+        "done": {
+          "pt_br": "Amanhã tem mais.",
+          "en_us": "There is more tomorrow."
+        }
+      },
+      "rewards": {
+        "coins": 30,
+        "trust": [
+          {
+            "npc": "resident-forest-sawmill",
+            "points": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "contract_daily_treated_wood",
+      "category": "daily",
+      "title": {
+        "pt_br": "Madeira para a Cidade",
+        "en_us": "Timber for the City"
+      },
+      "summary": {
+        "pt_br": "Refine madeira tratada para as obras da cidade.",
+        "en_us": "Refine treated wood for the city's works."
+      },
+      "giver": "resident-frontier-forge",
+      "turn_in": "resident-frontier-forge",
+      "region": "capital",
+      "difficulty": "easy",
+      "risk": "safe",
+      "requires": [
+        "ch04_q02_first_refine"
+      ],
+      "repeat": "daily",
+      "pool": "daily_craft",
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Madeira para a Cidade",
+            "en_us": "Timber for the City"
+          },
+          "objectives": [
+            {
+              "id": "o_refine",
+              "kind": "refine_item",
+              "target": "treated_wood",
+              "count": 3,
+              "text": {
+                "pt_br": "Refine três madeiras tratadas",
+                "en_us": "Refine three treated woods"
+              },
+              "region": "capital",
+              "waypoint": {
+                "region": "capital",
+                "at": {
+                  "npc": "resident-frontier-forge"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "As obras da praça precisam de madeira tratada.",
+          "en_us": "The plaza works need treated wood."
+        },
+        "active": {
+          "pt_br": "O contrato vale até o fim do dia.",
+          "en_us": "The contract runs until the end of the day."
+        },
+        "ready": {
+          "pt_br": "Madeira seca e firme. Ótimo.",
+          "en_us": "Dry, firm wood. Great."
+        },
+        "done": {
+          "pt_br": "Amanhã tem mais.",
+          "en_us": "There is more tomorrow."
+        }
+      },
+      "rewards": {
+        "coins": 25,
+        "trust": [
+          {
+            "npc": "resident-frontier-forge",
+            "points": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "contract_daily_rope",
+      "category": "daily",
+      "title": {
+        "pt_br": "Cordas do Dia",
+        "en_us": "Rope of the Day"
+      },
+      "summary": {
+        "pt_br": "A cidade gasta corda como água. Refine duas.",
+        "en_us": "The city goes through rope like water. Refine two."
+      },
+      "giver": "resident-frontier-forge",
+      "turn_in": "resident-frontier-forge",
+      "region": "capital",
+      "difficulty": "easy",
+      "risk": "safe",
+      "requires": [
+        "ch04_q02_first_refine"
+      ],
+      "repeat": "daily",
+      "pool": "daily_craft",
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Cordas do Dia",
+            "en_us": "Rope of the Day"
+          },
+          "objectives": [
+            {
+              "id": "o_refine",
+              "kind": "refine_item",
+              "target": "fiber_rope",
+              "count": 2,
+              "text": {
+                "pt_br": "Refine duas cordas de fibra",
+                "en_us": "Refine two fibre ropes"
+              },
+              "region": "capital",
+              "waypoint": {
+                "region": "capital",
+                "at": {
+                  "npc": "resident-frontier-forge"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Duas cordas hoje, por favor.",
+          "en_us": "Two ropes today, please."
+        },
+        "active": {
+          "pt_br": "O contrato vale até o fim do dia.",
+          "en_us": "The contract runs until the end of the day."
+        },
+        "ready": {
+          "pt_br": "Cordas firmes. Obrigada.",
+          "en_us": "Firm ropes. Thank you."
+        },
+        "done": {
+          "pt_br": "Amanhã tem mais.",
+          "en_us": "There is more tomorrow."
+        }
+      },
+      "rewards": {
+        "coins": 25,
+        "trust": [
+          {
+            "npc": "resident-frontier-forge",
+            "points": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "contract_daily_tonic",
+      "category": "daily",
+      "title": {
+        "pt_br": "Tônico do Dia",
+        "en_us": "Tonic of the Day"
+      },
+      "summary": {
+        "pt_br": "A Botica precisa de tônicos de vigor.",
+        "en_us": "The Apothecary needs stamina tonics."
+      },
+      "giver": "resident-frontier-apothecary",
+      "turn_in": "resident-frontier-apothecary",
+      "region": "capital",
+      "difficulty": "easy",
+      "risk": "safe",
+      "requires": [
+        "ch04_q06_apothecary_brew"
+      ],
+      "repeat": "daily",
+      "pool": "daily_craft",
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Tônico do Dia",
+            "en_us": "Tonic of the Day"
+          },
+          "objectives": [
+            {
+              "id": "o_craft",
+              "kind": "craft_item",
+              "target": "stamina_tonic",
+              "count": 1,
+              "text": {
+                "pt_br": "Prepare um tônico de vigor",
+                "en_us": "Brew a stamina tonic"
+              },
+              "region": "capital",
+              "waypoint": {
+                "region": "capital",
+                "at": {
+                  "npc": "resident-frontier-apothecary"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Os caçadores levaram todos os tônicos.",
+          "en_us": "The hunters took every tonic."
+        },
+        "active": {
+          "pt_br": "O contrato vale até o fim do dia.",
+          "en_us": "The contract runs until the end of the day."
+        },
+        "ready": {
+          "pt_br": "Mais um tônico na prateleira.",
+          "en_us": "One more tonic on the shelf."
+        },
+        "done": {
+          "pt_br": "Amanhã tem mais.",
+          "en_us": "There is more tomorrow."
+        }
+      },
+      "rewards": {
+        "coins": 30,
+        "trust": [
+          {
+            "npc": "resident-frontier-apothecary",
+            "points": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "contract_daily_market_sales",
+      "category": "daily",
+      "title": {
+        "pt_br": "Dia de Feira",
+        "en_us": "Market Day"
+      },
+      "summary": {
+        "pt_br": "Movimente o mercado vendendo o que sobra.",
+        "en_us": "Keep the market moving by selling your surplus."
+      },
+      "giver": "resident-resource-market",
+      "turn_in": "resident-resource-market",
+      "region": "capital",
+      "difficulty": "easy",
+      "risk": "safe",
+      "requires": [
+        "ch02_q02_resource_market"
+      ],
+      "repeat": "daily",
+      "pool": "daily_trade",
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Dia de Feira",
+            "en_us": "Market Day"
+          },
+          "objectives": [
+            {
+              "id": "o_sell",
+              "kind": "sell_item",
+              "target": "*",
+              "count": 5,
+              "text": {
+                "pt_br": "Venda cinco itens na Cidade dos Exploradores",
+                "en_us": "Sell five items in Explorer City"
+              },
+              "region": "capital",
+              "waypoint": {
+                "region": "capital",
+                "at": {
+                  "npc": "resident-resource-market"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Mercado parado é cidade triste. Venda alguma coisa!",
+          "en_us": "A quiet market is a sad city. Sell something!"
+        },
+        "active": {
+          "pt_br": "O contrato vale até o fim do dia.",
+          "en_us": "The contract runs until the end of the day."
+        },
+        "ready": {
+          "pt_br": "O mercado agradece o movimento.",
+          "en_us": "The market thanks you for the trade."
+        },
+        "done": {
+          "pt_br": "Amanhã tem mais.",
+          "en_us": "There is more tomorrow."
+        }
+      },
+      "rewards": {
+        "coins": 20,
+        "trust": [
+          {
+            "npc": "resident-resource-market",
+            "points": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "contract_daily_barter",
+      "category": "daily",
+      "title": {
+        "pt_br": "Dia de Escambo",
+        "en_us": "Barter Day"
+      },
+      "summary": {
+        "pt_br": "Faça trocas com os comerciantes da cidade.",
+        "en_us": "Barter with the city's merchants."
+      },
+      "giver": "resident-resource-market",
+      "turn_in": "resident-resource-market",
+      "region": "capital",
+      "difficulty": "easy",
+      "risk": "safe",
+      "requires": [
+        "ch04_q08_weaver_barter"
+      ],
+      "repeat": "daily",
+      "pool": "daily_trade",
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Dia de Escambo",
+            "en_us": "Barter Day"
+          },
+          "objectives": [
+            {
+              "id": "o_barter",
+              "kind": "barter",
+              "target": "*",
+              "count": 2,
+              "text": {
+                "pt_br": "Faça duas trocas com comerciantes",
+                "en_us": "Make two barters with merchants"
+              },
+              "region": "capital",
+              "waypoint": {
+                "region": "capital",
+                "at": {
+                  "npc": "resident-resource-market"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Hoje o dia é de troca, não de moeda.",
+          "en_us": "Today is a day for barter, not coin."
+        },
+        "active": {
+          "pt_br": "O contrato vale até o fim do dia.",
+          "en_us": "The contract runs until the end of the day."
+        },
+        "ready": {
+          "pt_br": "Boas trocas fazem bons vizinhos.",
+          "en_us": "Good barters make good neighbours."
+        },
+        "done": {
+          "pt_br": "Amanhã tem mais.",
+          "en_us": "There is more tomorrow."
+        }
+      },
+      "rewards": {
+        "coins": 20,
+        "trust": [
+          {
+            "npc": "resident-resource-market",
+            "points": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "contract_daily_herbs",
+      "category": "daily",
+      "title": {
+        "pt_br": "Ervas para a Botica",
+        "en_us": "Herbs for the Apothecary"
+      },
+      "summary": {
+        "pt_br": "Leve ervas curativas para os feridos da Botica.",
+        "en_us": "Bring healing herbs for the Apothecary's wounded."
+      },
+      "giver": "resident-frontier-apothecary",
+      "turn_in": "resident-frontier-apothecary",
+      "region": "capital",
+      "difficulty": "easy",
+      "risk": "safe",
+      "requires": [
+        "ch02_q04_apothecary"
+      ],
+      "repeat": "daily",
+      "pool": "daily_trade",
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Ervas para a Botica",
+            "en_us": "Herbs for the Apothecary"
+          },
+          "objectives": [
+            {
+              "id": "o_deliver",
+              "kind": "deliver_item",
+              "target": "healing_herb",
+              "count": 2,
+              "text": {
+                "pt_br": "Entregue duas ervas curativas a Alda",
+                "en_us": "Hand two healing herbs to Alda"
+              },
+              "waypoint": {
+                "region": "capital",
+                "at": {
+                  "npc": "resident-frontier-apothecary"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Muitos feridos hoje. Tem ervas?",
+          "en_us": "Many wounded today. Got herbs?"
+        },
+        "active": {
+          "pt_br": "O contrato vale até o fim do dia.",
+          "en_us": "The contract runs until the end of the day."
+        },
+        "ready": {
+          "pt_br": "Obrigada. Vão aliviar muita dor.",
+          "en_us": "Thank you. They will ease a lot of pain."
+        },
+        "done": {
+          "pt_br": "Amanhã tem mais.",
+          "en_us": "There is more tomorrow."
+        }
+      },
+      "rewards": {
+        "coins": 30,
+        "trust": [
+          {
+            "npc": "resident-frontier-apothecary",
+            "points": 1
+          }
+        ]
+      }
+    }
+  ]
+}

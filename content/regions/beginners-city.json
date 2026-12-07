@@ -100,6 +100,20 @@
         216,
         146
       ]
+    },
+    {
+      "id": "beginners-aruan",
+      "icon": "lodge",
+      "pt_br": "Mestre dos Aprendizes",
+      "en_us": "Master of Apprentices",
+      "x_cm": -1000,
+      "z_cm": -1780,
+      "radius_cm": 260,
+      "ink": [
+        212,
+        186,
+        120
+      ]
     }
   ],
   "default_spawn_pad": "beginners-plaza",
@@ -439,6 +453,41 @@
       "z_cm": -1895,
       "yaw_deg": 0,
       "scale_pct": 115
+    }
+  ],
+  "settlement_services": [
+    {
+      "id": "apprentice_lodge",
+      "structure_id": "bc_lodge",
+      "marker_id": "beginners-aruan",
+      "sector": "plaza",
+      "description": {
+        "pt_br": "Aruan recebe os recém-chegados, ensina o básico da fronteira e indica o próximo passo.",
+        "en_us": "Aruan welcomes newcomers, teaches the basics of the frontier and points out the next step."
+      },
+      "npc": {
+        "id": "resident-aruan",
+        "name": "Aruan",
+        "role": {
+          "pt_br": "Mestre dos Aprendizes",
+          "en_us": "Master of Apprentices"
+        },
+        "model": "relic_scout",
+        "animation": "idle",
+        "x_cm": -1000,
+        "z_cm": -1950,
+        "yaw_deg": 0
+      },
+      "capabilities": [
+        {
+          "id": "quests",
+          "label": {
+            "pt_br": "Missões",
+            "en_us": "Quests"
+          },
+          "availability": "available"
+        }
+      ]
     }
   ]
 }

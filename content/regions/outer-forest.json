@@ -1066,6 +1066,14 @@
             "en_us": "Orders"
           },
           "availability": "available"
+        },
+        {
+          "id": "quests",
+          "label": {
+            "pt_br": "Missões",
+            "en_us": "Quests"
+          },
+          "availability": "available"
         }
       ]
     }

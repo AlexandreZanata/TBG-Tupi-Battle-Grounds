@@ -1,0 +1,3122 @@
+{
+  "quests": [
+    {
+      "id": "ch05_q01_atlas_commission",
+      "category": "main",
+      "chapter": "ch05_frontier_atlas",
+      "order": 1,
+      "title": {
+        "pt_br": "A Encomenda do Atlas",
+        "en_us": "The Atlas Commission"
+      },
+      "summary": {
+        "pt_br": "Joana quer um atlas completo da fronteira. Celina, a guia de expedições, organiza a viagem.",
+        "en_us": "Joana wants a complete atlas of the frontier. Celina, the expedition guide, plans the journey."
+      },
+      "giver": "resident-explorer-lodge",
+      "turn_in": "resident-expedition-center",
+      "region": "capital",
+      "difficulty": "easy",
+      "risk": "safe",
+      "requires": [
+        "ch04_q12_artisan_proof"
+      ],
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Procure a Central de Expedições",
+            "en_us": "Find the Expedition Center"
+          },
+          "objectives": [
+            {
+              "id": "o_center",
+              "kind": "visit_building",
+              "target": "city-expedition-center",
+              "count": 1,
+              "text": {
+                "pt_br": "Visite a Central de Expedições, a oeste",
+                "en_us": "Visit the Expedition Center to the west"
+              },
+              "region": "capital",
+              "waypoint": {
+                "region": "capital",
+                "at": {
+                  "place": "city-expedition-center"
+                }
+              }
+            },
+            {
+              "id": "o_celina",
+              "kind": "interact_with_npc",
+              "target": "resident-expedition-center",
+              "count": 1,
+              "text": {
+                "pt_br": "Fale com Celina sobre o atlas",
+                "en_us": "Speak with Celina about the atlas"
+              },
+              "waypoint": {
+                "region": "capital",
+                "at": {
+                  "npc": "resident-expedition-center"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Catorze regiões, e ninguém tem o mapa de todas. Você vai ser o primeiro.",
+          "en_us": "Fourteen regions, and nobody has a map of them all. You will be the first."
+        },
+        "active": {
+          "pt_br": "Celina sabe o caminho de cada portal. Converse com ela.",
+          "en_us": "Celina knows the way to every portal. Talk to her."
+        },
+        "ready": {
+          "pt_br": "Um atlas inteiro? Gosto de gente ambiciosa. Vamos traçar a rota.",
+          "en_us": "A whole atlas? I like ambitious people. Let us plan the route."
+        },
+        "done": {
+          "pt_br": "Cada região que você percorrer, eu registro aqui.",
+          "en_us": "Every region you walk, I record here."
+        }
+      },
+      "rewards": {
+        "coins": 30,
+        "trust": [
+          {
+            "npc": "resident-expedition-center",
+            "points": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": "ch05_q02_old_road",
+      "category": "main",
+      "chapter": "ch05_frontier_atlas",
+      "order": 2,
+      "title": {
+        "pt_br": "A Velha Estrada",
+        "en_us": "The Old Road"
+      },
+      "summary": {
+        "pt_br": "Comece pelo começo: volte pela estrada à Cidade dos Iniciantes e conte a Aruan o que aprendeu.",
+        "en_us": "Start at the start: take the road back to Beginners' City and tell Aruan what you have learned."
+      },
+      "giver": "resident-expedition-center",
+      "turn_in": "resident-aruan",
+      "region": "beginners-city",
+      "difficulty": "easy",
+      "risk": "safe",
+      "requires": [
+        "ch05_q01_atlas_commission"
+      ],
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Volte à Cidade dos Iniciantes",
+            "en_us": "Return to Beginners' City"
+          },
+          "objectives": [
+            {
+              "id": "o_road",
+              "kind": "use_passage",
+              "target": "beginners-road",
+              "count": 1,
+              "text": {
+                "pt_br": "Siga pela Estrada dos Iniciantes, a oeste",
+                "en_us": "Follow the Beginners' Road to the west"
+              },
+              "region": "capital",
+              "waypoint": {
+                "region": "capital",
+                "at": {
+                  "passage": "beginners-road"
+                }
+              }
+            },
+            {
+              "id": "o_bc",
+              "kind": "visit_region",
+              "target": "beginners-city",
+              "count": 1,
+              "text": {
+                "pt_br": "Chegue à Cidade dos Iniciantes",
+                "en_us": "Reach Beginners' City"
+              },
+              "waypoint": {
+                "region": "beginners-city",
+                "at": {
+                  "place": "beginners-plaza"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "s2",
+          "mode": "all",
+          "title": {
+            "pt_br": "Visite seu velho mestre",
+            "en_us": "Visit your old master"
+          },
+          "objectives": [
+            {
+              "id": "o_aruan",
+              "kind": "interact_with_npc",
+              "target": "resident-aruan",
+              "count": 1,
+              "text": {
+                "pt_br": "Fale com Aruan",
+                "en_us": "Speak with Aruan"
+              },
+              "waypoint": {
+                "region": "beginners-city",
+                "at": {
+                  "npc": "resident-aruan"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Todo atlas começa em casa. Volte à Cidade dos Iniciantes e mapeie a estrada.",
+          "en_us": "Every atlas begins at home. Go back to Beginners' City and map the road."
+        },
+        "active": {
+          "pt_br": "A estrada sai pelo oeste da cidade. Aruan vai gostar de ver você.",
+          "en_us": "The road leaves from the west of the city. Aruan will be glad to see you."
+        },
+        "ready": {
+          "pt_br": "Olha só quem voltou! Já não é mais aprendiz, hein?",
+          "en_us": "Look who is back! Not an apprentice any more, eh?"
+        },
+        "done": {
+          "pt_br": "Leve a carta da nossa cidade para o seu atlas.",
+          "en_us": "Take our town's chart for your atlas."
+        }
+      },
+      "rewards": {
+        "coins": 30,
+        "trust": [
+          {
+            "npc": "resident-aruan",
+            "points": 5
+          },
+          {
+            "npc": "resident-expedition-center",
+            "points": 5
+          }
+        ],
+        "charts": [
+          "beginners-city"
+        ]
+      }
+    },
+    {
+      "id": "ch05_q03_forest_paths",
+      "category": "main",
+      "chapter": "ch05_frontier_atlas",
+      "order": 3,
+      "title": {
+        "pt_br": "Os Caminhos da Floresta",
+        "en_us": "The Forest Paths"
+      },
+      "summary": {
+        "pt_br": "A Floresta Exterior liga a cidade a três destinos. Registre as duas trilhas e o covil do predador.",
+        "en_us": "The Outer Forest links the city to three destinations. Record both trails and the predator's den."
+      },
+      "giver": "resident-expedition-center",
+      "turn_in": "resident-expedition-center",
+      "region": "outer-forest",
+      "difficulty": "normal",
+      "recommended_level": 4,
+      "risk": "wild",
+      "requires": [
+        "ch05_q02_old_road"
+      ],
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Mapeie a floresta",
+            "en_us": "Map the forest"
+          },
+          "objectives": [
+            {
+              "id": "o_den",
+              "kind": "discover_area",
+              "target": "predator-den",
+              "count": 1,
+              "text": {
+                "pt_br": "Descubra o Covil do Predador",
+                "en_us": "Discover the Predator's Den"
+              },
+              "region": "outer-forest",
+              "waypoint": {
+                "region": "outer-forest",
+                "at": {
+                  "place": "predator-den"
+                }
+              }
+            },
+            {
+              "id": "o_basin",
+              "kind": "reach_location",
+              "target": "basin-gate",
+              "count": 1,
+              "text": {
+                "pt_br": "Encontre a Trilha para a Bacia",
+                "en_us": "Find the Trail to the Basin"
+              },
+              "region": "outer-forest",
+              "waypoint": {
+                "region": "outer-forest",
+                "at": {
+                  "place": "basin-gate"
+                }
+              }
+            },
+            {
+              "id": "o_trail",
+              "kind": "reach_location",
+              "target": "trail-1-gate",
+              "count": 1,
+              "text": {
+                "pt_br": "Encontre a Trilha da Mata do Broto, no extremo leste",
+                "en_us": "Find the Sproutwood Trail at the far east"
+              },
+              "region": "outer-forest",
+              "waypoint": {
+                "region": "outer-forest",
+                "at": {
+                  "place": "trail-1-gate"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "A floresta é a encruzilhada da fronteira. Marque as saídas para mim.",
+          "en_us": "The forest is the frontier's crossroads. Mark its exits for me."
+        },
+        "active": {
+          "pt_br": "Uma trilha desce para a bacia, outra segue para o leste. E cuidado com o covil.",
+          "en_us": "One trail leads down to the basin, another runs east. And mind the den."
+        },
+        "ready": {
+          "pt_br": "Perfeito. Agora sabemos por onde seguir.",
+          "en_us": "Perfect. Now we know where to go next."
+        },
+        "done": {
+          "pt_br": "A bacia e as trilhas esperam por você.",
+          "en_us": "The basin and the trails await you."
+        }
+      },
+      "rewards": {
+        "coins": 50,
+        "trust": [
+          {
+            "npc": "resident-expedition-center",
+            "points": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": "ch05_q04_river_basin",
+      "category": "main",
+      "chapter": "ch05_frontier_atlas",
+      "order": 4,
+      "title": {
+        "pt_br": "Rumo à Bacia Ribeirinha",
+        "en_us": "Down to the River Basin"
+      },
+      "summary": {
+        "pt_br": "Desça a trilha da floresta até a Bacia Ribeirinha e encontre Bruna na pedreira de basalto.",
+        "en_us": "Take the forest trail down to the River Basin and find Bruna at the basalt quarry."
+      },
+      "giver": "resident-expedition-center",
+      "turn_in": "resident-basalt-quarry",
+      "region": "river-basin",
+      "difficulty": "normal",
+      "recommended_level": 5,
+      "risk": "wild",
+      "requires": [
+        "ch05_q03_forest_paths"
+      ],
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Atravesse a trilha",
+            "en_us": "Take the trail"
+          },
+          "objectives": [
+            {
+              "id": "o_gate",
+              "kind": "use_passage",
+              "target": "basin-gate",
+              "count": 1,
+              "text": {
+                "pt_br": "Atravesse a Trilha para a Bacia",
+                "en_us": "Cross the Trail to the Basin"
+              },
+              "region": "outer-forest",
+              "waypoint": {
+                "region": "outer-forest",
+                "at": {
+                  "passage": "basin-gate"
+                }
+              }
+            },
+            {
+              "id": "o_rb",
+              "kind": "visit_region",
+              "target": "river-basin",
+              "count": 1,
+              "text": {
+                "pt_br": "Entre na Bacia Ribeirinha",
+                "en_us": "Enter the River Basin"
+              },
+              "waypoint": {
+                "region": "river-basin",
+                "at": {
+                  "place": "forest-gate"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "s2",
+          "mode": "all",
+          "title": {
+            "pt_br": "Encontre a pedreira",
+            "en_us": "Find the quarry"
+          },
+          "objectives": [
+            {
+              "id": "o_bruna",
+              "kind": "interact_with_npc",
+              "target": "resident-basalt-quarry",
+              "count": 1,
+              "text": {
+                "pt_br": "Fale com Bruna na Pedreira do Basalto",
+                "en_us": "Speak with Bruna at the Basalt Quarry"
+              },
+              "waypoint": {
+                "region": "river-basin",
+                "at": {
+                  "npc": "resident-basalt-quarry"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "A bacia é terra de rio e de jacaré. A pedreira de Bruna é o único abrigo seguro.",
+          "en_us": "The basin is a land of rivers and caimans. Bruna's quarry is the only safe shelter."
+        },
+        "active": {
+          "pt_br": "Desça pela trilha ao sul da floresta. A pedreira fica perto do vau.",
+          "en_us": "Take the trail south of the forest. The quarry is near the ford."
+        },
+        "ready": {
+          "pt_br": "Visita na pedreira! Pode descansar; aqui ninguém ataca ninguém.",
+          "en_us": "A visitor at the quarry! Rest a while; nobody attacks anyone here."
+        },
+        "done": {
+          "pt_br": "Leve a carta da bacia. Ela mostra onde fica o perigo.",
+          "en_us": "Take the basin's chart. It shows where the danger lies."
+        }
+      },
+      "rewards": {
+        "coins": 60,
+        "trust": [
+          {
+            "npc": "resident-basalt-quarry",
+            "points": 5
+          }
+        ],
+        "charts": [
+          "river-basin"
+        ]
+      }
+    },
+    {
+      "id": "ch05_q05_basalt_ford",
+      "category": "main",
+      "chapter": "ch05_frontier_atlas",
+      "order": 5,
+      "title": {
+        "pt_br": "O Vau de Basalto",
+        "en_us": "The Basalt Ford"
+      },
+      "summary": {
+        "pt_br": "Bruna precisa saber se o vau e o brejo ainda são seguros para as carroças de pedra.",
+        "en_us": "Bruna needs to know whether the ford and the marsh are still safe for the stone carts."
+      },
+      "giver": "resident-basalt-quarry",
+      "turn_in": "resident-basalt-quarry",
+      "region": "river-basin",
+      "difficulty": "normal",
+      "recommended_level": 5,
+      "risk": "wild",
+      "requires": [
+        "ch05_q04_river_basin"
+      ],
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Inspecione o caminho",
+            "en_us": "Inspect the route"
+          },
+          "objectives": [
+            {
+              "id": "o_ford",
+              "kind": "reach_location",
+              "target": "basalt-ford",
+              "count": 1,
+              "text": {
+                "pt_br": "Chegue ao Vau de Basalto",
+                "en_us": "Reach the Basalt Ford"
+              },
+              "region": "river-basin",
+              "waypoint": {
+                "region": "river-basin",
+                "at": {
+                  "place": "basalt-ford"
+                }
+              }
+            },
+            {
+              "id": "o_marsh",
+              "kind": "discover_area",
+              "target": "primordial-marsh",
+              "count": 1,
+              "text": {
+                "pt_br": "Descubra o Brejo Primordial",
+                "en_us": "Discover the Primordial Marsh"
+              },
+              "region": "river-basin",
+              "waypoint": {
+                "region": "river-basin",
+                "at": {
+                  "place": "primordial-marsh"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Minhas carroças passam pelo vau. Preciso de olhos lá fora.",
+          "en_us": "My carts cross at the ford. I need eyes out there."
+        },
+        "active": {
+          "pt_br": "Veja o vau e o brejo ao norte dele. Volte e me conte.",
+          "en_us": "Check the ford and the marsh north of it. Come back and tell me."
+        },
+        "ready": {
+          "pt_br": "Água baixa e brejo calmo. As carroças saem amanhã.",
+          "en_us": "Low water and a calm marsh. The carts leave tomorrow."
+        },
+        "done": {
+          "pt_br": "A bacia muda com as chuvas. Nunca confie no mesmo caminho duas vezes.",
+          "en_us": "The basin changes with the rains. Never trust the same path twice."
+        }
+      },
+      "rewards": {
+        "coins": 55,
+        "trust": [
+          {
+            "npc": "resident-basalt-quarry",
+            "points": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": "ch05_q06_riparian_woods",
+      "category": "main",
+      "chapter": "ch05_frontier_atlas",
+      "order": 6,
+      "title": {
+        "pt_br": "O Bosque Ribeirinho",
+        "en_us": "The Riparian Woods"
+      },
+      "summary": {
+        "pt_br": "Austroraptores caçam no bosque à beira do rio. Bruna pede que você os afaste da trilha.",
+        "en_us": "Austroraptors hunt in the woods by the river. Bruna asks you to drive them away from the trail."
+      },
+      "giver": "resident-basalt-quarry",
+      "turn_in": "resident-basalt-quarry",
+      "region": "river-basin",
+      "difficulty": "normal",
+      "recommended_level": 6,
+      "risk": "wild",
+      "requires": [
+        "ch05_q05_basalt_ford"
+      ],
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Proteja a trilha",
+            "en_us": "Protect the trail"
+          },
+          "objectives": [
+            {
+              "id": "o_woods",
+              "kind": "reach_location",
+              "target": "riparian-woods",
+              "count": 1,
+              "text": {
+                "pt_br": "Chegue ao Bosque Ribeirinho",
+                "en_us": "Reach the Riparian Woods"
+              },
+              "region": "river-basin",
+              "waypoint": {
+                "region": "river-basin",
+                "at": {
+                  "place": "riparian-woods"
+                }
+              }
+            },
+            {
+              "id": "o_raptors",
+              "kind": "kill_creature",
+              "target": "austroraptor",
+              "count": 2,
+              "text": {
+                "pt_br": "Derrote dois austroraptores",
+                "en_us": "Defeat two austroraptors"
+              },
+              "region": "river-basin",
+              "waypoint": {
+                "region": "river-basin",
+                "at": {
+                  "territory": "riparian-woods"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Dois carroceiros foram atacados no bosque. Austroraptores, com certeza.",
+          "en_us": "Two carters were attacked in the woods. Austroraptors, no doubt."
+        },
+        "active": {
+          "pt_br": "Eles caçam em dupla. Fique de costas para uma árvore.",
+          "en_us": "They hunt in pairs. Keep your back to a tree."
+        },
+        "ready": {
+          "pt_br": "A trilha está livre. Os carroceiros agradecem.",
+          "en_us": "The trail is clear. The carters thank you."
+        },
+        "done": {
+          "pt_br": "Dentes de predador valem bem na cidade.",
+          "en_us": "Predator teeth fetch a good price in the city."
+        }
+      },
+      "rewards": {
+        "coins": 70,
+        "trust": [
+          {
+            "npc": "resident-basalt-quarry",
+            "points": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": "ch05_q07_irritator_oxbow",
+      "category": "main",
+      "chapter": "ch05_frontier_atlas",
+      "order": 7,
+      "title": {
+        "pt_br": "A Lagoa dos Jacarés",
+        "en_us": "The Caiman Oxbow"
+      },
+      "summary": {
+        "pt_br": "A lagoa dos irritatores fica em zona vermelha: ali outros exploradores podem atacar e saquear você.",
+        "en_us": "The irritator oxbow lies in a red zone: other explorers may attack and loot you there."
+      },
+      "giver": "resident-basalt-quarry",
+      "turn_in": "resident-basalt-quarry",
+      "region": "river-basin",
+      "difficulty": "hard",
+      "recommended_level": 7,
+      "risk": "lawless",
+      "requires": [
+        "ch05_q06_riparian_woods"
+      ],
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Enfrente a lagoa",
+            "en_us": "Brave the oxbow"
+          },
+          "objectives": [
+            {
+              "id": "o_oxbow",
+              "kind": "reach_location",
+              "target": "irritator-oxbow",
+              "count": 1,
+              "text": {
+                "pt_br": "Chegue à Lagoa dos Jacarés (zona vermelha)",
+                "en_us": "Reach the Caiman Oxbow (red zone)"
+              },
+              "region": "river-basin",
+              "waypoint": {
+                "region": "river-basin",
+                "at": {
+                  "place": "irritator-oxbow"
+                }
+              }
+            },
+            {
+              "id": "o_irritator",
+              "kind": "kill_creature",
+              "target": "irritator",
+              "count": 2,
+              "text": {
+                "pt_br": "Derrote dois irritatores",
+                "en_us": "Defeat two irritators"
+              },
+              "region": "river-basin",
+              "waypoint": {
+                "region": "river-basin",
+                "at": {
+                  "territory": "irritator-oxbow"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Preciso de amostras da lagoa, mas aviso: lá não há lei. Guarde suas moedas antes.",
+          "en_us": "I need samples from the oxbow, but be warned: there is no law there. Bank your coins first."
+        },
+        "active": {
+          "pt_br": "Na zona vermelha, quem cai perde parte do que carrega. Vá leve.",
+          "en_us": "In a red zone, whoever falls loses part of what they carry. Travel light."
+        },
+        "ready": {
+          "pt_br": "Voltou! E com o que eu precisava. Corajoso, ou louco.",
+          "en_us": "You are back! With what I needed. Brave, or mad."
+        },
+        "done": {
+          "pt_br": "A fronteira sem lei vai muito além desta lagoa.",
+          "en_us": "The lawless frontier reaches far beyond this oxbow."
+        }
+      },
+      "rewards": {
+        "coins": 140,
+        "trust": [
+          {
+            "npc": "resident-basalt-quarry",
+            "points": 10
+          }
+        ]
+      }
+    },
+    {
+      "id": "ch05_q08_primordial_marsh",
+      "category": "main",
+      "chapter": "ch05_frontier_atlas",
+      "order": 8,
+      "title": {
+        "pt_br": "As Tartarugas do Brejo",
+        "en_us": "The Marsh Turtles"
+      },
+      "summary": {
+        "pt_br": "As bauruemys do brejo bloqueiam o caminho das carroças. Abra passagem.",
+        "en_us": "The marsh bauruemys block the carts' path. Clear the way."
+      },
+      "giver": "resident-basalt-quarry",
+      "turn_in": "resident-basalt-quarry",
+      "region": "river-basin",
+      "difficulty": "normal",
+      "recommended_level": 6,
+      "risk": "wild",
+      "requires": [
+        "ch05_q05_basalt_ford"
+      ],
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Abra o caminho",
+            "en_us": "Clear the way"
+          },
+          "objectives": [
+            {
+              "id": "o_turtles",
+              "kind": "kill_creature",
+              "target": "bauruemys",
+              "count": 3,
+              "text": {
+                "pt_br": "Derrote três bauruemys no Brejo Primordial",
+                "en_us": "Defeat three bauruemys in the Primordial Marsh"
+              },
+              "region": "river-basin",
+              "waypoint": {
+                "region": "river-basin",
+                "at": {
+                  "territory": "primordial-marsh"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Tartarugas teimosas! Ficam paradas bem no meio da trilha.",
+          "en_us": "Stubborn turtles! They sit right in the middle of the trail."
+        },
+        "active": {
+          "pt_br": "Três já bastam para o bando mudar de lugar.",
+          "en_us": "Three is enough to make the herd move on."
+        },
+        "ready": {
+          "pt_br": "Caminho livre. As carroças agradecem.",
+          "en_us": "The way is clear. The carts thank you."
+        },
+        "done": {
+          "pt_br": "Cascos viram placas na ferraria da cidade.",
+          "en_us": "Shells become plates at the city forge."
+        }
+      },
+      "rewards": {
+        "coins": 60,
+        "trust": [
+          {
+            "npc": "resident-basalt-quarry",
+            "points": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": "ch05_q09_highlands",
+      "category": "main",
+      "chapter": "ch05_frontier_atlas",
+      "order": 9,
+      "title": {
+        "pt_br": "A Subida às Terras Altas",
+        "en_us": "The Climb to the Highlands"
+      },
+      "summary": {
+        "pt_br": "Suba da bacia às Terras Altas Ancestrais e encontre Tobias, o capataz da mina.",
+        "en_us": "Climb from the basin to the Ancient Highlands and find Tobias, the mine foreman."
+      },
+      "giver": "resident-basalt-quarry",
+      "turn_in": "resident-highland-mine",
+      "region": "ancient-highlands",
+      "difficulty": "normal",
+      "recommended_level": 7,
+      "risk": "wild",
+      "requires": [
+        "ch05_q08_primordial_marsh"
+      ],
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Suba às Terras Altas",
+            "en_us": "Climb to the Highlands"
+          },
+          "objectives": [
+            {
+              "id": "o_gate",
+              "kind": "use_passage",
+              "target": "highlands-gate",
+              "count": 1,
+              "text": {
+                "pt_br": "Atravesse a Subida às Terras Altas, a leste",
+                "en_us": "Cross the Climb to the Highlands to the east"
+              },
+              "region": "river-basin",
+              "waypoint": {
+                "region": "river-basin",
+                "at": {
+                  "passage": "highlands-gate"
+                }
+              }
+            },
+            {
+              "id": "o_ah",
+              "kind": "visit_region",
+              "target": "ancient-highlands",
+              "count": 1,
+              "text": {
+                "pt_br": "Entre nas Terras Altas Ancestrais",
+                "en_us": "Enter the Ancient Highlands"
+              },
+              "waypoint": {
+                "region": "ancient-highlands",
+                "at": {
+                  "place": "basin-gate"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "s2",
+          "mode": "all",
+          "title": {
+            "pt_br": "Encontre a mina",
+            "en_us": "Find the mine"
+          },
+          "objectives": [
+            {
+              "id": "o_tobias",
+              "kind": "interact_with_npc",
+              "target": "resident-highland-mine",
+              "count": 1,
+              "text": {
+                "pt_br": "Fale com Tobias na Mina de Ferro",
+                "en_us": "Speak with Tobias at the Iron Mine"
+              },
+              "waypoint": {
+                "region": "ancient-highlands",
+                "at": {
+                  "npc": "resident-highland-mine"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Lá em cima há ferro, fósseis e predadores. Tobias conhece cada pedra.",
+          "en_us": "Up there are iron, fossils and predators. Tobias knows every stone."
+        },
+        "active": {
+          "pt_br": "Fique longe do centro das Terras Altas: quase tudo ali é zona vermelha.",
+          "en_us": "Stay away from the heart of the Highlands: nearly all of it is a red zone."
+        },
+        "ready": {
+          "pt_br": "Explorador na mina? Pode entrar. Aqui dentro é seguro.",
+          "en_us": "An explorer at the mine? Come in. It is safe inside."
+        },
+        "done": {
+          "pt_br": "Leve a carta das Terras Altas. Os vermelhos estão bem marcados.",
+          "en_us": "Take the Highlands chart. The red areas are clearly marked."
+        }
+      },
+      "rewards": {
+        "coins": 70,
+        "trust": [
+          {
+            "npc": "resident-highland-mine",
+            "points": 5
+          }
+        ],
+        "charts": [
+          "ancient-highlands"
+        ]
+      }
+    },
+    {
+      "id": "ch05_q10_fossil_slopes",
+      "category": "main",
+      "chapter": "ch05_frontier_atlas",
+      "order": 10,
+      "title": {
+        "pt_br": "As Encostas Fossilizadas",
+        "en_us": "The Fossil Slopes"
+      },
+      "summary": {
+        "pt_br": "Estegouros revolvem as encostas de fósseis a oeste. Tobias quer o caminho dos mineiros livre.",
+        "en_us": "Stegouros are churning up the fossil slopes to the west. Tobias wants the miners' path clear."
+      },
+      "giver": "resident-highland-mine",
+      "turn_in": "resident-highland-mine",
+      "region": "ancient-highlands",
+      "difficulty": "normal",
+      "recommended_level": 8,
+      "risk": "wild",
+      "requires": [
+        "ch05_q09_highlands"
+      ],
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Limpe as encostas",
+            "en_us": "Clear the slopes"
+          },
+          "objectives": [
+            {
+              "id": "o_slopes",
+              "kind": "reach_location",
+              "target": "fossil-slopes",
+              "count": 1,
+              "text": {
+                "pt_br": "Chegue às Encostas Fossilizadas",
+                "en_us": "Reach the Fossil Slopes"
+              },
+              "region": "ancient-highlands",
+              "waypoint": {
+                "region": "ancient-highlands",
+                "at": {
+                  "place": "fossil-slopes"
+                }
+              }
+            },
+            {
+              "id": "o_steg",
+              "kind": "kill_creature",
+              "target": "stegouros",
+              "count": 2,
+              "text": {
+                "pt_br": "Derrote dois estegouros",
+                "en_us": "Defeat two stegouros"
+              },
+              "region": "ancient-highlands",
+              "waypoint": {
+                "region": "ancient-highlands",
+                "at": {
+                  "territory": "fossil-slopes"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Os estegouros pisoteiam a trilha dos mineiros. A cauda deles corta como machado.",
+          "en_us": "The stegouros trample the miners' trail. Their tails cut like axes."
+        },
+        "active": {
+          "pt_br": "As encostas ficam fora da zona vermelha. Ainda assim, cuidado.",
+          "en_us": "The slopes lie outside the red zone. Even so, be careful."
+        },
+        "ready": {
+          "pt_br": "Trilha livre! Os mineiros voltam ao trabalho.",
+          "en_us": "The trail is clear! The miners get back to work."
+        },
+        "done": {
+          "pt_br": "Osteodermos de estegouro viram armadura de colosso.",
+          "en_us": "Stegouros osteoderms become colossus armour."
+        }
+      },
+      "rewards": {
+        "coins": 80,
+        "trust": [
+          {
+            "npc": "resident-highland-mine",
+            "points": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": "ch05_q11_fossil_watch",
+      "category": "main",
+      "chapter": "ch05_frontier_atlas",
+      "order": 11,
+      "title": {
+        "pt_br": "O Mirante dos Fósseis",
+        "en_us": "The Fossil Watch"
+      },
+      "summary": {
+        "pt_br": "Do Mirante dos Fósseis se vê toda a Terra Alta, mas ele fica em zona vermelha.",
+        "en_us": "From the Fossil Watch you can see the whole Highlands, but it lies in a red zone."
+      },
+      "giver": "resident-highland-mine",
+      "turn_in": "resident-highland-mine",
+      "region": "ancient-highlands",
+      "difficulty": "hard",
+      "recommended_level": 8,
+      "risk": "lawless",
+      "requires": [
+        "ch05_q10_fossil_slopes"
+      ],
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Suba ao mirante",
+            "en_us": "Climb to the watch"
+          },
+          "objectives": [
+            {
+              "id": "o_watch",
+              "kind": "reach_location",
+              "target": "fossil-watch",
+              "count": 1,
+              "text": {
+                "pt_br": "Chegue ao Mirante dos Fósseis (zona vermelha)",
+                "en_us": "Reach the Fossil Watch (red zone)"
+              },
+              "region": "ancient-highlands",
+              "waypoint": {
+                "region": "ancient-highlands",
+                "at": {
+                  "place": "fossil-watch"
+                }
+              }
+            },
+            {
+              "id": "o_vale",
+              "kind": "discover_area",
+              "target": "highland-vale",
+              "count": 1,
+              "text": {
+                "pt_br": "Descubra o Vale das Terras Altas",
+                "en_us": "Discover the Highland Vale"
+              },
+              "region": "ancient-highlands",
+              "waypoint": {
+                "region": "ancient-highlands",
+                "at": {
+                  "place": "highland-vale"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Para o atlas ficar completo, alguém precisa subir ao mirante. Não há lei lá em cima.",
+          "en_us": "For the atlas to be complete, someone has to climb to the watch. There is no law up there."
+        },
+        "active": {
+          "pt_br": "Suba, olhe o vale ao sul e desça rápido.",
+          "en_us": "Climb up, look over the vale to the south and come down fast."
+        },
+        "ready": {
+          "pt_br": "Você viu tudo lá de cima? Então o atlas das Terras Altas está pronto.",
+          "en_us": "You saw it all from up there? Then the Highlands atlas is done."
+        },
+        "done": {
+          "pt_br": "Dizem que um tirano dorme na escarpa a leste. Não acorde ele... ainda.",
+          "en_us": "They say a tyrant sleeps on the escarpment to the east. Do not wake it... yet."
+        }
+      },
+      "rewards": {
+        "coins": 120,
+        "trust": [
+          {
+            "npc": "resident-highland-mine",
+            "points": 10
+          }
+        ]
+      }
+    },
+    {
+      "id": "ch05_q12_sproutwood",
+      "category": "main",
+      "chapter": "ch05_frontier_atlas",
+      "order": 12,
+      "title": {
+        "pt_br": "A Mata do Broto",
+        "en_us": "The Sproutwood Trail"
+      },
+      "summary": {
+        "pt_br": "A leste da floresta começam as cinco matas da grande trilha. Comece pela Mata do Broto.",
+        "en_us": "East of the forest begin the five woods of the great trail. Start with the Sproutwood."
+      },
+      "giver": "resident-expedition-center",
+      "turn_in": "resident-expedition-center",
+      "region": "trail-forest-1",
+      "difficulty": "normal",
+      "recommended_level": 5,
+      "risk": "wild",
+      "requires": [
+        "ch05_q03_forest_paths"
+      ],
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Siga para o leste",
+            "en_us": "Head east"
+          },
+          "objectives": [
+            {
+              "id": "o_gate",
+              "kind": "use_passage",
+              "target": "trail-1-gate",
+              "count": 1,
+              "text": {
+                "pt_br": "Atravesse a Trilha da Mata do Broto",
+                "en_us": "Cross onto the Sproutwood Trail"
+              },
+              "region": "outer-forest",
+              "waypoint": {
+                "region": "outer-forest",
+                "at": {
+                  "passage": "trail-1-gate"
+                }
+              }
+            },
+            {
+              "id": "o_t1",
+              "kind": "visit_region",
+              "target": "trail-forest-1",
+              "count": 1,
+              "text": {
+                "pt_br": "Entre na Mata do Broto",
+                "en_us": "Enter the Sproutwood"
+              },
+              "waypoint": {
+                "region": "trail-forest-1",
+                "at": {
+                  "place": "west-gate"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "s2",
+          "mode": "all",
+          "title": {
+            "pt_br": "Explore a clareira",
+            "en_us": "Explore the glade"
+          },
+          "objectives": [
+            {
+              "id": "o_glade",
+              "kind": "reach_location",
+              "target": "tf1-glade",
+              "count": 1,
+              "text": {
+                "pt_br": "Chegue à Clareira dos Brotos",
+                "en_us": "Reach the Sprout Glade"
+              },
+              "region": "trail-forest-1",
+              "waypoint": {
+                "region": "trail-forest-1",
+                "at": {
+                  "place": "tf1-glade"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "A grande trilha atravessa cinco matas até a Terra Arrasada. Poucos chegaram ao fim.",
+          "en_us": "The great trail crosses five woods to the Scorched Badlands. Few have reached the end."
+        },
+        "active": {
+          "pt_br": "A Mata do Broto é a mais mansa. Aproveite para aprender o ritmo da trilha.",
+          "en_us": "The Sproutwood is the gentlest. Use it to learn the rhythm of the trail."
+        },
+        "ready": {
+          "pt_br": "Primeira mata registrada. Faltam quatro.",
+          "en_us": "First wood recorded. Four to go."
+        },
+        "done": {
+          "pt_br": "Leve a carta da Mata do Broto.",
+          "en_us": "Take the Sproutwood chart."
+        }
+      },
+      "rewards": {
+        "coins": 70,
+        "trust": [
+          {
+            "npc": "resident-expedition-center",
+            "points": 5
+          }
+        ],
+        "charts": [
+          "trail-forest-1"
+        ]
+      }
+    },
+    {
+      "id": "ch05_q13_sprout_hollow",
+      "category": "main",
+      "chapter": "ch05_frontier_atlas",
+      "order": 13,
+      "title": {
+        "pt_br": "A Toca dos Buitreraptores",
+        "en_us": "The Buitreraptor Hollow"
+      },
+      "summary": {
+        "pt_br": "Buitreraptores fizeram toca na Mata do Broto e atacam viajantes. Afaste o bando.",
+        "en_us": "Buitreraptors have made a den in the Sproutwood and attack travellers. Drive the pack away."
+      },
+      "giver": "resident-expedition-center",
+      "turn_in": "resident-expedition-center",
+      "region": "trail-forest-1",
+      "difficulty": "normal",
+      "recommended_level": 6,
+      "risk": "wild",
+      "requires": [
+        "ch05_q12_sproutwood"
+      ],
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Limpe a toca",
+            "en_us": "Clear the hollow"
+          },
+          "objectives": [
+            {
+              "id": "o_raptors",
+              "kind": "kill_creature",
+              "target": "buitreraptor",
+              "count": 3,
+              "text": {
+                "pt_br": "Derrote três buitreraptores na toca",
+                "en_us": "Defeat three buitreraptors at the hollow"
+              },
+              "region": "trail-forest-1",
+              "waypoint": {
+                "region": "trail-forest-1",
+                "at": {
+                  "territory": "tf1-hollow"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Viajantes chegam mordidos da Mata do Broto. Buitreraptores, pelas marcas.",
+          "en_us": "Travellers arrive bitten from the Sproutwood. Buitreraptors, judging by the marks."
+        },
+        "active": {
+          "pt_br": "A toca fica ao sul da trilha. Eles são pequenos, mas atacam em bando.",
+          "en_us": "The hollow lies south of the trail. They are small, but they strike as a pack."
+        },
+        "ready": {
+          "pt_br": "A trilha está mais segura. Obrigada.",
+          "en_us": "The trail is safer now. Thank you."
+        },
+        "done": {
+          "pt_br": "Penas de terópode servem para arcos longos.",
+          "en_us": "Theropod feathers make good longbows."
+        }
+      },
+      "rewards": {
+        "coins": 80,
+        "trust": [
+          {
+            "npc": "resident-expedition-center",
+            "points": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": "ch05_q14_mistbark",
+      "category": "main",
+      "chapter": "ch05_frontier_atlas",
+      "order": 14,
+      "title": {
+        "pt_br": "O Bosque da Neblina",
+        "en_us": "The Mistbark Grove"
+      },
+      "summary": {
+        "pt_br": "Atravesse para o Bosque da Neblina, onde a névoa esconde margens perigosas.",
+        "en_us": "Cross into the Mistbark Grove, where the fog hides dangerous banks."
+      },
+      "giver": "resident-expedition-center",
+      "turn_in": "resident-expedition-center",
+      "region": "trail-forest-2",
+      "difficulty": "normal",
+      "recommended_level": 7,
+      "risk": "wild",
+      "requires": [
+        "ch05_q13_sprout_hollow"
+      ],
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Atravesse para a neblina",
+            "en_us": "Cross into the mist"
+          },
+          "objectives": [
+            {
+              "id": "o_gate",
+              "kind": "use_passage",
+              "target": "east-gate",
+              "count": 1,
+              "text": {
+                "pt_br": "Atravesse o portal leste da Mata do Broto",
+                "en_us": "Go through the Sproutwood's east portal"
+              },
+              "region": "trail-forest-1",
+              "waypoint": {
+                "region": "trail-forest-1",
+                "at": {
+                  "passage": "east-gate"
+                }
+              }
+            },
+            {
+              "id": "o_t2",
+              "kind": "visit_region",
+              "target": "trail-forest-2",
+              "count": 1,
+              "text": {
+                "pt_br": "Entre no Bosque da Neblina",
+                "en_us": "Enter the Mistbark Grove"
+              },
+              "waypoint": {
+                "region": "trail-forest-2",
+                "at": {
+                  "place": "west-gate"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "s2",
+          "mode": "all",
+          "title": {
+            "pt_br": "Mapeie a margem",
+            "en_us": "Map the bank"
+          },
+          "objectives": [
+            {
+              "id": "o_bank",
+              "kind": "discover_area",
+              "target": "tf2-mist-bank",
+              "count": 1,
+              "text": {
+                "pt_br": "Descubra a Margem Nebulosa",
+                "en_us": "Discover the Misty Bank"
+              },
+              "region": "trail-forest-2",
+              "waypoint": {
+                "region": "trail-forest-2",
+                "at": {
+                  "place": "tf2-mist-bank"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "No Bosque da Neblina, campinassucos esperam na margem. E há bandidos por perto.",
+          "en_us": "In the Mistbark Grove, campinasuchus lurk on the bank. And there are bandits nearby."
+        },
+        "active": {
+          "pt_br": "Mapeie a margem ao sul e evite a emboscada ao norte.",
+          "en_us": "Map the bank to the south and avoid the ambush to the north."
+        },
+        "ready": {
+          "pt_br": "Segunda mata registrada. Você está pegando o jeito.",
+          "en_us": "Second wood recorded. You are getting the hang of it."
+        },
+        "done": {
+          "pt_br": "Leve a carta do Bosque da Neblina.",
+          "en_us": "Take the Mistbark Grove chart."
+        }
+      },
+      "rewards": {
+        "coins": 75,
+        "trust": [
+          {
+            "npc": "resident-expedition-center",
+            "points": 5
+          }
+        ],
+        "charts": [
+          "trail-forest-2"
+        ]
+      }
+    },
+    {
+      "id": "ch05_q15_moss_ridge",
+      "category": "main",
+      "chapter": "ch05_frontier_atlas",
+      "order": 15,
+      "title": {
+        "pt_br": "A Crista dos Toxodontes",
+        "en_us": "The Toxodon Ridge"
+      },
+      "summary": {
+        "pt_br": "Um rebanho de toxodontes domina a crista do Bosque da Neblina. Abra caminho.",
+        "en_us": "A herd of toxodons rules the ridge of the Mistbark Grove. Clear a path."
+      },
+      "giver": "resident-expedition-center",
+      "turn_in": "resident-expedition-center",
+      "region": "trail-forest-2",
+      "difficulty": "normal",
+      "recommended_level": 7,
+      "risk": "wild",
+      "requires": [
+        "ch05_q14_mistbark"
+      ],
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Abra caminho na crista",
+            "en_us": "Clear a path on the ridge"
+          },
+          "objectives": [
+            {
+              "id": "o_toxo",
+              "kind": "kill_creature",
+              "target": "toxodon",
+              "count": 2,
+              "text": {
+                "pt_br": "Derrote dois toxodontes na Crista dos Toxodontes",
+                "en_us": "Defeat two toxodons on the Toxodon Ridge"
+              },
+              "region": "trail-forest-2",
+              "waypoint": {
+                "region": "trail-forest-2",
+                "at": {
+                  "territory": "tf2-moss-ridge"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "A crista é o melhor caminho para o leste, mas os toxodontes não pensam assim.",
+          "en_us": "The ridge is the best way east, but the toxodons disagree."
+        },
+        "active": {
+          "pt_br": "Cuidado com o alfa. Às vezes um toxodonte ancestral anda com eles.",
+          "en_us": "Watch for the alpha. Sometimes an ancestral toxodon walks with them."
+        },
+        "ready": {
+          "pt_br": "Crista livre. Agora a trilha segue.",
+          "en_us": "The ridge is clear. Now the trail goes on."
+        },
+        "done": {
+          "pt_br": "Couro de toxodonte vale bem no curtume.",
+          "en_us": "Toxodon hide sells well at the tannery."
+        }
+      },
+      "rewards": {
+        "coins": 80,
+        "trust": [
+          {
+            "npc": "resident-expedition-center",
+            "points": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": "ch05_q16_vinecanopy",
+      "category": "main",
+      "chapter": "ch05_frontier_atlas",
+      "order": 16,
+      "title": {
+        "pt_br": "A Selva dos Cipós",
+        "en_us": "The Vinecanopy Wilds"
+      },
+      "summary": {
+        "pt_br": "A terceira mata é densa e metade dela é zona vermelha. Mapeie a trilha dos austroraptores, a oeste.",
+        "en_us": "The third wood is dense and half of it is a red zone. Map the austroraptor trail to the west."
+      },
+      "giver": "resident-expedition-center",
+      "turn_in": "resident-expedition-center",
+      "region": "trail-forest-3",
+      "difficulty": "normal",
+      "recommended_level": 8,
+      "risk": "wild",
+      "requires": [
+        "ch05_q15_moss_ridge"
+      ],
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Entre na selva",
+            "en_us": "Enter the wilds"
+          },
+          "objectives": [
+            {
+              "id": "o_gate",
+              "kind": "use_passage",
+              "target": "east-gate",
+              "count": 1,
+              "text": {
+                "pt_br": "Atravesse o portal leste do Bosque da Neblina",
+                "en_us": "Go through the Mistbark Grove's east portal"
+              },
+              "region": "trail-forest-2",
+              "waypoint": {
+                "region": "trail-forest-2",
+                "at": {
+                  "passage": "east-gate"
+                }
+              }
+            },
+            {
+              "id": "o_t3",
+              "kind": "visit_region",
+              "target": "trail-forest-3",
+              "count": 1,
+              "text": {
+                "pt_br": "Entre na Selva dos Cipós",
+                "en_us": "Enter the Vinecanopy Wilds"
+              },
+              "waypoint": {
+                "region": "trail-forest-3",
+                "at": {
+                  "place": "west-gate"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "s2",
+          "mode": "all",
+          "title": {
+            "pt_br": "Mapeie a trilha",
+            "en_us": "Map the trail"
+          },
+          "objectives": [
+            {
+              "id": "o_hunt",
+              "kind": "discover_area",
+              "target": "tf3-canopy-hunt",
+              "count": 1,
+              "text": {
+                "pt_br": "Descubra a Trilha dos Austroraptores",
+                "en_us": "Discover the Austroraptor Trail"
+              },
+              "region": "trail-forest-3",
+              "waypoint": {
+                "region": "trail-forest-3",
+                "at": {
+                  "place": "tf3-canopy-hunt"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "A Selva dos Cipós tem dois lados: o oeste ainda é selvagem; o leste não tem lei.",
+          "en_us": "The Vinecanopy has two sides: the west is merely wild; the east has no law."
+        },
+        "active": {
+          "pt_br": "Fique no lado oeste por enquanto. A trilha dos austroraptores fica ao norte.",
+          "en_us": "Stay on the west side for now. The austroraptor trail lies to the north."
+        },
+        "ready": {
+          "pt_br": "Terceira mata registrada.",
+          "en_us": "Third wood recorded."
+        },
+        "done": {
+          "pt_br": "Leve a carta da Selva dos Cipós.",
+          "en_us": "Take the Vinecanopy chart."
+        }
+      },
+      "rewards": {
+        "coins": 85,
+        "trust": [
+          {
+            "npc": "resident-expedition-center",
+            "points": 5
+          }
+        ],
+        "charts": [
+          "trail-forest-3"
+        ]
+      }
+    },
+    {
+      "id": "ch05_q17_canopy_hunt",
+      "category": "main",
+      "chapter": "ch05_frontier_atlas",
+      "order": 17,
+      "title": {
+        "pt_br": "Caça sob os Cipós",
+        "en_us": "Hunt under the Vines"
+      },
+      "summary": {
+        "pt_br": "Austroraptores e estegouros dividem a trilha oeste da selva. Reduza os dois bandos.",
+        "en_us": "Austroraptors and stegouros share the jungle's west trail. Thin both herds."
+      },
+      "giver": "resident-expedition-center",
+      "turn_in": "resident-expedition-center",
+      "region": "trail-forest-3",
+      "difficulty": "normal",
+      "recommended_level": 8,
+      "risk": "wild",
+      "requires": [
+        "ch05_q16_vinecanopy"
+      ],
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Cace na trilha",
+            "en_us": "Hunt on the trail"
+          },
+          "objectives": [
+            {
+              "id": "o_raptors",
+              "kind": "kill_creature",
+              "target": "austroraptor",
+              "count": 2,
+              "text": {
+                "pt_br": "Derrote dois austroraptores",
+                "en_us": "Defeat two austroraptors"
+              },
+              "region": "trail-forest-3",
+              "waypoint": {
+                "region": "trail-forest-3",
+                "at": {
+                  "territory": "tf3-canopy-hunt"
+                }
+              }
+            },
+            {
+              "id": "o_steg",
+              "kind": "kill_creature",
+              "target": "stegouros",
+              "count": 1,
+              "text": {
+                "pt_br": "Derrote um estegouro",
+                "en_us": "Defeat a stegouros"
+              },
+              "region": "trail-forest-3",
+              "waypoint": {
+                "region": "trail-forest-3",
+                "at": {
+                  "territory": "tf3-canopy-hunt"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Predador e presa no mesmo caminho. A trilha virou campo de batalha.",
+          "en_us": "Predator and prey on the same path. The trail has become a battlefield."
+        },
+        "active": {
+          "pt_br": "Os austroraptores são rápidos; o estegouro é duro. Escolha bem a ordem.",
+          "en_us": "The austroraptors are fast; the stegouros is tough. Choose your order well."
+        },
+        "ready": {
+          "pt_br": "A selva respira de novo.",
+          "en_us": "The jungle breathes again."
+        },
+        "done": {
+          "pt_br": "Daqui em diante, a trilha só piora.",
+          "en_us": "From here on, the trail only gets worse."
+        }
+      },
+      "rewards": {
+        "coins": 90,
+        "trust": [
+          {
+            "npc": "resident-expedition-center",
+            "points": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": "ch05_q18_fangshade",
+      "category": "main",
+      "chapter": "ch05_frontier_atlas",
+      "order": 18,
+      "title": {
+        "pt_br": "A Mata da Presa",
+        "en_us": "The Fangshade Deepwood"
+      },
+      "summary": {
+        "pt_br": "Para chegar à quarta mata é preciso cruzar o lado sem lei da Selva dos Cipós.",
+        "en_us": "To reach the fourth wood you must cross the lawless side of the Vinecanopy."
+      },
+      "giver": "resident-expedition-center",
+      "turn_in": "resident-expedition-center",
+      "region": "trail-forest-4",
+      "difficulty": "hard",
+      "recommended_level": 9,
+      "risk": "lawless",
+      "requires": [
+        "ch05_q17_canopy_hunt"
+      ],
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Cruze o lado sem lei",
+            "en_us": "Cross the lawless side"
+          },
+          "objectives": [
+            {
+              "id": "o_gate",
+              "kind": "use_passage",
+              "target": "east-gate",
+              "count": 1,
+              "text": {
+                "pt_br": "Atravesse o portal leste da Selva dos Cipós",
+                "en_us": "Go through the Vinecanopy's east portal"
+              },
+              "region": "trail-forest-3",
+              "waypoint": {
+                "region": "trail-forest-3",
+                "at": {
+                  "passage": "east-gate"
+                }
+              }
+            },
+            {
+              "id": "o_t4",
+              "kind": "visit_region",
+              "target": "trail-forest-4",
+              "count": 1,
+              "text": {
+                "pt_br": "Entre na Mata da Presa",
+                "en_us": "Enter the Fangshade Deepwood"
+              },
+              "waypoint": {
+                "region": "trail-forest-4",
+                "at": {
+                  "place": "west-gate"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "s2",
+          "mode": "all",
+          "title": {
+            "pt_br": "Mapeie o brejo",
+            "en_us": "Map the marsh"
+          },
+          "objectives": [
+            {
+              "id": "o_marsh",
+              "kind": "discover_area",
+              "target": "tf4-fang-marsh",
+              "count": 1,
+              "text": {
+                "pt_br": "Descubra o Brejo da Presa",
+                "en_us": "Discover the Fang Marsh"
+              },
+              "region": "trail-forest-4",
+              "waypoint": {
+                "region": "trail-forest-4",
+                "at": {
+                  "place": "tf4-fang-marsh"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "A travessia para a Mata da Presa passa por zona vermelha. Vá preparado para perder.",
+          "en_us": "The crossing to the Fangshade passes through a red zone. Go prepared to lose something."
+        },
+        "active": {
+          "pt_br": "Atravesse rápido. Do outro lado, o brejo fica no lado oeste, fora do vermelho.",
+          "en_us": "Cross fast. On the other side, the marsh lies to the west, outside the red."
+        },
+        "ready": {
+          "pt_br": "Quarta mata registrada! Você está entre os poucos.",
+          "en_us": "Fourth wood recorded! You are among the few."
+        },
+        "done": {
+          "pt_br": "Leve a carta da Mata da Presa.",
+          "en_us": "Take the Fangshade chart."
+        }
+      },
+      "rewards": {
+        "coins": 150,
+        "trust": [
+          {
+            "npc": "resident-expedition-center",
+            "points": 10
+          }
+        ],
+        "charts": [
+          "trail-forest-4"
+        ]
+      }
+    },
+    {
+      "id": "ch05_q19_fang_marsh",
+      "category": "main",
+      "chapter": "ch05_frontier_atlas",
+      "order": 19,
+      "title": {
+        "pt_br": "O Brejo da Presa",
+        "en_us": "The Fang Marsh"
+      },
+      "summary": {
+        "pt_br": "Irritatores e secernossauros dividem o Brejo da Presa. Registre a fauna para o atlas.",
+        "en_us": "Irritators and secernosaurs share the Fang Marsh. Record the fauna for the atlas."
+      },
+      "giver": "resident-expedition-center",
+      "turn_in": "resident-expedition-center",
+      "region": "trail-forest-4",
+      "difficulty": "normal",
+      "recommended_level": 9,
+      "risk": "wild",
+      "requires": [
+        "ch05_q18_fangshade"
+      ],
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Estude o brejo",
+            "en_us": "Study the marsh"
+          },
+          "objectives": [
+            {
+              "id": "o_secer",
+              "kind": "kill_creature",
+              "target": "secernosaurus",
+              "count": 2,
+              "text": {
+                "pt_br": "Derrote dois secernossauros",
+                "en_us": "Defeat two secernosaurs"
+              },
+              "region": "trail-forest-4",
+              "waypoint": {
+                "region": "trail-forest-4",
+                "at": {
+                  "territory": "tf4-fang-marsh"
+                }
+              }
+            },
+            {
+              "id": "o_irri",
+              "kind": "kill_creature",
+              "target": "irritator",
+              "count": 1,
+              "text": {
+                "pt_br": "Derrote um irritator",
+                "en_us": "Defeat an irritator"
+              },
+              "region": "trail-forest-4",
+              "waypoint": {
+                "region": "trail-forest-4",
+                "at": {
+                  "territory": "tf4-fang-marsh"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Luzia quer saber o que vive no brejo. Eu quero saber se dá para passar.",
+          "en_us": "Luzia wants to know what lives in the marsh. I want to know whether it can be crossed."
+        },
+        "active": {
+          "pt_br": "O brejo fica fora do vermelho, mas os irritatores não leem mapas.",
+          "en_us": "The marsh is outside the red, but irritators do not read maps."
+        },
+        "ready": {
+          "pt_br": "Anotado. Luzia vai adorar.",
+          "en_us": "Noted. Luzia will love it."
+        },
+        "done": {
+          "pt_br": "A última mata é toda vermelha. Pense bem antes de seguir.",
+          "en_us": "The last wood is red from end to end. Think carefully before going on."
+        }
+      },
+      "rewards": {
+        "coins": 90,
+        "trust": [
+          {
+            "npc": "resident-expedition-center",
+            "points": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": "ch05_q20_primeval",
+      "category": "main",
+      "chapter": "ch05_frontier_atlas",
+      "order": 20,
+      "title": {
+        "pt_br": "A Floresta Primordial",
+        "en_us": "The Primeval Canopy"
+      },
+      "summary": {
+        "pt_br": "A quinta mata é inteira zona vermelha, terra de megatérios e de um tirano.",
+        "en_us": "The fifth wood is a red zone from edge to edge, the land of megatheria and a tyrant."
+      },
+      "giver": "resident-expedition-center",
+      "turn_in": "resident-expedition-center",
+      "region": "trail-forest-5",
+      "difficulty": "hard",
+      "recommended_level": 10,
+      "risk": "lawless",
+      "requires": [
+        "ch05_q19_fang_marsh"
+      ],
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Entre na Floresta Primordial",
+            "en_us": "Enter the Primeval Canopy"
+          },
+          "objectives": [
+            {
+              "id": "o_gate",
+              "kind": "use_passage",
+              "target": "east-gate",
+              "count": 1,
+              "text": {
+                "pt_br": "Atravesse o portal leste da Mata da Presa",
+                "en_us": "Go through the Fangshade's east portal"
+              },
+              "region": "trail-forest-4",
+              "waypoint": {
+                "region": "trail-forest-4",
+                "at": {
+                  "passage": "east-gate"
+                }
+              }
+            },
+            {
+              "id": "o_t5",
+              "kind": "visit_region",
+              "target": "trail-forest-5",
+              "count": 1,
+              "text": {
+                "pt_br": "Entre na Floresta Primordial",
+                "en_us": "Enter the Primeval Canopy"
+              },
+              "waypoint": {
+                "region": "trail-forest-5",
+                "at": {
+                  "place": "west-gate"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Ninguém mapeou a Floresta Primordial e voltou para contar. Seja a exceção.",
+          "en_us": "Nobody has mapped the Primeval Canopy and come back to tell. Be the exception."
+        },
+        "active": {
+          "pt_br": "Entre, registre o caminho e saia. Lá dentro, tudo pode atacar você.",
+          "en_us": "Go in, record the path and get out. In there, everything may attack you."
+        },
+        "ready": {
+          "pt_br": "Você voltou da Primordial! Isso merece a carta mais cara que eu tenho.",
+          "en_us": "You came back from the Primeval! That deserves the dearest chart I have."
+        },
+        "done": {
+          "pt_br": "Dizem que o Domínio do Tirano fica ao sul de lá.",
+          "en_us": "They say the Tyrant's Domain lies to the south of there."
+        }
+      },
+      "rewards": {
+        "coins": 180,
+        "trust": [
+          {
+            "npc": "resident-expedition-center",
+            "points": 10
+          }
+        ],
+        "charts": [
+          "trail-forest-5"
+        ]
+      }
+    },
+    {
+      "id": "ch05_q21_ancient_den",
+      "category": "main",
+      "chapter": "ch05_frontier_atlas",
+      "order": 21,
+      "title": {
+        "pt_br": "A Clareira Ancestral",
+        "en_us": "The Ancestral Den"
+      },
+      "summary": {
+        "pt_br": "Megatérios gigantes pastam na Clareira Ancestral. Luzia quer prova de que ainda existem.",
+        "en_us": "Giant megatheria graze in the Ancestral Den. Luzia wants proof that they still exist."
+      },
+      "giver": "resident-expedition-center",
+      "turn_in": "resident-expedition-center",
+      "region": "trail-forest-5",
+      "difficulty": "hard",
+      "recommended_level": 10,
+      "risk": "lawless",
+      "requires": [
+        "ch05_q20_primeval"
+      ],
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Encontre os megatérios",
+            "en_us": "Find the megatheria"
+          },
+          "objectives": [
+            {
+              "id": "o_den",
+              "kind": "reach_location",
+              "target": "tf5-ancient-den",
+              "count": 1,
+              "text": {
+                "pt_br": "Chegue à Clareira Ancestral",
+                "en_us": "Reach the Ancestral Den"
+              },
+              "region": "trail-forest-5",
+              "waypoint": {
+                "region": "trail-forest-5",
+                "at": {
+                  "place": "tf5-ancient-den"
+                }
+              }
+            },
+            {
+              "id": "o_mega",
+              "kind": "kill_creature",
+              "target": "megatherium",
+              "count": 1,
+              "text": {
+                "pt_br": "Derrote um megatério",
+                "en_us": "Defeat a megatherium"
+              },
+              "region": "trail-forest-5",
+              "waypoint": {
+                "region": "trail-forest-5",
+                "at": {
+                  "territory": "tf5-ancient-den"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Um megatério tem garras do tamanho de um braço. Vá com amigos, se puder.",
+          "en_us": "A megatherium has claws as long as an arm. Go with friends if you can."
+        },
+        "active": {
+          "pt_br": "A clareira fica ao norte da trilha. Aucassauros rondam por perto.",
+          "en_us": "The den lies north of the trail. Aucasaurs prowl nearby."
+        },
+        "ready": {
+          "pt_br": "Então é verdade. Luzia vai querer ouvir cada detalhe.",
+          "en_us": "So it is true. Luzia will want to hear every detail."
+        },
+        "done": {
+          "pt_br": "Depois da Primordial, só resta a Terra Arrasada.",
+          "en_us": "After the Primeval, only the Scorched Badlands remain."
+        }
+      },
+      "rewards": {
+        "coins": 180,
+        "trust": [
+          {
+            "npc": "resident-expedition-center",
+            "points": 10
+          }
+        ]
+      }
+    },
+    {
+      "id": "ch05_q22_scorched",
+      "category": "main",
+      "chapter": "ch05_frontier_atlas",
+      "order": 22,
+      "title": {
+        "pt_br": "A Terra Arrasada",
+        "en_us": "The Scorched Badlands"
+      },
+      "summary": {
+        "pt_br": "No fim da grande trilha fica a Terra Arrasada, chão de cinzas e lava fria, sem lei nenhuma.",
+        "en_us": "At the end of the great trail lie the Scorched Badlands, a land of ash and cold lava, with no law at all."
+      },
+      "giver": "resident-expedition-center",
+      "turn_in": "resident-expedition-center",
+      "region": "scorched-lands",
+      "difficulty": "hard",
+      "recommended_level": 11,
+      "risk": "lawless",
+      "requires": [
+        "ch05_q21_ancient_den"
+      ],
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Chegue ao fim da trilha",
+            "en_us": "Reach the end of the trail"
+          },
+          "objectives": [
+            {
+              "id": "o_gate",
+              "kind": "use_passage",
+              "target": "east-gate",
+              "count": 1,
+              "text": {
+                "pt_br": "Atravesse o Portal da Terra Arrasada",
+                "en_us": "Go through the Scorched Badlands portal"
+              },
+              "region": "trail-forest-5",
+              "waypoint": {
+                "region": "trail-forest-5",
+                "at": {
+                  "passage": "east-gate"
+                }
+              }
+            },
+            {
+              "id": "o_sl",
+              "kind": "visit_region",
+              "target": "scorched-lands",
+              "count": 1,
+              "text": {
+                "pt_br": "Entre na Terra Arrasada",
+                "en_us": "Enter the Scorched Badlands"
+              },
+              "waypoint": {
+                "region": "scorched-lands",
+                "at": {
+                  "place": "primeval-gate"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Você atravessou as cinco matas. Falta pisar na Terra Arrasada.",
+          "en_us": "You have crossed all five woods. Now set foot on the Scorched Badlands."
+        },
+        "active": {
+          "pt_br": "O portal fica no extremo leste da Primordial.",
+          "en_us": "The portal lies at the far east of the Primeval."
+        },
+        "ready": {
+          "pt_br": "O fim da grande trilha! Seu nome vai para a parede da Central.",
+          "en_us": "The end of the great trail! Your name goes on the Center's wall."
+        },
+        "done": {
+          "pt_br": "Leve a carta da Terra Arrasada.",
+          "en_us": "Take the Scorched Badlands chart."
+        }
+      },
+      "rewards": {
+        "coins": 190,
+        "trust": [
+          {
+            "npc": "resident-expedition-center",
+            "points": 10
+          }
+        ],
+        "charts": [
+          "scorched-lands"
+        ]
+      }
+    },
+    {
+      "id": "ch05_q23_caldera",
+      "category": "main",
+      "chapter": "ch05_frontier_atlas",
+      "order": 23,
+      "title": {
+        "pt_br": "A Caldeira das Cinzas",
+        "en_us": "The Ash Caldera"
+      },
+      "summary": {
+        "pt_br": "Mapeie a Caldeira das Cinzas, ao norte da Terra Arrasada.",
+        "en_us": "Map the Ash Caldera, north of the Scorched Badlands."
+      },
+      "giver": "resident-expedition-center",
+      "turn_in": "resident-expedition-center",
+      "region": "scorched-lands",
+      "difficulty": "hard",
+      "recommended_level": 11,
+      "risk": "lawless",
+      "requires": [
+        "ch05_q22_scorched"
+      ],
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Mapeie a caldeira",
+            "en_us": "Map the caldera"
+          },
+          "objectives": [
+            {
+              "id": "o_caldera",
+              "kind": "discover_area",
+              "target": "scorched-caldera",
+              "count": 1,
+              "text": {
+                "pt_br": "Descubra a Caldeira das Cinzas",
+                "en_us": "Discover the Ash Caldera"
+              },
+              "region": "scorched-lands",
+              "waypoint": {
+                "region": "scorched-lands",
+                "at": {
+                  "place": "scorched-caldera"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "A caldeira ainda solta fumaça. Aucassauros adoram o calor.",
+          "en_us": "The caldera still smokes. Aucasaurs love the heat."
+        },
+        "active": {
+          "pt_br": "Fique longe da Fenda de Obsidiana, ao sul. Ali mora outro tirano.",
+          "en_us": "Stay away from the Obsidian Maw to the south. Another tyrant lives there."
+        },
+        "ready": {
+          "pt_br": "A caldeira está no atlas.",
+          "en_us": "The caldera is in the atlas."
+        },
+        "done": {
+          "pt_br": "Só falta encontrar a saída para a Cidade dos Bandidos.",
+          "en_us": "All that is left is to find the way out to Bandit City."
+        }
+      },
+      "rewards": {
+        "coins": 180,
+        "trust": [
+          {
+            "npc": "resident-expedition-center",
+            "points": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": "ch05_q24_bandit_city",
+      "category": "main",
+      "chapter": "ch05_frontier_atlas",
+      "order": 24,
+      "title": {
+        "pt_br": "A Cidade dos Bandidos",
+        "en_us": "Bandit City"
+      },
+      "summary": {
+        "pt_br": "Entre na Cidade dos Bandidos pela Terra Arrasada e saia pelo portal das Terras Altas.",
+        "en_us": "Enter Bandit City from the Scorched Badlands and leave through the Highlands portal."
+      },
+      "giver": "resident-expedition-center",
+      "turn_in": "resident-expedition-center",
+      "region": "bandit-city",
+      "difficulty": "elite",
+      "recommended_level": 12,
+      "risk": "lawless",
+      "requires": [
+        "ch05_q23_caldera",
+        "ch05_q11_fossil_watch"
+      ],
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Entre na cidade sem lei",
+            "en_us": "Enter the lawless city"
+          },
+          "objectives": [
+            {
+              "id": "o_in",
+              "kind": "use_passage",
+              "target": "bandit-city-gate",
+              "count": 1,
+              "text": {
+                "pt_br": "Atravesse o Portal da Cidade dos Bandidos",
+                "en_us": "Go through the Bandit City portal"
+              },
+              "region": "scorched-lands",
+              "waypoint": {
+                "region": "scorched-lands",
+                "at": {
+                  "passage": "bandit-city-gate"
+                }
+              }
+            },
+            {
+              "id": "o_city",
+              "kind": "visit_region",
+              "target": "bandit-city",
+              "count": 1,
+              "text": {
+                "pt_br": "Entre na Cidade dos Bandidos",
+                "en_us": "Enter Bandit City"
+              },
+              "waypoint": {
+                "region": "bandit-city",
+                "at": {
+                  "place": "scorched-gate"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "s2",
+          "mode": "all",
+          "title": {
+            "pt_br": "Saia pelo norte",
+            "en_us": "Leave by the north"
+          },
+          "objectives": [
+            {
+              "id": "o_out",
+              "kind": "use_passage",
+              "target": "highlands-gate",
+              "count": 1,
+              "text": {
+                "pt_br": "Saia pelo Portal das Terras Altas",
+                "en_us": "Leave through the Highlands portal"
+              },
+              "region": "bandit-city",
+              "waypoint": {
+                "region": "bandit-city",
+                "at": {
+                  "passage": "highlands-gate"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Três bandos dividem aquela cidade. Entre, atravesse e saia vivo. Nada mais.",
+          "en_us": "Three gangs share that city. Go in, cross it and get out alive. Nothing more."
+        },
+        "active": {
+          "pt_br": "O portal das Terras Altas fica no norte da cidade. Não pare para conversar.",
+          "en_us": "The Highlands portal is in the north of the city. Do not stop to chat."
+        },
+        "ready": {
+          "pt_br": "Você atravessou a Cidade dos Bandidos? Só pode estar brincando.",
+          "en_us": "You crossed Bandit City? You must be joking."
+        },
+        "done": {
+          "pt_br": "Leve a carta. Quem sabe um dia você volte lá com outro propósito.",
+          "en_us": "Take the chart. Maybe one day you will go back with another purpose."
+        }
+      },
+      "rewards": {
+        "coins": 300,
+        "trust": [
+          {
+            "npc": "resident-expedition-center",
+            "points": 10
+          }
+        ],
+        "charts": [
+          "bandit-city"
+        ]
+      }
+    },
+    {
+      "id": "ch05_q25_sand_desert",
+      "category": "main",
+      "chapter": "ch05_frontier_atlas",
+      "order": 25,
+      "title": {
+        "pt_br": "O Deserto de Areia",
+        "en_us": "The Sunscorch Dunes"
+      },
+      "summary": {
+        "pt_br": "O portal nordeste da cidade leva ao Deserto de Areia. Mapeie as dunas.",
+        "en_us": "The city's north-eastern portal leads to the Sunscorch Dunes. Map the dunes."
+      },
+      "giver": "resident-expedition-center",
+      "turn_in": "resident-expedition-center",
+      "region": "sand-desert",
+      "difficulty": "normal",
+      "recommended_level": 7,
+      "risk": "wild",
+      "requires": [
+        "ch05_q02_old_road"
+      ],
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Atravesse o portal",
+            "en_us": "Go through the portal"
+          },
+          "objectives": [
+            {
+              "id": "o_gate",
+              "kind": "reach_location",
+              "target": "sand-desert-gate",
+              "count": 1,
+              "text": {
+                "pt_br": "Chegue ao Portal do Deserto de Areia",
+                "en_us": "Reach the Sunscorch Dunes portal"
+              },
+              "region": "capital",
+              "waypoint": {
+                "region": "capital",
+                "at": {
+                  "place": "sand-desert-gate"
+                }
+              }
+            },
+            {
+              "id": "o_pass",
+              "kind": "use_passage",
+              "target": "sand-desert-gate",
+              "count": 1,
+              "text": {
+                "pt_br": "Atravesse para o deserto",
+                "en_us": "Cross into the desert"
+              },
+              "region": "capital",
+              "waypoint": {
+                "region": "capital",
+                "at": {
+                  "passage": "sand-desert-gate"
+                }
+              }
+            },
+            {
+              "id": "o_sd",
+              "kind": "visit_region",
+              "target": "sand-desert",
+              "count": 1,
+              "text": {
+                "pt_br": "Entre no Deserto de Areia",
+                "en_us": "Enter the Sunscorch Dunes"
+              },
+              "waypoint": {
+                "region": "sand-desert",
+                "at": {
+                  "place": "capital-portal"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Areia, sol e saqueadores. O deserto não perdoa quem vai sem água.",
+          "en_us": "Sand, sun and raiders. The desert does not forgive those who go without water."
+        },
+        "active": {
+          "pt_br": "O portal fica no canto leste da cidade, ao norte do portão da floresta.",
+          "en_us": "The portal is at the city's east edge, north of the forest gate."
+        },
+        "ready": {
+          "pt_br": "Dunas registradas. Leve a carta.",
+          "en_us": "Dunes recorded. Take the chart."
+        },
+        "done": {
+          "pt_br": "A metade leste do deserto é zona vermelha.",
+          "en_us": "The eastern half of the desert is a red zone."
+        }
+      },
+      "rewards": {
+        "coins": 80,
+        "trust": [
+          {
+            "npc": "resident-expedition-center",
+            "points": 5
+          }
+        ],
+        "charts": [
+          "sand-desert"
+        ]
+      }
+    },
+    {
+      "id": "ch05_q26_oasis",
+      "category": "main",
+      "chapter": "ch05_frontier_atlas",
+      "order": 26,
+      "title": {
+        "pt_br": "O Oásis das Dunas",
+        "en_us": "The Dune Oasis"
+      },
+      "summary": {
+        "pt_br": "Estegouros e aves do terror disputam a água do oásis. Mapeie a área e reduza a disputa.",
+        "en_us": "Stegouros and terror birds fight over the oasis water. Map the area and settle the dispute."
+      },
+      "giver": "resident-expedition-center",
+      "turn_in": "resident-expedition-center",
+      "region": "sand-desert",
+      "difficulty": "normal",
+      "recommended_level": 8,
+      "risk": "wild",
+      "requires": [
+        "ch05_q25_sand_desert"
+      ],
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Vá ao oásis",
+            "en_us": "Go to the oasis"
+          },
+          "objectives": [
+            {
+              "id": "o_oasis",
+              "kind": "reach_location",
+              "target": "sand-oasis-rim",
+              "count": 1,
+              "text": {
+                "pt_br": "Chegue ao Oásis das Dunas",
+                "en_us": "Reach the Dune Oasis"
+              },
+              "region": "sand-desert",
+              "waypoint": {
+                "region": "sand-desert",
+                "at": {
+                  "place": "sand-oasis-rim"
+                }
+              }
+            },
+            {
+              "id": "o_steg",
+              "kind": "kill_creature",
+              "target": "stegouros",
+              "count": 2,
+              "text": {
+                "pt_br": "Derrote dois estegouros no oásis",
+                "en_us": "Defeat two stegouros at the oasis"
+              },
+              "region": "sand-desert",
+              "waypoint": {
+                "region": "sand-desert",
+                "at": {
+                  "territory": "sand-oasis-rim"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "O único poço do deserto virou campo de briga.",
+          "en_us": "The desert's only well has become a battleground."
+        },
+        "active": {
+          "pt_br": "O oásis fica a sudeste do portal, fora da zona vermelha.",
+          "en_us": "The oasis lies south-east of the portal, outside the red zone."
+        },
+        "ready": {
+          "pt_br": "Oásis no mapa. Agora as caravanas sabem onde beber.",
+          "en_us": "The oasis is on the map. Now caravans know where to drink."
+        },
+        "done": {
+          "pt_br": "Cuidado com os saqueadores Dente de Ferro ao norte.",
+          "en_us": "Beware the Iron Fang raiders to the north."
+        }
+      },
+      "rewards": {
+        "coins": 90,
+        "trust": [
+          {
+            "npc": "resident-expedition-center",
+            "points": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": "ch05_q27_dune_crossing",
+      "category": "main",
+      "chapter": "ch05_frontier_atlas",
+      "order": 27,
+      "title": {
+        "pt_br": "A Travessia das Dunas",
+        "en_us": "The Dune Crossing"
+      },
+      "summary": {
+        "pt_br": "Antes de voltar, afaste as aves do terror do oásis e retorne à cidade pelo portal.",
+        "en_us": "Before heading back, drive the terror birds from the oasis and return to the city through the portal."
+      },
+      "giver": "resident-expedition-center",
+      "turn_in": "resident-expedition-center",
+      "region": "sand-desert",
+      "difficulty": "normal",
+      "recommended_level": 8,
+      "risk": "wild",
+      "requires": [
+        "ch05_q26_oasis"
+      ],
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Proteja o caminho",
+            "en_us": "Secure the path"
+          },
+          "objectives": [
+            {
+              "id": "o_birds",
+              "kind": "kill_creature",
+              "target": "terror_bird",
+              "count": 2,
+              "text": {
+                "pt_br": "Derrote duas aves do terror no deserto",
+                "en_us": "Defeat two terror birds in the desert"
+              },
+              "region": "sand-desert",
+              "waypoint": {
+                "region": "sand-desert",
+                "at": {
+                  "territory": "sand-oasis-rim"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "s2",
+          "mode": "all",
+          "title": {
+            "pt_br": "Volte à cidade",
+            "en_us": "Return to the city"
+          },
+          "objectives": [
+            {
+              "id": "o_back",
+              "kind": "use_passage",
+              "target": "capital-portal",
+              "count": 1,
+              "text": {
+                "pt_br": "Volte pelo Portal da Cidade dos Exploradores",
+                "en_us": "Return through the Explorer City portal"
+              },
+              "region": "sand-desert",
+              "waypoint": {
+                "region": "sand-desert",
+                "at": {
+                  "passage": "capital-portal"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "As aves do terror do deserto são mais magras e mais bravas.",
+          "en_us": "Desert terror birds are leaner and meaner."
+        },
+        "active": {
+          "pt_br": "Duas aves e depois o portal de volta.",
+          "en_us": "Two birds, then the portal home."
+        },
+        "ready": {
+          "pt_br": "O deserto está no atlas. Bom trabalho.",
+          "en_us": "The desert is in the atlas. Good work."
+        },
+        "done": {
+          "pt_br": "O próximo é o gelo. Leve agasalho.",
+          "en_us": "The ice is next. Pack something warm."
+        }
+      },
+      "rewards": {
+        "coins": 85,
+        "trust": [
+          {
+            "npc": "resident-expedition-center",
+            "points": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": "ch05_q28_frozen_desert",
+      "category": "main",
+      "chapter": "ch05_frontier_atlas",
+      "order": 28,
+      "title": {
+        "pt_br": "O Deserto Congelado",
+        "en_us": "The Frostbite Wastes"
+      },
+      "summary": {
+        "pt_br": "O portal sudeste da cidade leva ao Deserto Congelado, todo ele zona vermelha.",
+        "en_us": "The city's south-eastern portal leads to the Frostbite Wastes, a red zone from end to end."
+      },
+      "giver": "resident-expedition-center",
+      "turn_in": "resident-expedition-center",
+      "region": "frozen-desert",
+      "difficulty": "hard",
+      "recommended_level": 10,
+      "risk": "lawless",
+      "requires": [
+        "ch05_q27_dune_crossing"
+      ],
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Atravesse para o gelo",
+            "en_us": "Cross into the ice"
+          },
+          "objectives": [
+            {
+              "id": "o_gate",
+              "kind": "reach_location",
+              "target": "frozen-desert-gate",
+              "count": 1,
+              "text": {
+                "pt_br": "Chegue ao Portal do Deserto Congelado",
+                "en_us": "Reach the Frostbite Wastes portal"
+              },
+              "region": "capital",
+              "waypoint": {
+                "region": "capital",
+                "at": {
+                  "place": "frozen-desert-gate"
+                }
+              }
+            },
+            {
+              "id": "o_pass",
+              "kind": "use_passage",
+              "target": "frozen-desert-gate",
+              "count": 1,
+              "text": {
+                "pt_br": "Atravesse para o gelo",
+                "en_us": "Cross into the ice"
+              },
+              "region": "capital",
+              "waypoint": {
+                "region": "capital",
+                "at": {
+                  "passage": "frozen-desert-gate"
+                }
+              }
+            },
+            {
+              "id": "o_fd",
+              "kind": "visit_region",
+              "target": "frozen-desert",
+              "count": 1,
+              "text": {
+                "pt_br": "Entre no Deserto Congelado",
+                "en_us": "Enter the Frostbite Wastes"
+              },
+              "waypoint": {
+                "region": "frozen-desert",
+                "at": {
+                  "place": "capital-portal"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "No gelo não há lei nem abrigo. Só o portal de volta.",
+          "en_us": "On the ice there is no law and no shelter. Only the portal home."
+        },
+        "active": {
+          "pt_br": "O portal fica no canto leste da cidade, ao sul do portão da floresta.",
+          "en_us": "The portal is at the city's east edge, south of the forest gate."
+        },
+        "ready": {
+          "pt_br": "Você voltou do gelo! Leve a carta, você mereceu.",
+          "en_us": "You came back from the ice! Take the chart, you earned it."
+        },
+        "done": {
+          "pt_br": "Os Coroa de Geada acampam lá. Evite-os por enquanto.",
+          "en_us": "The Frost Crown camp out there. Avoid them for now."
+        }
+      },
+      "rewards": {
+        "coins": 180,
+        "trust": [
+          {
+            "npc": "resident-expedition-center",
+            "points": 10
+          }
+        ],
+        "charts": [
+          "frozen-desert"
+        ]
+      }
+    },
+    {
+      "id": "ch05_q29_glacier_shelf",
+      "category": "main",
+      "chapter": "ch05_frontier_atlas",
+      "order": 29,
+      "title": {
+        "pt_br": "A Plataforma Glacial",
+        "en_us": "The Glacier Shelf"
+      },
+      "summary": {
+        "pt_br": "Megatérios e toxodontes resistem ao frio na plataforma glacial. Registre-os.",
+        "en_us": "Megatheria and toxodons endure the cold on the glacier shelf. Record them."
+      },
+      "giver": "resident-expedition-center",
+      "turn_in": "resident-expedition-center",
+      "region": "frozen-desert",
+      "difficulty": "hard",
+      "recommended_level": 11,
+      "risk": "lawless",
+      "requires": [
+        "ch05_q28_frozen_desert"
+      ],
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Estude a plataforma",
+            "en_us": "Study the shelf"
+          },
+          "objectives": [
+            {
+              "id": "o_shelf",
+              "kind": "discover_area",
+              "target": "frozen-glacier-shelf",
+              "count": 1,
+              "text": {
+                "pt_br": "Descubra a Plataforma Glacial",
+                "en_us": "Discover the Glacier Shelf"
+              },
+              "region": "frozen-desert",
+              "waypoint": {
+                "region": "frozen-desert",
+                "at": {
+                  "place": "frozen-glacier-shelf"
+                }
+              }
+            },
+            {
+              "id": "o_mega",
+              "kind": "kill_creature",
+              "target": "megatherium",
+              "count": 1,
+              "text": {
+                "pt_br": "Derrote um megatério no gelo",
+                "en_us": "Defeat a megatherium on the ice"
+              },
+              "region": "frozen-desert",
+              "waypoint": {
+                "region": "frozen-desert",
+                "at": {
+                  "territory": "frozen-glacier-shelf"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Luzia jura que os megatérios do gelo são outra espécie. Vamos descobrir.",
+          "en_us": "Luzia swears the ice megatheria are another species. Let us find out."
+        },
+        "active": {
+          "pt_br": "A plataforma fica ao norte do portal. Não vá para o leste.",
+          "en_us": "The shelf lies north of the portal. Do not go east."
+        },
+        "ready": {
+          "pt_br": "Mesma espécie, só que mais peluda. Luzia vai rir.",
+          "en_us": "Same species, just furrier. Luzia will laugh."
+        },
+        "done": {
+          "pt_br": "Falta pouco para o atlas ficar completo.",
+          "en_us": "The atlas is nearly complete."
+        }
+      },
+      "rewards": {
+        "coins": 190,
+        "trust": [
+          {
+            "npc": "resident-expedition-center",
+            "points": 10
+          }
+        ]
+      }
+    },
+    {
+      "id": "ch05_q30_atlas_complete",
+      "category": "main",
+      "chapter": "ch05_frontier_atlas",
+      "order": 30,
+      "title": {
+        "pt_br": "O Atlas Completo",
+        "en_us": "The Complete Atlas"
+      },
+      "summary": {
+        "pt_br": "Catorze regiões percorridas. Entregue o atlas a Joana e conte a história a Luzia.",
+        "en_us": "Fourteen regions walked. Hand the atlas to Joana and tell the story to Luzia."
+      },
+      "giver": "resident-expedition-center",
+      "turn_in": "resident-explorer-lodge",
+      "region": "capital",
+      "difficulty": "normal",
+      "risk": "safe",
+      "requires": [
+        "ch05_q07_irritator_oxbow",
+        "ch05_q24_bandit_city",
+        "ch05_q29_glacier_shelf"
+      ],
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Entregue o atlas",
+            "en_us": "Hand over the atlas"
+          },
+          "objectives": [
+            {
+              "id": "o_luzia",
+              "kind": "interact_with_npc",
+              "target": "resident-ancestral-museum",
+              "count": 1,
+              "text": {
+                "pt_br": "Conte a jornada a Luzia, no museu",
+                "en_us": "Tell Luzia about the journey at the museum"
+              },
+              "waypoint": {
+                "region": "capital",
+                "at": {
+                  "npc": "resident-ancestral-museum"
+                }
+              }
+            },
+            {
+              "id": "o_joana",
+              "kind": "interact_with_npc",
+              "target": "resident-explorer-lodge",
+              "count": 1,
+              "text": {
+                "pt_br": "Entregue o atlas a Joana",
+                "en_us": "Hand the atlas to Joana"
+              },
+              "waypoint": {
+                "region": "capital",
+                "at": {
+                  "npc": "resident-explorer-lodge"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Celina me contou: você esteve em todas as regiões. Quero ver esse atlas.",
+          "en_us": "Celina told me: you have been to every region. I want to see that atlas."
+        },
+        "active": {
+          "pt_br": "Passe no museu primeiro. Luzia não me perdoaria se ficasse sem a história.",
+          "en_us": "Stop at the museum first. Luzia would never forgive me if she missed the story."
+        },
+        "ready": {
+          "pt_br": "Catorze regiões, todas no papel. Você é cartógrafo da fronteira agora.",
+          "en_us": "Fourteen regions, all on paper. You are a frontier cartographer now."
+        },
+        "done": {
+          "pt_br": "Este atlas fica na Cabana para sempre, com o seu nome.",
+          "en_us": "This atlas stays at the Lodge forever, with your name on it."
+        }
+      },
+      "rewards": {
+        "coins": 90,
+        "trust": [
+          {
+            "npc": "resident-explorer-lodge",
+            "points": 10
+          },
+          {
+            "npc": "resident-ancestral-museum",
+            "points": 5
+          }
+        ],
+        "titles": [
+          "title_cartographer"
+        ]
+      }
+    }
+  ]
+}

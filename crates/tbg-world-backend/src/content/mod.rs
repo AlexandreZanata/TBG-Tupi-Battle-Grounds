@@ -3,6 +3,7 @@
 mod asset_registry;
 mod chronicles;
 mod chronicles_validate;
+mod chronicles_world;
 mod loader;
 mod merchant;
 mod production;

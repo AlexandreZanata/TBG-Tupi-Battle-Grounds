@@ -1,0 +1,773 @@
+{
+  "quests": [
+    {
+      "id": "ch03_q01_capybara_meadow",
+      "category": "main",
+      "chapter": "ch03_outer_forest",
+      "order": 1,
+      "title": {
+        "pt_br": "A Lagoa das Capivaras",
+        "en_us": "The Capybara Pond"
+      },
+      "summary": {
+        "pt_br": "As capivaras adultas da lagoa são maiores que as do cercado. Mostre a Caetano que você dá conta.",
+        "en_us": "The adult capybaras at the pond are bigger than those in the pen. Show Caetano you can handle them."
+      },
+      "giver": "resident-forest-sawmill",
+      "turn_in": "resident-forest-sawmill",
+      "region": "outer-forest",
+      "difficulty": "normal",
+      "recommended_level": 2,
+      "risk": "wild",
+      "requires": [
+        "ch02_q10_forest_gate"
+      ],
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Cace na lagoa",
+            "en_us": "Hunt at the pond"
+          },
+          "objectives": [
+            {
+              "id": "o_capy",
+              "kind": "kill_creature",
+              "target": "capybara",
+              "count": 4,
+              "text": {
+                "pt_br": "Derrote quatro capivaras na Lagoa das Capivaras",
+                "en_us": "Defeat four capybaras at the Capybara Pond"
+              },
+              "region": "outer-forest",
+              "waypoint": {
+                "region": "outer-forest",
+                "at": {
+                  "territory": "capybara-meadow"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Quer provar que é caçador? Comece pelas capivaras da lagoa, a nordeste daqui.",
+          "en_us": "Want to prove you are a hunter? Start with the capybaras at the pond, north-east of here."
+        },
+        "active": {
+          "pt_br": "Cuidado com os toxodontes que pastam junto delas. Eles defendem o bando.",
+          "en_us": "Watch out for the toxodons grazing with them. They defend the herd."
+        },
+        "ready": {
+          "pt_br": "Quatro capivaras e nenhum osso quebrado. Nada mal.",
+          "en_us": "Four capybaras and no broken bones. Not bad."
+        },
+        "done": {
+          "pt_br": "Couro de capivara vale moeda no curtume da cidade.",
+          "en_us": "Capybara pelts are worth coin at the city tannery."
+        }
+      },
+      "rewards": {
+        "coins": 45,
+        "trust": [
+          {
+            "npc": "resident-forest-sawmill",
+            "points": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": "ch03_q02_fern_grove",
+      "category": "main",
+      "chapter": "ch03_outer_forest",
+      "order": 2,
+      "title": {
+        "pt_br": "O Bosque das Samambaias",
+        "en_us": "The Fern Grove"
+      },
+      "summary": {
+        "pt_br": "Gasparinissauros e jakapils reviram as mudas do bosque. Caetano quer o bosque em paz.",
+        "en_us": "Gasparinisaurs and jakapils are trampling the grove's saplings. Caetano wants the grove left in peace."
+      },
+      "giver": "resident-forest-sawmill",
+      "turn_in": "resident-forest-sawmill",
+      "region": "outer-forest",
+      "difficulty": "normal",
+      "recommended_level": 2,
+      "risk": "wild",
+      "requires": [
+        "ch03_q01_capybara_meadow"
+      ],
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Proteja as mudas",
+            "en_us": "Protect the saplings"
+          },
+          "objectives": [
+            {
+              "id": "o_gaspa",
+              "kind": "kill_creature",
+              "target": "gasparinisaura",
+              "count": 3,
+              "text": {
+                "pt_br": "Derrote três gasparinissauros",
+                "en_us": "Defeat three gasparinisaurs"
+              },
+              "region": "outer-forest",
+              "waypoint": {
+                "region": "outer-forest",
+                "at": {
+                  "territory": "fern-grove"
+                }
+              }
+            },
+            {
+              "id": "o_jaka",
+              "kind": "kill_creature",
+              "target": "jakapil",
+              "count": 2,
+              "text": {
+                "pt_br": "Derrote dois jakapils",
+                "en_us": "Defeat two jakapils"
+              },
+              "region": "outer-forest",
+              "waypoint": {
+                "region": "outer-forest",
+                "at": {
+                  "territory": "fern-grove"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Plantei ipês no bosque a leste e os bichos não deixam nada crescer.",
+          "en_us": "I planted ipê trees in the grove to the east and the beasts will not let anything grow."
+        },
+        "active": {
+          "pt_br": "Os jakapils têm couraça. Mire nas pernas.",
+          "en_us": "Jakapils are armoured. Aim for the legs."
+        },
+        "ready": {
+          "pt_br": "Agora as mudas têm uma chance.",
+          "en_us": "Now the saplings stand a chance."
+        },
+        "done": {
+          "pt_br": "Daqui a dez anos, essa madeira vai virar arco nas mãos de alguém.",
+          "en_us": "In ten years, that wood will be a bow in someone's hands."
+        }
+      },
+      "rewards": {
+        "coins": 50,
+        "trust": [
+          {
+            "npc": "resident-forest-sawmill",
+            "points": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": "ch03_q03_sawmill_order",
+      "category": "main",
+      "chapter": "ch03_outer_forest",
+      "order": 3,
+      "title": {
+        "pt_br": "Encomenda da Serraria",
+        "en_us": "The Sawmill's Order"
+      },
+      "summary": {
+        "pt_br": "A serraria precisa de couro para as correias. Entregue uma encomenda a Caetano.",
+        "en_us": "The sawmill needs leather for its belts. Fill one of Caetano's supply orders."
+      },
+      "giver": "resident-forest-sawmill",
+      "turn_in": "resident-forest-sawmill",
+      "region": "outer-forest",
+      "difficulty": "normal",
+      "recommended_level": 2,
+      "risk": "wild",
+      "requires": [
+        "ch03_q02_fern_grove"
+      ],
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Atenda uma encomenda",
+            "en_us": "Fill a supply order"
+          },
+          "objectives": [
+            {
+              "id": "o_order",
+              "kind": "supply_order",
+              "target": "forest_sawyer",
+              "count": 1,
+              "text": {
+                "pt_br": "Atenda uma encomenda da serraria (couros de capivara servem)",
+                "en_us": "Fill a sawmill supply order (capybara pelts will do)"
+              },
+              "waypoint": {
+                "region": "outer-forest",
+                "at": {
+                  "npc": "resident-forest-sawmill"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "As correias da serra estão gastas. Tenho encomendas abertas no balcão.",
+          "en_us": "The saw belts are worn out. I have open orders at the counter."
+        },
+        "active": {
+          "pt_br": "Dois couros de capivara já resolvem a encomenda das correias.",
+          "en_us": "Two capybara pelts are enough for the belt order."
+        },
+        "ready": {
+          "pt_br": "A serra voltou a cantar. Obrigado!",
+          "en_us": "The saw is singing again. Thank you!"
+        },
+        "done": {
+          "pt_br": "As encomendas se renovam todo dia. Sempre há trabalho por aqui.",
+          "en_us": "The orders renew every day. There is always work here."
+        }
+      },
+      "rewards": {
+        "coins": 50,
+        "trust": [
+          {
+            "npc": "resident-forest-sawmill",
+            "points": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": "ch03_q04_conifer_vale",
+      "category": "main",
+      "chapter": "ch03_outer_forest",
+      "order": 4,
+      "title": {
+        "pt_br": "O Vale das Coníferas",
+        "en_us": "The Conifer Vale"
+      },
+      "summary": {
+        "pt_br": "Os mussauros do vale estão nervosos e espantam os lenhadores. Descubra por quê.",
+        "en_us": "The mussaurs of the vale are restless and scare off the woodcutters. Find out why."
+      },
+      "giver": "resident-forest-sawmill",
+      "turn_in": "resident-forest-sawmill",
+      "region": "outer-forest",
+      "difficulty": "normal",
+      "recommended_level": 3,
+      "risk": "wild",
+      "requires": [
+        "ch03_q03_sawmill_order"
+      ],
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Chegue ao vale",
+            "en_us": "Reach the vale"
+          },
+          "objectives": [
+            {
+              "id": "o_vale",
+              "kind": "reach_location",
+              "target": "conifer-vale",
+              "count": 1,
+              "text": {
+                "pt_br": "Chegue ao Vale das Coníferas, a leste",
+                "en_us": "Reach the Conifer Vale to the east"
+              },
+              "region": "outer-forest",
+              "waypoint": {
+                "region": "outer-forest",
+                "at": {
+                  "place": "conifer-vale"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "s2",
+          "mode": "all",
+          "title": {
+            "pt_br": "Afaste o bando",
+            "en_us": "Drive the herd off"
+          },
+          "objectives": [
+            {
+              "id": "o_muss",
+              "kind": "kill_creature",
+              "target": "mussaurus",
+              "count": 3,
+              "text": {
+                "pt_br": "Derrote três mussauros",
+                "en_us": "Defeat three mussaurs"
+              },
+              "region": "outer-forest",
+              "waypoint": {
+                "region": "outer-forest",
+                "at": {
+                  "territory": "conifer-vale"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Meus lenhadores não voltam ao vale das coníferas. Dizem que os mussauros enlouqueceram.",
+          "en_us": "My woodcutters will not go back to the conifer vale. They say the mussaurs went mad."
+        },
+        "active": {
+          "pt_br": "Mussauros andam em grupo. Não deixe que cerquem você.",
+          "en_us": "Mussaurs move in groups. Do not let them surround you."
+        },
+        "ready": {
+          "pt_br": "Estavam protegendo os filhotes. Natural, mas o vale precisa ser dividido.",
+          "en_us": "They were guarding their young. Natural, but the vale has to be shared."
+        },
+        "done": {
+          "pt_br": "A madeira do vale é a melhor da região.",
+          "en_us": "Vale timber is the best in the region."
+        }
+      },
+      "rewards": {
+        "coins": 55,
+        "trust": [
+          {
+            "npc": "resident-forest-sawmill",
+            "points": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": "ch03_q05_toxodon_wallow",
+      "category": "main",
+      "chapter": "ch03_outer_forest",
+      "order": 5,
+      "title": {
+        "pt_br": "O Lamaçal dos Toxodontes",
+        "en_us": "The Toxodon Wallow"
+      },
+      "summary": {
+        "pt_br": "Toxodontes são pesados e teimosos. Prove sua coragem no lamaçal a sudeste.",
+        "en_us": "Toxodons are heavy and stubborn. Prove your nerve at the wallow to the south-east."
+      },
+      "giver": "resident-forest-sawmill",
+      "turn_in": "resident-forest-sawmill",
+      "region": "outer-forest",
+      "difficulty": "normal",
+      "recommended_level": 3,
+      "risk": "wild",
+      "requires": [
+        "ch03_q04_conifer_vale"
+      ],
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Enfrente os toxodontes",
+            "en_us": "Face the toxodons"
+          },
+          "objectives": [
+            {
+              "id": "o_toxo",
+              "kind": "kill_creature",
+              "target": "toxodon",
+              "count": 2,
+              "text": {
+                "pt_br": "Derrote dois toxodontes no lamaçal",
+                "en_us": "Defeat two toxodons at the wallow"
+              },
+              "region": "outer-forest",
+              "waypoint": {
+                "region": "outer-forest",
+                "at": {
+                  "territory": "toxodon-wallow"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "O couro do toxodonte é o mais procurado do curtume. Mas ele não se entrega fácil.",
+          "en_us": "Toxodon hide is the tannery's most wanted leather. But they do not give it up easily."
+        },
+        "active": {
+          "pt_br": "Ataque e recue. Um toxodonte furioso derruba até montaria.",
+          "en_us": "Strike and fall back. An angry toxodon can knock down a mount."
+        },
+        "ready": {
+          "pt_br": "Dois toxodontes! Agora sim você parece um caçador da fronteira.",
+          "en_us": "Two toxodons! Now you look like a frontier hunter."
+        },
+        "done": {
+          "pt_br": "Se aparecer um toxodonte ancestral, fuja. Ou chame amigos.",
+          "en_us": "If an ancestral toxodon shows up, run. Or call friends."
+        }
+      },
+      "rewards": {
+        "coins": 60,
+        "trust": [
+          {
+            "npc": "resident-forest-sawmill",
+            "points": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": "ch03_q06_terror_bird_roost",
+      "category": "main",
+      "chapter": "ch03_outer_forest",
+      "order": 6,
+      "title": {
+        "pt_br": "A Clareira das Aves do Terror",
+        "en_us": "The Terror Bird Roost"
+      },
+      "summary": {
+        "pt_br": "Aves do terror atacam quem passa pela clareira a nordeste. Reduza o bando.",
+        "en_us": "Terror birds attack anyone crossing the clearing to the north-east. Thin the flock."
+      },
+      "giver": "resident-forest-sawmill",
+      "turn_in": "resident-forest-sawmill",
+      "region": "outer-forest",
+      "difficulty": "normal",
+      "recommended_level": 4,
+      "risk": "wild",
+      "requires": [
+        "ch03_q05_toxodon_wallow"
+      ],
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Chegue à clareira",
+            "en_us": "Reach the clearing"
+          },
+          "objectives": [
+            {
+              "id": "o_roost",
+              "kind": "reach_location",
+              "target": "terror-bird-roost",
+              "count": 1,
+              "text": {
+                "pt_br": "Chegue à Clareira das Aves do Terror",
+                "en_us": "Reach the Terror Bird Roost"
+              },
+              "region": "outer-forest",
+              "waypoint": {
+                "region": "outer-forest",
+                "at": {
+                  "place": "terror-bird-roost"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "s2",
+          "mode": "all",
+          "title": {
+            "pt_br": "Reduza o bando",
+            "en_us": "Thin the flock"
+          },
+          "objectives": [
+            {
+              "id": "o_birds",
+              "kind": "kill_creature",
+              "target": "terror_bird",
+              "count": 2,
+              "text": {
+                "pt_br": "Derrote duas aves do terror",
+                "en_us": "Defeat two terror birds"
+              },
+              "region": "outer-forest",
+              "waypoint": {
+                "region": "outer-forest",
+                "at": {
+                  "territory": "terror-bird-roost"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "As aves do terror são rápidas e não têm medo de gente. Está preparado?",
+          "en_us": "Terror birds are fast and fear no one. Are you ready?"
+        },
+        "active": {
+          "pt_br": "Elas correm mais que você a pé. Lute montado.",
+          "en_us": "They outrun you on foot. Fight from the saddle."
+        },
+        "ready": {
+          "pt_br": "Você voltou inteiro da clareira. Poucos aprendizes conseguem.",
+          "en_us": "You came back from the roost in one piece. Few apprentices manage that."
+        },
+        "done": {
+          "pt_br": "Penas e garras delas valem bem no mercado.",
+          "en_us": "Their feathers and talons sell well at the market."
+        }
+      },
+      "rewards": {
+        "coins": 70,
+        "trust": [
+          {
+            "npc": "resident-forest-sawmill",
+            "points": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": "ch03_q07_titan_clearing",
+      "category": "main",
+      "chapter": "ch03_outer_forest",
+      "order": 7,
+      "title": {
+        "pt_br": "Pegadas de Titã",
+        "en_us": "Titan Tracks"
+      },
+      "summary": {
+        "pt_br": "Lenhadores viram pegadas enormes a leste. Observe a Clareira dos Titãs sem provocar ninguém.",
+        "en_us": "Woodcutters saw enormous tracks to the east. Look over the Titans' Clearing without provoking anyone."
+      },
+      "giver": "resident-forest-sawmill",
+      "turn_in": "resident-forest-sawmill",
+      "region": "outer-forest",
+      "difficulty": "normal",
+      "recommended_level": 4,
+      "risk": "wild",
+      "requires": [
+        "ch03_q06_terror_bird_roost"
+      ],
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Siga as pegadas",
+            "en_us": "Follow the tracks"
+          },
+          "objectives": [
+            {
+              "id": "o_corridor",
+              "kind": "discover_area",
+              "target": "dense-corridor",
+              "count": 1,
+              "text": {
+                "pt_br": "Descubra o Corredor da Mata Densa",
+                "en_us": "Discover the Dense Thicket Corridor"
+              },
+              "region": "outer-forest",
+              "waypoint": {
+                "region": "outer-forest",
+                "at": {
+                  "place": "dense-corridor"
+                }
+              }
+            },
+            {
+              "id": "o_titan",
+              "kind": "reach_location",
+              "target": "titan-clearing",
+              "count": 1,
+              "text": {
+                "pt_br": "Observe a Clareira dos Titãs à distância",
+                "en_us": "Look over the Titans' Clearing from afar"
+              },
+              "region": "outer-forest",
+              "waypoint": {
+                "region": "outer-forest",
+                "at": {
+                  "place": "titan-clearing"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Pegadas do tamanho de uma carroça... Preciso saber o que anda por lá.",
+          "en_us": "Tracks the size of a cart... I need to know what walks out there."
+        },
+        "active": {
+          "pt_br": "Olhe, mas não ataque. Seja o que for, é grande demais para você agora.",
+          "en_us": "Look, but do not attack. Whatever it is, it is too big for you yet."
+        },
+        "ready": {
+          "pt_br": "Um brontossauro ancestral? Então as lendas são verdade.",
+          "en_us": "An ancestral brontosaurus? Then the legends are true."
+        },
+        "done": {
+          "pt_br": "Um dia você vai estar pronto para ele. Ainda não.",
+          "en_us": "One day you will be ready for it. Not yet."
+        }
+      },
+      "rewards": {
+        "coins": 50,
+        "trust": [
+          {
+            "npc": "resident-forest-sawmill",
+            "points": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": "ch03_q08_forest_alpha",
+      "category": "main",
+      "chapter": "ch03_outer_forest",
+      "order": 8,
+      "title": {
+        "pt_br": "O Alfa da Floresta",
+        "en_us": "The Forest Alpha"
+      },
+      "summary": {
+        "pt_br": "Um líder de bando ronda a floresta. Derrote um toxodonte ancestral ou uma ave do terror alfa.",
+        "en_us": "A pack leader prowls the forest. Defeat an ancestral toxodon or an alpha terror bird."
+      },
+      "giver": "resident-forest-sawmill",
+      "turn_in": "resident-explorer-lodge",
+      "region": "outer-forest",
+      "difficulty": "hard",
+      "recommended_level": 5,
+      "risk": "wild",
+      "requires": [
+        "ch03_q07_titan_clearing"
+      ],
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "any",
+          "title": {
+            "pt_br": "Derrote um alfa",
+            "en_us": "Defeat an alpha"
+          },
+          "objectives": [
+            {
+              "id": "o_toxo",
+              "kind": "kill_alpha",
+              "target": "toxodon_ancestral",
+              "count": 1,
+              "text": {
+                "pt_br": "Derrote um toxodonte ancestral",
+                "en_us": "Defeat an ancestral toxodon"
+              },
+              "region": "outer-forest",
+              "waypoint": {
+                "region": "outer-forest",
+                "at": {
+                  "territory": "toxodon-wallow"
+                }
+              }
+            },
+            {
+              "id": "o_bird",
+              "kind": "kill_alpha",
+              "target": "terror_bird_alpha",
+              "count": 1,
+              "text": {
+                "pt_br": "Ou derrote uma ave do terror alfa",
+                "en_us": "Or defeat an alpha terror bird"
+              },
+              "region": "outer-forest",
+              "waypoint": {
+                "region": "outer-forest",
+                "at": {
+                  "territory": "terror-bird-roost"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "s2",
+          "mode": "all",
+          "title": {
+            "pt_br": "Leve a notícia à cidade",
+            "en_us": "Bring the news to the city"
+          },
+          "objectives": [
+            {
+              "id": "o_joana",
+              "kind": "interact_with_npc",
+              "target": "resident-explorer-lodge",
+              "count": 1,
+              "text": {
+                "pt_br": "Conte a façanha a Joana, na Cabana dos Exploradores",
+                "en_us": "Tell Joana about the feat at the Explorer Lodge"
+              },
+              "waypoint": {
+                "region": "capital",
+                "at": {
+                  "npc": "resident-explorer-lodge"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Todo bando tem um líder. Derrube um e a floresta inteira vai saber seu nome.",
+          "en_us": "Every herd has a leader. Bring one down and the whole forest will know your name."
+        },
+        "active": {
+          "pt_br": "Alfas aparecem de tempos em tempos entre os toxodontes e as aves do terror. Leve ervas.",
+          "en_us": "Alphas show up now and then among the toxodons and terror birds. Bring herbs."
+        },
+        "ready": {
+          "pt_br": "Caetano já mandou recado: você derrubou um alfa! Bem-vindo, explorador.",
+          "en_us": "Caetano already sent word: you brought down an alpha! Welcome, explorer."
+        },
+        "done": {
+          "pt_br": "A partir de agora, a fronteira inteira é o seu caminho.",
+          "en_us": "From now on, the whole frontier is your road."
+        }
+      },
+      "rewards": {
+        "coins": 120,
+        "trust": [
+          {
+            "npc": "resident-forest-sawmill",
+            "points": 10
+          },
+          {
+            "npc": "resident-explorer-lodge",
+            "points": 5
+          }
+        ],
+        "titles": [
+          "title_explorer"
+        ]
+      }
+    }
+  ]
+}
