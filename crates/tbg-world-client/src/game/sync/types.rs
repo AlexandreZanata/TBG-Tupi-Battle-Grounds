@@ -2,7 +2,7 @@
 
 use std::time::Duration;
 
-use tbg_world_core::{Direction, Facing};
+use tbg_world_core::{Direction, Facing, Pace};
 
 /// Wire row actions of ADR-0027, ADR-0028, and ADR-0030.
 pub(in crate::game) const ACTION_MOUNTING: u8 = 4;
@@ -53,6 +53,8 @@ impl SyncError {
 pub(super) struct PendingMove {
     pub seq: u64,
     pub direction: Direction,
+    /// ADR-0062: walk or run, held with the direction.
+    pub pace: Pace,
     /// The local fixed prediction step that sampled it.
     pub step: u64,
 }

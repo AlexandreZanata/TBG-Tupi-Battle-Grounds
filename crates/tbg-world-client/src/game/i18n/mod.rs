@@ -196,6 +196,8 @@ pub enum TextKey {
     MoonWaningGibbous,
     MoonLastQuarter,
     MoonWaningCrescent,
+    StaminaLabel,
+    StaminaWinded,
 }
 
 /// Translate a compile-checked `TextKey` for `locale`.

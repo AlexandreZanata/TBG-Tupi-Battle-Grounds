@@ -8,6 +8,7 @@ pub(in crate::game) mod look_portrait;
 pub(in crate::game) mod lunar;
 mod progress;
 pub(in crate::game) mod selector;
+pub(super) mod stamina;
 mod target_plate;
 pub(in crate::game) mod theme;
 pub(in crate::game) mod viewport;

@@ -3,8 +3,8 @@
 use bevy::{prelude::*, ui::RelativeCursorPosition};
 
 use super::crest::{
-    AlertBanner, CompassLabel, ControlsDrawer, ControlsHelpText, CooldownFill, HelpToggleButton,
-    HpFill, HpText, TokensLabel, UnitLabel, WeaponIcon, WeaponNameLabel,
+    AlertBanner, CompassLabel, ControlsDrawer, ControlsHelpText, CooldownFill, CrestVitals,
+    HelpToggleButton, HpFill, HpText, TokensLabel, UnitLabel, WeaponIcon, WeaponNameLabel,
 };
 use super::theme::{HP_BG, PANEL_BORDER, READY_FILL, TEXT_GOLD, TEXT_IVORY, TEXT_MUTED};
 use super::viewport::line;
@@ -145,6 +145,7 @@ pub(super) fn spawn_crest(
     super::identity::portrait(commands, identity);
     let vitals = commands
         .spawn((
+            CrestVitals,
             Node {
                 flex_direction: FlexDirection::Column,
                 flex_grow: 1.,

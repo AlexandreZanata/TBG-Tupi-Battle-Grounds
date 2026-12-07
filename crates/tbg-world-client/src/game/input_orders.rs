@@ -1,12 +1,13 @@
 //! Keyboard steering, mouse ground movement orders, and pointer target selection.
 
 use bevy::{prelude::*, ui::RelativeCursorPosition, window::PrimaryWindow};
+use tbg_world_core::Pace;
 
 use super::{
     ClientStatus, GameCatalog, Link, Session, bodies, input, orders, profiling, scene, send,
 };
 
-/// Scripted profile walk, then movement keys, then mouse orders (ADR-0024).
+/// Scripted profile walk, then movement keys, then mouse orders (ADR-0024, ADR-0062).
 #[allow(clippy::too_many_arguments)]
 pub(super) fn send_movement(
     keys: Res<ButtonInput<KeyCode>>,
@@ -32,24 +33,28 @@ pub(super) fn send_movement(
     let now = session.frame_time(&time);
     // One fixed update is one local prediction step, sampled or not (C009-I04).
     session.sync.begin_step(&catalog.0);
-    let keyed = look.steering(input::direction(
-        &keys,
-        focused && !settings.open && !lawless.captures_input(),
-    ));
+    let active_keys = focused && !settings.open && !lawless.captures_input();
+    let keyed = look.steering(input::direction(&keys, active_keys));
     if keyed != (0, 0) && !matches!(orders.order, orders::Order::Engage(_)) {
         orders.cancel();
     }
     let due = session.sync.movement_due(now);
     let climbing = session.sync.local_climbing();
-    let steer = match scripted.0 {
-        _ if vault.open || market.open || workshop.open || climbing => due.then_some((0, 0)),
-        Some(walk) => Some(walk),
-        None if keyed != (0, 0) => Some(keyed),
-        None if due => Some(orders.steering(&session.sync, &catalog, &bodies)),
-        None => None,
+    let run_held = input::running(&keys, active_keys);
+    let (steer, pace) = match scripted.heading {
+        _ if vault.open || market.open || workshop.open || climbing => {
+            (due.then_some((0, 0)), Pace::Walk)
+        }
+        Some(walk) => (Some(walk), scripted.pace),
+        None if keyed != (0, 0) => (Some(keyed), if run_held { Pace::Run } else { Pace::Walk }),
+        None if due => (
+            Some(orders.steering(&session.sync, &catalog, &bodies)),
+            if run_held { Pace::Run } else { Pace::Walk },
+        ),
+        None => (None, Pace::Walk),
     };
     if let Some((x, z)) = steer {
-        match session.sync.prepare_movement(x, z, now) {
+        match session.sync.prepare_paced_movement(x, z, pace, now) {
             Some(movement) => send(&mut session.sync, &catalog.0, connection, &movement, now),
             None if (x, z) != (0, 0) => session.sync.note_gated_move(),
             None => {}

@@ -71,8 +71,12 @@ pub(super) struct ClientSync {
     /// Local fixed prediction steps begun, and the one that last sampled movement.
     step: u64,
     last_sample_step: Option<u64>,
-    /// The direction the authority held at the baseline: the newest retired sample.
-    held: tbg_world_core::Direction,
+    /// The direction and pace the authority held at the baseline: the newest retired sample.
+    held: (tbg_world_core::Direction, tbg_world_core::Pace),
+    /// ADR-0062: the carrying body's stamina as the newest view reported it (the wire's
+    /// reading), and as the replay leaves it at the newest local step with its pool size.
+    baseline_stamina: u16,
+    stamina: Option<(tbg_world_core::Stamina, u16)>,
     /// The baseline's server tick, and whether the authority keeps the character in place.
     baseline_tick: u64,
     still: bool,
@@ -178,7 +182,12 @@ impl ClientSync {
             pending_moves: VecDeque::new(),
             step: 0,
             last_sample_step: None,
-            held: tbg_world_core::Direction::NEUTRAL,
+            held: (
+                tbg_world_core::Direction::NEUTRAL,
+                tbg_world_core::Pace::Walk,
+            ),
+            baseline_stamina: 0,
+            stamina: None,
             baseline_tick: 0,
             still: false,
             lead: lead::TickLead::default(),
@@ -511,6 +520,17 @@ impl ClientSync {
         )
     }
 
+    /// The carrying body's stamina at the newest local step, when the catalog has running
+    /// (ADR-0062).
+    fn stamina_gauge(&self) -> Option<crate::game::StaminaGauge> {
+        let (stamina, max) = self.stamina?;
+        Some(crate::game::StaminaGauge {
+            left: stamina.left(max),
+            max,
+            winded: stamina.winded(),
+        })
+    }
+
     pub(super) fn local_position(&self) -> Option<Position> {
         self.motion.as_ref().map(|motion| motion.predicted.position)
     }
@@ -758,6 +778,7 @@ impl ClientSync {
             wallet_balance: self.wallet.map(|wallet| wallet.0),
             reward: self.reward,
             experience: self.experience,
+            stamina: self.stamina_gauge(),
             mount_experience: self.stable.clone(),
             mount_individuals: self.individuals.clone(),
             world_events: self.world_events.clone(),

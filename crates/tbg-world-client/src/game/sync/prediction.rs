@@ -14,7 +14,7 @@ use std::time::Duration;
 use crate::game::PresentedTravel;
 use bevy::prelude::Vec2;
 use tbg_world_core::{
-    Direction, MovePose, MoveProfile, Position, TICK_DURATION_MS,
+    Direction, MovePose, MoveProfile, Pace, Position, RunRules, Runner, Stamina, TICK_DURATION_MS,
     content::{Catalog, DefinitionKind, RegionDefinition},
     step_movement,
 };
@@ -130,11 +130,24 @@ impl LocalMotion {
     }
 }
 
+/// Running in the replay: the shared rule and the carrying body (ADR-0062).
+#[derive(Clone, Copy)]
+pub(super) struct Running {
+    pub rules: RunRules,
+    pub runner: Runner,
+    /// The carrying body's running step.
+    pub profile: MoveProfile,
+    /// Its stamina at the baseline, then as each replayed tick leaves it.
+    pub stamina: Stamina,
+}
+
 /// What the authority is expected to do after the baseline tick.
 pub(super) struct Timeline<'a> {
     pub moves: &'a VecDeque<PendingMove>,
-    /// The direction the authority held at the baseline.
-    pub held: Direction,
+    /// The direction and pace the authority held at the baseline.
+    pub held: (Direction, Pace),
+    /// `None` when the catalog has no running or the view carried no stamina.
+    pub running: Option<Running>,
     /// The baseline's server tick and the tick the newest local step reaches, when the
     /// offset between the two clocks has been measured.
     pub ticks: Option<(u64, i64)>,
@@ -144,42 +157,60 @@ pub(super) struct Timeline<'a> {
 
 impl Timeline<'_> {
     /// Run the baseline forward, resolving simple contacts against the snapshot's bodies as
-    /// the server will (ADR-0044).
+    /// the server will (ADR-0044). Each tick first decides whether the body runs, exactly as
+    /// the authority does before it integrates (C011-I09), and the stamina the last tick
+    /// leaves comes back with the pose.
     pub(super) fn replay(
         &self,
         baseline: MovePose,
         geometry: &RegionDefinition,
         profile: MoveProfile,
         contacts: &mut ContactField,
-    ) -> MovePose {
-        let mut step = |pose: MovePose, direction: Direction| {
+    ) -> (MovePose, Option<Stamina>) {
+        let mut running = self.running;
+        let mut step = |pose: MovePose, (direction, pace): (Direction, Pace)| {
+            let profile = if let Some(run) = &mut running {
+                if run
+                    .rules
+                    .carry(run.runner, &mut run.stamina, !direction.is_neutral(), pace)
+                {
+                    run.profile
+                } else {
+                    profile
+                }
+            } else {
+                profile
+            };
             let proposed = step_movement(geometry, pose, profile, direction);
             contacts.step(geometry, pose, proposed)
         };
-        let Some((base, horizon)) = self.ticks else {
+        let pose = match self.ticks {
             // No view has retired a move yet: one step per sample, in sequence order.
-            return self
-                .moves
-                .iter()
-                .fold(baseline, |pose, movement| step(pose, movement.direction));
-        };
-        let first = i64::try_from(base).unwrap_or(i64::MAX).saturating_add(1);
-        let last = horizon.min(first.saturating_add(MOVEMENT_HISTORY_LIMIT as i64 - 1));
-        let (mut pose, mut held) = (baseline, self.held);
-        let mut waiting = self.moves.iter().peekable();
-        for tick in first..=last {
-            // A sample the baseline does not cover applies no earlier than the next tick.
-            while let Some(movement) = waiting.next_if(|movement| {
-                i64::try_from(movement.step)
-                    .unwrap_or(i64::MAX)
-                    .saturating_add(self.offset)
-                    <= tick
-            }) {
-                held = movement.direction;
+            None => self.moves.iter().fold(baseline, |pose, movement| {
+                step(pose, (movement.direction, movement.pace))
+            }),
+            Some((base, horizon)) => {
+                let first = i64::try_from(base).unwrap_or(i64::MAX).saturating_add(1);
+                let last = horizon.min(first.saturating_add(MOVEMENT_HISTORY_LIMIT as i64 - 1));
+                let (mut pose, mut held) = (baseline, self.held);
+                let mut waiting = self.moves.iter().peekable();
+                for tick in first..=last {
+                    // A sample the baseline does not cover applies no earlier than the next
+                    // tick.
+                    while let Some(movement) = waiting.next_if(|movement| {
+                        i64::try_from(movement.step)
+                            .unwrap_or(i64::MAX)
+                            .saturating_add(self.offset)
+                            <= tick
+                    }) {
+                        held = (movement.direction, movement.pace);
+                    }
+                    pose = step(pose, held);
+                }
+                pose
             }
-            pose = step(pose, held);
-        }
-        pose
+        };
+        (pose, running.map(|run| run.stamina))
     }
 }
 
@@ -219,7 +250,7 @@ impl ClientSync {
             .rev()
             .find(|movement| movement.seq <= covered)
         {
-            self.held = retired.direction;
+            self.held = (retired.direction, retired.pace);
             if retired.seq <= snapshot.last_applied_move_seq {
                 self.lead.observe(
                     i64::try_from(snapshot.server_tick).unwrap_or(i64::MAX)
@@ -229,9 +260,14 @@ impl ClientSync {
         }
         self.pending_moves.retain(|movement| movement.seq > covered);
         self.baseline_tick = snapshot.server_tick;
+        self.baseline_stamina = snapshot.self_stamina;
         self.still = still;
+        self.view = progress;
+        self.attack_ready_tick = snapshot.self_attack_ready_tick;
+        self.experience = snapshot.self_experience;
+        self.replace_tracks(&snapshot, now);
         if let Some((_, profile)) = self.movement_context(catalog) {
-            let local = progress.region().map_or(0, |begin| begin.self_entity_id);
+            let local = self.view.region().map_or(0, |begin| begin.self_entity_id);
             self.contacts
                 .rebuild(catalog, &snapshot.rows, local, profile.half_extent_cm());
         }
@@ -259,11 +295,7 @@ impl ClientSync {
         if let Some(last) = self.last_snapshot_at {
             self.stats.snapshot_gap_ms = now.saturating_sub(last).as_secs_f32() * 1000.0;
         }
-        self.view = progress;
         self.motion = Some(motion);
-        self.attack_ready_tick = snapshot.self_attack_ready_tick;
-        self.experience = snapshot.self_experience;
-        self.replace_tracks(snapshot, now);
         if self
             .target
             .is_some_and(|target| !self.can_target(catalog, target))
@@ -304,16 +336,25 @@ impl ClientSync {
     /// Where the authority is expected to have the local character once the newest local
     /// step has reached it (C009-I04).
     pub(super) fn replayed(&mut self, catalog: &Catalog, baseline: MovePose) -> MovePose {
+        // A body the authority holds in place shows the reading its view carried.
+        self.stamina = catalog.mount().running().map(|rules| {
+            (
+                Stamina::from_wire(self.baseline_stamina, rules.stamina_max),
+                rules.stamina_max,
+            )
+        });
         if self.still {
             return baseline;
         }
         let Some((geometry, profile)) = self.movement_context(catalog) else {
             return baseline;
         };
+        let running = self.running(catalog, profile);
         let offset = self.lead.offset();
         let timeline = Timeline {
             moves: &self.pending_moves,
             held: self.held,
+            running,
             ticks: offset.map(|offset| {
                 (
                     self.baseline_tick,
@@ -324,7 +365,36 @@ impl ClientSync {
             }),
             offset: offset.unwrap_or(0),
         };
-        timeline.replay(baseline, geometry, profile, &mut self.contacts)
+        let (pose, stamina) = timeline.replay(baseline, geometry, profile, &mut self.contacts);
+        if let (Some(stamina), Some(run)) = (stamina, running) {
+            self.stamina = Some((stamina, run.rules.stamina_max));
+        }
+        pose
+    }
+
+    /// The running rule for the body that carries the local character, from the stamina the
+    /// newest view reported (ADR-0062).
+    fn running(&self, catalog: &Catalog, walking: MoveProfile) -> Option<Running> {
+        let rules = *catalog.mount().running()?;
+        let mounted = self.local_row().is_some_and(|row| {
+            catalog
+                .definition_id(row.content_ref)
+                .is_some_and(|id| id.kind == DefinitionKind::Mount)
+        });
+        let runner = if mounted {
+            Runner::Mount
+        } else {
+            Runner::Explorer
+        };
+        Some(Running {
+            rules,
+            runner,
+            profile: MoveProfile::new(
+                rules.run_step_cm(runner, walking.step_cm()),
+                walking.half_extent_cm(),
+            )?,
+            stamina: Stamina::from_wire(self.baseline_stamina, rules.stamina_max),
+        })
     }
 
     /// Open the next local fixed prediction step: the held direction runs one tick further

@@ -193,6 +193,16 @@ pub(super) struct RenderEntity {
     pub standing: u8,
 }
 
+/// The stamina of the body that carries the local character, as predicted for the newest
+/// local step (ADR-0062).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) struct StaminaGauge {
+    pub left: u16,
+    pub max: u16,
+    /// A winded body walks until it has recovered the rule's share.
+    pub winded: bool,
+}
+
 #[derive(Default, Resource)]
 pub(super) struct GameFrame {
     pub region_id: Option<RegionId>,
@@ -241,6 +251,8 @@ pub(super) struct GameFrame {
     pub reward: Option<RewardNotice>,
     /// The selected mount's experience (ADR-0031).
     pub experience: u32,
+    /// `None` when the catalog has no running.
+    pub stamina: Option<StaminaGauge>,
     /// Every own mount that has earned experience, by public ordinal (wire 1.12).
     pub mount_experience: Vec<tbg_world_protocol::MountExperience>,
     /// The recipient's dinosaurs as individuals, authority-computed (ADR-0035, wire 1.14).
@@ -564,6 +576,7 @@ pub fn run(
                     )
                         .chain(),
                     hud::progress,
+                    hud::stamina::update.run_if(hud::stamina::active),
                     (hunter_bag::update, hunter_bag::refresh_live).chain(),
                     autofarm::scan_nearby,
                     autofarm::update_panel.run_if(map::world_input_enabled),

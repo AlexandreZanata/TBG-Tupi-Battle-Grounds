@@ -49,7 +49,12 @@ impl ClientSync {
         self.player_identities = None;
         self.pending_moves.clear();
         self.last_sample_step = None;
-        self.held = tbg_world_core::Direction::NEUTRAL;
+        self.held = (
+            tbg_world_core::Direction::NEUTRAL,
+            tbg_world_core::Pace::Walk,
+        );
+        self.baseline_stamina = 0;
+        self.stamina = None;
         self.lead = Default::default();
         self.still = false;
         self.motion = None;
@@ -90,7 +95,10 @@ impl ClientSync {
         if notice.phase == TransferPhase::Pending {
             // The authority fenced the character and dropped its held direction.
             self.pending_moves.clear();
-            self.held = tbg_world_core::Direction::NEUTRAL;
+            self.held = (
+                tbg_world_core::Direction::NEUTRAL,
+                tbg_world_core::Pace::Walk,
+            );
             if let Some(motion) = &mut self.motion {
                 motion.correct(motion.baseline, now);
                 motion.stop_stride();

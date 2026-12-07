@@ -74,6 +74,7 @@ pub(in crate::game) fn snapshot(
         last_resolved_client_seq: 0,
         self_attack_ready_tick: 0,
         self_experience: 0,
+        self_stamina: 0,
         rows: rows.to_vec(),
     }
 }
@@ -696,4 +697,157 @@ fn adr0027_c009_i04_a_climbing_character_is_not_predicted_forward() {
     assert_eq!(x(&sync, 1, ms(305)), stride * 2.0);
     sync.begin_step(&catalog);
     assert_eq!(x(&sync, 1, ms(350)), stride * 2.0);
+}
+
+#[test]
+fn adr0062_c011_i09_c009_i04_sprint_prediction_matches_authority_across_exhaustion_and_recovery() {
+    let catalog = fixture_catalog();
+    let rules = *catalog
+        .mount()
+        .running()
+        .expect("shipped catalog defines running rules");
+    let walk_step = catalog.mount().step_cm();
+    let run_step = rules.run_step_cm(tbg_world_core::Runner::Mount, walk_step);
+    assert!(run_step > walk_step);
+
+    // Start far west on an open eastbound line in Explorer City, or simply test near zero
+    // where walking east 100+ ticks stays clear — let's use the exact authority movement math!
+    let mut auth_stamina = tbg_world_core::Stamina::default();
+    let mut auth_x: i32 = -2000;
+    let mut sync = awaiting_baseline(&catalog);
+    let mut first = snapshot(1, 1, 0, &[row(1, 1, auth_x)]);
+    first.self_stamina = auth_stamina.to_wire(rules.stamina_max);
+    sync.receive(&catalog, ServerMsg::Snapshot(first), Duration::ZERO)
+        .unwrap();
+
+    // Establish 0-tick lead by stepping and applying a 1-tick walk east.
+    sync.begin_step(&catalog);
+    let m1 = sync
+        .prepare_paced_movement(1, 0, tbg_world_core::Pace::Run, ms(50))
+        .unwrap();
+    assert!(matches!(
+        m1,
+        ClientMsg::Intent(Intent {
+            kind: IntentKind::Sprint { dir_x: 1, dir_z: 0 },
+            ..
+        })
+    ));
+    sync.record_sent(&catalog, &m1, ms(50)).unwrap();
+
+    // Advance authority and client together for 400 ticks while holding Run, alternating
+    // east/west every 40 ticks so the mount stays in open walkable space while crossing
+    // exhaustion (tick 250) and winded recovery (tick 375).
+    let mut dir_x: i8 = 1;
+    let mut held_dir = tbg_world_core::Direction::steer(1, 0).unwrap();
+    let mut seq = 1u64;
+    let mut saw_winded = false;
+    let mut saw_recovered = false;
+    for tick in 1..=400u64 {
+        if tick > 1 {
+            if tick % 40 == 1 {
+                dir_x = -dir_x;
+            }
+            held_dir = tbg_world_core::Direction::steer(dir_x, 0).unwrap();
+            sync.begin_step(&catalog);
+            let msg = sync
+                .prepare_paced_movement(dir_x, 0, tbg_world_core::Pace::Run, ms(tick * 50))
+                .unwrap();
+            sync.record_sent(&catalog, &msg, ms(tick * 50)).unwrap();
+            seq += 1;
+        }
+        // Authority step for this tick using the exact same shared RunRules.
+        let ran = rules.carry(
+            tbg_world_core::Runner::Mount,
+            &mut auth_stamina,
+            true,
+            tbg_world_core::Pace::Run,
+        );
+        let step_cm = if ran { run_step } else { walk_step };
+        auth_x += i32::from(held_dir.components().0.signum()) * step_cm;
+        if auth_stamina.winded() {
+            saw_winded = true;
+        } else if saw_winded {
+            saw_recovered = true;
+        }
+
+        // Verify predicted position and predicted stamina gauge BEFORE snapshot arrives!
+        let frame = sync.frame(ms(tick * 50));
+        let local = frame.entities.iter().find(|e| e.local).unwrap();
+        assert_eq!(
+            local.x_cm, auth_x as f32,
+            "predicted x mismatch at tick {tick}"
+        );
+        let gauge = frame.stamina.expect("stamina gauge present");
+        assert_eq!(
+            (gauge.left, gauge.max, gauge.winded),
+            (
+                auth_stamina.left(rules.stamina_max),
+                rules.stamina_max,
+                auth_stamina.winded()
+            ),
+            "predicted stamina mismatch at tick {tick}"
+        );
+
+        // Deliver server snapshot every 2 ticks.
+        if tick % 2 == 0 {
+            let mut view = snapshot(1, tick + 1, tick, &[row(1, 1, auth_x)]);
+            view.last_applied_move_seq = seq;
+            view.last_resolved_client_seq = seq;
+            view.self_stamina = auth_stamina.to_wire(rules.stamina_max);
+            sync.receive(&catalog, ServerMsg::Snapshot(view), ms(tick * 50 + 5))
+                .unwrap();
+        }
+    }
+    assert!(saw_winded, "mount must exhaust stamina during 400-tick run");
+    assert!(saw_recovered, "mount must recover from winded state");
+    assert_eq!(
+        sync.stats().corrections,
+        0,
+        "client prediction must match authority across run, exhaustion, and recovery with zero corrections"
+    );
+}
+
+#[test]
+fn adr0062_c011_i09_dismount_snapshot_switches_runner_prediction_immediately() {
+    let catalog = fixture_catalog();
+    let rules = *catalog.mount().running().unwrap();
+    let rider_ref = catalog
+        .content_ref(tbg_world_core::content::ContentId {
+            kind: DefinitionKind::Rider,
+            key: catalog.mount().rider().key(),
+        })
+        .unwrap();
+    let mut sync = awaiting_baseline(&catalog);
+    let mut mounted = snapshot(1, 1, 0, &[row(1, 1, 0)]);
+    mounted.self_stamina = 600; // Mount partially drained.
+    sync.receive(&catalog, ServerMsg::Snapshot(mounted), Duration::ZERO)
+        .unwrap();
+    assert_eq!(sync.frame(Duration::ZERO).stamina.unwrap().left, 600);
+
+    // Dismount completes: snapshot carries rider content_ref and rested explorer stamina (1000).
+    let mut on_foot_row = row(1, 1, 0);
+    on_foot_row.content_ref = rider_ref;
+    let mut dismounted = snapshot(1, 2, 1, &[on_foot_row]);
+    dismounted.self_stamina = rules.stamina_max;
+    sync.receive(&catalog, ServerMsg::Snapshot(dismounted), ms(50))
+        .unwrap();
+    assert_eq!(sync.frame(ms(50)).stamina.unwrap().left, rules.stamina_max);
+
+    // Immediately sprinting on foot must use the Explorer step (18 cm) and drain (5/tick),
+    // not the Mount step (21 cm) or mount drain (4/tick).
+    sync.begin_step(&catalog);
+    let sprint = sync
+        .prepare_paced_movement(1, 0, tbg_world_core::Pace::Run, ms(100))
+        .unwrap();
+    sync.record_sent(&catalog, &sprint, ms(100)).unwrap();
+    let frame = sync.frame(ms(100));
+    let expected_step = rules.run_step_cm(
+        tbg_world_core::Runner::Explorer,
+        catalog.mount().rider().step_cm(),
+    );
+    assert_eq!(frame.entities[0].x_cm, expected_step as f32);
+    assert_eq!(
+        frame.stamina.unwrap().left,
+        rules.stamina_max - rules.explorer.drain_per_tick
+    );
 }

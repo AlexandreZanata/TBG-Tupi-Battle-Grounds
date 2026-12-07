@@ -2,7 +2,7 @@
 
 use std::time::Duration;
 
-use tbg_world_core::{Direction, content::Catalog};
+use tbg_world_core::{Direction, Pace, content::Catalog};
 use tbg_world_protocol::{
     ClientMsg, EntityLife, EntityRow, Intent, IntentKind, Resync, TransferPhase,
 };
@@ -14,19 +14,47 @@ use super::types::{
 };
 use super::{ClientStatus, ClientSync};
 
+/// The pace a steering intention holds (ADR-0062).
+fn sample_pace(kind: &IntentKind) -> Pace {
+    if matches!(kind, IntentKind::Sprint { .. }) {
+        Pace::Run
+    } else {
+        Pace::Walk
+    }
+}
+
 impl ClientSync {
+    /// A walking sample. Tests and scripted clients walk; play goes through
+    /// [`Self::prepare_paced_movement`].
+    #[cfg(test)]
     pub(in crate::game) fn prepare_movement(
         &self,
         x: i8,
         z: i8,
         now: Duration,
     ) -> Option<ClientMsg> {
+        self.prepare_paced_movement(x, z, Pace::Walk, now)
+    }
+
+    /// One steering sample at a pace (ADR-0062). A run with no direction is a halt, so it
+    /// goes out as the walking intention.
+    pub(in crate::game) fn prepare_paced_movement(
+        &self,
+        x: i8,
+        z: i8,
+        pace: Pace,
+        now: Duration,
+    ) -> Option<ClientMsg> {
         self.can_move(now).then_some(())?;
-        Direction::steer(x, z)?;
+        let direction = Direction::steer(x, z)?;
         Some(ClientMsg::Intent(Intent {
             client_seq: self.sequence.next_expected(),
             region_epoch: self.view.region()?.region_epoch,
-            kind: IntentKind::Steer { dir_x: x, dir_z: z },
+            kind: if pace == Pace::Run && !direction.is_neutral() {
+                IntentKind::Sprint { dir_x: x, dir_z: z }
+            } else {
+                IntentKind::Steer { dir_x: x, dir_z: z }
+            },
         }))
     }
 
@@ -383,9 +411,14 @@ impl ClientSync {
         let seq = self.sequence.next_expected();
         match message {
             ClientMsg::Intent(Intent {
-                kind: IntentKind::Steer { dir_x, dir_z },
+                kind:
+                    kind @ (IntentKind::Steer { dir_x, dir_z } | IntentKind::Sprint { dir_x, dir_z }),
                 ..
-            }) if self.prepare_movement(*dir_x, *dir_z, now).as_ref() == Some(message) => {
+            }) if self
+                .prepare_paced_movement(*dir_x, *dir_z, sample_pace(kind), now)
+                .as_ref()
+                == Some(message) =>
+            {
                 let direction =
                     Direction::steer(*dir_x, *dir_z).ok_or(SyncError::InvalidPrediction)?;
                 self.movement_context(catalog)
@@ -401,6 +434,7 @@ impl ClientSync {
                 self.pending_moves.push_back(PendingMove {
                     seq,
                     direction,
+                    pace: sample_pace(kind),
                     step: self.step,
                 });
                 self.last_sample_step = Some(self.step);
