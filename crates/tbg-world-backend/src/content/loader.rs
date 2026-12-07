@@ -15,6 +15,9 @@ use super::types::{
 };
 use super::{BackendCatalog, ChroniclesMeta, QuestDef};
 
+/// The first backend manifest revision whose `quests/` files use the Chronicles shape (ADR-0067).
+const CHRONICLES_MANIFEST_REVISION: u32 = 16;
+
 #[derive(Deserialize)]
 struct ItemsDoc {
     items: Vec<ItemDef>,
@@ -132,14 +135,19 @@ impl BackendCatalog {
             "crafting_recipes/recipes.json",
         )?;
         // ADR-0067: every manifest file under `quests/` holds quests, except the meta document;
-        // a new chapter or chain is a new file.
+        // a new chapter or chain is a new file. A release rolls out by migrating with the new
+        // binary against the previous bundle, so that bundle must still load. Bundles before
+        // `CHRONICLES_MANIFEST_REVISION` carry only the pre-Chronicles sample quests in the old
+        // shape, which the quest engine never served; they load with no quests.
         let mut quests_doc = QuestsDoc { quests: Vec::new() };
-        for (path, bytes) in verified_files
-            .iter()
-            .filter(|(p, _)| p.starts_with("quests/") && p.as_str() != "quests/meta.json")
-        {
-            let doc: QuestsDoc = decode_json(bytes, path)?;
-            quests_doc.quests.extend(doc.quests);
+        if manifest.revision >= CHRONICLES_MANIFEST_REVISION {
+            for (path, bytes) in verified_files
+                .iter()
+                .filter(|(p, _)| p.starts_with("quests/") && p.as_str() != "quests/meta.json")
+            {
+                let doc: QuestsDoc = decode_json(bytes, path)?;
+                quests_doc.quests.extend(doc.quests);
+            }
         }
         let chronicles: ChroniclesMeta = match verified_files.get("quests/meta.json") {
             Some(bytes) => decode_json(bytes, "quests/meta.json")?,
