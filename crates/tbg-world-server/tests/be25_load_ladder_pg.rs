@@ -157,7 +157,7 @@ async fn run_one_bot(gateway_addr: SocketAddr, bot_index: usize) -> Result<u64, 
         &mut ws,
         gen_id,
         DomainCommand::QuestAccept {
-            quest_id: "quest_first_hunt".into(),
+            quest_id: "ch01_q01_welcome".into(),
         },
     )
     .await;
