@@ -36,7 +36,7 @@ fn largest_life_view() -> LifeView {
         mount_ready_s: u16::MAX,
         protected_s: u16::MAX,
         record: Record {
-            reputation: 2,
+            reputation: 4,
             notoriety: 4,
             remaining_s: u32::MAX,
             combat_s: u8::MAX,
@@ -139,9 +139,9 @@ fn eco06_life_requests_name_a_revision() {
 
 #[test]
 fn eco06_row_standing_is_reputation_notoriety_and_the_initiator_tag() {
-    let bandit = 2 | (4 << STANDING_NOTORIETY_SHIFT) | STANDING_INITIATOR;
-    assert_eq!(bandit & STANDING_REPUTATION_MASK, 2);
-    assert_eq!((bandit >> STANDING_NOTORIETY_SHIFT) & 0b111, 4);
+    let bandit = encode_standing_status(4, 4).unwrap() | STANDING_INITIATOR;
+    assert_eq!(decode_standing_status(bandit), Some((4, 4)));
+    assert_ne!(bandit & STANDING_INITIATOR, 0);
     let snapshot = |standing: u8| {
         ServerMsg::Snapshot(Snapshot {
             region_epoch: 1,
@@ -173,11 +173,14 @@ fn eco06_row_standing_is_reputation_notoriety_and_the_initiator_tag() {
             }],
         })
     };
-    // ADR-0057 (wire 1.29): bits 6..7 carry 2-bit mount cargo visual tier (0..=3).
+    // ADR-0063 (wire 1.31): bits 0..=4 carry compact status 0..=7, bit 5 initiator,
+    // bits 6..=7 carry 2-bit mount cargo visual tier (0..=3, ADR-0057).
     for valid in [
-        0,
-        1,
-        1 | STANDING_INITIATOR,
+        STANDING_CITIZEN,
+        STANDING_VIGILANTE,
+        STANDING_OUTSIDER,
+        STANDING_OUTSIDER | STANDING_INITIATOR,
+        STANDING_FUGITIVE,
         bandit,
         1 << 6,
         bandit | (3 << 6),
@@ -185,12 +188,7 @@ fn eco06_row_standing_is_reputation_notoriety_and_the_initiator_tag() {
         let bytes = encode_server(&snapshot(valid)).unwrap();
         assert_eq!(decode_server(&bytes), Ok(snapshot(valid)));
     }
-    for invalid in [
-        3,
-        1 | (1 << STANDING_NOTORIETY_SHIFT),
-        2,
-        2 | (5 << STANDING_NOTORIETY_SHIFT),
-    ] {
+    for invalid in [8, 9, 15, 31, 8 | STANDING_INITIATOR, 31 | (3 << 6)] {
         assert!(encode_server(&snapshot(invalid)).is_err(), "{invalid:#b}");
     }
 }

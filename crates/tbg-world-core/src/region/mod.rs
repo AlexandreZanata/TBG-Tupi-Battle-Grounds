@@ -36,8 +36,8 @@ pub use arsenal::{ArmedWeapon, MAX_ARMED, UNARMED, WeaponProfile, upgraded_damag
 pub(crate) use combat::WeaponRules;
 pub use encounter::EncounterEvent;
 pub use justice::{
-    AGGRESSION_TICKS, BANDIT_CAP_TICKS, BANDIT_KILL_TICKS, BANDIT_TICKS, INITIATOR_TAG_TICKS,
-    OUTSIDER_TICKS, Reputation, Standing,
+    AGGRESSION_TICKS, BANDIT_CAP_TICKS, BANDIT_KILL_TICKS, BANDIT_TICKS, FUGITIVE_TICKS,
+    INITIATOR_TAG_TICKS, OUTSIDER_TICKS, Reputation, Standing, VIGILANTE_TICKS,
 };
 pub use life::{
     DEFAULT_HUMAN_HP, HumanVitals, INCAPACITATION_WEAR_PERCENT, LifeEvent, MountHealth,

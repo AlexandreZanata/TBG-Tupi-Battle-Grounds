@@ -443,3 +443,32 @@ Every inherited layout matches 1.29 with the minor version byte set to 30
 pin the inherited frames, updated snapshots and deltas, and `sprint_min`,
 `sprint_max`, `sprint_out_of_range`, `snapshot_stamina_winded`,
 `delta_stamina_drain`, and `delta_stamina_recover`.
+
+### Version 1.31 (ADR-0063)
+
+Completes the five justice statuses and adds server-defined nameplate colors on
+top of 1.30 (ADR-0062):
+
+- Server opcode `0x81 Welcome`: appends `nameplate_colors: [[u8; 3]; 5]`
+  (15 fixed sRGB bytes) immediately after `wallet_revision`, indexed by
+  `Reputation` wire code (`0` Citizen, `1` Vigilante, `2` Outsider,
+  `3` Fugitive, `4` Bandit). Sent once per connection; zero bytes added to
+  snapshots or deltas.
+- `EntityRow.standing: u8` preserves its 1-byte layout:
+  - Bits `0..=4` (`STANDING_STATUS_MASK = 0x1f`) carry a compact status code
+    `0..=7`: `0` Citizen, `1` Vigilante, `2` Outsider, `3` Fugitive,
+    `4..=7` Bandit notoriety `1..=4`. Codes `8..=31` are rejected with
+    `WireError::InvalidOrdinal`.
+  - Bit `5` (`STANDING_INITIATOR`) remains the combat-initiator flag.
+  - Bits `6..=7` (`STANDING_CARGO_SHIFT = 6`) remain the 2-bit mount cargo
+    visual tier (ADR-0057).
+- `Record.reputation` inside `0x91 Life` expands to `0..=4` (`0` Citizen,
+  `1` Vigilante, `2` Outsider, `3` Fugitive, `4` Bandit); `notoriety` is
+  `0..=4` and must be `0` unless `reputation == 4`.
+- `WantedRow.notoriety` inside `0x92 Wanted` expands to `0..=4`, where `0`
+  denotes a `Fugitive` and `1..=4` denote `Bandit` notoriety tiers.
+
+Every other layout matches 1.30 with the minor version byte set to 31 (`0x1f`).
+[Canonical 1.31 fixtures](../../crates/tbg-world-protocol/tests/fixtures/v1_31.hex)
+pin the inherited frames, updated `welcome_min` / `welcome_max`, and the
+ADR-0063 justice standing and custom palette frames.

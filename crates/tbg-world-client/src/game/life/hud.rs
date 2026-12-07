@@ -259,16 +259,19 @@ pub(super) fn update(
     let show_mount = mount.is_some() && (!riding || fallen);
 
     let (badge_caption, rep) = badge(l, view);
+    let palette = frame.nameplate_palette();
+    let badge_tint = standing::tint_with(&palette, rep);
+    let badge_plate = standing::plate_with(&palette, rep);
     let weight = own_weight(l, &catalog.0, &frame);
     for (mut node, part, background, border) in &mut parts {
         match part {
             Part::MountRow => show(&mut node, show_mount),
             Part::Badge => {
                 if let Some(mut background) = background {
-                    background.set_if_neq(BackgroundColor(standing::plate(rep)));
+                    background.set_if_neq(BackgroundColor(badge_plate));
                 }
                 if let Some(mut border) = border {
-                    border.set_if_neq(BorderColor::all(standing::tint(rep)));
+                    border.set_if_neq(BorderColor::all(badge_tint));
                 }
             }
         }
@@ -301,7 +304,7 @@ pub(super) fn update(
                 mount_caption.clone(),
                 if fallen { GOLD_BRIGHT } else { Color::WHITE },
             ),
-            Line::Badge => (badge_caption.clone(), standing::tint(rep)),
+            Line::Badge => (badge_caption.clone(), badge_tint),
             Line::Combat if combat > 0 => (
                 format!("{} {combat}s", tr(l, "Em combate", "In combat")),
                 DANGER,

@@ -39,10 +39,15 @@ pub struct ServiceCapability {
 
 impl ServiceCapability {
     /// Whether an explorer of this reputation may use the capability.
+    /// ADR-0063: Vigilantes share every lawful citizen permission.
     pub fn admits(&self, reputation: crate::Reputation) -> bool {
+        let lawful_equiv = match reputation {
+            crate::Reputation::Vigilante => crate::Reputation::Citizen,
+            other => other,
+        };
         self.allowed_reputations
             .as_ref()
-            .is_none_or(|allowed| allowed.contains(&reputation))
+            .is_none_or(|allowed| allowed.contains(&reputation) || allowed.contains(&lawful_equiv))
     }
 }
 
@@ -215,7 +220,7 @@ pub(super) fn validate(region: &RegionDefinition) -> Result<(), CatalogError> {
                     || !label_ok(&c.label, 64)
                     || c.allowed_reputations
                         .as_ref()
-                        .is_some_and(|l| l.is_empty() || l.len() > 3)
+                        .is_some_and(|l| l.is_empty() || l.len() > crate::Reputation::COUNT)
                     || (c.availability == ServiceAvailability::Available
                         && !connected(&service.id, &c.id))
             })

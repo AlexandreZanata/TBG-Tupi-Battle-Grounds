@@ -34,8 +34,10 @@ pub use lawless::{
 mod life;
 pub use life::{
     DeathSummary, LifeAction, LifeResult, LifeView, LootGood, LootOffer, MAX_LOOT_GOODS,
-    MAX_LOOT_OFFERS, MAX_WANTED_NAME, MAX_WANTED_ROWS, MountLife, Record, STANDING_INITIATOR,
-    STANDING_NOTORIETY_SHIFT, STANDING_REPUTATION_MASK, WantedRow, WantedView,
+    MAX_LOOT_OFFERS, MAX_WANTED_NAME, MAX_WANTED_ROWS, MountLife, NameplatePalette,
+    REPUTATION_COUNT, Record, STANDING_BANDIT_BASE, STANDING_CITIZEN, STANDING_FUGITIVE,
+    STANDING_INITIATOR, STANDING_MAX_STATUS, STANDING_OUTSIDER, STANDING_STATUS_MASK,
+    STANDING_VIGILANTE, WantedRow, WantedView, decode_standing_status, encode_standing_status,
 };
 mod market;
 mod outfit;

@@ -10,13 +10,13 @@ pub(super) fn setup(commands: &mut Commands, parent: Entity, icons: &MapIcons) {
     for (key, pt, en) in [
         (
             "safe",
-            "Zona Verde (Cidade / Santuário)",
-            "Green Zone (City / Sanctuary)",
+            "Zona Segura (Cidade / Santuário)",
+            "Safe Zone (City / Sanctuary)",
         ),
         (
             "pvp",
-            "Fronteira / Terras Sem Lei (PvP)",
-            "Frontier / Lawless Lands (PvP)",
+            "Área Mista / Terras Sem Lei (PvP)",
+            "Mixed Area / Lawless Lands (PvP)",
         ),
         (
             "world_event_center",

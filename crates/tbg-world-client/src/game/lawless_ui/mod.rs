@@ -217,7 +217,7 @@ pub(super) fn risk_label(risk_tier: u8, pt: bool) -> (&'static str, Color) {
     match risk_tier {
         0 => (if pt { "VERDE" } else { "GREEN" }, theme::SUCCESS),
         1 => (
-            if pt { "FRONTEIRA" } else { "FRONTIER" },
+            if pt { "ÁREA MISTA" } else { "MIXED AREA" },
             theme::GOLD_BRIGHT,
         ),
         _ => (if pt { "SEM LEI" } else { "LAWLESS" }, theme::DANGER),

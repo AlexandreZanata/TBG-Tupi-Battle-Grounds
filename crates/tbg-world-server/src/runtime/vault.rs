@@ -31,17 +31,18 @@ impl Pending {
         let Some(region) = region.filter(|r| r.vault_in_reach(session.lease)) else {
             return Err((input, ResultCode::RuleRejected));
         };
-        // ECO06 (ADR-0041 §8): a Bandit may take out of the vault but not put into it.
-        let bandit = region
+        // ECO06 / ADR-0063: wanted offenders (Fugitive and Bandit) may withdraw from the vault
+        // but cannot deposit into it.
+        let wanted = region
             .standing(session.lease.entity())
-            .is_ok_and(|s| s.reputation == tbg_world_core::Reputation::Bandit);
+            .is_ok_and(|s| s.reputation.is_wanted());
         let deposit = matches!(
             action,
             VaultAction::DepositWeapon(_)
                 | VaultAction::DepositCoins(_)
                 | VaultAction::DepositItem(_)
         );
-        if bandit && deposit {
+        if wanted && deposit {
             return Err((input, ResultCode::RuleRejected));
         }
         let Some(slot) = session.reserve_control() else {

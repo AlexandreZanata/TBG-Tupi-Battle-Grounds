@@ -89,6 +89,7 @@ fn awaiting_baseline(catalog: &Catalog) -> ClientSync {
             character_id: 1,
             wallet_balance: 0,
             wallet_revision: 1,
+            nameplate_colors: tbg_world_core::Reputation::DEFAULT_NAMEPLATE_RGB,
         }),
         Duration::ZERO,
     )

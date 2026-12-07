@@ -138,6 +138,8 @@ pub(super) struct ClientSync {
     vault: Option<std::sync::Arc<tbg_world_protocol::VaultView>>,
     forage: Option<tbg_world_protocol::ForageView>,
     wallet: Option<(u64, u64)>,
+    /// ADR-0063: server-defined sRGB nameplate colors per standing delivered in `Welcome`.
+    nameplate_colors: Option<tbg_world_protocol::NameplatePalette>,
     reward: Option<RewardNotice>,
     experience: u32,
     stable: Vec<tbg_world_protocol::MountExperience>,
@@ -236,6 +238,7 @@ impl ClientSync {
             vault: None,
             forage: None,
             wallet: None,
+            nameplate_colors: None,
             reward: None,
             experience: 0,
             stable: Vec::new(),
@@ -298,6 +301,7 @@ impl ClientSync {
         match message {
             ServerMsg::Welcome(welcome) if matches!(self.status, ClientStatus::Connecting) => {
                 self.wallet = Some((welcome.wallet_balance, welcome.wallet_revision));
+                self.nameplate_colors = Some(welcome.nameplate_colors);
                 self.climate.enter_world(welcome.world_id);
                 self.status = ClientStatus::AwaitingRegion;
                 self.not_ready_since = Some(now);
@@ -769,6 +773,7 @@ impl ClientSync {
             arsenal: self.arsenal.clone(),
             life: self.life.clone(),
             wanted: self.wanted.clone(),
+            nameplate_colors: self.nameplate_colors,
             inventory: self.forage.as_ref().map(|v| v.inventory.clone()),
             drops: self
                 .forage

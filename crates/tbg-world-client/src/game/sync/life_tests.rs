@@ -6,7 +6,7 @@ use std::time::Duration;
 use tbg_world_core::{Position, RegionId, Reputation, content::DefinitionKind};
 use tbg_world_protocol::{
     ClientMsg, Intent, IntentKind, IntentResult, LifeAction, LifeResult, LifeView, Record,
-    ResultCode, STANDING_INITIATOR, ServerMsg, WantedView,
+    ResultCode, STANDING_INITIATOR, STANDING_OUTSIDER, STANDING_VIGILANTE, ServerMsg, WantedView,
 };
 
 use super::tests::{fixture_catalog, ms, row, snapshot, start};
@@ -37,8 +37,12 @@ fn life(reputation: u8) -> LifeView {
 fn adr0041_the_life_view_and_the_board_are_kept_and_a_life_request_gets_its_receipt() {
     let catalog = fixture_catalog();
     let mut sync = start(&catalog, &[row(1, 1, 0)]);
-    sync.receive(&catalog, ServerMsg::Life(life(1)), Duration::ZERO)
-        .unwrap();
+    sync.receive(
+        &catalog,
+        ServerMsg::Life(life(Reputation::Outsider.wire_code())),
+        Duration::ZERO,
+    )
+    .unwrap();
     let board = WantedView {
         epoch: 1,
         page: 0,
@@ -142,22 +146,30 @@ fn adr0041_only_a_citizen_explorer_in_the_frontier_is_a_citizen_target() {
     sync.target = Some((2, 1));
     assert_eq!(sync.citizen_target(&catalog), Some((2, 1)));
 
+    // ADR-0063: a Vigilante is lawful too, so striking one unprovoked still warns.
+    let mut vigilante = other;
+    vigilante.standing = STANDING_VIGILANTE;
+    let view = snapshot(2, 2, 1, &[local, vigilante]);
+    sync.receive(&catalog, ServerMsg::Snapshot(view), ms(40))
+        .unwrap();
+    assert_eq!(sync.citizen_target(&catalog), Some((2, 1)));
+
     // An outsider (here one who struck first) is lawful prey: no warning.
     let mut outsider = other;
-    outsider.standing = 1 | STANDING_INITIATOR;
-    let view = snapshot(2, 2, 1, &[local, outsider]);
+    outsider.standing = STANDING_OUTSIDER | STANDING_INITIATOR;
+    let view = snapshot(2, 3, 2, &[local, outsider]);
     sync.receive(&catalog, ServerMsg::Snapshot(view), ms(50))
         .unwrap();
     assert_eq!(sync.citizen_target(&catalog), None);
 
     // An owner already outside the law is not warned either.
-    let view = snapshot(2, 3, 2, &[local, other]);
+    let view = snapshot(2, 4, 3, &[local, other]);
     sync.receive(&catalog, ServerMsg::Snapshot(view), ms(100))
         .unwrap();
     assert_eq!(sync.citizen_target(&catalog), Some((2, 1)));
-    let mut life2 = life(2);
-    life2.epoch = 2;
-    sync.receive(&catalog, ServerMsg::Life(life2), ms(100))
+    let mut life_bandit = life(Reputation::Bandit.wire_code());
+    life_bandit.epoch = 2;
+    sync.receive(&catalog, ServerMsg::Life(life_bandit), ms(100))
         .unwrap();
     assert_eq!(sync.citizen_target(&catalog), None);
 }

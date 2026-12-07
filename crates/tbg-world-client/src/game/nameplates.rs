@@ -150,7 +150,11 @@ struct Candidate<'a> {
 
 impl<'a> Candidate<'a> {
     /// The text and tints of a plate that made the cut.
-    fn new(pick: &Pick<'a>, locale: i18n::Locale) -> Self {
+    fn new(
+        pick: &Pick<'a>,
+        locale: i18n::Locale,
+        palette: &tbg_world_protocol::NameplatePalette,
+    ) -> Self {
         let entity = pick.entity;
         let plate = |label, text_color, bar_color| Candidate {
             entity,
@@ -185,7 +189,7 @@ impl<'a> Candidate<'a> {
                     Color::srgb(0.86, 0.22, 0.16),
                 );
                 if explorer {
-                    plate.with_standing(locale)
+                    plate.with_standing(locale, palette)
                 } else {
                     plate
                 }
@@ -195,13 +199,13 @@ impl<'a> Candidate<'a> {
                 Color::srgb(0.54, 0.94, 1.0),
                 Color::srgb(0.20, 0.62, 0.98),
             )
-            .with_standing(locale),
+            .with_standing(locale, palette),
             PlateKind::Explorer => plate(
                 who(),
                 Color::srgb(0.68, 0.90, 1.0),
                 Color::srgb(0.18, 0.54, 0.92),
             )
-            .with_standing(locale),
+            .with_standing(locale, palette),
             PlateKind::Elite => plate(
                 format!("♦  {}", display_name(locale, pick.key)),
                 Color::srgb(1.0, 0.78, 0.42),
@@ -219,18 +223,24 @@ impl<'a> Candidate<'a> {
         }
     }
 
-    /// Tint an explorer's plate by its row standing; citizens keep the plate as it was.
-    fn with_standing(mut self, locale: i18n::Locale) -> Self {
+    /// Tint every explorer's nameplate by the server-defined color for its row standing
+    /// (`ADR-0063`). Non-citizen statuses (Vigilante, Outsider, Fugitive, Bandit) also display
+    /// their localized status line below the name.
+    fn with_standing(
+        mut self,
+        locale: i18n::Locale,
+        palette: &tbg_world_protocol::NameplatePalette,
+    ) -> Self {
         let standing = life::standing::decode(self.entity.standing);
         if standing.initiator {
             // The font has no crossed swords; "!" marks who struck first.
             self.label = format!("! {}", self.label);
         }
+        let tint = life::standing::tint_with(palette, standing.reputation);
+        self.text_color = tint;
+        self.bar_color = tint;
         if standing.reputation != Reputation::Citizen {
-            let tint = life::standing::tint(standing.reputation);
             let line = life::text::standing(locale, standing.reputation, standing.notoriety);
-            self.text_color = tint;
-            self.bar_color = tint;
             self.standing = Some((line, tint));
         }
         self
@@ -321,9 +331,10 @@ pub(super) fn update(
             .then_with(|| a.dist_sq.total_cmp(&b.dist_sq))
     });
     picks.truncate(PLATES);
+    let palette = frame.nameplate_palette();
     let shown: Vec<Candidate<'_>> = picks
         .iter()
-        .map(|pick| Candidate::new(pick, locale))
+        .map(|pick| Candidate::new(pick, locale, &palette))
         .collect();
 
     for (plate, mut node, children) in &mut plates {

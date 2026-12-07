@@ -51,8 +51,8 @@ pub use movement::{
 };
 pub use player_identity::{PlayerIdentity, PlayerIdentityError, suggest_player_id};
 pub use region::{
-    AGGRESSION_TICKS, BANDIT_CAP_TICKS, BANDIT_KILL_TICKS, BANDIT_TICKS, INITIATOR_TAG_TICKS,
-    OUTSIDER_TICKS, Reputation, Standing,
+    AGGRESSION_TICKS, BANDIT_CAP_TICKS, BANDIT_KILL_TICKS, BANDIT_TICKS, FUGITIVE_TICKS,
+    INITIATOR_TAG_TICKS, OUTSIDER_TICKS, Reputation, Standing, VIGILANTE_TICKS,
 };
 pub use region::{
     ArmedWeapon, CharacterReservation, EncounterEvent, LoadoutCommand, MAX_ARMED,

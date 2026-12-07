@@ -185,6 +185,9 @@ pub struct Welcome {
     pub character_id: u64,
     pub wallet_balance: u64,
     pub wallet_revision: u64,
+    /// ADR-0063 (wire 1.31): server-defined sRGB nameplate colors indexed by
+    /// Reputation wire code (0 Citizen, 1 Vigilante, 2 Outsider, 3 Fugitive, 4 Bandit).
+    pub nameplate_colors: crate::NameplatePalette,
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
@@ -690,10 +693,9 @@ impl EntityRow {
         {
             return Err(WireError::InvalidOrdinal);
         }
-        let notoriety = (self.standing >> crate::STANDING_NOTORIETY_SHIFT) & 0b111;
-        let reputation = self.standing & crate::STANDING_REPUTATION_MASK;
-        // ADR-0057 (wire 1.29): bits 6..7 encode the 2-bit mount cargo visual tier (0..=3).
-        if reputation > 2 || notoriety > 4 || (notoriety > 0) != (reputation == 2) {
+        // ADR-0063 (wire 1.31): bits 0..=4 carry compact status 0..=7, bit 5 initiator,
+        // bits 6..=7 mount cargo visual tier (ADR-0057).
+        if crate::decode_standing_status(self.standing).is_none() {
             return Err(WireError::InvalidOrdinal);
         }
         if !(1..=MAX_HP).contains(&self.max_hp)

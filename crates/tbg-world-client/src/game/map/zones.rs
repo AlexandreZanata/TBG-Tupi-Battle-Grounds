@@ -115,8 +115,8 @@ impl ZoneClass {
             (Self::City, false) => "EXPLORER CITY",
             (Self::Sanctuary, true) => "SANTUÁRIO SEGURO",
             (Self::Sanctuary, false) => "SAFE SANCTUARY",
-            (Self::Frontier, true) => "FRONTEIRA",
-            (Self::Frontier, false) => "FRONTIER",
+            (Self::Frontier, true) => "ÁREA MISTA",
+            (Self::Frontier, false) => "MIXED AREA",
             (Self::Lawless, true) => "TERRAS SEM LEI",
             (Self::Lawless, false) => "LAWLESS LANDS",
         }
@@ -124,12 +124,12 @@ impl ZoneClass {
 
     const fn subtitle(self, pt: bool) -> &'static str {
         match (self, pt) {
-            (Self::City, true) => "Zona Verde · Área segura · Sem PvP",
-            (Self::City, false) => "Green Zone · Safe haven · No PvP",
-            (Self::Sanctuary, true) => "Zona Verde · Chegada protegida",
-            (Self::Sanctuary, false) => "Green Zone · Protected arrival sanctuary",
-            (Self::Frontier, true) => "Zona Amarela · PvP parcial · 25% recursos",
-            (Self::Frontier, false) => "Yellow Zone · Partial PvP · 25% resources",
+            (Self::City, true) => "Zona Segura · Sem PvP",
+            (Self::City, false) => "Safe Zone · No PvP",
+            (Self::Sanctuary, true) => "Zona Segura · Chegada protegida",
+            (Self::Sanctuary, false) => "Safe Zone · Protected arrival",
+            (Self::Frontier, true) => "Zona Amarela · PvP com lei · 25% recursos",
+            (Self::Frontier, false) => "Yellow Zone · Lawful PvP · 25% resources",
             (Self::Lawless, true) => "Zona Vermelha · PvP livre · Saque total",
             (Self::Lawless, false) => "Red Zone · Free PvP · Full resource loot",
         }

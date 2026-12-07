@@ -61,7 +61,9 @@ pub(super) fn changes(
         let rep = standing::reputation(after.record.reputation);
         let (line, tone) = match rep {
             Reputation::Citizen => (tr(l, "Você voltou a ser", "You are again a"), Tone::Good),
+            Reputation::Vigilante => (tr(l, "Você agora é", "You are now a"), Tone::Good),
             Reputation::Outsider => (tr(l, "Você agora é", "You are now an"), Tone::Warn),
+            Reputation::Fugitive => (tr(l, "Você agora é", "You are now a"), Tone::Bad),
             Reputation::Bandit => (tr(l, "Você agora é", "You are now a"), Tone::Bad),
         };
         let name = text::standing(l, rep, after.record.notoriety);
@@ -170,8 +172,13 @@ mod tests {
         let lines = changes(l, &game, &before, &healed);
         assert_eq!(lines.len(), 1);
         assert!(lines[0].0.starts_with("+45"), "{}", lines[0].0);
-        // A blow is no heal, a push is no heal.
-        let hurt = view(LifeResult::Ready, 70, (0, true), 1);
+        // A blow is no heal, a push is no heal (wire 1.31: 2 = Outsider).
+        let hurt = view(
+            LifeResult::Ready,
+            70,
+            (0, true),
+            Reputation::Outsider.wire_code(),
+        );
         let lines = changes(l, &game, &before, &hurt);
         assert!(lines[0].0.starts_with("Sua montaria caiu!"));
         assert_eq!(lines[1], ("Você agora é Forasteiro".to_owned(), Tone::Warn));

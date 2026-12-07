@@ -12,7 +12,9 @@ use crate::game::{
 pub(in crate::game) fn reputation(l: Locale, reputation: Reputation) -> &'static str {
     match reputation {
         Reputation::Citizen => tr(l, "Cidadão", "Citizen"),
+        Reputation::Vigilante => tr(l, "Justiceiro", "Vigilante"),
         Reputation::Outsider => tr(l, "Forasteiro", "Outsider"),
+        Reputation::Fugitive => tr(l, "Foragido", "Fugitive"),
         Reputation::Bandit => tr(l, "Bandido", "Bandit"),
     }
 }
@@ -139,13 +141,18 @@ pub(in crate::game) fn refusal(l: Locale, code: Option<ResultCode>) -> &'static 
     }
 }
 
-/// Why a counter turned the explorer away (ADR-0041 §8).
+/// Why a counter turned the explorer away (ADR-0041 §8, ADR-0063).
 pub(in crate::game) fn barred(l: Locale, rep: Reputation) -> &'static str {
     match rep {
         Reputation::Bandit => tr(
             l,
             "Serviço indisponível para Bandidos",
             "Service unavailable to Bandits",
+        ),
+        Reputation::Fugitive => tr(
+            l,
+            "Serviço indisponível para Foragidos",
+            "Service unavailable to Fugitives",
         ),
         _ => tr(
             l,

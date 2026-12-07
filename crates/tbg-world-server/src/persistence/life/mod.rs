@@ -89,14 +89,18 @@ pub(crate) const HEALING_COOLDOWN_S: i32 = 30;
 fn reputation_key(r: Reputation) -> &'static str {
     match r {
         Reputation::Citizen => "citizen",
+        Reputation::Vigilante => "vigilante",
         Reputation::Outsider => "outsider",
+        Reputation::Fugitive => "fugitive",
         Reputation::Bandit => "bandit",
     }
 }
 
-fn reputation_of(key: &str) -> Reputation {
+pub(super) fn reputation_of(key: &str) -> Reputation {
     match key {
+        "vigilante" => Reputation::Vigilante,
         "outsider" => Reputation::Outsider,
+        "fugitive" => Reputation::Fugitive,
         "bandit" => Reputation::Bandit,
         _ => Reputation::Citizen,
     }

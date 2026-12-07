@@ -784,7 +784,7 @@ fn send_board(
                 .take(tbg_world_protocol::MAX_WANTED_NAME)
                 .collect(),
             notoriety: tbg_world_core::Standing {
-                reputation: Reputation::Bandit,
+                reputation: b.reputation,
                 streak_kills: b.streak_kills,
                 ..Default::default()
             }

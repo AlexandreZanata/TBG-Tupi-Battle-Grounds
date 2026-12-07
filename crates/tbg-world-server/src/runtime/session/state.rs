@@ -112,6 +112,7 @@ impl SessionState {
                 character_id: binding.character().get(),
                 wallet_balance: wallet.balance,
                 wallet_revision: wallet.revision,
+                nameplate_colors: tbg_world_core::Reputation::DEFAULT_NAMEPLATE_RGB,
             },
             begin: state.begin(tick),
             reliable: reliable_rx,

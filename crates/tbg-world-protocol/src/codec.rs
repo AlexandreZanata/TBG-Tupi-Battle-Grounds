@@ -41,7 +41,10 @@ pub const VERSION_MAJOR: u8 = 1;
 /// clans and bilateral alliances, parties, AOI/clan/party chat, physical PvP loot bags,
 /// and 2-bit visual cargo tier packed into `EntityRow.standing` bits 6..7 (ADR-0057).
 /// 1.30 adds the Sprint intention and the snapshot's own stamina reading (ADR-0062).
-pub const VERSION_MINOR: u8 = 30;
+/// 1.31 completes the five justice statuses in compact 5-bit `EntityRow.standing` codes,
+/// adds server-defined `Welcome.nameplate_colors`, expands `Record.reputation` to 0..=4,
+/// and lists Fugitives (`notoriety = 0`) on `WantedView` (ADR-0063).
+pub const VERSION_MINOR: u8 = 31;
 pub const HEADER_LEN: usize = 8;
 pub const MAX_CLIENT_FRAME: usize = 512;
 pub const MAX_CONTROL_FRAME: usize = 1024;

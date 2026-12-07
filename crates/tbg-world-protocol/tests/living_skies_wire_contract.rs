@@ -51,7 +51,7 @@ fn sample() -> ClimateSync {
 
 #[test]
 fn climate_sync_has_exact_bytes_and_rejects_legacy_or_client_direction() {
-    let frame = fixtures::section(include_str!("fixtures/v1_30.hex"), "climate_sync");
+    let frame = fixtures::section(include_str!("fixtures/v1_31.hex"), "climate_sync");
     let message = ServerMsg::ClimateSync(sample());
     assert_eq!(frame.len() - HEADER_LEN, 66);
     assert_eq!(encode_server(&message).unwrap(), frame);
@@ -70,7 +70,10 @@ fn climate_sync_has_exact_bytes_and_rejects_legacy_or_client_direction() {
     old_hello[5] = 20;
     assert_eq!(decode_hello(&old_hello, &[0; 32]), Err(WireError::Version));
     assert!(matches!(
-        decode_server(&fixtures::inherited("welcome_min")),
+        decode_server(&fixtures::section(
+            include_str!("fixtures/v1_31.hex"),
+            "welcome_min"
+        )),
         Ok(ServerMsg::Welcome(_))
     ));
 

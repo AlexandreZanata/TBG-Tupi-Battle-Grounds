@@ -22,7 +22,7 @@ fn fixture(name: &str) -> Vec<u8> {
         name,
         "welcome_min" | "welcome_max" | "snapshot_min" | "snapshot_max"
     ) {
-        return fixtures::section(include_str!("fixtures/v1_30.hex"), name);
+        return fixtures::section(include_str!("fixtures/v1_31.hex"), name);
     }
     let mut bytes = legacy_fixture(name);
     assert_eq!(&bytes[..6], b"TBGO\x01\x00", "{name}");
@@ -205,8 +205,9 @@ fn server_opcodes_match_exact_v1_fixtures_including_a_full_extreme_view() {
                 character_id: 1,
                 wallet_balance: 0,
                 wallet_revision: 1,
+                nameplate_colors: tbg_world_core::Reputation::DEFAULT_NAMEPLATE_RGB,
             }),
-            13,
+            28,
         ),
         (
             "welcome_max",
@@ -216,8 +217,9 @@ fn server_opcodes_match_exact_v1_fixtures_including_a_full_extreme_view() {
                 character_id: u64::MAX,
                 wallet_balance: i64::MAX as u64,
                 wallet_revision: i64::MAX as u64,
+                nameplate_colors: [[255, 255, 255]; 5],
             }),
-            56,
+            71,
         ),
         (
             "region_begin_min",

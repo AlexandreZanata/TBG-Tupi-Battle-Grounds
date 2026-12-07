@@ -245,6 +245,8 @@ pub(super) struct GameFrame {
     /// the last page of the wanted board.
     pub life: Option<std::sync::Arc<tbg_world_protocol::LifeView>>,
     pub wanted: Option<std::sync::Arc<tbg_world_protocol::WantedView>>,
+    /// ADR-0063: server-defined sRGB nameplate colors per status delivered in `Welcome`.
+    pub nameplate_colors: Option<tbg_world_protocol::NameplatePalette>,
     pub inventory: Option<tbg_world_protocol::InventoryView>,
     pub drops: Vec<tbg_world_protocol::GroundDrop>,
     pub wallet_balance: Option<u64>,
@@ -269,6 +271,11 @@ pub(super) struct GameFrame {
 }
 
 impl GameFrame {
+    pub(in crate::game) fn nameplate_palette(&self) -> tbg_world_protocol::NameplatePalette {
+        self.nameplate_colors
+            .unwrap_or(tbg_world_core::Reputation::DEFAULT_NAMEPLATE_RGB)
+    }
+
     fn public_identity(
         &self,
         entity: &RenderEntity,

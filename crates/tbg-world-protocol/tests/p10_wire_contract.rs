@@ -8,7 +8,7 @@ use tbg_world_protocol::{
 mod fixtures;
 
 fn fixture(name: &str) -> Vec<u8> {
-    fixtures::section(include_str!("fixtures/v1_30.hex"), name)
+    fixtures::section(include_str!("fixtures/v1_31.hex"), name)
 }
 
 fn reward(region_run: [u8; 16], spawn_ordinal: u64, phase: RewardPhase) -> ServerMsg {
@@ -138,7 +138,8 @@ fn welcome_and_snapshot_reject_impossible_wallet_and_public_health() {
     );
 
     let mut bytes = fixture("welcome_min");
-    *bytes.last_mut().unwrap() = 0;
+    let wallet_rev_index = bytes.len() - 16;
+    bytes[wallet_rev_index] = 0;
     assert_eq!(decode_server(&bytes), Err(WireError::InvalidEconomy));
     let welcome = ServerMsg::Welcome(Welcome {
         session_generation: 1,
@@ -146,6 +147,7 @@ fn welcome_and_snapshot_reject_impossible_wallet_and_public_health() {
         character_id: 1,
         wallet_balance: (i64::MAX as u64) + 1,
         wallet_revision: 1,
+        nameplate_colors: tbg_world_core::Reputation::DEFAULT_NAMEPLATE_RGB,
     });
     assert_eq!(encode_server(&welcome), Err(WireError::InvalidEconomy));
 }
