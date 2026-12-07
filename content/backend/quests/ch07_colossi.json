@@ -1,0 +1,880 @@
+{
+  "quests": [
+    {
+      "id": "ch07_q01_giants_tale",
+      "category": "main",
+      "chapter": "ch07_colossi",
+      "order": 1,
+      "title": {
+        "pt_br": "A Lenda dos Gigantes",
+        "en_us": "The Legend of the Giants"
+      },
+      "summary": {
+        "pt_br": "Luzia guarda as lendas dos colossos. Volte à Clareira dos Titãs e conte a ela o que viu.",
+        "en_us": "Luzia keeps the legends of the colossi. Return to the Titans' Clearing and tell her what you saw."
+      },
+      "giver": "resident-ancestral-museum",
+      "turn_in": "resident-ancestral-museum",
+      "region": "outer-forest",
+      "difficulty": "normal",
+      "recommended_level": 12,
+      "risk": "wild",
+      "requires": [
+        "ch06_q15_frontier_justice"
+      ],
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Revisite a clareira",
+            "en_us": "Revisit the clearing"
+          },
+          "objectives": [
+            {
+              "id": "o_titan",
+              "kind": "reach_location",
+              "target": "titan-clearing",
+              "count": 1,
+              "text": {
+                "pt_br": "Volte à Clareira dos Titãs",
+                "en_us": "Return to the Titans' Clearing"
+              },
+              "region": "outer-forest",
+              "waypoint": {
+                "region": "outer-forest",
+                "at": {
+                  "place": "titan-clearing"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "s2",
+          "mode": "all",
+          "title": {
+            "pt_br": "Converse com Luzia",
+            "en_us": "Talk to Luzia"
+          },
+          "objectives": [
+            {
+              "id": "o_luzia",
+              "kind": "interact_with_npc",
+              "target": "resident-ancestral-museum",
+              "count": 1,
+              "text": {
+                "pt_br": "Conte a Luzia o que viu",
+                "en_us": "Tell Luzia what you saw"
+              },
+              "waypoint": {
+                "region": "capital",
+                "at": {
+                  "npc": "resident-ancestral-museum"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Os colossos são o maior mistério da fronteira. Você já viu um deles, não viu?",
+          "en_us": "The colossi are the frontier's greatest mystery. You have seen one already, haven't you?"
+        },
+        "active": {
+          "pt_br": "Volte à clareira, observe o brontossauro e me conte tudo.",
+          "en_us": "Go back to the clearing, watch the brontosaurus and tell me everything."
+        },
+        "ready": {
+          "pt_br": "Um brontossauro ancestral e tiranos nas Terras Altas e no gelo... Preciso de alguém preparado.",
+          "en_us": "An ancestral brontosaurus, and tyrants in the Highlands and on the ice... I need someone prepared."
+        },
+        "done": {
+          "pt_br": "Antes de enfrentar um colosso, prepare-se como nunca.",
+          "en_us": "Before facing a colossus, prepare like never before."
+        }
+      },
+      "rewards": {
+        "coins": 60,
+        "trust": [
+          {
+            "npc": "resident-ancestral-museum",
+            "points": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": "ch07_q02_colossus_armor",
+      "category": "main",
+      "chapter": "ch07_colossi",
+      "order": 2,
+      "title": {
+        "pt_br": "Armadura de Colosso",
+        "en_us": "Colossus Armour"
+      },
+      "summary": {
+        "pt_br": "Ubiratã forja braçadeiras de osteodermo capazes de aguentar o golpe de um gigante.",
+        "en_us": "Ubiratã forges osteoderm bracers able to take a giant's blow."
+      },
+      "giver": "resident-ancestral-armory",
+      "turn_in": "resident-ancestral-armory",
+      "region": "capital",
+      "difficulty": "hard",
+      "recommended_level": 12,
+      "risk": "safe",
+      "requires": [
+        "ch07_q01_giants_tale"
+      ],
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Forje e vista",
+            "en_us": "Forge and wear"
+          },
+          "objectives": [
+            {
+              "id": "o_craft",
+              "kind": "craft_item",
+              "target": "colossus_bracers",
+              "count": 1,
+              "text": {
+                "pt_br": "Fabrique braçadeiras de colosso na Armaria Ancestral",
+                "en_us": "Craft colossus bracers at the Ancestral Armoury"
+              },
+              "region": "capital",
+              "waypoint": {
+                "region": "capital",
+                "at": {
+                  "npc": "resident-ancestral-armory"
+                }
+              }
+            },
+            {
+              "id": "o_equip",
+              "kind": "equip_item",
+              "target": "colossus_bracers",
+              "count": 1,
+              "text": {
+                "pt_br": "Vista as braçadeiras de colosso",
+                "en_us": "Put on the colossus bracers"
+              },
+              "retroactive": true,
+              "waypoint": {
+                "region": "capital",
+                "at": {
+                  "npc": "resident-ancestral-armory"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Lembra que pedi osteodermos? Chegou a hora.",
+          "en_us": "Remember I asked for osteoderms? The time has come."
+        },
+        "active": {
+          "pt_br": "Dois osteodermos e um couro reforçado. Jakapils e estegouros têm o que você precisa.",
+          "en_us": "Two osteoderms and one reinforced leather. Jakapils and stegouros have what you need."
+        },
+        "ready": {
+          "pt_br": "Agora sim. Um colosso vai sentir que bateu em pedra.",
+          "en_us": "Now that is armour. A colossus will feel it hit stone."
+        },
+        "done": {
+          "pt_br": "Há mais peças da linha do colosso, quando quiser.",
+          "en_us": "There are more colossus pieces whenever you want them."
+        }
+      },
+      "rewards": {
+        "coins": 150,
+        "trust": [
+          {
+            "npc": "resident-ancestral-armory",
+            "points": 10
+          }
+        ]
+      }
+    },
+    {
+      "id": "ch07_q03_field_remedies",
+      "category": "main",
+      "chapter": "ch07_colossi",
+      "order": 3,
+      "title": {
+        "pt_br": "Remédios de Campanha",
+        "en_us": "Field Remedies"
+      },
+      "summary": {
+        "pt_br": "Alda prepara bálsamos para as montarias que vão enfrentar gigantes. Faça dois.",
+        "en_us": "Alda prepares balms for mounts that will face giants. Make two."
+      },
+      "giver": "resident-frontier-apothecary",
+      "turn_in": "resident-frontier-apothecary",
+      "region": "capital",
+      "difficulty": "normal",
+      "recommended_level": 12,
+      "risk": "safe",
+      "requires": [
+        "ch07_q01_giants_tale"
+      ],
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Prepare os bálsamos",
+            "en_us": "Prepare the balms"
+          },
+          "objectives": [
+            {
+              "id": "o_balm",
+              "kind": "craft_item",
+              "target": "mount_healing_balm",
+              "count": 2,
+              "text": {
+                "pt_br": "Prepare dois bálsamos de montaria na Botica",
+                "en_us": "Prepare two mount balms at the Apothecary"
+              },
+              "region": "capital",
+              "waypoint": {
+                "region": "capital",
+                "at": {
+                  "npc": "resident-frontier-apothecary"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Um colosso derruba montaria com uma pisada. Sem bálsamo, nem pense em ir.",
+          "en_us": "A colossus floors a mount with one stomp. Without balm, do not even think of going."
+        },
+        "active": {
+          "pt_br": "Três ervas e duas fibras por bálsamo.",
+          "en_us": "Three herbs and two fibres per balm."
+        },
+        "ready": {
+          "pt_br": "Dois bálsamos prontos. Use no meio da luta, não depois.",
+          "en_us": "Two balms ready. Use them during the fight, not after."
+        },
+        "done": {
+          "pt_br": "Volte inteiro. É o único pagamento que eu quero.",
+          "en_us": "Come back in one piece. That is all the payment I want."
+        }
+      },
+      "rewards": {
+        "coins": 80,
+        "trust": [
+          {
+            "npc": "resident-frontier-apothecary",
+            "points": 10
+          }
+        ]
+      }
+    },
+    {
+      "id": "ch07_q04_sharpened_arsenal",
+      "category": "main",
+      "chapter": "ch07_colossi",
+      "order": 4,
+      "title": {
+        "pt_br": "Arsenal Afiado",
+        "en_us": "A Sharpened Arsenal"
+      },
+      "summary": {
+        "pt_br": "Gael avisa: contra um colosso, só arma aprimorada faz diferença.",
+        "en_us": "Gael warns: against a colossus, only an upgraded weapon makes a difference."
+      },
+      "giver": "resident-weapon-workshop",
+      "turn_in": "resident-weapon-workshop",
+      "region": "capital",
+      "difficulty": "normal",
+      "recommended_level": 12,
+      "risk": "safe",
+      "requires": [
+        "ch07_q01_giants_tale"
+      ],
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Aprimore o arsenal",
+            "en_us": "Upgrade the arsenal"
+          },
+          "objectives": [
+            {
+              "id": "o_up",
+              "kind": "upgrade_item",
+              "target": "*",
+              "count": 2,
+              "text": {
+                "pt_br": "Faça dois aprimoramentos em armas ou equipamentos",
+                "en_us": "Make two upgrades to weapons or gear"
+              },
+              "region": "capital",
+              "waypoint": {
+                "region": "capital",
+                "at": {
+                  "npc": "resident-weapon-workshop"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Couro de tirano é grosso. Precisa de mais força em cada disparo.",
+          "en_us": "A tyrant's hide is thick. You need more force behind every shot."
+        },
+        "active": {
+          "pt_br": "Dois aprimoramentos. Na sua arma principal, de preferência.",
+          "en_us": "Two upgrades. On your main weapon, preferably."
+        },
+        "ready": {
+          "pt_br": "Isso vai doer em qualquer gigante.",
+          "en_us": "That will hurt any giant."
+        },
+        "done": {
+          "pt_br": "Leve munição e paciência.",
+          "en_us": "Bring ammunition and patience."
+        }
+      },
+      "rewards": {
+        "coins": 90,
+        "trust": [
+          {
+            "npc": "resident-weapon-workshop",
+            "points": 10
+          }
+        ]
+      }
+    },
+    {
+      "id": "ch07_q05_ancestral_toxodon",
+      "category": "main",
+      "chapter": "ch07_colossi",
+      "order": 5,
+      "title": {
+        "pt_br": "O Toxodonte Ancestral",
+        "en_us": "The Ancestral Toxodon"
+      },
+      "summary": {
+        "pt_br": "Para treinar contra gigantes, enfrente um toxodonte ancestral e traga a relíquia que ele guarda.",
+        "en_us": "To train against giants, face an ancestral toxodon and bring back the relic it carries."
+      },
+      "giver": "resident-ancestral-museum",
+      "turn_in": "resident-ancestral-museum",
+      "region": "outer-forest",
+      "difficulty": "hard",
+      "recommended_level": 12,
+      "risk": "wild",
+      "requires": [
+        "ch07_q01_giants_tale"
+      ],
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Enfrente o ancestral",
+            "en_us": "Face the ancestral"
+          },
+          "objectives": [
+            {
+              "id": "o_alpha",
+              "kind": "kill_alpha",
+              "target": "toxodon_ancestral",
+              "count": 1,
+              "text": {
+                "pt_br": "Derrote um toxodonte ancestral na Floresta Exterior",
+                "en_us": "Defeat an ancestral toxodon in the Outer Forest"
+              },
+              "region": "outer-forest",
+              "waypoint": {
+                "region": "outer-forest",
+                "at": {
+                  "territory": "toxodon-wallow"
+                }
+              }
+            },
+            {
+              "id": "o_relic",
+              "kind": "collect_item",
+              "target": "ancestral_relic",
+              "count": 1,
+              "text": {
+                "pt_br": "Recolha a relíquia ancestral que ele deixa",
+                "en_us": "Pick up the ancestral relic it leaves behind"
+              },
+              "waypoint": {
+                "region": "outer-forest",
+                "at": {
+                  "territory": "toxodon-wallow"
+                }
+              },
+              "guaranteed_drop_from": "toxodon_ancestral"
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Os ancestrais carregam relíquias de eras passadas. Preciso de uma para o museu.",
+          "en_us": "The ancestral beasts carry relics from past ages. I need one for the museum."
+        },
+        "active": {
+          "pt_br": "O toxodonte ancestral aparece no lamaçal. A relíquia cai com ele, garanto.",
+          "en_us": "The ancestral toxodon appears at the wallow. The relic drops with it, I promise."
+        },
+        "ready": {
+          "pt_br": "Guarde bem essa relíquia. Ela vai fechar a nossa história.",
+          "en_us": "Keep that relic safe. It will close our story."
+        },
+        "done": {
+          "pt_br": "Agora você está pronto para o brontossauro.",
+          "en_us": "Now you are ready for the brontosaurus."
+        }
+      },
+      "rewards": {
+        "coins": 200,
+        "trust": [
+          {
+            "npc": "resident-ancestral-museum",
+            "points": 10
+          }
+        ]
+      }
+    },
+    {
+      "id": "ch07_q06_titan_of_the_clearing",
+      "category": "main",
+      "chapter": "ch07_colossi",
+      "order": 6,
+      "title": {
+        "pt_br": "O Titã da Clareira",
+        "en_us": "The Titan of the Clearing"
+      },
+      "summary": {
+        "pt_br": "Enfrente o brontossauro ancestral da Clareira dos Titãs. Ele é defensivo: só ataca quem o provoca.",
+        "en_us": "Face the ancestral brontosaurus of the Titans' Clearing. It is defensive: it only attacks those who provoke it."
+      },
+      "giver": "resident-ancestral-museum",
+      "turn_in": "resident-ancestral-museum",
+      "region": "outer-forest",
+      "difficulty": "elite",
+      "recommended_level": 13,
+      "risk": "wild",
+      "requires": [
+        "ch07_q02_colossus_armor",
+        "ch07_q03_field_remedies",
+        "ch07_q05_ancestral_toxodon"
+      ],
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Enfrente o titã",
+            "en_us": "Face the titan"
+          },
+          "objectives": [
+            {
+              "id": "o_bronto",
+              "kind": "kill_creature",
+              "target": "ancestral_brontosaurus",
+              "count": 1,
+              "text": {
+                "pt_br": "Derrote o brontossauro ancestral",
+                "en_us": "Defeat the ancestral brontosaurus"
+              },
+              "region": "outer-forest",
+              "waypoint": {
+                "region": "outer-forest",
+                "at": {
+                  "territory": "titan-clearing"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Ele é o maior ser vivo da fronteira. Lute com respeito.",
+          "en_us": "It is the largest living thing on the frontier. Fight with respect."
+        },
+        "active": {
+          "pt_br": "Fique longe da cauda e das patas. Ataque, recue, cure-se, repita.",
+          "en_us": "Keep clear of the tail and the feet. Strike, fall back, heal, repeat."
+        },
+        "ready": {
+          "pt_br": "Você derrubou o titã... A floresta inteira ficou em silêncio.",
+          "en_us": "You brought down the titan... The whole forest fell silent."
+        },
+        "done": {
+          "pt_br": "Ele volta com o tempo. Os colossos sempre voltam.",
+          "en_us": "It returns in time. The colossi always return."
+        }
+      },
+      "rewards": {
+        "coins": 400,
+        "trust": [
+          {
+            "npc": "resident-ancestral-museum",
+            "points": 10
+          }
+        ]
+      }
+    },
+    {
+      "id": "ch07_q07_escarpment_watch",
+      "category": "main",
+      "chapter": "ch07_colossi",
+      "order": 7,
+      "title": {
+        "pt_br": "A Escarpa dos Fósseis",
+        "en_us": "The Fossil Escarpment"
+      },
+      "summary": {
+        "pt_br": "Celina quer o caminho até a escarpa onde dorme o tirano das Terras Altas.",
+        "en_us": "Celina wants the route to the escarpment where the Highlands tyrant sleeps."
+      },
+      "giver": "resident-expedition-center",
+      "turn_in": "resident-expedition-center",
+      "region": "ancient-highlands",
+      "difficulty": "hard",
+      "recommended_level": 13,
+      "risk": "lawless",
+      "requires": [
+        "ch07_q04_sharpened_arsenal"
+      ],
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Observe o tirano",
+            "en_us": "Watch the tyrant"
+          },
+          "objectives": [
+            {
+              "id": "o_watch",
+              "kind": "reach_location",
+              "target": "fossil-watch",
+              "count": 1,
+              "text": {
+                "pt_br": "Passe pelo Mirante dos Fósseis",
+                "en_us": "Pass by the Fossil Watch"
+              },
+              "region": "ancient-highlands",
+              "waypoint": {
+                "region": "ancient-highlands",
+                "at": {
+                  "place": "fossil-watch"
+                }
+              }
+            },
+            {
+              "id": "o_escarp",
+              "kind": "reach_location",
+              "target": "fossil-escarpment",
+              "count": 1,
+              "text": {
+                "pt_br": "Chegue à Escarpa dos Fósseis sem ser visto",
+                "en_us": "Reach the Fossil Escarpment unseen"
+              },
+              "region": "ancient-highlands",
+              "waypoint": {
+                "region": "ancient-highlands",
+                "at": {
+                  "place": "fossil-escarpment"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "O tirano das Terras Altas é territorial. Ataca qualquer um que pise na escarpa.",
+          "en_us": "The Highlands tyrant is territorial. It attacks anyone who sets foot on the escarpment."
+        },
+        "active": {
+          "pt_br": "Tudo ali é zona vermelha. Observe, marque o caminho e volte.",
+          "en_us": "It is all red zone there. Watch, mark the route and come back."
+        },
+        "ready": {
+          "pt_br": "Agora sabemos onde ele caça e por onde atacar.",
+          "en_us": "Now we know where it hunts and how to approach."
+        },
+        "done": {
+          "pt_br": "Junte aliados. Ninguém vence um tirano sozinho por acaso.",
+          "en_us": "Gather allies. Nobody beats a tyrant alone by chance."
+        }
+      },
+      "rewards": {
+        "coins": 150,
+        "trust": [
+          {
+            "npc": "resident-expedition-center",
+            "points": 10
+          }
+        ]
+      }
+    },
+    {
+      "id": "ch07_q08_highland_tyrant",
+      "category": "main",
+      "chapter": "ch07_colossi",
+      "order": 8,
+      "title": {
+        "pt_br": "O Tirano das Terras Altas",
+        "en_us": "The Highland Tyrant"
+      },
+      "summary": {
+        "pt_br": "Derrote o tiranossauro da Escarpa dos Fósseis, nas Terras Altas.",
+        "en_us": "Defeat the tyrannosaurus of the Fossil Escarpment in the Highlands."
+      },
+      "giver": "resident-ancestral-museum",
+      "turn_in": "resident-ancestral-museum",
+      "region": "ancient-highlands",
+      "difficulty": "legendary",
+      "recommended_level": 14,
+      "risk": "lawless",
+      "requires": [
+        "ch07_q06_titan_of_the_clearing",
+        "ch07_q07_escarpment_watch"
+      ],
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Derrote o tirano",
+            "en_us": "Defeat the tyrant"
+          },
+          "objectives": [
+            {
+              "id": "o_rex",
+              "kind": "kill_creature",
+              "target": "tyrannosaurus_rex",
+              "count": 1,
+              "text": {
+                "pt_br": "Derrote o tiranossauro das Terras Altas",
+                "en_us": "Defeat the Highlands tyrannosaurus"
+              },
+              "region": "ancient-highlands",
+              "waypoint": {
+                "region": "ancient-highlands",
+                "at": {
+                  "territory": "fossil-escarpment"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "É ele ou você. Não há meio-termo com um tiranossauro.",
+          "en_us": "It is you or it. There is no middle ground with a tyrannosaurus."
+        },
+        "active": {
+          "pt_br": "Ele morde, pisa e gira a cauda. Nunca fique na frente dele.",
+          "en_us": "It bites, stomps and sweeps its tail. Never stand in front of it."
+        },
+        "ready": {
+          "pt_br": "O tirano caiu! Seu nome vai para o museu.",
+          "en_us": "The tyrant has fallen! Your name goes into the museum."
+        },
+        "done": {
+          "pt_br": "Dizem que o do gelo é ainda maior.",
+          "en_us": "They say the one on the ice is even bigger."
+        }
+      },
+      "rewards": {
+        "coins": 600,
+        "trust": [
+          {
+            "npc": "resident-ancestral-museum",
+            "points": 10
+          },
+          {
+            "npc": "resident-expedition-center",
+            "points": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": "ch07_q09_frost_tyrant",
+      "category": "main",
+      "chapter": "ch07_colossi",
+      "order": 9,
+      "title": {
+        "pt_br": "O Tirano do Gelo",
+        "en_us": "The Frost Tyrant"
+      },
+      "summary": {
+        "pt_br": "No Deserto Congelado vive o maior tiranossauro já visto, na Coroa do Gelo.",
+        "en_us": "In the Frostbite Wastes lives the largest tyrannosaurus ever seen, at the Frost Crown."
+      },
+      "giver": "resident-ancestral-museum",
+      "turn_in": "resident-ancestral-museum",
+      "region": "frozen-desert",
+      "difficulty": "legendary",
+      "recommended_level": 15,
+      "risk": "lawless",
+      "requires": [
+        "ch07_q08_highland_tyrant"
+      ],
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Derrote o tirano do gelo",
+            "en_us": "Defeat the frost tyrant"
+          },
+          "objectives": [
+            {
+              "id": "o_rex",
+              "kind": "kill_creature",
+              "target": "tyrannosaurus_rex",
+              "count": 1,
+              "text": {
+                "pt_br": "Derrote o tiranossauro da Coroa do Gelo",
+                "en_us": "Defeat the tyrannosaurus of the Frost Crown"
+              },
+              "region": "frozen-desert",
+              "waypoint": {
+                "region": "frozen-desert",
+                "at": {
+                  "territory": "frozen-frost-crown"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "O tirano do gelo é mais forte que qualquer outro. Vá com o melhor que tiver.",
+          "en_us": "The frost tyrant is stronger than any other. Go with the best you have."
+        },
+        "active": {
+          "pt_br": "A Coroa do Gelo fica no sudeste do deserto. Megatérios andam com ele.",
+          "en_us": "The Frost Crown lies in the south-east of the wastes. Megatheria roam with it."
+        },
+        "ready": {
+          "pt_br": "Dois tiranos e um titã. Não há caçador como você na fronteira.",
+          "en_us": "Two tyrants and a titan. There is no hunter like you on the frontier."
+        },
+        "done": {
+          "pt_br": "Volte ao museu. A história precisa de um final.",
+          "en_us": "Come back to the museum. The story needs an ending."
+        }
+      },
+      "rewards": {
+        "coins": 700,
+        "trust": [
+          {
+            "npc": "resident-ancestral-museum",
+            "points": 10
+          }
+        ]
+      }
+    },
+    {
+      "id": "ch07_q10_colossus_hunter",
+      "category": "main",
+      "chapter": "ch07_colossi",
+      "order": 10,
+      "title": {
+        "pt_br": "Caçador de Colossos",
+        "en_us": "Colossus Hunter"
+      },
+      "summary": {
+        "pt_br": "Entregue a relíquia ancestral ao museu e feche a história dos colossos.",
+        "en_us": "Hand the ancestral relic to the museum and close the story of the colossi."
+      },
+      "giver": "resident-ancestral-museum",
+      "turn_in": "resident-ancestral-museum",
+      "region": "capital",
+      "difficulty": "legendary",
+      "recommended_level": 15,
+      "risk": "safe",
+      "requires": [
+        "ch07_q09_frost_tyrant"
+      ],
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Feche a história",
+            "en_us": "Close the story"
+          },
+          "objectives": [
+            {
+              "id": "o_relic",
+              "kind": "deliver_item",
+              "target": "ancestral_relic",
+              "count": 1,
+              "text": {
+                "pt_br": "Entregue a relíquia ancestral a Luzia",
+                "en_us": "Hand the ancestral relic to Luzia"
+              },
+              "waypoint": {
+                "region": "capital",
+                "at": {
+                  "npc": "resident-ancestral-museum"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "A relíquia que você trouxe tem as mesmas marcas das pegadas dos titãs.",
+          "en_us": "The relic you brought bears the same marks as the titans' tracks."
+        },
+        "active": {
+          "pt_br": "Traga a relíquia ao museu. Ela vai ficar ao lado do seu nome.",
+          "en_us": "Bring the relic to the museum. It will sit beside your name."
+        },
+        "ready": {
+          "pt_br": "Pronto. A sala dos colossos tem um herói.",
+          "en_us": "There. The colossus hall has a hero."
+        },
+        "done": {
+          "pt_br": "A fronteira é grande, e sempre haverá novas lendas.",
+          "en_us": "The frontier is vast, and there will always be new legends."
+        }
+      },
+      "rewards": {
+        "coins": 500,
+        "trust": [
+          {
+            "npc": "resident-ancestral-museum",
+            "points": 15
+          }
+        ],
+        "titles": [
+          "title_colossus_hunter"
+        ]
+      }
+    }
+  ]
+}

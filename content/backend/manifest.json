@@ -109,13 +109,63 @@
     },
     {
       "path": "quests/ch01_first_steps.json",
-      "bytes": 11182,
-      "sha256": "56584a2f84576479d0dc9584af67ae4b624e5fa0e5e99f478197525a2acee62b"
+      "bytes": 32484,
+      "sha256": "5da5703b95714856b9686229b1e23354d20d26d1e030eb521e343e05ba6e8604"
     },
     {
       "path": "quests/meta.json",
-      "bytes": 4613,
-      "sha256": "a8d6ef7db4bae3ab9d9ead67c59fe4dbec033303cc5e677c155b86973ba57860"
+      "bytes": 5887,
+      "sha256": "dcc4b5cce90fafbe8cb7f4d519260cd496df614557fd9c5db0511c7f8e25548c"
+    },
+    {
+      "path": "quests/ch02_explorer_city.json",
+      "bytes": 34494,
+      "sha256": "d5f95a79b2d1765ba52b579121c7fe76d4409b57110ec05f0c666616ba0aaa40"
+    },
+    {
+      "path": "quests/ch03_outer_forest.json",
+      "bytes": 24231,
+      "sha256": "ed12f4c8dfa039294c5a6800fe322510e5895ce265d21eaa0c3a2ce581721844"
+    },
+    {
+      "path": "quests/ch04_frontier_economy.json",
+      "bytes": 34939,
+      "sha256": "0d830bb43caddd37ff0fccda64c97cde7d9f541ebeedab93a151bcd907e98b78"
+    },
+    {
+      "path": "quests/ch05_frontier_atlas.json",
+      "bytes": 96747,
+      "sha256": "ae4261613f25cc7ca77bcd7e120ce8ebcdc29be7b38a3718670c77b95aa8c14a"
+    },
+    {
+      "path": "quests/ch06_lawless_frontier.json",
+      "bytes": 39953,
+      "sha256": "2a4932635d381faf8d73233294ff08a62e5bb912feff9a34506657930b7ec97f"
+    },
+    {
+      "path": "quests/ch07_colossi.json",
+      "bytes": 27848,
+      "sha256": "d3c1be9e04c0d4378dd6ec602bd525cfeb6219cfb1005989cdb420f8f0ef0ea3"
+    },
+    {
+      "path": "quests/contracts_daily.json",
+      "bytes": 32273,
+      "sha256": "200d4e3793202fa4b703767d5cf5c8fdce1af3d9e69ccb6880a97973aab06ed2"
+    },
+    {
+      "path": "quests/contracts_weekly.json",
+      "bytes": 20211,
+      "sha256": "b521c61eaa92f6ee5961beb6227315e21cddcb5b34a72ca364d3863d17d9cea7"
+    },
+    {
+      "path": "quests/side_city.json",
+      "bytes": 74707,
+      "sha256": "495267f88c50c33ce4f1a4475a73db4752edc58cb6aa90d9871f107491eba276"
+    },
+    {
+      "path": "quests/side_frontier.json",
+      "bytes": 47148,
+      "sha256": "9632e4297bcadd6a7e15bd672b7fd2bd516b9e31dad1938f1faea8843b67371f"
     }
   ]
 }
