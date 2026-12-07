@@ -1,4 +1,4 @@
-//! Chronicles cross-check against the world catalog (`ADR-0067` C-V21..C-V30): residents, places, spawns, risk and chapter chain.
+//! Chronicles cross-check against the world catalog (`ADR-0067` C-N01, C-R02, C-R03): residents, places, spawns, risk and chapter chain.
 //!
 //! The quest loader validates a catalog on its own; this façade adds the checks that need the
 //! world region documents, and runs from [`BackendCatalog::validate_against_world_and_assets`].

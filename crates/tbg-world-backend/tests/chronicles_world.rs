@@ -1,4 +1,4 @@
-//! Chronicles catalog against the world: shipped shape, economy and trust budgets, and the world cross-check's negative cases (`ADR-0067` C-V21..C-V30).
+//! Chronicles catalog against the world: shipped shape, economy and trust budgets, and the world cross-check's negative cases (`ADR-0067` C-N01, C-R02, C-R03).
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::PathBuf;
