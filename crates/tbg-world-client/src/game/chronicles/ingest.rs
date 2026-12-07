@@ -32,7 +32,14 @@ pub(super) fn ingest(
     *was_active = active;
     // The capture fixture stands in for the authority and enters its views through the very
     // path a server message takes, wallet balance included.
-    if let Some(mut demo) = demo.filter(|d| d.has_views()) {
+    if let Some(mut demo) = demo {
+        // The fixture alone describes the journal: a server's own views are dropped unread.
+        if session.bypass_change_detection().sync.has_chronicles() {
+            session.sync.drain_chronicles().for_each(drop);
+        }
+        if !demo.has_views() {
+            return;
+        }
         let now = session.clock.elapsed();
         for view in demo.take_views() {
             let _ = session
