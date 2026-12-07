@@ -24,6 +24,8 @@ pub struct WorldCrossValidationReport {
     pub world_species_verified: usize,
     pub world_weapons_verified: usize,
     pub asset_refs_verified: usize,
+    /// ADR-0067: Chronicles quests resolved against residents, places, spawns and risk tiers.
+    pub chronicle_quests_verified: usize,
 }
 
 #[derive(Deserialize)]
@@ -88,6 +90,8 @@ impl BackendCatalog {
     ///    `damage_hp == attack_bonus`, `range_cm`, `cooldown_ticks`, and `reload_ticks`.
     /// 5. Every non-placeholder backend `Weapon` defines positive ranged combat stats.
     /// 6. Every `visual_asset_id` exists in `assets/registry.json` (when passed).
+    /// 7. Every Chronicles quest resolves against world residents, places, spawns and risk
+    ///    tiers, and the chapter chain and contract caps hold (`ADR-0067`).
     pub fn validate_against_world_and_assets(
         &self,
         world_content_dir: &Path,
@@ -258,7 +262,17 @@ impl BackendCatalog {
             }
         }
 
-        // 5. Optional assets/registry.json visual_asset_id cross-check.
+        // 5. Chronicles quests against the world map (ADR-0067).
+        let chronicle_problems = self.chronicle_world_problems(&region_entries)?;
+        if !chronicle_problems.is_empty() {
+            return Err(BackendError::ContentValidation(format!(
+                "chronicles do not match the world ({} problems): {}",
+                chronicle_problems.len(),
+                chronicle_problems.join("; ")
+            )));
+        }
+
+        // 6. Optional assets/registry.json visual_asset_id cross-check.
         let asset_refs_verified = match assets_registry_json {
             Some(raw) => self.validate_against_asset_registry(raw)?,
             None => 0,
@@ -269,6 +283,7 @@ impl BackendCatalog {
             world_species_verified,
             world_weapons_verified,
             asset_refs_verified,
+            chronicle_quests_verified: self.quests.len(),
         })
     }
 }
