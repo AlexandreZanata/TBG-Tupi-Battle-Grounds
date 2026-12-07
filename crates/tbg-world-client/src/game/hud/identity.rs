@@ -192,14 +192,19 @@ pub(in crate::game) fn update(
                 .find(|m| m.catalog_key == p.key)
                 .or_else(|| STABLE_MOUNTS.first())
         });
+    let display = if mount.is_some() {
+        Display::Flex
+    } else {
+        Display::None
+    };
+    if portrait.1.display != display {
+        portrait.1.display = display;
+    }
     if let Some(m) = mount {
-        portrait.1.display = Display::Flex;
         if *last_mount != Some(m.icon_path) {
             portrait.0.image = assets.load(m.icon_path);
             *last_mount = Some(m.icon_path);
         }
-    } else {
-        portrait.1.display = Display::None;
     }
     let caption = if player.is_some_and(|p| p.kind == DefinitionKind::Rider) {
         i18n::tr(locale, TextKey::OnFootTag)

@@ -9,6 +9,7 @@ from . import (
     armoury,
     commerce,
     crafts,
+    gateways,
     gathering,
     industry,
     landmarks,
@@ -16,6 +17,7 @@ from . import (
     ranch_hall,
     ranch_pens,
     ranch_yards,
+    signs,
     surfaces,
     tailoring,
 )
@@ -58,6 +60,15 @@ MODELS = {
     "ranch_plaque": ranch.ranch_plaque,
     "explorer_outfitter": tailoring.outfitter,
     "ancestral_armory": armoury.armory,
+    "sign_market": signs.sign_market,
+    "sign_ranch": signs.sign_ranch,
+    "sign_forge": signs.sign_forge,
+    "sign_farm": signs.sign_farm,
+    "sign_plaza": signs.sign_plaza,
+    "sign_beginners": signs.sign_beginners,
+    "gateway_scorched_obsidian": gateways.gateway_scorched_obsidian,
+    "gateway_sand_sandstone": gateways.gateway_sand_sandstone,
+    "gateway_frozen_glacier": gateways.gateway_frozen_glacier,
 }
 
 

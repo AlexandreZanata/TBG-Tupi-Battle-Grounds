@@ -47,6 +47,16 @@ pub(crate) const MOUNT_STYLES: u8 = 0x9a;
 /// ADR-0056 wire 1.28: the recipient's equipment; one entity's public attire.
 pub(crate) const OUTFIT: u8 = 0x9b;
 pub(crate) const ATTIRE: u8 = 0x9c;
+/// ADR-0057 wire 1.29: Lawless Frontier world events, caravans, clans, chat, loot bags, parties.
+pub(crate) const WORLD_EVENTS: u8 = 0x9d;
+pub(crate) const CARAVAN: u8 = 0x9e;
+pub(crate) const CLAN: u8 = 0x9f;
+pub(crate) const CHAT: u8 = 0xa0;
+pub(crate) const LOOT_BAGS: u8 = 0xa1;
+pub(crate) const LOOT_BAG_DETAIL: u8 = 0xa2;
+pub(crate) const PARTY: u8 = 0xa3;
+/// ADR-0064 wire 1.32: recipient's per-region walked discovery grids and chart offers.
+pub(crate) const DISCOVERY: u8 = 0xa4;
 pub(crate) const STABLE: u8 = 0x8b;
 const MIN_ROW_LEN: usize = 11;
 const MAX_HP: u16 = 10_000;
@@ -91,6 +101,22 @@ pub enum ServerMsg {
     Outfit(crate::OutfitView),
     /// What one explorer in view wears (1.28, ADR-0056); never part of a snapshot.
     Attire(crate::AttireNotice),
+    /// Active disputable world events and local channel progress (1.29, ADR-0057).
+    WorldEvents(crate::WorldEventsView),
+    /// Mount cargo capacity, loaded stacks, and regional transport contracts (1.29, ADR-0057).
+    Caravan(crate::CaravanView),
+    /// Clan roster, invites, bilateral alliances, and activity log (1.29, ADR-0057).
+    Clan(crate::ClanView),
+    /// Local (AOI), Clan, Party, or System chat notice (1.29, ADR-0057).
+    Chat(crate::ChatNotice),
+    /// Active physical PvP death loot bags in the current region (1.29, ADR-0057).
+    LootBags(crate::LootBagsView),
+    /// Detailed contents and looting status of one physical PvP loot bag (1.29, ADR-0057).
+    LootBagDetail(crate::LootBagDetail),
+    /// Expedition party roster and pending invites (1.29, ADR-0057).
+    Party(crate::PartyView),
+    /// Per-region walked map discovery grids and purchasable regional survey charts (1.32, ADR-0064).
+    Discovery(crate::DiscoveryView),
 }
 
 /// The recipe behind an `APPEARANCE_CUSTOM` row, for the entity its snapshot rows name.
@@ -163,6 +189,9 @@ pub struct Welcome {
     pub character_id: u64,
     pub wallet_balance: u64,
     pub wallet_revision: u64,
+    /// ADR-0063 (wire 1.31): server-defined sRGB nameplate colors indexed by
+    /// Reputation wire code (0 Citizen, 1 Vigilante, 2 Outsider, 3 Fugitive, 4 Bandit).
+    pub nameplate_colors: crate::NameplatePalette,
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
@@ -184,6 +213,9 @@ pub struct Snapshot {
     pub self_attack_ready_tick: u64,
     /// The recipient's experience (ADR-0024).
     pub self_experience: u32,
+    /// What is left of the stamina of the body that carries the recipient, with bit 15 set
+    /// while it is winded (ADR-0062). Zero when the catalog has no running.
+    pub self_stamina: u16,
     pub rows: Vec<EntityRow>,
 }
 
@@ -360,6 +392,7 @@ struct SnapshotHeader {
     last_resolved_client_seq: u64,
     self_attack_ready_tick: u64,
     self_experience: u32,
+    self_stamina: u16,
     row_count: u16,
 }
 
@@ -393,6 +426,14 @@ pub fn encode_server(message: &ServerMsg) -> Result<Vec<u8>, WireError> {
         ServerMsg::Ranch(_) => (RANCH, MAX_CONTROL_FRAME),
         ServerMsg::Outfit(_) => (OUTFIT, crate::MAX_SERVER_FRAME),
         ServerMsg::Attire(_) => (ATTIRE, MAX_CONTROL_FRAME),
+        ServerMsg::WorldEvents(_) => (WORLD_EVENTS, crate::MAX_SERVER_FRAME),
+        ServerMsg::Caravan(_) => (CARAVAN, crate::MAX_SERVER_FRAME),
+        ServerMsg::Clan(_) => (CLAN, crate::MAX_SERVER_FRAME),
+        ServerMsg::Chat(_) => (CHAT, crate::MAX_SERVER_FRAME),
+        ServerMsg::LootBags(_) => (LOOT_BAGS, crate::MAX_SERVER_FRAME),
+        ServerMsg::LootBagDetail(_) => (LOOT_BAG_DETAIL, crate::MAX_SERVER_FRAME),
+        ServerMsg::Party(_) => (PARTY, crate::MAX_SERVER_FRAME),
+        ServerMsg::Discovery(_) => (DISCOVERY, crate::MAX_SERVER_FRAME),
     };
     let mut writer = Writer::new(opcode, limit);
     match message {
@@ -429,6 +470,14 @@ pub fn encode_server(message: &ServerMsg) -> Result<Vec<u8>, WireError> {
         ServerMsg::Ranch(view) => view.encode(&mut writer)?,
         ServerMsg::Outfit(view) => view.encode(&mut writer)?,
         ServerMsg::Attire(notice) => notice.encode(&mut writer)?,
+        ServerMsg::WorldEvents(view) => view.encode(&mut writer)?,
+        ServerMsg::Caravan(view) => view.encode(&mut writer)?,
+        ServerMsg::Clan(view) => view.encode(&mut writer)?,
+        ServerMsg::Chat(notice) => notice.encode(&mut writer)?,
+        ServerMsg::LootBags(view) => view.encode(&mut writer)?,
+        ServerMsg::LootBagDetail(detail) => detail.encode(&mut writer)?,
+        ServerMsg::Party(view) => view.encode(&mut writer)?,
+        ServerMsg::Discovery(view) => view.encode(&mut writer)?,
     }
     Ok(writer.finish())
 }
@@ -503,6 +552,14 @@ pub(crate) fn decode_frame(
         RANCH => ServerMsg::Ranch(crate::RanchView::decode(&mut reader)?),
         OUTFIT => ServerMsg::Outfit(crate::OutfitView::decode(&mut reader)?),
         ATTIRE => ServerMsg::Attire(crate::AttireNotice::decode(&mut reader)?),
+        WORLD_EVENTS => ServerMsg::WorldEvents(crate::WorldEventsView::decode(&mut reader)?),
+        CARAVAN => ServerMsg::Caravan(crate::CaravanView::decode(&mut reader)?),
+        CLAN => ServerMsg::Clan(crate::ClanView::decode(&mut reader)?),
+        CHAT => ServerMsg::Chat(crate::ChatNotice::decode(&mut reader)?),
+        LOOT_BAGS => ServerMsg::LootBags(crate::LootBagsView::decode(&mut reader)?),
+        LOOT_BAG_DETAIL => ServerMsg::LootBagDetail(crate::LootBagDetail::decode(&mut reader)?),
+        PARTY => ServerMsg::Party(crate::PartyView::decode(&mut reader)?),
+        DISCOVERY => ServerMsg::Discovery(crate::DiscoveryView::decode(&mut reader)?),
         _ => return Err(WireError::UnknownOpcode),
     };
     reader.finish()?;
@@ -525,6 +582,14 @@ impl ServerMsg {
             Self::Ranch(view) => view.validate(),
             Self::Outfit(view) => view.validate(),
             Self::Attire(notice) => notice.validate(),
+            Self::WorldEvents(view) => view.validate(),
+            Self::Caravan(view) => view.validate(),
+            Self::Clan(view) => view.validate(),
+            Self::Chat(notice) => notice.validate(),
+            Self::LootBags(view) => view.validate(),
+            Self::LootBagDetail(detail) => detail.validate(),
+            Self::Party(view) => view.validate(),
+            Self::Discovery(view) => view.validate(),
             Self::Forage(view) => view.validate(),
             Self::Vault(view) => view.validate(),
             Self::Market(view) => view.validate(),
@@ -636,13 +701,9 @@ impl EntityRow {
         {
             return Err(WireError::InvalidOrdinal);
         }
-        let notoriety = (self.standing >> crate::STANDING_NOTORIETY_SHIFT) & 0b111;
-        let reputation = self.standing & crate::STANDING_REPUTATION_MASK;
-        if self.standing >> 6 != 0
-            || reputation > 2
-            || notoriety > 4
-            || (notoriety > 0) != (reputation == 2)
-        {
+        // ADR-0063 (wire 1.31): bits 0..=4 carry compact status 0..=7, bit 5 initiator,
+        // bits 6..=7 mount cargo visual tier (ADR-0057).
+        if crate::decode_standing_status(self.standing).is_none() {
             return Err(WireError::InvalidOrdinal);
         }
         if !(1..=MAX_HP).contains(&self.max_hp)
@@ -673,6 +734,7 @@ fn write_snapshot(writer: &mut Writer, snapshot: &Snapshot) -> Result<(), WireEr
         last_resolved_client_seq: snapshot.last_resolved_client_seq,
         self_attack_ready_tick: snapshot.self_attack_ready_tick,
         self_experience: snapshot.self_experience,
+        self_stamina: snapshot.self_stamina,
         row_count,
     })?;
     for row in &snapshot.rows {
@@ -709,6 +771,7 @@ fn decode_snapshot(reader: &mut Reader<'_>) -> Result<Snapshot, WireError> {
         last_resolved_client_seq: header.last_resolved_client_seq,
         self_attack_ready_tick: header.self_attack_ready_tick,
         self_experience: header.self_experience,
+        self_stamina: header.self_stamina,
         rows,
     })
 }

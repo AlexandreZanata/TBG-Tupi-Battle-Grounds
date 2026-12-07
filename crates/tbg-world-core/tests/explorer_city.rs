@@ -86,7 +86,11 @@ fn city_preserves_every_previously_legal_capital_save() {
         })
         .collect();
     assert_eq!(old_solids, interior);
-    assert!(city.water().is_empty());
+    // ADR-0065 places irrigation water strictly outside the Revision 13 interior.
+    assert!(city.water().iter().all(|w| {
+        let (a, b) = (w.min(), w.max());
+        !(a.x_cm <= 3500 && a.z_cm <= 3500 && b.x_cm >= -3500 && b.z_cm >= -3500)
+    }));
     assert!(
         city.bounds().contains(Position::new(-3500, -3500))
             && city.bounds().contains(Position::new(3500, 3500))

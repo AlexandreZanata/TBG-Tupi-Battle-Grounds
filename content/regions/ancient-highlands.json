@@ -10,8 +10,30 @@
     "max_x_cm": 4850,
     "max_z_cm": 4600
   },
+  "default_risk": "yellow",
   "safe_zones": [
-    {"min_x_cm": -3850, "min_z_cm": 1500, "max_x_cm": -2450, "max_z_cm": 2950}
+    {
+      "min_x_cm": -3850,
+      "min_z_cm": 1500,
+      "max_x_cm": -2450,
+      "max_z_cm": 2950
+    }
+  ],
+  "arrival_sanctuaries": [
+    {
+      "min_x_cm": -4600,
+      "min_z_cm": -450,
+      "max_x_cm": -3550,
+      "max_z_cm": 450
+    }
+  ],
+  "red_zones": [
+    {
+      "min_x_cm": -1600,
+      "min_z_cm": -4100,
+      "max_x_cm": 4700,
+      "max_z_cm": 4400
+    }
   ],
   "map_palette": {
     "safe": [
@@ -23,6 +45,16 @@
       170,
       81,
       84
+    ],
+    "frontier": [
+      208,
+      162,
+      74
+    ],
+    "lawless": [
+      176,
+      56,
+      54
     ]
   },
   "map_places": [
@@ -136,6 +168,20 @@
         196,
         140,
         104
+      ]
+    },
+    {
+      "id": "bandit-city-gate",
+      "icon": "passage",
+      "pt_br": "Portal da Cidade dos Bandidos",
+      "en_us": "Bandit City Portal",
+      "x_cm": -2050,
+      "z_cm": 4100,
+      "radius_cm": 260,
+      "ink": [
+        224,
+        92,
+        68
       ]
     }
   ],
@@ -256,6 +302,16 @@
         "max_x_cm": 2450,
         "max_z_cm": -3350
       }
+    },
+    {
+      "id": "bandit-arrival",
+      "role": "arrival",
+      "bounds": {
+        "min_x_cm": -2250,
+        "min_z_cm": 3200,
+        "max_x_cm": -1850,
+        "max_z_cm": 3600
+      }
     }
   ],
   "passages": [
@@ -268,6 +324,20 @@
         "max_z_cm": 160
       },
       "destination_region": "river-basin",
+      "destination_pad": "highlands-arrival",
+      "kind": "portal"
+    },
+    {
+      "id": "bandit-city-gate",
+      "kind": "portal",
+      "preserve_arrival_lane": true,
+      "trigger": {
+        "min_x_cm": -2350,
+        "min_z_cm": 3950,
+        "max_x_cm": -1750,
+        "max_z_cm": 4250
+      },
+      "destination_region": "bandit-city",
       "destination_pad": "highlands-arrival"
     }
   ],
@@ -300,7 +370,12 @@
         "flee_distance_cm": 700,
         "threat_memory_ticks": 45,
         "home_recovery_ticks": 60,
-        "herd": {"flee_together": false, "alert_together": true, "defend_kin": true, "assist_companions": false},
+        "herd": {
+          "flee_together": false,
+          "alert_together": true,
+          "defend_kin": true,
+          "assist_companions": false
+        },
         "graze_ticks": 100,
         "wander_ticks": 60,
         "flee_ticks": 0,
@@ -338,7 +413,12 @@
           "flee_distance_cm": 700,
           "threat_memory_ticks": 45,
           "home_recovery_ticks": 60,
-          "herd": {"flee_together": false, "alert_together": true, "defend_kin": true, "assist_companions": false},
+          "herd": {
+            "flee_together": false,
+            "alert_together": true,
+            "defend_kin": true,
+            "assist_companions": false
+          },
           "graze_ticks": 100,
           "wander_ticks": 60,
           "flee_ticks": 0,
@@ -364,7 +444,13 @@
         "range_cm": 145,
         "damage_hp": 34,
         "cooldown_ticks": 56,
-        "contact": { "primary": "bite", "primary_ticks": 12, "primary_radius_cm": 460, "sweep_ticks": 9, "sweep_radius_cm": 490 }
+        "contact": {
+          "primary": "bite",
+          "primary_ticks": 12,
+          "primary_radius_cm": 460,
+          "sweep_ticks": 9,
+          "sweep_radius_cm": 490
+        }
       },
       "tuning": {
         "leash_margin_cm": 450,
@@ -654,7 +740,20 @@
     }
   ],
   "structures": [
-    {"id": "highland-mine", "asset_id": "wild_highland_mine_a", "kind": "building", "x_cm": -3150, "z_cm": 2550, "yaw_deg": 180, "footprint": {"min_x_cm": -3600, "min_z_cm": 2200, "max_x_cm": -2700, "max_z_cm": 2900}}
+    {
+      "id": "highland-mine",
+      "asset_id": "wild_highland_mine_a",
+      "kind": "building",
+      "x_cm": -3150,
+      "z_cm": 2550,
+      "yaw_deg": 180,
+      "footprint": {
+        "min_x_cm": -3600,
+        "min_z_cm": 2200,
+        "max_x_cm": -2700,
+        "max_z_cm": 2900
+      }
+    }
   ],
   "settlement_services": [
     {
@@ -662,13 +761,56 @@
       "structure_id": "highland-mine",
       "marker_id": "highland-mine",
       "sector": "industry",
-      "description": {"pt_br": "Tobias extrai minério de ferro e cobre, fragmentos minerais e cristais das rochas antigas.", "en_us": "Tobias raises iron and copper ore, mineral fragments and crystals from the ancient rock."},
-      "npc": {"id": "resident-highland-mine", "name": "Tobias", "role": {"pt_br": "Capataz da mina", "en_us": "Mine foreman"}, "model": "frontier_soldier", "animation": "idle", "x_cm": -3050, "z_cm": 2060, "yaw_deg": 180},
+      "description": {
+        "pt_br": "Tobias extrai minério de ferro e cobre, fragmentos minerais e cristais das rochas antigas.",
+        "en_us": "Tobias raises iron and copper ore, mineral fragments and crystals from the ancient rock."
+      },
+      "npc": {
+        "id": "resident-highland-mine",
+        "name": "Tobias",
+        "role": {
+          "pt_br": "Capataz da mina",
+          "en_us": "Mine foreman"
+        },
+        "model": "frontier_soldier",
+        "animation": "idle",
+        "x_cm": -3050,
+        "z_cm": 2060,
+        "yaw_deg": 180
+      },
       "capabilities": [
-        {"id": "buy", "label": {"pt_br": "Comprar", "en_us": "Buy"}, "availability": "available"},
-        {"id": "sell", "label": {"pt_br": "Vender", "en_us": "Sell"}, "availability": "available"},
-        {"id": "barter", "label": {"pt_br": "Trocar", "en_us": "Barter"}, "availability": "available"},
-        {"id": "orders", "label": {"pt_br": "Encomendas", "en_us": "Orders"}, "availability": "available"}
+        {
+          "id": "buy",
+          "label": {
+            "pt_br": "Comprar",
+            "en_us": "Buy"
+          },
+          "availability": "available"
+        },
+        {
+          "id": "sell",
+          "label": {
+            "pt_br": "Vender",
+            "en_us": "Sell"
+          },
+          "availability": "available"
+        },
+        {
+          "id": "barter",
+          "label": {
+            "pt_br": "Trocar",
+            "en_us": "Barter"
+          },
+          "availability": "available"
+        },
+        {
+          "id": "orders",
+          "label": {
+            "pt_br": "Encomendas",
+            "en_us": "Orders"
+          },
+          "availability": "available"
+        }
       ]
     }
   ]

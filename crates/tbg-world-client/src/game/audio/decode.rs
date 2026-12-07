@@ -333,9 +333,15 @@ fn recoloured_from(weapon_key: &str) -> Option<&'static str> {
 
 /// Maps catalog mount/creature variant keys to shared audio family keys.
 pub fn species_family_fallback(entity_key: &str) -> &str {
-    if entity_key == "starter-mount" || entity_key.starts_with("raptor") {
+    if entity_key == "starter-mount"
+        || entity_key.starts_with("raptor")
+        || entity_key.starts_with("bandit-raider")
+    {
         "raptor"
-    } else if entity_key.starts_with("carnotaurus") {
+    } else if entity_key.starts_with("carnotaurus")
+        || entity_key.starts_with("bandit-pillager")
+        || entity_key.starts_with("bandit-marauder")
+    {
         "carnotaurus"
     } else if entity_key.starts_with("ankylosaurus") {
         "ankylosaurus"

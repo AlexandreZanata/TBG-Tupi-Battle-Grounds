@@ -91,12 +91,16 @@ pub(in crate::game) fn update(
     };
     for entity in &frame.entities {
         let key = lifetime(entity);
-        let kind = game_catalog
-            .0
-            .definition_id(entity.content_ref)
-            .map(|id| id.kind);
-        let poolable = kind == Some(DefinitionKind::Creature);
-        let saddled = kind == Some(DefinitionKind::Mount);
+        let def_id = game_catalog.0.definition_id(entity.content_ref);
+        let kind = def_id.map(|id| id.kind);
+        // ADR-0066: mounted Bandit NPCs are Creature lifetimes with BanditProfile metadata;
+        // render them as saddled dinosaurs carrying an armed faction rider through `riders::equip`.
+        let bandit = def_id
+            .filter(|id| id.kind == DefinitionKind::Creature)
+            .and_then(|id| game_catalog.0.species(id.key))
+            .and_then(|(_, species)| species.bandit());
+        let poolable = kind == Some(DefinitionKind::Creature) && bandit.is_none();
+        let saddled = kind == Some(DefinitionKind::Mount) || bandit.is_some();
         let on_foot = kind == Some(DefinitionKind::Rider);
         let ridden = saddled && entity.life != EntityLife::Parked;
         let is_shooting = matches!(entity.action, ACTION_SHOOT | ACTION_DUAL_ATTACK);
@@ -143,17 +147,28 @@ pub(in crate::game) fn update(
             warning: warning_shape(&game_catalog, entity.content_ref, entity.action),
             ridden,
             saddled,
-            armor: if saddled {
+            armor: if let Some(b) = bandit {
+                u8::from(b.armored)
+            } else if saddled {
                 entity.pvp_flags >> tbg_world_protocol::GEAR_ARMOR_SHIFT
+            } else {
+                0
+            },
+            cargo_tier: if bandit.is_none() && saddled {
+                (entity.standing >> tbg_world_protocol::STANDING_CARGO_SHIFT) & 0b11
             } else {
                 0
             },
             on_foot,
             aim_at,
-            weapon_id: entity.weapon_id,
+            weapon_id: bandit.map_or(entity.weapon_id, |b| b.weapon_id),
             action_seq: entity.action_seq,
             confirmed_shot: entity.confirmed_shot,
-            appearance: entity.appearance,
+            appearance: bandit.map_or(entity.appearance, |b| match b.org {
+                tbg_world_core::content::BanditOrg::AshClaw => 1,
+                tbg_world_core::content::BanditOrg::IronFang => 2,
+                tbg_world_core::content::BanditOrg::FrostCrown => 0,
+            }),
             look: crate::game::roster::custom_look(
                 entity.appearance,
                 session
@@ -317,6 +332,15 @@ fn asset_for<'a>(
     let definition = catalog.0.definition_id(content_ref)?;
     if let Some(role) = super::farmers::Role::from_definition(definition.key) {
         return Some(role.asset());
+    }
+    // ADR-0066: mounted Bandit NPCs ride authored dinosaur mounts by organization tier.
+    if let Some(mount_asset) = match definition.key {
+        "bandit-raider" | "bandit-raider-alpha" => Some("raptor_forest"),
+        "bandit-pillager" | "bandit-pillager-alpha" => Some("carnotaurus_crimson"),
+        "bandit-marauder" | "bandit-marauder-alpha" => Some("carnotaurus_obsidian"),
+        _ => None,
+    } {
+        return Some(mount_asset);
     }
     let kind = match definition.kind {
         DefinitionKind::Creature => "creature",

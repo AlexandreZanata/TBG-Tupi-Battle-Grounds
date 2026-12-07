@@ -1,0 +1,814 @@
+{
+  "schema_version": 1,
+  "id": "bandit-city",
+  "online_id": 14,
+  "biome": "scorched",
+  "pt_br": "Cidade dos Bandidos",
+  "en_us": "Bandit City",
+  "bounds": {
+    "min_x_cm": -6500,
+    "min_z_cm": -6500,
+    "max_x_cm": 6500,
+    "max_z_cm": 6500
+  },
+  "default_risk": "red",
+  "safe_zones": [],
+  "arrival_sanctuaries": [
+    {
+      "min_x_cm": -5600,
+      "min_z_cm": -520,
+      "max_x_cm": -4550,
+      "max_z_cm": 520
+    },
+    {
+      "min_x_cm": -520,
+      "min_z_cm": -5600,
+      "max_x_cm": 520,
+      "max_z_cm": -4550
+    }
+  ],
+  "red_zones": [],
+  "map_palette": {
+    "safe": [
+      126,
+      172,
+      146
+    ],
+    "pvp": [
+      204,
+      72,
+      58
+    ],
+    "frontier": [
+      196,
+      108,
+      56
+    ],
+    "lawless": [
+      184,
+      44,
+      42
+    ]
+  },
+  "map_places": [
+    {
+      "id": "scorched-gate",
+      "icon": "passage",
+      "pt_br": "Portal da Terra Arrasada",
+      "en_us": "Scorched Badlands Portal",
+      "x_cm": -5950,
+      "z_cm": 0,
+      "radius_cm": 260,
+      "ink": [
+        224,
+        124,
+        68
+      ]
+    },
+    {
+      "id": "highlands-gate",
+      "icon": "passage",
+      "pt_br": "Portal das Terras Altas",
+      "en_us": "Ancient Highlands Portal",
+      "x_cm": 0,
+      "z_cm": -5950,
+      "radius_cm": 260,
+      "ink": [
+        224,
+        124,
+        68
+      ]
+    },
+    {
+      "id": "bandit-gate-patrol",
+      "icon": "den",
+      "pt_br": "Patrulha Garra de Cinza",
+      "en_us": "Ashclaw Gate Patrol",
+      "x_cm": -2900,
+      "z_cm": -2500,
+      "radius_cm": 820,
+      "ink": [
+        226,
+        112,
+        74
+      ]
+    },
+    {
+      "id": "bandit-forge-ring",
+      "icon": "den",
+      "pt_br": "Bando Dente de Ferro (Oeste)",
+      "en_us": "Ironfang West Pack",
+      "x_cm": -2900,
+      "z_cm": 2500,
+      "radius_cm": 820,
+      "ink": [
+        218,
+        92,
+        68
+      ]
+    },
+    {
+      "id": "bandit-east-camp",
+      "icon": "den",
+      "pt_br": "Bando Dente de Ferro (Leste)",
+      "en_us": "Ironfang East Pack",
+      "x_cm": 2900,
+      "z_cm": -2500,
+      "radius_cm": 820,
+      "ink": [
+        218,
+        92,
+        68
+      ]
+    },
+    {
+      "id": "bandit-citadel-crown",
+      "icon": "den",
+      "pt_br": "Cidadela Coroa de Geada",
+      "en_us": "Frostfang Citadel",
+      "x_cm": 2900,
+      "z_cm": 2500,
+      "radius_cm": 880,
+      "ink": [
+        196,
+        76,
+        126
+      ]
+    }
+  ],
+  "default_spawn_pad": "scorched-arrival",
+  "plaza": {
+    "x_cm": 0,
+    "z_cm": 0,
+    "radius_cm": 900
+  },
+  "obstacles": [
+    {
+      "min_x_cm": -4800,
+      "min_z_cm": -5600,
+      "max_x_cm": -3600,
+      "max_z_cm": -5300
+    },
+    {
+      "min_x_cm": -2600,
+      "min_z_cm": -5600,
+      "max_x_cm": -1400,
+      "max_z_cm": -5300
+    },
+    {
+      "min_x_cm": 1400,
+      "min_z_cm": -5600,
+      "max_x_cm": 2600,
+      "max_z_cm": -5300
+    },
+    {
+      "min_x_cm": 3600,
+      "min_z_cm": -5600,
+      "max_x_cm": 4800,
+      "max_z_cm": -5300
+    },
+    {
+      "min_x_cm": -4800,
+      "min_z_cm": 5300,
+      "max_x_cm": -3600,
+      "max_z_cm": 5600
+    },
+    {
+      "min_x_cm": 3600,
+      "min_z_cm": 5300,
+      "max_x_cm": 4800,
+      "max_z_cm": 5600
+    },
+    {
+      "min_x_cm": -1050,
+      "min_z_cm": -5000,
+      "max_x_cm": -250,
+      "max_z_cm": -4300
+    },
+    {
+      "min_x_cm": 250,
+      "min_z_cm": -5000,
+      "max_x_cm": 1050,
+      "max_z_cm": -4300
+    },
+    {
+      "min_x_cm": -450,
+      "min_z_cm": 4200,
+      "max_x_cm": 450,
+      "max_z_cm": 4950
+    },
+    {
+      "min_x_cm": -1900,
+      "min_z_cm": -350,
+      "max_x_cm": -1650,
+      "max_z_cm": -100
+    },
+    {
+      "min_x_cm": 1650,
+      "min_z_cm": -350,
+      "max_x_cm": 1900,
+      "max_z_cm": -100
+    },
+    {
+      "min_x_cm": -1600,
+      "min_z_cm": 4350,
+      "max_x_cm": -1350,
+      "max_z_cm": 4600
+    },
+    {
+      "min_x_cm": 1350,
+      "min_z_cm": 4350,
+      "max_x_cm": 1600,
+      "max_z_cm": 4600
+    }
+  ],
+  "water": [],
+  "spawn_pads": [
+    {
+      "id": "scorched-arrival",
+      "role": "arrival",
+      "bounds": {
+        "min_x_cm": -5250,
+        "min_z_cm": -200,
+        "max_x_cm": -4850,
+        "max_z_cm": 200
+      }
+    },
+    {
+      "id": "highlands-arrival",
+      "role": "arrival",
+      "bounds": {
+        "min_x_cm": -200,
+        "min_z_cm": -5250,
+        "max_x_cm": 200,
+        "max_z_cm": -4850
+      }
+    },
+    {
+      "id": "bc-ashclaw-pad",
+      "role": "herd_home",
+      "bounds": {
+        "min_x_cm": -3080,
+        "min_z_cm": -2680,
+        "max_x_cm": -2720,
+        "max_z_cm": -2320
+      }
+    },
+    {
+      "id": "bc-ironfang-w-pad",
+      "role": "herd_home",
+      "bounds": {
+        "min_x_cm": -3080,
+        "min_z_cm": 2320,
+        "max_x_cm": -2720,
+        "max_z_cm": 2680
+      }
+    },
+    {
+      "id": "bc-ironfang-e-pad",
+      "role": "herd_home",
+      "bounds": {
+        "min_x_cm": 2720,
+        "min_z_cm": -2680,
+        "max_x_cm": 3080,
+        "max_z_cm": -2320
+      }
+    },
+    {
+      "id": "bc-frostcrown-pad",
+      "role": "herd_home",
+      "bounds": {
+        "min_x_cm": 2720,
+        "min_z_cm": 2320,
+        "max_x_cm": 3080,
+        "max_z_cm": 2680
+      }
+    }
+  ],
+  "passages": [
+    {
+      "id": "scorched-gate",
+      "kind": "portal",
+      "preserve_arrival_lane": true,
+      "trigger": {
+        "min_x_cm": -6100,
+        "min_z_cm": -350,
+        "max_x_cm": -5800,
+        "max_z_cm": 350
+      },
+      "destination_region": "scorched-lands",
+      "destination_pad": "bandit-arrival"
+    },
+    {
+      "id": "highlands-gate",
+      "kind": "portal",
+      "preserve_arrival_lane": true,
+      "trigger": {
+        "min_x_cm": -350,
+        "min_z_cm": -6100,
+        "max_x_cm": 350,
+        "max_z_cm": -5800
+      },
+      "destination_region": "ancient-highlands",
+      "destination_pad": "bandit-arrival"
+    }
+  ],
+  "species": [
+    {
+      "id": "bandit-raider",
+      "temperament": "territorial",
+      "step_cm": 12,
+      "run_step_cm": 20,
+      "footprint_half_extent_cm": 45,
+      "body_half_length_cm": 102,
+      "body_half_width_cm": 40,
+      "max_hp": 72,
+      "experience": 55,
+      "bandit": {
+        "org": "ash_claw",
+        "weapon_id": 1,
+        "armored": false
+      },
+      "attack": {
+        "range_cm": 160,
+        "damage_hp": 9,
+        "cooldown_ticks": 20
+      },
+      "charge": {
+        "windup_ticks": 18,
+        "charge_ticks": 12,
+        "step_cm": 26,
+        "damage_hp": 15,
+        "cooldown_ticks": 95,
+        "min_cm": 320,
+        "max_cm": 950
+      },
+      "tuning": {
+        "leash_margin_cm": 650,
+        "flee_distance_cm": 500,
+        "threat_memory_ticks": 65,
+        "home_recovery_ticks": 50,
+        "herd": {
+          "flee_together": false,
+          "alert_together": true,
+          "defend_kin": true,
+          "assist_companions": true
+        },
+        "graze_ticks": 55,
+        "wander_ticks": 70,
+        "flee_ticks": 0,
+        "alarm_cm": 1000,
+        "pursue_ticks": 140,
+        "aggro_cm": 950,
+        "corpse_ticks": 70
+      },
+      "elite": {
+        "id": "bandit-raider-alpha",
+        "temperament": "territorial",
+        "step_cm": 13,
+        "run_step_cm": 21,
+        "footprint_half_extent_cm": 52,
+        "body_half_length_cm": 118,
+        "body_half_width_cm": 46,
+        "max_hp": 135,
+        "experience": 115,
+        "bandit": {
+          "org": "ash_claw",
+          "weapon_id": 2,
+          "armored": true
+        },
+        "attack": {
+          "range_cm": 180,
+          "damage_hp": 14,
+          "cooldown_ticks": 18
+        },
+        "charge": {
+          "windup_ticks": 16,
+          "charge_ticks": 14,
+          "step_cm": 28,
+          "damage_hp": 22,
+          "cooldown_ticks": 85,
+          "min_cm": 320,
+          "max_cm": 1050
+        },
+        "tuning": {
+          "leash_margin_cm": 700,
+          "flee_distance_cm": 500,
+          "threat_memory_ticks": 70,
+          "home_recovery_ticks": 50,
+          "herd": {
+            "flee_together": false,
+            "alert_together": true,
+            "defend_kin": true,
+            "assist_companions": true
+          },
+          "graze_ticks": 50,
+          "wander_ticks": 70,
+          "flee_ticks": 0,
+          "alarm_cm": 1100,
+          "pursue_ticks": 160,
+          "aggro_cm": 1050,
+          "corpse_ticks": 80
+        }
+      },
+      "elite_every_spawns": 3
+    },
+    {
+      "id": "bandit-pillager",
+      "temperament": "territorial",
+      "step_cm": 13,
+      "run_step_cm": 21,
+      "footprint_half_extent_cm": 58,
+      "body_half_length_cm": 138,
+      "body_half_width_cm": 52,
+      "max_hp": 145,
+      "experience": 115,
+      "bandit": {
+        "org": "iron_fang",
+        "weapon_id": 2,
+        "armored": false
+      },
+      "attack": {
+        "range_cm": 190,
+        "damage_hp": 15,
+        "cooldown_ticks": 20
+      },
+      "charge": {
+        "windup_ticks": 18,
+        "charge_ticks": 13,
+        "step_cm": 28,
+        "damage_hp": 24,
+        "cooldown_ticks": 95,
+        "min_cm": 350,
+        "max_cm": 1050
+      },
+      "tuning": {
+        "leash_margin_cm": 700,
+        "flee_distance_cm": 500,
+        "threat_memory_ticks": 70,
+        "home_recovery_ticks": 50,
+        "herd": {
+          "flee_together": false,
+          "alert_together": true,
+          "defend_kin": true,
+          "assist_companions": true
+        },
+        "graze_ticks": 50,
+        "wander_ticks": 70,
+        "flee_ticks": 0,
+        "alarm_cm": 1100,
+        "pursue_ticks": 160,
+        "aggro_cm": 1050,
+        "corpse_ticks": 75
+      },
+      "elite": {
+        "id": "bandit-pillager-alpha",
+        "temperament": "territorial",
+        "step_cm": 14,
+        "run_step_cm": 22,
+        "footprint_half_extent_cm": 66,
+        "body_half_length_cm": 154,
+        "body_half_width_cm": 58,
+        "max_hp": 250,
+        "experience": 220,
+        "bandit": {
+          "org": "iron_fang",
+          "weapon_id": 3,
+          "armored": true
+        },
+        "attack": {
+          "range_cm": 210,
+          "damage_hp": 22,
+          "cooldown_ticks": 18
+        },
+        "charge": {
+          "windup_ticks": 18,
+          "charge_ticks": 14,
+          "step_cm": 30,
+          "damage_hp": 34,
+          "cooldown_ticks": 85,
+          "min_cm": 350,
+          "max_cm": 1150
+        },
+        "tuning": {
+          "leash_margin_cm": 750,
+          "flee_distance_cm": 500,
+          "threat_memory_ticks": 75,
+          "home_recovery_ticks": 50,
+          "herd": {
+            "flee_together": false,
+            "alert_together": true,
+            "defend_kin": true,
+            "assist_companions": true
+          },
+          "graze_ticks": 45,
+          "wander_ticks": 75,
+          "flee_ticks": 0,
+          "alarm_cm": 1200,
+          "pursue_ticks": 180,
+          "aggro_cm": 1100,
+          "corpse_ticks": 90
+        }
+      },
+      "elite_every_spawns": 3
+    },
+    {
+      "id": "bandit-marauder",
+      "temperament": "territorial",
+      "step_cm": 13,
+      "run_step_cm": 22,
+      "footprint_half_extent_cm": 60,
+      "body_half_length_cm": 144,
+      "body_half_width_cm": 54,
+      "max_hp": 225,
+      "experience": 185,
+      "bandit": {
+        "org": "frost_crown",
+        "weapon_id": 4,
+        "armored": true
+      },
+      "attack": {
+        "range_cm": 200,
+        "damage_hp": 21,
+        "cooldown_ticks": 19
+      },
+      "charge": {
+        "windup_ticks": 18,
+        "charge_ticks": 14,
+        "step_cm": 30,
+        "damage_hp": 32,
+        "cooldown_ticks": 90,
+        "min_cm": 350,
+        "max_cm": 1100
+      },
+      "tuning": {
+        "leash_margin_cm": 750,
+        "flee_distance_cm": 500,
+        "threat_memory_ticks": 75,
+        "home_recovery_ticks": 50,
+        "herd": {
+          "flee_together": false,
+          "alert_together": true,
+          "defend_kin": true,
+          "assist_companions": true
+        },
+        "graze_ticks": 45,
+        "wander_ticks": 70,
+        "flee_ticks": 0,
+        "alarm_cm": 1150,
+        "pursue_ticks": 175,
+        "aggro_cm": 1100,
+        "corpse_ticks": 85
+      },
+      "elite": {
+        "id": "bandit-marauder-alpha",
+        "temperament": "territorial",
+        "step_cm": 14,
+        "run_step_cm": 23,
+        "footprint_half_extent_cm": 68,
+        "body_half_length_cm": 160,
+        "body_half_width_cm": 60,
+        "max_hp": 380,
+        "experience": 340,
+        "bandit": {
+          "org": "frost_crown",
+          "weapon_id": 5,
+          "armored": true
+        },
+        "attack": {
+          "range_cm": 220,
+          "damage_hp": 30,
+          "cooldown_ticks": 17
+        },
+        "charge": {
+          "windup_ticks": 16,
+          "charge_ticks": 15,
+          "step_cm": 32,
+          "damage_hp": 46,
+          "cooldown_ticks": 80,
+          "min_cm": 350,
+          "max_cm": 1200
+        },
+        "tuning": {
+          "leash_margin_cm": 800,
+          "flee_distance_cm": 500,
+          "threat_memory_ticks": 80,
+          "home_recovery_ticks": 50,
+          "herd": {
+            "flee_together": false,
+            "alert_together": true,
+            "defend_kin": true,
+            "assist_companions": true
+          },
+          "graze_ticks": 45,
+          "wander_ticks": 75,
+          "flee_ticks": 0,
+          "alarm_cm": 1250,
+          "pursue_ticks": 200,
+          "aggro_cm": 1150,
+          "corpse_ticks": 100
+        }
+      },
+      "elite_every_spawns": 2
+    }
+  ],
+  "territories": [
+    {
+      "id": "bandit-gate-patrol",
+      "home_pad": "bc-ashclaw-pad",
+      "habitat_half_extent_cm": 950,
+      "spread_cm": 620,
+      "spawn_interval_ticks": 45,
+      "exclusive": true,
+      "residents": [
+        {
+          "species": "bandit-raider",
+          "count": 4,
+          "respawn_ticks": 320
+        }
+      ]
+    },
+    {
+      "id": "bandit-forge-ring",
+      "home_pad": "bc-ironfang-w-pad",
+      "habitat_half_extent_cm": 950,
+      "spread_cm": 620,
+      "spawn_interval_ticks": 45,
+      "exclusive": true,
+      "residents": [
+        {
+          "species": "bandit-pillager",
+          "count": 4,
+          "respawn_ticks": 340
+        }
+      ]
+    },
+    {
+      "id": "bandit-east-camp",
+      "home_pad": "bc-ironfang-e-pad",
+      "habitat_half_extent_cm": 950,
+      "spread_cm": 620,
+      "spawn_interval_ticks": 45,
+      "exclusive": true,
+      "residents": [
+        {
+          "species": "bandit-pillager",
+          "count": 4,
+          "respawn_ticks": 340
+        }
+      ]
+    },
+    {
+      "id": "bandit-citadel-crown",
+      "home_pad": "bc-frostcrown-pad",
+      "habitat_half_extent_cm": 980,
+      "spread_cm": 640,
+      "spawn_interval_ticks": 45,
+      "exclusive": true,
+      "residents": [
+        {
+          "species": "bandit-marauder",
+          "count": 4,
+          "respawn_ticks": 380
+        }
+      ]
+    }
+  ],
+  "structures": [
+    {
+      "id": "bc_wall_nw1",
+      "asset_id": "city_ranch_palisade_a",
+      "kind": "fence",
+      "x_cm": -4200,
+      "z_cm": -5450,
+      "yaw_deg": 0,
+      "scale_pct": 100
+    },
+    {
+      "id": "bc_wall_nw2",
+      "asset_id": "city_ranch_palisade_a",
+      "kind": "fence",
+      "x_cm": -2000,
+      "z_cm": -5450,
+      "yaw_deg": 0,
+      "scale_pct": 100
+    },
+    {
+      "id": "bc_wall_ne1",
+      "asset_id": "city_ranch_palisade_a",
+      "kind": "fence",
+      "x_cm": 2000,
+      "z_cm": -5450,
+      "yaw_deg": 0,
+      "scale_pct": 100
+    },
+    {
+      "id": "bc_wall_ne2",
+      "asset_id": "city_ranch_palisade_a",
+      "kind": "fence",
+      "x_cm": 4200,
+      "z_cm": -5450,
+      "yaw_deg": 0,
+      "scale_pct": 100
+    },
+    {
+      "id": "bc_wall_sw",
+      "asset_id": "city_ranch_palisade_a",
+      "kind": "fence",
+      "x_cm": -4200,
+      "z_cm": 5450,
+      "yaw_deg": 180,
+      "scale_pct": 100
+    },
+    {
+      "id": "bc_wall_se",
+      "asset_id": "city_ranch_palisade_a",
+      "kind": "fence",
+      "x_cm": 4200,
+      "z_cm": 5450,
+      "yaw_deg": 180,
+      "scale_pct": 100
+    },
+    {
+      "id": "bc_tavern",
+      "asset_id": "city_explorer_tavern_a",
+      "kind": "building",
+      "x_cm": -650,
+      "z_cm": -4650,
+      "yaw_deg": 0,
+      "scale_pct": 100,
+      "footprint": {
+        "min_x_cm": -1050,
+        "min_z_cm": -5000,
+        "max_x_cm": -250,
+        "max_z_cm": -4300
+      }
+    },
+    {
+      "id": "bc_forge",
+      "asset_id": "city_frontier_forge_a",
+      "kind": "building",
+      "x_cm": 650,
+      "z_cm": -4650,
+      "yaw_deg": 0,
+      "scale_pct": 100,
+      "footprint": {
+        "min_x_cm": 250,
+        "min_z_cm": -5000,
+        "max_x_cm": 1050,
+        "max_z_cm": -4300
+      }
+    },
+    {
+      "id": "bc_armory",
+      "asset_id": "city_ancestral_armory_a",
+      "kind": "building",
+      "x_cm": 0,
+      "z_cm": 4575,
+      "yaw_deg": 180,
+      "scale_pct": 100,
+      "footprint": {
+        "min_x_cm": -450,
+        "min_z_cm": 4200,
+        "max_x_cm": 450,
+        "max_z_cm": 4950
+      }
+    },
+    {
+      "id": "bc_hearth_w",
+      "asset_id": "outpost_camp_hearth_a",
+      "kind": "prop",
+      "x_cm": -1775,
+      "z_cm": -225,
+      "yaw_deg": 0,
+      "scale_pct": 100
+    },
+    {
+      "id": "bc_hearth_e",
+      "asset_id": "outpost_camp_hearth_a",
+      "kind": "prop",
+      "x_cm": 1775,
+      "z_cm": -225,
+      "yaw_deg": 0,
+      "scale_pct": 100
+    },
+    {
+      "id": "bc_crates_sw",
+      "asset_id": "outpost_crates_a",
+      "kind": "prop",
+      "x_cm": -1475,
+      "z_cm": 4475,
+      "yaw_deg": 20,
+      "scale_pct": 100
+    },
+    {
+      "id": "bc_crates_se",
+      "asset_id": "outpost_crates_a",
+      "kind": "prop",
+      "x_cm": 1475,
+      "z_cm": 4475,
+      "yaw_deg": -15,
+      "scale_pct": 100
+    }
+  ]
+}

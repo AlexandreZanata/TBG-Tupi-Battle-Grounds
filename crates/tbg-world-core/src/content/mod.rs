@@ -6,7 +6,12 @@ mod definition;
 mod farmers;
 mod fauna;
 mod genetics;
+mod lawless;
 pub use farmers::{FARMER_IDS, FarmerDefinition};
+pub use lawless::{
+    CaravanConfig, CaravanFamilyPct, ChatConfig, ExpiryPolicy, LawlessConfig, LawlessFlags,
+    RiskPolicies, RiskPolicy, RiskTier, WorldEventConfig,
+};
 mod geometry;
 mod settlement;
 pub use settlement::{
@@ -30,6 +35,7 @@ mod validate_genetics;
 mod validate_physics;
 mod validate_ranch;
 
+use std::collections::BTreeMap;
 use std::fmt;
 
 use serde::Deserialize;
@@ -46,14 +52,14 @@ pub use customization::{
 
 pub use definition::{
     AttackDefinition, AttackTuning, CreatureDefinition, CreatureTuning, EvolutionStage,
-    MAX_MAP_PLACES, MapPalette, MapPlace, MountDefinition, PassageDefinition, PlazaDefinition,
-    RegionDefinition, RewardDefinition, RiderDefinition, StableMountDefinition,
-    StructureDefinition, StructureKind, WeaponDefinition,
+    MAX_MAP_PLACES, MapPalette, MapPlace, MountDefinition, PassageDefinition, PassageKind,
+    PlazaDefinition, RegionBiome, RegionDefinition, RewardDefinition, RiderDefinition,
+    StableMountDefinition, StructureDefinition, StructureKind, WeaponDefinition,
 };
 pub(crate) use fauna::MAX_TORSO_HALF_LENGTH_CM;
 pub use fauna::{
-    ColossalContact, FaunaAttack, FaunaCharge, FaunaTuning, PrimaryContact, Resident,
-    SpeciesDefinition, Temperament, TerritoryDefinition,
+    BanditOrg, BanditProfile, ColossalContact, FaunaAttack, FaunaCharge, FaunaTuning,
+    PrimaryContact, Resident, SpeciesDefinition, Temperament, TerritoryDefinition,
 };
 pub use genetics::{
     GeneticsDefinition, MountGenetics, OnboardingDefinition, StarterItem, StarterMount,
@@ -67,10 +73,15 @@ use validate::validate_definitions;
 
 pub const MAX_MANIFEST_BYTES: usize = 256 * 1024;
 pub const MAX_DEFINITION_BYTES: usize = 16 * 1024;
-/// Region files can include an entire settlement and its bilingual service catalogue; the
-/// appearance catalog names every creator option in both locales (ADR-0047).
+/// Region files can include an entire expanded settlement and its bilingual service catalogue;
+/// the appearance catalog names every creator option in both locales (ADR-0047, ADR-0065).
 pub fn definition_byte_limit(path: &str) -> usize {
-    if path.starts_with("regions/") || path.starts_with("appearance/") {
+    if path.starts_with("regions/") {
+        128 * 1024
+    } else if path.starts_with("appearance/")
+        || path.starts_with("physics/")
+        || path.starts_with("genetics/")
+    {
         64 * 1024
     } else {
         MAX_DEFINITION_BYTES
@@ -90,6 +101,16 @@ pub const LUNAR_REVISION: u32 = 22;
 /// The first catalog revision with per-individual cosmetic mount customization (ADR-0055).
 pub const MOUNT_CUSTOMIZATION_REVISION: u32 = 23;
 pub const LIVING_EQUIPMENT_REVISION: u32 = 24;
+/// The first catalog revision with Lawless Frontier risk tiers, flags, and tuning (ADR-0057).
+pub const LAWLESS_FRONTIER_REVISION: u32 = 25;
+/// The first catalog revision with running and stamina tuning (ADR-0062).
+pub const RUNNING_REVISION: u32 = 26;
+/// ADR-0064: Explorer City Cartographer counter (`explorer_lodge.charts`) ships in revision 27.
+pub const DISCOVERY_REVISION: u32 = 27;
+/// ADR-0065: Square Explorer City, Beginners' City, 5 trail forests, Scorched Badlands, and portal-only deserts.
+pub const WORLD_EXPANSION_REVISION: u32 = 28;
+/// ADR-0066: Mounted aggressive Bandit NPC packs, alphas, 3 organizations, and Bandit City.
+pub const BANDIT_NPCS_REVISION: u32 = 29;
 
 const SCHEMA_VERSION: u16 = 1;
 pub const MAX_MANIFEST_ENTRIES: usize = 64;
@@ -116,6 +137,8 @@ pub enum DefinitionKind {
     Creature,
     /// Genetics, growth and level ladders (ADR-0035); never public.
     Genetics,
+    /// Lawless Frontier risk tiers, feature flags and limits (ADR-0057); never public.
+    Lawless,
     Mount,
     /// Character creation starters (ADR-0035); never public.
     Onboarding,
@@ -208,7 +231,9 @@ pub struct Catalog {
     onboarding: Option<OnboardingDefinition>,
     physics: Option<PhysicsDefinition>,
     appearance: Option<AppearanceDefinition>,
+    lawless: Option<LawlessConfig>,
     public: Vec<(DefinitionKind, String)>,
+    public_index: [BTreeMap<String, u16>; 13],
 }
 
 #[path = "../../../../content/embedded.rs"]
@@ -267,6 +292,7 @@ impl Catalog {
         let mut onboarding = None;
         let mut physics = None;
         let mut appearance = None;
+        let mut lawless = None;
 
         for (entry, bytes) in manifest.entries.iter().zip(verified) {
             match entry.kind {
@@ -308,6 +334,9 @@ impl Catalog {
                 }
                 DefinitionKind::Appearance => {
                     appearance = Some(read_definition::<AppearanceDefinition>(entry, bytes)?)
+                }
+                DefinitionKind::Lawless => {
+                    lawless = Some(read_definition::<LawlessConfig>(entry, bytes)?)
                 }
                 // The manifest check admits no rider entry; it lives in the mount.
                 DefinitionKind::Rider | DefinitionKind::Farmer => {
@@ -378,6 +407,23 @@ impl Catalog {
                 "climate",
             ));
         }
+        match &lawless {
+            Some(cfg) => cfg.validate()?,
+            None if manifest.revision < LAWLESS_FRONTIER_REVISION => {}
+            None => {
+                return Err(CatalogError::new(
+                    CatalogErrorClass::InvalidTopology,
+                    "lawless",
+                ));
+            }
+        }
+
+        let mut public_index: [BTreeMap<String, u16>; 13] = Default::default();
+        for (index, (kind, key)) in public.iter().enumerate() {
+            if let Ok(ordinal) = u16::try_from(index + 1) {
+                public_index[*kind as usize].insert(key.clone(), ordinal);
+            }
+        }
 
         Ok(Self {
             digest: sha256(manifest_bytes),
@@ -392,7 +438,9 @@ impl Catalog {
             onboarding,
             physics,
             appearance,
+            lawless,
             public,
+            public_index,
         })
     }
 
@@ -426,6 +474,16 @@ impl Catalog {
     /// The character creator's options (ADR-0047); present from `APPEARANCE_REVISION` on.
     pub fn appearance(&self) -> Option<&AppearanceDefinition> {
         self.appearance.as_ref()
+    }
+
+    /// Lawless Frontier risk policies, feature flags, and system limits (ADR-0057).
+    pub fn lawless(&self) -> Option<&LawlessConfig> {
+        self.lawless.as_ref()
+    }
+
+    /// Active Lawless Frontier config, falling back to safe defaults on pre-25 catalogs.
+    pub fn lawless_or_default(&self) -> LawlessConfig {
+        self.lawless.clone().unwrap_or_default()
     }
 
     pub fn regions(&self) -> &[RegionDefinition] {
@@ -473,11 +531,7 @@ impl Catalog {
 
     /// Encode a public definition for this catalog. Persist its ContentId.
     pub fn content_ref(&self, id: ContentId<'_>) -> Option<u16> {
-        let index = self
-            .public
-            .iter()
-            .position(|(kind, key)| *kind == id.kind && key == id.key)?;
-        u16::try_from(index + 1).ok()
+        self.public_index[id.kind as usize].get(id.key).copied()
     }
 
     /// A farm species (regular or elite) by its public key, with its region.
@@ -559,7 +613,26 @@ fn public_definitions(
     let (titans, wildlife): (Vec<_>, Vec<_>) = additions
         .into_iter()
         .partition(|(family, _)| matches!(*family, "ancestral-brontosaurus" | "tyrannosaurus-rex"));
-    // Revision 16 Prehistoric Wildlife (ADR-0042) appends after the titans, in region order.
+    // Revision 16 Prehistoric Wildlife (ADR-0042) preserves released ordinal order even when
+    // existing species also inhabit new regions or Explorer City gardens (ADR-0065).
+    let rev16_order = |key: &str| match key {
+        "gasparinisaura" => 0,
+        "jakapil" => 1,
+        "buitreraptor" => 2,
+        "mussaurus" => 3,
+        "bauruemys" => 4,
+        "campinasuchus" => 5,
+        "austroraptor" => 6,
+        "stegouros" => 7,
+        "secernosaurus" => 8,
+        "aucasaurus" => 9,
+        "aucasaurus-alpha" => 10,
+        _ => 11,
+    };
+    let (mut bandits, mut wildlife): (Vec<_>, Vec<_>) = wildlife
+        .into_iter()
+        .partition(|(_, (_, key))| key.starts_with("bandit-"));
+    wildlife.sort_by_key(|(_, (_, key))| rev16_order(key));
     public.extend(
         released
             .into_iter()
@@ -567,12 +640,28 @@ fn public_definitions(
             .chain(wildlife)
             .map(|(_, row)| row),
     );
-    // Revision 18 starter lines (ADR-0049) append last, each base followed by its forms.
+    // Revision 18 starter lines (ADR-0049) append last among legacy ordinals (39..=44).
     public.extend(starter_lines.into_iter().flat_map(|entry| {
         std::iter::once(entry.key())
             .chain(entry.evolution().iter().map(|stage| stage.key()))
             .map(|key| (DefinitionKind::Mount, key.to_owned()))
     }));
+    // Revision 29 mounted Bandit NPCs (ADR-0066) append at 45..=50 in canonical order.
+    let bandit_order = |key: &str| match key {
+        "bandit-raider" => 0,
+        "bandit-raider-alpha" => 1,
+        "bandit-pillager" => 2,
+        "bandit-pillager-alpha" => 3,
+        "bandit-marauder" => 4,
+        "bandit-marauder-alpha" => 5,
+        _ => 6,
+    };
+    bandits.sort_by_key(|(_, (_, key))| bandit_order(key));
+    public.extend(bandits.into_iter().map(|(_, row)| row));
+    // ADR-0065/0066: when an existing species appears in multiple regions, keep only its first
+    // stable wire ordinal so released public ordinals never shift or duplicate.
+    let mut seen = std::collections::BTreeSet::new();
+    public.retain(|row| seen.insert(row.clone()));
     public
 }
 

@@ -81,7 +81,11 @@ pub(super) fn update_crest(
         } else {
             previous + (wanted - previous) * (1. - (-12. * delta).exp())
         };
-        crest.hp_fill.0.width = percent(shown);
+        // Layout runs again for every node written, so the bars are stored only on a change.
+        let width = percent(shown);
+        if crest.hp_fill.0.width != width {
+            crest.hp_fill.0.width = width;
+        }
         let mounted = gameplay
             .0
             .definition_id(player.content_ref)
@@ -98,11 +102,14 @@ pub(super) fn update_crest(
         }
 
         let icon = icons.0.get(usize::from(player.weapon_id));
-        crest.weapon_icon.color = if icon.is_some() {
+        let tint = if icon.is_some() {
             Color::WHITE
         } else {
             Color::NONE
         };
+        if crest.weapon_icon.color != tint {
+            crest.weapon_icon.color = tint;
+        }
         if let Some(image) = icon
             && crest.weapon_icon.image != *image
         {
@@ -122,13 +129,16 @@ pub(super) fn update_crest(
         } else {
             (1.0 - remaining as f32 / f32::from(reload_ticks)).clamp(0.0, 1.0)
         };
-        crest.cd_fill.0.width = percent(ready_ratio * 100.0);
+        let width = percent(ready_ratio * 100.0);
+        if crest.cd_fill.0.width != width {
+            crest.cd_fill.0.width = width;
+        }
         let is_reloading = player.action == crate::game::sync::ACTION_RELOAD || remaining > 0;
-        crest.cd_fill.1.0 = if is_reloading {
+        crest.cd_fill.1.set_if_neq(BackgroundColor(if is_reloading {
             RELOAD_FILL
         } else {
             READY_FILL
-        };
+        }));
         let wp_title = i18n::weapon_name(locale, player.weapon_id);
         let label_str = if player.action == crate::game::sync::ACTION_RELOAD {
             format!(
@@ -160,7 +170,9 @@ pub(super) fn update_crest(
         if crest.alert.0.0 != msg {
             crest.alert.0.0 = msg;
         }
-        crest.alert.1.display = Display::Flex;
+        if crest.alert.1.display != Display::Flex {
+            crest.alert.1.display = Display::Flex;
+        }
     } else if crest.alert.1.display != Display::None {
         crest.alert.1.display = Display::None;
     }

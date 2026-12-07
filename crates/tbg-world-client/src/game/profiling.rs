@@ -26,8 +26,36 @@ const HEADINGS: [(i8, i8); 8] = [
 const SECONDS_PER_HEADING: f32 = 2.0;
 
 /// Movement keys replaced while a walking profile records.
-#[derive(Resource, Default)]
-pub(super) struct ScriptedWalk(pub(super) Option<(i8, i8)>);
+#[derive(Resource)]
+pub(super) struct ScriptedWalk {
+    pub(super) heading: Option<(i8, i8)>,
+    pub(super) pace: tbg_world_core::Pace,
+    sprint_mode: SprintMode,
+    dismount_asked: bool,
+}
+
+#[derive(Clone, Copy, Eq, PartialEq)]
+enum SprintMode {
+    Off,
+    Mounted,
+    OnFoot,
+}
+
+impl Default for ScriptedWalk {
+    fn default() -> Self {
+        let sprint_mode = match std::env::var("TBG_PROFILE_SPRINT").ok().as_deref() {
+            Some("foot") => SprintMode::OnFoot,
+            Some(v) if !v.is_empty() && v != "0" => SprintMode::Mounted,
+            _ => SprintMode::Off,
+        };
+        Self {
+            heading: None,
+            pace: tbg_world_core::Pace::Walk,
+            sprint_mode,
+            dismount_asked: false,
+        }
+    }
+}
 
 /// Ready once the server view is active and every visible model has settled
 /// (presented, or showing its documented placeholder).
@@ -53,25 +81,57 @@ pub(super) fn walk(
     time: Res<Time<Real>>,
     run: Res<ProfileRun>,
     frame: Res<GameFrame>,
+    catalog: Res<GameCatalog>,
+    mut mounting: ResMut<super::mounting::Mounting>,
     mut walk: ResMut<ScriptedWalk>,
 ) {
-    let heading = run
-        .orbit()
-        .then(|| run.recording(time.elapsed_secs()))
-        .flatten()
-        .map(|elapsed| HEADINGS[(elapsed / SECONDS_PER_HEADING) as usize % HEADINGS.len()]);
+    if walk.sprint_mode == SprintMode::OnFoot
+        && !walk.dismount_asked
+        && run.since_ready(time.elapsed_secs()).is_some()
+        && let Some(local) = frame.entities.iter().find(|entity| entity.local)
+        && catalog
+            .0
+            .definition_id(local.content_ref)
+            .is_some_and(|id| id.kind == tbg_world_core::content::DefinitionKind::Mount)
+        && local.action == 0
+    {
+        mounting.requested = true;
+        walk.dismount_asked = true;
+    }
+    let (heading, pace) = if walk.sprint_mode != SprintMode::Off {
+        let elapsed = run
+            .orbit()
+            .then(|| run.since_ready(time.elapsed_secs()))
+            .flatten()
+            .filter(|since| *since >= 2.0)
+            .map(|since| since - 2.0);
+        (
+            elapsed.map(|t| HEADINGS[(t / SECONDS_PER_HEADING) as usize % HEADINGS.len()]),
+            tbg_world_core::Pace::Run,
+        )
+    } else {
+        (
+            run.orbit()
+                .then(|| run.recording(time.elapsed_secs()))
+                .flatten()
+                .map(|elapsed| HEADINGS[(elapsed / SECONDS_PER_HEADING) as usize % HEADINGS.len()]),
+            tbg_world_core::Pace::Walk,
+        )
+    };
     // The log shows the server-confirmed position at every turn, as evidence
     // that the walk really moved the avatar.
-    if heading != walk.0
+    if heading != walk.heading
         && let Some(player) = frame.entities.iter().find(|entity| entity.local)
     {
         info!(
-            "Profile walk {heading:?} at ({:.1}, {:.1}) m",
+            "Profile walk {heading:?} ({pace:?}) at ({:.1}, {:.1}) m, stamina {:?}",
             player.x_cm / 100.0,
-            player.z_cm / 100.0
+            player.z_cm / 100.0,
+            frame.stamina,
         );
     }
-    walk.0 = heading;
+    walk.heading = heading;
+    walk.pace = pace;
 }
 
 /// Engage the nearest farm creature whenever idle (scripted farming, ADR-0024).

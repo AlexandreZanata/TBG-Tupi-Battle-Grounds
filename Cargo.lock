@@ -869,6 +869,7 @@ dependencies = [
  "slotmap",
  "smallvec",
  "thiserror 2.0.21",
+ "tracing",
  "variadics_please",
 ]
 
@@ -5519,6 +5520,8 @@ version = "0.1.0"
 dependencies = [
  "arboard",
  "bevy",
+ "bevy_ecs",
+ "bevy_utils",
  "futures-util",
  "getrandom 0.4.3",
  "js-sys",

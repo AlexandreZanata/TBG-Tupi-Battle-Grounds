@@ -40,8 +40,8 @@ resync request under C007/C008.
 | `C009-I01` | Apply a snapshot only to the epoch established by the active connection's reliable `RegionBegin`. Ignore older epochs and duplicate or regressive view sequences. Discard a future-epoch view until its reliable begin is observed. A gap caused by replacement of unsent snapshots does not invalidate a later complete view. |
 | `C009-I02` | Atomically replace the public AOI entity membership with the newest applicable complete snapshot. Remove departed handles from the displayed set and interpolation samples on application. Require the local entity row for the playable baseline. Never present a partially parsed snapshot as an authoritative set. |
 | `C009-I03` | Interpolate remote entities from samples for the same handle and epoch at a fixed delay behind accepted server ticks. Hold a known pose when no suitable later sample exists. The client never extrapolates remote movement beyond the newest authoritative sample. |
-| `C009-I04` | Predict only the local character's movement from a confirmed baseline using shared movement semantics. Sample at most once per local fixed prediction step and keep a bounded sequence journal. The local clock drives prediction and presentation only. It never authorizes a server tick or an extra movement step. |
-| `C009-I05` | On a newer complete snapshot, set the local authoritative position and retire movement included in its `lastAppliedMoveSeq` or terminally resolved within its snapshot-consistent `lastResolvedClientSeq`. Reliable rejections remove those intentions from prediction. Re-run remaining eligible movement locally in sequence order. An acceptance receipt that preceded its resulting baseline does not prematurely retire movement history. |
+| `C009-I04` | Predict only the local character's movement from a confirmed baseline using shared movement semantics: the authority's rule of one integration of the held direction per tick ([C011-I02](C011-movement-and-map.md)). Count local fixed prediction steps, sample at most once per step and keep a bounded sequence journal that records the step of each sample. Run the baseline forward one step per tick up to the tick the newest local step is expected to reach, changing direction where each unconfirmed sample is expected to apply. Do not predict a character the authority keeps in place (climbing, defeated). The local clock drives prediction and presentation only. It never authorizes a server tick or an extra movement step. |
+| `C009-I05` | On a newer complete snapshot, set the local authoritative position and retire movement included in its `lastAppliedMoveSeq` or terminally resolved within its snapshot-consistent `lastResolvedClientSeq`. The newest retired sample is the direction the authority holds at that baseline. Reliable rejections remove those intentions from prediction. Re-run the remaining timeline locally in sequence order. An acceptance receipt that preceded its resulting baseline does not prematurely retire movement history. A reconciliation that moves the prediction does not move what is presented at that instant: the difference fades out, and only a discontinuity beyond the teleport bound cuts. |
 | `C009-I06` | A new epoch clears queued projection, prediction and interpolation from the old view, including teleport and passage discontinuities. Advance the view context without restarting the active session's wire sequence. A new session starts its own sequence and resynchronizes before sending fresh gameplay input. |
 | `C009-I07` | Bound loss recovery. Freeze an incomplete or stale view, suppress interactions dependent on it, and ask for at most one outstanding rate-limited resync per view. Resume only after the new authorized begin and a complete baseline. A view readiness deadline bounds each continuous not-ready period regardless of successful heartbeats. |
 
@@ -52,6 +52,20 @@ resync request under C007/C008.
   further movement intentions until reconciliation or resync releases space.
   Continue parsing existing reliable responses within C008 bounds. Resample
   held input after recovery without reissuing obsolete sequence numbers.
+- **Proposed prediction timeline** — A sample taken at local step `s` is expected
+  to apply at server tick `s + offset`. Each snapshot that retires an applied
+  sample measures `offset` as its server tick minus that sample's step. The
+  estimate moves only when twelve consecutive measurements (1.2 s) lie on the
+  same side of it, and then by the least amount, so intents that arrive bunched
+  or a tick late, or a step that fires on a tick boundary, change nothing on
+  screen. Until the first measurement the client replays
+  one step per unconfirmed sample. The replay is bounded by the movement history.
+  [ADR-0058](../decisions/ADR-0058-held-direction-prediction.md) records why.
+- **Proposed presentation blend** — The local character is drawn between its
+  last two fixed-step predictions by the elapsed fraction of the current fixed
+  step, on the engine's frame clock. A reconciliation error up to 300 cm fades
+  out over 250 ms with an ease that starts and ends at rest. A larger error cuts.
+  Receiving, stepping and presenting read one frame instant.
 - **Proposed interpolation delay** — Two snapshot intervals, initially about
   200 ms at the [C006](C006-aoi-and-replication.md) proposed 10 Hz cadence.
   Interpolate using server ticks and retain at most four recent snapshot samples
@@ -65,8 +79,9 @@ resync request under C007/C008.
 - **Proposed outbound pacing** — The client stays inside the
   [C008](C008-transport-and-backpressure.md) inbound rate of 30 application
   messages/s (burst 40) on its own clock: it spends from a 27 messages/s bucket
-  with a burst of 36, and intents other than steering leave four messages for
-  held steering, which needs one intent per 50 ms tick. An engaged auto-strike
+  with a burst of 36, and intents other than steering leave four messages and
+  one of the eight in-flight slots for held steering, which is sampled once per
+  50 ms fixed step and is not retried inside it. An engaged auto-strike
   waits for a snapshot whose `lastResolvedClientSeq` covers the previous attempt
   before reading its ready tick, and retries a refused strike after four ticks.
   Retrying on each receipt kept refused strikes near 20/s, which with steering

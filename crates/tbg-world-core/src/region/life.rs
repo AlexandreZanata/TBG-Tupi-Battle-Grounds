@@ -64,6 +64,12 @@ pub enum LifeEvent {
         /// The explorer's life counter for this death: a stable death identity.
         life: u32,
         by: Option<CharacterId>,
+        /// Authoritative death location and risk tier recorded at defeat (`ADR-0057`).
+        region: crate::RegionId,
+        position: crate::Position,
+        risk: crate::RiskTier,
+        /// Active mount instance whose commercial cargo is subject to territorial loot policy.
+        mount_instance: Option<u64>,
     },
 }
 
@@ -351,7 +357,13 @@ impl RegionState {
 
     /// Fallen bodies leave once their moment is over.
     pub(super) fn clear_fallen(&mut self) {
+        if self.fallen.is_empty() {
+            return;
+        }
         let tick = self.tick;
+        if !self.fallen.iter().any(|(_, until)| *until <= tick) {
+            return;
+        }
         let (gone, kept): (Vec<_>, Vec<_>) =
             self.fallen.drain(..).partition(|(_, until)| *until <= tick);
         self.fallen = kept;

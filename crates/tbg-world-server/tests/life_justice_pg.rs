@@ -14,7 +14,8 @@ use std::time::Duration;
 
 use city_support::*;
 use tbg_world_protocol::{
-    IntentKind, LifeAction, LifeView, MarketAction, ResultCode, STANDING_REPUTATION_MASK, ServerMsg,
+    IntentKind, LifeAction, LifeView, MarketAction, ResultCode, STANDING_FUGITIVE,
+    STANDING_STATUS_MASK, ServerMsg,
 };
 use tbg_world_server::{load_catalog, persistence::Database};
 use tokio::time::timeout;
@@ -216,6 +217,8 @@ async fn eco06_life_recovery_consumables_crime_and_loot() {
     life_until(&mut bob, |_| true).await;
 
     // 6. An unlawful frontier kill: Alice shoots Bob (a citizen) until he falls.
+    // ADR-0063: first unlawful kill makes Alice a Fugitive (wire code 3, notoriety 0).
+    // ADR-0057: Yellow Mixed Area drops 25% of eligible materials (25% of 80 = 20).
     bob.drain(Duration::from_secs(5)).await;
     let target = IntentKind::ShootTarget {
         entity_id: bob.begin.self_entity_id,
@@ -223,7 +226,7 @@ async fn eco06_life_recovery_consumables_crime_and_loot() {
     };
     let mut down = false;
     for _ in 0..600 {
-        alice.request(target).await;
+        alice.request(target.clone()).await;
         bob.drain(Duration::from_millis(30)).await;
         if bob.life.as_ref().is_some_and(|v| v.human_hp == 0) {
             down = true;
@@ -231,20 +234,24 @@ async fn eco06_life_recovery_consumables_crime_and_loot() {
         }
     }
     assert!(down, "Bob falls");
-    let bandit = life_until(&mut alice, |v| {
-        v.record.reputation == 2 && !v.loot.is_empty()
+    let fugitive = life_until(&mut alice, |v| {
+        v.record.reputation == tbg_world_core::Reputation::Fugitive.wire_code()
+            && !v.loot.is_empty()
     })
     .await;
     assert_eq!(
-        (bandit.record.notoriety, bandit.record.illegal_kills),
-        (1, 1)
+        (fugitive.record.notoriety, fugitive.record.illegal_kills),
+        (0, 1)
     );
-    let offer = &bandit.loot[0];
+    let offer = &fugitive.loot[0];
     let taken: u16 = offer.goods.iter().map(|g| g.qty).sum();
-    assert_eq!(taken, 8, "10 % of 80 eligible units, at most 10");
-    assert_eq!(units(&fx, b, &["wood", "plant_fiber"]).await, 72);
+    assert_eq!(
+        taken, 20,
+        "ADR-0057 Yellow Mixed Area: 25% of 80 eligible units"
+    );
+    assert_eq!(units(&fx, b, &["wood", "plant_fiber"]).await, 60);
 
-    // 7. Everyone sees the Bandit on Alice's row.
+    // 7. Everyone sees the Fugitive on Alice's row.
     let seen = timeout(Duration::from_secs(15), async {
         loop {
             if let ServerMsg::Snapshot(s) = receive(&mut bob.socket).await
@@ -262,7 +269,7 @@ async fn eco06_life_recovery_consumables_crime_and_loot() {
     })
     .await;
     if let Ok(standing) = seen {
-        assert_eq!(standing & STANDING_REPUTATION_MASK, 2);
+        assert_eq!(standing & STANDING_STATUS_MASK, STANDING_FUGITIVE);
     }
 
     // 8. Only the winner claims the escrow; the goods land in Alice's bag.
@@ -271,18 +278,21 @@ async fn eco06_life_recovery_consumables_crime_and_loot() {
         .await;
     assert_eq!(code, ResultCode::RuleRejected, "not Bob's to claim");
     let (code, claimed) = alice
-        .life(bandit.revision, LifeAction::ClaimLoot { loot: offer.loot })
+        .life(
+            fugitive.revision,
+            LifeAction::ClaimLoot { loot: offer.loot },
+        )
         .await;
     assert_eq!(code, ResultCode::Accepted);
     assert!(claimed.loot.is_empty());
-    assert_eq!(units(&fx, a, &["wood", "plant_fiber"]).await, 8);
+    assert_eq!(units(&fx, a, &["wood", "plant_fiber"]).await, 20);
     let summary = life_until(&mut bob, |v| v.death.is_some()).await;
     let death = summary.death.unwrap();
     assert!(!death.by.is_empty());
-    assert_eq!(death.lost.iter().map(|g| g.qty).sum::<u16>(), 8);
+    assert_eq!(death.lost.iter().map(|g| g.qty).sum::<u16>(), 20);
     assert_eq!(summary.record.pvp_deaths, 1);
 
-    // 9. The wanted board lists Alice by region, never by position.
+    // 9. The wanted board lists Alice (Fugitive) by region, never by position.
     let board = timeout(Duration::from_secs(20), async {
         loop {
             let kind = IntentKind::Life {
@@ -298,9 +308,9 @@ async fn eco06_life_recovery_consumables_crime_and_loot() {
         }
     })
     .await
-    .expect("the board lists the Bandit");
+    .expect("the board lists the Fugitive");
     let row = &board.rows[0];
-    assert_eq!((row.notoriety, row.illegal_kills, row.online), (1, 1, true));
+    assert_eq!((row.notoriety, row.illegal_kills, row.online), (0, 1, true));
     let forest = catalog.region_id("outer-forest").unwrap().get();
     assert_eq!(u64::from(row.last_region), forest);
     let record: (String, i32) = {
@@ -315,10 +325,10 @@ async fn eco06_life_recovery_consumables_crime_and_loot() {
             .unwrap();
         (r.get(0), r.get(1))
     };
-    assert_eq!(record.0, "bandit");
-    assert!(record.1 > 1_700 && record.1 <= 1_800);
+    assert_eq!(record.0, "fugitive");
+    assert!(record.1 > 1_100 && record.1 <= 1_200);
 
-    // 10. The record survives a restart, and a Bandit is refused at the Resource Market.
+    // 10. The record survives a restart, and a Fugitive is refused at the Resource Market.
     drop(alice);
     drop(bob);
     assert!(server.shutdown().await.unwrap().clean);
@@ -327,8 +337,9 @@ async fn eco06_life_recovery_consumables_crime_and_loot() {
     let mut alice = WireClient::enter(server.gameplay_addr, token_a, &catalog).await;
     let returned = life_until(&mut alice, |_| true).await;
     assert_eq!(
-        returned.record.reputation, 2,
-        "still a Bandit after the restart"
+        returned.record.reputation,
+        tbg_world_core::Reputation::Fugitive.wire_code(),
+        "still a Fugitive after the restart"
     );
     let mut bob = WireClient::enter(server.gameplay_addr, token_b, &catalog).await;
     let reborn = life_until(&mut bob, |_| true).await;

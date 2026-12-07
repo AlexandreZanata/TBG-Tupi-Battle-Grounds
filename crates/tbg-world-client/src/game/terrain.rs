@@ -44,6 +44,8 @@ pub(super) struct TerrainParams {
     /// Linear color of each surface layer's 1×1 mip (grass, forest soil, dirt path,
     /// wet soil; alpha unused). Read once here instead of sampled for every pixel.
     means: [Vec4; 4],
+    /// ADR-0065: biome surface tint (linear RGB + blend factor in `w`; `w == 0` keeps Frontier untouched).
+    biome_tint: Vec4,
 }
 
 #[derive(Asset, AsBindGroup, Reflect, Debug, Clone)]
@@ -74,6 +76,8 @@ pub(super) struct Terrain {
     load_requested: bool,
     sources: Option<[[Handle<Image>; 2]; 3]>,
     pub material: Option<Handle<TerrainMaterial>>,
+    /// ADR-0065: cached biome variants sharing the same GPU texture arrays (`[Frontier, Scorched, Sand, Frozen]`).
+    pub biome_materials: [Option<Handle<TerrainMaterial>>; 4],
     /// Bumped when the material changes, so the ground can follow.
     pub generation: u32,
 }
@@ -85,8 +89,24 @@ impl Terrain {
             load_requested: false,
             sources: None,
             material: None,
+            biome_materials: [None, None, None, None],
             generation: 0,
         }
+    }
+
+    pub fn material_for(
+        &self,
+        biome: tbg_world_core::content::RegionBiome,
+    ) -> Option<&Handle<TerrainMaterial>> {
+        let idx = match biome {
+            tbg_world_core::content::RegionBiome::Frontier => 0,
+            tbg_world_core::content::RegionBiome::Scorched => 1,
+            tbg_world_core::content::RegionBiome::SandDesert => 2,
+            tbg_world_core::content::RegionBiome::FrozenDesert => 3,
+        };
+        self.biome_materials[idx]
+            .as_ref()
+            .or(self.material.as_ref())
     }
 }
 
@@ -148,25 +168,42 @@ pub(super) fn prepare(
         return;
     };
     let means = layer_means(&albedo);
-    let extension = TerrainLayers {
-        albedo: images.add(albedo),
-        normal: images.add(normal),
-        orm: images.add(orm),
-        params: TerrainParams {
-            tiling: TILING_M,
-            settings: SETTINGS,
-            means,
-        },
-    };
-    terrain.material = Some(materials.add(ExtendedMaterial {
-        base: StandardMaterial {
-            base_color: Color::WHITE,
-            perceptual_roughness: 0.9,
-            reflectance: 0.2,
-            ..default()
-        },
-        extension,
-    }));
+    let albedo_handle = images.add(albedo);
+    let normal_handle = images.add(normal);
+    let orm_handle = images.add(orm);
+    let tints = [
+        // Frontier: untouched lush splat.
+        Vec4::new(1.0, 1.0, 1.0, 0.0),
+        // Scorched Badlands: charred basalt ash & warm burnt earth.
+        Vec4::new(0.085, 0.068, 0.058, 0.92),
+        // Sand Desert: golden sunlit dunes & ochre sandstone.
+        Vec4::new(0.56, 0.38, 0.14, 0.92),
+        // Frozen Desert: glacial snow & arctic frost-slate.
+        Vec4::new(0.68, 0.78, 0.88, 0.92),
+    ];
+    for (slot, biome_tint) in terrain.biome_materials.iter_mut().zip(tints) {
+        let extension = TerrainLayers {
+            albedo: albedo_handle.clone(),
+            normal: normal_handle.clone(),
+            orm: orm_handle.clone(),
+            params: TerrainParams {
+                tiling: TILING_M,
+                settings: SETTINGS,
+                means,
+                biome_tint,
+            },
+        };
+        *slot = Some(materials.add(ExtendedMaterial {
+            base: StandardMaterial {
+                base_color: Color::WHITE,
+                perceptual_roughness: 0.9,
+                reflectance: 0.2,
+                ..default()
+            },
+            extension,
+        }));
+    }
+    terrain.material = terrain.biome_materials[0].clone();
     terrain.generation = terrain.generation.wrapping_add(1);
 }
 

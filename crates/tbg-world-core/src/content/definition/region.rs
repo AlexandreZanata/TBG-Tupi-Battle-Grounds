@@ -7,12 +7,32 @@ use super::super::geometry::{Area, Bounds};
 use super::super::limited_vec;
 use crate::{CharacterId, Position};
 
-pub(in crate::content) const MAX_OBSTACLES: usize = 64;
-pub(in crate::content) const MAX_SPAWN_PADS: usize = 16;
+pub(in crate::content) const MAX_OBSTACLES: usize = 128;
+pub(in crate::content) const MAX_SPAWN_PADS: usize = 24;
 pub(in crate::content) const MAX_PASSAGES: usize = 8;
 pub(in crate::content) const MAX_WATER: usize = 16;
-pub(in crate::content) const MAX_STRUCTURES: usize = 96;
+pub(in crate::content) const MAX_STRUCTURES: usize = 192;
 pub(in crate::content) const MAX_EXPANSION_PLOTS: usize = 8;
+
+/// High-level surface and flora biome authored on a region (`ADR-0065`).
+#[derive(Clone, Copy, Debug, Default, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum RegionBiome {
+    #[default]
+    Frontier,
+    Scorched,
+    SandDesert,
+    FrozenDesert,
+}
+
+/// Whether a passage crosses an ancestral portal monument or an open direct road (`ADR-0065`).
+#[derive(Clone, Copy, Debug, Default, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum PassageKind {
+    #[default]
+    Portal,
+    Road,
+}
 
 fn default_scale_pct() -> u16 {
     100
@@ -103,12 +123,29 @@ pub struct RegionSource {
     pub(in crate::content) en_us: Option<String>,
     pub(in crate::content) schema_version: u16,
     pub(in crate::content) id: String,
+    #[serde(default)]
+    pub(in crate::content) biome: RegionBiome,
     pub(in crate::content) bounds: Bounds,
     #[serde(
         default,
         deserialize_with = "limited_vec::<_, _, {super::MAX_SAFE_ZONES}>"
     )]
     pub(in crate::content) safe_zones: Vec<Bounds>,
+    /// Portal arrival sanctuary corridors protecting arriving players from camping (`ADR-0057`).
+    #[serde(
+        default,
+        deserialize_with = "limited_vec::<_, _, {super::MAX_SAFE_ZONES}>"
+    )]
+    pub(in crate::content) arrival_sanctuaries: Vec<Bounds>,
+    /// High-risk Lawless Red zones (`ADR-0057`); free PvP without new crimes.
+    #[serde(
+        default,
+        deserialize_with = "limited_vec::<_, _, {super::MAX_RED_ZONES}>"
+    )]
+    pub(in crate::content) red_zones: Vec<Bounds>,
+    /// Region baseline risk tier outside safe zones, sanctuaries, and red zones (`ADR-0057`).
+    #[serde(default)]
+    pub(in crate::content) default_risk: super::super::RiskTier,
     #[serde(
         default,
         deserialize_with = "limited_vec::<_, _, {super::MAX_MAP_PLACES}>"
@@ -157,6 +194,7 @@ pub struct RegionSource {
 pub struct RegionDefinition {
     pub(in crate::content) source: RegionSource,
     pub(in crate::content) default_spawn_position: Position,
+    pub(in crate::content) arrival_positions: Vec<Position>,
 }
 
 impl RegionDefinition {
@@ -171,6 +209,9 @@ impl RegionDefinition {
     }
     pub fn key(&self) -> &str {
         &self.source.id
+    }
+    pub fn biome(&self) -> RegionBiome {
+        self.source.biome
     }
     pub fn bounds(&self) -> Bounds {
         self.source.bounds
@@ -210,18 +251,17 @@ impl RegionDefinition {
     /// with `default_spawn_position` so single-player tests stay stable while
     /// newly created characters distribute across safe plaza points (ADR-0029).
     pub fn arrival_positions(&self) -> Vec<Position> {
-        let mut points = vec![self.default_spawn_position];
-        for pad in &self.source.spawn_pads {
-            if pad.role == PadRole::Arrival && pad.id != self.source.default_spawn_pad {
-                points.push(pad.bounds.center());
-            }
-        }
-        points
+        self.arrival_positions.clone()
+    }
+
+    /// Borrow precomputed arrival pad centers without allocating on hot simulation paths.
+    pub fn arrival_positions_slice(&self) -> &[Position] {
+        &self.arrival_positions
     }
 
     /// Deterministic server-validated safe arrival point for a new character.
     pub fn spawn_position_for(&self, character: CharacterId) -> Position {
-        let points = self.arrival_positions();
+        let points = self.arrival_positions_slice();
         let index = usize::try_from(character.get().saturating_sub(1)).unwrap_or(0) % points.len();
         points[index]
     }
@@ -273,7 +313,7 @@ impl RegionDefinition {
             .iter()
             .any(|passage| passage.trigger().contains(at))
             || self.stable().is_some_and(|stable| stable.contains(at))
-            || self.arrival_positions().iter().any(near_pad)
+            || self.arrival_positions_slice().iter().any(near_pad)
     }
 
     pub fn sweep_axis(&self, from: Position, to: Position, half_extent_cm: i32) -> bool {
@@ -319,6 +359,8 @@ pub enum PadRole {
 #[serde(deny_unknown_fields)]
 pub struct PassageDefinition {
     pub(in crate::content) id: String,
+    #[serde(default)]
+    pub(in crate::content) kind: PassageKind,
     pub(in crate::content) trigger: Bounds,
     pub(in crate::content) destination_region: String,
     pub(in crate::content) destination_pad: String,
@@ -329,6 +371,9 @@ pub struct PassageDefinition {
 impl PassageDefinition {
     pub fn key(&self) -> &str {
         &self.id
+    }
+    pub fn kind(&self) -> PassageKind {
+        self.kind
     }
     /// Project the crossing's transverse fraction onto the usable destination pad.
     /// Older passages keep their centre spawn.

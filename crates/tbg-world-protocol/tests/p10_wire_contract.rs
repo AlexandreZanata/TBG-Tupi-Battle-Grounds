@@ -8,7 +8,7 @@ use tbg_world_protocol::{
 mod fixtures;
 
 fn fixture(name: &str) -> Vec<u8> {
-    fixtures::section(include_str!("fixtures/v1_28.hex"), name)
+    fixtures::section(include_str!("fixtures/v1_32.hex"), name)
 }
 
 fn reward(region_run: [u8; 16], spawn_ordinal: u64, phase: RewardPhase) -> ServerMsg {
@@ -30,6 +30,7 @@ fn combat_snapshot_keeps_cooldown_and_life_fields_at_their_wire_positions() {
         last_resolved_client_seq: 12,
         self_attack_ready_tick: 240,
         self_experience: 42,
+        self_stamina: 0,
         rows: vec![
             EntityRow {
                 entity_id: 1,
@@ -91,7 +92,19 @@ fn combat_snapshot_keeps_cooldown_and_life_fields_at_their_wire_positions() {
         ],
     });
     let exact = fixture("combat_view");
-    assert_eq!(&exact[..HEADER_LEN], b"TBGO\x01\x1c\x83\x00");
+    assert_eq!(
+        &exact[..HEADER_LEN],
+        &[
+            b'T',
+            b'B',
+            b'G',
+            b'O',
+            1,
+            tbg_world_protocol::VERSION_MINOR,
+            0x83,
+            0
+        ]
+    );
     assert_eq!(encode_server(&snapshot), Ok(exact.clone()));
     assert_eq!(decode_server(&exact), Ok(snapshot));
 }
@@ -125,7 +138,8 @@ fn welcome_and_snapshot_reject_impossible_wallet_and_public_health() {
     );
 
     let mut bytes = fixture("welcome_min");
-    *bytes.last_mut().unwrap() = 0;
+    let wallet_rev_index = bytes.len() - 16;
+    bytes[wallet_rev_index] = 0;
     assert_eq!(decode_server(&bytes), Err(WireError::InvalidEconomy));
     let welcome = ServerMsg::Welcome(Welcome {
         session_generation: 1,
@@ -133,6 +147,7 @@ fn welcome_and_snapshot_reject_impossible_wallet_and_public_health() {
         character_id: 1,
         wallet_balance: (i64::MAX as u64) + 1,
         wallet_revision: 1,
+        nameplate_colors: tbg_world_core::Reputation::DEFAULT_NAMEPLATE_RGB,
     });
     assert_eq!(encode_server(&welcome), Err(WireError::InvalidEconomy));
 }
@@ -184,7 +199,19 @@ fn reward_phases_use_exact_identity_and_commit_fields() {
     ];
     for (name, notice) in samples {
         let exact = fixture(name);
-        assert_eq!(&exact[..HEADER_LEN], b"TBGO\x01\x1c\x88\x00");
+        assert_eq!(
+            &exact[..HEADER_LEN],
+            &[
+                b'T',
+                b'B',
+                b'G',
+                b'O',
+                1,
+                tbg_world_protocol::VERSION_MINOR,
+                0x88,
+                0
+            ]
+        );
         assert_eq!(encode_server(&notice), Ok(exact.clone()));
         assert_eq!(decode_server(&exact), Ok(notice));
     }

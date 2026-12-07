@@ -255,7 +255,8 @@ pub(super) fn run(
                     ),
                     tbg_world_core::Position::new(t.x_cm.round() as i32, t.z_cm.round() as i32),
                 );
-                walk.0 = Some(steer.components());
+                walk.heading = Some(steer.components());
+                walk.pace = tbg_world_core::Pace::Walk;
                 let r_local = footprint(&catalog.0, local.content_ref).unwrap_or(40);
                 let r_other = footprint(&catalog.0, t.content_ref).unwrap_or(40);
                 if dist <= r_local + r_other + 22 || elapsed >= 4.0 {
@@ -274,7 +275,8 @@ pub(super) fn run(
                     ),
                     tbg_world_core::Position::new(t.x_cm.round() as i32, t.z_cm.round() as i32),
                 );
-                walk.0 = Some(steer.components());
+                walk.heading = Some(steer.components());
+                walk.pace = tbg_world_core::Pace::Walk;
             }
             if elapsed >= 0.45 {
                 cap.enter(Stage::SnapOblique, now);
@@ -296,7 +298,8 @@ pub(super) fn run(
             cap.enter(Stage::Finish, now);
         }
         Stage::Finish => {
-            walk.0 = None;
+            walk.heading = None;
+            walk.pace = tbg_world_core::Pace::Walk;
             // Screenshots are read back asynchronously; exiting first drops them.
             let saved = ["oblique.png", "top.png"]
                 .iter()

@@ -38,6 +38,12 @@
     "stegouros": 40,
     "secernosaurus": 45,
     "aucasaurus": 50,
-    "aucasaurus_alpha": 80
+    "aucasaurus_alpha": 80,
+    "bandit_raider": 55,
+    "bandit_raider_alpha": 85,
+    "bandit_pillager": 65,
+    "bandit_pillager_alpha": 90,
+    "bandit_marauder": 75,
+    "bandit_marauder_alpha": 95
   }
 }

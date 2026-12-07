@@ -25,5 +25,19 @@ EXTRAS = (
 )
 # ADR-0056 counters follow the extras so every published recipe keeps its design index.
 COUNTERS = ("explorer_outfitter", "ancestral_armory")
-DESIGNS = BUILDINGS + EXTRAS + COUNTERS
+# ADR-0065 icon-only district signposts (zero text) and new biome gateways; appended at tail.
+SIGNS = (
+    "sign_market",
+    "sign_ranch",
+    "sign_forge",
+    "sign_farm",
+    "sign_plaza",
+    "sign_beginners",
+)
+BIOME_GATEWAYS = (
+    "gateway_scorched_obsidian",
+    "gateway_sand_sandstone",
+    "gateway_frozen_glacier",
+)
+DESIGNS = BUILDINGS + EXTRAS + COUNTERS + SIGNS + BIOME_GATEWAYS
 TEMPLATE = "env_explorer_city_v1"

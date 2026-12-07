@@ -401,12 +401,13 @@ fn run_game(mut args: impl Iterator<Item = String>) -> Result<(), String> {
             "--token-file" => token_file = Some(PathBuf::from(value)),
             "--asset-root" => explicit_root = Some(PathBuf::from(value)),
             "--profile" => {
+                // Long enough for a session that would show drift in memory or frame time.
                 seconds = Some(
                     value
                         .parse::<f32>()
                         .ok()
-                        .filter(|seconds| (1.0..=120.0).contains(seconds))
-                        .ok_or("--profile expects 1 to 120 seconds")?,
+                        .filter(|seconds| (1.0..=900.0).contains(seconds))
+                        .ok_or("--profile expects 1 to 900 seconds")?,
                 )
             }
             "--profile-report" => report = Some(PathBuf::from(value)),

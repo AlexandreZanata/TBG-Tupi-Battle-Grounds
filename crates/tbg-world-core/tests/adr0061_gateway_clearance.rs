@@ -11,7 +11,10 @@
 //! obstacles. Making the outer regions' pylons solid is a content change that ADR-0061 defers.
 
 use serde_json::Value;
-use tbg_world_core::{Position, content::Catalog};
+use tbg_world_core::{
+    Position,
+    content::{Catalog, PassageKind},
+};
 
 const GATEWAYS: &str = include_str!("../../../assets/presentation/gateways.json");
 /// Slack kept around a mount on both sides of the road, in centimetres.
@@ -89,6 +92,10 @@ fn g1_every_passage_has_exactly_one_gateway_with_a_known_look() {
                 .iter()
                 .filter(|p| p["region"] == region.key() && p["passage"] == passage.key())
                 .collect();
+            if passage.kind() == PassageKind::Road {
+                assert!(found.is_empty(), "road {}/{} must not have a gateway", region.key(), passage.key());
+                continue;
+            }
             assert_eq!(found.len(), 1, "{}/{}", region.key(), passage.key());
             let look = found[0]["look"].as_str().unwrap();
             assert!(file["looks"].get(look).is_some(), "look {look}");
@@ -109,6 +116,9 @@ fn g2_the_road_between_the_pylons_is_open_to_every_mount_and_holds_the_trigger()
     );
     for region in catalog.regions() {
         for passage in region.passages() {
+            if passage.kind() == PassageKind::Road {
+                continue;
+            }
             let style = file["placements"]
                 .as_array()
                 .unwrap()

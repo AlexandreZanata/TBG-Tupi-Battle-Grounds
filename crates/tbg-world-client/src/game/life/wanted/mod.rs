@@ -156,6 +156,7 @@ pub(super) fn update(
             view: frame.wanted.as_deref(),
             pending: shown.pending,
             refused,
+            palette: frame.nameplate_palette(),
         };
         layout::paint(&mut kit, *ui.root, &board, &game, &ui.city);
     }

@@ -58,6 +58,8 @@ server's AOI (C006, 32 m cells, 48 m enter and 56 m exit).
 
 These follow from the measurements above. Check a new feature against them
 before it lands.
+The complete set, with the client frame rules and the measuring protocol,
+is in the [performance rules](RULES.md).
 
 1. **Once per tick, not once per viewer.** On the server, work that does
    not depend on the recipient is built once per projection pass
@@ -110,6 +112,8 @@ Each phase reuses the owning module named below; none duplicates P, AF or SR wor
 | PERF12 | Classic retirement and Origins publication | ADR-0023 | Done (protected preview) |
 | PERF13 | Consolidation and report | Reviewer | After a crowd profile and Windows/web |
 | PERF14 | GPU skin cache: skin each vertex once per frame | Vendored `third_party/bevy_pbr` | Stopped at the SC00 gate 2026-12-05: a no-skinning probe recovered 1.1 ms of the 2.0 ms required at 25 players ([spec](../phases/PERF14-GPU-SKIN-CACHE.md), [report](../phases/PERF14-REPORT.md), [handoff](../phases/PERF14-HANDOFF.md)) |
+| PERF15 | Ultra multiplayer fluidity: prediction on the authority's tick timeline, frame schedules in order | Client `game/sync`, `perf/executor.rs`, vendored `bevy_pbr` | Measured on the capture display 2026-12-06: local speed variation 16 to 35 % down to 3 to 4 %, update p50 5.4 to 3.3 ms alone; 95 FPS against the 120 target, bound by the render thread's present wait; real session not measured ([evidence](evidence/ULTRA-MULTIPLAYER-FLUIDITY-2026-12-06.md), [report](../phases/PERF15-REPORT.md)) |
+| PERF16 | Performance core: frame core module, binding rules, CI check, write census and hidden UI inventory | Client `perf/`, [rules](RULES.md), `scripts/check-frame-rules.py` | Done 2026-12-06 ([ADR-0060](../decisions/ADR-0060-performance-core.md), [evidence](evidence/PERFORMANCE-CORE-2026-12-06.md)): HUD writes per idle frame 18 to 0; thin LTO measured and not adopted; 547 hidden UI nodes listed as debt |
 
 Optimizations land only with before/after measurements of the same scene,
 resolution, build and machine.

@@ -1,6 +1,7 @@
 //! One north-up regional survey shared by the compact instrument and tactical route planner.
 
 mod chart;
+mod fog;
 mod icons;
 mod interaction;
 mod landmarks;
@@ -92,6 +93,9 @@ pub(in crate::game) struct MapSketch {
     region: String,
     bounds: Rect,
     places: Vec<Landmark>,
+    size: UVec2,
+    base_pixels: Vec<u8>,
+    fog_sig: Option<u64>,
     art: Option<Image>,
     handle: Handle<Image>,
 }
@@ -100,17 +104,42 @@ impl MapSketch {
     fn upload(&mut self, images: &mut Assets<Image>) {
         if let Some(art) = self.art.take() {
             self.handle = images.add(art);
+            self.fog_sig = None;
+        }
+    }
+
+    fn apply_fog(&mut self, images: &mut Assets<Image>, fog: &fog::FogView<'_>) {
+        let sig = fog.signature();
+        if self.fog_sig == Some(sig) {
+            return;
+        }
+        if let Some(mut image) = images.get_mut(&self.handle)
+            && let Some(data) = image.data.as_mut()
+            && data.len() == self.base_pixels.len()
+        {
+            fog::composite(
+                &self.base_pixels,
+                data,
+                self.size,
+                self.bounds.min,
+                chart::PIXELS_PER_M,
+                fog,
+            );
+            self.fog_sig = Some(sig);
         }
     }
 
     pub(in crate::game) fn new(layout: &Layout, region: &RegionDefinition) -> Self {
         let places = places::landmarks(region);
-        let art = Some(chart::paint(layout, &places, region));
+        let (art, base_pixels, size) = chart::paint(layout, &places, region);
         Self {
             region: region.key().into(),
             bounds: layout.bounds,
             places,
-            art,
+            size,
+            base_pixels,
+            fog_sig: None,
+            art: Some(art),
             handle: default(),
         }
     }
@@ -151,7 +180,17 @@ impl TacticalMap {
         }
     }
 
-    fn show(
+    fn chart_mut<'a>(&'a mut self, local: &'a mut MapSketch) -> &'a mut MapSketch {
+        if self.open
+            && let Some(index) = self.preview
+            && index < self.charts.len()
+        {
+            return &mut self.charts[index];
+        }
+        local
+    }
+
+    pub(in crate::game) fn show(
         &mut self,
         id: RegionId,
         local: RegionId,

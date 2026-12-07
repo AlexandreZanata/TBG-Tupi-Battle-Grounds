@@ -31,6 +31,12 @@ and [phase status](docs/phases/STATUS.md), then read the applicable
   policy: one cohesive responsibility per module, no god files, semantic
   `<domain>/<concern>.rs` naming with stable `mod.rs` façades, and a `//!`
   responsibility header on line 1 of every Rust file.
+- Follow the [performance rules](docs/perf/RULES.md) in every change to a
+  frame, tick, render or asset path. Build client modules on the frame core
+  `crates/tbg-world-client/src/perf/`: systems that idle cost nothing, write
+  only what changed, read one clock and never block the frame. Ultra's
+  picture is never the budget. Land such a change with interleaved before
+  and after captures and a passing `scripts/check-frame-rules.py`.
 - The [foundation evidence](docs/evidence/ORIGINS-FOUNDATION-REPORT.md)
   records the verified preview scope and outstanding checks.
 - Use the [validation policy](docs/VALIDATION.md). Share the nonblocking

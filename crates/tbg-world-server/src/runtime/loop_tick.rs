@@ -9,7 +9,7 @@ use tokio::time::{Instant, sleep_until};
 use super::drain::Drain;
 use super::handoff::Handoff;
 use super::reward::PendingReward;
-use super::session::{CloseReason, SessionState};
+use super::session::CloseReason;
 use super::{AdmitError, DrainReport, Owner, STEP, detach, position};
 
 const CATCH_UP_STEPS: usize = 2;
@@ -66,6 +66,8 @@ impl Owner {
                 self.advance_transfers(now);
                 self.advance_rewards(now);
                 self.advance_ground(now, drain.running() && self.gate.accepting());
+                self.advance_lawless(now, drain.running() && self.gate.accepting());
+                self.advance_discovery(now, drain.running() && self.gate.accepting());
                 self.expire_combat_retention(now);
                 self.dispatch_respawns(now);
                 self.freeze_for_checkpoints(&mut drain, now);
@@ -84,7 +86,8 @@ impl Owner {
                         && self.rewards.is_empty()
                         && !self.ground.busy()
                         && self.armories_settled()
-                        && self.lives_settled();
+                        && self.lives_settled()
+                        && self.discoveries_settled();
                     if let Some(clean) =
                         drain.outcome(now, confirmed, self.checkpoints_can_progress())
                     {
@@ -224,11 +227,6 @@ impl Owner {
         self.health.accepting = self.gate.accepting();
         self.health.draining = self.gate.is_draining();
         self.health.overloaded = self.gate.is_overloaded();
-        self.health.sessions = self
-            .residents
-            .values()
-            .filter(|resident| resident.session.is_some())
-            .count();
         self.health.residents = self.residents.len();
         self.health.transfers_pending = self.unconfirmed_transfers();
         self.health.rewards_pending = self.rewards.len();
@@ -239,31 +237,34 @@ impl Owner {
             .map(RegionState::reserved_character_count)
             .sum();
         self.record_input_backlog();
-        let backlog = self
-            .residents
-            .values()
-            .filter_map(|resident| resident.session.as_ref())
-            .map(SessionState::reliable_backlog);
-        let (queued, deepest) = backlog.fold((0, 0), |(sum, max), depth: usize| {
-            (sum + depth, max.max(depth))
-        });
+        let mut sessions = 0usize;
+        let mut queued = 0usize;
+        let mut deepest = 0usize;
+        let mut in_flight = 0usize;
+        let mut max_age = Duration::ZERO;
+        for resident in self.residents.values() {
+            if let Some(session) = resident.session.as_ref() {
+                sessions += 1;
+                let depth = session.reliable_backlog();
+                queued += depth;
+                deepest = deepest.max(depth);
+            }
+            if resident.location.in_flight() {
+                in_flight += 1;
+            }
+            if let Some(pos) = position(&self.world, resident.handle) {
+                let age = resident.location.dirty_age(pos, now);
+                if age > max_age {
+                    max_age = age;
+                }
+            }
+        }
+        self.health.sessions = sessions;
         self.health.reliable_backlog = queued;
         self.health.reliable_backlog_max = self.health.reliable_backlog_max.max(deepest);
-        self.health.checkpoint_in_flight = self
-            .residents
-            .values()
-            .filter(|resident| resident.location.in_flight())
-            .count();
-        let age = self
-            .residents
-            .values()
-            .filter_map(|resident| {
-                let position = position(&self.world, resident.handle)?;
-                Some(resident.location.dirty_age(position, now))
-            })
-            .max()
-            .unwrap_or_default();
-        self.health.oldest_dirty_checkpoint_ms = u64::try_from(age.as_millis()).unwrap_or(u64::MAX);
+        self.health.checkpoint_in_flight = in_flight;
+        self.health.oldest_dirty_checkpoint_ms =
+            u64::try_from(max_age.as_millis()).unwrap_or(u64::MAX);
         self.reporter.send_replace(self.health.clone());
     }
 

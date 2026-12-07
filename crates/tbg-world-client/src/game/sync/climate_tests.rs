@@ -15,6 +15,7 @@ fn welcome(world_id: u64, session_generation: u64) -> ServerMsg {
         character_id: 1,
         wallet_balance: 0,
         wallet_revision: 1,
+        nameplate_colors: tbg_world_core::Reputation::DEFAULT_NAMEPLATE_RGB,
     })
 }
 

@@ -8,6 +8,7 @@ pub mod collision;
 mod combat;
 pub mod contact;
 pub mod content;
+pub mod discovery;
 mod entity;
 pub mod genetics;
 /// Carriage may be empty after an outpost deposit.
@@ -20,6 +21,7 @@ mod region;
 mod rider_aim;
 mod rng;
 mod spatial;
+mod stamina;
 mod world;
 
 pub use appearance::{
@@ -34,6 +36,14 @@ pub use combat::{
     AttackCandidate, AttackKind, AttackOutcome, AttackResult, CombatAction, DefeatEvent,
     EntityAction, EntityLife,
 };
+pub use content::{
+    CaravanConfig, ChatConfig, ExpiryPolicy, LawlessConfig, LawlessFlags, RiskPolicy, RiskTier,
+    WorldEventConfig,
+};
+pub use discovery::{
+    ChartCost, DISCOVERY_CELL_CM, DISCOVERY_RADIUS_CM, DiscoveryGrid, MAX_DISCOVERY_BYTES,
+    MAX_DISCOVERY_REGIONS, chart_cost_for,
+};
 pub use entity::{ControlLease, CreatureLifetime, EntityView, MountLedger, SessionBinding};
 pub use identity::{
     CharacterId, CharacterRevision, ClientSeq, EntityGeneration, EntityHandle, EntityId,
@@ -41,13 +51,13 @@ pub use identity::{
     WorldId,
 };
 pub use movement::{
-    Direction, Facing, MovePose, MoveProfile, Position, TICK_DURATION_MS, TICKS_PER_SECOND,
-    step_movement, step_movement_with,
+    Direction, Facing, MAX_STEP_CM, MovePose, MoveProfile, Position, TICK_DURATION_MS,
+    TICKS_PER_SECOND, step_movement, step_movement_with,
 };
 pub use player_identity::{PlayerIdentity, PlayerIdentityError, suggest_player_id};
 pub use region::{
-    AGGRESSION_TICKS, BANDIT_CAP_TICKS, BANDIT_KILL_TICKS, BANDIT_TICKS, INITIATOR_TAG_TICKS,
-    OUTSIDER_TICKS, Reputation, Standing,
+    AGGRESSION_TICKS, BANDIT_CAP_TICKS, BANDIT_KILL_TICKS, BANDIT_TICKS, FUGITIVE_TICKS,
+    INITIATOR_TAG_TICKS, OUTSIDER_TICKS, Reputation, Standing, VIGILANTE_TICKS,
 };
 pub use region::{
     ArmedWeapon, CharacterReservation, EncounterEvent, LoadoutCommand, MAX_ARMED,
@@ -70,4 +80,5 @@ pub use region::{
 pub use rider_aim::mounted_shot_in_arc;
 pub use rng::SimulationRng;
 pub use spatial::{CELL_SIDE_CM, Cell, ENTER_RADIUS_CM, EXIT_RADIUS_CM};
+pub use stamina::{MAX_STAMINA, Pace, RunRules, Runner, RunnerRules, Stamina};
 pub use world::{PassageDestination, RegionActivation, WorldError, WorldState};

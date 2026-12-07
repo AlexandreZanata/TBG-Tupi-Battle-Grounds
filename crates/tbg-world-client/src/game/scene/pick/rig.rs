@@ -60,6 +60,9 @@ impl FittedMeshes {
         if let Some(found) = self.0.get(&mesh.id()) {
             return Some(found.clone());
         }
+        if self.0.len() > 256 {
+            self.0.retain(|id, _| meshes.contains(*id));
+        }
         let data = meshes.get(&mesh.0)?;
         let poses = bindposes.get(&skin.inverse_bindposes)?;
         let lobes: Arc<[(u16, Lobe)]> = fit_mesh(data, poses).into();

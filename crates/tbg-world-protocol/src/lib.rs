@@ -6,8 +6,13 @@ mod armory;
 mod client;
 mod climate;
 mod customization;
+mod discovery;
+pub use discovery::{
+    ChartOffer, ChartPayment, DiscoveryAction, DiscoveryResult, DiscoveryView, RegionDiscovery,
+};
 mod forage;
 mod gear;
+mod lawless;
 pub use armory::{
     ArsenalView, MAX_ARMED_WEAPONS, MAX_MAKER_NAME, MAX_WEAPON_CARDS, ServiceQuote, UNARMED_SLOT,
     WEAPON_IN_BAG, WEAPON_IN_VAULT, WeaponCard, WeaponOffer, WeaponStats,
@@ -17,11 +22,26 @@ pub use gear::{
     GearCard, GearMods, GearResult, GearView, MAX_GEAR_CARDS, MAX_GEAR_SLOTS, MountLoadout,
     NaturalStats, PVP_FLAG_MASK,
 };
+pub use lawless::{
+    ActiveContract, CLAN_ROLE_LEADER, CLAN_ROLE_MEMBER, CLAN_ROLE_OFFICER, CLAN_ROLE_RECRUIT,
+    CaravanAction, CaravanResult, CaravanView, CargoStack, ChatAction, ChatChannel, ChatNotice,
+    ChatStatus, ClanAction, ClanAllianceRow, ClanInfo, ClanInviteRow, ClanLogRow, ClanMemberRow,
+    ClanResult, ClanView, LootBagAction, LootBagDetail, LootBagInstance, LootBagMarker,
+    LootBagResult, LootBagsView, MAX_CARGO_STACKS, MAX_CHAT_BYTES, MAX_CLAN_ALLIANCES,
+    MAX_CLAN_DESC, MAX_CLAN_INVITES, MAX_CLAN_LOG, MAX_CLAN_MEMBERS, MAX_CLAN_NAME, MAX_CLAN_TAG,
+    MAX_CONTRACT_OFFERS, MAX_LOOT_BAG_GOODS, MAX_LOOT_BAG_INSTANCES, MAX_LOOT_BAGS,
+    MAX_PARTY_INVITES, MAX_PARTY_MEMBERS, MAX_WORLD_EVENTS, PartyAction, PartyInviteRow,
+    PartyMemberRow, PartyResult, PartyView, STANDING_CARGO_MASK, STANDING_CARGO_SHIFT,
+    TransportOffer, WorldEventAction, WorldEventKind, WorldEventResult, WorldEventRow,
+    WorldEventsView,
+};
 mod life;
 pub use life::{
     DeathSummary, LifeAction, LifeResult, LifeView, LootGood, LootOffer, MAX_LOOT_GOODS,
-    MAX_LOOT_OFFERS, MAX_WANTED_NAME, MAX_WANTED_ROWS, MountLife, Record, STANDING_INITIATOR,
-    STANDING_NOTORIETY_SHIFT, STANDING_REPUTATION_MASK, WantedRow, WantedView,
+    MAX_LOOT_OFFERS, MAX_WANTED_NAME, MAX_WANTED_ROWS, MountLife, NameplatePalette,
+    REPUTATION_COUNT, Record, STANDING_BANDIT_BASE, STANDING_CITIZEN, STANDING_FUGITIVE,
+    STANDING_INITIATOR, STANDING_MAX_STATUS, STANDING_OUTSIDER, STANDING_STATUS_MASK,
+    STANDING_VIGILANTE, WantedRow, WantedView, decode_standing_status, encode_standing_status,
 };
 mod market;
 mod outfit;

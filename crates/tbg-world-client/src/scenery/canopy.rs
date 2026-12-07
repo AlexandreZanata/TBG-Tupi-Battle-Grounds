@@ -154,10 +154,16 @@ impl Canopies<'_, '_> {
         for mut group in self.groups.iter_mut() {
             let scale = if group.blocked { RELEASE_SCALE } else { 1.0 };
             let hit = !first && group.obstructs(camera, target, scale);
+            let next_blocked = hit || now < group.held_until;
+            if !hit && !next_blocked && !group.blocked && group.amount == 0.0 {
+                continue;
+            }
             if hit {
                 group.held_until = now + HOLD_S;
             }
-            group.blocked = hit || now < group.held_until;
+            if group.blocked != next_blocked {
+                group.blocked = next_blocked;
+            }
             if !group.blocked && group.amount == 0.0 {
                 continue;
             }

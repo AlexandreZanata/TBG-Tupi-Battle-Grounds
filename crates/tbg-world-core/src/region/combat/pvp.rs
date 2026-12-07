@@ -52,8 +52,10 @@ impl RegionState {
             || target.vitals.hp == 0
             || tick < actor.vitals.spawn_shield_until
             || tick < target.vitals.spawn_shield_until
-            || self.definition.is_safe_zone(actor.pose.position)
-            || (self.definition.is_safe_zone(target.pose.position)
+            // ADR-0057: never attack from inside any Green sanctuary or arrival corridor,
+            // and never strike into a protected zone unless the target is a combat-tagged fugitive.
+            || self.definition.is_protected_zone(actor.pose.position)
+            || (self.definition.is_protected_zone(target.pose.position)
                 && tick >= target.vitals.pvp_tag_until)
         {
             return Err(AttackOutcome::RuleRejected);

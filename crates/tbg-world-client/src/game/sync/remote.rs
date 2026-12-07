@@ -240,7 +240,7 @@ impl ClientSync {
         })
     }
 
-    pub(super) fn replace_tracks(&mut self, snapshot: Snapshot, now: Duration) {
+    pub(super) fn replace_tracks(&mut self, snapshot: &Snapshot, now: Duration) {
         let server_ms = u128::from(snapshot.server_tick) * u128::from(TICK_DURATION_MS);
         let clock = PlaybackClock::observe(self.anchor, server_ms, now);
         let cursor_ms = clock.playback_ms(now);

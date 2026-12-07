@@ -80,10 +80,11 @@ fn exchange(
 
 #[test]
 fn protected_endpoints_tag_expiry_and_reconnection() {
-    let (_, mut world, _) = fixture();
-    let region = RegionId::FIRST;
-    let scout = player(&mut world, region, 1, Position::new(2250, 800));
-    let guard = player(&mut world, region, 2, Position::new(2700, 800));
+    let (_, mut world, region) = fixture();
+    // ADR-0057: Explorer City is 100% Green, so test the safe/Yellow border at the
+    // Outer Forest arrival sanctuary edge (`x = -2700`).
+    let scout = player(&mut world, region, 1, Position::new(-2710, 0));
+    let guard = player(&mut world, region, 2, Position::new(-2300, 0));
     assert_eq!(
         exchange(&mut world, region, &[(scout, guard), (guard, scout)]),
         [AttackOutcome::RuleRejected; 2]
@@ -140,8 +141,8 @@ fn protected_endpoints_tag_expiry_and_reconnection() {
 #[test]
 fn simultaneous_lethal_exchange_and_guarded_cross_region_respawn() {
     let (_, mut world, forest) = fixture();
-    let a = player(&mut world, forest, 1, Position::new(-3900, 0));
-    let b = player(&mut world, forest, 2, Position::new(-3400, 0));
+    let a = player(&mut world, forest, 1, Position::new(-2200, 0));
+    let b = player(&mut world, forest, 2, Position::new(-1700, 0));
     for _ in 0..450 {
         exchange(&mut world, forest, &[(a, b), (b, a)]);
         if world
@@ -197,8 +198,8 @@ fn simultaneous_lethal_exchange_and_guarded_cross_region_respawn() {
 #[test]
 fn self_or_detached_targets_cannot_be_used_for_damage() {
     let (_, mut world, forest) = fixture();
-    let a = player(&mut world, forest, 1, Position::new(-3900, 0));
-    let b = player(&mut world, forest, 2, Position::new(-3400, 0));
+    let a = player(&mut world, forest, 1, Position::new(-2200, 0));
+    let b = player(&mut world, forest, 2, Position::new(-1700, 0));
     world.detach_control(b).unwrap();
     assert_eq!(
         exchange(&mut world, forest, &[(a, a), (b, a), (a, b)]),
@@ -225,8 +226,8 @@ fn frontier_arsenal_enforces_range_damage_cooldown_and_remote_equipment() {
             ),
             (range, hp, cooldown, reload)
         );
-        let a = player(&mut world, region, 1, Position::new(-3900, 0));
-        let b = player(&mut world, region, 2, Position::new(-3900 + range, 0));
+        let a = player(&mut world, region, 1, Position::new(-2200, 0));
+        let b = player(&mut world, region, 2, Position::new(-2200 + range, 0));
         world
             .set_carried_weapons(a.entity(), 1 | (1 << slot))
             .unwrap();
@@ -275,12 +276,12 @@ fn frontier_arsenal_enforces_range_damage_cooldown_and_remote_equipment() {
             [AttackOutcome::Applied]
         );
         let (_, mut outside, region) = fixture();
-        let a = player(&mut outside, region, 1, Position::new(-3900, 0));
+        let a = player(&mut outside, region, 1, Position::new(-2200, 0));
         let b = player(
             &mut outside,
             region,
             2,
-            Position::new(-3900 + range + 200, 0),
+            Position::new(-2200 + range + 200, 0),
         );
         outside
             .set_carried_weapons(a.entity(), 1 | (1 << slot))

@@ -22,7 +22,8 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
 use tbg_world_core::{
-    ClientSeq, Direction, EntityHandle, LoadoutCommand, RegionEpoch, RideCommand, SessionBinding,
+    ClientSeq, Direction, EntityHandle, LoadoutCommand, Pace, RegionEpoch, RideCommand,
+    SessionBinding,
 };
 use tbg_world_protocol::{ClientMsg, ClientSequence, RegionBegin, ResultCode, Snapshot, Welcome};
 use tokio::sync::{OwnedSemaphorePermit, Semaphore, mpsc, watch};
@@ -207,6 +208,33 @@ pub(crate) enum Operation {
         revision: u64,
         action: tbg_world_protocol::OutfitAction,
     },
+    /// ADR-0057: Lawless Frontier world events, caravans, clans, chat, loot bags, and parties.
+    WorldEvent {
+        action: tbg_world_protocol::WorldEventAction,
+    },
+    Caravan {
+        revision: u64,
+        action: tbg_world_protocol::CaravanAction,
+    },
+    Clan {
+        revision: u64,
+        action: tbg_world_protocol::ClanAction,
+    },
+    Chat {
+        action: tbg_world_protocol::ChatAction,
+    },
+    LootBag {
+        action: tbg_world_protocol::LootBagAction,
+    },
+    Party {
+        _revision: u64,
+        action: tbg_world_protocol::PartyAction,
+    },
+    /// ADR-0064: inspect map discovery or purchase a regional survey chart at Explorer City.
+    Discovery {
+        revision: u64,
+        action: tbg_world_protocol::DiscoveryAction,
+    },
     Appearance(u8),
     Farm {
         farmer: u8,
@@ -215,6 +243,8 @@ pub(crate) enum Operation {
     },
     Move {
         direction: Direction,
+        /// ADR-0062: walk or run, held with the direction.
+        pace: Pace,
         epoch: RegionEpoch,
     },
     /// ADR-0027: a mount or dismount request in movement order.

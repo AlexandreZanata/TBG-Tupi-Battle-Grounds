@@ -14,7 +14,7 @@ use tbg_world_protocol::{
 };
 
 fn fixture(name: &str) -> Vec<u8> {
-    fixtures::section(include_str!("fixtures/v1_28.hex"), name)
+    fixtures::section(include_str!("fixtures/v1_32.hex"), name)
 }
 
 fn attire(id: u64, generation: u64, revision: u32, pieces: Vec<AttirePiece>) -> ServerMsg {

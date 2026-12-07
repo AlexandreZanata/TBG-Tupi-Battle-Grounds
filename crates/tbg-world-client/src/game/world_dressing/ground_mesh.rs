@@ -19,8 +19,12 @@ pub(super) enum Ground {
 }
 
 impl Ground {
-    pub(super) fn new(terrain: &Terrain, materials: &mut Assets<StandardMaterial>) -> Self {
-        match &terrain.material {
+    pub(super) fn new(
+        terrain: &Terrain,
+        biome: tbg_world_core::content::RegionBiome,
+        materials: &mut Assets<StandardMaterial>,
+    ) -> Self {
+        match terrain.material_for(biome) {
             Some(material) => Self::Layered(material.clone()),
             None => Self::Painted(materials.add(StandardMaterial {
                 base_color: Color::WHITE,
@@ -36,10 +40,11 @@ pub(super) fn spawn_ground(
     commands: &mut Commands,
     meshes: &mut Assets<Mesh>,
     ground: &Ground,
+    biome: tbg_world_core::content::RegionBiome,
     layout: &Layout,
     root: Entity,
 ) -> Vec<Entity> {
-    let palette = Palette::new();
+    let palette = Palette::for_biome(biome);
     let min = layout.bounds.min - MARGIN_M;
     let max = layout.bounds.max + MARGIN_M;
     let first = (min / CHUNK_M).floor().as_ivec2();
@@ -129,17 +134,53 @@ struct Palette {
 }
 
 impl Palette {
-    fn new() -> Self {
-        Self {
-            moss: linear([52, 78, 44]),
-            grass: linear([98, 118, 58]),
-            lush: linear([92, 132, 56]),
-            dry: linear([134, 128, 76]),
-            soil: linear([128, 96, 62]),
-            packed: linear([150, 116, 78]),
-            rock: linear([104, 98, 86]),
-            litter: linear([86, 70, 48]),
-            mud: linear([58, 50, 38]),
+    fn for_biome(biome: tbg_world_core::content::RegionBiome) -> Self {
+        use tbg_world_core::content::RegionBiome;
+        match biome {
+            RegionBiome::Frontier => Self {
+                moss: linear([52, 78, 44]),
+                grass: linear([98, 118, 58]),
+                lush: linear([92, 132, 56]),
+                dry: linear([134, 128, 76]),
+                soil: linear([128, 96, 62]),
+                packed: linear([150, 116, 78]),
+                rock: linear([104, 98, 86]),
+                litter: linear([86, 70, 48]),
+                mud: linear([58, 50, 38]),
+            },
+            RegionBiome::Scorched => Self {
+                moss: linear([44, 38, 36]),
+                grass: linear([58, 48, 44]),
+                lush: linear([72, 52, 42]),
+                dry: linear([96, 66, 48]),
+                soil: linear([68, 52, 44]),
+                packed: linear([84, 64, 52]),
+                rock: linear([46, 44, 48]),
+                litter: linear([38, 34, 34]),
+                mud: linear([92, 44, 24]),
+            },
+            RegionBiome::SandDesert => Self {
+                moss: linear([188, 152, 92]),
+                grass: linear([214, 174, 108]),
+                lush: linear([198, 162, 98]),
+                dry: linear([228, 192, 124]),
+                soil: linear([176, 136, 84]),
+                packed: linear([196, 156, 98]),
+                rock: linear([156, 122, 86]),
+                litter: linear([164, 128, 82]),
+                mud: linear([138, 114, 78]),
+            },
+            RegionBiome::FrozenDesert => Self {
+                moss: linear([194, 212, 224]),
+                grass: linear([224, 234, 242]),
+                lush: linear([212, 226, 238]),
+                dry: linear([236, 242, 248]),
+                soil: linear([158, 178, 196]),
+                packed: linear([174, 194, 210]),
+                rock: linear([112, 128, 146]),
+                litter: linear([146, 166, 184]),
+                mud: linear([124, 156, 182]),
+            },
         }
     }
 }

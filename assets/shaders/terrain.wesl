@@ -30,6 +30,8 @@ struct TerrainParams {
     settings: vec4<f32>,
     // Linear color of each surface layer's 1x1 mip, read once on the CPU.
     means: array<vec4<f32>, 4>,
+    // ADR-0065: optional biome ground tint (rgb linear target, w blend factor; 0 = untouched Frontier).
+    biome_tint: vec4<f32>,
 }
 
 @group(constants::MATERIAL_BIND_GROUP) @binding(100) var albedo_array: texture_2d_array<f32>;
@@ -242,6 +244,13 @@ fn fragment(
     tangent_normal = mix(tangent_normal, vec3<f32>(0.0, 0.0, 1.0), puddle * 0.88);
     let base_rough = clamp(surface.g - (pixel_height - 0.5) * 0.06 - wetness * 0.22, 0.18, 0.97);
     let micro_rough = mix(base_rough, 0.08, puddle);
+
+    if terrain.biome_tint.w > 0.001 {
+        let luma = clamp(dot(color, vec3<f32>(0.299, 0.587, 0.114)) * 2.35, 0.28, 1.45);
+        let path_pull = mix(vec3<f32>(1.0), vec3<f32>(0.82, 0.79, 0.76), blend.z * 0.55);
+        let remapped = terrain.biome_tint.rgb * luma * path_pull * (0.86 + 0.28 * macro_patch);
+        color = mix(color, remapped, terrain.biome_tint.w);
+    }
 
     pbr_input.material.base_color = vec4<f32>(color, 1.0);
     pbr_input.material.perceptual_roughness = micro_rough;

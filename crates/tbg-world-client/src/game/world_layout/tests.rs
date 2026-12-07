@@ -67,11 +67,20 @@ fn turf_cover_keeps_off_the_trodden_tread_and_lines_route_rims() {
             assert!(distance >= 0.84, "{} tuft on a tread at {at}", region.key());
             rim += usize::from(distance < 1.8);
         }
-        assert!(
-            layout.paths.is_empty() || rim > 0,
-            "{} has bare route rims",
-            region.key()
-        );
+        if region.biome() == tbg_world_core::content::RegionBiome::Frontier {
+            assert!(
+                layout.paths.is_empty() || rim > 0,
+                "{} has bare route rims",
+                region.key()
+            );
+        } else {
+            assert_eq!(
+                rim,
+                0,
+                "{} non-frontier biome should not spawn lush turf tufts along route rims",
+                region.key()
+            );
+        }
     }
 }
 

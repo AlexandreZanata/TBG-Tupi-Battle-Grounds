@@ -218,12 +218,17 @@ fn eco06_mount_absorbs_falls_and_never_heals_while_the_explorer_lives_apart() {
             break;
         }
     }
-    let defeated = LifeEvent::HumanDefeated {
-        character: CharacterId::new(1).unwrap(),
-        life: 0,
-        by: Some(CharacterId::new(2).unwrap()),
-    };
-    assert_eq!(duel.events, vec![defeated]);
+    assert_eq!(duel.events.len(), 1);
+    assert!(matches!(
+        duel.events[0],
+        LifeEvent::HumanDefeated {
+            character,
+            life: 0,
+            by,
+            risk: tbg_world_core::RiskTier::Yellow,
+            ..
+        } if character == CharacterId::new(1).unwrap() && by == Some(CharacterId::new(2).unwrap())
+    ));
     duel.wait(250);
     let (revision, home) = duel.world.respawn_destination(duel.rider.entity()).unwrap();
     let slot = duel

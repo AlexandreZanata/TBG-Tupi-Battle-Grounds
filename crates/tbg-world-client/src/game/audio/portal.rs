@@ -45,10 +45,10 @@ impl Portal {
             return;
         };
         let event = match look {
-            "city" => "hum_city",
+            "city" | "sand" => "hum_city",
             "forest" => "hum_forest",
-            "basin" => "hum_basin",
-            "highlands" => "hum_highlands",
+            "basin" | "frozen" => "hum_basin",
+            "highlands" | "scorched" => "hum_highlands",
             _ => return,
         };
         // Scheduled from the due time, not from now, so frame jitter never accumulates.

@@ -216,9 +216,9 @@ impl RegionState {
         };
         let rider = match &entity.kind {
             EntityKind::Character(c) if c.riding == Riding::Mounted => Some(c),
-            EntityKind::ParkedMount => self.entities.values().find_map(|e| match &e.kind {
-                EntityKind::Character(c) if c.riding.parked() == Some(handle) => Some(c),
-                _ => None,
+            EntityKind::ParkedMount => self.characters.values().find_map(|owner| {
+                let c = self.entity(*owner).ok()?.character().ok()?;
+                (c.riding.parked() == Some(handle)).then_some(c)
             }),
             _ => None,
         };

@@ -298,28 +298,33 @@ fn adr0030_hunter_bag_weapon_switching_updates_ballistics_and_monotonic_action_s
     for slot in 2..=5 {
         let catalog = catalog();
         let mut world = world(&catalog);
-        let (observer, _) = spawn_actor(&mut world, CAPITAL, 30, Position::new(-1400, 2275));
-        world.step(CAPITAL, Tick::new(1)).unwrap();
+        let beginners = catalog.region_id("beginners-city").unwrap();
+        let (observer, _) = spawn_actor(&mut world, beginners, 30, Position::new(-550, 2275));
+        world.step(beginners, Tick::new(1)).unwrap();
 
-        // Find a live capybara in the starter farm visible from the player's spot.
+        // Find a live capybara in the Beginners' City starter pen visible from the player's spot.
         let farm_target = world
-            .region(CAPITAL)
+            .region(beginners)
             .unwrap()
             .project_view(observer, &[], &[])
             .unwrap()
             .into_iter()
             .find(|v| v.content.key == "capybara-juvenile" && v.life == EntityLife::Live)
             .map(|v| v.handle)
-            .expect("capital starter farm spawns capybara");
+            .expect("beginners-city starter pen spawns capybara");
         let p = world
-            .region(CAPITAL)
+            .region(beginners)
             .unwrap()
             .entity_view(farm_target)
             .unwrap()
             .pose
             .position;
-        let (player, lease) =
-            spawn_actor(&mut world, CAPITAL, 31, Position::new(p.x_cm - 260, p.z_cm));
+        let (player, lease) = spawn_actor(
+            &mut world,
+            beginners,
+            31,
+            Position::new(p.x_cm - 260, p.z_cm),
+        );
 
         world
             .set_carried_weapons(player, (1 << 1) | (1 << slot))
@@ -333,8 +338,12 @@ fn adr0030_hunter_bag_weapon_switching_updates_ballistics_and_monotonic_action_s
                 LoadoutCommand::SelectWeapon(1),
             )
             .unwrap();
-        world.step(CAPITAL, Tick::new(2)).unwrap();
-        let self_view = world.region(CAPITAL).unwrap().entity_view(player).unwrap();
+        world.step(beginners, Tick::new(2)).unwrap();
+        let self_view = world
+            .region(beginners)
+            .unwrap()
+            .entity_view(player)
+            .unwrap();
         assert_eq!(self_view.weapon_id, 1, "Bacamarte de Silex equipped");
         assert_eq!(self_view.action_seq, 0);
 
@@ -346,10 +355,10 @@ fn adr0030_hunter_bag_weapon_switching_updates_ballistics_and_monotonic_action_s
                 LoadoutCommand::SelectWeapon(slot),
             )
             .unwrap();
-        world.step(CAPITAL, Tick::new(3)).unwrap();
+        world.step(beginners, Tick::new(3)).unwrap();
 
         let before_hp = world
-            .region(CAPITAL)
+            .region(beginners)
             .unwrap()
             .entity_view(farm_target)
             .unwrap()
@@ -364,9 +373,9 @@ fn adr0030_hunter_bag_weapon_switching_updates_ballistics_and_monotonic_action_s
             kind: AttackKind::Ranged,
         };
         world
-            .step_with_combat(CAPITAL, Tick::new(4), &[shot], &mut |_| false)
+            .step_with_combat(beginners, Tick::new(4), &[shot], &mut |_| false)
             .unwrap();
-        let region = world.region(CAPITAL).unwrap();
+        let region = world.region(beginners).unwrap();
         let self_after = region.entity_view(player).unwrap();
         let target_after = region.entity_view(farm_target).unwrap();
 

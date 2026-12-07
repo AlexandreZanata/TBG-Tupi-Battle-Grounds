@@ -13,51 +13,290 @@
   },
   "window_ms": 600000,
   "transition_ms": 90000,
-  "front_step": [380, -110],
+  "front_step": [
+    380,
+    -110
+  ],
   "regions": [
     {
       "region": "capital",
-      "position": [0, 0],
+      "position": [
+        0,
+        0
+      ],
       "temperature_deci_celsius": 255,
       "diurnal_swing_deci_celsius": 45,
       "humidity_permille": 500,
       "morning_mist_permille": 240,
       "wind_speed_cm_s": 250,
       "prevailing_wind_turns": 24576,
-      "weights": [50, 30, 8, 10, 2]
+      "weights": [
+        50,
+        30,
+        8,
+        10,
+        2
+      ]
     },
     {
       "region": "outer-forest",
-      "position": [340, 100],
+      "position": [
+        340,
+        100
+      ],
       "temperature_deci_celsius": 235,
       "diurnal_swing_deci_celsius": 35,
       "humidity_permille": 700,
       "morning_mist_permille": 460,
       "wind_speed_cm_s": 175,
       "prevailing_wind_turns": 24576,
-      "weights": [25, 25, 20, 25, 5]
+      "weights": [
+        25,
+        25,
+        20,
+        25,
+        5
+      ]
     },
     {
       "region": "river-basin",
-      "position": [660, -30],
+      "position": [
+        660,
+        -30
+      ],
       "temperature_deci_celsius": 245,
       "diurnal_swing_deci_celsius": 30,
       "humidity_permille": 820,
       "morning_mist_permille": 600,
       "wind_speed_cm_s": 260,
       "prevailing_wind_turns": 24576,
-      "weights": [15, 20, 25, 30, 10]
+      "weights": [
+        15,
+        20,
+        25,
+        30,
+        10
+      ]
     },
     {
       "region": "ancient-highlands",
-      "position": [1010, 170],
+      "position": [
+        1010,
+        170
+      ],
       "temperature_deci_celsius": 165,
       "diurnal_swing_deci_celsius": 55,
       "humidity_permille": 430,
       "morning_mist_permille": 260,
       "wind_speed_cm_s": 650,
       "prevailing_wind_turns": 24576,
-      "weights": [40, 30, 10, 15, 5]
+      "weights": [
+        40,
+        30,
+        10,
+        15,
+        5
+      ]
+    },
+    {
+      "region": "beginners-city",
+      "position": [
+        -280,
+        0
+      ],
+      "temperature_deci_celsius": 255,
+      "diurnal_swing_deci_celsius": 40,
+      "humidity_permille": 480,
+      "morning_mist_permille": 200,
+      "wind_speed_cm_s": 210,
+      "prevailing_wind_turns": 24576,
+      "weights": [
+        55,
+        30,
+        8,
+        5,
+        2
+      ]
+    },
+    {
+      "region": "trail-forest-1",
+      "position": [
+        620,
+        220
+      ],
+      "temperature_deci_celsius": 240,
+      "diurnal_swing_deci_celsius": 35,
+      "humidity_permille": 720,
+      "morning_mist_permille": 480,
+      "wind_speed_cm_s": 180,
+      "prevailing_wind_turns": 24576,
+      "weights": [
+        28,
+        27,
+        20,
+        20,
+        5
+      ]
+    },
+    {
+      "region": "trail-forest-2",
+      "position": [
+        900,
+        320
+      ],
+      "temperature_deci_celsius": 230,
+      "diurnal_swing_deci_celsius": 35,
+      "humidity_permille": 780,
+      "morning_mist_permille": 580,
+      "wind_speed_cm_s": 195,
+      "prevailing_wind_turns": 24576,
+      "weights": [
+        20,
+        25,
+        25,
+        24,
+        6
+      ]
+    },
+    {
+      "region": "trail-forest-3",
+      "position": [
+        1180,
+        420
+      ],
+      "temperature_deci_celsius": 225,
+      "diurnal_swing_deci_celsius": 35,
+      "humidity_permille": 810,
+      "morning_mist_permille": 560,
+      "wind_speed_cm_s": 220,
+      "prevailing_wind_turns": 24576,
+      "weights": [
+        18,
+        22,
+        24,
+        28,
+        8
+      ]
+    },
+    {
+      "region": "trail-forest-4",
+      "position": [
+        1460,
+        520
+      ],
+      "temperature_deci_celsius": 215,
+      "diurnal_swing_deci_celsius": 40,
+      "humidity_permille": 800,
+      "morning_mist_permille": 540,
+      "wind_speed_cm_s": 250,
+      "prevailing_wind_turns": 24576,
+      "weights": [
+        15,
+        20,
+        25,
+        30,
+        10
+      ]
+    },
+    {
+      "region": "trail-forest-5",
+      "position": [
+        1740,
+        620
+      ],
+      "temperature_deci_celsius": 205,
+      "diurnal_swing_deci_celsius": 45,
+      "humidity_permille": 790,
+      "morning_mist_permille": 520,
+      "wind_speed_cm_s": 290,
+      "prevailing_wind_turns": 24576,
+      "weights": [
+        14,
+        18,
+        24,
+        30,
+        14
+      ]
+    },
+    {
+      "region": "scorched-lands",
+      "position": [
+        2050,
+        740
+      ],
+      "temperature_deci_celsius": 385,
+      "diurnal_swing_deci_celsius": 75,
+      "humidity_permille": 140,
+      "morning_mist_permille": 60,
+      "wind_speed_cm_s": 520,
+      "prevailing_wind_turns": 24576,
+      "weights": [
+        55,
+        25,
+        10,
+        5,
+        5
+      ]
+    },
+    {
+      "region": "sand-desert",
+      "position": [
+        800,
+        -900
+      ],
+      "temperature_deci_celsius": 410,
+      "diurnal_swing_deci_celsius": 120,
+      "humidity_permille": 90,
+      "morning_mist_permille": 20,
+      "wind_speed_cm_s": 460,
+      "prevailing_wind_turns": 24576,
+      "weights": [
+        74,
+        18,
+        5,
+        2,
+        1
+      ]
+    },
+    {
+      "region": "frozen-desert",
+      "position": [
+        800,
+        1100
+      ],
+      "temperature_deci_celsius": -65,
+      "diurnal_swing_deci_celsius": 65,
+      "humidity_permille": 320,
+      "morning_mist_permille": 180,
+      "wind_speed_cm_s": 720,
+      "prevailing_wind_turns": 24576,
+      "weights": [
+        35,
+        35,
+        20,
+        8,
+        2
+      ]
+    },
+    {
+      "region": "bandit-city",
+      "position": [
+        2280,
+        620
+      ],
+      "temperature_deci_celsius": 335,
+      "diurnal_swing_deci_celsius": 70,
+      "humidity_permille": 210,
+      "morning_mist_permille": 140,
+      "wind_speed_cm_s": 440,
+      "prevailing_wind_turns": 24576,
+      "weights": [
+        48,
+        28,
+        12,
+        8,
+        4
+      ]
     }
   ]
 }

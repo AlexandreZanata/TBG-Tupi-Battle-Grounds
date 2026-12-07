@@ -190,7 +190,7 @@ impl RegionState {
 
     fn perceive(&self, encounter: Encounter, center: Position) -> Option<(EntityHandle, Position)> {
         self.spatial
-            .candidates(center)
+            .nearby(center, encounter.tuning.perception_cm)
             .filter_map(|handle| {
                 let candidate = self.entity(handle).ok()?;
                 let character = candidate.character().ok()?;

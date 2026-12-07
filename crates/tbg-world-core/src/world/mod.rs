@@ -180,13 +180,18 @@ impl WorldState {
         let rider = rider_rules(catalog)?;
         let weapons = weapon_rules(catalog);
         let stable_mounts = stable_mount_rules(catalog)?;
+        let red_zones_enabled = catalog
+            .lawless()
+            .map_or(true, |cfg| cfg.flags.red_zones_enabled);
         for region in world.regions.values_mut() {
+            region.configure_lawless(red_zones_enabled);
             region.configure_farmers()?;
             region.configure_forms(forms.clone());
             region.configure_rider(rider.clone());
             region.configure_weapons(weapons.clone());
             region.configure_stable_mounts(stable_mounts.clone());
             region.configure_mount_rules(crate::region::MountGrowth::from_catalog(catalog));
+            region.configure_running(catalog.mount().running().copied());
             if let Some(physics) = catalog.physics() {
                 region.configure_contact(physics, catalog.mount().rider().key());
             }

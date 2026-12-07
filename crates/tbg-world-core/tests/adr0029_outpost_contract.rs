@@ -31,10 +31,10 @@ fn adr0029_outpost_layout_multi_spawn_and_declarative_structures() {
     let capital = catalog.region("capital").unwrap();
     let extent = catalog.mount().footprint_half_extent_cm();
 
-    // The city expands the outpost along its north, west and south edges; ADR-0051 extends the
-    // north edge by the Grand Frontier Ranch district (the minimum z is now -9350).
-    assert_eq!(capital.bounds().min(), Position::new(-5350, -9350));
-    assert_eq!(capital.bounds().max(), Position::new(3500, 5200));
+    // ADR-0065 expands Explorer City into a 180 m x 180 m square strictly containing the
+    // historical Revision 13 interior and Grand Frontier Ranch.
+    assert_eq!(capital.bounds().min(), Position::new(-8000, -10000));
+    assert_eq!(capital.bounds().max(), Position::new(10000, 8000));
 
     // Plaza, declarative buildings/fences/props, and reserved expansion clearings.
     let plaza = capital.plaza().expect("outpost declares central plaza");
@@ -93,7 +93,9 @@ fn adr0029_outpost_layout_multi_spawn_and_declarative_structures() {
 #[test]
 fn adr0029_starter_farm_juvenile_capybaras_stay_contained_and_pve_only() {
     let catalog = catalog();
-    let capital_def = catalog.region("capital").unwrap();
+    // ADR-0065 moved the young capybara pen from Explorer City to Beginners' City.
+    let beginners_id = catalog.region_id("beginners-city").unwrap();
+    let beginners_def = catalog.region("beginners-city").unwrap();
     let forest_def = catalog.region("outer-forest").unwrap();
 
     // Wild outer-forest capybara stats remain strictly unaltered.
@@ -104,7 +106,7 @@ fn adr0029_starter_farm_juvenile_capybaras_stay_contained_and_pve_only() {
     assert!(wild.elite().is_some());
 
     // Juvenile starter-farm capybara: passive, reduced HP/XP, smaller scale, no mini-boss.
-    let juvenile = capital_def.species_named("capybara-juvenile").unwrap();
+    let juvenile = beginners_def.species_named("capybara-juvenile").unwrap();
     assert_eq!(juvenile.temperament(), Temperament::Passive);
     assert_eq!(juvenile.max_hp(), 12);
     assert_eq!(juvenile.experience(), 8);
@@ -114,29 +116,29 @@ fn adr0029_starter_farm_juvenile_capybaras_stay_contained_and_pve_only() {
     let mut world = world(&catalog);
     let p1 = world
         .spawn_character(
-            CAPITAL,
+            beginners_id,
             CharacterId::FIRST,
             CharacterRevision::FIRST,
-            Position::new(-1940, 1650),
+            Position::new(-550, 1700),
         )
         .unwrap();
     let p2 = world
         .spawn_character(
-            CAPITAL,
+            beginners_id,
             CharacterId::new(2).unwrap(),
             CharacterRevision::FIRST,
-            Position::new(-1840, 1650),
+            Position::new(-450, 1700),
         )
         .unwrap();
     let lease1 = world.attach_control(p1).unwrap();
 
     // Step until all 6 juvenile capybaras have spawned (6 * 40 ticks + margin).
     for tick in 1..=260 {
-        world.step(CAPITAL, Tick::new(tick)).unwrap();
+        world.step(beginners_id, Tick::new(tick)).unwrap();
     }
 
     let view = world
-        .region(CAPITAL)
+        .region(beginners_id)
         .unwrap()
         .project_view(p1, &[], &[])
         .unwrap();
@@ -148,11 +150,11 @@ fn adr0029_starter_farm_juvenile_capybaras_stay_contained_and_pve_only() {
         .collect();
     assert_eq!(capybaras.len(), 6, "all 6 juvenile capybaras spawn");
 
-    // Verify zero escape outside fenced paddock (x in [-3500..-660], z in [1140..3500]).
+    // Verify zero escape outside the Beginners' City pen habitat (x in [-1600..500], z in [1300..3300]).
     for capy in &capybaras {
         assert!(
-            (-3500..=-660).contains(&capy.pose.position.x_cm)
-                && (1140..=3500).contains(&capy.pose.position.z_cm),
+            (-1600..=500).contains(&capy.pose.position.x_cm)
+                && (1300..=3300).contains(&capy.pose.position.z_cm),
             "juvenile capybara escaped fenced paddock: {:?}",
             capy.pose.position
         );
@@ -163,7 +165,7 @@ fn adr0029_starter_farm_juvenile_capybaras_stay_contained_and_pve_only() {
     let genetics = catalog.genetics().unwrap();
     let juvenile = genetics.wildlife("capybara-juvenile").unwrap();
     let level = world
-        .region(CAPITAL)
+        .region(beginners_id)
         .unwrap()
         .entity_view(target)
         .unwrap()
@@ -172,10 +174,10 @@ fn adr0029_starter_farm_juvenile_capybaras_stay_contained_and_pve_only() {
         .rewards()
         .experience(8, level, juvenile.reference_level());
 
-    // PvP is strictly forbidden inside the farm (and plaza).
+    // PvP is strictly forbidden inside Beginners' City.
     let pvp = world
         .step_with_combat(
-            CAPITAL,
+            beginners_id,
             Tick::new(261),
             &[CombatAction {
                 candidate: AttackCandidate {
@@ -190,7 +192,7 @@ fn adr0029_starter_farm_juvenile_capybaras_stay_contained_and_pve_only() {
         .unwrap();
     assert_eq!(pvp.attack_results[0].outcome, AttackOutcome::RuleRejected);
 
-    // PvE ranged attack works inside the hunting farm and awards reduced XP (8) on defeat.
+    // PvE ranged attack works inside the hunting pen and awards reduced XP (8) on defeat.
     let mut seq = 2_u64;
     let mut defeated = false;
     for tick in 262..=420 {
@@ -209,12 +211,12 @@ fn adr0029_starter_farm_juvenile_capybaras_stay_contained_and_pve_only() {
             Vec::new()
         };
         let step = world
-            .step_with_combat(CAPITAL, Tick::new(tick), &actions, &mut |_| false)
+            .step_with_combat(beginners_id, Tick::new(tick), &actions, &mut |_| false)
             .unwrap();
         if !step.attack_results.is_empty()
             && step.attack_results[0].outcome == AttackOutcome::Applied
         {
-            let region = world.region(CAPITAL).unwrap();
+            let region = world.region(beginners_id).unwrap();
             let gone = match region.entity_view(target) {
                 Ok(e) => e.life == EntityLife::Defeated,
                 Err(_) => true,
@@ -225,17 +227,17 @@ fn adr0029_starter_farm_juvenile_capybaras_stay_contained_and_pve_only() {
                 break;
             }
         }
-        // Keep checking that frightened capybaras never flee out through the open gate.
+        // Keep checking that frightened capybaras never flee outside their pen habitat.
         let view = world
-            .region(CAPITAL)
+            .region(beginners_id)
             .unwrap()
             .project_view(p1, &[], &[])
             .unwrap();
         for e in &view {
             if e.content.kind == DefinitionKind::Creature {
                 assert!(
-                    (-3500..=-660).contains(&e.pose.position.x_cm)
-                        && (1140..=3500).contains(&e.pose.position.z_cm),
+                    (-1600..=500).contains(&e.pose.position.x_cm)
+                        && (1300..=3300).contains(&e.pose.position.z_cm),
                     "fleeing capybara crossed fence boundary: {:?}",
                     e.pose.position
                 );

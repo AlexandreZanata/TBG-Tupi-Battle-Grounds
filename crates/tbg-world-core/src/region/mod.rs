@@ -27,6 +27,7 @@ mod progression;
 mod respawn;
 mod riding;
 mod stable_ownership;
+mod stamina;
 mod vault;
 mod view;
 
@@ -35,8 +36,8 @@ pub use arsenal::{ArmedWeapon, MAX_ARMED, UNARMED, WeaponProfile, upgraded_damag
 pub(crate) use combat::WeaponRules;
 pub use encounter::EncounterEvent;
 pub use justice::{
-    AGGRESSION_TICKS, BANDIT_CAP_TICKS, BANDIT_KILL_TICKS, BANDIT_TICKS, INITIATOR_TAG_TICKS,
-    OUTSIDER_TICKS, Reputation, Standing,
+    AGGRESSION_TICKS, BANDIT_CAP_TICKS, BANDIT_KILL_TICKS, BANDIT_TICKS, FUGITIVE_TICKS,
+    INITIATOR_TAG_TICKS, OUTSIDER_TICKS, Reputation, Standing, VIGILANTE_TICKS,
 };
 pub use life::{
     DEFAULT_HUMAN_HP, HumanVitals, INCAPACITATION_WEAR_PERCENT, LifeEvent, MountHealth,
@@ -117,6 +118,8 @@ pub(super) struct PendingMove {
     pub(super) client_seq: ClientSeq,
     pub(super) ingress: IngressOrder,
     pub(super) direction: Direction,
+    /// The pace held with the direction (ADR-0062).
+    pub(super) pace: crate::Pace,
     /// A mount or dismount request rides the same ordered queue (ADR-0027).
     pub(super) ride: Option<RideCommand>,
     /// A weapon or stable-mount loadout switch rides the same ordered queue (ADR-0030).
@@ -155,6 +158,8 @@ pub struct RegionState {
     pub(super) weapons: Vec<WeaponRules>,
     pub(super) stable_mounts: Vec<StableMountRule>,
     pub(super) mount_rules: Option<mount_individual::MountGrowth>,
+    /// ADR-0062: running and stamina tuning; `None` never runs.
+    pub(super) run_rules: Option<crate::RunRules>,
     /// ECO06: dinosaurs that fell, shown on the ground until the tick they leave.
     pub(super) fallen: Vec<(EntityHandle, Tick)>,
     /// ECO06: defeats and incapacitations awaiting durable settlement.
@@ -162,6 +167,10 @@ pub struct RegionState {
     /// Dynamic Body Contact rules (ADR-0044); `None` keeps MOTION08–09 blocking.
     pub(super) contact: Option<ContactRules>,
     contact_scratch: contact::ContactScratch,
+    /// Reusable handle buffer for per-tick character passes (zero per-tick heap churn).
+    pub(super) scratch_handles: Vec<EntityHandle>,
+    /// ADR-0057: dynamic feature flag gating Red Zone lawless rules (falls back to Yellow if false).
+    pub(super) red_zones_enabled: bool,
 }
 
 impl RegionState {
@@ -209,11 +218,67 @@ impl RegionState {
             weapons: Vec::new(),
             stable_mounts: Vec::new(),
             mount_rules: None,
+            run_rules: None,
             fallen: Vec::new(),
             life_events: Vec::new(),
             contact: None,
             contact_scratch: contact::ContactScratch::default(),
+            scratch_handles: Vec::with_capacity(MAX_CHARACTERS_PER_REGION),
+            red_zones_enabled: true,
         }
+    }
+
+    pub(crate) fn configure_lawless(&mut self, red_zones_enabled: bool) {
+        self.red_zones_enabled = red_zones_enabled;
+    }
+
+    /// Resolve the active risk tier at `position` honoring the region's feature flags (`ADR-0057`).
+    pub fn risk_tier_at(&self, position: crate::Position) -> crate::RiskTier {
+        self.definition
+            .risk_tier_with_flags(position, self.red_zones_enabled)
+    }
+
+    /// True if `handle` currently holds an active PvP combat tag.
+    pub fn is_pvp_tagged(&self, handle: EntityHandle) -> bool {
+        self.entity(handle)
+            .is_ok_and(|entity| self.tick < entity.vitals.pvp_tag_until)
+    }
+
+    /// Return `(mount_instance_id, mount_coat_key)` for `handle`'s active dinosaur, if any.
+    pub fn active_mount_info(&self, handle: EntityHandle) -> Option<(u64, String)> {
+        let character = self.entity(handle).ok()?.character().ok()?;
+        let instance = character.ridden_instance()?;
+        Some((instance, character.mount_key.clone()))
+    }
+
+    /// Return all player characters within Euclidean `radius_cm` of `origin` using the spatial index.
+    pub fn nearby_characters(&self, origin: crate::Position, radius_cm: i32) -> Vec<CharacterId> {
+        let limit_sq = i64::from(radius_cm.max(0)).pow(2);
+        let mut out = Vec::new();
+        for handle in self.spatial.nearby(origin, radius_cm) {
+            let Some(entity) = self.entities.get(&handle.id) else {
+                continue;
+            };
+            let Ok(character) = entity.character() else {
+                continue;
+            };
+            let dx = i64::from(entity.pose.position.x_cm) - i64::from(origin.x_cm);
+            let dz = i64::from(entity.pose.position.z_cm) - i64::from(origin.z_cm);
+            if dx * dx + dz * dz <= limit_sq {
+                out.push(character.id);
+            }
+        }
+        out
+    }
+
+    /// Update the 2-bit visual commercial cargo tier (0..=3) carried by `handle`'s mount.
+    pub(crate) fn set_cargo_tier(
+        &mut self,
+        handle: EntityHandle,
+        tier: u8,
+    ) -> Result<(), WorldError> {
+        self.entity_mut(handle)?.character_mut()?.cargo_tier = tier.min(3);
+        Ok(())
     }
 
     pub(crate) fn configure_encounter(&mut self, home: crate::Position, tuning: CreatureTuning) {
@@ -283,6 +348,7 @@ impl RegionState {
         }
         let movement_results = self.apply_movement_inputs();
         self.begin_contact();
+        self.advance_stamina();
         let passage_entries = self.integrate_movement();
         self.advance_riding();
         let encounter_event = self.advance_creature(tick);

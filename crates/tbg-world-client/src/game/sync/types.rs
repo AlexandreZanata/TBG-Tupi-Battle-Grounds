@@ -2,7 +2,7 @@
 
 use std::time::Duration;
 
-use tbg_world_core::{Direction, Facing, TICK_DURATION_MS};
+use tbg_world_core::{Direction, Facing, Pace};
 
 /// Wire row actions of ADR-0027, ADR-0028, and ADR-0030.
 pub(in crate::game) const ACTION_MOUNTING: u8 = 4;
@@ -13,6 +13,9 @@ pub(in crate::game) const ACTION_DUAL_ATTACK: u8 = 8;
 
 // The wire budget is separate from accepted movement waiting for its baseline.
 pub(super) const IN_FLIGHT_LIMIT: usize = 8;
+/// Steering is sampled once per fixed step and never retried inside it, so other intents
+/// leave it this much of the in-flight window.
+pub(super) const STEERING_SLOTS: usize = 1;
 pub(super) const MOVEMENT_HISTORY_LIMIT: usize = 64;
 /// Twelve views (600 ms) cover the interpolation delay plus network jitter.
 pub(super) const REMOTE_SAMPLES: usize = 12;
@@ -50,10 +53,10 @@ impl SyncError {
 pub(super) struct PendingMove {
     pub seq: u64,
     pub direction: Direction,
-}
-
-pub(super) fn prediction_step(now: Duration) -> u128 {
-    now.as_millis() / u128::from(TICK_DURATION_MS)
+    /// ADR-0062: walk or run, held with the direction.
+    pub pace: Pace,
+    /// The local fixed prediction step that sampled it.
+    pub step: u64,
 }
 
 pub(in crate::game) fn decode_facing(facing: u8) -> Option<Facing> {

@@ -42,6 +42,10 @@ pub(super) struct AlertBanner;
 #[derive(Component)]
 pub(in crate::game) struct VitalsSlot;
 
+/// ADR-0062: the vitals column of the top-left unit card, where the dynamic stamina gauge mounts.
+#[derive(Component)]
+pub(in crate::game) struct CrestVitals;
+
 #[derive(Component)]
 pub(in crate::game) struct HelpToggleButton;
 

@@ -2,7 +2,7 @@
 
 use std::time::Duration;
 
-use tbg_world_core::{Direction, content::Catalog, step_movement};
+use tbg_world_core::{Direction, Pace, content::Catalog};
 use tbg_world_protocol::{
     ClientMsg, EntityLife, EntityRow, Intent, IntentKind, Resync, TransferPhase,
 };
@@ -10,23 +10,51 @@ use tbg_world_protocol::{
 use super::budget::STEERING_RESERVE;
 use super::types::{
     ACTION_DISMOUNTING, ACTION_MOUNTING, EntityKey, IN_FLIGHT_LIMIT, MOVEMENT_HISTORY_LIMIT,
-    PendingMove, RESYNC_INTERVAL, SyncError, VIEW_DEADLINE, prediction_step,
+    PendingMove, RESYNC_INTERVAL, STEERING_SLOTS, SyncError, VIEW_DEADLINE,
 };
 use super::{ClientStatus, ClientSync, huntable_life};
 
+/// The pace a steering intention holds (ADR-0062).
+fn sample_pace(kind: &IntentKind) -> Pace {
+    if matches!(kind, IntentKind::Sprint { .. }) {
+        Pace::Run
+    } else {
+        Pace::Walk
+    }
+}
+
 impl ClientSync {
+    /// A walking sample. Tests and scripted clients walk; play goes through
+    /// [`Self::prepare_paced_movement`].
+    #[cfg(test)]
     pub(in crate::game) fn prepare_movement(
         &self,
         x: i8,
         z: i8,
         now: Duration,
     ) -> Option<ClientMsg> {
+        self.prepare_paced_movement(x, z, Pace::Walk, now)
+    }
+
+    /// One steering sample at a pace (ADR-0062). A run with no direction is a halt, so it
+    /// goes out as the walking intention.
+    pub(in crate::game) fn prepare_paced_movement(
+        &self,
+        x: i8,
+        z: i8,
+        pace: Pace,
+        now: Duration,
+    ) -> Option<ClientMsg> {
         self.can_move(now).then_some(())?;
-        Direction::steer(x, z)?;
+        let direction = Direction::steer(x, z)?;
         Some(ClientMsg::Intent(Intent {
             client_seq: self.sequence.next_expected(),
             region_epoch: self.view.region()?.region_epoch,
-            kind: IntentKind::Steer { dir_x: x, dir_z: z },
+            kind: if pace == Pace::Run && !direction.is_neutral() {
+                IntentKind::Sprint { dir_x: x, dir_z: z }
+            } else {
+                IntentKind::Steer { dir_x: x, dir_z: z }
+            },
         }))
     }
 
@@ -260,6 +288,101 @@ impl ClientSync {
         }))
     }
 
+    pub(in crate::game) fn prepare_world_event(
+        &self,
+        action: tbg_world_protocol::WorldEventAction,
+        now: Duration,
+    ) -> Option<ClientMsg> {
+        self.can_intend(now).then_some(())?;
+        Some(ClientMsg::Intent(Intent {
+            client_seq: self.sequence.next_expected(),
+            region_epoch: self.view.region()?.region_epoch,
+            kind: IntentKind::WorldEvent { action },
+        }))
+    }
+
+    pub(in crate::game) fn prepare_caravan(
+        &self,
+        revision: u64,
+        action: tbg_world_protocol::CaravanAction,
+        now: Duration,
+    ) -> Option<ClientMsg> {
+        self.can_intend(now).then_some(())?;
+        Some(ClientMsg::Intent(Intent {
+            client_seq: self.sequence.next_expected(),
+            region_epoch: self.view.region()?.region_epoch,
+            kind: IntentKind::Caravan { revision, action },
+        }))
+    }
+
+    pub(in crate::game) fn prepare_clan(
+        &self,
+        revision: u64,
+        action: tbg_world_protocol::ClanAction,
+        now: Duration,
+    ) -> Option<ClientMsg> {
+        self.can_intend(now).then_some(())?;
+        Some(ClientMsg::Intent(Intent {
+            client_seq: self.sequence.next_expected(),
+            region_epoch: self.view.region()?.region_epoch,
+            kind: IntentKind::Clan { revision, action },
+        }))
+    }
+
+    pub(in crate::game) fn prepare_chat(
+        &self,
+        action: tbg_world_protocol::ChatAction,
+        now: Duration,
+    ) -> Option<ClientMsg> {
+        self.can_intend(now).then_some(())?;
+        Some(ClientMsg::Intent(Intent {
+            client_seq: self.sequence.next_expected(),
+            region_epoch: self.view.region()?.region_epoch,
+            kind: IntentKind::Chat { action },
+        }))
+    }
+
+    pub(in crate::game) fn prepare_loot_bag(
+        &self,
+        action: tbg_world_protocol::LootBagAction,
+        now: Duration,
+    ) -> Option<ClientMsg> {
+        self.can_intend(now).then_some(())?;
+        Some(ClientMsg::Intent(Intent {
+            client_seq: self.sequence.next_expected(),
+            region_epoch: self.view.region()?.region_epoch,
+            kind: IntentKind::LootBag { action },
+        }))
+    }
+
+    pub(in crate::game) fn prepare_party(
+        &self,
+        revision: u64,
+        action: tbg_world_protocol::PartyAction,
+        now: Duration,
+    ) -> Option<ClientMsg> {
+        self.can_intend(now).then_some(())?;
+        Some(ClientMsg::Intent(Intent {
+            client_seq: self.sequence.next_expected(),
+            region_epoch: self.view.region()?.region_epoch,
+            kind: IntentKind::Party { revision, action },
+        }))
+    }
+
+    pub(in crate::game) fn prepare_discovery(
+        &self,
+        revision: u64,
+        action: tbg_world_protocol::DiscoveryAction,
+        now: Duration,
+    ) -> Option<ClientMsg> {
+        self.can_intend(now).then_some(())?;
+        Some(ClientMsg::Intent(Intent {
+            client_seq: self.sequence.next_expected(),
+            region_epoch: self.view.region()?.region_epoch,
+            kind: IntentKind::Discovery { revision, action },
+        }))
+    }
+
     pub(in crate::game) fn prepare_farm(
         &self,
         farmer: u8,
@@ -310,23 +433,40 @@ impl ClientSync {
         let seq = self.sequence.next_expected();
         match message {
             ClientMsg::Intent(Intent {
-                kind: IntentKind::Steer { dir_x, dir_z },
+                kind:
+                    kind @ (IntentKind::Steer { dir_x, dir_z } | IntentKind::Sprint { dir_x, dir_z }),
                 ..
-            }) if self.prepare_movement(*dir_x, *dir_z, now).as_ref() == Some(message) => {
+            }) if self
+                .prepare_paced_movement(*dir_x, *dir_z, sample_pace(kind), now)
+                .as_ref()
+                == Some(message) =>
+            {
                 let direction =
                     Direction::steer(*dir_x, *dir_z).ok_or(SyncError::InvalidPrediction)?;
-                let context = self
-                    .movement_context(catalog)
+                self.movement_context(catalog)
                     .ok_or(SyncError::UnsupportedRegion)?;
-                let motion = self.motion.as_mut().ok_or(SyncError::InvalidPrediction)?;
+                let baseline = self
+                    .motion
+                    .as_ref()
+                    .map(|motion| motion.baseline)
+                    .ok_or(SyncError::InvalidPrediction)?;
                 self.sequence
                     .observe(message)
                     .map_err(|_| SyncError::InvalidSequence)?;
-                self.pending_moves.push_back(PendingMove { seq, direction });
-                self.last_sample_step = Some(prediction_step(now));
-                let proposed = step_movement(context.0, motion.predicted, context.1, direction);
-                let pose = self.contacts.step(context.0, motion.predicted, proposed);
-                motion.predicted_step(pose, now);
+                self.pending_moves.push_back(PendingMove {
+                    seq,
+                    direction,
+                    pace: sample_pace(kind),
+                    step: self.step,
+                });
+                self.last_sample_step = Some(self.step);
+                // The sample is expected to apply on this step's tick: it replaces the
+                // direction the step opened with.
+                let pose = self.replayed(catalog, baseline);
+                if let Some(motion) = &mut self.motion {
+                    motion.advance(pose);
+                }
+                self.stats.moves_sent += 1;
             }
             ClientMsg::Intent(Intent {
                 kind: IntentKind::AttackTarget { .. },
@@ -467,6 +607,66 @@ impl ClientSync {
                 self.outfit_result = None;
             }
             ClientMsg::Intent(Intent {
+                kind: IntentKind::WorldEvent { action },
+                ..
+            }) if self.prepare_world_event(*action, now).as_ref() == Some(message) => {
+                self.sequence
+                    .observe(message)
+                    .map_err(|_| SyncError::InvalidSequence)?;
+            }
+            ClientMsg::Intent(Intent {
+                kind: IntentKind::Caravan { revision, action },
+                ..
+            }) if self
+                .prepare_caravan(*revision, action.clone(), now)
+                .as_ref()
+                == Some(message) =>
+            {
+                self.sequence
+                    .observe(message)
+                    .map_err(|_| SyncError::InvalidSequence)?;
+            }
+            ClientMsg::Intent(Intent {
+                kind: IntentKind::Clan { revision, action },
+                ..
+            }) if self.prepare_clan(*revision, action.clone(), now).as_ref() == Some(message) => {
+                self.sequence
+                    .observe(message)
+                    .map_err(|_| SyncError::InvalidSequence)?;
+            }
+            ClientMsg::Intent(Intent {
+                kind: IntentKind::Chat { action },
+                ..
+            }) if self.prepare_chat(action.clone(), now).as_ref() == Some(message) => {
+                self.sequence
+                    .observe(message)
+                    .map_err(|_| SyncError::InvalidSequence)?;
+            }
+            ClientMsg::Intent(Intent {
+                kind: IntentKind::LootBag { action },
+                ..
+            }) if self.prepare_loot_bag(action.clone(), now).as_ref() == Some(message) => {
+                self.sequence
+                    .observe(message)
+                    .map_err(|_| SyncError::InvalidSequence)?;
+            }
+            ClientMsg::Intent(Intent {
+                kind: IntentKind::Party { revision, action },
+                ..
+            }) if self.prepare_party(*revision, action.clone(), now).as_ref() == Some(message) => {
+                self.sequence
+                    .observe(message)
+                    .map_err(|_| SyncError::InvalidSequence)?;
+            }
+            ClientMsg::Intent(Intent {
+                kind: IntentKind::Discovery { revision, action },
+                ..
+            }) if self.prepare_discovery(*revision, *action, now).as_ref() == Some(message) => {
+                self.sequence
+                    .observe(message)
+                    .map_err(|_| SyncError::InvalidSequence)?;
+            }
+            ClientMsg::Intent(Intent {
                 kind: IntentKind::Life { revision, action },
                 ..
             }) if self.prepare_life(*revision, *action, now).as_ref() == Some(message) => {
@@ -554,9 +754,12 @@ impl ClientSync {
             })
     }
 
-    /// An intent other than steering may be sent now without eating steering's reserve.
+    /// An intent other than steering may be sent now without eating steering's reserve:
+    /// its message credits and the in-flight slot its one sample per fixed step needs.
     pub(super) fn can_intend(&self, now: Duration) -> bool {
-        self.can_act(now) && self.budget.allows(now, STEERING_RESERVE)
+        self.can_act(now)
+            && self.outstanding.len() + STEERING_SLOTS < IN_FLIGHT_LIMIT
+            && self.budget.allows(now, STEERING_RESERVE)
     }
 
     pub(in crate::game) fn can_act_now(&self, now: Duration) -> bool {
@@ -571,9 +774,7 @@ impl ClientSync {
         self.can_act(now)
             && self.budget.allows(now, 0)
             && self.pending_moves.len() < MOVEMENT_HISTORY_LIMIT
-            && self
-                .last_sample_step
-                .is_none_or(|step| prediction_step(now) > step)
+            && self.last_sample_step.is_none_or(|step| self.step > step)
     }
 
     pub(super) fn can_resync(&self, now: Duration) -> bool {

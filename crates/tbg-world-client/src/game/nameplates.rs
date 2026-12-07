@@ -111,9 +111,14 @@ enum PlateKind {
     Target {
         elite: bool,
         explorer: bool,
+        bandit_org: Option<tbg_world_core::content::BanditOrg>,
     },
     Followed,
     Explorer,
+    Bandit {
+        org: tbg_world_core::content::BanditOrg,
+        elite: bool,
+    },
     Elite,
     ParkedMount,
 }
@@ -124,10 +129,45 @@ impl PlateKind {
             Self::Target { .. } => 0,
             Self::Followed => 1,
             Self::Explorer => 2,
+            Self::Bandit { elite: true, .. } => 3,
             Self::Elite => 3,
-            Self::ParkedMount => 4,
+            Self::Bandit { elite: false, .. } => 4,
+            Self::ParkedMount => 5,
         }
     }
+}
+
+fn bandit_org_line(
+    locale: i18n::Locale,
+    org: tbg_world_core::content::BanditOrg,
+    level: u16,
+) -> (String, Color) {
+    use tbg_world_core::content::BanditOrg;
+    let (name, color) = match (locale, org) {
+        (i18n::Locale::PtBr, BanditOrg::AshClaw) => {
+            ("Garra de Cinza", Color::srgb(0.96, 0.44, 0.32))
+        }
+        (i18n::Locale::EnUs, BanditOrg::AshClaw) => {
+            ("Ashclaw Raiders", Color::srgb(0.96, 0.44, 0.32))
+        }
+        (i18n::Locale::PtBr, BanditOrg::IronFang) => {
+            ("Dente de Ferro", Color::srgb(0.95, 0.32, 0.28))
+        }
+        (i18n::Locale::EnUs, BanditOrg::IronFang) => {
+            ("Ironfang Syndicate", Color::srgb(0.95, 0.32, 0.28))
+        }
+        (i18n::Locale::PtBr, BanditOrg::FrostCrown) => {
+            ("Coroa de Geada", Color::srgb(0.88, 0.36, 0.62))
+        }
+        (i18n::Locale::EnUs, BanditOrg::FrostCrown) => {
+            ("Frostfang Cartel", Color::srgb(0.88, 0.36, 0.62))
+        }
+    };
+    let lvl_tag = match locale {
+        i18n::Locale::PtBr => format!("{name} · Nv {level}"),
+        i18n::Locale::EnUs => format!("{name} · Lv {level}"),
+    };
+    (lvl_tag, color)
 }
 
 struct Pick<'a> {
@@ -150,7 +190,11 @@ struct Candidate<'a> {
 
 impl<'a> Candidate<'a> {
     /// The text and tints of a plate that made the cut.
-    fn new(pick: &Pick<'a>, locale: i18n::Locale) -> Self {
+    fn new(
+        pick: &Pick<'a>,
+        locale: i18n::Locale,
+        palette: &tbg_world_protocol::NameplatePalette,
+    ) -> Self {
         let entity = pick.entity;
         let plate = |label, text_color, bar_color| Candidate {
             entity,
@@ -172,36 +216,66 @@ impl<'a> Candidate<'a> {
             )
         };
         match pick.kind {
-            PlateKind::Target { elite, explorer } => {
+            PlateKind::Target {
+                elite,
+                explorer,
+                bandit_org,
+            } => {
                 let mut label = pick
                     .name
                     .map_or_else(|| display_name(locale, pick.key), str::to_owned);
                 if elite {
                     label.push_str("  ♦");
                 }
-                let plate = plate(
+                let mut plate = plate(
                     label,
-                    Color::srgb(1.0, 0.88, 0.64),
+                    if bandit_org.is_some() {
+                        Color::srgb(1.0, 0.38, 0.32)
+                    } else {
+                        Color::srgb(1.0, 0.88, 0.64)
+                    },
                     Color::srgb(0.86, 0.22, 0.16),
                 );
                 if explorer {
-                    plate.with_standing(locale)
+                    plate.with_standing(locale, palette)
                 } else {
+                    if let Some(org) = bandit_org {
+                        plate.standing = Some(bandit_org_line(locale, org, entity.level));
+                    }
                     plate
                 }
+            }
+            PlateKind::Bandit { org, elite } => {
+                let name = if elite {
+                    format!("♦  {}", display_name(locale, pick.key))
+                } else {
+                    display_name(locale, pick.key)
+                };
+                let (org_text, org_color) = bandit_org_line(locale, org, entity.level);
+                let mut out = plate(
+                    name,
+                    if elite {
+                        Color::srgb(1.0, 0.42, 0.30)
+                    } else {
+                        Color::srgb(0.95, 0.34, 0.28)
+                    },
+                    Color::srgb(0.84, 0.18, 0.16),
+                );
+                out.standing = Some((org_text, org_color));
+                out
             }
             PlateKind::Followed => plate(
                 format!("› {}", who()),
                 Color::srgb(0.54, 0.94, 1.0),
                 Color::srgb(0.20, 0.62, 0.98),
             )
-            .with_standing(locale),
+            .with_standing(locale, palette),
             PlateKind::Explorer => plate(
                 who(),
                 Color::srgb(0.68, 0.90, 1.0),
                 Color::srgb(0.18, 0.54, 0.92),
             )
-            .with_standing(locale),
+            .with_standing(locale, palette),
             PlateKind::Elite => plate(
                 format!("♦  {}", display_name(locale, pick.key)),
                 Color::srgb(1.0, 0.78, 0.42),
@@ -219,18 +293,24 @@ impl<'a> Candidate<'a> {
         }
     }
 
-    /// Tint an explorer's plate by its row standing; citizens keep the plate as it was.
-    fn with_standing(mut self, locale: i18n::Locale) -> Self {
+    /// Tint every explorer's nameplate by the server-defined color for its row standing
+    /// (`ADR-0063`). Non-citizen statuses (Vigilante, Outsider, Fugitive, Bandit) also display
+    /// their localized status line below the name.
+    fn with_standing(
+        mut self,
+        locale: i18n::Locale,
+        palette: &tbg_world_protocol::NameplatePalette,
+    ) -> Self {
         let standing = life::standing::decode(self.entity.standing);
         if standing.initiator {
             // The font has no crossed swords; "!" marks who struck first.
             self.label = format!("! {}", self.label);
         }
+        let tint = life::standing::tint_with(palette, standing.reputation);
+        self.text_color = tint;
+        self.bar_color = tint;
         if standing.reputation != Reputation::Citizen {
-            let tint = life::standing::tint(standing.reputation);
             let line = life::text::standing(locale, standing.reputation, standing.notoriety);
-            self.text_color = tint;
-            self.bar_color = tint;
             self.standing = Some((line, tint));
         }
         self
@@ -291,12 +371,27 @@ pub(super) fn update(
                         .iter()
                         .all(|regular| regular.key() != species.key())
                 });
+            let bandit_org = if id.kind == DefinitionKind::Creature {
+                catalog
+                    .0
+                    .species(id.key)
+                    .and_then(|(_, species)| species.bandit())
+                    .map(|b| b.org)
+            } else {
+                None
+            };
             let kind = if frame.target == Some(key_pair) {
-                PlateKind::Target { elite, explorer }
+                PlateKind::Target {
+                    elite,
+                    explorer,
+                    bandit_org,
+                }
             } else if followed == Some(key_pair) && explorer {
                 PlateKind::Followed
             } else if explorer && entity.life == EntityLife::Live {
                 PlateKind::Explorer
+            } else if let Some(org) = bandit_org {
+                PlateKind::Bandit { org, elite }
             } else if elite {
                 PlateKind::Elite
             } else if id.kind == DefinitionKind::Mount && entity.life == EntityLife::Parked {
@@ -321,9 +416,10 @@ pub(super) fn update(
             .then_with(|| a.dist_sq.total_cmp(&b.dist_sq))
     });
     picks.truncate(PLATES);
+    let palette = frame.nameplate_palette();
     let shown: Vec<Candidate<'_>> = picks
         .iter()
-        .map(|pick| Candidate::new(pick, locale))
+        .map(|pick| Candidate::new(pick, locale, &palette))
         .collect();
 
     for (plate, mut node, children) in &mut plates {

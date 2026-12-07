@@ -55,6 +55,8 @@ pub(super) struct AvatarTarget {
     pub saddled: bool,
     /// ECO05: the public body armor variant of a ridden or parked dinosaur (0 none).
     pub armor: u8,
+    /// ADR-0057: 2-bit commercial cargo tier (0..=3) carried by a ridden or parked mount.
+    pub cargo_tier: u8,
     /// A human rider walking on foot: wears equipped ranged weapon directly (ADR-0027, ADR-0028).
     pub on_foot: bool,
     /// World-space torso point the hunter aims toward (ADR-0028).
@@ -409,6 +411,7 @@ mod tests {
             ridden: false,
             saddled: false,
             armor: 0,
+            cargo_tier: 0,
             on_foot: false,
             aim_at: None,
             weapon_id: 0,

@@ -111,6 +111,9 @@ pub(in crate::game) fn update(
     if modal_node.display != show_modal {
         modal_node.display = show_modal;
     }
+    if !state.open {
+        return;
+    }
 
     let locale = settings.active_locale();
     for (label, mut text) in &mut labels {

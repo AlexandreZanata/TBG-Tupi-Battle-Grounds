@@ -445,7 +445,11 @@ impl RegionState {
         own: Option<EntityHandle>,
         body: BodyBox,
     ) -> bool {
-        self.spatial.candidates(body.center).any(|other| {
+        let reach = i32::try_from(body.half_length)
+            .unwrap_or(i32::MAX)
+            .saturating_add(crate::content::MAX_BODY_REACH_CM)
+            .saturating_add(BODY_GAP_CM);
+        self.spatial.nearby(body.center, reach).any(|other| {
             own.is_none_or(|own| other.id != own.id)
                 && self
                     .animal_body(other)

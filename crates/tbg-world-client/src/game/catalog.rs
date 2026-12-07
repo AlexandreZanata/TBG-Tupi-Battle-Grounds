@@ -54,6 +54,9 @@ pub(crate) fn presentation_scale(catalog: &Catalog, content_ref: u16) -> f32 {
                 && let Some((_, adult)) = catalog.species(base_key)
             {
                 variant.footprint_half_extent_cm() as f32 / adult.footprint_half_extent_cm() as f32
+            } else if id.key.starts_with("bandit-") && id.key.ends_with("-alpha") {
+                // ADR-0066: Alpha Bandit bosses ride slightly larger alpha mounts.
+                1.18
             } else {
                 1.0
             }

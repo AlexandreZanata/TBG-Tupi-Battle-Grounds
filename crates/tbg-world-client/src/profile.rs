@@ -54,6 +54,13 @@ impl ProfileRun {
             .filter(|elapsed| *elapsed >= 0.0 && !self.written)
     }
 
+    /// Seconds elapsed since the scene became ready, before the report is written.
+    pub fn since_ready(&self, now: f32) -> Option<f32> {
+        self.ready_at
+            .map(|ready| (now - ready).max(0.0))
+            .filter(|_| !self.written)
+    }
+
     pub fn orbit(&self) -> bool {
         self.options.orbit
     }
@@ -151,7 +158,7 @@ fn record(
     let report = serde_json::json!({
         "scene": run.scene,
         "build": if cfg!(debug_assertions) { "debug" } else { "release" },
-        "vsync": false,
+        "vsync": !matches!(window.present_mode, bevy::window::PresentMode::AutoNoVsync),
         "orbit": run.options.orbit,
         "viewport": [window.physical_width(), window.physical_height()],
         "ready_after_seconds": (ready_at * 100.0).round() / 100.0,

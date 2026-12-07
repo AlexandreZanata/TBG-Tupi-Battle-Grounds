@@ -1,0 +1,580 @@
+#!/usr/bin/env python3
+"""Fluidity lab: frame pacing, prediction and presented motion of one native client.
+
+    origins-fluidity-lab.py run --client BIN --server BIN --out DIR [--scenario explorer-city]
+        [--loadtest BIN --crowd 25] [--delay 25 --jitter 30] [--seconds 30] [--walk]
+        [--detail Ultra] [--size 1920x1080] [--sway-root DIR] [--env KEY=VALUE ...]
+    origins-fluidity-lab.py report RUN_DIR... [--json]
+
+`run` starts a disposable loopback PostgreSQL, migrates it, issues development credentials,
+seeds the world clock and every character's position, serves the authority, optionally adds
+loadtest bots and a loopback relay that delays and bunches traffic, and records one client
+profile with `TBG_FRAME_TIMELINE` on a private GPU-presented Sway output. `report` reads the
+timeline: frame-time percentiles, hitch counts, snapshot cadence, prediction corrections and
+the frame-to-frame speed of the local player and of one remote player. Nothing touches public
+services or the desktop session. Compare builds in interleaved runs: the host is shared. The
+`load` and `vram` columns show a run that shared the CPU or the GPU with another job.
+"""
+
+import argparse
+import csv
+import fcntl
+import http.client
+import json
+import math
+import os
+import re
+import socket
+import statistics
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+from contextlib import contextmanager
+from pathlib import Path
+
+RELAY = Path(__file__).with_name("origins-net-delay.py")
+SCENARIOS = {
+    "explorer-city": ("capital", 36_000_000, "0200000000000000", None),
+    "outer-forest": ("outer-forest", 39_600_000, "0300000000000000", None),
+    "river-basin": ("river-basin", 36_000_000, "0300000000000000", (-1710, 2500)),
+    "ancient-highlands": ("ancient-highlands", 57_600_000, "0300000000000000", None),
+    "city-night": ("capital", 73_800_000, "a36b010000000000", (-20, 4390)),
+    "basin-storm": ("river-basin", 54_000_000, "0700000000000000", (4250, 2210)),
+}
+SETTINGS = {
+    "language": "EnUs",
+    "appearance": "frontier_soldier",
+    "detail": "Ultra",
+    "detail_auto": False,
+    "auto_adapter": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "passage_energy": True,
+    "camera": {
+        "mode": "ThirdPerson",
+        "horizontal_fov_deg": 85.0,
+        "sensitivity_deg": 0.115,
+        "pitch_down_deg": 73.0,
+        "pitch_up_deg": 76.0,
+        "smoothing_ms": 15.0,
+        "secondary_motion": 0.18,
+        "stabilization": 0.78,
+        "transition_ms": 240.0,
+    },
+    "muted": True,
+}
+
+
+def clean_env():
+    drop = {"DOCKER_HOST", "DOCKER_CONTEXT", "RUST_LOG", "WGPU_ADAPTER_NAME"}
+    return {
+        k: v
+        for k, v in os.environ.items()
+        if not k.startswith(("TBG_", "WGPU_")) and k not in drop
+    }
+
+
+def read_json(path):
+    return json.loads(Path(path).read_text())
+
+
+def write_json(path, value):
+    Path(path).write_text(json.dumps(value, indent=1) + "\n")
+
+
+def scenario(content, key):
+    region, clock, seed, position = SCENARIOS[key]
+    if position is None:
+        source = read_json(Path(content) / "regions" / f"{region}.json")
+        pad = next(p for p in source["spawn_pads"] if p["id"] == source["default_spawn_pad"])
+        b = pad["bounds"]
+        position = tuple((b[f"min_{a}_cm"] + b[f"max_{a}_cm"]) // 2 for a in "xz")
+    return {"id": key, "region": region, "clock_ms": clock, "seed": seed, "position": position}
+
+
+def arguments():
+    cli = argparse.ArgumentParser(description=__doc__)
+    sub = cli.add_subparsers(dest="action", required=True)
+    run = sub.add_parser("run")
+    for name in ("client", "server", "out"):
+        run.add_argument(f"--{name}", required=True, type=Path)
+    run.add_argument("--loadtest", type=Path)
+    run.add_argument("--repo", type=Path, required=True)
+    run.add_argument("--scenario", choices=tuple(SCENARIOS), default="explorer-city")
+    run.add_argument("--position", help="override X,Z in cm")
+    run.add_argument("--detail", default="Ultra")
+    run.add_argument("--size", default="1920x1080", choices=("1920x1080", "1280x720"))
+    run.add_argument("--crowd", type=int, default=0)
+    run.add_argument("--seconds", type=int, default=30)
+    run.add_argument("--walk", action="store_true")
+    run.add_argument("--still", action="store_true", help="save one frozen frame as still.png")
+    run.add_argument("--farm", action="store_true")
+    run.add_argument("--env", action="append", default=[])
+    run.add_argument("--delay", type=float, default=0, help="one-way ms through a loopback relay")
+    run.add_argument("--jitter", type=float, default=0, help="extra uniform one-way ms")
+    run.add_argument("--sway-root", type=Path, help="prefix with bin/sway and its libraries")
+    report = sub.add_parser("report")
+    report.add_argument("runs", nargs="+", type=Path)
+    report.add_argument("--json", action="store_true")
+    return cli.parse_args()
+
+
+def run(options):
+    out = options.out.resolve()
+    repo = options.repo.resolve(strict=True)
+    scene = scenario(repo / "content", options.scenario)
+    if options.position:
+        scene["position"] = tuple(int(v) for v in options.position.split(","))
+    plan = {
+        "client": str(options.client.resolve(strict=True)),
+        "server": str(options.server.resolve(strict=True)),
+        "loadtest": str(options.loadtest.resolve(strict=True)) if options.loadtest else None,
+        "repo": str(repo),
+        "scenario": scene,
+        "detail": options.detail,
+        "size": options.size,
+        "crowd": options.crowd,
+        "seconds": options.seconds,
+        "walk": options.walk,
+        "still": options.still,
+        "farm": options.farm,
+        "env": dict(item.split("=", 1) for item in options.env),
+        "sway_root": str(options.sway_root.resolve(strict=True)) if options.sway_root else None,
+        "delay": options.delay,
+        "jitter": options.jitter,
+        "out": str(out),
+    }
+    out.mkdir(parents=True, exist_ok=False)
+    lock = open(f"/tmp/tbg-gpu-capture-{os.getuid()}.lock", "w")
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        print("GPU capture lock is busy", file=sys.stderr)
+        out.rmdir()
+        sys.exit(75)
+    write_json(out / "plan.json", plan)
+    subprocess.run(
+        [repo / "scripts" / "origins-db-fixture.sh", sys.executable, __file__, "_fixture", out / "plan.json"],
+        check=True,
+        cwd=repo,
+        env=clean_env(),
+        pass_fds=(),
+    )
+
+
+def ports():
+    with socket.socket() as a, socket.socket() as b:
+        a.bind(("127.0.0.1", 0))
+        b.bind(("127.0.0.1", 0))
+        return a.getsockname()[1], b.getsockname()[1]
+
+
+def seed_world(plan, container, characters):
+    scene = plan["scenario"]
+    x, z = scene["position"]
+    query = """
+BEGIN;
+WITH anchor AS (SELECT (EXTRACT(EPOCH FROM clock_timestamp()) * 1000)::bigint AS clock_ms)
+UPDATE tbg_origins.world_climate
+SET clock_epoch_utc_ms = anchor.clock_ms, world_epoch_utc_ms = anchor.clock_ms,
+    clock_phase_virtual_ms = :'phase'::bigint, climate_seed = decode(:'seed', 'hex')
+FROM anchor
+WHERE world_id = 1;
+UPDATE tbg_origins.character_locations
+SET region_id = (SELECT region_id FROM tbg_origins.regions
+                 WHERE world_id = 1 AND region_content_id = :'region'),
+    x_cm = :'x'::integer, z_cm = :'z'::integer
+WHERE world_id = 1;
+COMMIT;
+"""
+    command = ["docker", "exec", "-i", container, "psql", "-X", "-U", "tbg_origins_bootstrap",
+               "-d", "tbg_origins_test", "-v", "ON_ERROR_STOP=1",
+               "-v", f"phase={scene['clock_ms']}", "-v", f"seed={scene['seed']}",
+               "-v", f"region={scene['region']}", "-v", f"x={x}", "-v", f"z={z}"]
+    result = subprocess.check_output(command, input=query, text=True)
+    if result.splitlines() != ["BEGIN", "UPDATE 1", f"UPDATE {characters}", "COMMIT"]:
+        raise ValueError(f"unexpected seed result: {result!r}")
+
+
+@contextmanager
+def process(command, log, env, cwd):
+    with open(log, "w") as output, subprocess.Popen(
+        command, env=env, cwd=cwd, stdout=output, stderr=subprocess.STDOUT
+    ) as child:
+        try:
+            yield child
+        finally:
+            if child.poll() is None:
+                child.terminate()
+                try:
+                    child.wait(timeout=8)
+                except subprocess.TimeoutExpired:
+                    child.kill()
+
+
+def wait_healthy(server, port):
+    for _ in range(150):
+        if server.poll() is not None:
+            break
+        conn = http.client.HTTPConnection("127.0.0.1", port, timeout=0.3)
+        try:
+            conn.request("GET", "/health")
+            if conn.getresponse().status == 200:
+                return
+        except (OSError, http.client.HTTPException):
+            pass
+        finally:
+            conn.close()
+        time.sleep(0.1)
+    raise ValueError("the authority did not become healthy")
+
+
+def metrics(port):
+    conn = http.client.HTTPConnection("127.0.0.1", port, timeout=2)
+    try:
+        conn.request("GET", "/metrics")
+        return conn.getresponse().read().decode()
+    except (OSError, http.client.HTTPException):
+        return ""
+    finally:
+        conn.close()
+
+
+def client_rss_mib(exe):
+    for entry in os.scandir("/proc"):
+        if not entry.name.isdigit():
+            continue
+        try:
+            if os.readlink(f"/proc/{entry.name}/exe") != exe:
+                continue
+            for line in open(f"/proc/{entry.name}/status"):
+                if line.startswith("VmRSS:"):
+                    return int(line.split()[1]) // 1024
+        except OSError:
+            pass
+    return ""
+
+
+def sysfs_number(path):
+    try:
+        return Path(path).read_text().strip()
+    except OSError:
+        return ""
+
+
+def cpu_package_temp():
+    for zone in Path("/sys/class/thermal").glob("thermal_zone*"):
+        if sysfs_number(zone / "type") == "x86_pkg_temp":
+            millidegrees = sysfs_number(zone / "temp")
+            return f"{int(millidegrees) / 1000:.0f}" if millidegrees else ""
+    return ""
+
+
+def gpu_slowdown_ms():
+    """The driver's running totals of time spent power capped and thermally slowed."""
+    try:
+        text = subprocess.check_output(["nvidia-smi", "-q"], text=True, timeout=5)
+    except Exception:
+        return {}
+    totals = {}
+    for key, label in (("power_cap", "SW Power Capping"), ("thermal", "SW Thermal Slowdown")):
+        found = re.search(rf"{label}\s*:\s*(\d+) us", text)
+        if found:
+            totals[key] = int(found.group(1)) // 1000
+    return totals
+
+
+def host_sampler(path, stop, exe):
+    throttle = "/sys/devices/system/cpu/cpu0/thermal_throttle/package_throttle_total_time_ms"
+    slowdown = gpu_slowdown_ms()
+    with open(path, "w") as out:
+        out.write("t,load1,gpu_temp,gpu_util,vram_mib,power_w,clock_mhz,cpu_mhz_max,rss_mib,cpu_temp,throttle_ms\n")
+        start = time.time()
+        while not stop.is_set():
+            try:
+                gpu = subprocess.check_output(
+                    ["nvidia-smi", "--query-gpu=temperature.gpu,utilization.gpu,memory.used,power.draw,clocks.gr",
+                     "--format=csv,noheader,nounits"], text=True, timeout=3).strip().replace(" ", "")
+            except Exception:
+                gpu = ",,,,"
+            load = Path("/proc/loadavg").read_text().split()[0]
+            freqs = re.findall(r"cpu MHz\s*:\s*([\d.]+)", Path("/proc/cpuinfo").read_text())
+            top = max(map(float, freqs)) if freqs else 0
+            out.write(f"{time.time() - start:.1f},{load},{gpu},{top:.0f},{client_rss_mib(exe)},"
+                      f"{cpu_package_temp()},{sysfs_number(throttle)}\n")
+            out.flush()
+            stop.wait(1.0)
+    spent = {key: total - slowdown[key] for key, total in gpu_slowdown_ms().items() if key in slowdown}
+    Path(path).with_name("gpu-slowdown.json").write_text(json.dumps(spent))
+
+
+def fixture(plan_path):
+    plan = read_json(plan_path)
+    out = Path(plan["out"])
+    repo = Path(plan["repo"])
+    game, ops = ports()
+    container = os.environ["TBG_ORIGINS_TEST_POSTGRES_CONTAINER"]
+    env = clean_env()
+    env.update(
+        TBG_ORIGINS_DB_URL=os.environ["TBG_ORIGINS_TEST_RUNTIME_URL"],
+        TBG_ORIGINS_MIGRATOR_URL=os.environ["TBG_ORIGINS_TEST_MIGRATOR_URL"],
+        TBG_ORIGINS_GAME_BIND=f"127.0.0.1:{game}",
+        TBG_ORIGINS_OPS_BIND=f"127.0.0.1:{ops}",
+        TBG_ORIGINS_CONTENT_DIR=str(repo / "content"),
+    )
+    with tempfile.TemporaryDirectory(prefix="tbg-fluid-") as temp:
+        temp = Path(temp)
+        with open(out / "migrate.log", "w") as log:
+            subprocess.run([plan["server"], "migrate"], cwd=repo, env=env, check=True,
+                           stdout=log, stderr=subprocess.STDOUT)
+        token = temp / "client.token"
+        bots = temp / "bots"
+        bots.mkdir()
+        for path in [token] + [bots / f"{n}.hex" for n in range(1, plan["crowd"] + 1)]:
+            subprocess.run([plan["server"], "issue", "--dev", path], cwd=repo, env=env,
+                           check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        seed_world(plan, container, plan["crowd"] + 1)
+        launch = temp / "launch.json"
+        write_json(launch, {**plan, "token": str(token), "bots": str(bots), "game": game, "ops": ops})
+        display_env = clean_env()
+        if plan["sway_root"]:
+            root = Path(plan["sway_root"])
+            display_env["PATH"] = f"{root / 'bin'}:{display_env['PATH']}"
+            display_env["LD_LIBRARY_PATH"] = str(root / "lib" / "x86_64-linux-gnu")
+        stop = threading.Event()
+        sampler = threading.Thread(target=host_sampler, args=(out / "host.csv", stop, os.path.realpath(plan["client"])))
+        with process([plan["server"], "serve", "--dev"], out / "server.log", env, repo) as authority:
+            wait_healthy(authority, ops)
+            sampler.start()
+            try:
+                with open(out / "display.log", "w") as display:
+                    subprocess.run(
+                        [sys.executable, repo / "scripts" / "origins-private-display.py",
+                         sys.executable, __file__, "_capture", launch],
+                        cwd=repo, check=True, env=display_env, stdout=display,
+                        stderr=subprocess.STDOUT)
+            finally:
+                stop.set()
+                sampler.join()
+                (out / "metrics-after.txt").write_text(metrics(ops))
+
+
+def capture(plan_path):
+    plan = read_json(plan_path)
+    out = Path(plan["out"])
+    repo = Path(plan["repo"])
+    config = Path(plan_path).parent / "settings"
+    settings = config / "tbg-origins" / "settings.json"
+    settings.parent.mkdir(parents=True)
+    write_json(settings, {**SETTINGS, "detail": plan["detail"]})
+    env = clean_env()
+    env.pop("LD_LIBRARY_PATH", None)
+    env.update(
+        XDG_CONFIG_HOME=str(config),
+        ALSOFT_DRIVERS="null",
+        WGPU_BACKEND="vulkan",
+        WGPU_ADAPTER_NAME="NVIDIA",
+        TBG_PRIVATE_SWAY_DISPLAY=os.environ["DISPLAY"],
+        RUST_LOG="warn,bevy_render::renderer=info,tbg_world_client=info",
+        TBG_FRAME_TIMELINE=str(out / "timeline.csv"),
+    )
+    env.update(plan["env"])
+    if "TBG_SYSTEM_TRACE" in env and "bevy_ecs=" not in env["RUST_LOG"]:
+        # The per-system trace times the ECS spans, which exist only at this level.
+        env["RUST_LOG"] += ",bevy_ecs=info"
+    endpoint = f"127.0.0.1:{plan['game']}"
+    relay, via = None, endpoint
+    if plan["delay"] or plan["jitter"]:
+        port = ports()[0]
+        relay = subprocess.Popen([sys.executable, str(RELAY), str(port),
+                                  str(plan["game"]), str(plan["delay"]), str(plan["jitter"])], env=clean_env())
+        via = f"127.0.0.1:{port}"
+        time.sleep(0.4)
+    command = [plan["client"], "--connect", f"ws://{via}/ws", "--asset-root",
+               str(repo / "assets"), "--token-file", plan["token"], "--profile",
+               str(plan["seconds"]), "--profile-report", str(out / "profile.json")]
+    if plan["walk"]:
+        command.append("--profile-walk")
+    if plan["farm"]:
+        command.append("--farm")
+    if plan.get("still"):
+        command += ["--profile-still", str(out / "still.png")]
+    started = time.time()
+    with process(command, out / "client.log", env, repo) as client:
+        with open(out / "geometry.txt", "w") as geo:
+            subprocess.run([sys.executable, repo / "scripts" / "origins-profile-window.py", plan.get("size", "1920x1080")],
+                           check=True, timeout=60, env=env, stdout=geo)
+        crowd = None
+        if plan["crowd"]:
+            # Load scenarios stop at 60 s. A longer session keeps up to eight wandering
+            # companions instead, which the loadtest allows for hours.
+            clients, seconds, scenario = (plan["crowd"], 60, "concentrated")
+            if plan["seconds"] > 30:
+                clients, seconds, scenario = (min(plan["crowd"], 8), plan["seconds"] + 30, "companions")
+            crowd = subprocess.Popen(
+                [plan["loadtest"], "--endpoint", endpoint, "--token-dir", plan["bots"],
+                 "--clients", str(clients), "--seconds", str(seconds), "--scenario", scenario],
+                cwd=repo, env=clean_env(), stdout=open(out / "loadtest.json", "w"),
+                stderr=open(out / "loadtest.log", "w"))
+        code = client.wait(timeout=plan["seconds"] + 200)
+        (out / "elapsed.txt").write_text(f"{time.time() - started:.1f}\n")
+        if crowd:
+            try:
+                crowd.wait(timeout=70)
+            except subprocess.TimeoutExpired:
+                crowd.kill()
+        if relay:
+            relay.terminate()
+        if code:
+            raise ValueError(f"the client failed with {code}")
+
+
+def pct(values, share):
+    if not values:
+        return float("nan")
+    ordered = sorted(values)
+    at = (len(ordered) - 1) * share / 100
+    low_at, high_at = math.floor(at), math.ceil(at)
+    return ordered[low_at] + (ordered[high_at] - ordered[low_at]) * (at - low_at)
+
+
+def low_fps(frame_ms, share):
+    """Mean FPS of the slowest `share` of frames."""
+    slowest = sorted(frame_ms, reverse=True)[: max(1, int(len(frame_ms) * share))]
+    return 1000 / (sum(slowest) / len(slowest))
+
+
+def speed_spread(speeds):
+    """How evenly something moved on screen: variation and frames that stalled or surged."""
+    median = statistics.median(speeds) if speeds else 0
+    moving = [v for v in speeds if v > 0.2 * median] if median > 5 else []
+    if len(moving) < 50:
+        return None
+    median = statistics.median(moving)
+    return {
+        "frames": len(moving),
+        "median_cm_s": round(median, 1),
+        "cv_pct": round(statistics.pstdev(moving) / statistics.fmean(moving) * 100, 1),
+        "stalled_frames_pct": round(sum(v < 0.5 * median for v in moving) / len(moving) * 100, 2),
+        "surge_frames_pct": round(sum(v > 1.5 * median for v in moving) / len(moving) * 100, 2),
+    }
+
+
+def summarize(run):
+    run = Path(run)
+    rows = [{k: float(v) for k, v in row.items()} for row in csv.DictReader(open(run / "timeline.csv"))]
+    seconds = read_json(run / "plan.json")["seconds"]
+    rows = [row for row in rows if row["t"] >= rows[-1]["t"] - seconds]
+    frame_ms = [row["dt_ms"] for row in rows]
+    update_ms = [row["update_ms"] for row in rows]
+    span = sum(frame_ms) / 1000
+    median = statistics.median(frame_ms)
+    out = {
+        "frames": len(rows),
+        "seconds": round(span, 2),
+        "fps_mean": round(len(rows) / span, 1),
+        "ft_p50": round(median, 2),
+        "ft_p95": round(pct(frame_ms, 95), 2),
+        "ft_p99": round(pct(frame_ms, 99), 2),
+        "ft_p999": round(pct(frame_ms, 99.9), 2),
+        "ft_max": round(max(frame_ms), 2),
+        "low_1pct_fps": round(low_fps(frame_ms, 0.01), 1),
+        "low_01pct_fps": round(low_fps(frame_ms, 0.001), 1),
+        "over_8.33": sum(ms > 8.33 for ms in frame_ms),
+        "over_16.67": sum(ms > 16.67 for ms in frame_ms),
+        "over_33.33": sum(ms > 33.33 for ms in frame_ms),
+        "over_50": sum(ms > 50 for ms in frame_ms),
+        "spikes_per_min": round(sum(ms > max(1.6 * median, median + 3) for ms in frame_ms) / span * 60, 1),
+        "update_p50": round(pct(update_ms, 50), 2),
+        "update_p95": round(pct(update_ms, 95), 2),
+        "update_p99": round(pct(update_ms, 99), 2),
+    }
+    gaps = [row["gap_ms"] for row in rows if row["snaps"] > 0 and row["gap_ms"] > 0]
+    out["net"] = {
+        "snap_per_s": round(sum(row["snaps"] for row in rows) / span, 2),
+        "gap_p50": round(pct(gaps, 50), 1),
+        "gap_p95": round(pct(gaps, 95), 1),
+        "gap_max": round(max(gaps, default=0), 1),
+        "burst_frames": sum(row["snaps"] > 1 for row in rows),
+        "underrun_frames": sum(row["under"] > 0 for row in rows),
+    }
+    corrections = [row["corr_cm"] for row in rows if row["corr"] > 0]
+    out["prediction"] = {
+        "sent_per_s": round(sum(row["sent"] for row in rows) / span, 2),
+        "gated_per_s": round(sum(row["gated"] for row in rows) / span, 2),
+        "corrections_per_s": round(sum(row["corr"] for row in rows) / span, 2),
+        "correction_cm_max": round(max(corrections, default=0), 1),
+    }
+    local, remote = [], []
+    for before, after in zip(rows, rows[1:]):
+        if after["dt_ms"] <= 0:
+            continue
+        per_second = 1000 / after["dt_ms"]
+        local.append(math.hypot(after["lx"] - before["lx"], after["lz"] - before["lz"]) * per_second)
+        if before.get("rid") and before["rid"] == after["rid"]:
+            remote.append(math.hypot(after["rx"] - before["rx"], after["rz"] - before["rz"]) * per_second)
+    out["motion"] = speed_spread(local) or {}
+    out["remote"] = speed_spread(remote) or {}
+    if (run / "profile.json").exists():
+        profile = read_json(run / "profile.json")
+        passes = profile.get("render_passes", {})
+        out["entities"] = profile.get("entities")
+        out["gpu_ms"] = round(sum(v for k, v in passes.items() if k.endswith("elapsed_gpu")), 3)
+        out["vsync"] = profile.get("vsync")
+        out["detail"] = (profile.get("graphics") or {}).get("detail")
+    if (run / "host.csv").exists():
+        host = list(csv.DictReader(open(run / "host.csv")))[5:]
+
+        def column(key):
+            return [float(row[key]) for row in host if row.get(key)]
+
+        if host:
+            out["host"] = {
+                "load1": round(statistics.fmean(column("load1")), 1),
+                "gpu_temp_max": max(column("gpu_temp"), default=None),
+                "gpu_util": round(statistics.fmean(column("gpu_util") or [0]), 0),
+                "vram_max_mib": max(column("vram_mib"), default=None),
+                "gpu_clock_min_mhz": min(column("clock_mhz"), default=None),
+                "gpu_power_w": round(statistics.fmean(column("power_w") or [0]), 0),
+                "client_rss_mib": [column("rss_mib")[0], column("rss_mib")[-1]] if column("rss_mib") else None,
+                "cpu_temp_max": max(column("cpu_temp"), default=None),
+                "cpu_throttled_ms": (column("throttle_ms")[-1] - column("throttle_ms")[0])
+                if column("throttle_ms") else None,
+            }
+            if (run / "gpu-slowdown.json").exists():
+                out["host"]["gpu_slowdown_ms"] = read_json(run / "gpu-slowdown.json")
+    return out
+
+
+def report(options):
+    if options.json:
+        print(json.dumps({str(run): summarize(run) for run in options.runs}, indent=1))
+        return
+    print(f"{'run':34} {'fps':>6} {'p50':>6} {'p95':>6} {'p99':>6} {'p99.9':>6} {'max':>6} {'1%low':>6} "
+          f"{'0.1%':>6} {'>16.7':>5} {'>33.3':>5} {'up50':>5} {'up99':>6} {'corr/s':>6} {'cv%':>5} {'rcv%':>5} {'load':>5} "
+          f"{'vram':>5}")
+    for run in options.runs:
+        if not (run / "profile.json").exists():
+            print(f"{run.name:34} no finished capture")
+            continue
+        s = summarize(run)
+        motion, remote, host = s.get("motion", {}), s.get("remote", {}), s.get("host", {})
+        nan = float("nan")
+        print(f"{run.name:34} {s['fps_mean']:6.1f} {s['ft_p50']:6.2f} {s['ft_p95']:6.2f} {s['ft_p99']:6.2f} "
+              f"{s['ft_p999']:6.2f} {s['ft_max']:6.1f} {s['low_1pct_fps']:6.1f} {s['low_01pct_fps']:6.1f} "
+              f"{s['over_16.67']:5d} {s['over_33.33']:5d} {s['update_p50']:5.2f} {s['update_p99']:6.2f} "
+              f"{s['prediction']['corrections_per_s']:6.2f} {motion.get('cv_pct', nan):5.1f} "
+              f"{remote.get('cv_pct', nan):5.1f} {host.get('load1', nan):5.1f} "
+              f"{host.get('vram_max_mib') or nan:5.0f}")
+
+
+def main():
+    if len(sys.argv) == 3 and sys.argv[1] in ("_fixture", "_capture"):
+        (fixture if sys.argv[1] == "_fixture" else capture)(Path(sys.argv[2]))
+        return
+    options = arguments()
+    (run if options.action == "run" else report)(options)
+
+
+if __name__ == "__main__":
+    main()

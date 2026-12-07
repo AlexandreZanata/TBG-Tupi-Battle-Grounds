@@ -12,6 +12,7 @@ fn example_view(region_epoch: u64, view_seq: u64) -> Snapshot {
         last_resolved_client_seq: 0,
         self_attack_ready_tick: 0,
         self_experience: 0,
+        self_stamina: 0,
         rows: Vec::new(),
     }
 }

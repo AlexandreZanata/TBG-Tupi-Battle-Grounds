@@ -118,6 +118,7 @@ pub(super) fn update_telegraphs(
     for (entity, telegraph, mut transform) in telegraphs.iter_mut() {
         let Ok((_, target, state, ..)) = avatars.get(telegraph.owner) else {
             commands.entity(entity).despawn();
+            seen.warned.retain(|owner| *owner != telegraph.owner);
             continue;
         };
         let Some(warning) = target.warning else {

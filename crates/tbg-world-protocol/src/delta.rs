@@ -112,6 +112,8 @@ struct DeltaHeader {
     last_resolved_client_seq: u64,
     self_attack_ready_tick: u64,
     self_experience: u32,
+    /// Signed, so a pool that drains or recovers a little costs one byte either way.
+    self_stamina: i16,
     entered: u8,
 }
 
@@ -209,6 +211,7 @@ pub(crate) fn encode(base: &Baseline, view: &Snapshot) -> Result<Vec<u8>, WireEr
             .self_attack_ready_tick
             .wrapping_sub(base.view.self_attack_ready_tick),
         self_experience: view.self_experience.wrapping_sub(base.view.self_experience),
+        self_stamina: view.self_stamina.wrapping_sub(base.view.self_stamina) as i16,
         entered: u8::try_from(entered.len()).map_err(|_| WireError::InvalidCount)?,
     })?;
     write_set(&mut writer, left, base.view.rows.len())?;
@@ -271,6 +274,10 @@ pub(crate) fn decode(base: &Baseline, reader: &mut Reader<'_>) -> Result<Snapsho
             .view
             .self_experience
             .wrapping_add(header.self_experience),
+        self_stamina: base
+            .view
+            .self_stamina
+            .wrapping_add(header.self_stamina as u16),
         rows: merge(kept_rows, entered_rows)?,
     })
 }

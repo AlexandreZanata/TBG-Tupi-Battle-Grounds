@@ -5962,6 +5962,618 @@
    }
   ]
  },
+ "environment/city_sign_beginners_a/lod0.glb": {
+  "file": "b8e8acaccdce78929065d444.png",
+  "recipe": "743e5452d1f5fb90b808b344ac2d84c4c22f80d961c9fe7bd02e59f3762a7e93",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "emissive",
+    "stamp": 1837432150,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "normal",
+    "stamp": 1362384827,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "orm",
+    "stamp": 4148411145,
+    "width": 512
+   },
+   {
+    "height": 1024,
+    "index": 3,
+    "role": "albedo",
+    "stamp": 476442093,
+    "width": 1024
+   }
+  ]
+ },
+ "environment/city_sign_beginners_a/lod1.glb": {
+  "file": "6ca912e30530a14d57722b85.png",
+  "recipe": "aacde68b69c8f6e3aebc29949f5ec0f1cbb1053d5716001ed3d06e2e59656d91",
+  "textures": [
+   {
+    "height": 256,
+    "index": 0,
+    "role": "emissive",
+    "stamp": 783324747,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "normal",
+    "stamp": 4240018941,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 2,
+    "role": "orm",
+    "stamp": 3833822765,
+    "width": 256
+   },
+   {
+    "height": 512,
+    "index": 3,
+    "role": "albedo",
+    "stamp": 2220672466,
+    "width": 512
+   }
+  ]
+ },
+ "environment/city_sign_beginners_a/lod2.glb": {
+  "file": "c42b234caa3ccdf6a22170eb.png",
+  "recipe": "e626d985b427aed088e0efe26b69c583fcceff6acaa86e8c3c4e0a3966154c88",
+  "textures": [
+   {
+    "height": 128,
+    "index": 0,
+    "role": "emissive",
+    "stamp": 643804408,
+    "width": 128
+   },
+   {
+    "height": 128,
+    "index": 1,
+    "role": "normal",
+    "stamp": 3488907264,
+    "width": 128
+   },
+   {
+    "height": 128,
+    "index": 2,
+    "role": "orm",
+    "stamp": 867104056,
+    "width": 128
+   },
+   {
+    "height": 256,
+    "index": 3,
+    "role": "albedo",
+    "stamp": 4138635284,
+    "width": 256
+   }
+  ]
+ },
+ "environment/city_sign_farm_a/lod0.glb": {
+  "file": "b8e8acaccdce78929065d444.png",
+  "recipe": "743e5452d1f5fb90b808b344ac2d84c4c22f80d961c9fe7bd02e59f3762a7e93",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "emissive",
+    "stamp": 1837432150,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "normal",
+    "stamp": 1362384827,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "orm",
+    "stamp": 4148411145,
+    "width": 512
+   },
+   {
+    "height": 1024,
+    "index": 3,
+    "role": "albedo",
+    "stamp": 476442093,
+    "width": 1024
+   }
+  ]
+ },
+ "environment/city_sign_farm_a/lod1.glb": {
+  "file": "6ca912e30530a14d57722b85.png",
+  "recipe": "aacde68b69c8f6e3aebc29949f5ec0f1cbb1053d5716001ed3d06e2e59656d91",
+  "textures": [
+   {
+    "height": 256,
+    "index": 0,
+    "role": "emissive",
+    "stamp": 783324747,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "normal",
+    "stamp": 4240018941,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 2,
+    "role": "orm",
+    "stamp": 3833822765,
+    "width": 256
+   },
+   {
+    "height": 512,
+    "index": 3,
+    "role": "albedo",
+    "stamp": 2220672466,
+    "width": 512
+   }
+  ]
+ },
+ "environment/city_sign_farm_a/lod2.glb": {
+  "file": "c42b234caa3ccdf6a22170eb.png",
+  "recipe": "e626d985b427aed088e0efe26b69c583fcceff6acaa86e8c3c4e0a3966154c88",
+  "textures": [
+   {
+    "height": 128,
+    "index": 0,
+    "role": "emissive",
+    "stamp": 643804408,
+    "width": 128
+   },
+   {
+    "height": 128,
+    "index": 1,
+    "role": "normal",
+    "stamp": 3488907264,
+    "width": 128
+   },
+   {
+    "height": 128,
+    "index": 2,
+    "role": "orm",
+    "stamp": 867104056,
+    "width": 128
+   },
+   {
+    "height": 256,
+    "index": 3,
+    "role": "albedo",
+    "stamp": 4138635284,
+    "width": 256
+   }
+  ]
+ },
+ "environment/city_sign_forge_a/lod0.glb": {
+  "file": "b8e8acaccdce78929065d444.png",
+  "recipe": "743e5452d1f5fb90b808b344ac2d84c4c22f80d961c9fe7bd02e59f3762a7e93",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "emissive",
+    "stamp": 1837432150,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "normal",
+    "stamp": 1362384827,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "orm",
+    "stamp": 4148411145,
+    "width": 512
+   },
+   {
+    "height": 1024,
+    "index": 3,
+    "role": "albedo",
+    "stamp": 476442093,
+    "width": 1024
+   }
+  ]
+ },
+ "environment/city_sign_forge_a/lod1.glb": {
+  "file": "6ca912e30530a14d57722b85.png",
+  "recipe": "aacde68b69c8f6e3aebc29949f5ec0f1cbb1053d5716001ed3d06e2e59656d91",
+  "textures": [
+   {
+    "height": 256,
+    "index": 0,
+    "role": "emissive",
+    "stamp": 783324747,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "normal",
+    "stamp": 4240018941,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 2,
+    "role": "orm",
+    "stamp": 3833822765,
+    "width": 256
+   },
+   {
+    "height": 512,
+    "index": 3,
+    "role": "albedo",
+    "stamp": 2220672466,
+    "width": 512
+   }
+  ]
+ },
+ "environment/city_sign_forge_a/lod2.glb": {
+  "file": "c42b234caa3ccdf6a22170eb.png",
+  "recipe": "e626d985b427aed088e0efe26b69c583fcceff6acaa86e8c3c4e0a3966154c88",
+  "textures": [
+   {
+    "height": 128,
+    "index": 0,
+    "role": "emissive",
+    "stamp": 643804408,
+    "width": 128
+   },
+   {
+    "height": 128,
+    "index": 1,
+    "role": "normal",
+    "stamp": 3488907264,
+    "width": 128
+   },
+   {
+    "height": 128,
+    "index": 2,
+    "role": "orm",
+    "stamp": 867104056,
+    "width": 128
+   },
+   {
+    "height": 256,
+    "index": 3,
+    "role": "albedo",
+    "stamp": 4138635284,
+    "width": 256
+   }
+  ]
+ },
+ "environment/city_sign_market_a/lod0.glb": {
+  "file": "b8e8acaccdce78929065d444.png",
+  "recipe": "743e5452d1f5fb90b808b344ac2d84c4c22f80d961c9fe7bd02e59f3762a7e93",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "emissive",
+    "stamp": 1837432150,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "normal",
+    "stamp": 1362384827,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "orm",
+    "stamp": 4148411145,
+    "width": 512
+   },
+   {
+    "height": 1024,
+    "index": 3,
+    "role": "albedo",
+    "stamp": 476442093,
+    "width": 1024
+   }
+  ]
+ },
+ "environment/city_sign_market_a/lod1.glb": {
+  "file": "6ca912e30530a14d57722b85.png",
+  "recipe": "aacde68b69c8f6e3aebc29949f5ec0f1cbb1053d5716001ed3d06e2e59656d91",
+  "textures": [
+   {
+    "height": 256,
+    "index": 0,
+    "role": "emissive",
+    "stamp": 783324747,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "normal",
+    "stamp": 4240018941,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 2,
+    "role": "orm",
+    "stamp": 3833822765,
+    "width": 256
+   },
+   {
+    "height": 512,
+    "index": 3,
+    "role": "albedo",
+    "stamp": 2220672466,
+    "width": 512
+   }
+  ]
+ },
+ "environment/city_sign_market_a/lod2.glb": {
+  "file": "c42b234caa3ccdf6a22170eb.png",
+  "recipe": "e626d985b427aed088e0efe26b69c583fcceff6acaa86e8c3c4e0a3966154c88",
+  "textures": [
+   {
+    "height": 128,
+    "index": 0,
+    "role": "emissive",
+    "stamp": 643804408,
+    "width": 128
+   },
+   {
+    "height": 128,
+    "index": 1,
+    "role": "normal",
+    "stamp": 3488907264,
+    "width": 128
+   },
+   {
+    "height": 128,
+    "index": 2,
+    "role": "orm",
+    "stamp": 867104056,
+    "width": 128
+   },
+   {
+    "height": 256,
+    "index": 3,
+    "role": "albedo",
+    "stamp": 4138635284,
+    "width": 256
+   }
+  ]
+ },
+ "environment/city_sign_plaza_a/lod0.glb": {
+  "file": "b8e8acaccdce78929065d444.png",
+  "recipe": "743e5452d1f5fb90b808b344ac2d84c4c22f80d961c9fe7bd02e59f3762a7e93",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "emissive",
+    "stamp": 1837432150,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "normal",
+    "stamp": 1362384827,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "orm",
+    "stamp": 4148411145,
+    "width": 512
+   },
+   {
+    "height": 1024,
+    "index": 3,
+    "role": "albedo",
+    "stamp": 476442093,
+    "width": 1024
+   }
+  ]
+ },
+ "environment/city_sign_plaza_a/lod1.glb": {
+  "file": "6ca912e30530a14d57722b85.png",
+  "recipe": "aacde68b69c8f6e3aebc29949f5ec0f1cbb1053d5716001ed3d06e2e59656d91",
+  "textures": [
+   {
+    "height": 256,
+    "index": 0,
+    "role": "emissive",
+    "stamp": 783324747,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "normal",
+    "stamp": 4240018941,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 2,
+    "role": "orm",
+    "stamp": 3833822765,
+    "width": 256
+   },
+   {
+    "height": 512,
+    "index": 3,
+    "role": "albedo",
+    "stamp": 2220672466,
+    "width": 512
+   }
+  ]
+ },
+ "environment/city_sign_plaza_a/lod2.glb": {
+  "file": "c42b234caa3ccdf6a22170eb.png",
+  "recipe": "e626d985b427aed088e0efe26b69c583fcceff6acaa86e8c3c4e0a3966154c88",
+  "textures": [
+   {
+    "height": 128,
+    "index": 0,
+    "role": "emissive",
+    "stamp": 643804408,
+    "width": 128
+   },
+   {
+    "height": 128,
+    "index": 1,
+    "role": "normal",
+    "stamp": 3488907264,
+    "width": 128
+   },
+   {
+    "height": 128,
+    "index": 2,
+    "role": "orm",
+    "stamp": 867104056,
+    "width": 128
+   },
+   {
+    "height": 256,
+    "index": 3,
+    "role": "albedo",
+    "stamp": 4138635284,
+    "width": 256
+   }
+  ]
+ },
+ "environment/city_sign_ranch_a/lod0.glb": {
+  "file": "b8e8acaccdce78929065d444.png",
+  "recipe": "743e5452d1f5fb90b808b344ac2d84c4c22f80d961c9fe7bd02e59f3762a7e93",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "emissive",
+    "stamp": 1837432150,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "normal",
+    "stamp": 1362384827,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "orm",
+    "stamp": 4148411145,
+    "width": 512
+   },
+   {
+    "height": 1024,
+    "index": 3,
+    "role": "albedo",
+    "stamp": 476442093,
+    "width": 1024
+   }
+  ]
+ },
+ "environment/city_sign_ranch_a/lod1.glb": {
+  "file": "6ca912e30530a14d57722b85.png",
+  "recipe": "aacde68b69c8f6e3aebc29949f5ec0f1cbb1053d5716001ed3d06e2e59656d91",
+  "textures": [
+   {
+    "height": 256,
+    "index": 0,
+    "role": "emissive",
+    "stamp": 783324747,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "normal",
+    "stamp": 4240018941,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 2,
+    "role": "orm",
+    "stamp": 3833822765,
+    "width": 256
+   },
+   {
+    "height": 512,
+    "index": 3,
+    "role": "albedo",
+    "stamp": 2220672466,
+    "width": 512
+   }
+  ]
+ },
+ "environment/city_sign_ranch_a/lod2.glb": {
+  "file": "c42b234caa3ccdf6a22170eb.png",
+  "recipe": "e626d985b427aed088e0efe26b69c583fcceff6acaa86e8c3c4e0a3966154c88",
+  "textures": [
+   {
+    "height": 128,
+    "index": 0,
+    "role": "emissive",
+    "stamp": 643804408,
+    "width": 128
+   },
+   {
+    "height": 128,
+    "index": 1,
+    "role": "normal",
+    "stamp": 3488907264,
+    "width": 128
+   },
+   {
+    "height": 128,
+    "index": 2,
+    "role": "orm",
+    "stamp": 867104056,
+    "width": 128
+   },
+   {
+    "height": 256,
+    "index": 3,
+    "role": "albedo",
+    "stamp": 4138635284,
+    "width": 256
+   }
+  ]
+ },
  "environment/city_training_ground_a/lod0.glb": {
   "file": "b8e8acaccdce78929065d444.png",
   "recipe": "743e5452d1f5fb90b808b344ac2d84c4c22f80d961c9fe7bd02e59f3762a7e93",
@@ -11587,6 +12199,108 @@
    }
   ]
  },
+ "environment/gateway_frozen_glacier/lod0.glb": {
+  "file": "b8e8acaccdce78929065d444.png",
+  "recipe": "743e5452d1f5fb90b808b344ac2d84c4c22f80d961c9fe7bd02e59f3762a7e93",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "emissive",
+    "stamp": 1837432150,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "normal",
+    "stamp": 1362384827,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "orm",
+    "stamp": 4148411145,
+    "width": 512
+   },
+   {
+    "height": 1024,
+    "index": 3,
+    "role": "albedo",
+    "stamp": 476442093,
+    "width": 1024
+   }
+  ]
+ },
+ "environment/gateway_frozen_glacier/lod1.glb": {
+  "file": "6ca912e30530a14d57722b85.png",
+  "recipe": "aacde68b69c8f6e3aebc29949f5ec0f1cbb1053d5716001ed3d06e2e59656d91",
+  "textures": [
+   {
+    "height": 256,
+    "index": 0,
+    "role": "emissive",
+    "stamp": 783324747,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "normal",
+    "stamp": 4240018941,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 2,
+    "role": "orm",
+    "stamp": 3833822765,
+    "width": 256
+   },
+   {
+    "height": 512,
+    "index": 3,
+    "role": "albedo",
+    "stamp": 2220672466,
+    "width": 512
+   }
+  ]
+ },
+ "environment/gateway_frozen_glacier/lod2.glb": {
+  "file": "c42b234caa3ccdf6a22170eb.png",
+  "recipe": "e626d985b427aed088e0efe26b69c583fcceff6acaa86e8c3c4e0a3966154c88",
+  "textures": [
+   {
+    "height": 128,
+    "index": 0,
+    "role": "emissive",
+    "stamp": 643804408,
+    "width": 128
+   },
+   {
+    "height": 128,
+    "index": 1,
+    "role": "normal",
+    "stamp": 3488907264,
+    "width": 128
+   },
+   {
+    "height": 128,
+    "index": 2,
+    "role": "orm",
+    "stamp": 867104056,
+    "width": 128
+   },
+   {
+    "height": 256,
+    "index": 3,
+    "role": "albedo",
+    "stamp": 4138635284,
+    "width": 256
+   }
+  ]
+ },
  "environment/gateway_highlands_monolith/lod0.glb": {
   "file": "dd363af0740df62edafc9fb7.png",
   "recipe": "c2d56153f35a2147ca39b324939ed5cfaf6a4d6c352c6fa4cda3dd7cc4e80e94",
@@ -11692,6 +12406,210 @@
     "role": "albedo",
     "stamp": 2288337647,
     "width": 128
+   }
+  ]
+ },
+ "environment/gateway_sand_sandstone/lod0.glb": {
+  "file": "b8e8acaccdce78929065d444.png",
+  "recipe": "743e5452d1f5fb90b808b344ac2d84c4c22f80d961c9fe7bd02e59f3762a7e93",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "emissive",
+    "stamp": 1837432150,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "normal",
+    "stamp": 1362384827,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "orm",
+    "stamp": 4148411145,
+    "width": 512
+   },
+   {
+    "height": 1024,
+    "index": 3,
+    "role": "albedo",
+    "stamp": 476442093,
+    "width": 1024
+   }
+  ]
+ },
+ "environment/gateway_sand_sandstone/lod1.glb": {
+  "file": "6ca912e30530a14d57722b85.png",
+  "recipe": "aacde68b69c8f6e3aebc29949f5ec0f1cbb1053d5716001ed3d06e2e59656d91",
+  "textures": [
+   {
+    "height": 256,
+    "index": 0,
+    "role": "emissive",
+    "stamp": 783324747,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "normal",
+    "stamp": 4240018941,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 2,
+    "role": "orm",
+    "stamp": 3833822765,
+    "width": 256
+   },
+   {
+    "height": 512,
+    "index": 3,
+    "role": "albedo",
+    "stamp": 2220672466,
+    "width": 512
+   }
+  ]
+ },
+ "environment/gateway_sand_sandstone/lod2.glb": {
+  "file": "c42b234caa3ccdf6a22170eb.png",
+  "recipe": "e626d985b427aed088e0efe26b69c583fcceff6acaa86e8c3c4e0a3966154c88",
+  "textures": [
+   {
+    "height": 128,
+    "index": 0,
+    "role": "emissive",
+    "stamp": 643804408,
+    "width": 128
+   },
+   {
+    "height": 128,
+    "index": 1,
+    "role": "normal",
+    "stamp": 3488907264,
+    "width": 128
+   },
+   {
+    "height": 128,
+    "index": 2,
+    "role": "orm",
+    "stamp": 867104056,
+    "width": 128
+   },
+   {
+    "height": 256,
+    "index": 3,
+    "role": "albedo",
+    "stamp": 4138635284,
+    "width": 256
+   }
+  ]
+ },
+ "environment/gateway_scorched_obsidian/lod0.glb": {
+  "file": "b8e8acaccdce78929065d444.png",
+  "recipe": "743e5452d1f5fb90b808b344ac2d84c4c22f80d961c9fe7bd02e59f3762a7e93",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "emissive",
+    "stamp": 1837432150,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "normal",
+    "stamp": 1362384827,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "orm",
+    "stamp": 4148411145,
+    "width": 512
+   },
+   {
+    "height": 1024,
+    "index": 3,
+    "role": "albedo",
+    "stamp": 476442093,
+    "width": 1024
+   }
+  ]
+ },
+ "environment/gateway_scorched_obsidian/lod1.glb": {
+  "file": "6ca912e30530a14d57722b85.png",
+  "recipe": "aacde68b69c8f6e3aebc29949f5ec0f1cbb1053d5716001ed3d06e2e59656d91",
+  "textures": [
+   {
+    "height": 256,
+    "index": 0,
+    "role": "emissive",
+    "stamp": 783324747,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "normal",
+    "stamp": 4240018941,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 2,
+    "role": "orm",
+    "stamp": 3833822765,
+    "width": 256
+   },
+   {
+    "height": 512,
+    "index": 3,
+    "role": "albedo",
+    "stamp": 2220672466,
+    "width": 512
+   }
+  ]
+ },
+ "environment/gateway_scorched_obsidian/lod2.glb": {
+  "file": "c42b234caa3ccdf6a22170eb.png",
+  "recipe": "e626d985b427aed088e0efe26b69c583fcceff6acaa86e8c3c4e0a3966154c88",
+  "textures": [
+   {
+    "height": 128,
+    "index": 0,
+    "role": "emissive",
+    "stamp": 643804408,
+    "width": 128
+   },
+   {
+    "height": 128,
+    "index": 1,
+    "role": "normal",
+    "stamp": 3488907264,
+    "width": 128
+   },
+   {
+    "height": 128,
+    "index": 2,
+    "role": "orm",
+    "stamp": 867104056,
+    "width": 128
+   },
+   {
+    "height": 256,
+    "index": 3,
+    "role": "albedo",
+    "stamp": 4138635284,
+    "width": 256
    }
   ]
  },

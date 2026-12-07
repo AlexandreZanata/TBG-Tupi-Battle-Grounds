@@ -265,27 +265,45 @@ fn update(
 #[cfg(test)]
 mod tests {
     use super::*;
-    /// Biome look of each region's passages (ADR-0061).
-    const BIOME: [(&str, &str); 4] = [
+    /// Biome look of each region's portal passages (ADR-0061, ADR-0065, ADR-0066).
+    const BIOME: [(&str, &str); 13] = [
         ("capital", "city"),
         ("outer-forest", "forest"),
         ("river-basin", "basin"),
         ("ancient-highlands", "highlands"),
+        ("trail-forest-1", "forest"),
+        ("trail-forest-2", "forest"),
+        ("trail-forest-3", "forest"),
+        ("trail-forest-4", "forest"),
+        ("trail-forest-5", "forest"),
+        ("scorched-lands", "scorched"),
+        ("sand-desert", "sand"),
+        ("frozen-desert", "frozen"),
+        ("bandit-city", "scorched"),
     ];
 
     #[test]
     fn every_passage_has_a_biome_gateway_that_faces_its_road_before_the_trigger() {
         let catalog = crate::game::catalog::load().unwrap();
-        let mut dressed = 0;
+        let mut portal_count = 0usize;
+        let mut road_count = 0usize;
         for region in catalog.regions() {
-            let biome = BIOME
-                .iter()
-                .find(|(key, _)| *key == region.key())
-                .unwrap()
-                .1;
             let layout = world_layout::build(region, &catalog);
             for passage in region.passages() {
                 let tag = format!("{}/{}", region.key(), passage.key());
+                if passage.kind() == tbg_world_core::content::PassageKind::Road {
+                    assert!(
+                        style(region, passage).is_none(),
+                        "direct road {tag} must not have a portal gateway"
+                    );
+                    road_count += 1;
+                    continue;
+                }
+                let biome = BIOME
+                    .iter()
+                    .find(|(key, _)| *key == region.key())
+                    .unwrap_or_else(|| panic!("no biome look mapping for {}", region.key()))
+                    .1;
                 let chosen = style(region, passage).unwrap_or_else(|| panic!("{tag}: no gateway"));
                 assert_eq!(chosen.name, biome, "{tag}");
                 assert!(AssetId::parse(&chosen.look.asset).is_some(), "{tag}");
@@ -325,33 +343,29 @@ mod tests {
                         "{tag}: jewel off its pylon"
                     );
                 }
-                dressed += 1;
+                portal_count += 1;
             }
         }
-        assert_eq!(
-            dressed,
-            catalog
-                .regions()
-                .iter()
-                .map(|r| r.passages().len())
-                .sum::<usize>()
-        );
-        assert_eq!(catalog::placements().len(), dressed);
-        // The capital pilot keeps its authored pose.
+        assert_eq!(portal_count, 26);
+        assert_eq!(road_count, 2);
+        assert_eq!(catalog::placements().len(), portal_count);
+        // The capital forest pilot keeps its authored pose relative to its trigger edge.
         let capital = catalog.region("capital").unwrap();
-        let tf = {
-            let passage = &capital.passages()[0];
-            let area = world_layout::rect(passage.trigger());
-            let layout = world_layout::build(capital, &catalog);
-            style(capital, passage)
-                .unwrap()
-                .style
-                .placement(area, &layout)
-        };
+        let passage = capital
+            .passages()
+            .iter()
+            .find(|p| p.key() == "forest-gate")
+            .unwrap();
+        let area = world_layout::rect(passage.trigger());
+        let layout = world_layout::build(capital, &catalog);
+        let tf = style(capital, passage)
+            .unwrap()
+            .style
+            .placement(area, &layout);
         let expected = Quat::from_rotation_y((-72_f32).to_radians()) * Vec3::Z;
         assert!((tf.rotation * Vec3::Z).dot(expected) > 0.9999);
         assert_eq!(tf.scale, Vec3::new(1.15, 1., 1.));
-        assert!((29.05 - tf.translation.x).abs() < 1e-4 && tf.translation.z.abs() < 1e-4);
+        assert!((area.min.x - 1.45 - tf.translation.x).abs() < 1e-4 && tf.translation.z.abs() < 1e-4);
     }
 
     #[test]

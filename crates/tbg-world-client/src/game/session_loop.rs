@@ -75,11 +75,13 @@ pub(super) fn poll_network(
     mut session: ResMut<Session>,
     catalog: Res<GameCatalog>,
     mut link: NonSendMut<Link>,
+    time: Res<Time<Real>>,
 ) {
     let Some(connection) = link.0.as_mut() else {
         return;
     };
-    let now = session.clock.elapsed();
+    // Views are stamped with the frame's own instant, the one `publish` presents at.
+    let now = session.frame_time(&time);
     // A browser render may leave both an epoch's baseline and its newest view pending.
     let budget = 17 + usize::from(cfg!(target_arch = "wasm32"));
     for _ in 0..budget {
@@ -163,8 +165,17 @@ pub(in crate::game) fn send(
     }
 }
 
-pub(super) fn publish(session: Res<Session>, mut frame: ResMut<GameFrame>) {
-    *frame = session.sync.frame(session.clock.elapsed());
+/// Present the frame at Bevy's own frame instant and fixed-step fraction, so what is drawn
+/// advances by exactly the time between two presented frames.
+pub(super) fn publish(
+    session: Res<Session>,
+    time: Res<Time<Real>>,
+    fixed: Res<Time<Fixed>>,
+    mut frame: ResMut<GameFrame>,
+) {
+    *frame = session
+        .sync
+        .present(session.frame_time(&time), fixed.overstep_fraction());
 }
 
 #[cfg(test)]

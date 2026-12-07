@@ -22,7 +22,7 @@ impl SessionState {
         let mut by_id: BTreeMap<u64, (EntityHandle, (u16, u16), Option<EntityHandle>)> =
             BTreeMap::new();
         for &handle in self.mount_styles_sent.keys() {
-            if !visible.contains_key(&handle) || !self.previous.contains(&handle) {
+            if !visible.contains_key(&handle) || self.previous.binary_search(&handle).is_err() {
                 by_id.insert(handle.id.get(), (handle, (0, 0), Some(handle)));
             }
         }

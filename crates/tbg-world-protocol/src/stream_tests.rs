@@ -199,6 +199,7 @@ impl Crowd {
             last_resolved_client_seq: self.view_seq * 2 + 1,
             self_attack_ready_tick: self.tick / 40 * 40,
             self_experience: (self.tick / 100) as u32,
+            self_stamina: 0,
             rows,
         })
     }

@@ -3,8 +3,8 @@
 mod entity;
 mod map;
 mod region;
-pub(in crate::content) use map::MAX_SAFE_ZONES;
 pub use map::{MAX_MAP_PLACES, MapPalette, MapPlace};
+pub(in crate::content) use map::{MAX_RED_ZONES, MAX_SAFE_ZONES};
 
 pub use entity::{
     AttackDefinition, AttackTuning, CreatureDefinition, CreatureTuning, EvolutionStage,
@@ -12,6 +12,6 @@ pub use entity::{
 };
 pub(super) use region::RegionSource;
 pub use region::{
-    PadRole, PassageDefinition, PlazaDefinition, RegionDefinition, StructureDefinition,
-    StructureKind,
+    PadRole, PassageDefinition, PassageKind, PlazaDefinition, RegionBiome, RegionDefinition,
+    StructureDefinition, StructureKind,
 };
