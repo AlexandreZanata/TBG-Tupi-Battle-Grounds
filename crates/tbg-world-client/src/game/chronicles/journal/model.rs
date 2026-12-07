@@ -50,6 +50,8 @@ pub(in crate::game) enum Row {
     Heading(Heading),
     /// Index into the catalog's quests.
     Quest(usize),
+    /// How many quests of the chapter above are not revealed yet.
+    Hidden(usize),
 }
 
 fn group(
@@ -82,10 +84,24 @@ pub(in crate::game) fn rows(
     let state = |q: &Quest| journal.state(&q.id);
     match tab {
         Tab::Campaign => {
+            // Revealed quests by chapter; the locked rest folds into one line per chapter.
             for (index, chapter) in catalog.meta.chapters.iter().enumerate() {
+                let inside = |q: &Quest| q.chapter.as_deref() == Some(chapter.id.as_str());
+                let hidden = catalog
+                    .quests
+                    .iter()
+                    .filter(|q| inside(q) && state(q) == QuestState::Locked)
+                    .count();
+                let start = out.len();
                 group(catalog, &mut out, Heading::Chapter(index), |q| {
-                    q.chapter.as_deref() == Some(chapter.id.as_str())
+                    inside(q) && state(q) != QuestState::Locked
                 });
+                if hidden > 0 {
+                    if out.len() == start {
+                        out.push(Row::Heading(Heading::Chapter(index)));
+                    }
+                    out.push(Row::Hidden(hidden));
+                }
             }
         }
         Tab::Quests => {
@@ -121,7 +137,7 @@ pub(in crate::game) fn rows(
 pub(in crate::game) fn quests(rows: &[Row]) -> impl Iterator<Item = usize> + '_ {
     rows.iter().filter_map(|r| match r {
         Row::Quest(i) => Some(*i),
-        Row::Heading(_) => None,
+        Row::Heading(_) | Row::Hidden(_) => None,
     })
 }
 

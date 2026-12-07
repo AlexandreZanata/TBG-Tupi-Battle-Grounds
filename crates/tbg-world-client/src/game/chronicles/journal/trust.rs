@@ -40,21 +40,23 @@ fn bar(ui: &mut Ui, parent: Entity, value: u8) {
 fn trust_rows(ui: &mut Ui, parent: Entity, ctx: &Context) {
     let l = ui.l;
     ui.label(parent, tr(l, "Confiança", "Trust"), 15., GOLD);
-    // Every NPC with Chronicles business, then any other the server reports.
-    let mut ids: Vec<&str> = Vec::new();
+    // The NPCs the server reports trust with; the others with Chronicles business are counted.
+    let ids: Vec<&str> = ctx
+        .journal
+        .trust
+        .iter()
+        .filter(|(_, percent)| **percent > 0)
+        .map(|(id, _)| id.as_str())
+        .collect();
+    let mut strangers: Vec<&str> = Vec::new();
     for quest in &catalog().quests {
         for id in [quest.giver.as_deref(), quest.turn_in.as_deref()]
             .into_iter()
             .flatten()
         {
-            if !ids.contains(&id) {
-                ids.push(id);
+            if !ids.contains(&id) && !strangers.contains(&id) {
+                strangers.push(id);
             }
-        }
-    }
-    for id in ctx.journal.trust.keys() {
-        if !ids.contains(&id.as_str()) {
-            ids.push(id);
         }
     }
     if ids.is_empty() {
@@ -90,9 +92,25 @@ fn trust_rows(ui: &mut Ui, parent: Entity, ctx: &Context) {
         bar(ui, right, value);
         ui.label(right, format!("{value}%  ·  {level}"), 13., GOLD);
     }
+    if !strangers.is_empty() {
+        ui.label(
+            parent,
+            format!(
+                "· {} {}",
+                strangers.len(),
+                tr(
+                    l,
+                    "moradores ainda não conhecem você",
+                    "residents do not know you yet"
+                )
+            ),
+            12.5,
+            MUTED,
+        );
+    }
 }
 
-fn periods(ui: &mut Ui, parent: Entity, ctx: &Context) {
+pub(super) fn periods(ui: &mut Ui, parent: Entity, ctx: &Context) {
     let l = ui.l;
     let p = &ctx.journal.periods;
     let limits = &catalog().meta.contracts;
@@ -163,6 +181,6 @@ fn titles(ui: &mut Ui, parent: Entity, ctx: &Context) {
 
 pub(super) fn paint(ui: &mut Ui, parent: Entity, ctx: &Context) {
     trust_rows(ui, parent, ctx);
-    periods(ui, parent, ctx);
     titles(ui, parent, ctx);
+    periods(ui, parent, ctx);
 }

@@ -68,11 +68,24 @@ fn adr0067_quests_tab_groups_by_state_in_priority_order() {
 }
 
 #[test]
-fn adr0067_campaign_tab_lists_every_chapter_quest_under_its_heading() {
+fn adr0067_campaign_tab_lists_revealed_quests_and_folds_locked_ones() {
     let rows = model::rows(catalog(), &journal(), Tab::Campaign);
     assert_eq!(rows.first(), Some(&Row::Heading(Heading::Chapter(0))));
-    let chapter = catalog().chapter("ch01_first_steps").count();
-    assert!(model::quests(&rows).count() >= chapter);
+    // Done, active and ready quests of the first chapter are listed; locked ones fold.
+    let listed = model::quests(&rows).count();
+    let hidden: usize = rows
+        .iter()
+        .map(|r| if let Row::Hidden(n) = r { *n } else { 0 })
+        .sum();
+    assert_eq!(listed, 3);
+    assert_eq!(
+        listed + hidden,
+        catalog()
+            .quests
+            .iter()
+            .filter(|q| q.chapter.is_some())
+            .count()
+    );
     assert!(model::rows(catalog(), &journal(), Tab::Trust).is_empty());
 }
 

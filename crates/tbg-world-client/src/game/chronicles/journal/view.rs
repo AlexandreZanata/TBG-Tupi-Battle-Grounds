@@ -152,6 +152,15 @@ fn list(ui: &mut Ui, parent: Entity, ctx: &Context, rows: &[Row], selected: Opti
                     ui.label(parent, catalog::tr(l, &chapter.summary), 11.5, MUTED);
                 }
             }
+            Row::Hidden(count) => ui.label(
+                parent,
+                format!(
+                    "· {count} {}",
+                    tr(l, "missões por revelar", "quests to reveal")
+                ),
+                12.5,
+                MUTED,
+            ),
             Row::Quest(index) => {
                 let Some(quest) = catalog().quests.get(index) else {
                     continue;
@@ -249,6 +258,9 @@ pub(super) fn paint(ui: &mut Ui, root: Entity, ctx: &Context, tab: Tab, selected
     let rows = model::rows(catalog(), ctx.journal, tab);
     let left = column(ui, body, px(370), 0.);
     let inner = counter_kit::dialog_body(ui.cmd, root, left);
+    if tab == Tab::Contracts {
+        trust::periods(ui, inner, ctx);
+    }
     list(ui, inner, ctx, &rows, selected);
     let right = column(ui, body, Val::Auto, 1.);
     let pane = counter_kit::dialog_body(ui.cmd, right, right);
