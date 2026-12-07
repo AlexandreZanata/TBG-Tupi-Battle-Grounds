@@ -25,6 +25,7 @@ pub(in crate::game) struct WorldInput<'w> {
     map: Res<'w, TacticalMap>,
     roster: Res<'w, crate::game::roster::RosterState>,
     lawless: Res<'w, crate::game::lawless_ui::LawlessUiState>,
+    journal: Res<'w, crate::game::chronicles::JournalUi>,
 }
 
 impl WorldInput<'_> {
@@ -36,6 +37,7 @@ impl WorldInput<'_> {
             && !self.roster.consumed
             && !self.lawless.captures_input()
             && !self.lawless.consumed
+            && !self.journal.open
     }
 }
 

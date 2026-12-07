@@ -2,6 +2,7 @@
 
 mod atlas;
 mod chart;
+mod chronicles;
 mod fog;
 mod icons;
 mod interaction;
@@ -24,6 +25,7 @@ use tbg_world_core::{
 };
 
 pub(super) use atlas::sync as sync_atlas;
+pub(super) use chronicles::{draw as draw_chronicles, needed as chronicles_needed};
 pub(super) use interaction::{WorldInput, input, world_input_enabled};
 pub(super) use landmarks::{populate as populate_places, update as update_places};
 pub(super) use layout::setup;

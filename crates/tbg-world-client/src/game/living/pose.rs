@@ -113,6 +113,15 @@ fn offsets(body: &Living) -> Offsets {
     let voiced = (call * (1.0 - call) * 4.0).min(1.0);
     pose.jaw += 0.34 * voiced;
     pose.head.y -= 0.10 * voiced;
+    // A greeting bow tips the chest and head forward and back (ADR-0067 §3).
+    let greet = 1.0 - (body.greet / super::GREET_SECONDS).clamp(0.0, 1.0);
+    let bow = if body.greet > 0.0 {
+        (greet * std::f32::consts::PI).sin()
+    } else {
+        0.0
+    };
+    pose.chest.y += 0.16 * bow;
+    pose.head.y += 0.22 * bow;
 
     let depth = (body.breath.intensity(breathing, body.activity.effort) + pose.breath).min(2.0);
     let chest = breathing.chest * depth * body.breath.fill();

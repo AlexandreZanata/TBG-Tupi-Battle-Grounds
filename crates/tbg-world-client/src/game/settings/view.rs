@@ -337,6 +337,7 @@ fn controls(page: &mut ChildSpawnerCommands, font: &UiFont, settings: &SettingsS
     });
     let id = page.target_entity();
     crate::game::camera_mode::tuning::row(&mut page.commands(), id, font, settings);
+    crate::game::chronicles::settings_rows(&mut page.commands(), id, font, settings);
 }
 
 fn footer(parent: &mut ChildSpawnerCommands, fonts: &Fonts, locale: Locale) {

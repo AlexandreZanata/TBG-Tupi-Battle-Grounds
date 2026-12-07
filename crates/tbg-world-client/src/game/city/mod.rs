@@ -49,6 +49,8 @@ pub(super) enum Handler {
     Clan,
     /// ADR-0057: inspect active disputable world events at Centro de Eventos Mundiais (Sol).
     WorldEvents,
+    /// ADR-0067: the Chronicles dialogue of an NPC that gives or receives quests.
+    Quests,
     /// ECO06: an available capability the explorer's reputation bars (ADR-0041 §8).
     Restricted,
     Preview,
@@ -99,6 +101,7 @@ impl ServiceContext {
             (_, "recovery") => Handler::Recovery,
             (_, "wanted") => Handler::Wanted,
             (_, "charts") => Handler::Charts,
+            (_, "quests") => Handler::Quests,
             (_, "mount_trade") => Handler::Ranch,
             ("clan_hall", "my_clan" | "invites" | "alliances") => Handler::Clan,
             ("world_event_center", "active" | "rewards") => Handler::WorldEvents,
@@ -135,6 +138,17 @@ impl ServiceContext {
             .capabilities
             .get(self.tab)
             .map(|c| c.id.as_str())
+    }
+    /// The region and settlement service index of the counter the explorer stands at.
+    pub(in crate::game) fn counter(&self) -> Option<(RegionId, usize)> {
+        match self.near? {
+            Target::Building(index) => Some((self.region?, index)),
+            Target::Farmer(_) => None,
+        }
+    }
+    /// The number of capability tabs of the counter the explorer stands at.
+    pub(in crate::game) fn tab_count(&self, catalog: &GameCatalog) -> usize {
+        self.building(catalog).map_or(0, |s| s.capabilities.len())
     }
     pub(in crate::game) fn near_stable(&self, catalog: &GameCatalog) -> bool {
         self.building(catalog)
@@ -201,6 +215,7 @@ pub(in crate::game) struct Inputs<'w, 's> {
     bag: Res<'w, super::hunter_bag::HunterBagState>,
     outfit: Res<'w, super::outfit::OutfitUi>,
     help: Res<'w, super::hud::ControlsHelpOpen>,
+    journal: Res<'w, super::chronicles::JournalUi>,
     roster: Res<'w, RosterState>,
     lawless: Res<'w, super::lawless_ui::LawlessUiState>,
 }
@@ -222,6 +237,7 @@ pub(super) fn route(
         && !ui.bag.open
         && !ui.outfit.open
         && !ui.help.0
+        && !ui.journal.open
         && !ui.lawless.typing()
     {
         frame

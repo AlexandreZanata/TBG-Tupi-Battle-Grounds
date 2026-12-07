@@ -57,6 +57,8 @@ pub struct SettingsState {
     pub voice_volume: f32,
     pub muted: bool,
     pub periodic_barks: bool,
+    /// ADR-0067: journal and trail keys, the Ancestral Trail and the HUD tracker.
+    pub chronicles: crate::game::chronicles::ChroniclePrefs,
     #[serde(skip)]
     pub open: bool,
     /// Incremented whenever the user explicitly changes active locale inside Settings.
@@ -84,6 +86,7 @@ impl Default for SettingsState {
             voice_volume: 0.95,
             muted: false,
             periodic_barks: true,
+            chronicles: Default::default(),
             open: false,
             locale_changed_seq: 0,
         }
@@ -141,6 +144,7 @@ impl SettingsState {
 
     pub fn clamp_all(&mut self) {
         self.camera.clamp();
+        self.chronicles.clamp();
         self.master_volume = sanitize(self.master_volume, 0.85);
         self.ambient_volume = sanitize(self.ambient_volume, 0.65);
         self.sfx_volume = sanitize(self.sfx_volume, 0.90);

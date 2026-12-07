@@ -85,6 +85,8 @@ pub(in crate::game) struct AudioWorld<'w, 's> {
     /// The stages of travellers materializing, local and bystander (ADR-0061).
     stages: Option<ResMut<'w, Sounds>>,
     gates: Gates<'w, 's>,
+    /// Chronicles notice cues (ADR-0067 §7), played through the existing interface sounds.
+    chronicle: Option<ResMut<'w, crate::game::chronicles::hud::ChronicleCues>>,
 }
 
 /// Native driver: runs after `PostUpdate`, so the muzzle and contact moments of this frame
@@ -255,6 +257,11 @@ fn drive(world: &mut AudioWorld, sink: &mut PlaySink<'_>) {
     }
     for event in shown {
         emitter.interface(event);
+    }
+    if let Some(cues) = world.chronicle.as_deref_mut() {
+        for event in cues.drain() {
+            emitter.interface(event);
+        }
     }
     for event in spoken {
         barks.say(event, locale, now, &mut emitter);
