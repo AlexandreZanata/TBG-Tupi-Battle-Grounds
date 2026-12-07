@@ -6,6 +6,10 @@ mod armory;
 mod client;
 mod climate;
 mod customization;
+mod discovery;
+pub use discovery::{
+    ChartOffer, ChartPayment, DiscoveryAction, DiscoveryResult, DiscoveryView, RegionDiscovery,
+};
 mod forage;
 mod gear;
 mod lawless;

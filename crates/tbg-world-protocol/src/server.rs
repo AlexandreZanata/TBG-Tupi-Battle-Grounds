@@ -55,6 +55,8 @@ pub(crate) const CHAT: u8 = 0xa0;
 pub(crate) const LOOT_BAGS: u8 = 0xa1;
 pub(crate) const LOOT_BAG_DETAIL: u8 = 0xa2;
 pub(crate) const PARTY: u8 = 0xa3;
+/// ADR-0064 wire 1.32: recipient's per-region walked discovery grids and chart offers.
+pub(crate) const DISCOVERY: u8 = 0xa4;
 pub(crate) const STABLE: u8 = 0x8b;
 const MIN_ROW_LEN: usize = 11;
 const MAX_HP: u16 = 10_000;
@@ -113,6 +115,8 @@ pub enum ServerMsg {
     LootBagDetail(crate::LootBagDetail),
     /// Expedition party roster and pending invites (1.29, ADR-0057).
     Party(crate::PartyView),
+    /// Per-region walked map discovery grids and purchasable regional survey charts (1.32, ADR-0064).
+    Discovery(crate::DiscoveryView),
 }
 
 /// The recipe behind an `APPEARANCE_CUSTOM` row, for the entity its snapshot rows name.
@@ -429,6 +433,7 @@ pub fn encode_server(message: &ServerMsg) -> Result<Vec<u8>, WireError> {
         ServerMsg::LootBags(_) => (LOOT_BAGS, crate::MAX_SERVER_FRAME),
         ServerMsg::LootBagDetail(_) => (LOOT_BAG_DETAIL, crate::MAX_SERVER_FRAME),
         ServerMsg::Party(_) => (PARTY, crate::MAX_SERVER_FRAME),
+        ServerMsg::Discovery(_) => (DISCOVERY, crate::MAX_SERVER_FRAME),
     };
     let mut writer = Writer::new(opcode, limit);
     match message {
@@ -472,6 +477,7 @@ pub fn encode_server(message: &ServerMsg) -> Result<Vec<u8>, WireError> {
         ServerMsg::LootBags(view) => view.encode(&mut writer)?,
         ServerMsg::LootBagDetail(detail) => detail.encode(&mut writer)?,
         ServerMsg::Party(view) => view.encode(&mut writer)?,
+        ServerMsg::Discovery(view) => view.encode(&mut writer)?,
     }
     Ok(writer.finish())
 }
@@ -553,6 +559,7 @@ pub(crate) fn decode_frame(
         LOOT_BAGS => ServerMsg::LootBags(crate::LootBagsView::decode(&mut reader)?),
         LOOT_BAG_DETAIL => ServerMsg::LootBagDetail(crate::LootBagDetail::decode(&mut reader)?),
         PARTY => ServerMsg::Party(crate::PartyView::decode(&mut reader)?),
+        DISCOVERY => ServerMsg::Discovery(crate::DiscoveryView::decode(&mut reader)?),
         _ => return Err(WireError::UnknownOpcode),
     };
     reader.finish()?;
@@ -582,6 +589,7 @@ impl ServerMsg {
             Self::LootBags(view) => view.validate(),
             Self::LootBagDetail(detail) => detail.validate(),
             Self::Party(view) => view.validate(),
+            Self::Discovery(view) => view.validate(),
             Self::Forage(view) => view.validate(),
             Self::Vault(view) => view.validate(),
             Self::Market(view) => view.validate(),

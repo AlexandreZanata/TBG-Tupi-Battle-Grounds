@@ -172,6 +172,18 @@ pub(in crate::game) fn input(
     let Some((home, local)) = frame.region_id.zip(sketch.as_deref()) else {
         return;
     };
+    // Diagnostic capture hook (opt-in via env): open tactical map on a requested region key.
+    #[cfg(not(target_arch = "wasm32"))]
+    if !state.open
+        && frame.discovery.is_some()
+        && let Ok(key) = std::env::var("TBG_PREVIEW_MAP_OPEN")
+        && !key.is_empty()
+    {
+        state.open = true;
+        if let Some(target_id) = catalog.0.region_id(key.trim()) {
+            state.show(target_id, home, &catalog.0, &mut images);
+        }
+    }
     if catalog.0.region_id(&local.region) != Some(home) {
         return;
     }
@@ -350,6 +362,9 @@ mod tests {
             region: region.key().into(),
             bounds: crate::game::world_layout::rect(region.bounds()),
             places: Vec::new(),
+            size: UVec2::ONE,
+            base_pixels: vec![0; 4],
+            fog_sig: None,
             art: None,
             handle: Handle::default(),
         };

@@ -230,6 +230,11 @@ pub(crate) enum Operation {
         _revision: u64,
         action: tbg_world_protocol::PartyAction,
     },
+    /// ADR-0064: inspect map discovery or purchase a regional survey chart at Explorer City.
+    Discovery {
+        revision: u64,
+        action: tbg_world_protocol::DiscoveryAction,
+    },
     Appearance(u8),
     Farm {
         farmer: u8,

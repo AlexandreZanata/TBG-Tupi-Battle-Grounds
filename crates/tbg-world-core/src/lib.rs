@@ -8,6 +8,7 @@ pub mod collision;
 mod combat;
 pub mod contact;
 pub mod content;
+pub mod discovery;
 mod entity;
 pub mod genetics;
 /// Carriage may be empty after an outpost deposit.
@@ -38,6 +39,10 @@ pub use combat::{
 pub use content::{
     CaravanConfig, ChatConfig, ExpiryPolicy, LawlessConfig, LawlessFlags, RiskPolicy, RiskTier,
     WorldEventConfig,
+};
+pub use discovery::{
+    ChartCost, DISCOVERY_CELL_CM, DISCOVERY_RADIUS_CM, DiscoveryGrid, MAX_DISCOVERY_BYTES,
+    MAX_DISCOVERY_REGIONS, chart_cost_for,
 };
 pub use entity::{ControlLease, CreatureLifetime, EntityView, MountLedger, SessionBinding};
 pub use identity::{

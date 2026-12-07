@@ -6,6 +6,7 @@ mod checkpoint;
 mod climate;
 mod customization;
 pub(crate) mod cutover;
+mod discovery;
 mod drain;
 mod farmers;
 mod handoff;
@@ -433,6 +434,8 @@ pub(super) struct Resident {
     pub(super) outfit: outfit::OutfitState,
     /// ADR-0057: Lawless Frontier social/chat caches, active channel, and pending requests.
     pub(super) lawless: lawless::ResidentLawless,
+    /// ADR-0064: per-region walked map discovery grids and survey chart purchase state.
+    pub(super) discovery: discovery::ResidentDiscovery,
 }
 
 impl Resident {

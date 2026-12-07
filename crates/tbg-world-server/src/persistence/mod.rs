@@ -8,6 +8,7 @@ pub(crate) mod clan;
 pub(crate) mod climate;
 mod config;
 pub(crate) mod customization;
+pub(crate) mod discovery;
 mod economy_report;
 pub use economy_report::report_window;
 pub(crate) mod farmers;
@@ -688,6 +689,36 @@ impl Database {
     ) -> Result<Received<social::ChatModOutcome>, StorageError> {
         let (complete, result) = oneshot::channel();
         self.submit_identity(IdentityRequest::ChatMod(request, complete))?;
+        Ok(result)
+    }
+
+    /// ADR-0064: load persisted map discovery bitsets and regional chart flags on admission.
+    pub(crate) fn try_discovery_load(
+        &self,
+        who: i64,
+    ) -> Result<Received<discovery::StoredDiscovery>, StorageError> {
+        let (complete, result) = oneshot::channel();
+        self.submit_identity(IdentityRequest::DiscoveryLoad(who, complete))?;
+        Ok(result)
+    }
+
+    /// ADR-0064: batch-flush dirty walked-cell discovery bitsets asynchronously.
+    pub(crate) fn try_discovery_flush(
+        &self,
+        batch: discovery::FlushBatch,
+    ) -> Result<Received<()>, StorageError> {
+        let (complete, result) = oneshot::channel();
+        self.submit_identity(IdentityRequest::DiscoveryFlush(batch, complete))?;
+        Ok(result)
+    }
+
+    /// ADR-0064: purchase a regional survey chart at Explorer City atomically (`C016`).
+    pub(crate) fn try_buy_chart(
+        &self,
+        request: discovery::BuyChartRequest,
+    ) -> Result<Received<discovery::BuyChartOutcome>, StorageError> {
+        let (complete, result) = oneshot::channel();
+        self.submit_identity(IdentityRequest::BuyChart(request, complete))?;
         Ok(result)
     }
 

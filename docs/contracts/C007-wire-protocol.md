@@ -472,3 +472,24 @@ Every other layout matches 1.30 with the minor version byte set to 31 (`0x1f`).
 [Canonical 1.31 fixtures](../../crates/tbg-world-protocol/tests/fixtures/v1_31.hex)
 pin the inherited frames, updated `welcome_min` / `welcome_max`, and the
 ADR-0063 justice standing and custom palette frames.
+
+### Version 1.32 (ADR-0064)
+
+Adds server-authoritative map discovery and Explorer City survey chart commerce
+on top of 1.31:
+
+- Client intent kind `0x1d Discovery`: `(revision: u64, action: DiscoveryAction)`
+  where `DiscoveryAction` is `Inspect` (`revision` may be `0`) or
+  `BuyChart { region_id: u16, payment: ChartPayment }` (`region_id > 0`,
+  `revision > 0`; `ChartPayment` is `Resources` or `Coins`).
+- Server opcode `0xa4 Discovery`: `DiscoveryView` carrying `epoch`, `revision`,
+  `result` (`DiscoveryResult`), `reveal_radius_cm`, `cell_size_cm`, bounded
+  per-region `RegionDiscovery` bitsets (`<= 32` regions, `<= 512` bytes per
+  region), and Explorer City `ChartOffer` rows (`tc_cost`, `wood_cost`,
+  `fiber_cost`, `owned`).
+- `Snapshot` (`0x83`), `SnapshotDelta` (`0x94`), and `EntityRow` are unchanged
+  (zero per-tick overhead).
+
+Every inherited layout matches 1.31 with the minor version byte set to 32 (`0x20`).
+[Canonical 1.32 fixtures](../../crates/tbg-world-protocol/tests/fixtures/v1_32.hex)
+pin the inherited frames and the ADR-0064 discovery frames.

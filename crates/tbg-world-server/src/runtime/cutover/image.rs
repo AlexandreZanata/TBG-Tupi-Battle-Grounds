@@ -365,6 +365,7 @@ impl Owner {
                 life: Default::default(),
                 outfit: Default::default(),
                 lawless: Default::default(),
+                discovery: Default::default(),
             };
             if residents.insert(row.character, r).is_some() {
                 return None;

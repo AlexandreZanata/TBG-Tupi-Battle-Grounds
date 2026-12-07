@@ -265,7 +265,8 @@ impl Wire {
             | ServerMsg::Chat(_)
             | ServerMsg::LootBags(_)
             | ServerMsg::LootBagDetail(_)
-            | ServerMsg::Party(_) => {}
+            | ServerMsg::Party(_)
+            | ServerMsg::Discovery(_) => {}
             ServerMsg::RewardNotice(notice) => {
                 if matches!(notice.phase, RewardPhase::Committed(_)) {
                     totals.confirmed_rewards += 1;

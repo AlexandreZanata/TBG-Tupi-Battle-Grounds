@@ -418,6 +418,7 @@ fn publish_arrival(
     resident.handle = arrival;
     resident.location = Location::new(&stored, now);
     resident.lawless.on_session_reattach();
+    resident.discovery.on_session_reattach();
     let established = match (
         resident.session.as_mut(),
         lease,

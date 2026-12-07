@@ -108,7 +108,7 @@ pub(super) fn paint(
     layout: &Layout,
     places: &[Landmark],
     region: &tbg_world_core::content::RegionDefinition,
-) -> Image {
+) -> (Image, Vec<u8>, UVec2) {
     let size = (layout.bounds.size() * PIXELS_PER_M)
         .ceil()
         .as_uvec2()
@@ -229,6 +229,7 @@ pub(super) fn paint(
             },
         );
     }
+    let base_pixels = art.pixels.clone();
     let mut image = Image::new(
         Extent3d {
             width: size.x,
@@ -238,8 +239,8 @@ pub(super) fn paint(
         TextureDimension::D2,
         art.pixels,
         TextureFormat::Rgba8UnormSrgb,
-        RenderAssetUsages::RENDER_WORLD,
+        RenderAssetUsages::MAIN_WORLD | RenderAssetUsages::RENDER_WORLD,
     );
     image.sampler = ImageSampler::linear();
-    image
+    (image, base_pixels, size)
 }

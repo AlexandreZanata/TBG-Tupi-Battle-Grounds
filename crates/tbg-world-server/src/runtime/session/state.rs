@@ -329,6 +329,10 @@ impl SessionState {
                     _revision: *revision,
                     action: action.clone(),
                 },
+                IntentKind::Discovery { revision, action } => Operation::Discovery {
+                    revision: *revision,
+                    action: *action,
+                },
                 IntentKind::MountGear { revision, action } => Operation::MountGear {
                     revision: *revision,
                     action: *action,

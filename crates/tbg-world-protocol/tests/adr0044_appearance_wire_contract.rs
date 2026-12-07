@@ -11,7 +11,7 @@ use tbg_world_protocol::{
 };
 
 fn fixture(name: &str) -> Vec<u8> {
-    fixtures::section(include_str!("fixtures/v1_31.hex"), name)
+    fixtures::section(include_str!("fixtures/v1_32.hex"), name)
 }
 
 fn widest() -> CharacterAppearance {

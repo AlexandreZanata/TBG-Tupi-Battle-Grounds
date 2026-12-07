@@ -111,6 +111,13 @@ pub(super) enum IdentityRequest {
         super::social::ChatModRequest,
         Completion<super::social::ChatModOutcome>,
     ),
+    /// ADR-0064: load, flush, and buy regional map discovery charts.
+    DiscoveryLoad(i64, Completion<super::discovery::StoredDiscovery>),
+    DiscoveryFlush(super::discovery::FlushBatch, Completion<()>),
+    BuyChart(
+        super::discovery::BuyChartRequest,
+        Completion<super::discovery::BuyChartOutcome>,
+    ),
     Account(super::accounts::Request, Completion<super::accounts::Reply>),
     Authenticate(CredentialDigest, Completion<AuthenticatedCharacter>),
     Issue(CredentialDigest, i64, Completion<StoredCharacter>),
@@ -141,6 +148,9 @@ impl IdentityRequest {
             | Self::Party(..)
             | Self::SocialMeta { .. }
             | Self::ChatMod(..)
+            | Self::DiscoveryLoad(..)
+            | Self::DiscoveryFlush(..)
+            | Self::BuyChart(..)
             | Self::Account(..)
             | Self::Authenticate(..) => Operation::Authenticate,
             Self::Issue(..) => Operation::Issue,
@@ -464,6 +474,33 @@ pub(super) async fn identity_worker(
                         completion,
                         StorageError::UnknownOutcome,
                         super::accounts::perform(&mut client, &binding, request),
+                    )
+                    .await
+            }
+            IdentityRequest::DiscoveryLoad(who, completion) => {
+                attempt
+                    .finish(
+                        completion,
+                        StorageError::Unavailable,
+                        super::discovery::load(&client, who),
+                    )
+                    .await
+            }
+            IdentityRequest::DiscoveryFlush(batch, completion) => {
+                attempt
+                    .finish(
+                        completion,
+                        StorageError::UnknownOutcome,
+                        super::discovery::flush(&mut client, batch),
+                    )
+                    .await
+            }
+            IdentityRequest::BuyChart(request, completion) => {
+                attempt
+                    .finish(
+                        completion,
+                        StorageError::UnknownOutcome,
+                        super::discovery::buy_chart(&mut client, request),
                     )
                     .await
             }

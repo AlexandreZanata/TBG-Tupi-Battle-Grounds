@@ -1,6 +1,6 @@
 //! Region-defined travel pins project clickable icons and localized labels onto each chart.
 
-use super::{MapScale, MapSketch, TacticalMap, icons::MapIcons, layout::Sheet, window_bounds};
+use super::{MapScale, MapSketch, TacticalMap, fog, icons::MapIcons, layout::Sheet, window_bounds};
 use crate::frontier_ui::{self, DEEP};
 use crate::game::{GameCatalog, GameFrame, settings::SettingsState};
 use bevy::{prelude::*, ui::RelativeCursorPosition};
@@ -155,6 +155,10 @@ pub(in crate::game) fn update(
     let Some(window) = window_bounds(scale, &frame, sketch, &catalog.0) else {
         return;
     };
+    let fog = catalog
+        .0
+        .region_id(&sketch.region)
+        .map(|rid| fog::FogView::from_frame(rid, sketch.bounds, frame.discovery.as_deref()));
     let locale = settings.active_locale();
     for (pin, computed, children, mut node, mut transform, cursor, mut layer) in &mut pins {
         if pin.scale != scale {
@@ -163,7 +167,7 @@ pub(in crate::game) fn update(
         let Some(place) = sketch
             .places
             .get(pin.index)
-            .filter(|p| window.contains(p.at))
+            .filter(|p| window.contains(p.at) && fog.as_ref().is_none_or(|f| f.is_surveyed(p.at)))
         else {
             if node.display != Display::None {
                 node.display = Display::None;

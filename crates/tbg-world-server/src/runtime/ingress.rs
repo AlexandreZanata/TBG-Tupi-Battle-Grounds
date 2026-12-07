@@ -205,8 +205,10 @@ impl Owner {
                 life: Default::default(),
                 outfit: Default::default(),
                 lawless: Default::default(),
+                discovery: Default::default(),
             });
         resident.lawless.on_session_reattach();
+        resident.discovery.on_session_reattach();
         for (mount_id, style) in restored_styles {
             if resident
                 .customization
@@ -732,6 +734,9 @@ impl Owner {
                 Operation::Party { action, .. } => {
                     Operation::Resolve(self.start_party(character, action))
                 }
+                Operation::Discovery { revision, action } => {
+                    Operation::Resolve(self.start_discovery(character, revision, action, now))
+                }
                 other => other,
             };
             let Some(resident) = self.residents.get_mut(&character) else {
@@ -764,7 +769,8 @@ impl Owner {
                 | Operation::Clan { .. }
                 | Operation::Chat { .. }
                 | Operation::LootBag { .. }
-                | Operation::Party { .. } => None,
+                | Operation::Party { .. }
+                | Operation::Discovery { .. } => None,
                 Operation::Resolve(result) => Some(result),
                 Operation::Resync(_) => Some(ResultCode::Accepted),
             };

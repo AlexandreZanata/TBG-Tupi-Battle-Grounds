@@ -90,9 +90,20 @@ fn c007_c014_catalog_loads_with_exact_digest_and_public_ordinals() {
     // dynamic feature flags, and activates the Clan Hall and World Event Center (ADR-0057).
     // Revision 26 adds running and stamina tuning without changing any public ordinal
     // (ADR-0062).
+    // Revision 27 activates the Explorer Lodge survey charts capability without changing any
+    // public ordinal (ADR-0064).
     assert_eq!(
         catalog.revision(),
-        tbg_world_core::content::RUNNING_REVISION
+        tbg_world_core::content::DISCOVERY_REVISION
+    );
+    assert!(
+        catalog
+            .region("capital")
+            .unwrap()
+            .settlement_services()
+            .iter()
+            .any(|s| s.id == "explorer_lodge" && s.offers("charts")),
+        "ADR-0064: Explorer Lodge offers survey charts"
     );
     let running = catalog
         .mount()

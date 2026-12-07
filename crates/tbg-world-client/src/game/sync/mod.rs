@@ -163,6 +163,8 @@ pub(super) struct ClientSync {
     loot_bag_detail: Option<std::sync::Arc<tbg_world_protocol::LootBagDetail>>,
     chat_log: VecDeque<tbg_world_protocol::ChatNotice>,
     chat_seq: u64,
+    /// ADR-0064: authoritative map discovery state and regional chart offers.
+    discovery: Option<std::sync::Arc<tbg_world_protocol::DiscoveryView>>,
 }
 
 impl Default for ClientSync {
@@ -257,6 +259,7 @@ impl ClientSync {
             loot_bag_detail: None,
             chat_log: VecDeque::new(),
             chat_seq: 0,
+            discovery: None,
         }
     }
 
@@ -471,6 +474,13 @@ impl ClientSync {
             ServerMsg::Caravan(view) => self.caravan = Some(std::sync::Arc::new(view)),
             ServerMsg::Clan(view) => self.clan = Some(std::sync::Arc::new(view)),
             ServerMsg::Party(view) => self.party = Some(std::sync::Arc::new(view)),
+            ServerMsg::Discovery(view) => {
+                if let Some(balance) = view.wallet_balance {
+                    let rev = self.wallet.map_or(1, |(_, r)| r);
+                    self.wallet = Some((balance, rev));
+                }
+                self.discovery = Some(std::sync::Arc::new(view));
+            }
             ServerMsg::LootBags(view) => self.loot_bags = Some(std::sync::Arc::new(view)),
             ServerMsg::LootBagDetail(detail) => {
                 self.loot_bag_detail = Some(std::sync::Arc::new(detail));
@@ -794,6 +804,7 @@ impl ClientSync {
             loot_bag_detail: self.loot_bag_detail.clone(),
             chat_log: self.chat_log.iter().cloned().collect(),
             chat_seq: self.chat_seq,
+            discovery: self.discovery.clone(),
         }
     }
 

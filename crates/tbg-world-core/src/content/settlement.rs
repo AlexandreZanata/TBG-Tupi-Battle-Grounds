@@ -154,9 +154,10 @@ fn connected(service: &str, capability: &str) -> bool {
             | (_, "craft" | "upgrade" | "repair" | "gear")
             // ECO05: the stable installs and removes mount gear through its own service.
             | ("mount_stable", "saddles" | "armor")
-            // ECO06: the stable and the Botica recover and heal; the lodge pages the board.
+            // ECO06 / ADR-0064: the stable and the Botica recover and heal; the lodge pages the
+            // wanted board and sells regional survey charts.
             | ("mount_stable" | "frontier_apothecary", "recovery")
-            | ("explorer_lodge", "wanted")
+            | ("explorer_lodge", "wanted" | "charts")
             // ADR-0052: the ranch shows its stock and sells individual dinosaurs.
             | ("grand_ranch", "exhibits" | "mount_trade")
             // ADR-0056: the outfitter and the armoury preview wearables on the explorer.

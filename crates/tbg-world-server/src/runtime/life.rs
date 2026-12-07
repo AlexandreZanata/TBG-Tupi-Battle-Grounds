@@ -102,6 +102,7 @@ pub(super) fn finish_respawn(
     resident.handle = handle;
     resident.location = Location::new(&stored, now);
     resident.lawless.on_session_reattach();
+    resident.discovery.on_session_reattach();
     let established = match (
         resident.session.as_mut(),
         lease,

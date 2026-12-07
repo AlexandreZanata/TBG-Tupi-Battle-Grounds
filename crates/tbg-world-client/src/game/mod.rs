@@ -21,6 +21,7 @@ mod counter_kit;
 mod cues;
 mod customization;
 mod diagnostics_overlay;
+mod discovery_ui;
 mod effects;
 mod farmers;
 #[cfg(not(target_arch = "wasm32"))]
@@ -268,6 +269,8 @@ pub(super) struct GameFrame {
     pub loot_bag_detail: Option<std::sync::Arc<tbg_world_protocol::LootBagDetail>>,
     pub chat_log: Vec<tbg_world_protocol::ChatNotice>,
     pub chat_seq: u64,
+    /// ADR-0064: authoritative map discovery grids and Explorer City regional chart offers.
+    pub discovery: Option<std::sync::Arc<tbg_world_protocol::DiscoveryView>>,
 }
 
 impl GameFrame {
@@ -526,6 +529,7 @@ pub fn run(
         .add_plugins(ground_items::GroundItemsPlugin)
         .add_plugins(lawless_world::LawlessWorldPlugin)
         .add_plugins(lawless_ui::LawlessUiPlugin)
+        .add_plugins(discovery_ui::DiscoveryUiPlugin)
         .add_plugins(camera_mode::CameraModePlugin)
         .insert_resource(terrain::Terrain::new(options.terrain))
         .add_systems(Update, (terrain::select, terrain::prepare).chain())

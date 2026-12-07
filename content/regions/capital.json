@@ -407,7 +407,8 @@
         {"id": "available", "label": {"pt_br": "Disponíveis", "en_us": "Available"}, "availability": "coming_soon", "allowed_reputations": ["citizen"]},
         {"id": "in_progress", "label": {"pt_br": "Em andamento", "en_us": "In progress"}, "availability": "coming_soon", "allowed_reputations": ["citizen"]},
         {"id": "completed", "label": {"pt_br": "Concluídas", "en_us": "Completed"}, "availability": "coming_soon", "allowed_reputations": ["citizen"]},
-        {"id": "wanted", "label": {"pt_br": "Procurados", "en_us": "Wanted"}, "availability": "available"}
+        {"id": "wanted", "label": {"pt_br": "Procurados", "en_us": "Wanted"}, "availability": "available"},
+        {"id": "charts", "label": {"pt_br": "Cartas", "en_us": "Charts"}, "availability": "available"}
       ]
     },
     {

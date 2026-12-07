@@ -1,7 +1,7 @@
 //! The active survey viewport and localized atlas headings, legend and coordinates.
 
 use super::{
-    MapScale, MapSketch, TacticalMap, chart,
+    MapScale, MapSketch, TacticalMap, chart, fog,
     layout::{Caption, MapRoot, Readout, Sheet},
     window_bounds,
 };
@@ -14,7 +14,7 @@ use bevy::prelude::*;
 
 pub(in crate::game) fn update(
     frame: Res<GameFrame>,
-    state: Res<TacticalMap>,
+    mut state: ResMut<TacticalMap>,
     catalog: Res<GameCatalog>,
     sketch: Option<ResMut<MapSketch>>,
     mut images: ResMut<Assets<Image>>,
@@ -30,6 +30,8 @@ pub(in crate::game) fn update(
             Locale,
             bool,
             MapButton,
+            u8,
+            bool,
         )>,
     >,
 ) {
@@ -47,8 +49,20 @@ pub(in crate::game) fn update(
     if sketch.art.is_some() {
         sketch.upload(&mut images);
     }
-    let sketch = state.chart(&sketch);
-    let scale = if state.open {
+    let is_open = state.open;
+    let active_sketch = state.chart_mut(&mut sketch);
+    let active_fog = catalog
+        .0
+        .region_id(&active_sketch.region)
+        .map(|rid| fog::FogView::from_frame(rid, active_sketch.bounds, frame.discovery.as_deref()));
+    let (explored_pct, is_charted) = if let Some(ref f) = active_fog {
+        active_sketch.apply_fog(&mut images, f);
+        (f.explored_percent(), f.is_charted())
+    } else {
+        (0, false)
+    };
+    let sketch = &*active_sketch;
+    let scale = if is_open {
         MapScale::Full
     } else {
         MapScale::Mini
@@ -94,7 +108,15 @@ pub(in crate::game) fn update(
     let Some(id) = catalog.0.region_id(shown.key()) else {
         return;
     };
-    let current = (frame.region_id, id, locale, state.open, settings.map_button);
+    let current = (
+        frame.region_id,
+        id,
+        locale,
+        is_open,
+        settings.map_button,
+        explored_pct,
+        is_charted,
+    );
     let relabel = *previous != Some(current);
     *previous = Some(current);
     let pt = locale == Locale::PtBr;
@@ -144,11 +166,19 @@ pub(in crate::game) fn update(
             }
             .to_owned(),
             Caption::SectorInfo => {
-                let zone = match (shown.safe_zones().is_empty(), pt) {
-                    (true, true) => "Zona PvP",
-                    (true, false) => "PvP zone",
-                    (false, true) => "Refúgio e zona PvP",
-                    (false, false) => "Sanctuary and PvP zone",
+                let zone = match (shown.default_risk(), shown.red_zones().is_empty(), pt) {
+                    (tbg_world_core::RiskTier::Green, _, true) => "Zona Segura",
+                    (tbg_world_core::RiskTier::Green, _, false) => "Safe Zone",
+                    (_, false, true) => "Área Mista e Sem Lei",
+                    (_, false, false) => "Mixed & Lawless",
+                    (_, true, true) => "Área Mista",
+                    (_, true, false) => "Mixed Area",
+                };
+                let discovery = match (is_charted, pt) {
+                    (true, true) => format!("Explorado {explored_pct}% · Carta"),
+                    (true, false) => format!("Explored {explored_pct}% · Charted"),
+                    (false, true) => format!("Explorado {explored_pct}%"),
+                    (false, false) => format!("Explored {explored_pct}%"),
                 };
                 let fauna = shown
                     .species()
@@ -157,9 +187,9 @@ pub(in crate::game) fn update(
                     .collect::<Vec<_>>()
                     .join(", ");
                 if fauna.is_empty() {
-                    zone.to_owned()
+                    format!("{zone} · {discovery}")
                 } else {
-                    format!("{zone} · {fauna}")
+                    format!("{zone} · {discovery} · {fauna}")
                 }
             }
             Caption::East => if pt { "L" } else { "E" }.to_owned(),

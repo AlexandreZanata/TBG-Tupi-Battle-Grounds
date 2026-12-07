@@ -56,6 +56,8 @@ const LOOT_BAG: u8 = 0x1a;
 const PARTY: u8 = 0x1b;
 /// ADR-0062 wire 1.30: hold a heading at a running pace.
 const SPRINT: u8 = 0x1c;
+/// ADR-0064 wire 1.32: inspect discovery grids or buy a region survey chart at Explorer City.
+const DISCOVERY: u8 = 0x1d;
 /// Largest weapon slot ID admitted on the wire before checking catalog membership.
 pub const MAX_WEAPON_ID: u8 = 15;
 /// The largest analog steering component (ADR-0024).
@@ -224,6 +226,11 @@ pub enum IntentKind {
         revision: u64,
         action: crate::PartyAction,
     },
+    /// ADR-0064: inspect map discovery or purchase a regional survey chart at Explorer City.
+    Discovery {
+        revision: u64,
+        action: crate::DiscoveryAction,
+    },
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
@@ -308,6 +315,7 @@ impl Intent {
             IntentKind::Chat { action } => action.validate(),
             IntentKind::LootBag { action } => action.validate(),
             IntentKind::Party { revision, action } => action.validate(*revision),
+            IntentKind::Discovery { revision, action } => action.validate(*revision),
             IntentKind::Market {
                 revision,
                 prices,
@@ -562,6 +570,13 @@ fn encode_intent(writer: &mut Writer, intent: &Intent) -> Result<(), WireError> 
             writer.append(&(intent.client_seq, intent.region_epoch, PARTY, *revision))?;
             action.encode(writer)
         }
+        IntentKind::Discovery { revision, action } => writer.append(&(
+            intent.client_seq,
+            intent.region_epoch,
+            DISCOVERY,
+            *revision,
+            *action,
+        )),
     }
 }
 
@@ -684,6 +699,10 @@ fn decode_intent(reader: &mut Reader<'_>) -> Result<Intent, WireError> {
         SPRINT => {
             let (dir_x, dir_z) = reader.take()?;
             IntentKind::Sprint { dir_x, dir_z }
+        }
+        DISCOVERY => {
+            let (revision, action) = reader.take()?;
+            IntentKind::Discovery { revision, action }
         }
         _ => return Err(WireError::UnknownOpcode),
     };

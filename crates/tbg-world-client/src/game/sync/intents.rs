@@ -361,6 +361,20 @@ impl ClientSync {
         }))
     }
 
+    pub(in crate::game) fn prepare_discovery(
+        &self,
+        revision: u64,
+        action: tbg_world_protocol::DiscoveryAction,
+        now: Duration,
+    ) -> Option<ClientMsg> {
+        self.can_intend(now).then_some(())?;
+        Some(ClientMsg::Intent(Intent {
+            client_seq: self.sequence.next_expected(),
+            region_epoch: self.view.region()?.region_epoch,
+            kind: IntentKind::Discovery { revision, action },
+        }))
+    }
+
     pub(in crate::game) fn prepare_farm(
         &self,
         farmer: u8,
@@ -632,6 +646,14 @@ impl ClientSync {
                 kind: IntentKind::Party { revision, action },
                 ..
             }) if self.prepare_party(*revision, action.clone(), now).as_ref() == Some(message) => {
+                self.sequence
+                    .observe(message)
+                    .map_err(|_| SyncError::InvalidSequence)?;
+            }
+            ClientMsg::Intent(Intent {
+                kind: IntentKind::Discovery { revision, action },
+                ..
+            }) if self.prepare_discovery(*revision, *action, now).as_ref() == Some(message) => {
                 self.sequence
                     .observe(message)
                     .map_err(|_| SyncError::InvalidSequence)?;

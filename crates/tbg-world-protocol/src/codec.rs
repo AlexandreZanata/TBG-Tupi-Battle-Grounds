@@ -44,7 +44,9 @@ pub const VERSION_MAJOR: u8 = 1;
 /// 1.31 completes the five justice statuses in compact 5-bit `EntityRow.standing` codes,
 /// adds server-defined `Welcome.nameplate_colors`, expands `Record.reputation` to 0..=4,
 /// and lists Fugitives (`notoriety = 0`) on `WantedView` (ADR-0063).
-pub const VERSION_MINOR: u8 = 31;
+/// 1.32 adds authoritative map discovery (`0x1d Discovery` intent, `0xa4 Discovery` view)
+/// with per-region walked-cell bitsets and Explorer City regional survey charts (ADR-0064).
+pub const VERSION_MINOR: u8 = 32;
 pub const HEADER_LEN: usize = 8;
 pub const MAX_CLIENT_FRAME: usize = 512;
 pub const MAX_CONTROL_FRAME: usize = 1024;
@@ -188,6 +190,7 @@ pub(crate) fn envelope(bytes: &[u8], direction: Direction) -> Result<(u8, Reader
                 | crate::server::LOOT_BAGS
                 | crate::server::LOOT_BAG_DETAIL
                 | crate::server::PARTY
+                | crate::server::DISCOVERY
         )
         && bytes.len() > MAX_CONTROL_FRAME
     {
@@ -204,9 +207,9 @@ pub(crate) fn envelope(bytes: &[u8], direction: Direction) -> Result<(u8, Reader
 fn validate_opcode(opcode: u8, direction: Direction) -> Result<(), WireError> {
     match (direction, opcode) {
         (Direction::Client, crate::client::HELLO..=crate::client::PONG)
-        | (Direction::Server, crate::server::WELCOME..=crate::server::PARTY) => Ok(()),
+        | (Direction::Server, crate::server::WELCOME..=crate::server::DISCOVERY) => Ok(()),
         (_, crate::client::HELLO..=crate::client::PONG)
-        | (_, crate::server::WELCOME..=crate::server::PARTY) => Err(WireError::WrongDirection),
+        | (_, crate::server::WELCOME..=crate::server::DISCOVERY) => Err(WireError::WrongDirection),
         _ => Err(WireError::UnknownOpcode),
     }
 }

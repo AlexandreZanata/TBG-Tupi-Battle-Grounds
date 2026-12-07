@@ -100,6 +100,8 @@ pub const LIVING_EQUIPMENT_REVISION: u32 = 24;
 pub const LAWLESS_FRONTIER_REVISION: u32 = 25;
 /// The first catalog revision with running and stamina tuning (ADR-0062).
 pub const RUNNING_REVISION: u32 = 26;
+/// ADR-0064: Explorer City Cartographer counter (`explorer_lodge.charts`) ships in revision 27.
+pub const DISCOVERY_REVISION: u32 = 27;
 
 const SCHEMA_VERSION: u16 = 1;
 pub const MAX_MANIFEST_ENTRIES: usize = 64;

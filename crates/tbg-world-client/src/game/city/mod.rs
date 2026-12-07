@@ -41,6 +41,8 @@ pub(super) enum Handler {
     Recovery,
     /// ECO06: the wanted board at the explorer lodge.
     Wanted,
+    /// ADR-0064: regional survey charts at the explorer lodge (Joana, Cartographer).
+    Charts,
     /// ADR-0052: buy a listed individual dinosaur at the ranch counter.
     Ranch,
     /// ADR-0057: manage clans, invites and bilateral alliances at Salão dos Clãs (Raul).
@@ -96,6 +98,7 @@ impl ServiceContext {
             ("mount_stable", "saddles" | "armor") => Handler::Gear,
             (_, "recovery") => Handler::Recovery,
             (_, "wanted") => Handler::Wanted,
+            (_, "charts") => Handler::Charts,
             (_, "mount_trade") => Handler::Ranch,
             ("clan_hall", "my_clan" | "invites" | "alliances") => Handler::Clan,
             ("world_event_center", "active" | "rewards") => Handler::WorldEvents,
