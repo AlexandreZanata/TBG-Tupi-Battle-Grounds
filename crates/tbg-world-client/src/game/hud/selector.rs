@@ -39,6 +39,8 @@ pub(in crate::game) enum Choice {
     PassageEnergy,
     CameraMode,
     CameraAdjust(i8),
+    /// ADR-0067: a Chronicles preference (journal and trail keys, trail style, tracker).
+    Chronicle(crate::game::chronicles::ChronicleChoice),
 }
 #[derive(Clone, Copy, PartialEq)]
 enum Menu {
@@ -75,7 +77,8 @@ impl Choice {
                 -1 => 25,
                 _ => 26,
             },
-            Self::SettingsClose => 27,
+            Self::Chronicle(choice) => 27 + choice as usize,
+            Self::SettingsClose => 33,
             _ => return None,
         })
     }

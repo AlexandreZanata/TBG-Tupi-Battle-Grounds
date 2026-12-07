@@ -1,4 +1,5 @@
-//! Inventory names, illustrations and field notes for the authoritative item, recipe and quest catalogs.
+//! Inventory names, illustrations and field notes for the authoritative item and recipe catalogs;
+//! quest titles read the shared Chronicles catalog.
 
 use super::Locale;
 use serde::Deserialize;
@@ -41,50 +42,6 @@ pub(super) struct Recipe {
     pub cost_tokens: u32,
     pub required_level: u16,
 }
-/// A flattened view of a Chronicles quest for the hunter bag list (`ADR-0067`). The journal
-/// reads the same catalog with full fidelity; this list only needs titles, goals and coins.
-pub(super) struct Objective {
-    pub kind: String,
-    pub target_id: String,
-    pub required_count: u16,
-}
-pub(super) struct Quest {
-    pub name: String,
-    pub name_pt: String,
-    pub objectives: Vec<Objective>,
-    pub reward_tokens: u32,
-}
-#[derive(Deserialize)]
-struct RawLocalized {
-    pt_br: String,
-    en_us: String,
-}
-#[derive(Deserialize)]
-struct RawObjective {
-    kind: String,
-    target: String,
-    #[serde(default = "one")]
-    count: u16,
-}
-#[derive(Deserialize)]
-struct RawStep {
-    objectives: Vec<RawObjective>,
-}
-#[derive(Default, Deserialize)]
-struct RawReward {
-    #[serde(default)]
-    coins: u32,
-}
-#[derive(Deserialize)]
-struct RawQuest {
-    title: RawLocalized,
-    steps: Vec<RawStep>,
-    #[serde(default)]
-    rewards: RawReward,
-}
-fn one() -> u16 {
-    1
-}
 #[derive(Deserialize)]
 struct Items {
     items: Vec<Item>,
@@ -92,10 +49,6 @@ struct Items {
 #[derive(Deserialize)]
 struct Recipes {
     recipes: Vec<Recipe>,
-}
-#[derive(Deserialize)]
-struct Quests {
-    quests: Vec<RawQuest>,
 }
 pub(super) static ITEMS: LazyLock<Vec<Item>> = LazyLock::new(|| {
     serde_json::from_str::<Items>(include_str!(
@@ -111,37 +64,6 @@ pub(super) static RECIPES: LazyLock<Vec<Recipe>> = LazyLock::new(|| {
     .expect("bundled recipe catalog")
     .recipes
 });
-/// Every Chronicles quest file under `content/backend/quests/` (the loader of the backend
-/// catalog reads the same files; a unit test keeps this list complete).
-const QUEST_FILES: [&str; 1] = [include_str!(
-    "../../../../../content/backend/quests/ch01_first_steps.json"
-)];
-pub(super) static QUESTS: LazyLock<Vec<Quest>> = LazyLock::new(|| {
-    QUEST_FILES
-        .iter()
-        .flat_map(|text| {
-            serde_json::from_str::<Quests>(text)
-                .expect("bundled quest catalog")
-                .quests
-        })
-        .map(|q| Quest {
-            name: q.title.en_us,
-            name_pt: q.title.pt_br,
-            objectives: q
-                .steps
-                .into_iter()
-                .flat_map(|s| s.objectives)
-                .map(|o| Objective {
-                    kind: o.kind,
-                    target_id: o.target,
-                    required_count: o.count,
-                })
-                .collect(),
-            reward_tokens: q.rewards.coins,
-        })
-        .collect()
-});
-
 pub(in crate::game) fn tr<'a>(locale: Locale, pt: &'a str, en: &'a str) -> &'a str {
     if locale == Locale::PtBr { pt } else { en }
 }
@@ -293,8 +215,9 @@ pub(super) fn recipe_title(locale: Locale, r: &Recipe) -> &str {
         _ => item_title(locale, &r.output_item_id),
     }
 }
-pub(super) fn quest_title(locale: Locale, q: &Quest) -> &str {
-    tr(locale, &q.name_pt, &q.name)
+/// Quests come from the shared Chronicles catalog (`ADR-0067`), embedded once for the client.
+pub(super) fn quest_title(locale: Locale, q: &crate::game::chronicles::catalog::Quest) -> &str {
+    crate::game::chronicles::catalog::tr(locale, &q.title)
 }
 pub(super) fn category(locale: Locale, kind: &str) -> &str {
     match kind {

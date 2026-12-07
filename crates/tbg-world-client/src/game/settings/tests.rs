@@ -29,6 +29,10 @@ fn settings_json_roundtrip_preserves_preferences_and_resets_transient_flags() {
         periodic_barks: false,
         open: true,
         locale_changed_seq: 9,
+        chronicles: crate::game::chronicles::ChroniclePrefs {
+            journal_key: crate::game::chronicles::HotKey::X,
+            ..Default::default()
+        },
     };
     let json = serde_json::to_string(&original).expect("serialize settings");
     let loaded = SettingsState::from_json_str(&json);
@@ -38,6 +42,10 @@ fn settings_json_roundtrip_preserves_preferences_and_resets_transient_flags() {
     assert_eq!(loaded.detail, super::quality::Detail::Ultra);
     assert_eq!(loaded.detail_auto, Some(false));
     assert_eq!(loaded.auto_adapter, "NVIDIA GeForce RTX 4060 Laptop GPU");
+    assert_eq!(
+        loaded.chronicles.journal_key,
+        crate::game::chronicles::HotKey::X
+    );
     assert!((loaded.master_volume - 0.5).abs() < 1e-6);
     assert!((loaded.ambient_volume - 0.4).abs() < 1e-6);
     assert!(loaded.muted);

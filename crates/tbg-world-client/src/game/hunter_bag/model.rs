@@ -2,10 +2,12 @@
 
 use super::{
     HunterBagState, Locale,
-    catalog::{self, ITEMS, QUESTS, RECIPES, tr},
+    catalog::{self, ITEMS, RECIPES, tr},
 };
 use crate::game::{
-    GameFrame, i18n,
+    GameFrame,
+    chronicles::catalog::catalog as quests,
+    i18n,
     mount_profile::{HUNTER_BAGS, WEAPONS},
 };
 
@@ -83,7 +85,7 @@ impl Entry {
             Self::Weapon(w) | Self::Armed(_, w) => i18n::weapon_name(l, *w),
             Self::Bag(b) => i18n::bag_name(l, *b),
             Self::Recipe(i) => catalog::recipe_title(l, &RECIPES[*i]),
-            Self::Quest(i) => catalog::quest_title(l, &QUESTS[*i]),
+            Self::Quest(i) => catalog::quest_title(l, &quests().quests[*i]),
         }
     }
     pub(super) fn weapon(&self) -> Option<u8> {
@@ -209,7 +211,7 @@ pub(super) fn contents(frame: &GameFrame, state: &HunterBagState, l: Locale) -> 
                 .collect()
         }
         Tab::Crafting => (0..RECIPES.len()).map(Entry::Recipe).collect(),
-        Tab::Quests => (0..QUESTS.len()).map(Entry::Quest).collect(),
+        Tab::Quests => (0..quests().quests.len()).map(Entry::Quest).collect(),
     }
 }
 pub(super) fn pages(frame: &GameFrame, tab: Tab, entries: usize) -> usize {
