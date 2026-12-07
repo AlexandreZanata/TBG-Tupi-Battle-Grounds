@@ -51,29 +51,29 @@ impl BackendEngine {
             .get(quest_id)
             .ok_or_else(|| BackendError::NotFound(format!("quest {quest_id}")))?;
         let rewards: Vec<(String, u32)> = def
-            .reward_items
+            .rewards
+            .items
             .iter()
             .map(|reward| (reward.item_id.clone(), reward.qty))
             .collect();
         self.rehearse_rewards(character_id, &catalog, &rewards)?;
-        self.quests.mark_claimed(character_id, quest_id, now_ms)?;
-        if def.reward_tokens > 0 {
+        let plan = self
+            .quests
+            .mark_claimed(&catalog, character_id, quest_id, now_ms)?;
+        if plan.coins > 0 {
             self.ledger.credit_from_mint(
                 character_id,
-                def.reward_tokens,
+                i64::from(plan.coins),
                 operation_id,
                 "quest_reward",
                 now_ms,
             )?;
         }
-        if let Some(profile) = self.characters.get_mut(&character_id) {
-            profile.grant_xp(def.reward_xp, &catalog);
-        }
         let inv = self
             .inventories
             .get_mut(&character_id)
             .ok_or_else(|| BackendError::NotFound("inventory".into()))?;
-        for reward in &def.reward_items {
+        for reward in &plan.items {
             inv.deliver_reward_item(
                 &catalog,
                 &mut self.items,

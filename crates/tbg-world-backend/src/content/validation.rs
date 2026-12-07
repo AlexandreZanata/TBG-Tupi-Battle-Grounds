@@ -5,7 +5,7 @@ use std::collections::BTreeSet;
 use crate::error::{BackendError, BackendResult};
 
 use super::BackendCatalog;
-use super::types::{BindPolicy, ItemCategory, QuestObjectiveDef, QuestObjectiveKind};
+use super::types::{BindPolicy, ItemCategory};
 
 impl BackendCatalog {
     /// Validates internal referential integrity and economic bounds.
@@ -249,7 +249,7 @@ impl BackendCatalog {
         regions
     }
 
-    fn validate_region_keys(&self) -> BackendResult<()> {
+    pub(super) fn validate_region_keys(&self) -> BackendResult<()> {
         for rid in self.known_regions() {
             let valid = !rid.is_empty()
                 && rid.len() <= 64
@@ -262,71 +262,6 @@ impl BackendCatalog {
                     "region_id {rid:?} must use canonical kebab-case (lowercase ASCII, digits, '-')"
                 )));
             }
-        }
-        Ok(())
-    }
-
-    fn validate_quests(&self) -> BackendResult<()> {
-        self.validate_region_keys()?;
-        let known_regions = self.known_regions();
-        let craftable_items: BTreeSet<&str> = self
-            .recipes
-            .values()
-            .map(|r| r.output_item_id.as_str())
-            .collect();
-
-        for quest in self.quests.values() {
-            if quest.objectives.is_empty() || quest.reward_tokens < 0 || quest.min_level == 0 {
-                return Err(BackendError::ContentValidation(format!(
-                    "invalid quest {}",
-                    quest.id
-                )));
-            }
-            for obj in &quest.objectives {
-                self.validate_quest_objective(&quest.id, obj, &known_regions, &craftable_items)?;
-            }
-            for item in &quest.reward_items {
-                if !self.items.contains_key(&item.item_id) || item.qty == 0 {
-                    return Err(BackendError::ContentValidation(format!(
-                        "invalid reward item {} in quest {}",
-                        item.item_id, quest.id
-                    )));
-                }
-            }
-        }
-        Ok(())
-    }
-
-    fn validate_quest_objective(
-        &self,
-        quest_id: &str,
-        obj: &QuestObjectiveDef,
-        known_regions: &BTreeSet<String>,
-        craftable_items: &BTreeSet<&str>,
-    ) -> BackendResult<()> {
-        if obj.required_count == 0 {
-            return Err(BackendError::ContentValidation(format!(
-                "quest {quest_id} objective {:?} has required_count 0",
-                obj.kind
-            )));
-        }
-        let target_exists = match obj.kind {
-            QuestObjectiveKind::KillCreature => self.creatures.contains_key(&obj.target_id),
-            QuestObjectiveKind::CollectItem | QuestObjectiveKind::DeliverItem => {
-                self.items.contains_key(&obj.target_id)
-            }
-            QuestObjectiveKind::VisitRegion => known_regions.contains(obj.target_id.as_str()),
-            QuestObjectiveKind::InteractWithNpc => self.shops.contains_key(&obj.target_id),
-            QuestObjectiveKind::CraftItem => {
-                self.items.contains_key(&obj.target_id)
-                    && craftable_items.contains(obj.target_id.as_str())
-            }
-        };
-        if !target_exists {
-            return Err(BackendError::ContentValidation(format!(
-                "quest {quest_id} objective {:?} references unknown target {}",
-                obj.kind, obj.target_id
-            )));
         }
         Ok(())
     }

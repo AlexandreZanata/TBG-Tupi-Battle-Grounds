@@ -1,0 +1,188 @@
+{
+  "chapters": [
+    {
+      "id": "ch01_first_steps",
+      "order": 1,
+      "title": {
+        "pt_br": "Primeiros Passos",
+        "en_us": "First Steps"
+      },
+      "summary": {
+        "pt_br": "Aruan recebe você na Cidade dos Aprendizes e ensina o básico da vida na fronteira.",
+        "en_us": "Aruan welcomes you to Apprentice City and teaches the basics of frontier life."
+      },
+      "art_region": "beginners-city"
+    },
+    {
+      "id": "ch02_explorer_city",
+      "order": 2,
+      "title": {
+        "pt_br": "A Cidade dos Exploradores",
+        "en_us": "Explorer City"
+      },
+      "summary": {
+        "pt_br": "Conheça os serviços e moradores da cidade que sustenta a fronteira.",
+        "en_us": "Meet the services and residents of the city that sustains the frontier."
+      },
+      "art_region": "capital"
+    },
+    {
+      "id": "ch03_outer_forest",
+      "order": 3,
+      "title": {
+        "pt_br": "A Floresta Externa",
+        "en_us": "The Outer Forest"
+      },
+      "summary": {
+        "pt_br": "Os primeiros passos fora das muralhas: fauna, recursos e perigos.",
+        "en_us": "Your first steps beyond the walls: fauna, resources and dangers."
+      },
+      "art_region": "outer-forest"
+    },
+    {
+      "id": "ch04_frontier_economy",
+      "order": 4,
+      "title": {
+        "pt_br": "Economia da Fronteira",
+        "en_us": "Frontier Economy"
+      },
+      "summary": {
+        "pt_br": "Colete, refine, fabrique e venda: aprenda a viver do seu ofício.",
+        "en_us": "Gather, refine, craft and sell: learn to live by your trade."
+      },
+      "art_region": "capital"
+    },
+    {
+      "id": "ch05_frontier_atlas",
+      "order": 5,
+      "title": {
+        "pt_br": "Atlas da Fronteira",
+        "en_us": "Frontier Atlas"
+      },
+      "summary": {
+        "pt_br": "Percorra as regiões da fronteira e preencha o seu atlas.",
+        "en_us": "Travel the regions of the frontier and fill in your atlas."
+      },
+      "art_region": "river-basin"
+    },
+    {
+      "id": "ch06_lawless_frontier",
+      "order": 6,
+      "title": {
+        "pt_br": "A Fronteira sem Lei",
+        "en_us": "The Lawless Frontier"
+      },
+      "summary": {
+        "pt_br": "Zonas vermelhas, bandos armados e a justiça de quem decide enfrentá-los.",
+        "en_us": "Red zones, armed gangs and the justice of those who choose to face them."
+      },
+      "art_region": "bandit-city"
+    },
+    {
+      "id": "ch07_colossi",
+      "order": 7,
+      "title": {
+        "pt_br": "Os Colossos",
+        "en_us": "The Colossi"
+      },
+      "summary": {
+        "pt_br": "Os gigantes ancestrais do mundo: preparo, coragem e respeito.",
+        "en_us": "The ancestral giants of the world: preparation, courage and respect."
+      },
+      "art_region": "ancient-highlands"
+    }
+  ],
+  "contracts": {
+    "daily_slots": 3,
+    "weekly_slots": 2,
+    "daily_coin_cap": 120,
+    "weekly_coin_cap": 400
+  },
+  "trust_levels": [
+    {
+      "id": "stranger",
+      "at": 0,
+      "label": {
+        "pt_br": "Desconhecido",
+        "en_us": "Stranger"
+      }
+    },
+    {
+      "id": "acquaintance",
+      "at": 25,
+      "label": {
+        "pt_br": "Conhecido",
+        "en_us": "Acquaintance"
+      }
+    },
+    {
+      "id": "trusted",
+      "at": 50,
+      "label": {
+        "pt_br": "Confiável",
+        "en_us": "Trusted"
+      }
+    },
+    {
+      "id": "friend",
+      "at": 75,
+      "label": {
+        "pt_br": "Amigo",
+        "en_us": "Friend"
+      }
+    },
+    {
+      "id": "ally",
+      "at": 100,
+      "label": {
+        "pt_br": "Aliado",
+        "en_us": "Ally"
+      }
+    }
+  ],
+  "trust_milestones": [],
+  "titles": [
+    {
+      "id": "title_apprentice",
+      "name": {
+        "pt_br": "Aprendiz da Fronteira",
+        "en_us": "Frontier Apprentice"
+      }
+    },
+    {
+      "id": "title_explorer",
+      "name": {
+        "pt_br": "Explorador Confirmado",
+        "en_us": "Proven Explorer"
+      }
+    },
+    {
+      "id": "title_artisan",
+      "name": {
+        "pt_br": "Artesão da Fronteira",
+        "en_us": "Frontier Artisan"
+      }
+    },
+    {
+      "id": "title_cartographer",
+      "name": {
+        "pt_br": "Cartógrafo da Fronteira",
+        "en_us": "Frontier Cartographer"
+      }
+    },
+    {
+      "id": "title_lawbreaker",
+      "name": {
+        "pt_br": "Enfrentou a Fronteira sem Lei",
+        "en_us": "Faced the Lawless Frontier"
+      }
+    },
+    {
+      "id": "title_colossus_hunter",
+      "name": {
+        "pt_br": "Caçador de Colossos",
+        "en_us": "Colossus Hunter"
+      }
+    }
+  ]
+}

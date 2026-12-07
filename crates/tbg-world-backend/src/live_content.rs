@@ -298,6 +298,7 @@ pub fn catalog_content_digest(catalog: &BackendCatalog) -> BackendResult<[u8; 32
         &catalog.stations,
         &catalog.recipes,
         &catalog.quests,
+        &catalog.chronicles,
         &catalog.events,
         &catalog.territories,
         &catalog.progression,

@@ -41,19 +41,51 @@ pub(super) struct Recipe {
     pub cost_tokens: u32,
     pub required_level: u16,
 }
-#[derive(Deserialize)]
+/// A flattened view of a Chronicles quest for the hunter bag list (`ADR-0067`). The journal
+/// reads the same catalog with full fidelity; this list only needs titles, goals and coins.
 pub(super) struct Objective {
     pub kind: String,
     pub target_id: String,
     pub required_count: u16,
 }
-#[derive(Deserialize)]
 pub(super) struct Quest {
     pub id: String,
     pub name: String,
+    pub name_pt: String,
     pub objectives: Vec<Objective>,
-    pub reward_xp: u32,
     pub reward_tokens: u32,
+}
+#[derive(Deserialize)]
+struct RawLocalized {
+    pt_br: String,
+    en_us: String,
+}
+#[derive(Deserialize)]
+struct RawObjective {
+    kind: String,
+    target: String,
+    #[serde(default = "one")]
+    count: u16,
+}
+#[derive(Deserialize)]
+struct RawStep {
+    objectives: Vec<RawObjective>,
+}
+#[derive(Default, Deserialize)]
+struct RawReward {
+    #[serde(default)]
+    coins: u32,
+}
+#[derive(Deserialize)]
+struct RawQuest {
+    id: String,
+    title: RawLocalized,
+    steps: Vec<RawStep>,
+    #[serde(default)]
+    rewards: RawReward,
+}
+fn one() -> u16 {
+    1
 }
 #[derive(Deserialize)]
 struct Items {
@@ -65,7 +97,7 @@ struct Recipes {
 }
 #[derive(Deserialize)]
 struct Quests {
-    quests: Vec<Quest>,
+    quests: Vec<RawQuest>,
 }
 pub(super) static ITEMS: LazyLock<Vec<Item>> = LazyLock::new(|| {
     serde_json::from_str::<Items>(include_str!(
@@ -81,12 +113,36 @@ pub(super) static RECIPES: LazyLock<Vec<Recipe>> = LazyLock::new(|| {
     .expect("bundled recipe catalog")
     .recipes
 });
+/// Every Chronicles quest file under `content/backend/quests/` (the loader of the backend
+/// catalog reads the same files; a unit test keeps this list complete).
+const QUEST_FILES: [&str; 1] = [include_str!(
+    "../../../../../content/backend/quests/ch01_first_steps.json"
+)];
 pub(super) static QUESTS: LazyLock<Vec<Quest>> = LazyLock::new(|| {
-    serde_json::from_str::<Quests>(include_str!(
-        "../../../../../content/backend/quests/starter_quests.json"
-    ))
-    .expect("bundled quest catalog")
-    .quests
+    QUEST_FILES
+        .iter()
+        .flat_map(|text| {
+            serde_json::from_str::<Quests>(text)
+                .expect("bundled quest catalog")
+                .quests
+        })
+        .map(|q| Quest {
+            id: q.id,
+            name: q.title.en_us,
+            name_pt: q.title.pt_br,
+            objectives: q
+                .steps
+                .into_iter()
+                .flat_map(|s| s.objectives)
+                .map(|o| Objective {
+                    kind: o.kind,
+                    target_id: o.target,
+                    required_count: o.count,
+                })
+                .collect(),
+            reward_tokens: q.rewards.coins,
+        })
+        .collect()
 });
 
 pub(in crate::game) fn tr<'a>(locale: Locale, pt: &'a str, en: &'a str) -> &'a str {
@@ -241,18 +297,7 @@ pub(super) fn recipe_title(locale: Locale, r: &Recipe) -> &str {
     }
 }
 pub(super) fn quest_title(locale: Locale, q: &Quest) -> &str {
-    tr(
-        locale,
-        match q.id.as_str() {
-            "quest_first_hunt" => "Primeira caçada",
-            "quest_frontier_scout" => "Patrulha da fronteira",
-            "quest_first_forge" => "Primeira forja",
-            "quest_oxbow_survey" => "Reconhecimento da várzea",
-            "quest_fossil_watch" => "Vigília dos fósseis",
-            _ => &q.name,
-        },
-        &q.name,
-    )
+    tr(locale, &q.name_pt, &q.name)
 }
 pub(super) fn category(locale: Locale, kind: &str) -> &str {
     match kind {

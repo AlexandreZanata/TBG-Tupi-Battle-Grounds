@@ -220,8 +220,8 @@ fn mount_quest_party_guild_territory_and_preview_claim_facades() {
     ));
 
     // QuestAccept facade.
-    let progress = engine.quest_accept(c1, "quest_first_hunt", 2_010).unwrap();
-    assert_eq!(progress.quest_id, "quest_first_hunt");
+    let progress = engine.quest_accept(c1, "ch01_q01_welcome", 2_010).unwrap();
+    assert_eq!(progress.quest_id, "ch01_q01_welcome");
 
     // Party create -> invite -> accept.
     let party_id = engine.party_create(c1).unwrap();

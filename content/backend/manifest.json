@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 15,
+  "revision": 16,
   "files": [
     {
       "path": "items/items.json",
@@ -73,11 +73,6 @@
       "sha256": "75faeae73a98a4727a2bb549598a9e54293db56f76b53b55c08155ab5c8ee8fe"
     },
     {
-      "path": "quests/starter_quests.json",
-      "bytes": 2429,
-      "sha256": "142ed6c9ae244f8dc699dd97bf39fc2da2b8121587f01ce10f01bba122f61cd6"
-    },
-    {
       "path": "events/ancestral_hunt.json",
       "bytes": 338,
       "sha256": "95093a8b0b298c72ebdfbb98abfc1d24fb551488afcd9115a45bfe05e4f34df7"
@@ -111,6 +106,16 @@
       "path": "ranch/grand_ranch.json",
       "bytes": 2330,
       "sha256": "bbd53fa7da3416841219ad1a7e8609f597a6268d38dede628e0a0cbc43819f23"
+    },
+    {
+      "path": "quests/ch01_first_steps.json",
+      "bytes": 11182,
+      "sha256": "56584a2f84576479d0dc9584af67ae4b624e5fa0e5e99f478197525a2acee62b"
+    },
+    {
+      "path": "quests/meta.json",
+      "bytes": 4613,
+      "sha256": "a8d6ef7db4bae3ab9d9ead67c59fe4dbec033303cc5e677c155b86973ba57860"
     }
   ]
 }

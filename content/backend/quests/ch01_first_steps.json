@@ -1,0 +1,392 @@
+{
+  "quests": [
+    {
+      "id": "ch01_q01_welcome",
+      "category": "main",
+      "chapter": "ch01_first_steps",
+      "order": 1,
+      "title": {
+        "pt_br": "Bem-vindo à Fronteira",
+        "en_us": "Welcome to the Frontier"
+      },
+      "summary": {
+        "pt_br": "Aruan, Mestre dos Aprendizes, quer conhecer você.",
+        "en_us": "Aruan, Master of Apprentices, wants to meet you."
+      },
+      "turn_in": "resident-aruan",
+      "region": "beginners-city",
+      "difficulty": "trivial",
+      "risk": "safe",
+      "auto_accept": true,
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Fale com Aruan",
+            "en_us": "Speak with Aruan"
+          },
+          "objectives": [
+            {
+              "id": "o_talk",
+              "kind": "interact_with_npc",
+              "target": "resident-aruan",
+              "count": 1,
+              "text": {
+                "pt_br": "Fale com Aruan, na Praça dos Aprendizes",
+                "en_us": "Speak with Aruan in Apprentice Plaza"
+              },
+              "waypoint": {
+                "region": "beginners-city",
+                "at": {
+                  "npc": "resident-aruan"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Seja bem-vindo, jovem explorador. Chegue mais perto.",
+          "en_us": "Welcome, young explorer. Come closer."
+        },
+        "active": {
+          "pt_br": "Aproxime-se de mim e conversamos.",
+          "en_us": "Come over and we will talk."
+        },
+        "ready": {
+          "pt_br": "Que bom ver você. A fronteira é dura, mas eu ensino o caminho.",
+          "en_us": "Good to see you. The frontier is hard, but I will teach you the way."
+        },
+        "done": {
+          "pt_br": "Siga as pegadas azuis sempre que se sentir perdido.",
+          "en_us": "Follow the blue footprints whenever you feel lost."
+        }
+      },
+      "rewards": {
+        "coins": 5,
+        "trust": [
+          {
+            "npc": "resident-aruan",
+            "points": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": "ch01_q02_gear_and_map",
+      "category": "main",
+      "chapter": "ch01_first_steps",
+      "order": 2,
+      "title": {
+        "pt_br": "Mochila, Mapa e Arma",
+        "en_us": "Bag, Map and Weapon"
+      },
+      "summary": {
+        "pt_br": "Aprenda a abrir a mochila e o mapa, e a empunhar sua arma inicial.",
+        "en_us": "Learn to open your bag and map, and to wield your starter weapon."
+      },
+      "giver": "resident-aruan",
+      "turn_in": "resident-aruan",
+      "region": "beginners-city",
+      "difficulty": "trivial",
+      "risk": "safe",
+      "requires": [
+        "ch01_q01_welcome"
+      ],
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Conheça a interface",
+            "en_us": "Learn the interface"
+          },
+          "objectives": [
+            {
+              "id": "o_bag",
+              "kind": "ui_action",
+              "target": "bag_opened",
+              "count": 1,
+              "text": {
+                "pt_br": "Abra a mochila",
+                "en_us": "Open your bag"
+              }
+            },
+            {
+              "id": "o_map",
+              "kind": "ui_action",
+              "target": "map_opened",
+              "count": 1,
+              "text": {
+                "pt_br": "Abra o mapa",
+                "en_us": "Open the map"
+              }
+            }
+          ]
+        },
+        {
+          "id": "s2",
+          "mode": "all",
+          "title": {
+            "pt_br": "Empunhe sua arma",
+            "en_us": "Wield your weapon"
+          },
+          "objectives": [
+            {
+              "id": "o_equip",
+              "kind": "equip_item",
+              "target": "*",
+              "count": 1,
+              "text": {
+                "pt_br": "Equipe sua arma inicial",
+                "en_us": "Equip your starter weapon"
+              },
+              "retroactive": true
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Antes de sair, vamos ver se você sabe usar o que carrega.",
+          "en_us": "Before you leave, let us see if you know how to use what you carry."
+        },
+        "active": {
+          "pt_br": "Mochila, mapa e arma. Sem pressa.",
+          "en_us": "Bag, map and weapon. Take your time."
+        },
+        "ready": {
+          "pt_br": "Assim se começa. Agora você está pronto para o cercado.",
+          "en_us": "That is how it starts. Now you are ready for the pen."
+        },
+        "done": {
+          "pt_br": "Mantenha a arma à mão. A fronteira não avisa.",
+          "en_us": "Keep your weapon close. The frontier gives no warning."
+        }
+      },
+      "rewards": {
+        "coins": 8,
+        "items": [
+          {
+            "item_id": "healing_herb",
+            "qty": 2
+          }
+        ],
+        "trust": [
+          {
+            "npc": "resident-aruan",
+            "points": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": "ch01_q03_mount_up",
+      "category": "main",
+      "chapter": "ch01_first_steps",
+      "order": 3,
+      "title": {
+        "pt_br": "Sobre a Sela",
+        "en_us": "In the Saddle"
+      },
+      "summary": {
+        "pt_br": "Monte seu dinossauro inicial e sinta o ritmo da fronteira.",
+        "en_us": "Mount your starter dinosaur and feel the rhythm of the frontier."
+      },
+      "giver": "resident-aruan",
+      "turn_in": "resident-aruan",
+      "region": "beginners-city",
+      "difficulty": "trivial",
+      "risk": "safe",
+      "requires": [
+        "ch01_q02_gear_and_map"
+      ],
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Monte e desmonte",
+            "en_us": "Mount and dismount"
+          },
+          "objectives": [
+            {
+              "id": "o_mount",
+              "kind": "mount",
+              "target": "*",
+              "count": 1,
+              "text": {
+                "pt_br": "Monte seu dinossauro",
+                "en_us": "Mount your dinosaur"
+              },
+              "retroactive": true
+            },
+            {
+              "id": "o_dismount",
+              "kind": "dismount",
+              "target": "*",
+              "count": 1,
+              "text": {
+                "pt_br": "Desmonte com segurança",
+                "en_us": "Dismount safely"
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Seu dinossauro é seu parceiro. Vá conhecê-lo.",
+          "en_us": "Your dinosaur is your partner. Go and meet it."
+        },
+        "active": {
+          "pt_br": "Monte, dê uma volta e desmonte.",
+          "en_us": "Mount up, take a ride and dismount."
+        },
+        "ready": {
+          "pt_br": "Você tem jeito. A montaria vai salvar sua vida muitas vezes.",
+          "en_us": "You have the knack. The mount will save your life many times."
+        },
+        "done": {
+          "pt_br": "Cuide bem dele e ele cuidará de você.",
+          "en_us": "Take care of it and it will take care of you."
+        }
+      },
+      "rewards": {
+        "coins": 8,
+        "trust": [
+          {
+            "npc": "resident-aruan",
+            "points": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": "ch01_q04_capybara_pen",
+      "category": "main",
+      "chapter": "ch01_first_steps",
+      "order": 4,
+      "title": {
+        "pt_br": "O Cercado das Capivaras",
+        "en_us": "The Capybara Pen"
+      },
+      "summary": {
+        "pt_br": "Cace capivaras jovens no cercado e traga os couros para Aruan.",
+        "en_us": "Hunt young capybaras in the pen and bring the pelts to Aruan."
+      },
+      "giver": "resident-aruan",
+      "turn_in": "resident-aruan",
+      "region": "beginners-city",
+      "difficulty": "easy",
+      "risk": "safe",
+      "requires": [
+        "ch01_q03_mount_up"
+      ],
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Cace no cercado",
+            "en_us": "Hunt in the pen"
+          },
+          "objectives": [
+            {
+              "id": "o_kill",
+              "kind": "kill_creature",
+              "target": "capybara_juvenile",
+              "count": 3,
+              "text": {
+                "pt_br": "Derrote capivaras jovens",
+                "en_us": "Defeat young capybaras"
+              },
+              "region": "beginners-city",
+              "waypoint": {
+                "region": "beginners-city",
+                "at": {
+                  "place": "beginners-capybara-pen"
+                }
+              }
+            },
+            {
+              "id": "o_pelt",
+              "kind": "collect_item",
+              "target": "capybara_pelt",
+              "count": 3,
+              "text": {
+                "pt_br": "Recolha couros de capivara",
+                "en_us": "Collect capybara pelts"
+              },
+              "guaranteed_drop_from": "capybara_juvenile"
+            }
+          ]
+        },
+        {
+          "id": "s2",
+          "mode": "all",
+          "title": {
+            "pt_br": "Entregue os couros",
+            "en_us": "Hand over the pelts"
+          },
+          "objectives": [
+            {
+              "id": "o_deliver",
+              "kind": "deliver_item",
+              "target": "capybara_pelt",
+              "count": 3,
+              "text": {
+                "pt_br": "Entregue os couros a Aruan",
+                "en_us": "Hand the pelts to Aruan"
+              },
+              "waypoint": {
+                "region": "beginners-city",
+                "at": {
+                  "npc": "resident-aruan"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Os couros das capivaras jovens aquecem os aprendizes no inverno. Pode trazer alguns?",
+          "en_us": "Young capybara pelts keep apprentices warm in winter. Can you bring a few?"
+        },
+        "active": {
+          "pt_br": "O cercado fica ao sul da praça. Você precisa de três couros.",
+          "en_us": "The pen lies south of the plaza. You need three pelts."
+        },
+        "ready": {
+          "pt_br": "Bons couros. Você aprende rápido.",
+          "en_us": "Good pelts. You learn fast."
+        },
+        "done": {
+          "pt_br": "A cidade agradece. Há muito mais a ver além destes muros.",
+          "en_us": "The city thanks you. There is much more to see beyond these walls."
+        }
+      },
+      "rewards": {
+        "coins": 15,
+        "items": [
+          {
+            "item_id": "healing_herb",
+            "qty": 3
+          }
+        ],
+        "trust": [
+          {
+            "npc": "resident-aruan",
+            "points": 10
+          }
+        ],
+        "titles": [
+          "title_apprentice"
+        ]
+      }
+    }
+  ]
+}

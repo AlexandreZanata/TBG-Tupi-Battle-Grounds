@@ -234,10 +234,10 @@ fn description(entry: &Entry, locale: Locale, game: &GameCatalog) -> String {
                 .iter()
                 .map(|o| {
                     let label = match o.kind.as_str() {
-                        "CollectItem" | "CraftItem" => {
+                        "collect_item" | "craft_item" | "deliver_item" => {
                             catalog::item_title(locale, &o.target_id).to_owned()
                         }
-                        "VisitRegion" => game
+                        "visit_region" => game
                             .0
                             .region(&o.target_id)
                             .map(|r| i18n::region_name(locale, r).to_owned())
@@ -248,7 +248,7 @@ fn description(entry: &Entry, locale: Locale, game: &GameCatalog) -> String {
                 })
                 .collect::<Vec<_>>()
                 .join(" · ");
-            format!("{goals}\n{} XP  ·  {} TC", q.reward_xp, q.reward_tokens)
+            format!("{goals}\n{} TC", q.reward_tokens)
         }
         Entry::Weapon(_) | Entry::Armed(..) => String::new(),
     }

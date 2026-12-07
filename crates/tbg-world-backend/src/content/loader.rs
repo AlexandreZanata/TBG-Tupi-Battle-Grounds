@@ -9,11 +9,11 @@ use serde::Deserialize;
 use crate::error::{BackendError, BackendResult};
 use crate::ids::{hex_encode, sha256_bytes};
 
-use super::BackendCatalog;
 use super::types::{
     AbilityDef, ContentManifest, CraftingRecipeDef, CraftingStationDef, CreatureDef, ItemDef,
-    LootTableDef, NpcShopDef, ProgressionConfig, QuestDef, TerritoryDef, WorldEventDef,
+    LootTableDef, NpcShopDef, ProgressionConfig, TerritoryDef, WorldEventDef,
 };
+use super::{BackendCatalog, ChroniclesMeta, QuestDef};
 
 #[derive(Deserialize)]
 struct ItemsDoc {
@@ -131,10 +131,20 @@ impl BackendCatalog {
             parse("crafting_recipes/recipes.json")?,
             "crafting_recipes/recipes.json",
         )?;
-        let quests_doc: QuestsDoc = decode_json(
-            parse("quests/starter_quests.json")?,
-            "quests/starter_quests.json",
-        )?;
+        // ADR-0067: every manifest file under `quests/` holds quests, except the meta document;
+        // a new chapter or chain is a new file.
+        let mut quests_doc = QuestsDoc { quests: Vec::new() };
+        for (path, bytes) in verified_files
+            .iter()
+            .filter(|(p, _)| p.starts_with("quests/") && p.as_str() != "quests/meta.json")
+        {
+            let doc: QuestsDoc = decode_json(bytes, path)?;
+            quests_doc.quests.extend(doc.quests);
+        }
+        let chronicles: ChroniclesMeta = match verified_files.get("quests/meta.json") {
+            Some(bytes) => decode_json(bytes, "quests/meta.json")?,
+            None => ChroniclesMeta::default(),
+        };
         let events_doc: EventsDoc = decode_json(
             parse("events/ancestral_hunt.json")?,
             "events/ancestral_hunt.json",
@@ -174,6 +184,7 @@ impl BackendCatalog {
             stations: index_unique(recipes_doc.stations, |d| d.id.clone(), "station")?,
             recipes: index_unique(recipes_doc.recipes, |d| d.id.clone(), "recipe")?,
             quests: index_unique(quests_doc.quests, |d| d.id.clone(), "quest")?,
+            chronicles,
             events: index_unique(events_doc.events, |d| d.id.clone(), "event")?,
             territories: index_unique(territories_doc.territories, |d| d.id.clone(), "territory")?,
             progression,

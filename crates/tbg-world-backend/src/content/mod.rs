@@ -1,6 +1,8 @@
 //! Declarative backend catalog façade, level lookup, and marketplace fee calculation (`BE001`, `C014`).
 
 mod asset_registry;
+mod chronicles;
+mod chronicles_validate;
 mod loader;
 mod merchant;
 mod production;
@@ -13,6 +15,13 @@ mod world_cross_validate;
 
 use std::collections::BTreeMap;
 
+pub use chronicles::{
+    Availability, ChapterDef, ChroniclesMeta, ContractLimits, DialogueDef, Difficulty, GroupRule,
+    Localized, MAX_CHRONICLE_ID, MAX_OBJECTIVE_COUNT, MAX_QUEST_STEPS, MAX_STEP_OBJECTIVES,
+    ObjectiveDef, QuestCategory, QuestDef, QuestObjectiveKind, RepeatPolicy, RewardDef, RiskNotice,
+    StepDef, StepMode, TitleDef, TrustGrant, TrustLevelDef, TrustMilestoneDef, Waypoint,
+    WaypointTarget,
+};
 pub use merchant::{
     BarterOfferDef, MAX_BARTER_SIDE, MAX_MERCHANT_BARTERS, MAX_MERCHANT_STOCK, MAX_MERCHANT_TRADES,
     MerchantDef, MerchantOwnerType, PricingMode, StockMode, TradeOfferDef,
@@ -29,8 +38,7 @@ pub use types::{
     AbilityDef, BindPolicy, ContentManifest, ContentManifestFile, CraftingRecipeDef,
     CraftingStationDef, CreatureDef, EquipSlot, HealTarget, ItemCategory, ItemDef, ItemQty,
     LevelCurveRow, LootEntryDef, LootMode, LootTableDef, MountSpeciesDef, NpcShopDef,
-    NpcShopOfferDef, ProgressionConfig, QuestDef, QuestObjectiveDef, QuestObjectiveKind,
-    TerritoryDef, WorldEventDef,
+    NpcShopOfferDef, ProgressionConfig, TerritoryDef, WorldEventDef,
 };
 pub use wear::{BodyRegion, HairRule, MAX_WEAR_BAG, WearDef, WearKind, WearSlot, WeightClass};
 pub use workshop::{
@@ -52,6 +60,8 @@ pub struct BackendCatalog {
     pub stations: BTreeMap<String, CraftingStationDef>,
     pub recipes: BTreeMap<String, CraftingRecipeDef>,
     pub quests: BTreeMap<String, QuestDef>,
+    /// ADR-0067: chapters, contract limits, trust levels and titles of the Chronicles.
+    pub chronicles: ChroniclesMeta,
     pub events: BTreeMap<String, WorldEventDef>,
     pub territories: BTreeMap<String, TerritoryDef>,
     pub progression: ProgressionConfig,

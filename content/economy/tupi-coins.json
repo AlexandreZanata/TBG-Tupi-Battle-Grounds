@@ -6,7 +6,7 @@
   "initial_balance": 0,
   "issuance": {
     "creature_rewards": { "enabled": true, "max_per_event": 1000, "requires_budget": false },
-    "quest_rewards": { "enabled": false, "max_per_event": 1000, "requires_budget": false },
+    "quest_rewards": { "enabled": true, "max_per_event": 1000, "requires_budget": false },
     "world_boss_rewards": { "enabled": false, "max_per_event": 100000, "requires_budget": true },
     "world_event_rewards": { "enabled": true, "max_per_event": 500, "requires_budget": true },
     "merchant_funding": { "enabled": true, "max_per_event": 20000, "requires_budget": false }
