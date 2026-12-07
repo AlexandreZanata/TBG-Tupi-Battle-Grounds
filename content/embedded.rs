@@ -24,6 +24,10 @@ pub const SHIPPED_DEFINITIONS: &[ContentFile<'static>] = &[
         bytes: include_bytes!("genetics/genetics.json"),
     },
     ContentFile {
+        path: "lawless/config.json",
+        bytes: include_bytes!("lawless/config.json"),
+    },
+    ContentFile {
         path: "mounts/starter-mount.json",
         bytes: include_bytes!("mounts/starter-mount.json"),
     },
@@ -40,8 +44,20 @@ pub const SHIPPED_DEFINITIONS: &[ContentFile<'static>] = &[
         bytes: include_bytes!("regions/ancient-highlands.json"),
     },
     ContentFile {
+        path: "regions/bandit-city.json",
+        bytes: include_bytes!("regions/bandit-city.json"),
+    },
+    ContentFile {
+        path: "regions/beginners-city.json",
+        bytes: include_bytes!("regions/beginners-city.json"),
+    },
+    ContentFile {
         path: "regions/capital.json",
         bytes: include_bytes!("regions/capital.json"),
+    },
+    ContentFile {
+        path: "regions/frozen-desert.json",
+        bytes: include_bytes!("regions/frozen-desert.json"),
     },
     ContentFile {
         path: "regions/outer-forest.json",
@@ -50,6 +66,34 @@ pub const SHIPPED_DEFINITIONS: &[ContentFile<'static>] = &[
     ContentFile {
         path: "regions/river-basin.json",
         bytes: include_bytes!("regions/river-basin.json"),
+    },
+    ContentFile {
+        path: "regions/sand-desert.json",
+        bytes: include_bytes!("regions/sand-desert.json"),
+    },
+    ContentFile {
+        path: "regions/scorched-lands.json",
+        bytes: include_bytes!("regions/scorched-lands.json"),
+    },
+    ContentFile {
+        path: "regions/trail-forest-1.json",
+        bytes: include_bytes!("regions/trail-forest-1.json"),
+    },
+    ContentFile {
+        path: "regions/trail-forest-2.json",
+        bytes: include_bytes!("regions/trail-forest-2.json"),
+    },
+    ContentFile {
+        path: "regions/trail-forest-3.json",
+        bytes: include_bytes!("regions/trail-forest-3.json"),
+    },
+    ContentFile {
+        path: "regions/trail-forest-4.json",
+        bytes: include_bytes!("regions/trail-forest-4.json"),
+    },
+    ContentFile {
+        path: "regions/trail-forest-5.json",
+        bytes: include_bytes!("regions/trail-forest-5.json"),
     },
     ContentFile {
         path: "rewards/forest-encounter-reward.json",

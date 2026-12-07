@@ -14,7 +14,7 @@ use bevy::{
 };
 
 /// Keys that open an interface: the pointer yields on the press, before the interface appears.
-const MENU_KEYS: [KeyCode; 8] = [
+const MENU_KEYS: [KeyCode; 12] = [
     KeyCode::KeyB,
     KeyCode::KeyI,
     KeyCode::KeyO,
@@ -22,6 +22,10 @@ const MENU_KEYS: [KeyCode; 8] = [
     KeyCode::KeyJ,
     KeyCode::KeyH,
     KeyCode::KeyG,
+    KeyCode::KeyN,
+    KeyCode::KeyL,
+    KeyCode::KeyU,
+    KeyCode::KeyP,
     KeyCode::F6,
 ];
 #[derive(PartialEq, Eq, Debug)]
@@ -54,20 +58,22 @@ struct Moment {
     /// Esc with nothing open: the player frees the pointer on purpose.
     release: bool,
     focused: bool,
-    /// First person in an active session.
+    /// First person in an active session (or holding first person across a region transit).
     playing: bool,
+    /// Ancestral Materialization transit is in flight: preserve pointer claim across region swap.
+    transit: bool,
 }
 
 /// Whether the pointer returns to first-person play once nothing holds it. It does after the
-/// interfaces it yielded to close, but not after an explicit release, after leaving first
-/// person, or after losing focus with no interface open (Alt+Tab wants a click back).
+/// interfaces it yielded to close or a portal crossing settles, but not after an explicit release,
+/// after leaving first person, or after losing focus with no interface open.
 fn resume(owed: bool, now: Moment) -> bool {
     if !now.playing || now.release {
         false
     } else if !now.focused {
-        owed && now.panel
+        owed && (now.panel || now.transit)
     } else {
-        owed || (now.captured && (now.panel || now.opening))
+        owed || (now.captured && (now.panel || now.opening || now.transit))
     }
 }
 
@@ -79,6 +85,7 @@ pub(super) fn sample(
     motion: Res<AccumulatedMouseMotion>,
     frame: Res<GameFrame>,
     interface: Res<InterfaceFocus>,
+    transit: Option<Res<game::transit::Tracker>>,
     mut prefs: ResMut<SettingsState>,
     mut window: Single<(&mut Window, &mut CursorOptions), With<PrimaryWindow>>,
     mut look: ResMut<Look>,
@@ -87,16 +94,21 @@ pub(super) fn sample(
 ) {
     let (window, cursor) = &mut *window;
     let panel = interface.open;
+    let in_transit = transit.as_deref().is_some_and(|t| t.in_flight());
+    let suppress_fire = transit.as_deref().is_some_and(|t| t.fire_suppressed());
     let toggle = keys.just_pressed(KeyCode::KeyV)
         && !panel
+        && !in_transit
         && window.focused
         && frame.status == ClientStatus::Active;
     if toggle {
         prefs.camera.toggle();
         game::settings::storage::save(&prefs);
     }
+    // Preserve first person (and its yaw/pitch) across portal region swaps while transit runs.
+    let has_local = frame.entities.iter().any(|e| e.local);
     let first =
-        prefs.camera.mode == CameraMode::FirstPerson && frame.entities.iter().any(|e| e.local);
+        prefs.camera.mode == CameraMode::FirstPerson && (has_local || (look.first && in_transit));
     if first && !look.first {
         let yaw = frame
             .entities
@@ -117,7 +129,8 @@ pub(super) fn sample(
         opening: keys.any_just_pressed(MENU_KEYS),
         release: keys.just_pressed(KeyCode::Escape) && !panel,
         focused: window.focused,
-        playing: first && frame.status == ClientStatus::Active,
+        playing: first && (frame.status == ClientStatus::Active || in_transit),
+        transit: in_transit,
     };
     look.resume = resume(look.resume, now);
     let pressed = mouse.just_pressed(MouseButton::Left);
@@ -180,13 +193,18 @@ pub(super) fn sample(
             };
             look.yaw += (look.desired_yaw - look.yaw) * gain;
             look.pitch += (look.desired_pitch - look.pitch) * gain;
-            if !mouse.pressed(MouseButton::Left) {
-                look.latched = false;
+            if suppress_fire {
+                // ADR-0061: block accidental shots during transit and post-materialization.
+                look.latched = true;
+            } else {
+                if !mouse.pressed(MouseButton::Left) {
+                    look.latched = false;
+                }
+                look.space = keys.just_pressed(KeyCode::Space);
+                look.fire = pressed || look.space;
+                look.trigger = mouse.pressed(MouseButton::Left) && !look.latched;
+                look.command = commanded;
             }
-            look.space = keys.just_pressed(KeyCode::Space);
-            look.fire = pressed || look.space;
-            look.trigger = mouse.pressed(MouseButton::Left) && !look.latched;
-            look.command = commanded;
         }
     }
 }
@@ -237,13 +255,14 @@ pub(super) fn fire(
     mut look: ResMut<Look>,
     picker: scene::Picker,
     catalog: Res<GameCatalog>,
+    transit: Option<Res<game::transit::Tracker>>,
     cam: Single<(&Camera, &GlobalTransform), With<scene::WorldCamera>>,
     mut session: ResMut<Session>,
     mut orders: ResMut<game::orders::Orders>,
     mut gate: ResMut<game::life::AttackGate>,
     mut link: NonSendMut<Link>,
 ) {
-    if !look.captured || !look.first {
+    if !look.captured || !look.first || transit.as_deref().is_some_and(|t| t.fire_suppressed()) {
         look.aimed = None;
         look.aim_valid = false;
         look.queued = None;
@@ -305,7 +324,7 @@ pub(super) fn fire(
     }
     if session.sync.target() == Some(key)
         && session.sync.attack_ready()
-        && let Some(shot) = session.sync.prepare_shoot(now)
+        && let Some(shot) = session.sync.prepare_shoot(&catalog.0, now)
         && let Some(conn) = link.0.as_mut()
     {
         // ECO06: a first unprovoked shot at a citizen only warns (ADR-0041 §7).
@@ -396,83 +415,4 @@ pub(super) fn show_reticle(
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-    #[test]
-    fn acquiring_or_leaving_a_menu_never_fires() {
-        assert_eq!(pointer(false, false, true), Pointer::Acquire);
-        assert_eq!(pointer(true, true, true), Pointer::Free);
-        assert_eq!(pointer(false, false, false), Pointer::Free);
-        assert_eq!(pointer(true, false, true), Pointer::Captured);
-    }
-
-    #[test]
-    fn closing_the_last_interface_gives_the_pointer_back_but_alt_tab_and_esc_do_not() {
-        let play = Moment {
-            captured: true,
-            focused: true,
-            playing: true,
-            ..default()
-        };
-        // G near a counter: the pointer yields on the press and is owed back.
-        let owed = resume(
-            false,
-            Moment {
-                opening: true,
-                ..play
-            },
-        );
-        assert!(owed);
-        // While the counter is open the pointer is free but still owed, even across Alt+Tab.
-        let open = Moment {
-            captured: false,
-            panel: true,
-            ..play
-        };
-        assert!(resume(owed, open));
-        assert!(resume(
-            owed,
-            Moment {
-                focused: false,
-                ..open
-            }
-        ));
-        // Once nothing is open, it comes back.
-        let closed = Moment {
-            captured: false,
-            ..play
-        };
-        assert!(resume(owed, closed));
-        assert_eq!(
-            pointer(false, false, resume(owed, closed)),
-            Pointer::Acquire
-        );
-        // Never while another interface is still open.
-        assert_eq!(pointer(false, true, resume(owed, open)), Pointer::Free);
-        // Esc with nothing open frees it on purpose; Alt+Tab during play wants a click back.
-        assert!(!resume(
-            false,
-            Moment {
-                release: true,
-                ..play
-            }
-        ));
-        assert!(!resume(
-            true,
-            Moment {
-                focused: false,
-                ..closed
-            }
-        ));
-        // A menu opened with the pointer already free leaves it free.
-        assert!(!resume(false, open));
-        // Leaving first person drops the claim.
-        assert!(!resume(
-            true,
-            Moment {
-                playing: false,
-                ..closed
-            }
-        ));
-    }
-}
+mod tests;

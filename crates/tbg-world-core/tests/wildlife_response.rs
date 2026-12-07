@@ -5,8 +5,8 @@ mod regions;
 
 use tbg_world_core::{
     AttackCandidate, AttackKind, AttackOutcome, CharacterId, CharacterRevision, ClientSeq,
-    CombatAction, ControlLease, EntityHandle, EntityLife, Position, RegionId, Tick, WorldState,
-    content::Catalog,
+    CombatAction, ControlLease, EntityHandle, EntityLife, LoadoutCommand, Position, RegionId, Tick,
+    WorldState, content::Catalog,
 };
 
 fn join(world: &mut WorldState, region: RegionId, id: u64, position: Position) -> ControlLease {
@@ -40,6 +40,38 @@ fn attack(
         .unwrap()
         .attack_results[0]
         .outcome
+}
+
+fn life(world: &WorldState, target: EntityHandle) -> EntityLife {
+    world
+        .region(target.region)
+        .unwrap()
+        .entity_view(target)
+        .unwrap()
+        .life
+}
+
+/// Select `target` as `lease`'s public aim at `tick`; returns the aim the world kept.
+fn aim(
+    world: &mut WorldState,
+    lease: ControlLease,
+    target: EntityHandle,
+    tick: u64,
+) -> Option<EntityHandle> {
+    world
+        .enqueue_loadout(
+            lease,
+            ClientSeq::new(tick).unwrap(),
+            LoadoutCommand::Aim(Some(target)),
+        )
+        .unwrap();
+    world.step(target.region, Tick::new(tick)).unwrap();
+    world
+        .region(target.region)
+        .unwrap()
+        .entity_view(lease.entity())
+        .unwrap()
+        .aim_target
 }
 
 fn wildlife(species: &str, pad: &str) -> (WorldState, ControlLease, EntityHandle, Position) {
@@ -130,6 +162,56 @@ fn passive_flight_keeps_distance_then_returns_and_recovers_without_a_reward() {
     );
 }
 
+/// ADR-0025 with C013-I04: a passive herd member walking home stays a target. It can be aimed
+/// and shot again, which frightens it once more, so an Auto-Farm hunt never loses it.
+#[test]
+fn adr0025_passive_member_walking_home_can_be_aimed_and_struck_again() {
+    let (mut world, attacker, target, start) = wildlife("capybara", "capybara-meadow");
+    assert_eq!(
+        attack(&mut world, attacker, target, 2),
+        AttackOutcome::Applied
+    );
+    // A second explorer that never shot, so its aim is only its own selection, standing beside
+    // the first one on open ground.
+    let spotter = [-250, 250, -500, 500]
+        .into_iter()
+        .find_map(|dx| {
+            let at = Position::new(start.x_cm + dx, start.z_cm - 530);
+            world
+                .spawn_character(
+                    target.region,
+                    CharacterId::new(3).unwrap(),
+                    CharacterRevision::FIRST,
+                    at,
+                )
+                .ok()
+        })
+        .map(|handle| world.attach_control(handle).unwrap())
+        .expect("open ground beside the shooter");
+    let mut tick = 3;
+    while life(&world, target) != EntityLife::Returning {
+        assert!(tick < 330, "the frightened capybara never turned home");
+        world.step(target.region, Tick::new(tick)).unwrap();
+        tick += 1;
+    }
+    assert_eq!(aim(&mut world, spotter, target, tick), Some(target));
+    tick += 1;
+    let mut struck = false;
+    while life(&world, target) == EntityLife::Returning && tick < 400 {
+        struck = attack(&mut world, attacker, target, tick) == AttackOutcome::Applied;
+        tick += 1;
+        if struck {
+            break;
+        }
+    }
+    assert!(struck, "a shot at the capybara on its way home was refused");
+    assert_eq!(
+        life(&world, target),
+        EntityLife::Live,
+        "the second shot frightens it again"
+    );
+}
+
 #[test]
 fn fleeing_animal_steers_around_a_live_mounted_bystander() {
     let (mut world, attacker, target, start) = wildlife("capybara", "capybara-meadow");
@@ -207,14 +289,18 @@ fn defensive_toxodon_closes_ranged_gap_strikes_and_loses_detached_attacker() {
     );
     world.detach_control(attacker).unwrap();
     world.step(target.region, Tick::new(tick)).unwrap();
+    assert_eq!(life(&world, target), EntityLife::Returning);
+    // C013-I04: a returning combatant can be neither aimed nor struck until it is home.
+    let latecomer = join(
+        &mut world,
+        target.region,
+        3,
+        Position::new(start.x_cm, start.z_cm - 530),
+    );
+    assert_eq!(aim(&mut world, latecomer, target, tick + 1), None);
     assert_eq!(
-        world
-            .region(target.region)
-            .unwrap()
-            .entity_view(target)
-            .unwrap()
-            .life,
-        EntityLife::Returning
+        attack(&mut world, latecomer, target, tick + 2),
+        AttackOutcome::RuleRejected
     );
 }
 
@@ -225,8 +311,15 @@ fn three_mounted_gate_lanes_admit_distinct_forest_arrivals() {
     let capital = catalog.region_id("capital").unwrap();
     let mut world = regions::world(&catalog, 1, 20);
     let mut arrived = Vec::new();
+    let forest_trigger = catalog.region("capital").unwrap().passages()[0].trigger();
+    let entry_x = forest_trigger.min().x_cm - 2;
     for (i, lane) in [-330, 0, 330].into_iter().enumerate() {
-        let lease = join(&mut world, capital, 1 + i as u64, Position::new(3048, lane));
+        let lease = join(
+            &mut world,
+            capital,
+            1 + i as u64,
+            Position::new(entry_x, lane),
+        );
         world
             .enqueue_movement(
                 lease,

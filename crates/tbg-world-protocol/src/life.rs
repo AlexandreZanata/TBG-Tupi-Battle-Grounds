@@ -17,11 +17,49 @@ pub const MAX_LOOT_OFFERS: usize = 4;
 pub const MAX_LOOT_GOODS: usize = 10;
 pub const MAX_WANTED_ROWS: usize = 10;
 pub const MAX_WANTED_NAME: usize = 32;
-/// Row `standing`: bits 0–1 reputation (0 citizen, 1 outsider, 2 bandit), bits 2–4
-/// notoriety (0 none … 4 Fora da lei), bit 5 in combat as the initiator.
-pub const STANDING_REPUTATION_MASK: u8 = 0b11;
-pub const STANDING_NOTORIETY_SHIFT: u8 = 2;
+/// Number of public justice statuses (0 Citizen, 1 Vigilante, 2 Outsider, 3 Fugitive, 4 Bandit).
+pub const REPUTATION_COUNT: usize = 5;
+/// Server-defined sRGB nameplate colors indexed by `Reputation` wire code (`0..=4`, ADR-0063).
+pub type NameplatePalette = [[u8; 3]; REPUTATION_COUNT];
+
+/// Row `standing` (wire 1.31, ADR-0063):
+/// - bits 0..=4 (`STANDING_STATUS_MASK`): compact status code `0..=7`:
+///   `0` Citizen, `1` Vigilante, `2` Outsider, `3` Fugitive, `4..=7` Bandit notoriety `1..=4`.
+/// - bit 5 (`STANDING_INITIATOR`): in combat as the initiator.
+/// - bits 6..=7 (`STANDING_CARGO_SHIFT`): 2-bit mount cargo visual tier (`0..=3`, ADR-0057).
+pub const STANDING_STATUS_MASK: u8 = 0x1f;
+pub const STANDING_MAX_STATUS: u8 = 7;
+pub const STANDING_CITIZEN: u8 = 0;
+pub const STANDING_VIGILANTE: u8 = 1;
+pub const STANDING_OUTSIDER: u8 = 2;
+pub const STANDING_FUGITIVE: u8 = 3;
+pub const STANDING_BANDIT_BASE: u8 = 3;
 pub const STANDING_INITIATOR: u8 = 1 << 5;
+
+/// Pack `(reputation_code 0..=4, notoriety 0..=4)` into the 5-bit `EntityRow.standing` status code.
+pub const fn encode_standing_status(reputation: u8, notoriety: u8) -> Option<u8> {
+    match (reputation, notoriety) {
+        (0, 0) => Some(STANDING_CITIZEN),
+        (1, 0) => Some(STANDING_VIGILANTE),
+        (2, 0) => Some(STANDING_OUTSIDER),
+        (3, 0) => Some(STANDING_FUGITIVE),
+        (4, 1..=4) => Some(STANDING_BANDIT_BASE + notoriety),
+        _ => None,
+    }
+}
+
+/// Unpack `EntityRow.standing` bits 0..=4 into `(reputation_code 0..=4, notoriety 0..=4)`.
+/// Rejects reserved status codes `8..=31`.
+pub const fn decode_standing_status(standing: u8) -> Option<(u8, u8)> {
+    match standing & STANDING_STATUS_MASK {
+        0 => Some((0, 0)),
+        1 => Some((1, 0)),
+        2 => Some((2, 0)),
+        3 => Some((3, 0)),
+        code @ 4..=7 => Some((4, code - STANDING_BANDIT_BASE)),
+        _ => None,
+    }
+}
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
 pub enum LifeAction {
@@ -90,9 +128,9 @@ pub struct MountLife {
 /// The recipient's criminal record.
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 pub struct Record {
-    /// 0 citizen, 1 outsider, 2 bandit.
+    /// 0 Citizen, 1 Vigilante, 2 Outsider, 3 Fugitive, 4 Bandit (ADR-0063).
     pub reputation: u8,
-    /// 0 none, 1 Procurado, 2 Perigoso, 3 Criminoso habitual, 4 Fora da lei.
+    /// 0 none, 1 Procurado, 2 Perigoso, 3 Criminoso habitual, 4 Fora da lei (Bandit only).
     pub notoriety: u8,
     pub remaining_s: u32,
     /// Seconds left in combat (no clean logout, no safe haven).
@@ -184,7 +222,7 @@ fn goods_ok(goods: &[LootGood]) -> bool {
 }
 
 fn record_ok(r: &Record) -> bool {
-    r.reputation <= 2 && r.notoriety <= 4 && (r.reputation == 2 || r.notoriety == 0)
+    r.reputation <= 4 && r.notoriety <= 4 && (r.reputation == 4 || r.notoriety == 0)
 }
 
 impl LifeView {
@@ -349,9 +387,7 @@ impl WantedView {
             && self.rows.len() <= MAX_WANTED_ROWS
             && (self.pages == 0 || self.page < self.pages)
             && self.rows.iter().all(|row| {
-                !row.name.is_empty()
-                    && row.name.len() <= MAX_WANTED_NAME
-                    && (1..=4).contains(&row.notoriety)
+                !row.name.is_empty() && row.name.len() <= MAX_WANTED_NAME && row.notoriety <= 4
             });
         valid.then_some(()).ok_or(WireError::InvalidEconomy)
     }

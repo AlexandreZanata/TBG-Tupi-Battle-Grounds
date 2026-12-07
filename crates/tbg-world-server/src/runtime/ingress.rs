@@ -204,7 +204,11 @@ impl Owner {
                 customization_pending: None,
                 life: Default::default(),
                 outfit: Default::default(),
+                lawless: Default::default(),
+                discovery: Default::default(),
             });
+        resident.lawless.on_session_reattach();
+        resident.discovery.on_session_reattach();
         for (mount_id, style) in restored_styles {
             if resident
                 .customization
@@ -703,6 +707,38 @@ impl Owner {
         } in staged
         {
             let character = input.session.character();
+            let valid_route = self
+                .residents
+                .get(&character)
+                .and_then(|r| r.session.as_ref())
+                .is_some_and(|s| s.lease == route);
+            if !valid_route {
+                continue;
+            }
+            let operation = match operation {
+                Operation::WorldEvent { action } => {
+                    Operation::Resolve(self.start_world_event(character, action, now))
+                }
+                Operation::Caravan { revision, action } => {
+                    Operation::Resolve(self.start_caravan(character, revision, action))
+                }
+                Operation::Clan { revision, action } => {
+                    Operation::Resolve(self.start_clan(character, revision, action))
+                }
+                Operation::Chat { action } => {
+                    Operation::Resolve(self.handle_chat(character, action, now))
+                }
+                Operation::LootBag { action } => {
+                    Operation::Resolve(self.start_loot_bag(character, action))
+                }
+                Operation::Party { action, .. } => {
+                    Operation::Resolve(self.start_party(character, action))
+                }
+                Operation::Discovery { revision, action } => {
+                    Operation::Resolve(self.start_discovery(character, revision, action, now))
+                }
+                other => other,
+            };
             let Some(resident) = self.residents.get_mut(&character) else {
                 continue;
             };
@@ -727,7 +763,14 @@ impl Owner {
                 | Operation::MountCustomize(_)
                 | Operation::Outfit { .. }
                 | Operation::Life { .. }
-                | Operation::Craft { .. } => None,
+                | Operation::Craft { .. }
+                | Operation::WorldEvent { .. }
+                | Operation::Caravan { .. }
+                | Operation::Clan { .. }
+                | Operation::Chat { .. }
+                | Operation::LootBag { .. }
+                | Operation::Party { .. }
+                | Operation::Discovery { .. } => None,
                 Operation::Resolve(result) => Some(result),
                 Operation::Resync(_) => Some(ResultCode::Accepted),
             };
@@ -747,6 +790,17 @@ impl Owner {
     }
 
     pub(super) fn project(&mut self, now: Instant) {
+        let any_due = self.residents.values().any(|resident| {
+            let Some(session) = resident.session.as_ref() else {
+                return false;
+            };
+            self.world
+                .region(resident.handle.region)
+                .is_none_or(|region| session.will_project(region))
+        });
+        if !any_due {
+            return;
+        }
         let appearances = self
             .residents
             .values()

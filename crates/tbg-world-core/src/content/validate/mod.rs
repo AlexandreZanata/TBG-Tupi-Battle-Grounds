@@ -94,8 +94,11 @@ pub(super) fn validate_definitions(
     }
     for region in &regions {
         let occupied: Vec<_> = creature_area(creature, region).into_iter().collect();
+        let mut region_species = BTreeSet::new();
         for key in validate_fauna(region, attack.tuning.range_cm, &occupied)? {
-            if !keys.insert(key) {
+            // A species key must be unique within its region and cannot shadow a mount/rider/starter key.
+            // Sharing an authored species across regions (with per-territory level scaling) is allowed (ADR-0065).
+            if keys.contains(key) || !region_species.insert(key) {
                 return Err(invalid(Error::DuplicateDefinition, key, "species.id"));
             }
         }

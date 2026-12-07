@@ -94,6 +94,12 @@ pub(super) fn validate_rider(mount: &MountDefinition) -> Result<(), CatalogError
         key,
         "rider.dismount_ticks",
         (1..=200).contains(&rider.dismount_ticks),
+    )?;
+    // ADR-0062: running tuning is optional, and bounded when present.
+    tuning(
+        mount.key(),
+        "running",
+        mount.running.as_ref().is_none_or(crate::RunRules::is_valid),
     )
 }
 

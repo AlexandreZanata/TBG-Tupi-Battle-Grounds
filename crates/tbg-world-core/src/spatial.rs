@@ -57,6 +57,7 @@ impl SpatialIndex {
         self.cells.get(&cell).into_iter().flatten().copied()
     }
 
+    #[cfg(test)]
     pub(crate) fn candidates(&self, center: Position) -> impl Iterator<Item = EntityHandle> + '_ {
         self.nearby(center, EXIT_RADIUS_CM)
     }

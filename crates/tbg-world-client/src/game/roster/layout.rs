@@ -233,11 +233,14 @@ pub(super) fn update(
         &mut BorderColor,
     )>,
 ) {
-    panel.display = if state.open {
+    let display = if state.open {
         Display::Flex
     } else {
         Display::None
     };
+    if panel.display != display {
+        panel.display = display;
+    }
     if !state.open {
         return;
     }

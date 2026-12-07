@@ -27,10 +27,32 @@ impl ClientSync {
         {
             return Err(SyncError::UnsupportedRegion);
         }
+        let from = self
+            .view
+            .region()
+            .and_then(|region| RegionId::new(region.region_id));
         match self.view.begin(begin) {
             Ok(()) => {}
             Err(WireError::StaleView) => return Ok(()),
             Err(_) => return Err(SyncError::UnexpectedControl),
+        }
+        // ADR-0061: remember how this region began before the passage notice is cleared below.
+        if let Some(to) = RegionId::new(begin.region_id) {
+            let after_pending = self.passage.is_some_and(|notice| {
+                notice.phase == TransferPhase::Pending
+                    && notice.destination_region_id == begin.region_id
+            });
+            if from != Some(to) || after_pending {
+                let seq = self
+                    .arrival
+                    .map_or(1, |arrival| arrival.seq.wrapping_add(1));
+                self.arrival = Some(super::super::Arrival {
+                    seq,
+                    from,
+                    to,
+                    after_pending,
+                });
+            }
         }
         // ADR-0047: the authority resends every custom look after each region begin.
         self.appearances.clear();
@@ -49,6 +71,14 @@ impl ClientSync {
         self.player_identities = None;
         self.pending_moves.clear();
         self.last_sample_step = None;
+        self.held = (
+            tbg_world_core::Direction::NEUTRAL,
+            tbg_world_core::Pace::Walk,
+        );
+        self.baseline_stamina = 0;
+        self.stamina = None;
+        self.lead = Default::default();
+        self.still = false;
         self.motion = None;
         self.tracks.clear();
         self.anchor = None;
@@ -85,12 +115,15 @@ impl ClientSync {
         self.passage = Some(notice);
         self.passage_notice_seq = self.passage_notice_seq.wrapping_add(1);
         if notice.phase == TransferPhase::Pending {
+            // The authority fenced the character and dropped its held direction.
             self.pending_moves.clear();
+            self.held = (
+                tbg_world_core::Direction::NEUTRAL,
+                tbg_world_core::Pace::Walk,
+            );
             if let Some(motion) = &mut self.motion {
-                let previous = *motion;
-                motion.predicted = motion.baseline;
-                motion.reconcile(&previous, now);
-                motion.stop_stride(now);
+                motion.correct(motion.baseline, now);
+                motion.stop_stride();
             }
         }
         Ok(())
@@ -163,15 +196,12 @@ impl ClientSync {
             let pending = self.pending_moves.len();
             self.pending_moves
                 .retain(|movement| movement.seq != result.client_seq);
-            if self.pending_moves.len() != pending
-                && let (Some((geometry, profile)), Some(motion)) =
-                    (self.movement_context(catalog), self.motion.as_mut())
-            {
-                let previous = *motion;
-                motion.replay(&self.pending_moves, geometry, profile, &mut self.contacts);
-                motion.reconcile(&previous, now);
-                if self.pending_moves.is_empty() {
-                    motion.stop_stride(now);
+            if self.pending_moves.len() != pending {
+                self.reconcile(catalog, now);
+                if self.pending_moves.is_empty()
+                    && let Some(motion) = &mut self.motion
+                {
+                    motion.stop_stride();
                 }
             }
         }

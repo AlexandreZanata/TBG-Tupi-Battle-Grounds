@@ -58,6 +58,7 @@ pub(in crate::game) fn pose(
             Option<&Equipped>,
             &mut Transform,
             Option<&mut AimTracker>,
+            Option<&mut SecondaryMotion>,
             Option<&mut RiderIkState>,
             Option<&BodyMetrics>,
         ),
@@ -82,6 +83,7 @@ pub(in crate::game) fn pose(
         .map(GlobalTransform::translation)
         .unwrap_or(Vec3::ZERO);
 
+    let crowd_count = mounts.iter().len();
     for (target, state, locomotion, instance, equipped) in &mounts {
         let Some(human) = equipped.rider_human else {
             continue;
@@ -93,7 +95,8 @@ pub(in crate::game) fn pose(
         };
 
         let profile = MountProfile::for_asset_id(instance.id.as_str());
-        let lod = AnimLodTier::classify(target.local, state.shown.distance(cam_pos));
+        let lod =
+            AnimLodTier::classify_crowded(target.local, state.shown.distance(cam_pos), crowd_count);
         let scale = state.scale.max(0.1);
         let rest_seat = seat_for(metrics);
         // Shoulder height over the seat follows a customized body's size.
@@ -144,6 +147,8 @@ pub(in crate::game) fn pose(
             crate::game::mount_profile::MountFamily::Ankylosaurus => 9.0,
             crate::game::mount_profile::MountFamily::Parasaurolophus => 13.0,
             crate::game::mount_profile::MountFamily::Triceratops => 10.0,
+            crate::game::mount_profile::MountFamily::Tyrannosaurus => 10.5,
+            crate::game::mount_profile::MountFamily::Brontosaurus => 7.5,
         };
         secondary.motion = MountMotionState {
             stride_phase: locomotion.stride_phase(),
@@ -208,7 +213,9 @@ pub(in crate::game) fn pose(
         }
     }
 
-    for (target, state, locomotion, equipped, mut transform, aim, ik, metrics) in &mut climbers {
+    for (target, state, locomotion, equipped, mut transform, aim, secondary, ik, metrics) in
+        &mut climbers
+    {
         let lod = AnimLodTier::classify(target.local, state.shown.distance(cam_pos));
         let aiming_on_foot =
             target.on_foot && target.aim_at.is_some() && target.action != ACTION_MOUNTING;
@@ -217,6 +224,37 @@ pub(in crate::game) fn pose(
             aim.target = target.aim_at;
             aim.owner_yaw = state.yaw;
             aim.origin = state.shown + Vec3::Y * 1.38;
+        }
+        if let Some(mut secondary) = secondary {
+            if secondary
+                .last_world_pos
+                .is_some_and(|prev| prev.distance(state.shown) > 2.5)
+                || state.discontinuity
+            {
+                secondary.reset();
+            }
+            secondary.last_world_pos = Some(state.shown);
+            // Critically-damped bipedal acceleration lean & corner banking on foot; the baked Walk/Run
+            // clip owns the stride bob (`bob_gain = 0.0`), and aiming dampens inertial sway.
+            secondary.active = target.on_foot && target.action != ACTION_MOUNTING;
+            secondary.lod = lod;
+            secondary.bob_gain = 0.0;
+            secondary.turn_lean_gain = if aiming_on_foot { 0.12 } else { 0.52 };
+            secondary.response = 15.0;
+            secondary.motion = MountMotionState {
+                stride_phase: locomotion.stride_phase(),
+                presented_speed: state.speed,
+                angular_velocity: state.yaw_rate,
+                acceleration: if aiming_on_foot {
+                    state.acceleration * 0.20
+                } else {
+                    state.acceleration * 0.65
+                },
+                run_blend: locomotion.run_blend(),
+                moving_blend: locomotion.moving_blend(),
+                mount_scale: 1.0,
+                support_bias: 0.0,
+            };
         }
         let mut ik = ik;
         if let Some(ref mut ik) = ik {

@@ -1,12 +1,18 @@
-"""Colossal theropod skeleton, template parameters and animation contract (TITAN01).
+"""Colossal theropod skeleton, template parameters and animation contract (TITAN01 + Playable Mount).
 
 Defines the 34-joint `theropod_colossal_v1` deform rig (ART-005 <= 40 bones),
-all 20 apex predator animations, loop set, locomotion speeds, and rest-compatible
-future mount sockets for `Tyrannosaurus rex` (`tyrannosaurus_rex` and variants).
+all 20 apex predator animations for the 13.13 m wild boss `tyrannosaurus_rex`,
+AND the derived playable mount contract `tyrannosaurus_mount_v1` (7.40 m heroic
+apex mount with `Attack`/`AttackLow` combat clips and fitted Old West saddle).
 """
 
 FAMILY = "theropod_colossal_v1"
 TEMPLATE = "theropod_colossal_v1"
+
+# Playable Tyrannosaurus Rex mount family sharing the exact 34-bone skeleton & Creature Realism pipeline.
+MOUNT_FAMILY = "tyrannosaurus_mount_v1"
+MOUNT_TEMPLATE = "tyrannosaurus_mount_v1"
+MOUNT_LENGTH_M = 7.40
 
 # 34 deform-only joints strictly within the 40-bone ART-010 budget.
 # Includes individual binocular eyes and structural compatibility sockets on spine_01.
@@ -72,6 +78,12 @@ CLIPS = {
     "death": "Death",
 }
 
+MOUNT_CLIPS = {
+    **CLIPS,
+    "attack": "Attack",
+    "attack_low": "AttackLow",
+}
+
 LOOPS = [
     "Idle",
     "Breathe",
@@ -87,12 +99,23 @@ LOOPS = [
     "Feed",
 ]
 
-# Future mount socket compatibility preserved on spine_01 (gameplay riding remains disabled).
+# Mount socket compatibility on spine_01 (used by tyrannosaurus_mount & fitted Western saddle).
 SOCKETS = {"saddle": "spine_01", "rider": "spine_01"}
 
 WALK_SPEED_MM_PER_S = 1800
 RUN_SPEED_MM_PER_S = 4600
 CHARGE_SPEED_MM_PER_S = 5600
+
+# Playable 7.40 m apex mount stride speeds (foot-locked to leg scale).
+MOUNT_WALK_SPEED_MM_PER_S = 1550
+MOUNT_RUN_SPEED_MM_PER_S = 3950
+MOUNT_CHARGE_SPEED_MM_PER_S = 4800
+
+# Measured saddle barrel geometry at spine_01 for the 7.40 m Tyrannosaurus mount (metres).
+SADDLE_BARREL_HALF_WIDTH_M = 0.455
+SADDLE_BARREL_UPPER_M = 0.440
+SADDLE_BARREL_LOWER_M = 0.560
+SADDLE_GIRTH_Y = -0.105
 
 BITE_CONTACT_FRAME = 10
 HEAVY_BITE_CONTACT_FRAME = 18

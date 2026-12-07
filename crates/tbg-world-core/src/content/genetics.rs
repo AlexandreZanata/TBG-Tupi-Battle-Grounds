@@ -13,7 +13,7 @@ use crate::genetics::{
 use super::limited_vec;
 
 pub(super) const MAX_PROFILES: usize = 8;
-pub(super) const MAX_WILDLIFE: usize = 32;
+pub(super) const MAX_WILDLIFE: usize = 48;
 pub(super) const MAX_STARTERS: usize = 8;
 
 /// How the wild individuals of one species are born.

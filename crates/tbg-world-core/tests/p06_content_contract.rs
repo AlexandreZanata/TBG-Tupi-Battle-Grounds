@@ -86,10 +86,32 @@ fn c007_c014_catalog_loads_with_exact_digest_and_public_ordinals() {
     // Revision 23 adds per-individual cosmetic mount customization families and skins (ADR-0055).
     // Revision 24 adds human equipment dyes and the Explorer's Outfitter & Ancestral Armoury
     // counters in Explorer City (ADR-0056).
+    // Revision 25 adds Lawless Frontier universal risk zones, portal arrival sanctuaries,
+    // dynamic feature flags, and activates the Clan Hall and World Event Center (ADR-0057).
+    // Revision 26 adds running and stamina tuning without changing any public ordinal
+    // (ADR-0062).
+    // Revision 27 activates the Explorer Lodge survey charts capability without changing any
+    // public ordinal (ADR-0064).
+    // Revision 28 expands the world to 13 regions without shifting any public ordinal (ADR-0065).
+    // Revision 29 adds Bandit City and mounted Bandit NPC packs at ordinals 45..=50 (ADR-0066).
     assert_eq!(
         catalog.revision(),
-        tbg_world_core::content::LIVING_EQUIPMENT_REVISION
+        tbg_world_core::content::BANDIT_NPCS_REVISION
     );
+    assert!(
+        catalog
+            .region("capital")
+            .unwrap()
+            .settlement_services()
+            .iter()
+            .any(|s| s.id == "explorer_lodge" && s.offers("charts")),
+        "ADR-0064: Explorer Lodge offers survey charts"
+    );
+    let running = catalog
+        .mount()
+        .running()
+        .expect("C011-I09: running tuning ships");
+    assert!(running.is_valid());
     assert_eq!(
         catalog
             .regions()
@@ -100,7 +122,17 @@ fn c007_c014_catalog_loads_with_exact_digest_and_public_ordinals() {
             "capital",
             "outer-forest",
             "river-basin",
-            "ancient-highlands"
+            "ancient-highlands",
+            "beginners-city",
+            "trail-forest-1",
+            "trail-forest-2",
+            "trail-forest-3",
+            "trail-forest-4",
+            "trail-forest-5",
+            "scorched-lands",
+            "sand-desert",
+            "frozen-desert",
+            "bandit-city"
         ]
     );
 
@@ -108,7 +140,7 @@ fn c007_c014_catalog_loads_with_exact_digest_and_public_ordinals() {
     // (ADR-0024/0025) Evolution forms and Outer Forest species, then
     // (ADR-0027) the rider on foot, then (ADR-0029) Explorer Outpost species,
     // then (ADR-0030) Casa da Montaria stable mounts so earlier ordinals never move.
-    assert_eq!(catalog.public_definition_count(), 44);
+    assert_eq!(catalog.public_definition_count(), 52);
     for (kind, key, ordinal) in [
         (DefinitionKind::Creature, "forest-creature", 1),
         (DefinitionKind::Mount, "starter-mount", 2),
@@ -154,6 +186,14 @@ fn c007_c014_catalog_loads_with_exact_digest_and_public_ordinals() {
         (DefinitionKind::Mount, "triceratops", 42),
         (DefinitionKind::Mount, "triceratops-adult", 43),
         (DefinitionKind::Mount, "triceratops-alpha", 44),
+        (DefinitionKind::Mount, "tyrannosaurus-mount", 45),
+        (DefinitionKind::Mount, "brontosaurus-mount", 46),
+        (DefinitionKind::Creature, "bandit-raider", 47),
+        (DefinitionKind::Creature, "bandit-raider-alpha", 48),
+        (DefinitionKind::Creature, "bandit-pillager", 49),
+        (DefinitionKind::Creature, "bandit-pillager-alpha", 50),
+        (DefinitionKind::Creature, "bandit-marauder", 51),
+        (DefinitionKind::Creature, "bandit-marauder-alpha", 52),
     ] {
         let id = ContentId { kind, key };
         assert_eq!(catalog.content_ref(id), Some(ordinal));
@@ -170,7 +210,7 @@ fn c007_c014_catalog_loads_with_exact_digest_and_public_ordinals() {
         assert_eq!(catalog.content_ref(ContentId { kind, key }), None);
     }
     assert_eq!(catalog.definition_id(0), None);
-    assert_eq!(catalog.definition_id(45), None);
+    assert_eq!(catalog.definition_id(53), None);
     assert_eq!(catalog.definition_id(u16::MAX), None);
     assert_eq!(catalog.mount().step_cm(), 15);
     assert_eq!(catalog.attack().tuning().cooldown_ticks, 20);
@@ -269,8 +309,8 @@ fn c005_i01_i02_i06_static_geometry_and_the_return_route_are_walkable() {
         );
     }
     let capital = catalog.region("capital").unwrap();
-    assert!(capital.is_walkable(Position::new(3460, 0), extent));
-    assert!(!capital.is_walkable(Position::new(3461, 0), extent));
+    assert!(capital.is_walkable(Position::new(9960, 0), extent));
+    assert!(!capital.is_walkable(Position::new(9961, 0), extent));
     assert!(capital.is_walkable(Position::new(-1721, -1620), extent));
     assert!(!capital.is_walkable(Position::new(-1720, -1620), extent));
     assert!(!capital.sweep_axis(
@@ -415,7 +455,7 @@ fn c014_i03_c013_i01_reject_invalid_references_blocked_pads_and_habitat() {
             json!({
                 "min_x_cm": -10, "min_z_cm": 300, "max_x_cm": 10, "max_z_cm": 310,
             });
-            65
+            129
         ]);
     });
     assert_eq!(

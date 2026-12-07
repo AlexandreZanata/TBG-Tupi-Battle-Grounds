@@ -6,11 +6,13 @@ mod checkpoint;
 mod climate;
 mod customization;
 pub(crate) mod cutover;
+mod discovery;
 mod drain;
 mod farmers;
 mod handoff;
 mod hunting;
 mod ingress;
+mod lawless;
 mod life;
 mod life_service;
 mod loop_tick;
@@ -239,6 +241,7 @@ impl WorldHandle {
             ground: hunting::GroundState::new()?,
             life_settlement: Default::default(),
             ranch: Default::default(),
+            lawless: Default::default(),
             gate: Arc::clone(&gate),
             admissions: admission_rx,
             identities: identity_rx,
@@ -429,6 +432,10 @@ pub(super) struct Resident {
     pub(super) life: life_service::LifeState,
     /// ADR-0056: the outfit request in flight and outfit rereads.
     pub(super) outfit: outfit::OutfitState,
+    /// ADR-0057: Lawless Frontier social/chat caches, active channel, and pending requests.
+    pub(super) lawless: lawless::ResidentLawless,
+    /// ADR-0064: per-region walked map discovery grids and survey chart purchase state.
+    pub(super) discovery: discovery::ResidentDiscovery,
 }
 
 impl Resident {
@@ -463,6 +470,8 @@ pub(super) struct Owner {
     life_settlement: life_service::Settlement,
     /// ADR-0052: the public ranch board and its off-tick refresh.
     ranch: ranch::BoardState,
+    /// ADR-0057: Lawless Frontier disputable world events and physical PvP loot bags.
+    lawless: lawless::LawlessRuntime,
     pub(super) gate: Arc<AdmissionGate>,
     pub(super) admissions: mpsc::Receiver<Admission>,
     identities: mpsc::Receiver<(CharacterId, VersionedIdentity)>,
@@ -518,7 +527,9 @@ pub(super) fn queue_movement(
     operation: Operation,
 ) -> Operation {
     let queued = match &operation {
-        Operation::Move { direction, .. } => world.enqueue_movement(route, seq, *direction),
+        Operation::Move {
+            direction, pace, ..
+        } => world.enqueue_paced_movement(route, seq, *direction, *pace),
         Operation::Ride { command, .. } => world.enqueue_ride(route, seq, *command),
         Operation::Loadout { command, .. } => world.enqueue_loadout(route, seq, command.clone()),
         _ => return operation,

@@ -12,7 +12,9 @@
     "megatherium_sloth_v1": "megatherium",
     "terror_bird_v1": "terror_bird",
     "sauropod_colossal_v1": "brontosaurus",
+    "brontosaurus_mount_v1": "brontosaurus",
     "theropod_colossal_v1": "tyrannosaurus",
+    "tyrannosaurus_mount_v1": "tyrannosaurus",
     "paleo_gasparinisaura_v1": "paleo_browser",
     "paleo_jakapil_v1": "paleo_browser",
     "paleo_mussaurus_v1": "paleo_browser",
@@ -44,10 +46,10 @@
           { "gesture": "graze", "clip": "graze", "weight": 28, "seconds": [6.0, 11.0] },
           { "gesture": "stretch", "clip": "neck_stretch", "weight": 14, "seconds": [3.0, 6.0] },
           { "gesture": "graze", "clip": "drink", "weight": 9, "seconds": [5.0, 9.0] },
-          { "gesture": "look_around", "clip": "look_around", "weight": 10, "seconds": [3.0, 6.0] },
-          { "gesture": "deep_breath", "clip": "breathe", "weight": 18, "seconds": [5.0, 8.0] },
+          { "gesture": "look_around", "clip": "look_around", "weight": 10, "seconds": [3.0, 6.0], "mounted": true },
+          { "gesture": "deep_breath", "clip": "breathe", "weight": 18, "seconds": [5.0, 8.0], "mounted": true },
           { "gesture": "alert", "clip": "call", "weight": 5, "seconds": [3.0, 5.0] },
-          { "gesture": "tail_adjust", "clip": "tail_adjust", "weight": 10, "seconds": [3.0, 6.0] }
+          { "gesture": "tail_adjust", "clip": "tail_adjust", "weight": 10, "seconds": [3.0, 6.0], "mounted": true }
         ]
       }
     },
@@ -57,8 +59,8 @@
         "interval_seconds": [7.0, 18.0],
         "actions": [
           { "gesture": "sniff_ground", "clip": "sniff_ground", "weight": 25, "seconds": [3.0, 6.0] },
-          { "gesture": "look_around", "clip": "look_around", "weight": 22, "seconds": [3.0, 6.0] },
-          { "gesture": "deep_breath", "clip": "breathe", "weight": 18, "seconds": [4.0, 7.0] },
+          { "gesture": "look_around", "clip": "look_around", "weight": 22, "seconds": [3.0, 6.0], "mounted": true },
+          { "gesture": "deep_breath", "clip": "breathe", "weight": 18, "seconds": [4.0, 7.0], "mounted": true },
           { "gesture": "head_shake", "clip": "head_shake", "weight": 8, "seconds": [2.0, 3.0] },
           { "gesture": "jaw_flex", "clip": "feed", "weight": 8, "seconds": [4.0, 8.0] },
           { "gesture": "alert", "clip": "alert", "weight": 13, "seconds": [2.0, 4.0] }

@@ -58,9 +58,16 @@ pub(super) fn validate_region(
         .filter(|pad| pad.role == PadRole::Arrival)
         .ok_or_else(|| error(Error::InvalidReference, "default_spawn_pad"))?;
     let default_spawn_position = default_pad.bounds.center();
+    let mut arrival_positions = vec![default_spawn_position];
+    for pad in &region.spawn_pads {
+        if pad.role == PadRole::Arrival && pad.id != region.default_spawn_pad {
+            arrival_positions.push(pad.bounds.center());
+        }
+    }
     let region = RegionDefinition {
         source: region,
         default_spawn_position,
+        arrival_positions,
     };
     super::super::farmers::validate(&region)?;
     super::super::settlement::validate(&region)?;

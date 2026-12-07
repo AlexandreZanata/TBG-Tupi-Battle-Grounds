@@ -9,9 +9,9 @@ mod regions;
 
 use tbg_world_core::{
     AttackCandidate, AttackKind, AttackOutcome, BANDIT_TICKS, CharacterId, CharacterRevision,
-    ClientSeq, CombatAction, ControlLease, EntityHandle, INITIATOR_TAG_TICKS, MountIndividual,
-    OUTSIDER_TICKS, Position, RegionId, Reputation, RosterEntry, Tick, WorldState,
-    content::Catalog, genetics::CreatureGenetics,
+    ClientSeq, CombatAction, ControlLease, EntityHandle, FUGITIVE_TICKS, INITIATOR_TAG_TICKS,
+    MountIndividual, OUTSIDER_TICKS, Position, RegionId, Reputation, RosterEntry, Tick,
+    VIGILANTE_TICKS, WorldState, content::Catalog, genetics::CreatureGenetics,
 };
 
 const FOREST: RegionId = match RegionId::new(2) {
@@ -140,7 +140,7 @@ fn eco06_unlawful_blows_make_outsiders_and_bandits_and_time_is_served_online() {
     assert!(
         record.remaining_ticks <= OUTSIDER_TICKS && record.remaining_ticks + 2 >= OUTSIDER_TICKS
     );
-    assert_eq!(field.flags(a) & 0b11, 1, "shown as an Outsider");
+    assert_eq!(field.flags(a) & 0x1f, 2, "shown as an Outsider (code 2)");
     assert_ne!(field.flags(a) & (1 << 5), 0, "in combat as the initiator");
     assert!(u32::from(INITIATOR_TAG_TICKS) > 60);
 
@@ -152,19 +152,40 @@ fn eco06_unlawful_blows_make_outsiders_and_bandits_and_time_is_served_online() {
     field.land(b, a.entity());
     let a = field.world.attach_control(a.entity()).unwrap();
 
-    // CRIME-03: an unlawful kill makes a Bandit (notoriety Procurado) for 1800 s.
+    // CRIME-03 (ADR-0063): first unlawful kill makes a Fugitive (1200 s), second a Bandit (1800 s).
     field.kill(a, b.entity());
-    let bandit = field.record(a);
-    assert_eq!(bandit.reputation, Reputation::Bandit);
-    assert_eq!((bandit.streak_kills, bandit.illegal_kills), (1, 1));
-    assert_eq!(bandit.notoriety(), 1);
-    assert!(bandit.remaining_ticks <= BANDIT_TICKS && bandit.remaining_ticks + 2 >= BANDIT_TICKS);
+    let fugitive = field.record(a);
+    assert_eq!(fugitive.reputation, Reputation::Fugitive);
+    assert_eq!((fugitive.streak_kills, fugitive.illegal_kills), (1, 1));
+    assert_eq!(fugitive.notoriety(), 0);
+    assert_eq!(field.flags(a) & 0x1f, 3, "shown as a Fugitive (code 3)");
+    assert!(
+        fugitive.remaining_ticks <= FUGITIVE_TICKS
+            && fugitive.remaining_ticks + 2 >= FUGITIVE_TICKS
+    );
     assert_eq!(field.record(b).pvp_deaths, 1);
     assert_eq!(
         field.record(b).reputation,
         Reputation::Citizen,
         "a victim is no criminal"
     );
+
+    // Second unlawful kill in the same streak escalates to Bandit (Procurado, 1800 s).
+    let d = admit(
+        &mut field.world,
+        4,
+        Position::new(meadow.x_cm + 400, meadow.z_cm),
+    );
+    for _ in 0..90 {
+        field.step();
+    }
+    field.kill(a, d.entity());
+    let bandit = field.record(a);
+    assert_eq!(bandit.reputation, Reputation::Bandit);
+    assert_eq!((bandit.streak_kills, bandit.illegal_kills), (2, 2));
+    assert_eq!(bandit.notoriety(), 1);
+    assert_eq!(field.flags(a) & 0x1f, 4, "shown as Bandit notoriety 1");
+    assert!(bandit.remaining_ticks <= BANDIT_TICKS && bandit.remaining_ticks + 2 >= BANDIT_TICKS);
 
     // CRIME-05: time runs down only while online, in the frontier and out of combat.
     let tagged = field.record(a).remaining_ticks;
@@ -189,11 +210,16 @@ fn eco06_unlawful_blows_make_outsiders_and_bandits_and_time_is_served_online() {
     let a = field.world.attach_control(a.entity()).unwrap();
     assert_eq!(a.binding().character(), a_binding.character());
 
-    // CRIME-04: striking and bringing down a criminal is lawful and counts for the justiceiro.
+    // CRIME-04 (ADR-0063): bringing down a criminal is lawful and grants Vigilante standing.
     field.kill(c, a.entity());
     let justiceiro = field.record(c);
-    assert_eq!(justiceiro.reputation, Reputation::Citizen);
+    assert_eq!(justiceiro.reputation, Reputation::Vigilante);
     assert_eq!(justiceiro.justice_kills, 1);
+    assert!(
+        justiceiro.remaining_ticks <= VIGILANTE_TICKS
+            && justiceiro.remaining_ticks + 2 >= VIGILANTE_TICKS
+    );
+    assert_eq!(field.flags(c) & 0x1f, 1, "shown as Vigilante (code 1)");
     assert_eq!(
         field.record(a).reputation,
         Reputation::Bandit,

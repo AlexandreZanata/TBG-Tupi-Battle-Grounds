@@ -2,9 +2,9 @@
 
 import numpy as np
 import bpy
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
-from ... import sauropod_colossal_family as family
+from ... import mounting, sauropod_colossal_family as family
 from .. import common
 from . import anatomy
 
@@ -29,6 +29,39 @@ def create_armature(root, bones):
             eb.align_roll(Vector((1.0, 0.0, 0.0)))
     bpy.ops.object.mode_set(mode="OBJECT")
     return arm
+
+
+def attach_sockets(arm, body_obj, landmarks, seat_lift=0.055):
+    """Place exact unit-scale `socket_saddle` & `socket_rider` on `spine_02` broad flat withers."""
+    L = landmarks["params"]["L"]
+    # Seat over the broad flat withers ahead of the rising pelvic hump (`y ~ -1.65 * L`,
+    # world `y ~ -0.69 m` on the 12.60 m mount), right behind the soaring neck base!
+    seat_y = -1.65 * L
+    top_zs = [
+        v.co.z
+        for v in body_obj.data.vertices
+        if abs(v.co.x) <= 0.42 * L and abs(v.co.y - seat_y) <= 0.50 * L
+    ]
+    dorsal_z = (max(top_zs) if top_zs else (5.05 * L)) + 0.015
+    saddle_loc = Vector((0.0, seat_y, dorsal_z))
+    rider_loc = Vector((0.0, seat_y, dorsal_z + mounting.SADDLE_SEAT_M + seat_lift))
+
+    for name, location in (("socket_saddle", saddle_loc), ("socket_rider", rider_loc)):
+        obj = bpy.data.objects.new(name, None)
+        bpy.context.collection.objects.link(obj)
+        obj.parent = arm
+        obj.parent_type = "BONE"
+        obj.parent_bone = "spine_02"
+        bpy.context.view_layer.update()
+        obj.matrix_world = Matrix.Translation(location)
+        bpy.context.view_layer.update()
+        loc, rot, _ = (obj.matrix_parent_inverse @ obj.matrix_basis).decompose()
+        obj.matrix_parent_inverse = Matrix()
+        obj.location = loc
+        obj.rotation_mode = "QUATERNION"
+        obj.rotation_quaternion = rot.normalized()
+        obj.scale = (1.0, 1.0, 1.0)
+    return saddle_loc, rider_loc
 
 
 def compute_body_weights(body_obj, bones, p):

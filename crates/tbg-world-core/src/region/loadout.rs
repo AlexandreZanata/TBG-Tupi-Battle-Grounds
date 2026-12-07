@@ -65,9 +65,10 @@ impl RegionState {
     ) -> Result<(), WorldError> {
         if let Some(target) = target {
             let victim = self.entity(target)?;
+            // A passive animal on its way home can still be struck (ADR-0025), so it can be aimed.
             if target == actor
                 || victim.vitals.hp == 0
-                || victim.vitals.returning
+                || (victim.vitals.returning && !self.flees_when_struck(target))
                 || !(victim.is_animal() || victim.character().is_ok_and(|c| c.lease.is_some()))
             {
                 return Err(WorldError::InvalidContent);

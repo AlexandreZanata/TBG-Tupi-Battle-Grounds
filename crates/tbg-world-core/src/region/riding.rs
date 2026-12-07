@@ -88,8 +88,23 @@ impl RegionState {
 
     /// Count down every climb and finish the ones that are done.
     pub(super) fn advance_riding(&mut self) {
-        let handles: Vec<EntityHandle> = self.characters.values().copied().collect();
-        for handle in handles {
+        if self.characters.is_empty() {
+            return;
+        }
+        let mut handles = std::mem::take(&mut self.scratch_handles);
+        handles.clear();
+        for &handle in self.characters.values() {
+            if let Ok(entity) = self.entity(handle)
+                && let Ok(actor) = entity.character()
+                && matches!(
+                    actor.riding,
+                    Riding::Dismounting { .. } | Riding::Mounting { .. }
+                )
+            {
+                handles.push(handle);
+            }
+        }
+        for &handle in &handles {
             let Ok(entity) = self.entity_mut(handle) else {
                 continue;
             };
@@ -124,6 +139,7 @@ impl RegionState {
                 _ => {}
             }
         }
+        self.scratch_handles = handles;
     }
 
     /// The mount stays as a parked entity; the rider lands beside it.

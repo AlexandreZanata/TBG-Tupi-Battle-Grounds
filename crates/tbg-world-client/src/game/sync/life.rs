@@ -43,10 +43,9 @@ impl ClientSync {
         })
     }
 
-    /// The selected target when striking it would be an unprovoked attack on a citizen: the
-    /// owner is a citizen outside a safe zone and the target is another explorer whose row
-    /// reads citizen. Outsiders and bandits are lawful prey, and an owner already outside the
-    /// law has nothing more to lose by a warning.
+    /// The selected target when striking it would be an unprovoked attack on a lawful explorer
+    /// (Citizen or Vigilante) inside a Yellow Mixed Area while the owner is lawful. Criminals
+    /// are lawful prey, and an owner already outside the law needs no warning.
     pub(in crate::game) fn citizen_target(&self, catalog: &Catalog) -> Option<EntityKey> {
         let key = self.target?;
         let target = self.combat_row(key)?;
@@ -54,9 +53,9 @@ impl ClientSync {
         let explorer = matches!(kind, DefinitionKind::Mount | DefinitionKind::Rider);
         let local = self.local_row()?;
         let (region, _) = self.movement_context(catalog)?;
-        let frontier = !region.is_safe_zone(Position::new(local.x_cm, local.z_cm));
-        let citizen = standing::decode(target.standing).reputation == Reputation::Citizen;
-        (explorer && frontier && citizen && self.own_reputation() == Reputation::Citizen)
-            .then_some(key)
+        let mixed = region.risk_tier(Position::new(local.x_cm, local.z_cm))
+            == tbg_world_core::content::RiskTier::Yellow;
+        let lawful_target = standing::decode(target.standing).reputation.is_lawful();
+        (explorer && mixed && lawful_target && self.own_reputation().is_lawful()).then_some(key)
     }
 }

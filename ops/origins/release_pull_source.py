@@ -14,7 +14,7 @@ from urllib.request import Request, urlopen
 
 REPO = "AlexandreZanata/TBG-Tupi-Battle-Grounds"
 API = f"https://api.github.com/repos/{REPO}"
-VERSION = re.compile(r"(?:0|[1-9][0-9]{0,5})(?:\.(?:0|[1-9][0-9]{0,5})){2}")
+VERSION = re.compile(r"(?:0|[1-9][0-9]{0,5})(?:\.(?:0|[1-9][0-9]{0,5})){2,3}")
 SHA = re.compile(r"[0-9a-f]{40}")
 HASH = re.compile(r"[0-9a-f]{64}")
 MAX_ARCHIVE = 512 * 1024 * 1024

@@ -16,6 +16,15 @@ type Row = (
 const BIPED: [[f32; 2]; 2] = [[0.0, 0.5]; 2];
 const RAPTOR: Row = ([0.56, 0.42], None, BIPED, [0.0; 2], [0.0456; 2], 16.0);
 const CARNOTAURUS: Row = ([0.58, 0.45], None, BIPED, [0.0; 2], [0.0641; 2], 11.0);
+const TYRANNOSAURUS: Row = ([0.64, 0.48], None, BIPED, [0.0; 2], [0.095; 2], 9.5);
+const BRONTOSAURUS: Row = (
+    [0.66, 0.52],
+    Some([0.64, 0.50]),
+    [[0.25, 0.75], [0.25, 0.75]],
+    [0.04, 0.04],
+    [0.125; 2],
+    6.5,
+);
 const ANKYLOSAURUS: Row = (
     [0.605, 0.36],
     Some([0.495, 0.367]),
@@ -103,6 +112,8 @@ impl Contacts {
             MountFamily::Ankylosaurus => ANKYLOSAURUS,
             MountFamily::Parasaurolophus => PARASAUROLOPHUS[form],
             MountFamily::Triceratops => TRICERATOPS[form],
+            MountFamily::Tyrannosaurus => TYRANNOSAURUS,
+            MountFamily::Brontosaurus => BRONTOSAURUS,
         };
         let (duty, fore_duty, fore_onsets, touchdown, toe_heights, response) = row;
         Self {
@@ -196,6 +207,8 @@ mod tests {
             "parasaurolophus_young",
             "parasaurolophus_alpha",
             "triceratops_adult",
+            "tyrannosaurus_mount",
+            "brontosaurus_mount",
         ] {
             let contacts = Contacts::for_asset(asset);
             for run in [0.0, 0.25, 0.5, 0.75, 1.0] {

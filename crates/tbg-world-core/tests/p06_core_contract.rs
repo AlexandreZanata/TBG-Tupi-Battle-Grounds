@@ -271,7 +271,7 @@ fn c006_grid_moves_entities_across_negative_cells() {
     let region = world.region(CAPITAL).unwrap();
     let new_cell = Cell::at(region.entity_view(handle).unwrap().pose.position);
     assert_eq!(new_cell, Cell { x: -1, z: 0 });
-    assert_eq!(region.occupants(old_cell).next(), None);
+    assert!(!region.occupants(old_cell).any(|entity| entity == handle));
     // ADR-0029 starter farm fauna live in SW cell (-1, 0); verify the character
     // itself enters and leaves the cell cleanly.
     assert!(region.occupants(new_cell).any(|entity| entity == handle));

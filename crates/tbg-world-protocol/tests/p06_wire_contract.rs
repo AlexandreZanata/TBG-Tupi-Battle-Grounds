@@ -10,8 +10,8 @@ use tbg_world_protocol::{
 mod fixtures;
 
 const MAX_SEQUENCE: u64 = u64::MAX - 1;
-const MINIMAL_VIEW_COUNT_OFFSET: usize = HEADER_LEN + 6 + 1;
-// ADR-0024: the one-byte zero experience precedes the row count.
+const MINIMAL_VIEW_COUNT_OFFSET: usize = HEADER_LEN + 6 + 1 + 1;
+// ADR-0024: the one-byte zero experience precedes the row count; ADR-0062 appends self_stamina.
 
 fn legacy_fixture(name: &str) -> Vec<u8> {
     fixtures::section(include_str!("fixtures/v1.hex"), name)
@@ -22,7 +22,7 @@ fn fixture(name: &str) -> Vec<u8> {
         name,
         "welcome_min" | "welcome_max" | "snapshot_min" | "snapshot_max"
     ) {
-        return fixtures::section(include_str!("fixtures/v1_28.hex"), name);
+        return fixtures::section(include_str!("fixtures/v1_32.hex"), name);
     }
     let mut bytes = legacy_fixture(name);
     assert_eq!(&bytes[..6], b"TBGO\x01\x00", "{name}");
@@ -69,6 +69,7 @@ fn complete_view(region_epoch: u64, view_seq: u64) -> Snapshot {
         last_resolved_client_seq: 0,
         self_attack_ready_tick: 0,
         self_experience: 0,
+        self_stamina: 0,
         rows: vec![EntityRow {
             entity_id: 1,
             entity_generation: 1,
@@ -204,8 +205,9 @@ fn server_opcodes_match_exact_v1_fixtures_including_a_full_extreme_view() {
                 character_id: 1,
                 wallet_balance: 0,
                 wallet_revision: 1,
+                nameplate_colors: tbg_world_core::Reputation::DEFAULT_NAMEPLATE_RGB,
             }),
-            13,
+            28,
         ),
         (
             "welcome_max",
@@ -215,8 +217,9 @@ fn server_opcodes_match_exact_v1_fixtures_including_a_full_extreme_view() {
                 character_id: u64::MAX,
                 wallet_balance: i64::MAX as u64,
                 wallet_revision: i64::MAX as u64,
+                nameplate_colors: [[255, 255, 255]; 5],
             }),
-            56,
+            71,
         ),
         (
             "region_begin_min",
@@ -235,7 +238,8 @@ fn server_opcodes_match_exact_v1_fixtures_including_a_full_extreme_view() {
             58,
         ),
         // ADR-0035 (1.14): each row ends with its level; ECO06 (1.19, ADR-0041) with its standing.
-        ("snapshot_min", ServerMsg::Snapshot(complete_view(1, 1)), 33),
+        // ADR-0062 (1.30): SnapshotHeader appends self_stamina after self_experience.
+        ("snapshot_min", ServerMsg::Snapshot(complete_view(1, 1)), 34),
         (
             "snapshot_max",
             ServerMsg::Snapshot(Snapshot {
@@ -246,9 +250,10 @@ fn server_opcodes_match_exact_v1_fixtures_including_a_full_extreme_view() {
                 last_resolved_client_seq: MAX_SEQUENCE,
                 self_attack_ready_tick: u64::MAX,
                 self_experience: u32::MAX,
+                self_stamina: u16::MAX,
                 rows,
             }),
-            HEADER_LEN + 67 + MAX_SNAPSHOT_ROWS * 49,
+            HEADER_LEN + 70 + MAX_SNAPSHOT_ROWS * 49,
         ),
         (
             "intent_result_min",

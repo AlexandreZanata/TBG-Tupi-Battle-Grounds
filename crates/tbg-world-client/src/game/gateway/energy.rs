@@ -1,19 +1,29 @@
-//! A two-sided veiled threshold and two inset jewel glints, sharing GPU time and stable material handles.
+//! A two-sided veiled threshold and inset jewel glints per biome look, sharing GPU time and stable material handles.
 
+use super::catalog::Look;
 use bevy::{
-    light::NotShadowCaster,
+    light::{NotShadowCaster, PointLight},
     pbr::{ExtendedMaterial, MaterialExtension},
     prelude::*,
     render::render_resource::AsBindGroup,
     shader::ShaderRef,
 };
+use std::collections::HashMap;
 
 pub(super) type Energy = ExtendedMaterial<StandardMaterial, Surface>;
 #[derive(Asset, AsBindGroup, Reflect, Clone, Debug)]
 pub(super) struct Surface {
-    /// Strength, surface kind (veil or jewel), reserved, reserved.
+    /// Strength, surface kind (veil or jewel), veil shape code, reserved.
     #[uniform(100)]
     tuning: Vec4,
+    /// Veil width and height in metres, mote density, mote rise in metres per second.
+    #[uniform(101)]
+    size: Vec4,
+    /// Shaded and lit ends of the biome's blue/cyan ramp.
+    #[uniform(102)]
+    deep: Vec4,
+    #[uniform(103)]
+    bright: Vec4,
 }
 impl MaterialExtension for Surface {
     fn fragment_shader() -> ShaderRef {
@@ -21,85 +31,144 @@ impl MaterialExtension for Surface {
     }
 }
 
-#[derive(Resource)]
-pub(super) struct Surfaces {
-    veil_mesh: Handle<Mesh>,
-    core_mesh: Handle<Mesh>,
-    veil: [Handle<Energy>; 2],
-    core: [Handle<Energy>; 2],
+/// Visual intensity tier of a gateway's veil, jewels and road glow.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub(super) enum Intensity {
+    Active = 0,
+    Approaching = 1,
+    InTransit = 2,
 }
+
+/// The meshes and the three strengths (resting, approached, surging in transit) of each look.
+struct Set {
+    veil_mesh: Handle<Mesh>,
+    core_meshes: Vec<Handle<Mesh>>,
+    veil: [Handle<Energy>; 3],
+    core: [Handle<Energy>; 3],
+}
+
+#[derive(Resource)]
+pub(super) struct Surfaces(HashMap<&'static str, Set>);
+
 pub(super) fn prepare(
     mut commands: Commands,
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<Energy>>,
 ) {
-    let mut pair = |kind| {
-        [0.73, 1.06].map(|power| {
-            materials.add(ExtendedMaterial {
-                base: StandardMaterial {
-                    base_color: Color::WHITE,
-                    alpha_mode: AlphaMode::Blend,
-                    cull_mode: None,
-                    unlit: true,
-                    ..default()
-                },
-                extension: Surface {
-                    tuning: Vec4::new(power, kind, 0., 0.),
-                },
-            })
+    let sets = super::catalog::looks()
+        .map(|(name, look)| {
+            let mut tiers = |kind: f32| {
+                [0.78, 1.14, 1.68].map(|power| {
+                    materials.add(ExtendedMaterial {
+                        base: StandardMaterial {
+                            base_color: Color::WHITE,
+                            alpha_mode: AlphaMode::Blend,
+                            cull_mode: None,
+                            unlit: true,
+                            ..default()
+                        },
+                        extension: Surface {
+                            tuning: Vec4::new(power, kind, look.veil.shape.code(), 0.),
+                            size: Vec4::new(
+                                look.veil.size[0],
+                                look.veil.size[1],
+                                look.motes.density,
+                                look.motes.rise_m,
+                            ),
+                            deep: Vec3::from_array(look.palette.deep).extend(1.),
+                            bright: Vec3::from_array(look.palette.bright).extend(1.),
+                        },
+                    })
+                })
+            };
+            let set = Set {
+                veil_mesh: meshes.add(Rectangle::new(look.veil.size[0], look.veil.size[1])),
+                core_meshes: look
+                    .jewels
+                    .iter()
+                    .map(|jewel| meshes.add(Rectangle::new(jewel.size[0], jewel.size[1])))
+                    .collect(),
+                veil: tiers(0.),
+                core: tiers(1.),
+            };
+            (name, set)
         })
-    };
-    commands.insert_resource(Surfaces {
-        veil_mesh: meshes.add(Rectangle::new(10.24, 5.80)),
-        core_mesh: meshes.add(Rectangle::new(0.60, 0.76)),
-        veil: pair(0.),
-        core: pair(1.),
-    });
+        .collect();
+    commands.insert_resource(Surfaces(sets));
 }
+
 #[derive(Component)]
 pub(super) enum Layer {
     Veil,
     Core,
 }
 
-pub(super) fn spawn(commands: &mut Commands, parent: Entity, assets: &Surfaces) {
-    for (layer, mesh, handle, at) in [
-        (
-            Layer::Veil,
-            &assets.veil_mesh,
-            &assets.veil[0],
-            Vec3::new(0., 3.00, 0.),
-        ),
-        (
-            Layer::Core,
-            &assets.core_mesh,
-            &assets.core[0],
-            Vec3::new(-5.35, 3.24, 0.95),
-        ),
-        (
-            Layer::Core,
-            &assets.core_mesh,
-            &assets.core[0],
-            Vec3::new(5.50, 2.78, 0.95),
-        ),
-    ] {
+/// The single light a portal casts on its road while its energy is shown.
+#[derive(Component)]
+pub(super) struct Glow {
+    pub(super) base_lumens: f32,
+}
+
+pub(super) fn spawn(
+    commands: &mut Commands,
+    parent: Entity,
+    surfaces: &Surfaces,
+    name: &str,
+    look: &Look,
+) {
+    let Some(set) = surfaces.0.get(name) else {
+        return;
+    };
+    commands.spawn((
+        Layer::Veil,
+        Mesh3d(set.veil_mesh.clone()),
+        MeshMaterial3d(set.veil[0].clone()),
+        Transform::from_translation(Vec3::from_array(look.veil.at)),
+        Visibility::Hidden,
+        NotShadowCaster,
+        ChildOf(parent),
+    ));
+    for (jewel, mesh) in look.jewels.iter().zip(&set.core_meshes) {
         commands.spawn((
-            layer,
+            Layer::Core,
             Mesh3d(mesh.clone()),
-            MeshMaterial3d(handle.clone()),
-            Transform::from_translation(at),
+            MeshMaterial3d(set.core[0].clone()),
+            Transform::from_translation(Vec3::from_array(jewel.at)),
             Visibility::Hidden,
             NotShadowCaster,
             ChildOf(parent),
         ));
     }
+    let glow = &look.light;
+    commands.spawn((
+        Glow {
+            base_lumens: glow.lumens,
+        },
+        PointLight {
+            color: Color::linear_rgb(glow.color[0], glow.color[1], glow.color[2]),
+            intensity: glow.lumens,
+            range: glow.range_m,
+            shadow_maps_enabled: false,
+            ..default()
+        },
+        Transform::from_xyz(0., glow.height_m, 1.4),
+        Visibility::Hidden,
+        ChildOf(parent),
+    ));
 }
+
 impl Surfaces {
-    pub(super) fn handle(&self, layer: &Layer, approaching: bool) -> &Handle<Energy> {
-        let pair = match layer {
-            Layer::Veil => &self.veil,
-            Layer::Core => &self.core,
+    pub(super) fn handle(
+        &self,
+        look: &str,
+        layer: &Layer,
+        intensity: Intensity,
+    ) -> &Handle<Energy> {
+        let set = &self.0[look];
+        let tiers = match layer {
+            Layer::Veil => &set.veil,
+            Layer::Core => &set.core,
         };
-        &pair[usize::from(approaching)]
+        &tiers[intensity as usize]
     }
 }

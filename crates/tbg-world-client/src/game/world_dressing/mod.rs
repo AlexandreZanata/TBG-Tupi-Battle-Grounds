@@ -103,12 +103,17 @@ pub(super) fn update(
     catalog: Res<GameCatalog>,
     settings: Res<super::settings::SettingsState>,
     terrain: Res<Terrain>,
+    hold: Res<super::transit::Hold>,
     mut dressing: ResMut<Dressing>,
     mut props: ResMut<StaticProps>,
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
     water_materials: Res<WaterMaterials>,
 ) {
+    // ADR-0061: the region being left stays dressed until the traveller has dissolved.
+    if hold.0 {
+        return;
+    }
     let key = frame.region_id;
     if key == dressing.region && (dressing.detail == settings.detail || dressing.root.is_some()) {
         if dressing.detail != settings.detail {
@@ -119,11 +124,17 @@ pub(super) fn update(
         if wanted != dressing.ground_generation
             && let (Some(root), Some(layout)) = (dressing.root, dressing.layout.take())
         {
+            let biome = key
+                .and_then(|id| catalog.0.region_by_id(id))
+                .map_or(tbg_world_core::content::RegionBiome::Frontier, |r| {
+                    r.biome()
+                });
             for chunk in std::mem::take(&mut dressing.ground) {
                 commands.entity(chunk).despawn();
             }
-            let ground = Ground::new(&terrain, &mut materials);
-            dressing.ground = spawn_ground(&mut commands, &mut meshes, &ground, &layout, root);
+            let ground = Ground::new(&terrain, biome, &mut materials);
+            dressing.ground =
+                spawn_ground(&mut commands, &mut meshes, &ground, biome, &layout, root);
             dressing.ground_generation = wanted;
             dressing.layout = Some(layout);
         }
@@ -156,8 +167,9 @@ pub(super) fn update(
             Visibility::default(),
         ))
         .id();
-    let ground = Ground::new(&terrain, &mut materials);
-    dressing.ground = spawn_ground(&mut commands, &mut meshes, &ground, &layout, root);
+    let biome = region.biome();
+    let ground = Ground::new(&terrain, biome, &mut materials);
+    dressing.ground = spawn_ground(&mut commands, &mut meshes, &ground, biome, &layout, root);
     dressing.ground_generation = terrain.material.as_ref().map(|_| terrain.generation);
     spawn_water(&mut commands, &mut meshes, &water_materials, &layout, root);
     let passage = materials.add(StandardMaterial {
@@ -167,6 +179,11 @@ pub(super) fn update(
         ..default()
     });
     for crossing in region.passages() {
+        // ADR-0065: Direct road crossings (e.g. Explorer City <-> Beginners' City) are open roads,
+        // never portal monuments and never glowing blue squares.
+        if crossing.kind() == tbg_world_core::content::PassageKind::Road {
+            continue;
+        }
         if let Some(preset) = super::gateway::style(region, crossing) {
             super::gateway::dress(
                 &mut commands,

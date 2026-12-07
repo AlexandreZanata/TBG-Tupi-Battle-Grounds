@@ -85,6 +85,8 @@ pub struct DefeatEvent {
     pub drop_bps: u16,
     /// The final drop chance never exceeds this percentage.
     pub drop_ceiling: u8,
+    /// Authoritative risk tier where the creature was defeated (`ADR-0057`).
+    pub risk: crate::RiskTier,
 }
 
 impl DefeatEvent {

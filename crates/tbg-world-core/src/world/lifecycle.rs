@@ -345,4 +345,9 @@ impl WorldState {
         self.owning_region(handle)?
             .respawn_character(handle, character, revision, position)
     }
+
+    /// Update the 2-bit public mount cargo tier (0..=3) carried in `EntityRow.standing` bits 6..7.
+    pub fn set_cargo_tier(&mut self, handle: EntityHandle, tier: u8) -> Result<(), WorldError> {
+        self.owning_region(handle)?.set_cargo_tier(handle, tier)
+    }
 }

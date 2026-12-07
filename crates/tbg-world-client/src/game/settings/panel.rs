@@ -1,4 +1,4 @@
-//! Input and active page state for the frontier Settings modal.
+//! Active page, scroll and selection state of the open Settings modal.
 
 use bevy::{
     ecs::system::SystemParam,
@@ -20,7 +20,10 @@ use crate::{
     },
 };
 
-pub(in crate::game) use super::view::setup;
+pub(in crate::game) use super::{
+    input::input,
+    lifecycle::{preload, sync},
+};
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub(in crate::game) enum Section {
@@ -51,7 +54,7 @@ impl Section {
 #[derive(Component)]
 pub(in crate::game) struct SettingsToggleButton;
 #[derive(Component)]
-pub(super) struct Modal;
+pub(in crate::game) struct Modal;
 #[derive(Component)]
 pub(super) struct Page(pub Section);
 #[derive(Component)]
@@ -64,11 +67,8 @@ pub(super) struct SelectedMark(pub Choice);
 #[derive(SystemParam)]
 #[allow(clippy::type_complexity)]
 pub(in crate::game) struct SettingsUi<'w, 's> {
-    modal: Single<'w, 's, &'static mut Node, (With<Modal>, Without<Page>)>,
-    pages:
-        Query<'w, 's, (&'static Page, &'static mut Node), (Without<Modal>, Without<SelectedMark>)>,
-    markers:
-        Query<'w, 's, (&'static SelectedMark, &'static mut Node), (Without<Page>, Without<Modal>)>,
+    pages: Query<'w, 's, (&'static Page, &'static mut Node), Without<SelectedMark>>,
+    markers: Query<'w, 's, (&'static SelectedMark, &'static mut Node), Without<Page>>,
     scroll: Single<
         'w,
         's,
@@ -79,16 +79,6 @@ pub(in crate::game) struct SettingsUi<'w, 's> {
             &'static mut ScrollPosition,
         ),
         With<ScrollArea>,
-    >,
-    toggles: Query<
-        'w,
-        's,
-        (
-            &'static RelativeCursorPosition,
-            &'static InheritedVisibility,
-            &'static ComputedNode,
-        ),
-        With<SettingsToggleButton>,
     >,
     buttons: Query<
         'w,
@@ -145,34 +135,21 @@ pub(in crate::game) fn activate(settings: &mut SettingsState, choice: Choice) {
     settings.persist(previous);
 }
 
+/// Skipped while the modal is closed: its scroll area is then not in the tree
+/// (`lifecycle::sync`).
+#[allow(clippy::too_many_arguments)]
 pub(in crate::game) fn update(
     keys: Res<ButtonInput<KeyCode>>,
-    mouse: Res<ButtonInput<MouseButton>>,
     window: Single<&Window, With<PrimaryWindow>>,
     mut wheel: MessageReader<MouseWheel>,
     input: WorldInput,
     focus: Res<KeyboardFocus>,
-    mut settings: ResMut<SettingsState>,
+    settings: Res<SettingsState>,
     mut bag: ResMut<HunterBagState>,
     mut stable: ResMut<StableUiState>,
     mut views: SettingsUi,
 ) {
     let accepts_input = input.enabled() && window.focused;
-    if accepts_input {
-        handle_input(&keys, &mouse, &mut settings, &views);
-    }
-
-    let display = visible(settings.open);
-    views
-        .modal
-        .reborrow()
-        .map_unchanged(|node| &mut node.display)
-        .set_if_neq(display);
-    if !settings.open {
-        wheel.clear();
-        return;
-    }
-
     if bag.open {
         bag.open = false;
     }
@@ -263,41 +240,7 @@ fn focus_offset(
     overshoot * area.inverse_scale_factor()
 }
 
-fn handle_input(
-    keys: &ButtonInput<KeyCode>,
-    mouse: &ButtonInput<MouseButton>,
-    settings: &mut SettingsState,
-    views: &SettingsUi,
-) {
-    if keys.just_pressed(KeyCode::KeyO) {
-        settings.open = !settings.open;
-    }
-    if keys.any_just_pressed([KeyCode::Escape, KeyCode::KeyB, KeyCode::KeyG]) && settings.open {
-        settings.open = false;
-    }
-    if !mouse.just_pressed(MouseButton::Left) {
-        return;
-    }
-    if views
-        .toggles
-        .iter()
-        .any(|(cursor, visibility, node)| over(cursor, visibility, node))
-    {
-        settings.open = !settings.open;
-    } else if settings.open
-        && let Some((choice, ..)) =
-            views
-                .buttons
-                .iter()
-                .find(|(choice, cursor, visibility, node, ..)| {
-                    settings.section.accepts(**choice) && over(cursor, visibility, node)
-                })
-    {
-        activate(settings, *choice);
-    }
-}
-
-fn over(
+pub(super) fn over(
     cursor: &RelativeCursorPosition,
     visibility: &InheritedVisibility,
     node: &ComputedNode,
@@ -320,7 +263,7 @@ fn refresh(
         ),
         With<PointerChoice>,
     >,
-    markers: &mut Query<(&SelectedMark, &mut Node), (Without<Page>, Without<Modal>)>,
+    markers: &mut Query<(&SelectedMark, &mut Node), Without<Page>>,
     labels: &mut Query<(&Translated, &mut Text)>,
 ) {
     let locale = settings.active_locale();

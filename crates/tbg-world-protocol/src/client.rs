@@ -47,6 +47,17 @@ const RANCH: u8 = 0x13;
 const MOUNT_CUSTOMIZE: u8 = 0x14;
 /// ADR-0056 wire 1.28: inspect, wear, remove or dye the explorer's equipment.
 const OUTFIT: u8 = 0x15;
+/// ADR-0057 wire 1.29: Lawless Frontier world events, caravans, clans, chat, loot bags, parties.
+const WORLD_EVENT: u8 = 0x16;
+const CARAVAN: u8 = 0x17;
+const CLAN: u8 = 0x18;
+const CHAT: u8 = 0x19;
+const LOOT_BAG: u8 = 0x1a;
+const PARTY: u8 = 0x1b;
+/// ADR-0062 wire 1.30: hold a heading at a running pace.
+const SPRINT: u8 = 0x1c;
+/// ADR-0064 wire 1.32: inspect discovery grids or buy a region survey chart at Explorer City.
+const DISCOVERY: u8 = 0x1d;
 /// Largest weapon slot ID admitted on the wire before checking catalog membership.
 pub const MAX_WEAPON_ID: u8 = 15;
 /// The largest analog steering component (ADR-0024).
@@ -85,14 +96,14 @@ impl Hello {
     }
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Debug, Eq, PartialEq)]
 pub struct Intent {
     pub client_seq: u64,
     pub region_epoch: u64,
     pub kind: IntentKind,
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Debug, Eq, PartialEq)]
 pub enum IntentKind {
     Move {
         dir_x: i8,
@@ -104,6 +115,12 @@ pub enum IntentKind {
     },
     /// Hold any heading; the server moves one full step along the vector.
     Steer {
+        dir_x: i8,
+        dir_z: i8,
+    },
+    /// Hold any heading and ask to run it (ADR-0062). The authority decides whether the
+    /// body runs: the request carries no speed.
+    Sprint {
         dir_x: i8,
         dir_z: i8,
     },
@@ -182,6 +199,38 @@ pub enum IntentKind {
         revision: u64,
         action: crate::OutfitAction,
     },
+    /// ADR-0057: disputable world events inspect/interact/cancel.
+    WorldEvent {
+        action: crate::WorldEventAction,
+    },
+    /// ADR-0057: mount caravan cargo and regional transport contracts.
+    Caravan {
+        revision: u64,
+        action: crate::CaravanAction,
+    },
+    /// ADR-0057: clans, roles, invites, and bilateral alliances.
+    Clan {
+        revision: u64,
+        action: crate::ClanAction,
+    },
+    /// ADR-0057: Local (AOI), Clan, and Party text chat + block/report.
+    Chat {
+        action: crate::ChatAction,
+    },
+    /// ADR-0057: physical PvP death loot bags inspect and take.
+    LootBag {
+        action: crate::LootBagAction,
+    },
+    /// ADR-0057: expedition party management.
+    Party {
+        revision: u64,
+        action: crate::PartyAction,
+    },
+    /// ADR-0064: inspect map discovery or purchase a regional survey chart at Explorer City.
+    Discovery {
+        revision: u64,
+        action: crate::DiscoveryAction,
+    },
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
@@ -202,7 +251,7 @@ pub fn encode_client(message: &ClientMsg) -> Result<Vec<u8>, WireError> {
     let mut writer = Writer::new(opcode, MAX_CLIENT_FRAME);
     match message {
         ClientMsg::Hello(hello) => writer.append(hello)?,
-        ClientMsg::Intent(intent) => encode_intent(&mut writer, *intent)?,
+        ClientMsg::Intent(intent) => encode_intent(&mut writer, intent)?,
         ClientMsg::Resync(resync) => writer.append(resync)?,
         ClientMsg::Pong { nonce } => writer.append(nonce)?,
     }
@@ -250,28 +299,35 @@ impl Intent {
             return Err(WireError::Sequence);
         }
         require_nonzero(&[self.region_epoch])?;
-        match self.kind {
-            IntentKind::Vault { revision, action } => action.validate(revision),
-            IntentKind::MountGear { revision, action } => action.validate(revision),
-            IntentKind::Life { revision, action } => action.validate(revision),
-            IntentKind::Ranch { revision, action } => action.validate(revision),
-            IntentKind::SelectIndividual { instance_id } => (instance_id > 0
-                && instance_id <= i64::MAX as u64)
+        match &self.kind {
+            IntentKind::Vault { revision, action } => action.validate(*revision),
+            IntentKind::MountGear { revision, action } => action.validate(*revision),
+            IntentKind::Life { revision, action } => action.validate(*revision),
+            IntentKind::Ranch { revision, action } => action.validate(*revision),
+            IntentKind::SelectIndividual { instance_id } => (*instance_id > 0
+                && *instance_id <= i64::MAX as u64)
                 .then_some(())
                 .ok_or(WireError::InvalidOrdinal),
-            IntentKind::Outfit { revision, action } => action.validate(revision),
+            IntentKind::Outfit { revision, action } => action.validate(*revision),
+            IntentKind::WorldEvent { action } => action.validate(),
+            IntentKind::Caravan { revision, action } => action.validate(*revision),
+            IntentKind::Clan { revision, action } => action.validate(*revision),
+            IntentKind::Chat { action } => action.validate(),
+            IntentKind::LootBag { action } => action.validate(),
+            IntentKind::Party { revision, action } => action.validate(*revision),
+            IntentKind::Discovery { revision, action } => action.validate(*revision),
             IntentKind::Market {
                 revision,
                 prices,
                 action,
-            } => action.validate(revision, prices),
+            } => action.validate(*revision, *prices),
             IntentKind::Craft {
                 revision,
                 catalog,
                 action,
-            } => action.validate(revision, catalog),
+            } => action.validate(*revision, *catalog),
             IntentKind::Move { dir_x, dir_z } => {
-                if (-1..=1).contains(&dir_x) && (-1..=1).contains(&dir_z) {
+                if (-1..=1).contains(dir_x) && (-1..=1).contains(dir_z) {
                     Ok(())
                 } else {
                     Err(WireError::InvalidDirection)
@@ -284,10 +340,10 @@ impl Intent {
             | IntentKind::ShootTarget {
                 entity_id,
                 entity_generation,
-            } => require_nonzero(&[entity_id, entity_generation]),
-            IntentKind::Steer { dir_x, dir_z } => {
+            } => require_nonzero(&[*entity_id, *entity_generation]),
+            IntentKind::Steer { dir_x, dir_z } | IntentKind::Sprint { dir_x, dir_z } => {
                 let range = -STEER_LIMIT..=STEER_LIMIT;
-                if range.contains(&dir_x) && range.contains(&dir_z) {
+                if range.contains(dir_x) && range.contains(dir_z) {
                     Ok(())
                 } else {
                     Err(WireError::InvalidDirection)
@@ -301,25 +357,25 @@ impl Intent {
                 farmer,
                 operation,
                 revision,
-            } => ((1..=3).contains(&farmer) && operation <= 2 && revision <= i64::MAX as u64)
+            } => ((1..=3).contains(farmer) && *operation <= 2 && *revision <= i64::MAX as u64)
                 .then_some(())
                 .ok_or(WireError::InvalidOrdinal),
-            IntentKind::SelectAppearance { ordinal } => (ordinal <= 2)
+            IntentKind::SelectAppearance { ordinal } => (*ordinal <= 2)
                 .then_some(())
                 .ok_or(WireError::InvalidOrdinal),
             IntentKind::SelectWeapon { weapon_id } => {
-                if weapon_id <= MAX_WEAPON_ID {
+                if *weapon_id <= MAX_WEAPON_ID {
                     Ok(())
                 } else {
                     Err(WireError::InvalidOrdinal)
                 }
             }
-            IntentKind::ArmWeapon { slot } => (usize::from(slot) < crate::MAX_ARMED_WEAPONS
-                || slot == crate::UNARMED_SLOT)
+            IntentKind::ArmWeapon { slot } => (usize::from(*slot) < crate::MAX_ARMED_WEAPONS
+                || *slot == crate::UNARMED_SLOT)
                 .then_some(())
                 .ok_or(WireError::InvalidOrdinal),
             IntentKind::SelectMount { mount_ordinal } => {
-                if mount_ordinal > 0 {
+                if *mount_ordinal > 0 {
                     Ok(())
                 } else {
                     Err(WireError::InvalidOrdinal)
@@ -343,8 +399,8 @@ impl Resync {
     }
 }
 
-fn encode_intent(writer: &mut Writer, intent: Intent) -> Result<(), WireError> {
-    match intent.kind {
+fn encode_intent(writer: &mut Writer, intent: &Intent) -> Result<(), WireError> {
+    match &intent.kind {
         IntentKind::Craft {
             revision,
             catalog,
@@ -353,9 +409,9 @@ fn encode_intent(writer: &mut Writer, intent: Intent) -> Result<(), WireError> {
             intent.client_seq,
             intent.region_epoch,
             CRAFT,
-            revision,
-            catalog,
-            action,
+            *revision,
+            *catalog,
+            *action,
         )),
         IntentKind::Market {
             revision,
@@ -365,26 +421,37 @@ fn encode_intent(writer: &mut Writer, intent: Intent) -> Result<(), WireError> {
             intent.client_seq,
             intent.region_epoch,
             MARKET,
-            revision,
-            prices,
-            action,
+            *revision,
+            *prices,
+            *action,
         )),
         IntentKind::Vault { revision, action } => writer.append(&(
             intent.client_seq,
             intent.region_epoch,
             VAULT,
-            revision,
-            action,
+            *revision,
+            *action,
         )),
         IntentKind::Aim { target } => {
-            writer.append(&(intent.client_seq, intent.region_epoch, AIM, target))
+            writer.append(&(intent.client_seq, intent.region_epoch, AIM, *target))
         }
         IntentKind::Move { dir_x, dir_z } => {
-            writer.append(&(intent.client_seq, intent.region_epoch, MOVE, dir_x, dir_z))
+            writer.append(&(intent.client_seq, intent.region_epoch, MOVE, *dir_x, *dir_z))
         }
-        IntentKind::Steer { dir_x, dir_z } => {
-            writer.append(&(intent.client_seq, intent.region_epoch, STEER, dir_x, dir_z))
-        }
+        IntentKind::Steer { dir_x, dir_z } => writer.append(&(
+            intent.client_seq,
+            intent.region_epoch,
+            STEER,
+            *dir_x,
+            *dir_z,
+        )),
+        IntentKind::Sprint { dir_x, dir_z } => writer.append(&(
+            intent.client_seq,
+            intent.region_epoch,
+            SPRINT,
+            *dir_x,
+            *dir_z,
+        )),
         IntentKind::AttackTarget {
             entity_id,
             entity_generation,
@@ -392,8 +459,8 @@ fn encode_intent(writer: &mut Writer, intent: Intent) -> Result<(), WireError> {
             intent.client_seq,
             intent.region_epoch,
             ATTACK_TARGET,
-            entity_id,
-            entity_generation,
+            *entity_id,
+            *entity_generation,
         )),
         IntentKind::Dismount => writer.append(&(intent.client_seq, intent.region_epoch, DISMOUNT)),
         IntentKind::Mount => writer.append(&(intent.client_seq, intent.region_epoch, MOUNT)),
@@ -404,8 +471,8 @@ fn encode_intent(writer: &mut Writer, intent: Intent) -> Result<(), WireError> {
             intent.client_seq,
             intent.region_epoch,
             SHOOT_TARGET,
-            entity_id,
-            entity_generation,
+            *entity_id,
+            *entity_generation,
         )),
         IntentKind::Farm {
             farmer,
@@ -415,70 +482,100 @@ fn encode_intent(writer: &mut Writer, intent: Intent) -> Result<(), WireError> {
             intent.client_seq,
             intent.region_epoch,
             FARM,
-            farmer,
-            operation,
-            revision,
+            *farmer,
+            *operation,
+            *revision,
         )),
         IntentKind::SelectAppearance { ordinal } => writer.append(&(
             intent.client_seq,
             intent.region_epoch,
             SELECT_APPEARANCE,
-            ordinal,
+            *ordinal,
         )),
         IntentKind::SelectWeapon { weapon_id } => writer.append(&(
             intent.client_seq,
             intent.region_epoch,
             SELECT_WEAPON,
-            weapon_id,
+            *weapon_id,
         )),
         IntentKind::ArmWeapon { slot } => {
-            writer.append(&(intent.client_seq, intent.region_epoch, ARM_WEAPON, slot))
+            writer.append(&(intent.client_seq, intent.region_epoch, ARM_WEAPON, *slot))
         }
         IntentKind::SelectMount { mount_ordinal } => writer.append(&(
             intent.client_seq,
             intent.region_epoch,
             SELECT_MOUNT,
-            mount_ordinal,
+            *mount_ordinal,
         )),
         IntentKind::MountGear { revision, action } => writer.append(&(
             intent.client_seq,
             intent.region_epoch,
             MOUNT_GEAR,
-            revision,
-            action,
+            *revision,
+            *action,
         )),
         IntentKind::Life { revision, action } => writer.append(&(
             intent.client_seq,
             intent.region_epoch,
             LIFE,
-            revision,
-            action,
+            *revision,
+            *action,
         )),
         IntentKind::SelectIndividual { instance_id } => writer.append(&(
             intent.client_seq,
             intent.region_epoch,
             SELECT_INDIVIDUAL,
-            instance_id,
+            *instance_id,
         )),
         IntentKind::Ranch { revision, action } => writer.append(&(
             intent.client_seq,
             intent.region_epoch,
             RANCH,
-            revision,
-            action,
+            *revision,
+            *action,
         )),
         IntentKind::MountCustomize(customize) => writer.append(&(
             intent.client_seq,
             intent.region_epoch,
             MOUNT_CUSTOMIZE,
-            customize,
+            *customize,
         )),
         IntentKind::Outfit { revision, action } => writer.append(&(
             intent.client_seq,
             intent.region_epoch,
             OUTFIT,
-            revision,
-            action,
+            *revision,
+            *action,
+        )),
+        IntentKind::WorldEvent { action } => {
+            writer.append(&(intent.client_seq, intent.region_epoch, WORLD_EVENT, *action))
+        }
+        IntentKind::Caravan { revision, action } => {
+            writer.append(&(intent.client_seq, intent.region_epoch, CARAVAN, *revision))?;
+            action.encode(writer)
+        }
+        IntentKind::Clan { revision, action } => {
+            writer.append(&(intent.client_seq, intent.region_epoch, CLAN, *revision))?;
+            action.encode(writer)
+        }
+        IntentKind::Chat { action } => {
+            writer.append(&(intent.client_seq, intent.region_epoch, CHAT))?;
+            action.encode(writer)
+        }
+        IntentKind::LootBag { action } => {
+            writer.append(&(intent.client_seq, intent.region_epoch, LOOT_BAG))?;
+            action.encode(writer)
+        }
+        IntentKind::Party { revision, action } => {
+            writer.append(&(intent.client_seq, intent.region_epoch, PARTY, *revision))?;
+            action.encode(writer)
+        }
+        IntentKind::Discovery { revision, action } => writer.append(&(
+            intent.client_seq,
+            intent.region_epoch,
+            DISCOVERY,
+            *revision,
+            *action,
         )),
     }
 }
@@ -574,6 +671,38 @@ fn decode_intent(reader: &mut Reader<'_>) -> Result<Intent, WireError> {
         OUTFIT => {
             let (revision, action) = reader.take()?;
             IntentKind::Outfit { revision, action }
+        }
+        WORLD_EVENT => IntentKind::WorldEvent {
+            action: reader.take()?,
+        },
+        CARAVAN => {
+            let revision = reader.take()?;
+            let action = crate::CaravanAction::decode(reader)?;
+            IntentKind::Caravan { revision, action }
+        }
+        CLAN => {
+            let revision = reader.take()?;
+            let action = crate::ClanAction::decode(reader)?;
+            IntentKind::Clan { revision, action }
+        }
+        CHAT => IntentKind::Chat {
+            action: crate::ChatAction::decode(reader)?,
+        },
+        LOOT_BAG => IntentKind::LootBag {
+            action: crate::LootBagAction::decode(reader)?,
+        },
+        PARTY => {
+            let revision = reader.take()?;
+            let action = crate::PartyAction::decode(reader)?;
+            IntentKind::Party { revision, action }
+        }
+        SPRINT => {
+            let (dir_x, dir_z) = reader.take()?;
+            IntentKind::Sprint { dir_x, dir_z }
+        }
+        DISCOVERY => {
+            let (revision, action) = reader.take()?;
+            IntentKind::Discovery { revision, action }
         }
         _ => return Err(WireError::UnknownOpcode),
     };

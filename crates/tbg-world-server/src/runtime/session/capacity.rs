@@ -430,6 +430,9 @@ impl SessionState {
         let Ok(experience) = region.character_experience(recipient) else {
             return Projection::Failed;
         };
+        let Ok(stamina) = region.stamina_reading(recipient) else {
+            return Projection::Failed;
+        };
         self.snapshots.send_replace(Some(Arc::new(Snapshot {
             region_epoch: self.epoch.get(),
             view_seq,
@@ -438,6 +441,7 @@ impl SessionState {
             last_resolved_client_seq: self.last_resolved,
             self_attack_ready_tick: attack_ready_tick.get(),
             self_experience: experience,
+            self_stamina: stamina,
             rows,
         })));
         self.previous = view.iter().map(|entity| entity.handle).collect();

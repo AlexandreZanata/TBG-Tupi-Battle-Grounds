@@ -1,6 +1,6 @@
 //! Directional player crest, zone-aware peer markers, creatures and travel destination.
 
-use super::{MapScale, MapSketch, TacticalMap, icons::MapIcons, window_bounds};
+use super::{MapScale, MapSketch, TacticalMap, fog, icons::MapIcons, window_bounds};
 use crate::game::{
     GameCatalog, GameFrame, RenderEntity,
     bodies::Bodies,
@@ -10,7 +10,7 @@ use bevy::prelude::*;
 use tbg_world_core::{Position, content::DefinitionKind};
 use tbg_world_protocol::EntityLife;
 
-const ACTORS: usize = 48;
+const ACTORS: usize = 56;
 #[derive(Component)]
 pub(in crate::game) struct Mark {
     scale: MapScale,
@@ -62,7 +62,7 @@ fn actor(
             .region_id
             .and_then(|id| catalog.0.region_by_id(id))
             .is_some_and(|r| {
-                r.is_safe_zone(Position::new(e.x_cm.round() as i32, e.z_cm.round() as i32))
+                r.is_protected_zone(Position::new(e.x_cm.round() as i32, e.z_cm.round() as i32))
             });
         let protected = (safe && e.pvp_flags & 1 == 0) || e.pvp_flags & 2 != 0;
         let size = if !protected && e.pvp_flags & 1 != 0 {
@@ -130,15 +130,54 @@ pub(in crate::game) fn update(
         return;
     };
     let here = Some(id) == frame.region_id;
+    let fog = fog::FogView::from_frame(id, shown.bounds, frame.discovery.as_deref());
     actors.clear();
     actors.extend(
         frame
             .entities
             .iter()
             .filter(|e| here && e.life != EntityLife::Defeated)
-            .filter_map(|e| actor(e, &frame, &catalog, &bodies))
+            .filter_map(|e| {
+                let sym = actor(e, &frame, &catalog, &bodies)?;
+                // ADR-0064 (Proposed): live markers show only inside cells actually walked
+                // (even when a regional chart was purchased); local player is always visible.
+                (e.local || fog.is_walked(sym.at)).then_some(sym)
+            })
             .filter(|a| window.contains(a.at)),
     );
+    // ADR-0057 / ADR-0064: plot active/scheduled world events only where walked.
+    if let Some(events) = frame.world_events.as_deref() {
+        let shown_id = id.get() as u16;
+        for ev in &events.events {
+            if ev.region_id == shown_id && matches!(ev.state, 1 | 2) {
+                let at = Vec2::new(ev.x_cm as f32, ev.z_cm as f32) * 0.01;
+                if window.contains(at) && fog.is_walked(at) {
+                    actors.push(Symbol {
+                        at,
+                        key: "world_event_center",
+                        angle: 0.,
+                        size: 22.,
+                        priority: 8,
+                    });
+                }
+            }
+        }
+    }
+    // ADR-0057 / ADR-0064: plot physical PvP loot bags only where walked.
+    if here && let Some(bags) = frame.loot_bags.as_deref() {
+        for bag in &bags.bags {
+            let at = Vec2::new(bag.x_cm as f32, bag.z_cm as f32) * 0.01;
+            if window.contains(at) && fog.is_walked(at) {
+                actors.push(Symbol {
+                    at,
+                    key: "pvp",
+                    angle: 0.,
+                    size: 18.,
+                    priority: 7,
+                });
+            }
+        }
+    }
     actors.sort_by_key(|a| std::cmp::Reverse(a.priority));
     actors.truncate(ACTORS);
     let destination = orders

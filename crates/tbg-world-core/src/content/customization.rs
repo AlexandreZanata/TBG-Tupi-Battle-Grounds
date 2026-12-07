@@ -244,6 +244,8 @@ mod tests {
         assert!(custom.family("ankylosaurus-moss").is_some());
         assert!(custom.family("parasaurolophus").is_some());
         assert!(custom.family("triceratops").is_some());
+        assert!(custom.family("tyrannosaurus-mount").is_some());
+        assert!(custom.family("brontosaurus-mount").is_some());
         let ember = custom.skin_by_id("raptor_ember").unwrap();
         assert_eq!(ember.target, MountSkinTarget::Body);
         assert!(custom.skin_fits(ember, "starter-mount"));

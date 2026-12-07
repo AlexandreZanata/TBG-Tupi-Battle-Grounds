@@ -105,13 +105,20 @@ pub(super) fn cover_and_wall(b: &mut Builder<'_>) {
 }
 
 fn wall(b: &mut Builder<'_>) {
+    use tbg_world_core::content::RegionBiome;
+    let biome = b.region.biome();
     let gates = gates(b.region, b.layout.bounds);
     let outer = Rect::from_corners(
         b.layout.bounds.min - WALL_FAR_M,
         b.layout.bounds.max + WALL_FAR_M,
     );
     let perimeter = 2.0 * (b.layout.bounds.width() + b.layout.bounds.height());
-    let attempts = (perimeter * (WALL_FAR_M - WALL_NEAR_M) / 2.2) as usize;
+    let density = if biome == RegionBiome::Frontier {
+        2.2
+    } else {
+        4.6
+    };
+    let attempts = (perimeter * (WALL_FAR_M - WALL_NEAR_M) / density) as usize;
     for _ in 0..attempts {
         let at = b.random.within(outer);
         let outside = rect_distance(b.layout.bounds, at);
@@ -124,28 +131,61 @@ fn wall(b: &mut Builder<'_>) {
         }
         let roll = b.random.unit();
         let grove = crate::scenery::ground::fractal(at * 0.057);
-        let (kind, radius, scale) = if outside > 8.5 {
-            if roll < 0.72 {
-                (
-                    Kind::Tree,
-                    1.75,
-                    0.85 + b.random.unit() * 0.65 + grove * 0.30,
-                )
-            } else {
-                (Kind::Shrub, 0.80, 1.35 + b.random.unit() * 0.75)
+        let (kind, radius, scale) = match biome {
+            RegionBiome::Frontier => {
+                if outside > 8.5 {
+                    if roll < 0.72 {
+                        (
+                            Kind::Tree,
+                            1.75,
+                            0.85 + b.random.unit() * 0.65 + grove * 0.30,
+                        )
+                    } else {
+                        (Kind::Shrub, 0.80, 1.35 + b.random.unit() * 0.75)
+                    }
+                } else if roll < 0.34 + grove * 0.28 {
+                    (
+                        Kind::Tree,
+                        1.75,
+                        0.78 + b.random.unit() * 0.62 + grove * 0.30,
+                    )
+                } else if roll < 0.64 {
+                    (Kind::TreeFern, 0.78, 1.05 + b.random.unit() * 1.25)
+                } else if roll < 0.90 {
+                    (Kind::Shrub, 0.72, 1.10 + b.random.unit() * 0.65)
+                } else {
+                    (Kind::Rock, 0.85, 0.82 + b.random.unit() * 0.85)
+                }
             }
-        } else if roll < 0.34 + grove * 0.28 {
-            (
-                Kind::Tree,
-                1.75,
-                0.78 + b.random.unit() * 0.62 + grove * 0.30,
-            )
-        } else if roll < 0.64 {
-            (Kind::TreeFern, 0.78, 1.05 + b.random.unit() * 1.25)
-        } else if roll < 0.90 {
-            (Kind::Shrub, 0.72, 1.10 + b.random.unit() * 0.65)
-        } else {
-            (Kind::Rock, 0.85, 0.82 + b.random.unit() * 0.85)
+            RegionBiome::Scorched => {
+                if roll < 0.45 {
+                    (Kind::Strata, 1.50, 1.20 + b.random.unit() * 0.90)
+                } else if roll < 0.82 {
+                    (Kind::Rock, 1.05, 1.05 + b.random.unit() * 0.95)
+                } else if roll < 0.92 {
+                    (Kind::Fossil, 1.35, 0.95 + b.random.unit() * 0.45)
+                } else {
+                    (Kind::Log, 0.95, 0.95 + b.random.unit() * 0.40)
+                }
+            }
+            RegionBiome::SandDesert => {
+                if roll < 0.50 {
+                    (Kind::Strata, 1.65, 1.25 + b.random.unit() * 0.95)
+                } else if roll < 0.88 {
+                    (Kind::Rock, 1.10, 0.95 + b.random.unit() * 0.85)
+                } else {
+                    (Kind::Fossil, 1.40, 1.0 + b.random.unit() * 0.45)
+                }
+            }
+            RegionBiome::FrozenDesert => {
+                if roll < 0.45 {
+                    (Kind::Strata, 1.60, 1.30 + b.random.unit() * 0.95)
+                } else if roll < 0.85 {
+                    (Kind::Rock, 1.15, 1.05 + b.random.unit() * 0.90)
+                } else {
+                    (Kind::Fossil, 1.35, 0.95 + b.random.unit() * 0.40)
+                }
+            }
         };
         if b.solid_points
             .iter()
@@ -158,6 +198,9 @@ fn wall(b: &mut Builder<'_>) {
 }
 
 fn cover(b: &mut Builder<'_>) {
+    if b.region.biome() != tbg_world_core::content::RegionBiome::Frontier {
+        return;
+    }
     let bounds = b.layout.bounds;
     let area = bounds.width() * bounds.height();
     let mut plants = vec![

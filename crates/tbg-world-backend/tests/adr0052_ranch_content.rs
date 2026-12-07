@@ -59,7 +59,7 @@ fn refused(label: &str, edit: impl FnOnce(&mut serde_json::Value)) -> bool {
 #[test]
 fn adr0052_the_ranch_ships_owner_prices_and_a_fairly_valued_bundle() {
     let catalog = BackendCatalog::load_from_dir(&shipped()).unwrap();
-    assert_eq!(catalog.revision, 13);
+    assert_eq!(catalog.revision, 15);
     let ranch = &catalog.ranches["grand_ranch"];
     let open: Vec<(&str, i64)> = ranch
         .families

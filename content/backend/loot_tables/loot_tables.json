@@ -6,10 +6,20 @@
       "rolls": 1,
       "guaranteed": [],
       "entries": [
-        { "item_id": "capybara_pelt", "weight": 100, "min_qty": 1, "max_qty": 1 }
+        {
+          "item_id": "capybara_pelt",
+          "weight": 100,
+          "min_qty": 1,
+          "max_qty": 1
+        }
       ],
       "bonus": [
-        { "item_id": "raptor_ember_skin", "weight": 30, "min_qty": 1, "max_qty": 1 }
+        {
+          "item_id": "raptor_ember_skin",
+          "weight": 30,
+          "min_qty": 1,
+          "max_qty": 1
+        }
       ]
     },
     {
@@ -18,12 +28,32 @@
       "rolls": 1,
       "guaranteed": [],
       "entries": [
-        { "item_id": "capybara_pelt", "weight": 55, "min_qty": 1, "max_qty": 2 },
-        { "item_id": "animal_bone", "weight": 30, "min_qty": 1, "max_qty": 1 },
-        { "item_id": "healing_herb", "weight": 15, "min_qty": 1, "max_qty": 2 }
+        {
+          "item_id": "capybara_pelt",
+          "weight": 55,
+          "min_qty": 1,
+          "max_qty": 2
+        },
+        {
+          "item_id": "animal_bone",
+          "weight": 30,
+          "min_qty": 1,
+          "max_qty": 1
+        },
+        {
+          "item_id": "healing_herb",
+          "weight": 15,
+          "min_qty": 1,
+          "max_qty": 2
+        }
       ],
       "bonus": [
-        { "item_id": "raptor_moss_skin", "weight": 16, "min_qty": 1, "max_qty": 1 }
+        {
+          "item_id": "raptor_moss_skin",
+          "weight": 16,
+          "min_qty": 1,
+          "max_qty": 1
+        }
       ]
     },
     {
@@ -32,13 +62,38 @@
       "rolls": 1,
       "guaranteed": [],
       "entries": [
-        { "item_id": "toxodon_hide", "weight": 50, "min_qty": 1, "max_qty": 2 },
-        { "item_id": "animal_bone", "weight": 35, "min_qty": 1, "max_qty": 3 },
-        { "item_id": "rare_fossil", "weight": 15, "min_qty": 1, "max_qty": 1 }
+        {
+          "item_id": "toxodon_hide",
+          "weight": 50,
+          "min_qty": 1,
+          "max_qty": 2
+        },
+        {
+          "item_id": "animal_bone",
+          "weight": 35,
+          "min_qty": 1,
+          "max_qty": 3
+        },
+        {
+          "item_id": "rare_fossil",
+          "weight": 15,
+          "min_qty": 1,
+          "max_qty": 1
+        }
       ],
       "bonus": [
-        { "item_id": "raptor_ember_skin", "weight": 18, "min_qty": 1, "max_qty": 1 },
-        { "item_id": "raptor_saddle_sun_skin", "weight": 12, "min_qty": 1, "max_qty": 1 }
+        {
+          "item_id": "raptor_ember_skin",
+          "weight": 18,
+          "min_qty": 1,
+          "max_qty": 1
+        },
+        {
+          "item_id": "raptor_saddle_sun_skin",
+          "weight": 12,
+          "min_qty": 1,
+          "max_qty": 1
+        }
       ]
     },
     {
@@ -46,13 +101,38 @@
       "mode": "WeightedMulti",
       "rolls": 2,
       "guaranteed": [
-        { "item_id": "ancestral_relic", "weight": 100, "min_qty": 1, "max_qty": 1 }
+        {
+          "item_id": "ancestral_relic",
+          "weight": 100,
+          "min_qty": 1,
+          "max_qty": 1
+        }
       ],
       "entries": [
-        { "item_id": "toxodon_hide", "weight": 45, "min_qty": 2, "max_qty": 4 },
-        { "item_id": "rare_fossil", "weight": 35, "min_qty": 1, "max_qty": 2 },
-        { "item_id": "mosquete_cacador_alfa", "weight": 3, "min_qty": 1, "max_qty": 1 },
-        { "item_id": "frontier_armor", "weight": 17, "min_qty": 1, "max_qty": 1 }
+        {
+          "item_id": "toxodon_hide",
+          "weight": 45,
+          "min_qty": 2,
+          "max_qty": 4
+        },
+        {
+          "item_id": "rare_fossil",
+          "weight": 35,
+          "min_qty": 1,
+          "max_qty": 2
+        },
+        {
+          "item_id": "mosquete_cacador_alfa",
+          "weight": 3,
+          "min_qty": 1,
+          "max_qty": 1
+        },
+        {
+          "item_id": "frontier_armor",
+          "weight": 17,
+          "min_qty": 1,
+          "max_qty": 1
+        }
       ]
     },
     {
@@ -61,9 +141,24 @@
       "rolls": 1,
       "guaranteed": [],
       "entries": [
-        { "item_id": "wood", "weight": 80, "min_qty": 1, "max_qty": 3 },
-        { "item_id": "plant_fiber", "weight": 70, "min_qty": 1, "max_qty": 3 },
-        { "item_id": "rare_fossil", "weight": 10, "min_qty": 1, "max_qty": 1 }
+        {
+          "item_id": "wood",
+          "weight": 80,
+          "min_qty": 1,
+          "max_qty": 3
+        },
+        {
+          "item_id": "plant_fiber",
+          "weight": 70,
+          "min_qty": 1,
+          "max_qty": 3
+        },
+        {
+          "item_id": "rare_fossil",
+          "weight": 10,
+          "min_qty": 1,
+          "max_qty": 1
+        }
       ]
     },
     {
@@ -72,9 +167,24 @@
       "rolls": 1,
       "guaranteed": [],
       "entries": [
-        { "item_id": "terror_bird_feather", "weight": 55, "min_qty": 1, "max_qty": 2 },
-        { "item_id": "terror_bird_talon", "weight": 30, "min_qty": 1, "max_qty": 2 },
-        { "item_id": "animal_bone", "weight": 15, "min_qty": 1, "max_qty": 2 }
+        {
+          "item_id": "terror_bird_feather",
+          "weight": 55,
+          "min_qty": 1,
+          "max_qty": 2
+        },
+        {
+          "item_id": "terror_bird_talon",
+          "weight": 30,
+          "min_qty": 1,
+          "max_qty": 2
+        },
+        {
+          "item_id": "animal_bone",
+          "weight": 15,
+          "min_qty": 1,
+          "max_qty": 2
+        }
       ]
     },
     {
@@ -82,13 +192,38 @@
       "mode": "WeightedMulti",
       "rolls": 2,
       "guaranteed": [
-        { "item_id": "terror_bird_talon", "weight": 100, "min_qty": 1, "max_qty": 2 }
+        {
+          "item_id": "terror_bird_talon",
+          "weight": 100,
+          "min_qty": 1,
+          "max_qty": 2
+        }
       ],
       "entries": [
-        { "item_id": "terror_bird_feather", "weight": 50, "min_qty": 2, "max_qty": 4 },
-        { "item_id": "rare_fossil", "weight": 30, "min_qty": 1, "max_qty": 2 },
-        { "item_id": "arco_longo_ipe", "weight": 4, "min_qty": 1, "max_qty": 1 },
-        { "item_id": "carabina_explorador", "weight": 16, "min_qty": 1, "max_qty": 1 }
+        {
+          "item_id": "terror_bird_feather",
+          "weight": 50,
+          "min_qty": 2,
+          "max_qty": 4
+        },
+        {
+          "item_id": "rare_fossil",
+          "weight": 30,
+          "min_qty": 1,
+          "max_qty": 2
+        },
+        {
+          "item_id": "arco_longo_ipe",
+          "weight": 4,
+          "min_qty": 1,
+          "max_qty": 1
+        },
+        {
+          "item_id": "carabina_explorador",
+          "weight": 16,
+          "min_qty": 1,
+          "max_qty": 1
+        }
       ]
     },
     {
@@ -191,8 +326,18 @@
       "rolls": 1,
       "guaranteed": [],
       "entries": [
-        { "item_id": "dinosaur_hide", "weight": 50, "min_qty": 1, "max_qty": 1 },
-        { "item_id": "animal_bone", "weight": 50, "min_qty": 1, "max_qty": 1 }
+        {
+          "item_id": "dinosaur_hide",
+          "weight": 50,
+          "min_qty": 1,
+          "max_qty": 1
+        },
+        {
+          "item_id": "animal_bone",
+          "weight": 50,
+          "min_qty": 1,
+          "max_qty": 1
+        }
       ]
     },
     {
@@ -201,8 +346,18 @@
       "rolls": 1,
       "guaranteed": [],
       "entries": [
-        { "item_id": "osteoderm_fragment", "weight": 55, "min_qty": 1, "max_qty": 2 },
-        { "item_id": "animal_bone", "weight": 45, "min_qty": 1, "max_qty": 2 }
+        {
+          "item_id": "osteoderm_fragment",
+          "weight": 55,
+          "min_qty": 1,
+          "max_qty": 2
+        },
+        {
+          "item_id": "animal_bone",
+          "weight": 45,
+          "min_qty": 1,
+          "max_qty": 2
+        }
       ]
     },
     {
@@ -211,9 +366,24 @@
       "rolls": 1,
       "guaranteed": [],
       "entries": [
-        { "item_id": "theropod_feather", "weight": 55, "min_qty": 1, "max_qty": 2 },
-        { "item_id": "animal_bone", "weight": 30, "min_qty": 1, "max_qty": 1 },
-        { "item_id": "predator_tooth", "weight": 15, "min_qty": 1, "max_qty": 1 }
+        {
+          "item_id": "theropod_feather",
+          "weight": 55,
+          "min_qty": 1,
+          "max_qty": 2
+        },
+        {
+          "item_id": "animal_bone",
+          "weight": 30,
+          "min_qty": 1,
+          "max_qty": 1
+        },
+        {
+          "item_id": "predator_tooth",
+          "weight": 15,
+          "min_qty": 1,
+          "max_qty": 1
+        }
       ]
     },
     {
@@ -222,8 +392,18 @@
       "rolls": 1,
       "guaranteed": [],
       "entries": [
-        { "item_id": "dinosaur_hide", "weight": 60, "min_qty": 1, "max_qty": 2 },
-        { "item_id": "animal_bone", "weight": 40, "min_qty": 1, "max_qty": 2 }
+        {
+          "item_id": "dinosaur_hide",
+          "weight": 60,
+          "min_qty": 1,
+          "max_qty": 2
+        },
+        {
+          "item_id": "animal_bone",
+          "weight": 40,
+          "min_qty": 1,
+          "max_qty": 2
+        }
       ]
     },
     {
@@ -232,8 +412,18 @@
       "rolls": 1,
       "guaranteed": [],
       "entries": [
-        { "item_id": "shell_fragment", "weight": 65, "min_qty": 1, "max_qty": 2 },
-        { "item_id": "animal_bone", "weight": 35, "min_qty": 1, "max_qty": 2 }
+        {
+          "item_id": "shell_fragment",
+          "weight": 65,
+          "min_qty": 1,
+          "max_qty": 2
+        },
+        {
+          "item_id": "animal_bone",
+          "weight": 35,
+          "min_qty": 1,
+          "max_qty": 2
+        }
       ]
     },
     {
@@ -242,9 +432,24 @@
       "rolls": 1,
       "guaranteed": [],
       "entries": [
-        { "item_id": "dinosaur_hide", "weight": 45, "min_qty": 1, "max_qty": 2 },
-        { "item_id": "predator_tooth", "weight": 30, "min_qty": 1, "max_qty": 1 },
-        { "item_id": "animal_bone", "weight": 25, "min_qty": 1, "max_qty": 2 }
+        {
+          "item_id": "dinosaur_hide",
+          "weight": 45,
+          "min_qty": 1,
+          "max_qty": 2
+        },
+        {
+          "item_id": "predator_tooth",
+          "weight": 30,
+          "min_qty": 1,
+          "max_qty": 1
+        },
+        {
+          "item_id": "animal_bone",
+          "weight": 25,
+          "min_qty": 1,
+          "max_qty": 2
+        }
       ]
     },
     {
@@ -253,9 +458,24 @@
       "rolls": 1,
       "guaranteed": [],
       "entries": [
-        { "item_id": "theropod_feather", "weight": 40, "min_qty": 1, "max_qty": 3 },
-        { "item_id": "predator_tooth", "weight": 35, "min_qty": 1, "max_qty": 2 },
-        { "item_id": "animal_bone", "weight": 25, "min_qty": 1, "max_qty": 2 }
+        {
+          "item_id": "theropod_feather",
+          "weight": 40,
+          "min_qty": 1,
+          "max_qty": 3
+        },
+        {
+          "item_id": "predator_tooth",
+          "weight": 35,
+          "min_qty": 1,
+          "max_qty": 2
+        },
+        {
+          "item_id": "animal_bone",
+          "weight": 25,
+          "min_qty": 1,
+          "max_qty": 2
+        }
       ]
     },
     {
@@ -264,8 +484,18 @@
       "rolls": 1,
       "guaranteed": [],
       "entries": [
-        { "item_id": "osteoderm_fragment", "weight": 60, "min_qty": 2, "max_qty": 3 },
-        { "item_id": "animal_bone", "weight": 40, "min_qty": 1, "max_qty": 2 }
+        {
+          "item_id": "osteoderm_fragment",
+          "weight": 60,
+          "min_qty": 2,
+          "max_qty": 3
+        },
+        {
+          "item_id": "animal_bone",
+          "weight": 40,
+          "min_qty": 1,
+          "max_qty": 2
+        }
       ]
     },
     {
@@ -274,8 +504,18 @@
       "rolls": 1,
       "guaranteed": [],
       "entries": [
-        { "item_id": "dinosaur_hide", "weight": 65, "min_qty": 1, "max_qty": 3 },
-        { "item_id": "animal_bone", "weight": 35, "min_qty": 1, "max_qty": 2 }
+        {
+          "item_id": "dinosaur_hide",
+          "weight": 65,
+          "min_qty": 1,
+          "max_qty": 3
+        },
+        {
+          "item_id": "animal_bone",
+          "weight": 35,
+          "min_qty": 1,
+          "max_qty": 2
+        }
       ]
     },
     {
@@ -284,9 +524,24 @@
       "rolls": 2,
       "guaranteed": [],
       "entries": [
-        { "item_id": "predator_tooth", "weight": 40, "min_qty": 1, "max_qty": 2 },
-        { "item_id": "dinosaur_hide", "weight": 35, "min_qty": 2, "max_qty": 3 },
-        { "item_id": "animal_bone", "weight": 25, "min_qty": 1, "max_qty": 2 }
+        {
+          "item_id": "predator_tooth",
+          "weight": 40,
+          "min_qty": 1,
+          "max_qty": 2
+        },
+        {
+          "item_id": "dinosaur_hide",
+          "weight": 35,
+          "min_qty": 2,
+          "max_qty": 3
+        },
+        {
+          "item_id": "animal_bone",
+          "weight": 25,
+          "min_qty": 1,
+          "max_qty": 2
+        }
       ]
     },
     {
@@ -294,12 +549,111 @@
       "mode": "WeightedMulti",
       "rolls": 2,
       "guaranteed": [
-        { "item_id": "predator_tooth", "weight": 100, "min_qty": 2, "max_qty": 2 }
+        {
+          "item_id": "predator_tooth",
+          "weight": 100,
+          "min_qty": 2,
+          "max_qty": 2
+        }
       ],
       "entries": [
-        { "item_id": "dinosaur_hide", "weight": 40, "min_qty": 2, "max_qty": 4 },
-        { "item_id": "animal_bone", "weight": 40, "min_qty": 2, "max_qty": 3 },
-        { "item_id": "rare_fossil", "weight": 20, "min_qty": 1, "max_qty": 1 }
+        {
+          "item_id": "dinosaur_hide",
+          "weight": 40,
+          "min_qty": 2,
+          "max_qty": 4
+        },
+        {
+          "item_id": "animal_bone",
+          "weight": 40,
+          "min_qty": 2,
+          "max_qty": 3
+        },
+        {
+          "item_id": "rare_fossil",
+          "weight": 20,
+          "min_qty": 1,
+          "max_qty": 1
+        }
+      ]
+    },
+    {
+      "id": "bandit_raider_spoils",
+      "mode": "WeightedSingle",
+      "rolls": 1,
+      "guaranteed": [],
+      "entries": [
+        {
+          "item_id": "dinosaur_hide",
+          "weight": 55,
+          "min_qty": 1,
+          "max_qty": 2
+        },
+        {
+          "item_id": "animal_bone",
+          "weight": 45,
+          "min_qty": 1,
+          "max_qty": 2
+        }
+      ]
+    },
+    {
+      "id": "bandit_pillager_spoils",
+      "mode": "WeightedMulti",
+      "rolls": 2,
+      "guaranteed": [],
+      "entries": [
+        {
+          "item_id": "predator_tooth",
+          "weight": 40,
+          "min_qty": 1,
+          "max_qty": 2
+        },
+        {
+          "item_id": "dinosaur_hide",
+          "weight": 35,
+          "min_qty": 2,
+          "max_qty": 3
+        },
+        {
+          "item_id": "animal_bone",
+          "weight": 25,
+          "min_qty": 1,
+          "max_qty": 2
+        }
+      ]
+    },
+    {
+      "id": "bandit_alpha_spoils",
+      "mode": "WeightedMulti",
+      "rolls": 2,
+      "guaranteed": [
+        {
+          "item_id": "predator_tooth",
+          "weight": 100,
+          "min_qty": 2,
+          "max_qty": 2
+        }
+      ],
+      "entries": [
+        {
+          "item_id": "dinosaur_hide",
+          "weight": 45,
+          "min_qty": 2,
+          "max_qty": 4
+        },
+        {
+          "item_id": "animal_bone",
+          "weight": 35,
+          "min_qty": 2,
+          "max_qty": 3
+        },
+        {
+          "item_id": "rare_fossil",
+          "weight": 20,
+          "min_qty": 1,
+          "max_qty": 1
+        }
       ]
     }
   ]

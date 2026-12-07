@@ -46,6 +46,9 @@ pub(super) struct Equipped {
     /// ECO05: the body armor on `socket_saddle` and the public variant it shows.
     pub armor: Option<Entity>,
     pub armor_visual: u8,
+    /// ADR-0057: procedural mount commercial cargo packs attached to `socket_saddle`.
+    pub cargo: Option<Entity>,
+    pub cargo_tier: u8,
     /// ADR-0047: the recipe the seated human wears now.
     pub look: Option<tbg_world_core::CharacterAppearance>,
     /// ADR-0056: the pieces the seated human wears now.

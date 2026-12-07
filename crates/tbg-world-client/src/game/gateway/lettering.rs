@@ -13,8 +13,6 @@ use bevy::{
 };
 use tbg_world_core::RegionId;
 
-pub(super) const PLAQUE: Vec3 = Vec3::new(5.66, 1.39, 1.30);
-
 #[derive(Resource)]
 pub(super) struct Ink(Handle<StandardMaterial>);
 #[derive(Component)]
@@ -36,14 +34,19 @@ pub(super) fn prepare(
         ..default()
     })));
 }
-pub(super) fn spawn(commands: &mut Commands, parent: Entity, destination: RegionId) {
+pub(super) fn spawn(
+    commands: &mut Commands,
+    parent: Entity,
+    destination: RegionId,
+    plaque: [f32; 3],
+) {
     commands.spawn((
         Inscription {
             destination,
             locale: None,
         },
         Name::new("Painted passage destination"),
-        Transform::from_translation(PLAQUE + Vec3::Z * 0.012),
+        Transform::from_translation(Vec3::from_array(plaque) + Vec3::Z * 0.012),
         NotShadowCaster,
         ChildOf(parent),
     ));

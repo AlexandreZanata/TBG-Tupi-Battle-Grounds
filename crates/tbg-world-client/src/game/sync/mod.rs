@@ -6,12 +6,15 @@ mod budget;
 mod climate;
 mod climate_clock;
 mod contact;
+mod huntable;
 mod inbound;
 mod intents;
+mod lead;
 mod life;
 mod playback;
 mod prediction;
 mod remote;
+mod stats;
 mod types;
 
 #[cfg(test)]
@@ -28,6 +31,8 @@ pub(super) mod tests;
 pub(crate) use appearance_book::AppearanceBook;
 pub(crate) use attire_book::AttireBook;
 pub(super) use climate::ClimateFrame;
+pub(super) use huntable::huntable_life;
+pub(in crate::game) use stats::SyncStats;
 pub(super) use types::{
     ACTION_DISMOUNTING, ACTION_DUAL_ATTACK, ACTION_MOUNTING, ACTION_RELOAD, ACTION_SHOOT,
     decode_facing,
@@ -65,7 +70,19 @@ pub(super) struct ClientSync {
     resolved_by_view: u64,
     outstanding: VecDeque<u64>,
     pending_moves: VecDeque<PendingMove>,
-    last_sample_step: Option<u128>,
+    /// Local fixed prediction steps begun, and the one that last sampled movement.
+    step: u64,
+    last_sample_step: Option<u64>,
+    /// The direction and pace the authority held at the baseline: the newest retired sample.
+    held: (tbg_world_core::Direction, tbg_world_core::Pace),
+    /// ADR-0062: the carrying body's stamina as the newest view reported it (the wire's
+    /// reading), and as the replay leaves it at the newest local step with its pool size.
+    baseline_stamina: u16,
+    stamina: Option<(tbg_world_core::Stamina, u16)>,
+    /// The baseline's server tick, and whether the authority keeps the character in place.
+    baseline_tick: u64,
+    still: bool,
+    lead: lead::TickLead,
     motion: Option<LocalMotion>,
     /// Snapshot bodies the local prediction resolves contacts against (ADR-0044).
     contacts: contact::ContactField,
@@ -79,6 +96,7 @@ pub(super) struct ClientSync {
     outstanding_resync: Option<u64>,
     passage: Option<TransferNotice>,
     passage_notice_seq: u64,
+    arrival: Option<super::Arrival>,
     target: Option<EntityKey>,
     sent_aim: Option<EntityKey>,
     last_attack: Option<u64>,
@@ -123,6 +141,8 @@ pub(super) struct ClientSync {
     vault: Option<std::sync::Arc<tbg_world_protocol::VaultView>>,
     forage: Option<tbg_world_protocol::ForageView>,
     wallet: Option<(u64, u64)>,
+    /// ADR-0063: server-defined sRGB nameplate colors per standing delivered in `Welcome`.
+    nameplate_colors: Option<tbg_world_protocol::NameplatePalette>,
     reward: Option<RewardNotice>,
     experience: u32,
     stable: Vec<tbg_world_protocol::MountExperience>,
@@ -136,6 +156,18 @@ pub(super) struct ClientSync {
     last_outfit: Option<u64>,
     outfit_result: Option<tbg_world_protocol::ResultCode>,
     outfit: Option<std::sync::Arc<tbg_world_protocol::OutfitView>>,
+    stats: SyncStats,
+    /// ADR-0057: Lawless Frontier world events, caravans, clans, parties, loot bags, and chat.
+    world_events: Option<std::sync::Arc<tbg_world_protocol::WorldEventsView>>,
+    caravan: Option<std::sync::Arc<tbg_world_protocol::CaravanView>>,
+    clan: Option<std::sync::Arc<tbg_world_protocol::ClanView>>,
+    party: Option<std::sync::Arc<tbg_world_protocol::PartyView>>,
+    loot_bags: Option<std::sync::Arc<tbg_world_protocol::LootBagsView>>,
+    loot_bag_detail: Option<std::sync::Arc<tbg_world_protocol::LootBagDetail>>,
+    chat_log: VecDeque<tbg_world_protocol::ChatNotice>,
+    chat_seq: u64,
+    /// ADR-0064: authoritative map discovery state and regional chart offers.
+    discovery: Option<std::sync::Arc<tbg_world_protocol::DiscoveryView>>,
 }
 
 impl Default for ClientSync {
@@ -155,7 +187,17 @@ impl ClientSync {
             resolved_by_view: 0,
             outstanding: VecDeque::new(),
             pending_moves: VecDeque::new(),
+            step: 0,
             last_sample_step: None,
+            held: (
+                tbg_world_core::Direction::NEUTRAL,
+                tbg_world_core::Pace::Walk,
+            ),
+            baseline_stamina: 0,
+            stamina: None,
+            baseline_tick: 0,
+            still: false,
+            lead: lead::TickLead::default(),
             motion: None,
             contacts: contact::ContactField::default(),
             tracks: BTreeMap::new(),
@@ -168,6 +210,7 @@ impl ClientSync {
             outstanding_resync: None,
             passage: None,
             passage_notice_seq: 0,
+            arrival: None,
             target: None,
             sent_aim: None,
             last_attack: None,
@@ -201,6 +244,7 @@ impl ClientSync {
             vault: None,
             forage: None,
             wallet: None,
+            nameplate_colors: None,
             reward: None,
             experience: 0,
             stable: Vec::new(),
@@ -210,6 +254,16 @@ impl ClientSync {
             last_outfit: None,
             outfit_result: None,
             outfit: None,
+            stats: SyncStats::default(),
+            world_events: None,
+            caravan: None,
+            clan: None,
+            party: None,
+            loot_bags: None,
+            loot_bag_detail: None,
+            chat_log: VecDeque::new(),
+            chat_seq: 0,
+            discovery: None,
         }
     }
 
@@ -250,9 +304,11 @@ impl ClientSync {
         if matches!(self.status, ClientStatus::Closed(_)) {
             return Ok(());
         }
+        self.stats.messages += 1;
         match message {
             ServerMsg::Welcome(welcome) if matches!(self.status, ClientStatus::Connecting) => {
                 self.wallet = Some((welcome.wallet_balance, welcome.wallet_revision));
+                self.nameplate_colors = Some(welcome.nameplate_colors);
                 self.climate.enter_world(welcome.world_id);
                 self.status = ClientStatus::AwaitingRegion;
                 self.not_ready_since = Some(now);
@@ -418,6 +474,28 @@ impl ClientSync {
             // ADR-0056: the outfit follows the character, so a pushed view is kept across
             // regions; a request's answer replaces it.
             ServerMsg::Outfit(view) => self.outfit = Some(std::sync::Arc::new(view)),
+            ServerMsg::WorldEvents(view) => self.world_events = Some(std::sync::Arc::new(view)),
+            ServerMsg::Caravan(view) => self.caravan = Some(std::sync::Arc::new(view)),
+            ServerMsg::Clan(view) => self.clan = Some(std::sync::Arc::new(view)),
+            ServerMsg::Party(view) => self.party = Some(std::sync::Arc::new(view)),
+            ServerMsg::Discovery(view) => {
+                if let Some(balance) = view.wallet_balance {
+                    let rev = self.wallet.map_or(1, |(_, r)| r);
+                    self.wallet = Some((balance, rev));
+                }
+                self.discovery = Some(std::sync::Arc::new(view));
+            }
+            ServerMsg::LootBags(view) => self.loot_bags = Some(std::sync::Arc::new(view)),
+            ServerMsg::LootBagDetail(detail) => {
+                self.loot_bag_detail = Some(std::sync::Arc::new(detail));
+            }
+            ServerMsg::Chat(notice) => {
+                if self.chat_log.len() >= 60 {
+                    self.chat_log.pop_front();
+                }
+                self.chat_log.push_back(notice);
+                self.chat_seq = self.chat_seq.saturating_add(1);
+            }
             ServerMsg::ProtocolError(_) => self.close("Server rejected the connection"),
         }
         Ok(())
@@ -431,6 +509,44 @@ impl ClientSync {
     /// ADR-0056: what the explorers in view wear.
     pub(in crate::game) const fn attires(&self) -> &AttireBook {
         &self.attires
+    }
+
+    /// Counters for the opt-in frame timeline.
+    pub(in crate::game) const fn stats(&self) -> SyncStats {
+        self.stats
+    }
+
+    /// A fixed step wanted to steer and the client's own gates refused it.
+    pub(in crate::game) fn note_gated_move(&mut self) {
+        self.stats.moves_gated += 1;
+    }
+
+    /// Unacknowledged predicted moves, the remote playback rate, and the ticks the local
+    /// prediction runs ahead of its baseline.
+    pub(in crate::game) fn timeline_probe(&self) -> (usize, f32, i64) {
+        let signed = |value: u64| i64::try_from(value).unwrap_or(i64::MAX);
+        let ahead = self
+            .lead
+            .offset()
+            .map_or(signed(self.pending_moves.len() as u64), |offset| {
+                signed(self.step) + offset - signed(self.baseline_tick)
+            });
+        (
+            self.pending_moves.len(),
+            self.anchor.map_or(1.0, PlaybackClock::velocity_scale),
+            ahead,
+        )
+    }
+
+    /// The carrying body's stamina at the newest local step, when the catalog has running
+    /// (ADR-0062).
+    fn stamina_gauge(&self) -> Option<crate::game::StaminaGauge> {
+        let (stamina, max) = self.stamina?;
+        Some(crate::game::StaminaGauge {
+            left: stamina.left(max),
+            max,
+            winded: stamina.winded(),
+        })
     }
 
     pub(super) fn local_position(&self) -> Option<Position> {
@@ -528,7 +644,8 @@ impl ClientSync {
         let Some(target) = self.combat_row(key) else {
             return false;
         };
-        if target.life != EntityLife::Live || Some(key) == self.local_key() {
+        if !huntable_life(catalog, target.content_ref, target.life) || Some(key) == self.local_key()
+        {
             return false;
         }
         match catalog
@@ -544,8 +661,8 @@ impl ClientSync {
                 };
                 local.pvp_flags & 2 == 0
                     && target.pvp_flags & 2 == 0
-                    && !region.is_safe_zone(Position::new(local.x_cm, local.z_cm))
-                    && (!region.is_safe_zone(Position::new(target.x_cm, target.z_cm))
+                    && !region.is_protected_zone(Position::new(local.x_cm, local.z_cm))
+                    && (!region.is_protected_zone(Position::new(target.x_cm, target.z_cm))
                         || target.pvp_flags & 1 != 0)
             }
             _ => false,
@@ -563,7 +680,15 @@ impl ClientSync {
         }
     }
 
+    /// The frame at the end of the current fixed step; tests present whole steps.
+    #[cfg(test)]
     pub(super) fn frame(&self, now: Duration) -> GameFrame {
+        self.present(now, 1.0)
+    }
+
+    /// The frame `alpha` of the way through the current local fixed step. `now` drives the
+    /// remote playback clock and must be the same instant for the whole rendered frame.
+    pub(super) fn present(&self, now: Duration, alpha: f32) -> GameFrame {
         let region = self.view.region();
         let local_key = region.map(|begin| (begin.self_entity_id, begin.self_entity_generation));
         let sample_time = if matches!(self.status, ClientStatus::ResyncPending) {
@@ -582,7 +707,7 @@ impl ClientSync {
                     let motion = self.motion.as_ref()?;
                     let (pose, (draw_x_cm, draw_z_cm)) =
                         if matches!(self.status, ClientStatus::Active) {
-                            (motion.predicted, motion.shown(now))
+                            (motion.predicted, motion.shown(alpha, now))
                         } else {
                             let position = motion.baseline.position;
                             (
@@ -600,7 +725,7 @@ impl ClientSync {
                         z_cm: pose.position.z_cm as f32,
                         draw_x_cm,
                         draw_z_cm,
-                        travel: motion.travel_at(sample_time),
+                        travel: motion.travel_at(alpha),
                         facing_radians: pose.facing as u8 as f32 * FRAC_PI_4,
                         local: true,
                         hp: row.hp,
@@ -642,6 +767,7 @@ impl ClientSync {
                 && self.anchor.is_some_and(|clock| clock.starved(sample_time)),
             passage: self.passage,
             passage_notice_seq: self.passage_notice_seq,
+            arrival: self.arrival,
             target: self.target,
             attack_result: self.attack_result,
             attack_ready_tick: self.attack_ready_tick,
@@ -663,6 +789,7 @@ impl ClientSync {
             arsenal: self.arsenal.clone(),
             life: self.life.clone(),
             wanted: self.wanted.clone(),
+            nameplate_colors: self.nameplate_colors,
             inventory: self.forage.as_ref().map(|v| v.inventory.clone()),
             drops: self
                 .forage
@@ -672,8 +799,18 @@ impl ClientSync {
             wallet_balance: self.wallet.map(|wallet| wallet.0),
             reward: self.reward,
             experience: self.experience,
+            stamina: self.stamina_gauge(),
             mount_experience: self.stable.clone(),
             mount_individuals: self.individuals.clone(),
+            world_events: self.world_events.clone(),
+            caravan: self.caravan.clone(),
+            clan: self.clan.clone(),
+            party: self.party.clone(),
+            loot_bags: self.loot_bags.clone(),
+            loot_bag_detail: self.loot_bag_detail.clone(),
+            chat_log: self.chat_log.iter().cloned().collect(),
+            chat_seq: self.chat_seq,
+            discovery: self.discovery.clone(),
         }
     }
 

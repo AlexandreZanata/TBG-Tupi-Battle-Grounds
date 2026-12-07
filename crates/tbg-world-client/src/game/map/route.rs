@@ -37,6 +37,10 @@ pub(in crate::game) fn draw(
         MapScale::Mini
     };
     let active = usize::from(state.open);
+    // The atlas leaves the tree when the map closes, and its legs go with it.
+    for ids in &mut pool.0 {
+        ids.retain(|id| legs.contains(*id));
+    }
     let mut used = 0;
     let tint = Color::srgba(1.0, 0.79, 0.39, 0.9);
     if let Order::MoveTo(goal) = orders.order

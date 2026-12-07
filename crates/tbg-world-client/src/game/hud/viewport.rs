@@ -13,6 +13,39 @@ pub(in crate::game) enum HudDock {
     ModalCentre,
 }
 
+impl HudDock {
+    /// The transform that scales a panel by `scale` and keeps its pin in place. `resize`
+    /// writes it when the scale changes; a panel spawned later asks for it as it is built.
+    pub(in crate::game) fn transform(self, scale: f32) -> UiTransform {
+        // Dense dialogs keep their authored size on small windows and grow with the HUD.
+        let scale = match self {
+            Self::ModalTop | Self::ModalCentre => scale.max(1.),
+            _ => scale,
+        };
+        // Bevy scales around the centre. Move it by half of its growth to retain the pin.
+        let half = (scale - 1.) * 50.;
+        let (x, y) = match self {
+            Self::TopLeft => (half, half),
+            Self::TopRight => (-half, half),
+            Self::BottomLeft => (half, -half),
+            Self::ModalTop => (0., half),
+            Self::ModalCentre => (0., 0.),
+        };
+        UiTransform {
+            scale: Vec2::splat(scale),
+            translation: Val2::new(percent(x), percent(y)),
+            ..default()
+        }
+    }
+}
+
+/// The HUD scale for a window of this size.
+pub(in crate::game) fn scale(window: &Window) -> f32 {
+    (window.width() / 1500.)
+        .min(window.height() / 835.)
+        .clamp(0.85, 1.55)
+}
+
 #[derive(SystemParam)]
 pub(in crate::game) struct HudViewport<'w, 's> {
     windows: Query<'w, 's, &'static Window, With<PrimaryWindow>>,
@@ -25,33 +58,13 @@ impl HudViewport<'_, '_> {
         let Ok(window) = self.windows.single() else {
             return;
         };
-        let scale = (window.width() / 1500.)
-            .min(window.height() / 835.)
-            .clamp(0.85, 1.55);
+        let scale = scale(window);
         if *self.last_scale == scale {
             return;
         }
         *self.last_scale = scale;
         for (dock, mut transform) in &mut self.panels {
-            // Dense dialogs keep their authored size on small windows and grow with the HUD.
-            let scale = match dock {
-                HudDock::ModalTop | HudDock::ModalCentre => scale.max(1.),
-                _ => scale,
-            };
-            // Bevy scales around the centre. Move it by half of its growth to retain the pin.
-            let half = (scale - 1.) * 50.;
-            let (x, y) = match dock {
-                HudDock::TopLeft => (half, half),
-                HudDock::TopRight => (-half, half),
-                HudDock::BottomLeft => (half, -half),
-                HudDock::ModalTop => (0., half),
-                HudDock::ModalCentre => (0., 0.),
-            };
-            *transform = UiTransform {
-                scale: Vec2::splat(scale),
-                translation: Val2::new(percent(x), percent(y)),
-                ..default()
-            };
+            *transform = dock.transform(scale);
         }
     }
 }

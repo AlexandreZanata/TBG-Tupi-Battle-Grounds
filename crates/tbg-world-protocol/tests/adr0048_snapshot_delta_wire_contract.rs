@@ -10,7 +10,7 @@ use tbg_world_protocol::{
 };
 
 fn fixture(name: &str) -> Vec<u8> {
-    fixtures::section(include_str!("fixtures/v1_28.hex"), name)
+    fixtures::section(include_str!("fixtures/v1_32.hex"), name)
 }
 
 fn row(entity_id: u64, x_cm: i32) -> EntityRow {
@@ -44,6 +44,7 @@ fn view(view_seq: u64, tick: u64, moves: u64, rows: Vec<EntityRow>) -> Snapshot 
         last_resolved_client_seq: moves + 1,
         self_attack_ready_tick: 0,
         self_experience: 5,
+        self_stamina: 0,
         rows,
     }
 }
@@ -110,9 +111,9 @@ fn adr0048_a_delta_without_its_baseline_is_refused() {
 #[test]
 fn adr0048_a_flagged_field_must_change() {
     let mut moved = fixture("delta_moved");
-    // Entity 2's new facing, 0x02 at offset 22, rewritten as its old facing.
-    assert_eq!(moved[22], 0x02);
-    moved[22] = 0x00;
+    // Entity 2's new facing, 0x02 at offset 23 (shifted +1 by self_stamina in 1.30), rewritten as its old facing.
+    assert_eq!(moved[23], 0x02);
+    moved[23] = 0x00;
     let mut decoder = ServerDecoder::default();
     decoder.decode(&fixture("delta_baseline")).unwrap();
     assert_eq!(decoder.decode(&moved), Err(WireError::NonCanonical));

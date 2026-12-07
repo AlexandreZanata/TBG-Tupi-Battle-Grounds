@@ -4,8 +4,8 @@
   "files": [
     {
       "path": "items/items.json",
-      "bytes": 101124,
-      "sha256": "ecfa26219c9297ad0013fe706bc47573a324124f2dfd1df4899d8590c6435394"
+      "bytes": 103150,
+      "sha256": "6a5bca0822dfdcba19e968aa43aa7c93a1657b9e146d6702150ac5c9e61efb32"
     },
     {
       "path": "abilities/abilities.json",
@@ -14,18 +14,18 @@
     },
     {
       "path": "creatures/creatures.json",
-      "bytes": 9744,
-      "sha256": "235ab2e9a1ba69c8154cd0c285de174bd34501a2f336af408dfbfbc0a6e86a8e"
+      "bytes": 12293,
+      "sha256": "6d6b72b82851c1eaa5918cfd165b5e42d36b7277b13b96b43f093fdc7a1dd217"
     },
     {
       "path": "loot_tables/loot_tables.json",
-      "bytes": 9230,
-      "sha256": "46f76001cbbb69b602555f23e1c5c7fa504d932fb753eac5fcc02d46cd52863e"
+      "bytes": 13487,
+      "sha256": "1b78243c3f49c0fe70fb04afcd4dbbd5d4ac176035903b765095f097a8bc2316"
     },
     {
       "path": "shops/frontier_trader.json",
-      "bytes": 1264,
-      "sha256": "45d21549e3280c0671cdefe6918768acaa4e2681572026b9860043dfce7e5394"
+      "bytes": 1433,
+      "sha256": "143804cb74be2569495195dc40e1bb3237ff14fa02c0e11dcbd855d32d074eea"
     },
     {
       "path": "shops/resource_market.json",
@@ -69,8 +69,8 @@
     },
     {
       "path": "crafting_recipes/recipes.json",
-      "bytes": 80473,
-      "sha256": "1cd01a38ea7db43caa3ecaf18e21b495fa839f5e0b07290908f8bdd6cf560dbd"
+      "bytes": 85378,
+      "sha256": "75faeae73a98a4727a2bb549598a9e54293db56f76b53b55c08155ab5c8ee8fe"
     },
     {
       "path": "quests/starter_quests.json",
@@ -89,8 +89,8 @@
     },
     {
       "path": "progression/levels.json",
-      "bytes": 3942,
-      "sha256": "9d352b5000ce39767631063894958c8a3f1b09b8c06d2312c9695ebb0b0dffc8"
+      "bytes": 4363,
+      "sha256": "7ca3d034e25a1dfe6487622c5e14bba6ae8c04d2fd7cb18fd1f8e9b64219a5a9"
     },
     {
       "path": "world_bosses/ancestral_brontosaurus.json",
@@ -104,8 +104,8 @@
     },
     {
       "path": "mount_gear/rigs.json",
-      "bytes": 481,
-      "sha256": "ff213524b50f5bd799cd9ac7c97a159a5fecf846da2e602eb78c7c815a76737d"
+      "bytes": 585,
+      "sha256": "9e4ce127921229db1a4a112fd06ae396d277e39d0acadf566eada9147f863c09"
     },
     {
       "path": "ranch/grand_ranch.json",

@@ -23,11 +23,26 @@ pub(super) enum AnimLodTier {
 
 impl AnimLodTier {
     pub fn classify(local: bool, distance_m: f32) -> Self {
+        Self::classify_crowded(local, distance_m, 0)
+    }
+
+    /// Adaptive crowd Animation LOD: tightens full-rate `Near` and `Mid` thresholds when
+    /// dense crowds gather (e.g. contested world events or hub cities) so procedural IK
+    /// stays bounded without hiding any entity.
+    pub fn classify_crowded(local: bool, distance_m: f32, crowd_count: usize) -> Self {
         if local {
-            Self::Local
-        } else if distance_m <= 18.0 {
+            return Self::Local;
+        }
+        let (near_m, mid_m) = if crowd_count > 32 {
+            (8.0, 18.0)
+        } else if crowd_count > 16 {
+            (12.0, 24.0)
+        } else {
+            (18.0, 36.0)
+        };
+        if distance_m <= near_m {
             Self::Near
-        } else if distance_m <= 36.0 {
+        } else if distance_m <= mid_m {
             Self::Mid
         } else {
             Self::Far
@@ -167,6 +182,9 @@ pub(super) fn apply_secondary_motion(
     }
 
     for (bones, mut secondary) in &mut riders {
+        if !secondary.active || secondary.lod == AnimLodTier::Far {
+            continue;
+        }
         secondary.step(dt);
         if secondary.pitch.abs() + secondary.roll.abs() < 0.001 {
             continue;
@@ -253,5 +271,39 @@ mod tests {
         assert!(AnimLodTier::Mid.run_procedural(2));
         assert!(!AnimLodTier::Mid.run_procedural(1));
         assert!(!AnimLodTier::Far.run_procedural(2));
+    }
+
+    #[test]
+    fn on_foot_bipedal_inertia_banks_turns_and_leans_acceleration_without_synthetic_bob() {
+        let mut walker = SecondaryMotion {
+            active: true,
+            bob_gain: 0.0,
+            turn_lean_gain: 0.52,
+            response: 15.0,
+            motion: MountMotionState {
+                stride_phase: 0.125,
+                presented_speed: 1.4,
+                angular_velocity: 2.0,
+                acceleration: 1.8,
+                run_blend: 0.0,
+                moving_blend: 1.0,
+                mount_scale: 1.0,
+                support_bias: 0.0,
+            },
+            ..default()
+        };
+        for _ in 0..40 {
+            walker.step(1.0 / 60.0);
+        }
+        // Acceleration induces gentle bounded pitch inertia; turning induces smooth corner bank.
+        assert!(walker.pitch.abs() > 0.01 && walker.pitch.abs() < 0.08);
+        assert!(walker.roll.abs() > 0.01 && walker.roll.abs() < 0.08);
+        // Steady straight walking with bob_gain=0 produces zero synthetic stride bob (clip owns it).
+        walker.motion.acceleration = 0.0;
+        walker.motion.angular_velocity = 0.0;
+        for _ in 0..80 {
+            walker.step(1.0 / 60.0);
+        }
+        assert!(walker.pitch.abs() < 0.002 && walker.roll.abs() < 0.002);
     }
 }

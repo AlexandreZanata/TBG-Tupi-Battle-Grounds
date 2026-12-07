@@ -161,8 +161,10 @@ impl BackendCatalog {
             .map(|i| (canonical_id_key(&i.id), i))
             .collect();
 
-        // 2. Every world region species & elite must resolve to a backend creature in the same region.
+        // 2. Every world region species & elite must resolve to a backend creature whose home
+        // region actually hosts that species (multi-region species across ADR-0065/0066 allowed).
         let mut world_species_verified = 0usize;
+        let mut species_regions: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
         for (expected_id, bytes) in &region_entries {
             let doc: WorldRegionDoc = serde_json::from_slice(bytes).map_err(|e| {
                 BackendError::ContentValidation(format!("parse world region '{expected_id}': {e}"))
@@ -174,12 +176,26 @@ impl BackendCatalog {
                 )));
             }
             for sp in &doc.species {
-                verify_world_species(&creatures_by_key, &doc.id, &sp.id)?;
+                verify_world_species(&creatures_by_key, &mut species_regions, &doc.id, &sp.id)?;
                 world_species_verified += 1;
                 if let Some(elite) = &sp.elite {
-                    verify_world_species(&creatures_by_key, &doc.id, &elite.id)?;
+                    verify_world_species(
+                        &creatures_by_key,
+                        &mut species_regions,
+                        &doc.id,
+                        &elite.id,
+                    )?;
                     world_species_verified += 1;
                 }
+            }
+        }
+        for (key, regions) in &species_regions {
+            let creature = creatures_by_key[key];
+            if !regions.contains(&creature.region_id) {
+                return Err(BackendError::ContentValidation(format!(
+                    "backend creature '{}' is assigned to '{}', which does not host it (world regions: {:?})",
+                    creature.id, creature.region_id, regions
+                )));
             }
         }
 
@@ -259,20 +275,19 @@ impl BackendCatalog {
 
 fn verify_world_species(
     creatures_by_key: &BTreeMap<String, &super::CreatureDef>,
+    species_regions: &mut BTreeMap<String, BTreeSet<String>>,
     region_id: &str,
     species_id: &str,
 ) -> BackendResult<()> {
     let key = canonical_id_key(species_id);
-    let creature = creatures_by_key.get(&key).ok_or_else(|| {
-        BackendError::ContentValidation(format!(
-            "world species '{species_id}' in region '{region_id}' has no backend creature/loot entry (canonical key '{key}')"
-        ))
-    })?;
-    if creature.region_id != region_id {
+    if !creatures_by_key.contains_key(&key) {
         return Err(BackendError::ContentValidation(format!(
-            "world species '{species_id}' lives in region '{region_id}', but backend creature '{}' is assigned to '{}'",
-            creature.id, creature.region_id
+            "world species '{species_id}' in region '{region_id}' has no backend creature/loot entry (canonical key '{key}')"
         )));
     }
+    species_regions
+        .entry(key)
+        .or_default()
+        .insert(region_id.to_owned());
     Ok(())
 }

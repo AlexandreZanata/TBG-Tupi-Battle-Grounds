@@ -5,6 +5,10 @@ edition.workspace = true
 rust-version.workspace = true
 license-file.workspace = true
 
+[features]
+# Diagnostic builds only: per-system wall time from Bevy's trace spans (`system_trace`).
+system-trace = ["bevy_ecs/trace", "bevy_utils/debug"]
+
 [dependencies]
 tbg-world-core = { path = "../tbg-world-core" }
 tbg-world-protocol = { path = "../tbg-world-protocol" }
@@ -15,6 +19,11 @@ serde.workspace = true
 serde_json = "=1.0.154"
 # Pure-Rust OGG Vorbis audio decoder with zero native development dependencies.
 lewton = "=0.10.2"
+# Named only so the `system-trace` diagnostic feature can switch on their spans and system
+# names: the same crates Bevy already builds. They cannot be optional, because Bevy's derive
+# macros address `bevy_ecs` directly once the manifest lists it.
+bevy_ecs = { version = "=0.20.1", default-features = false }
+bevy_utils = { version = "=0.20.1", default-features = false }
 # Shared Bevy presentation. Explicit features keep audio, gamepads, KTX2 and
 # the embedded tonemapping LUTs out until a contract needs them (C022, ART-009).
 bevy = { version = "=0.20.1", default-features = false, features = [

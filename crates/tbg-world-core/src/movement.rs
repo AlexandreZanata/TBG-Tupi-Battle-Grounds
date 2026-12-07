@@ -136,6 +136,9 @@ impl Facing {
     }
 }
 
+/// The longest step a body may take in one tick.
+pub const MAX_STEP_CM: i32 = 100;
+
 #[derive(Clone, Copy, Debug, Eq, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct MoveProfile {
     step_cm: u32,
@@ -145,10 +148,11 @@ pub struct MoveProfile {
 impl MoveProfile {
     pub fn new(step_cm: i32, half_extent_cm: i32) -> Option<Self> {
         let step_cm = u32::try_from(step_cm).ok()?;
-        ((2..=100).contains(&step_cm) && (1..=200).contains(&half_extent_cm)).then_some(Self {
-            step_cm,
-            half_extent_cm,
-        })
+        ((2..=MAX_STEP_CM as u32).contains(&step_cm) && (1..=200).contains(&half_extent_cm))
+            .then_some(Self {
+                step_cm,
+                half_extent_cm,
+            })
     }
 
     pub const fn half_extent_cm(self) -> i32 {

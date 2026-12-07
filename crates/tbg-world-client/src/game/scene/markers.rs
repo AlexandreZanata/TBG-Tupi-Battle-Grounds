@@ -41,9 +41,11 @@ pub(in crate::game) fn highlight(
             });
             transform.rotation = Quat::from_rotation_y(target.facing_radians)
                 * Quat::from_rotation_x(-std::f32::consts::FRAC_PI_2);
-            *visibility = Visibility::Visible;
+            visibility.set_if_neq(Visibility::Visible);
         }
-        None => *visibility = Visibility::Hidden,
+        None => {
+            visibility.set_if_neq(Visibility::Hidden);
+        }
     }
 
     let (mut follow_tf, mut follow_vis) = follow_marker.into_inner();
@@ -56,8 +58,10 @@ pub(in crate::game) fn highlight(
     match follow_target {
         Some(peer) => {
             follow_tf.translation = position(peer) + Vec3::Y * 0.025;
-            *follow_vis = Visibility::Visible;
+            follow_vis.set_if_neq(Visibility::Visible);
         }
-        None => *follow_vis = Visibility::Hidden,
+        None => {
+            follow_vis.set_if_neq(Visibility::Hidden);
+        }
     }
 }

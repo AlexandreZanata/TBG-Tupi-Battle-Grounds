@@ -71,10 +71,16 @@ impl RegionState {
     }
 
     pub(super) fn evolve_characters(&mut self) {
-        let handles: Vec<_> = self.characters.values().copied().collect();
-        for handle in handles {
+        if self.characters.is_empty() {
+            return;
+        }
+        let mut handles = std::mem::take(&mut self.scratch_handles);
+        handles.clear();
+        handles.extend(self.characters.values().copied());
+        for &handle in &handles {
             self.evolve(handle);
         }
+        self.scratch_handles = handles;
     }
 
     fn evolve(&mut self, handle: EntityHandle) {

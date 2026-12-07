@@ -68,6 +68,20 @@
       "unlock_level": 9,
       "evolution_xp_thresholds": [0, 1000, 3200],
       "visual_asset_id": "ankylosaurus_ember"
+    },
+    {
+      "species_id": "tyrannosaurus_mount",
+      "name": "Tyrannosaurus Rex",
+      "unlock_level": 10,
+      "evolution_xp_thresholds": [0, 1400, 4200],
+      "visual_asset_id": "tyrannosaurus_mount"
+    },
+    {
+      "species_id": "brontosaurus_mount",
+      "name": "Brontosaurus",
+      "unlock_level": 10,
+      "evolution_xp_thresholds": [0, 1400, 4200],
+      "visual_asset_id": "brontosaurus_mount"
     }
   ],
   "levels": [

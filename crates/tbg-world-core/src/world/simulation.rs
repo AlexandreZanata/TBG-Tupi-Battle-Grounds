@@ -77,14 +77,26 @@ impl WorldState {
         result.map_err(|error| (error, reservation))
     }
 
+    /// Queue a held direction at a walking pace.
     pub fn enqueue_movement(
         &mut self,
         lease: ControlLease,
         client_seq: ClientSeq,
         direction: Direction,
     ) -> Result<IngressOrder, WorldError> {
+        self.enqueue_paced_movement(lease, client_seq, direction, crate::Pace::Walk)
+    }
+
+    /// ADR-0062: queue a held direction and the pace asked for it.
+    pub fn enqueue_paced_movement(
+        &mut self,
+        lease: ControlLease,
+        client_seq: ClientSeq,
+        direction: Direction,
+        pace: crate::Pace,
+    ) -> Result<IngressOrder, WorldError> {
         self.owning_region(lease.entity())?
-            .enqueue_movement(lease, client_seq, direction)
+            .enqueue_movement(lease, client_seq, direction, pace)
     }
 
     /// ADR-0027: queue a mount or dismount request in movement order.

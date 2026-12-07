@@ -2,15 +2,20 @@
 
 pub(crate) mod accounts;
 pub(crate) mod armory;
+pub(crate) mod caravan;
 mod checkpoint;
+pub(crate) mod clan;
 pub(crate) mod climate;
 mod config;
 pub(crate) mod customization;
+pub(crate) mod discovery;
 mod economy_report;
 pub use economy_report::report_window;
 pub(crate) mod farmers;
 pub(crate) mod ground;
 mod identity;
+#[cfg(test)]
+mod lawless_pg_test;
 pub(crate) mod life;
 pub(crate) mod market;
 #[cfg(test)]
@@ -21,11 +26,13 @@ pub(crate) mod ranch;
 mod reward;
 mod roster;
 mod schema;
+pub(crate) mod social;
 mod telemetry;
 mod transfer;
 pub(crate) mod vault;
 mod workers;
 pub(crate) mod workshop;
+pub(crate) mod world_events;
 
 use std::fmt;
 use std::sync::Arc;
@@ -55,8 +62,9 @@ use workers::{
     runtime_client,
 };
 
-const IDENTITY_QUEUE: usize = 16;
-const CHECKPOINT_QUEUE: usize = 48;
+const IDENTITY_QUEUE: usize = 64;
+const CHECKPOINT_QUEUE: usize = 128;
+const IDENTITY_WORKERS: usize = 4;
 pub(super) const OPERATION_DEADLINE: Duration = Duration::from_secs(3);
 const MAX_CREDENTIAL_LIFETIME_MICROS: i64 = 24 * 60 * 60 * 1_000_000;
 
@@ -173,7 +181,7 @@ impl CheckpointWriter {
 #[derive(Clone)]
 pub struct Database {
     identity: mpsc::Sender<Job<IdentityRequest>>,
-    identity_drivers: [watch::Receiver<bool>; 2],
+    identity_drivers: Vec<watch::Receiver<bool>>,
     checkpoints: Option<CheckpointWriter>,
     binding: Arc<CatalogBinding>,
     telemetry: Arc<Telemetry>,
@@ -213,12 +221,13 @@ impl Database {
     ) -> Result<Self, StorageError> {
         let binding = Arc::new(CatalogBinding::new(catalog)?);
         let telemetry = Arc::new(Telemetry::default());
-        let (exit_one, lost_one) = watch::channel(false);
-        let (exit_two, lost_two) = watch::channel(false);
-        let (auth_one, auth_two) = tokio::try_join!(
-            runtime_client(config, &binding, exit_one),
-            runtime_client(config, &binding, exit_two),
-        )?;
+        let mut auth_clients = Vec::with_capacity(IDENTITY_WORKERS);
+        let mut identity_drivers = Vec::with_capacity(IDENTITY_WORKERS);
+        for _ in 0..IDENTITY_WORKERS {
+            let (exit, lost) = watch::channel(false);
+            auth_clients.push(runtime_client(config, &binding, exit).await?);
+            identity_drivers.push(lost);
+        }
 
         let mut climate = None;
         let checkpoints = if authority {
@@ -256,8 +265,7 @@ impl Database {
 
         let (identity, identity_receiver) = mpsc::channel(IDENTITY_QUEUE);
         let identity_receiver = Arc::new(Mutex::new(identity_receiver));
-        let identity_drivers = [lost_one, lost_two];
-        for (client, lost) in [auth_one, auth_two].into_iter().zip(&identity_drivers) {
+        for (client, lost) in auth_clients.into_iter().zip(&identity_drivers) {
             tokio::spawn(identity_worker(
                 client,
                 Arc::clone(&binding),
@@ -566,6 +574,151 @@ impl Database {
     ) -> Result<Received<(u8, Vec<life::Bandit>)>, StorageError> {
         let (complete, result) = oneshot::channel();
         self.submit_identity(IdentityRequest::Wanted(page, complete))?;
+        Ok(result)
+    }
+
+    /// ADR-0057: list all active physical PvP loot bags across regions.
+    pub(crate) fn try_list_loot_bags(
+        &self,
+    ) -> Result<Received<std::collections::BTreeMap<i64, Vec<life::bags::ActiveBag>>>, StorageError>
+    {
+        let (complete, result) = oneshot::channel();
+        self.submit_identity(IdentityRequest::LootBagsList(complete))?;
+        Ok(result)
+    }
+
+    /// ADR-0057: inspect or take items from a physical PvP loot bag.
+    pub(crate) fn try_loot_bag(
+        &self,
+        request: life::bags::BagRequest,
+    ) -> Result<Received<life::bags::BagOutcome>, StorageError> {
+        let (complete, result) = oneshot::channel();
+        self.submit_identity(IdentityRequest::LootBag(request, complete))?;
+        Ok(result)
+    }
+
+    /// ADR-0057: deadline-driven disputable world events sync & schedule.
+    pub(crate) fn try_world_events_sync(
+        &self,
+        cfg: tbg_world_core::content::WorldEventConfig,
+        online_players: usize,
+        red_enabled: bool,
+        events_enabled: bool,
+    ) -> Result<Received<Vec<tbg_world_protocol::WorldEventRow>>, StorageError> {
+        let (complete, result) = oneshot::channel();
+        self.submit_identity(IdentityRequest::WorldEventsSync {
+            cfg,
+            online_players,
+            red_enabled,
+            events_enabled,
+            completion: complete,
+        })?;
+        Ok(result)
+    }
+
+    /// ADR-0057: complete a world event claim or vein collection atomically.
+    pub(crate) fn try_world_event_claim(
+        &self,
+        cfg: tbg_world_core::content::WorldEventConfig,
+        request: world_events::ClaimRequest,
+    ) -> Result<Received<world_events::ClaimOutcome>, StorageError> {
+        let (complete, result) = oneshot::channel();
+        self.submit_identity(IdentityRequest::WorldEventClaim(cfg, request, complete))?;
+        Ok(result)
+    }
+
+    /// ADR-0057: caravan cargo and regional transport contract operation.
+    pub(crate) fn try_caravan(
+        &self,
+        cfg: tbg_world_core::content::CaravanConfig,
+        request: caravan::CaravanRequest,
+    ) -> Result<Received<caravan::CaravanOutcome>, StorageError> {
+        let (complete, result) = oneshot::channel();
+        self.submit_identity(IdentityRequest::Caravan(cfg, request, complete))?;
+        Ok(result)
+    }
+
+    /// ADR-0057: deadline sweep expiring overdue transport contracts.
+    pub(crate) fn try_expire_contracts(&self) -> Result<Received<usize>, StorageError> {
+        let (complete, result) = oneshot::channel();
+        self.submit_identity(IdentityRequest::ExpireContracts(complete))?;
+        Ok(result)
+    }
+
+    /// ADR-0057: clan, role, invite, and bilateral alliance operation.
+    pub(crate) fn try_clan(
+        &self,
+        request: clan::ClanRequest,
+    ) -> Result<Received<clan::ClanOutcome>, StorageError> {
+        let (complete, result) = oneshot::channel();
+        self.submit_identity(IdentityRequest::Clan(request, complete))?;
+        Ok(result)
+    }
+
+    /// ADR-0057: party roster and invite operation.
+    pub(crate) fn try_party(
+        &self,
+        request: social::PartyRequest,
+    ) -> Result<Received<social::PartyOutcome>, StorageError> {
+        let (complete, result) = oneshot::channel();
+        self.submit_identity(IdentityRequest::Party(request, complete))?;
+        Ok(result)
+    }
+
+    /// ADR-0057: load social/chat/cargo metadata once on session admission.
+    pub(crate) fn try_load_social_meta(
+        &self,
+        who: i64,
+        active_mount: Option<u64>,
+        mount_capacity: u16,
+    ) -> Result<Received<social::SocialMeta>, StorageError> {
+        let (complete, result) = oneshot::channel();
+        self.submit_identity(IdentityRequest::SocialMeta {
+            who,
+            active_mount,
+            mount_capacity,
+            completion: complete,
+        })?;
+        Ok(result)
+    }
+
+    /// ADR-0057: block, unblock, or report a chat message.
+    pub(crate) fn try_chat_mod(
+        &self,
+        request: social::ChatModRequest,
+    ) -> Result<Received<social::ChatModOutcome>, StorageError> {
+        let (complete, result) = oneshot::channel();
+        self.submit_identity(IdentityRequest::ChatMod(request, complete))?;
+        Ok(result)
+    }
+
+    /// ADR-0064: load persisted map discovery bitsets and regional chart flags on admission.
+    pub(crate) fn try_discovery_load(
+        &self,
+        who: i64,
+    ) -> Result<Received<discovery::StoredDiscovery>, StorageError> {
+        let (complete, result) = oneshot::channel();
+        self.submit_identity(IdentityRequest::DiscoveryLoad(who, complete))?;
+        Ok(result)
+    }
+
+    /// ADR-0064: batch-flush dirty walked-cell discovery bitsets asynchronously.
+    pub(crate) fn try_discovery_flush(
+        &self,
+        batch: discovery::FlushBatch,
+    ) -> Result<Received<()>, StorageError> {
+        let (complete, result) = oneshot::channel();
+        self.submit_identity(IdentityRequest::DiscoveryFlush(batch, complete))?;
+        Ok(result)
+    }
+
+    /// ADR-0064: purchase a regional survey chart at Explorer City atomically (`C016`).
+    pub(crate) fn try_buy_chart(
+        &self,
+        request: discovery::BuyChartRequest,
+    ) -> Result<Received<discovery::BuyChartOutcome>, StorageError> {
+        let (complete, result) = oneshot::channel();
+        self.submit_identity(IdentityRequest::BuyChart(request, complete))?;
         Ok(result)
     }
 

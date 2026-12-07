@@ -37,7 +37,16 @@ pub const VERSION_MAJOR: u8 = 1;
 /// 1.28 adds the explorer's equipment view and request and public attire notices, wear
 /// recipes and services at the workshop, a 72-slot bag ceiling and 32 KiB server frames
 /// (ADR-0056).
-pub const VERSION_MINOR: u8 = 28;
+/// 1.29 adds Lawless Frontier world events, mount caravans and transport contracts,
+/// clans and bilateral alliances, parties, AOI/clan/party chat, physical PvP loot bags,
+/// and 2-bit visual cargo tier packed into `EntityRow.standing` bits 6..7 (ADR-0057).
+/// 1.30 adds the Sprint intention and the snapshot's own stamina reading (ADR-0062).
+/// 1.31 completes the five justice statuses in compact 5-bit `EntityRow.standing` codes,
+/// adds server-defined `Welcome.nameplate_colors`, expands `Record.reputation` to 0..=4,
+/// and lists Fugitives (`notoriety = 0`) on `WantedView` (ADR-0063).
+/// 1.32 adds authoritative map discovery (`0x1d Discovery` intent, `0xa4 Discovery` view)
+/// with per-region walked-cell bitsets and Explorer City regional survey charts (ADR-0064).
+pub const VERSION_MINOR: u8 = 32;
 pub const HEADER_LEN: usize = 8;
 pub const MAX_CLIENT_FRAME: usize = 512;
 pub const MAX_CONTROL_FRAME: usize = 1024;
@@ -174,6 +183,14 @@ pub(crate) fn envelope(bytes: &[u8], direction: Direction) -> Result<(u8, Reader
                 | crate::server::WANTED
                 | crate::server::PLAYER_IDENTITIES
                 | crate::server::OUTFIT
+                | crate::server::WORLD_EVENTS
+                | crate::server::CARAVAN
+                | crate::server::CLAN
+                | crate::server::CHAT
+                | crate::server::LOOT_BAGS
+                | crate::server::LOOT_BAG_DETAIL
+                | crate::server::PARTY
+                | crate::server::DISCOVERY
         )
         && bytes.len() > MAX_CONTROL_FRAME
     {
@@ -190,9 +207,9 @@ pub(crate) fn envelope(bytes: &[u8], direction: Direction) -> Result<(u8, Reader
 fn validate_opcode(opcode: u8, direction: Direction) -> Result<(), WireError> {
     match (direction, opcode) {
         (Direction::Client, crate::client::HELLO..=crate::client::PONG)
-        | (Direction::Server, crate::server::WELCOME..=crate::server::ATTIRE) => Ok(()),
+        | (Direction::Server, crate::server::WELCOME..=crate::server::DISCOVERY) => Ok(()),
         (_, crate::client::HELLO..=crate::client::PONG)
-        | (_, crate::server::WELCOME..=crate::server::ATTIRE) => Err(WireError::WrongDirection),
+        | (_, crate::server::WELCOME..=crate::server::DISCOVERY) => Err(WireError::WrongDirection),
         _ => Err(WireError::UnknownOpcode),
     }
 }

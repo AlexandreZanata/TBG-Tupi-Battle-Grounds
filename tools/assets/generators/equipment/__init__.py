@@ -6,7 +6,7 @@ import bmesh
 import bpy
 
 from generators import ankylosaurus_family, carnotaurus_family, herbivore_mount_family
-from generators import parasaurolophus_family, triceratops_family
+from generators import parasaurolophus_family, sauropod_colossal_family, theropod_colossal_family, triceratops_family
 from generators.sculpt import bake as baking
 
 from . import (alpha_musket, bags, barding, barding_texture, blunderbuss, carbine, crossbow, explorer_bow, saddle,
@@ -154,6 +154,50 @@ def build_parasaurolophus_saddle(recipe):
 def build_triceratops_saddle(recipe):
     """Triceratops saddle: a broad seat over the ceratopsian withers, behind the frill."""
     _build_mount_saddle(recipe, triceratops_family, "Triceratops saddle")
+
+
+def build_tyrannosaurus_saddle(recipe):
+    """Heavy American Old West apex saddle fitted to the 7.40 m Tyrannosaurus mount back."""
+    fitting = {
+        "width": theropod_colossal_family.SADDLE_BARREL_HALF_WIDTH_M + 0.032,
+        "stirrup_x": 0.610,
+        "tread_z": -0.530,
+        "seat_lift": 0.040,
+    }
+
+    def rex_mesh():
+        return saddle.mesh(
+            **fitting,
+            upper=theropod_colossal_family.SADDLE_BARREL_UPPER_M + 0.022,
+            lower=theropod_colossal_family.SADDLE_BARREL_LOWER_M,
+            girth_y=theropod_colossal_family.SADDLE_GIRTH_Y,
+        )
+
+    _build_rigid(rex_mesh, texture.paint, texture.SIZE,
+                 "tyrannosaurus_saddle", "Tyrannosaurus saddle", "Tyrannosaurus saddle", recipe,
+                 sockets=saddle.sockets(**fitting))
+
+
+def build_brontosaurus_saddle(recipe):
+    """Grand American Old West frontier saddle fitted to the broad 12.60 m Brontosaurus back."""
+    fitting = {
+        "width": sauropod_colossal_family.SADDLE_BARREL_HALF_WIDTH_M + 0.035,
+        "stirrup_x": 0.765,
+        "tread_z": -0.510,
+        "seat_lift": 0.055,
+    }
+
+    def bronto_mesh():
+        return saddle.mesh(
+            **fitting,
+            upper=sauropod_colossal_family.SADDLE_BARREL_UPPER_M + 0.022,
+            lower=sauropod_colossal_family.SADDLE_BARREL_LOWER_M,
+            girth_y=sauropod_colossal_family.SADDLE_GIRTH_Y,
+        )
+
+    _build_rigid(bronto_mesh, texture.paint, texture.SIZE,
+                 "brontosaurus_saddle", "Brontosaurus saddle", "Brontosaurus saddle", recipe,
+                 sockets=saddle.sockets(**fitting))
 
 
 def build_articulated(recipe, lod=0):

@@ -36,6 +36,9 @@ pub struct MountDefinition {
     /// Authored cosmetic mount families and per-individual skin definitions (ADR-0055).
     #[serde(default)]
     pub(in crate::content) customization: super::super::MountCustomizationCatalog,
+    /// Running and stamina tuning (ADR-0062); a catalog without it never runs.
+    #[serde(default)]
+    pub(in crate::content) running: Option<crate::RunRules>,
 }
 
 /// An additional playable dinosaur mount selectable at Casa da Montaria (ADR-0030).
@@ -210,6 +213,10 @@ impl MountDefinition {
     }
     pub fn rider(&self) -> &RiderDefinition {
         &self.rider
+    }
+    /// Running and stamina tuning (ADR-0062).
+    pub fn running(&self) -> Option<&crate::RunRules> {
+        self.running.as_ref()
     }
     pub fn weapon(&self) -> &WeaponDefinition {
         &self.weapon

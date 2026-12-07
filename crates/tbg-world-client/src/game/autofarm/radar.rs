@@ -4,10 +4,9 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use bevy::{prelude::*, ui::RelativeCursorPosition};
 use tbg_world_core::content::{Catalog, DefinitionKind};
-use tbg_world_protocol::EntityLife;
 
 use super::{AutoFarmState, MAX_SPECIES_CARDS, NearbySpecies, panel::AutoFarmPanel};
-use crate::game::{GameCatalog, GameFrame};
+use crate::game::{GameCatalog, GameFrame, sync::huntable_life};
 
 pub(super) const SPECIES_ICON_PATHS: [&str; 25] = [
     "ui/icons/species_capybara_juvenile.png",
@@ -63,6 +62,12 @@ pub(super) fn species_presentation(key: &str) -> (&'static str, usize) {
         "secernosaurus" => ("Secernosaurus", 22),
         "aucasaurus" => ("Aucasaurus", 23),
         "aucasaurus-alpha" => ("Alpha Aucasaurus", 24),
+        "bandit-raider" => ("Bandit Raider", 5),
+        "bandit-raider-alpha" => ("Alpha Raider", 24),
+        "bandit-pillager" => ("Bandit Pillager", 23),
+        "bandit-pillager-alpha" => ("Alpha Pillager", 24),
+        "bandit-marauder" => ("Bandit Marauder", 23),
+        "bandit-marauder-alpha" => ("Alpha Marauder", 24),
         _ => ("Creature", 5),
     }
 }
@@ -75,7 +80,8 @@ pub(in crate::game) fn scan_species(frame: &GameFrame, catalog: &Catalog) -> Vec
     let mut grouped: BTreeMap<&str, NearbySpecies> = BTreeMap::new();
 
     for entity in &frame.entities {
-        if entity.local || entity.life != EntityLife::Live {
+        // A passive herd fleeing home stays on the strip: it can still be hunted (ADR-0025).
+        if entity.local || !huntable_life(catalog, entity.content_ref, entity.life) {
             continue;
         }
         let Some(def) = catalog.definition_id(entity.content_ref) else {

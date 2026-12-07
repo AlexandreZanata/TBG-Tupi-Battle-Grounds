@@ -4,8 +4,9 @@
 use bevy::{ecs::system::SystemParam, prelude::*};
 
 use super::{
-    city::ServiceContext, farmers, hud, hunter_bag::HunterBagState, map::TacticalMap,
-    outfit::OutfitUi, roster::RosterState, settings::SettingsState, stable::StableUiState,
+    city::ServiceContext, farmers, hud, hunter_bag::HunterBagState, lawless_ui::LawlessUiState,
+    map::TacticalMap, outfit::OutfitUi, roster::RosterState, settings::SettingsState,
+    stable::StableUiState,
 };
 
 /// Every interface that takes the pointer from first-person play while open: the counters of
@@ -23,6 +24,7 @@ pub(in crate::game) struct Interfaces<'w> {
     trader: Res<'w, farmers::InteractionState>,
     help: Res<'w, hud::ControlsHelpOpen>,
     focus: Res<'w, hud::selector::KeyboardFocus>,
+    lawless: Res<'w, LawlessUiState>,
 }
 
 impl Interfaces<'_> {
@@ -37,6 +39,7 @@ impl Interfaces<'_> {
             || self.trader.open
             || self.help.0
             || self.focus.farm_menu()
+            || self.lawless.captures_input()
     }
 }
 

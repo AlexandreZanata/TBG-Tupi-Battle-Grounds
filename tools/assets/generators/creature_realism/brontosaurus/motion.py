@@ -295,7 +295,7 @@ def _record_and_bake(
     return baked_act
 
 
-def bake_all(arm, landmarks):
+def bake_all(arm, landmarks, mount_mode=False):
     """Author and bake all 18 `sauropod_colossal_v1` animations cleanly onto `arm`."""
     bones = landmarks["bones"]
     L = landmarks["params"]["L"]
@@ -817,6 +817,10 @@ def bake_all(arm, landmarks):
             )
 
     actions.append(_record_and_bake(arm, "Death", 105, pose_death, targets, loop=False))
+
+    if mount_mode:
+        actions.append(_record_and_bake(arm, "Attack", 36, pose_stomp, targets, loop=False))
+        actions.append(_record_and_bake(arm, "AttackLow", 42, pose_tail_sweep, targets, loop=False))
 
     common.strip_constraints_and_helpers(constraints, helpers)
     # Attach Idle as default active action on armature

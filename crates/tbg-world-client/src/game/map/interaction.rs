@@ -24,6 +24,7 @@ pub(in crate::game) struct WorldInput<'w> {
     city: Res<'w, crate::game::city::ServiceContext>,
     map: Res<'w, TacticalMap>,
     roster: Res<'w, crate::game::roster::RosterState>,
+    lawless: Res<'w, crate::game::lawless_ui::LawlessUiState>,
 }
 
 impl WorldInput<'_> {
@@ -33,6 +34,8 @@ impl WorldInput<'_> {
             && !self.map.captures_input()
             && !self.roster.open
             && !self.roster.consumed
+            && !self.lawless.captures_input()
+            && !self.lawless.consumed
     }
 }
 
@@ -97,6 +100,7 @@ impl HitSurfaces<'_, '_> {
 pub(in crate::game) struct MapPanels<'w> {
     city: Res<'w, crate::game::city::ServiceContext>,
     roster: Res<'w, crate::game::roster::RosterState>,
+    lawless: Res<'w, crate::game::lawless_ui::LawlessUiState>,
     bag: ResMut<'w, HunterBagState>,
     stable: ResMut<'w, StableUiState>,
     settings: ResMut<'w, SettingsState>,
@@ -157,12 +161,29 @@ pub(in crate::game) fn input(
     if interrupted {
         orders.cancel_travel();
     }
-    if !window.focused || panels.roster.open || panels.roster.consumed {
+    if !window.focused
+        || panels.roster.open
+        || panels.roster.consumed
+        || panels.lawless.captures_input()
+        || panels.lawless.consumed
+    {
         return;
     }
     let Some((home, local)) = frame.region_id.zip(sketch.as_deref()) else {
         return;
     };
+    // Diagnostic capture hook (opt-in via env): open tactical map on a requested region key.
+    #[cfg(not(target_arch = "wasm32"))]
+    if !state.open
+        && frame.discovery.is_some()
+        && let Ok(key) = std::env::var("TBG_PREVIEW_MAP_OPEN")
+        && !key.is_empty()
+    {
+        state.open = true;
+        if let Some(target_id) = catalog.0.region_id(key.trim()) {
+            state.show(target_id, home, &catalog.0, &mut images);
+        }
+    }
     if catalog.0.region_id(&local.region) != Some(home) {
         return;
     }
@@ -341,6 +362,9 @@ mod tests {
             region: region.key().into(),
             bounds: crate::game::world_layout::rect(region.bounds()),
             places: Vec::new(),
+            size: UVec2::ONE,
+            base_pixels: vec![0; 4],
+            fog_sig: None,
             art: None,
             handle: Handle::default(),
         };

@@ -35,6 +35,14 @@ impl InstanceSurfaces {
     }
 }
 
+/// The standard material a mesh shows whenever a temporary effect is not standing in for it.
+///
+/// An effect that swaps a mesh's `MeshMaterial3d<StandardMaterial>` for a variant of its own
+/// parks the handle here (ADR-0061). Surface styles and body dressing read and write the parked
+/// handle while it is there, so a style applied during the effect is the one the mesh returns to.
+#[derive(Component, Clone, Debug)]
+pub struct DisplacedSurface(pub Handle<StandardMaterial>);
+
 type VariantKey = (
     BevyAssetId<StandardMaterial>,
     Option<[u8; 3]>,
@@ -52,7 +60,10 @@ pub(in crate::assets) struct MaterialCache {
 #[allow(clippy::too_many_arguments)]
 pub(in crate::assets) fn apply(
     mut roots: Query<(Option<&SurfaceStyle>, &mut InstanceSurfaces)>,
-    mut meshes: Query<&mut MeshMaterial3d<StandardMaterial>>,
+    mut meshes: Query<(
+        Option<&mut MeshMaterial3d<StandardMaterial>>,
+        Option<&mut DisplacedSurface>,
+    )>,
     mut materials: ResMut<Assets<StandardMaterial>>,
     catalog: Res<AssetCatalog>,
     server: Res<AssetServer>,
@@ -90,8 +101,10 @@ pub(in crate::assets) fn apply(
             continue;
         }
         for (entity, handle) in planned.drain(..) {
-            if let Ok(mut destination) = meshes.get_mut(entity) {
-                destination.0 = handle;
+            match meshes.get_mut(entity) {
+                Ok((_, Some(mut parked))) => parked.0 = handle,
+                Ok((Some(mut shown), None)) => shown.0 = handle,
+                _ => {}
             }
         }
         surfaces.shown = style.cloned();

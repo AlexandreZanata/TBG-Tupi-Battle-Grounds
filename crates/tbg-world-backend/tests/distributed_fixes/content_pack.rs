@@ -51,6 +51,8 @@ fn catalog_includes_adr0028_besta_tupi_and_all_new_animals_mounts_and_weapons() 
         ("carabina_explorador", 1_650, BindPolicy::BindOnEquip),
         ("carnotaurus_saddle", 0, BindPolicy::BindOnEquip),
         ("ankylosaurus_saddle", 0, BindPolicy::BindOnEquip),
+        ("tyrannosaurus_saddle", 0, BindPolicy::BindOnEquip),
+        ("brontosaurus_saddle", 0, BindPolicy::BindOnEquip),
     ] {
         let def = catalog.items.get(id).expect(id);
         assert_eq!(def.visual_asset_id, id);
@@ -76,6 +78,8 @@ fn catalog_includes_adr0028_besta_tupi_and_all_new_animals_mounts_and_weapons() 
         "ankylosaurus_moss",
         "ankylosaurus_iron",
         "ankylosaurus_ember",
+        "tyrannosaurus_mount",
+        "brontosaurus_mount",
     ] {
         assert!(
             catalog

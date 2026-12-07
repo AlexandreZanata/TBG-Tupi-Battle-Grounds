@@ -74,6 +74,7 @@ pub(in crate::game) fn snapshot(
         last_resolved_client_seq: 0,
         self_attack_ready_tick: 0,
         self_experience: 0,
+        self_stamina: 0,
         rows: rows.to_vec(),
     }
 }
@@ -88,6 +89,7 @@ fn awaiting_baseline(catalog: &Catalog) -> ClientSync {
             character_id: 1,
             wallet_balance: 0,
             wallet_revision: 1,
+            nameplate_colors: tbg_world_core::Reputation::DEFAULT_NAMEPLATE_RGB,
         }),
         Duration::ZERO,
     )
@@ -107,10 +109,23 @@ pub(in crate::game) fn start(catalog: &Catalog, rows: &[EntityRow]) -> ClientSyn
     sync
 }
 
-fn send_movement(sync: &mut ClientSync, catalog: &Catalog, now: Duration) -> ClientMsg {
-    let message = sync.prepare_movement(1, 0, now).unwrap();
+/// One local fixed prediction step that samples a steering direction.
+fn steer(
+    sync: &mut ClientSync,
+    catalog: &Catalog,
+    direction: (i8, i8),
+    now: Duration,
+) -> ClientMsg {
+    sync.begin_step(catalog);
+    let message = sync
+        .prepare_movement(direction.0, direction.1, now)
+        .unwrap();
     sync.record_sent(catalog, &message, now).unwrap();
     message
+}
+
+fn send_movement(sync: &mut ClientSync, catalog: &Catalog, now: Duration) -> ClientMsg {
+    steer(sync, catalog, (1, 0), now)
 }
 
 fn x(sync: &ClientSync, id: u64, time: Duration) -> f32 {
@@ -217,7 +232,7 @@ fn c012_i01_attack_has_no_predicted_damage_and_departed_target_is_removed() {
     };
     let mut sync = start(&catalog, &[local, creature]);
     sync.select_target(&catalog, ms(50));
-    let attack = sync.prepare_attack(ms(50)).unwrap();
+    let attack = sync.prepare_attack(&catalog, ms(50)).unwrap();
     assert!(matches!(
         attack,
         ClientMsg::Intent(Intent {
@@ -243,7 +258,7 @@ fn c012_i01_attack_has_no_predicted_damage_and_departed_target_is_removed() {
     sync.receive(&catalog, ServerMsg::Snapshot(next), ms(200))
         .unwrap();
     assert!(sync.frame(ms(200)).target.is_none());
-    assert!(sync.prepare_attack(ms(200)).is_none());
+    assert!(sync.prepare_attack(&catalog, ms(200)).is_none());
 }
 
 #[test]
@@ -309,6 +324,7 @@ fn c017_i07_transfer_notice_keeps_authoritative_source_and_fences_local_predicti
     };
     sync.receive(&catalog, ServerMsg::TransferNotice(aborted), ms(110))
         .unwrap();
+    sync.begin_step(&catalog);
     assert!(sync.prepare_movement(1, 0, ms(120)).is_some());
     sync.receive(&catalog, begin(2), ms(130)).unwrap();
     sync.receive(&catalog, ServerMsg::TransferNotice(pending), ms(140))
@@ -384,7 +400,9 @@ fn c009_i04_i05_receipts_and_snapshot_watermarks_cover_different_work() {
     new.last_resolved_client_seq = 2;
     sync.receive(&catalog, ServerMsg::Snapshot(new), ms(175))
         .unwrap();
-    assert_eq!(x(&sync, 1, ms(175)), 120.0 + stride);
+    // The view retired the first sample two ticks after its step, so the third is due at
+    // tick 5: the authority holds east through tick 4 and applies it on tick 5 (C011-I02).
+    assert_eq!(x(&sync, 1, ms(175)), 120.0 + 2.0 * stride);
     assert_eq!(sync.pending_moves.len(), 1);
 
     sync.receive(&catalog, begin(2), ms(210)).unwrap();
@@ -566,9 +584,271 @@ fn c009_i05_reconciliation_can_move_the_visual_root_without_inventing_a_step() {
     sync.receive(&catalog, ServerMsg::Snapshot(correction), ms(100))
         .unwrap();
     let first = sync.frame(ms(100)).entities[0];
-    let last = sync.frame(ms(150)).entities[0];
     assert_eq!(before.draw_x_cm, first.draw_x_cm);
+    assert_eq!(first.x_cm, 85.0);
+    // The picture closes the difference without a jump and without overshooting.
+    let mut previous = first.draw_x_cm;
+    for now in (110..=340).step_by(10) {
+        let drawn = sync.frame(ms(now)).entities[0].draw_x_cm;
+        assert!(drawn >= previous && drawn <= 85.0, "{drawn} at {now} ms");
+        assert!(
+            drawn - previous < 12.0,
+            "{drawn} after {previous} at {now} ms"
+        );
+        previous = drawn;
+    }
+    // A step that samples nothing adds no stride.
+    sync.begin_step(&catalog);
+    let last = sync.frame(ms(350)).entities[0];
     assert_eq!(last.draw_x_cm, 85.0);
     assert_eq!(last.travel.distance_m, before.travel.distance_m);
     assert_eq!(last.travel.velocity_mps, bevy::prelude::Vec2::ZERO);
+}
+
+/// The authority's rule (C011-I02): hold the newest applied direction, one step per tick.
+/// `applied` is the last sample each two-tick view reports, bunched or late at will.
+fn walk_east(sync: &mut ClientSync, catalog: &Catalog, applied: &[u64]) -> f32 {
+    let stride = catalog.mount().step_cm() as f32;
+    for (view, &last_applied) in applied.iter().enumerate() {
+        let tick = (view as u64 + 1) * 2;
+        for step in tick - 1..=tick {
+            send_movement(sync, catalog, ms(step * 50));
+            assert_eq!(
+                x(sync, 1, ms(step * 50)),
+                stride * step as f32,
+                "step {step}"
+            );
+        }
+        // The first sample applies on tick 3: the authority has walked `tick - 2` strides.
+        let walked = stride as i32 * (tick as i32 - 2).max(0);
+        let mut view = snapshot(1, tick, tick, &[row(1, 1, walked)]);
+        view.last_applied_move_seq = last_applied;
+        view.last_resolved_client_seq = last_applied;
+        sync.receive(catalog, ServerMsg::Snapshot(view), ms(tick * 50 + 5))
+            .unwrap();
+        assert_eq!(
+            x(sync, 1, ms(tick * 50 + 5)),
+            stride * tick as f32,
+            "view of tick {tick}"
+        );
+    }
+    stride
+}
+
+#[test]
+fn c009_i04_c011_i02_bunched_and_late_intents_never_move_the_prediction() {
+    let catalog = fixture_catalog();
+    let mut sync = start(&catalog, &[row(1, 1, 0)]);
+    // On time, one late, three bunched, on time, two late, caught up.
+    walk_east(&mut sync, &catalog, &[0, 2, 3, 7, 8, 9, 12, 14]);
+    assert_eq!(sync.stats().corrections, 0);
+}
+
+#[test]
+fn c009_i04_a_stop_shows_at_once_and_holds_while_the_authority_catches_up() {
+    let catalog = fixture_catalog();
+    let mut sync = start(&catalog, &[row(1, 1, 0)]);
+    let stride = walk_east(&mut sync, &catalog, &[0, 2, 4, 6]);
+    let stopped = stride * 8.0;
+    // Steps 9 and 10 sample neutral; the authority still walks ticks 9 and 10.
+    for step in 9..=10 {
+        steer(&mut sync, &catalog, (0, 0), ms(step * 50));
+        assert_eq!(x(&sync, 1, ms(step * 50)), stopped);
+    }
+    let mut view = snapshot(1, 10, 10, &[row(1, 1, stopped as i32)]);
+    view.last_applied_move_seq = 8;
+    view.last_resolved_client_seq = 8;
+    sync.receive(&catalog, ServerMsg::Snapshot(view), ms(505))
+        .unwrap();
+    assert_eq!(x(&sync, 1, ms(505)), stopped);
+    assert_eq!(sync.stats().corrections, 0);
+}
+
+#[test]
+fn c009_i04_the_picture_crosses_one_stride_evenly_within_a_fixed_step() {
+    let catalog = fixture_catalog();
+    let mut sync = start(&catalog, &[row(1, 1, 0)]);
+    let stride = walk_east(&mut sync, &catalog, &[0, 2]);
+    let drawn = |alpha: f32| sync.present(ms(210), alpha).entities[0];
+    assert_eq!(drawn(0.0).draw_x_cm, stride * 3.0);
+    assert_eq!(drawn(0.5).draw_x_cm, stride * 3.5);
+    assert_eq!(drawn(1.0).draw_x_cm, stride * 4.0);
+    // Stride distance follows the same fraction, at a constant speed.
+    let (half, whole) = (drawn(0.5).travel, drawn(1.0).travel);
+    assert!((whole.distance_m - half.distance_m - f64::from(stride) * 0.005).abs() < 1e-6);
+    assert_eq!(half.velocity_mps, whole.velocity_mps);
+    assert!(half.velocity_mps.x > 0.0);
+}
+
+#[test]
+fn adr0027_c009_i04_a_climbing_character_is_not_predicted_forward() {
+    let catalog = fixture_catalog();
+    let mut sync = start(&catalog, &[row(1, 1, 0)]);
+    let stride = walk_east(&mut sync, &catalog, &[0, 2]);
+    // The authority does not integrate a body that is climbing down, whatever it holds.
+    let climbing = EntityRow {
+        action: ACTION_DISMOUNTING,
+        ..row(1, 1, (stride * 2.0) as i32)
+    };
+    let mut view = snapshot(1, 6, 6, &[climbing]);
+    view.last_applied_move_seq = 4;
+    view.last_resolved_client_seq = 4;
+    sync.receive(&catalog, ServerMsg::Snapshot(view), ms(305))
+        .unwrap();
+    assert_eq!(x(&sync, 1, ms(305)), stride * 2.0);
+    sync.begin_step(&catalog);
+    assert_eq!(x(&sync, 1, ms(350)), stride * 2.0);
+}
+
+#[test]
+fn adr0062_c011_i09_c009_i04_sprint_prediction_matches_authority_across_exhaustion_and_recovery() {
+    let catalog = fixture_catalog();
+    let rules = *catalog
+        .mount()
+        .running()
+        .expect("shipped catalog defines running rules");
+    let walk_step = catalog.mount().step_cm();
+    let run_step = rules.run_step_cm(tbg_world_core::Runner::Mount, walk_step);
+    assert!(run_step > walk_step);
+
+    // Start far west on an open eastbound line in Explorer City, or simply test near zero
+    // where walking east 100+ ticks stays clear — let's use the exact authority movement math!
+    let mut auth_stamina = tbg_world_core::Stamina::default();
+    let mut auth_x: i32 = -2000;
+    let mut sync = awaiting_baseline(&catalog);
+    let mut first = snapshot(1, 1, 0, &[row(1, 1, auth_x)]);
+    first.self_stamina = auth_stamina.to_wire(rules.stamina_max);
+    sync.receive(&catalog, ServerMsg::Snapshot(first), Duration::ZERO)
+        .unwrap();
+
+    // Establish 0-tick lead by stepping and applying a 1-tick walk east.
+    sync.begin_step(&catalog);
+    let m1 = sync
+        .prepare_paced_movement(1, 0, tbg_world_core::Pace::Run, ms(50))
+        .unwrap();
+    assert!(matches!(
+        m1,
+        ClientMsg::Intent(Intent {
+            kind: IntentKind::Sprint { dir_x: 1, dir_z: 0 },
+            ..
+        })
+    ));
+    sync.record_sent(&catalog, &m1, ms(50)).unwrap();
+
+    // Advance authority and client together for 400 ticks while holding Run, alternating
+    // east/west every 40 ticks so the mount stays in open walkable space while crossing
+    // exhaustion (tick 250) and winded recovery (tick 375).
+    let mut dir_x: i8 = 1;
+    let mut held_dir = tbg_world_core::Direction::steer(1, 0).unwrap();
+    let mut seq = 1u64;
+    let mut saw_winded = false;
+    let mut saw_recovered = false;
+    for tick in 1..=400u64 {
+        if tick > 1 {
+            if tick % 40 == 1 {
+                dir_x = -dir_x;
+            }
+            held_dir = tbg_world_core::Direction::steer(dir_x, 0).unwrap();
+            sync.begin_step(&catalog);
+            let msg = sync
+                .prepare_paced_movement(dir_x, 0, tbg_world_core::Pace::Run, ms(tick * 50))
+                .unwrap();
+            sync.record_sent(&catalog, &msg, ms(tick * 50)).unwrap();
+            seq += 1;
+        }
+        // Authority step for this tick using the exact same shared RunRules.
+        let ran = rules.carry(
+            tbg_world_core::Runner::Mount,
+            &mut auth_stamina,
+            true,
+            tbg_world_core::Pace::Run,
+        );
+        let step_cm = if ran { run_step } else { walk_step };
+        auth_x += i32::from(held_dir.components().0.signum()) * step_cm;
+        if auth_stamina.winded() {
+            saw_winded = true;
+        } else if saw_winded {
+            saw_recovered = true;
+        }
+
+        // Verify predicted position and predicted stamina gauge BEFORE snapshot arrives!
+        let frame = sync.frame(ms(tick * 50));
+        let local = frame.entities.iter().find(|e| e.local).unwrap();
+        assert_eq!(
+            local.x_cm, auth_x as f32,
+            "predicted x mismatch at tick {tick}"
+        );
+        let gauge = frame.stamina.expect("stamina gauge present");
+        assert_eq!(
+            (gauge.left, gauge.max, gauge.winded),
+            (
+                auth_stamina.left(rules.stamina_max),
+                rules.stamina_max,
+                auth_stamina.winded()
+            ),
+            "predicted stamina mismatch at tick {tick}"
+        );
+
+        // Deliver server snapshot every 2 ticks.
+        if tick % 2 == 0 {
+            let mut view = snapshot(1, tick + 1, tick, &[row(1, 1, auth_x)]);
+            view.last_applied_move_seq = seq;
+            view.last_resolved_client_seq = seq;
+            view.self_stamina = auth_stamina.to_wire(rules.stamina_max);
+            sync.receive(&catalog, ServerMsg::Snapshot(view), ms(tick * 50 + 5))
+                .unwrap();
+        }
+    }
+    assert!(saw_winded, "mount must exhaust stamina during 400-tick run");
+    assert!(saw_recovered, "mount must recover from winded state");
+    assert_eq!(
+        sync.stats().corrections,
+        0,
+        "client prediction must match authority across run, exhaustion, and recovery with zero corrections"
+    );
+}
+
+#[test]
+fn adr0062_c011_i09_dismount_snapshot_switches_runner_prediction_immediately() {
+    let catalog = fixture_catalog();
+    let rules = *catalog.mount().running().unwrap();
+    let rider_ref = catalog
+        .content_ref(tbg_world_core::content::ContentId {
+            kind: DefinitionKind::Rider,
+            key: catalog.mount().rider().key(),
+        })
+        .unwrap();
+    let mut sync = awaiting_baseline(&catalog);
+    let mut mounted = snapshot(1, 1, 0, &[row(1, 1, 0)]);
+    mounted.self_stamina = 600; // Mount partially drained.
+    sync.receive(&catalog, ServerMsg::Snapshot(mounted), Duration::ZERO)
+        .unwrap();
+    assert_eq!(sync.frame(Duration::ZERO).stamina.unwrap().left, 600);
+
+    // Dismount completes: snapshot carries rider content_ref and rested explorer stamina (1000).
+    let mut on_foot_row = row(1, 1, 0);
+    on_foot_row.content_ref = rider_ref;
+    let mut dismounted = snapshot(1, 2, 1, &[on_foot_row]);
+    dismounted.self_stamina = rules.stamina_max;
+    sync.receive(&catalog, ServerMsg::Snapshot(dismounted), ms(50))
+        .unwrap();
+    assert_eq!(sync.frame(ms(50)).stamina.unwrap().left, rules.stamina_max);
+
+    // Immediately sprinting on foot must use the Explorer step (18 cm) and drain (5/tick),
+    // not the Mount step (21 cm) or mount drain (4/tick).
+    sync.begin_step(&catalog);
+    let sprint = sync
+        .prepare_paced_movement(1, 0, tbg_world_core::Pace::Run, ms(100))
+        .unwrap();
+    sync.record_sent(&catalog, &sprint, ms(100)).unwrap();
+    let frame = sync.frame(ms(100));
+    let expected_step = rules.run_step_cm(
+        tbg_world_core::Runner::Explorer,
+        catalog.mount().rider().step_cm(),
+    );
+    assert_eq!(frame.entities[0].x_cm, expected_step as f32);
+    assert_eq!(
+        frame.stamina.unwrap().left,
+        rules.stamina_max - rules.explorer.drain_per_tick
+    );
 }

@@ -167,7 +167,9 @@ pub(super) fn build(region: &RegionDefinition, catalog: &Catalog) -> Layout {
     shores(&mut builder);
     cover_and_wall(&mut builder);
     habitats::trackways(&mut builder);
-    rims::dress(&mut builder);
-    microhabitats::dress(&mut builder);
+    if region.biome() == tbg_world_core::content::RegionBiome::Frontier {
+        rims::dress(&mut builder);
+        microhabitats::dress(&mut builder);
+    }
     builder.layout
 }

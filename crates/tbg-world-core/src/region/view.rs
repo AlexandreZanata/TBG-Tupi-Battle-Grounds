@@ -64,6 +64,24 @@ impl RegionState {
         previous: &[EntityHandle],
         required: &[EntityHandle],
     ) -> Result<Vec<EntityView<'_>>, WorldError> {
+        let visible = self.project_handles_with(candidates, recipient, previous, required)?;
+        let mut rows = Vec::with_capacity(visible.len());
+        for handle in visible {
+            rows.push(self.visible_entity_view(handle)?);
+        }
+        Ok(rows)
+    }
+
+    /// Produces the handle-ordered membership of one committed view (including any active
+    /// encounter corpse) using shared AOI candidates so callers can materialize each entity's
+    /// wire row once per tick across every overlapping viewer (C006).
+    pub fn project_handles_with(
+        &self,
+        candidates: &mut ViewCandidates,
+        recipient: EntityHandle,
+        previous: &[EntityHandle],
+        required: &[EntityHandle],
+    ) -> Result<Vec<EntityHandle>, WorldError> {
         if previous.len() > MAX_ENTITIES_PER_REGION || required.len() > MAX_ENTITIES_PER_REGION {
             return Err(WorldError::ViewCapacity);
         }
@@ -78,7 +96,7 @@ impl RegionState {
             .or_insert_with(|| self.candidates_within(range))
             .as_ref()
             .map_err(|error| *error)?;
-        let mut visible = members(nearby, &retained, center, required.len() + 2);
+        let mut visible = members(nearby, &retained, center, required.len() + 3);
         let threat = self.creature_threat(recipient);
         admit(
             &mut visible,
@@ -89,30 +107,38 @@ impl RegionState {
         if visible.len() > MAX_ENTITIES_PER_REGION {
             return Err(WorldError::ViewCapacity);
         }
-        // One spare slot for the encounter corpse.
-        let mut rows = Vec::with_capacity(visible.len() + 1);
-        for handle in visible {
-            rows.push(if handle == recipient {
-                entity.view(self.tick)
-            } else {
-                self.entity_view(handle)?
-            });
-        }
-        self.admit_corpse(&mut rows, center, &retained);
-        Ok(rows)
+        self.admit_corpse_handle(&mut visible, center, &retained);
+        Ok(visible)
     }
 
-    /// Adds a lingering encounter corpse inside the view's radius, in handle order.
-    fn admit_corpse<'a>(
-        &'a self,
-        rows: &mut Vec<EntityView<'a>>,
+    /// Resolves any handle returned by `project_handles_with`, including the active encounter
+    /// corpse while it lingers.
+    pub fn visible_entity_view(&self, handle: EntityHandle) -> Result<EntityView<'_>, WorldError> {
+        match self.entity(handle) {
+            Ok(entity) => Ok(entity.view(self.tick)),
+            Err(error) => {
+                if let Some((corpse, until)) = &self.encounter_corpse
+                    && self.tick < *until
+                    && corpse.handle == handle
+                {
+                    return Ok(corpse.view(self.tick));
+                }
+                Err(error)
+            }
+        }
+    }
+
+    /// Adds a lingering encounter corpse handle inside the view's radius, in handle order.
+    fn admit_corpse_handle(
+        &self,
+        visible: &mut Vec<EntityHandle>,
         center: Position,
         retained: &[EntityHandle],
     ) {
         let Some((corpse, until)) = &self.encounter_corpse else {
             return;
         };
-        if self.tick >= *until || rows.len() >= MAX_ENTITIES_PER_REGION {
+        if self.tick >= *until || visible.len() >= MAX_ENTITIES_PER_REGION {
             return;
         }
         let radius = if retained.binary_search(&corpse.handle).is_ok() {
@@ -121,8 +147,8 @@ impl RegionState {
             ENTER_RADIUS_CM
         };
         if in_radius(center, corpse.pose.position, radius) {
-            let index = rows.partition_point(|row| row.handle < corpse.handle);
-            rows.insert(index, corpse.view(self.tick));
+            let index = visible.partition_point(|&handle| handle < corpse.handle);
+            visible.insert(index, corpse.handle);
         }
     }
 

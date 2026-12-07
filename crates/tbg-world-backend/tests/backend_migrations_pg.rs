@@ -70,6 +70,7 @@ fn build_three_region_catalog(content_root: &Path) -> PathBuf {
     let extra_region = json!({
         "schema_version": 1,
         "id": "serra-verde",
+        "online_id": 15,
         "bounds": { "min_x_cm": -3000, "min_z_cm": -3000, "max_x_cm": 3000, "max_z_cm": 3000 },
         "default_spawn_pad": "serra-arrival",
         "obstacles": [],
@@ -96,18 +97,46 @@ fn build_three_region_catalog(content_root: &Path) -> PathBuf {
     let extra_sha = hex_encode(&sha256_bytes(&extra_bytes));
     fs::write(dir.join("regions/serra-verde.json"), &extra_bytes).unwrap();
 
+    // Update climate/world.json so the synthetic region has a climate entry.
+    let mut climate: Value =
+        serde_json::from_slice(&fs::read(dir.join("climate/world.json")).unwrap()).unwrap();
+    let mut serra_climate = climate["regions"][0].clone();
+    serra_climate["region"] = json!("serra-verde");
+    serra_climate["position"] = json!([900, 900]);
+    climate["regions"]
+        .as_array_mut()
+        .unwrap()
+        .push(serra_climate);
+    let climate_bytes = serde_json::to_vec_pretty(&climate).unwrap();
+    let climate_sha = hex_encode(&sha256_bytes(&climate_bytes));
+    fs::write(dir.join("climate/world.json"), &climate_bytes).unwrap();
+
     let entries = manifest["entries"].as_array_mut().unwrap();
-    entries.push(json!({
+    for entry in entries.iter_mut() {
+        if entry["path"].as_str() == Some("climate/world.json") {
+            entry["sha256"] = json!(climate_sha);
+        }
+    }
+    let serra_entry = json!({
         "path": "regions/serra-verde.json",
         "kind": "region",
         "id": "serra-verde",
         "sha256": extra_sha
-    }));
-    entries.sort_by(|a, b| {
-        let ka = (a["kind"].as_str().unwrap(), a["id"].as_str().unwrap());
-        let kb = (b["kind"].as_str().unwrap(), b["id"].as_str().unwrap());
-        ka.cmp(&kb)
     });
+    // Preserve canonical DefinitionKind order: insert among "region" entries sorted by id.
+    let insert_at = entries
+        .iter()
+        .position(|e| {
+            e["kind"].as_str() == Some("region") && e["id"].as_str().unwrap() > "serra-verde"
+        })
+        .or_else(|| {
+            entries
+                .iter()
+                .rposition(|e| e["kind"].as_str() == Some("region"))
+                .map(|i| i + 1)
+        })
+        .unwrap_or(entries.len());
+    entries.insert(insert_at, serra_entry);
     manifest["revision"] = json!(manifest["revision"].as_u64().unwrap() + 1);
     fs::write(
         dir.join("catalog.json"),

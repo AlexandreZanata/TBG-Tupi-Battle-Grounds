@@ -232,7 +232,7 @@
     },
     {
       "id": "arco_longo_ipe_recipe",
-      "name": "Craft Ipê Warbow",
+      "name": "Craft Ip\u00ea Warbow",
       "required_level": 3,
       "station_id": "capital_workbench",
       "inputs": [
@@ -331,6 +331,62 @@
       ],
       "cost_tokens": 75,
       "output_item_id": "ankylosaurus_saddle",
+      "output_qty": 1,
+      "upgrade_target_item_id": null
+    },
+    {
+      "id": "tyrannosaurus_saddle_recipe",
+      "name": "Craft Tyrannosaurus Frontier Saddle",
+      "required_level": 10,
+      "station_id": "capital_workbench",
+      "inputs": [
+        {
+          "item_id": "toxodon_hide",
+          "qty": 6
+        },
+        {
+          "item_id": "animal_bone",
+          "qty": 6
+        },
+        {
+          "item_id": "plant_fiber",
+          "qty": 6
+        },
+        {
+          "item_id": "rare_fossil",
+          "qty": 3
+        }
+      ],
+      "cost_tokens": 120,
+      "output_item_id": "tyrannosaurus_saddle",
+      "output_qty": 1,
+      "upgrade_target_item_id": null
+    },
+    {
+      "id": "brontosaurus_saddle_recipe",
+      "name": "Craft Brontosaurus Grand Frontier Saddle",
+      "required_level": 10,
+      "station_id": "capital_workbench",
+      "inputs": [
+        {
+          "item_id": "toxodon_hide",
+          "qty": 7
+        },
+        {
+          "item_id": "animal_bone",
+          "qty": 6
+        },
+        {
+          "item_id": "plant_fiber",
+          "qty": 8
+        },
+        {
+          "item_id": "rare_fossil",
+          "qty": 3
+        }
+      ],
+      "cost_tokens": 135,
+      "output_item_id": "brontosaurus_saddle",
       "output_qty": 1,
       "upgrade_target_item_id": null
     },
@@ -576,7 +632,7 @@
     },
     {
       "id": "weapon_arco_longo_ipe",
-      "name": "Craft Ipê Warbow",
+      "name": "Craft Ip\u00ea Warbow",
       "category": "weapons",
       "status": "available",
       "required_level": 1,
@@ -602,7 +658,7 @@
     },
     {
       "id": "weapon_bacamarte_silex",
-      "name": "Craft Bacamarte de Sílex",
+      "name": "Craft Bacamarte de S\u00edlex",
       "category": "weapons",
       "status": "available",
       "required_level": 1,
@@ -766,7 +822,7 @@
     },
     {
       "id": "upgrade_arco_longo_ipe",
-      "name": "Upgrade Ipê Warbow",
+      "name": "Upgrade Ip\u00ea Warbow",
       "category": "upgrade",
       "status": "available",
       "required_level": 1,
@@ -788,7 +844,7 @@
     },
     {
       "id": "upgrade_bacamarte_silex",
-      "name": "Upgrade Bacamarte de Sílex",
+      "name": "Upgrade Bacamarte de S\u00edlex",
       "category": "upgrade",
       "status": "available",
       "required_level": 1,
@@ -915,7 +971,7 @@
     },
     {
       "id": "repair_arco_longo_ipe",
-      "name": "Repair Ipê Warbow",
+      "name": "Repair Ip\u00ea Warbow",
       "category": "repair",
       "status": "available",
       "required_level": 1,
@@ -937,7 +993,7 @@
     },
     {
       "id": "repair_bacamarte_silex",
-      "name": "Repair Bacamarte de Sílex",
+      "name": "Repair Bacamarte de S\u00edlex",
       "category": "repair",
       "status": "available",
       "required_level": 1,
@@ -1128,6 +1184,58 @@
       "upgrade_target_item_id": null
     },
     {
+      "id": "gear_tyrannosaurus_saddle",
+      "name": "Craft Tyrannosaurus Frontier Saddle",
+      "category": "saddles",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_saddlery",
+      "inputs": [
+        {
+          "item_id": "reinforced_leather",
+          "qty": 4
+        },
+        {
+          "item_id": "metal_plate",
+          "qty": 2
+        },
+        {
+          "item_id": "metal_fittings",
+          "qty": 3
+        }
+      ],
+      "cost_tokens": 35,
+      "output_item_id": "tyrannosaurus_saddle",
+      "output_qty": 1,
+      "upgrade_target_item_id": null
+    },
+    {
+      "id": "gear_brontosaurus_saddle",
+      "name": "Craft Brontosaurus Grand Frontier Saddle",
+      "category": "saddles",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_saddlery",
+      "inputs": [
+        {
+          "item_id": "reinforced_leather",
+          "qty": 5
+        },
+        {
+          "item_id": "treated_wood",
+          "qty": 3
+        },
+        {
+          "item_id": "metal_fittings",
+          "qty": 3
+        }
+      ],
+      "cost_tokens": 40,
+      "output_item_id": "brontosaurus_saddle",
+      "output_qty": 1,
+      "upgrade_target_item_id": null
+    },
+    {
       "id": "gear_raptor_bone_barding",
       "name": "Craft Raptor Bone Barding",
       "category": "armor",
@@ -1290,6 +1398,50 @@
       "upgrade_target_item_id": "ankylosaurus_saddle"
     },
     {
+      "id": "gear_upgrade_tyrannosaurus_saddle",
+      "name": "Upgrade Tyrannosaurus Frontier Saddle",
+      "category": "upgrade",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_saddlery",
+      "inputs": [
+        {
+          "item_id": "reinforced_leather",
+          "qty": 2
+        },
+        {
+          "item_id": "metal_fittings",
+          "qty": 1
+        }
+      ],
+      "cost_tokens": 12,
+      "output_item_id": "tyrannosaurus_saddle",
+      "output_qty": 1,
+      "upgrade_target_item_id": "tyrannosaurus_saddle"
+    },
+    {
+      "id": "gear_upgrade_brontosaurus_saddle",
+      "name": "Upgrade Brontosaurus Grand Frontier Saddle",
+      "category": "upgrade",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_saddlery",
+      "inputs": [
+        {
+          "item_id": "reinforced_leather",
+          "qty": 2
+        },
+        {
+          "item_id": "metal_fittings",
+          "qty": 1
+        }
+      ],
+      "cost_tokens": 14,
+      "output_item_id": "brontosaurus_saddle",
+      "output_qty": 1,
+      "upgrade_target_item_id": "brontosaurus_saddle"
+    },
+    {
       "id": "gear_upgrade_raptor_bone_barding",
       "name": "Upgrade Raptor Bone Barding",
       "category": "upgrade",
@@ -1394,6 +1546,50 @@
       "output_item_id": "ankylosaurus_saddle",
       "output_qty": 1,
       "upgrade_target_item_id": "ankylosaurus_saddle"
+    },
+    {
+      "id": "gear_repair_tyrannosaurus_saddle",
+      "name": "Repair Tyrannosaurus Frontier Saddle",
+      "category": "repair",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_saddlery",
+      "inputs": [
+        {
+          "item_id": "reinforced_leather",
+          "qty": 1
+        },
+        {
+          "item_id": "metal_fittings",
+          "qty": 1
+        }
+      ],
+      "cost_tokens": 2,
+      "output_item_id": "tyrannosaurus_saddle",
+      "output_qty": 1,
+      "upgrade_target_item_id": "tyrannosaurus_saddle"
+    },
+    {
+      "id": "gear_repair_brontosaurus_saddle",
+      "name": "Repair Brontosaurus Grand Frontier Saddle",
+      "category": "repair",
+      "status": "available",
+      "required_level": 1,
+      "station_id": "capital_saddlery",
+      "inputs": [
+        {
+          "item_id": "reinforced_leather",
+          "qty": 1
+        },
+        {
+          "item_id": "treated_wood",
+          "qty": 1
+        }
+      ],
+      "cost_tokens": 2,
+      "output_item_id": "brontosaurus_saddle",
+      "output_qty": 1,
+      "upgrade_target_item_id": "brontosaurus_saddle"
     },
     {
       "id": "gear_repair_raptor_bone_barding",
@@ -1569,7 +1765,7 @@
     },
     {
       "id": "weapon_arco_longo_ipe_theropod",
-      "name": "Craft Ipê Warbow (theropod fletching)",
+      "name": "Craft Ip\u00ea Warbow (theropod fletching)",
       "category": "weapons",
       "status": "available",
       "required_level": 1,
@@ -1797,7 +1993,7 @@
     },
     {
       "id": "weapon_arco_longo_ipe_hardwood",
-      "name": "Craft Ipê Warbow (hardwood limbs)",
+      "name": "Craft Ip\u00ea Warbow (hardwood limbs)",
       "category": "weapons",
       "status": "available",
       "required_level": 1,

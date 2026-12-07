@@ -91,6 +91,7 @@ pub(crate) fn seat(
 /// the weapon's seated rest puts it (the saddle horn unless it says otherwise).
 pub(super) fn hold_seat(mut riders: Query<(&LabSeat, &mut RiderIkState)>) {
     for (seat, mut ik) in &mut riders {
+        ik.leg_target_weight = if seat.bare { 0.0 } else { 1.0 };
         let support = profile::for_weapon(ik.weapon_id)
             .rest
             .mode(true)

@@ -204,7 +204,9 @@ def build(recipe, study_triangles=None, study_sculpt_path=None, baked=None):
         clean_body(body.data)
         body.data.name = "Survivor runtime"
     reference = np.array([tuple(vertex.co) for vertex in body.data.vertices])
-    skin = skinning.skin(reference, prims, rest_reference)
+    # Keep humanoid root-junction membership at `MEMBERSHIP` so `identity_human` preserves the exact
+    # ART-016/ART-017 canonical UV-seam and vertex layout hash anchored by all published wear modules.
+    skin = skinning.skin(reference, prims, rest_reference, root_membership=skinning.MEMBERSHIP)
     # Islands are cut on the reference body, so every variation shares its UVs too.
     reference_rig = dict(rest_reference)
     reference_rig["root"] = (Vector((0.0, 0.0, 0.0)), Vector((0.0, 0.10, 0.0)))

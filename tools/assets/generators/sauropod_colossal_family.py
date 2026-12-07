@@ -1,16 +1,21 @@
-"""Colossal sauropod skeleton, template parameters and animation contract (TITAN01).
+"""Colossal sauropod skeleton, template parameters and animation contract (TITAN01 + Playable Mount).
 
 Defines the 40-joint `sauropod_colossal_v1` deform rig (ART-005 <= 40 bones),
-all 18 procedural/keyframed animations, loop set and walking speeds for
-`Brontosaurus excelsus` (`ancestral_brontosaurus` and its variants).
+all 18 procedural/keyframed animations for the 30.0 m wild boss `ancestral_brontosaurus`,
+AND the derived playable mount contract `brontosaurus_mount_v1` (12.60 m majestic
+playable sauropod mount with `Attack`/`AttackLow` combat clips, saddle/rider sockets,
+and fitted American Old West frontier saddle).
 """
 
 FAMILY = "sauropod_colossal_v1"
 TEMPLATE = "sauropod_colossal_v1"
 
+# Playable Brontosaurus mount family sharing the exact 40-bone skeleton & Creature Realism pipeline.
+MOUNT_FAMILY = "brontosaurus_mount_v1"
+MOUNT_TEMPLATE = "brontosaurus_mount_v1"
+MOUNT_LENGTH_M = 12.60
+
 # 40 deform-only joints strictly within the 40-bone ART-010 budget.
-# Joint names preserve AnimalChain conventions (`spine_*`, `neck_*`, `head`,
-# `jaw`, `tail_01..08`, `forearm_*/hand_*/finger_*`, `shin_*/foot_*/toe_*`).
 PARENTS = {
     "root": None,
     "pelvis": "root",
@@ -75,6 +80,12 @@ CLIPS = {
     "death": "Death",
 }
 
+MOUNT_CLIPS = {
+    **CLIPS,
+    "attack": "Attack",
+    "attack_low": "AttackLow",
+}
+
 LOOPS = [
     "Idle",
     "Breathe",
@@ -91,10 +102,21 @@ LOOPS = [
 ]
 
 SOCKETS = {}
+MOUNT_SOCKETS = {"saddle": "spine_02", "rider": "spine_02"}
 
 # Slow, Earth-shaking locomotion speeds matching a ~30 m adult sauropod.
 WALK_SPEED_MM_PER_S = 1400
 FAST_WALK_SPEED_MM_PER_S = 2600
+
+# Playable 12.60 m sauropod mount stride speeds (foot-locked to leg scale).
+MOUNT_WALK_SPEED_MM_PER_S = 1450
+MOUNT_FAST_WALK_SPEED_MM_PER_S = 2700
+
+# Measured saddle barrel geometry at spine_02 withers (y ~ -0.69 m) for 12.60 m Brontosaurus mount (metres).
+SADDLE_BARREL_HALF_WIDTH_M = 0.715
+SADDLE_BARREL_UPPER_M = 0.560
+SADDLE_BARREL_LOWER_M = 0.635
+SADDLE_GIRTH_Y = -0.095
 
 # Authored hit/stomp contact frame indices at 30 Hz for VFX/SFX/server timing alignment.
 STOMP_CONTACT_FRAME = 17

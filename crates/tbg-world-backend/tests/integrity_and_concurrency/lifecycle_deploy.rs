@@ -178,6 +178,8 @@ fn scenario_11_rolling_deploy_fencing_miniboss_preservation_and_crash_recovery()
         recovered,
         vec![
             ("ancient-highlands".into(), WorkerSlot::A, 1),
+            ("bandit-city".into(), WorkerSlot::A, 1),
+            ("beginners-city".into(), WorkerSlot::A, 1),
             ("capital".into(), WorkerSlot::A, 2),
             ("outer-forest".into(), WorkerSlot::B, 2),
             ("river-basin".into(), WorkerSlot::A, 1),

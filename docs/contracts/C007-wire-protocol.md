@@ -415,3 +415,81 @@ Every inherited layout matches 1.27 with the minor version byte set to 28
 [Canonical 1.28 fixtures](../../crates/tbg-world-protocol/tests/fixtures/v1_28.hex)
 pin the inherited frames alongside `outfit_wear`, `attire_notice_empty`, and
 `attire_notice_max`.
+
+### Version 1.30 (ADR-0062)
+
+Adds authoritative running pace and carrying-body stamina on top of 1.29
+(Lawless Frontier, ADR-0057):
+
+- Client intent kind `0x1c Sprint`: `(dir_x: i8, dir_z: i8)`, with the same
+  steering bounds (`-127..=127`) as `0x03 Steer`. `Steer` keeps meaning a
+  walking pace; `Sprint` asks the authority to run in that held direction. The
+  wire carries no speed or stamina claim.
+- Server opcode `0x83 Snapshot`: appends `self_stamina: u16` (unsigned varint)
+  to the snapshot header immediately after `self_experience` and before
+  `row_count`. Bits `0..=14` hold what is left of the carrying body's stamina
+  pool; bit 15 (`0x8000`) is set while that body is winded and forced to walk
+  until it reaches `recover_at`. Zero when the catalog defines no running rule.
+  Only the recipient sees its own value; entity rows are unchanged.
+- Server opcode `0x94 SnapshotDelta`: appends `self_stamina: i16` (zigzag
+  signed varint) to `DeltaHeader` immediately after `self_experience` and
+  before `entered`, holding the wrapping difference
+  `view.self_stamina.wrapping_sub(baseline.self_stamina) as i16` so small
+  per-tick drains and recoveries fit in one byte.
+
+Every inherited layout matches 1.29 with the minor version byte set to 30
+(`0x1e`).
+[Canonical 1.30 fixtures](../../crates/tbg-world-protocol/tests/fixtures/v1_30.hex)
+pin the inherited frames, updated snapshots and deltas, and `sprint_min`,
+`sprint_max`, `sprint_out_of_range`, `snapshot_stamina_winded`,
+`delta_stamina_drain`, and `delta_stamina_recover`.
+
+### Version 1.31 (ADR-0063)
+
+Completes the five justice statuses and adds server-defined nameplate colors on
+top of 1.30 (ADR-0062):
+
+- Server opcode `0x81 Welcome`: appends `nameplate_colors: [[u8; 3]; 5]`
+  (15 fixed sRGB bytes) immediately after `wallet_revision`, indexed by
+  `Reputation` wire code (`0` Citizen, `1` Vigilante, `2` Outsider,
+  `3` Fugitive, `4` Bandit). Sent once per connection; zero bytes added to
+  snapshots or deltas.
+- `EntityRow.standing: u8` preserves its 1-byte layout:
+  - Bits `0..=4` (`STANDING_STATUS_MASK = 0x1f`) carry a compact status code
+    `0..=7`: `0` Citizen, `1` Vigilante, `2` Outsider, `3` Fugitive,
+    `4..=7` Bandit notoriety `1..=4`. Codes `8..=31` are rejected with
+    `WireError::InvalidOrdinal`.
+  - Bit `5` (`STANDING_INITIATOR`) remains the combat-initiator flag.
+  - Bits `6..=7` (`STANDING_CARGO_SHIFT = 6`) remain the 2-bit mount cargo
+    visual tier (ADR-0057).
+- `Record.reputation` inside `0x91 Life` expands to `0..=4` (`0` Citizen,
+  `1` Vigilante, `2` Outsider, `3` Fugitive, `4` Bandit); `notoriety` is
+  `0..=4` and must be `0` unless `reputation == 4`.
+- `WantedRow.notoriety` inside `0x92 Wanted` expands to `0..=4`, where `0`
+  denotes a `Fugitive` and `1..=4` denote `Bandit` notoriety tiers.
+
+Every other layout matches 1.30 with the minor version byte set to 31 (`0x1f`).
+[Canonical 1.31 fixtures](../../crates/tbg-world-protocol/tests/fixtures/v1_31.hex)
+pin the inherited frames, updated `welcome_min` / `welcome_max`, and the
+ADR-0063 justice standing and custom palette frames.
+
+### Version 1.32 (ADR-0064)
+
+Adds server-authoritative map discovery and Explorer City survey chart commerce
+on top of 1.31:
+
+- Client intent kind `0x1d Discovery`: `(revision: u64, action: DiscoveryAction)`
+  where `DiscoveryAction` is `Inspect` (`revision` may be `0`) or
+  `BuyChart { region_id: u16, payment: ChartPayment }` (`region_id > 0`,
+  `revision > 0`; `ChartPayment` is `Resources` or `Coins`).
+- Server opcode `0xa4 Discovery`: `DiscoveryView` carrying `epoch`, `revision`,
+  `result` (`DiscoveryResult`), `reveal_radius_cm`, `cell_size_cm`, bounded
+  per-region `RegionDiscovery` bitsets (`<= 32` regions, `<= 512` bytes per
+  region), and Explorer City `ChartOffer` rows (`tc_cost`, `wood_cost`,
+  `fiber_cost`, `owned`).
+- `Snapshot` (`0x83`), `SnapshotDelta` (`0x94`), and `EntityRow` are unchanged
+  (zero per-tick overhead).
+
+Every inherited layout matches 1.31 with the minor version byte set to 32 (`0x20`).
+[Canonical 1.32 fixtures](../../crates/tbg-world-protocol/tests/fixtures/v1_32.hex)
+pin the inherited frames and the ADR-0064 discovery frames.

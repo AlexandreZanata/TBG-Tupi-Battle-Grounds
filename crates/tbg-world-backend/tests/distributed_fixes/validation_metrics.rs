@@ -136,7 +136,7 @@ fn metrics_track_sessions_handoffs_fencing_regions_and_tx_latency_without_dead_t
         .unwrap();
     let snap = engine.metrics_snapshot_at(2_001);
     assert_eq!(snap.active_sessions, 1);
-    assert_eq!(snap.active_regions, 4);
+    assert_eq!(snap.active_regions, 6);
     assert_eq!(snap.region_players.get("river-basin"), Some(&0));
     assert_eq!(snap.region_players.get("ancient-highlands"), Some(&0));
     assert_eq!(snap.region_players.get("capital"), Some(&1));

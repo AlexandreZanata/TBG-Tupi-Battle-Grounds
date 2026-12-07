@@ -30,11 +30,16 @@ pub(in crate::game) fn update(
     orders: Res<Orders>,
     stable: Res<crate::game::stable::StableUiState>,
     session: Option<Res<crate::game::Session>>,
+    crossings: crate::game::transit::Crossings,
     mut scene: ResMut<RegionScene>,
     mut targets: Query<&mut AvatarTarget>,
     mut mount_styles: Query<&mut crate::game::riders::MountStyleTarget>,
     mut visible: Local<Vec<(u64, u64)>>,
 ) {
+    // ADR-0061: the traveller is still dissolving in the region being left.
+    if crossings.holds_scene() {
+        return;
+    }
     if scene.region != frame.region_id {
         scene.region = frame.region_id;
         clear_avatars(&mut commands, &mut scene);
@@ -54,6 +59,16 @@ pub(in crate::game) fn update(
     avatars.retain(|key, avatar| {
         let stays = visible.binary_search(key).is_ok();
         if !stays {
+            // A bystander who steps into a gateway's trigger dissolves where they stood (ADR-0061).
+            if avatar.traveller
+                && !avatar.local
+                && targets
+                    .get(avatar.entity)
+                    .is_ok_and(|last| crossings.left_by_gateway(last.position.xz()))
+            {
+                crate::game::transit::depart(&mut commands, avatar.entity, frame.region_id);
+                return false;
+            }
             let parked = pool.entry(avatar.asset.clone()).or_default();
             if !avatar.poolable || avatar.local || parked.len() >= POOL_PER_ASSET {
                 commands.entity(avatar.entity).despawn();
@@ -76,12 +91,16 @@ pub(in crate::game) fn update(
     };
     for entity in &frame.entities {
         let key = lifetime(entity);
-        let kind = game_catalog
-            .0
-            .definition_id(entity.content_ref)
-            .map(|id| id.kind);
-        let poolable = kind == Some(DefinitionKind::Creature);
-        let saddled = kind == Some(DefinitionKind::Mount);
+        let def_id = game_catalog.0.definition_id(entity.content_ref);
+        let kind = def_id.map(|id| id.kind);
+        // ADR-0066: mounted Bandit NPCs are Creature lifetimes with BanditProfile metadata;
+        // render them as saddled dinosaurs carrying an armed faction rider through `riders::equip`.
+        let bandit = def_id
+            .filter(|id| id.kind == DefinitionKind::Creature)
+            .and_then(|id| game_catalog.0.species(id.key))
+            .and_then(|(_, species)| species.bandit());
+        let poolable = kind == Some(DefinitionKind::Creature) && bandit.is_none();
+        let saddled = kind == Some(DefinitionKind::Mount) || bandit.is_some();
         let on_foot = kind == Some(DefinitionKind::Rider);
         let ridden = saddled && entity.life != EntityLife::Parked;
         let is_shooting = matches!(entity.action, ACTION_SHOOT | ACTION_DUAL_ATTACK);
@@ -128,17 +147,28 @@ pub(in crate::game) fn update(
             warning: warning_shape(&game_catalog, entity.content_ref, entity.action),
             ridden,
             saddled,
-            armor: if saddled {
+            armor: if let Some(b) = bandit {
+                u8::from(b.armored)
+            } else if saddled {
                 entity.pvp_flags >> tbg_world_protocol::GEAR_ARMOR_SHIFT
+            } else {
+                0
+            },
+            cargo_tier: if bandit.is_none() && saddled {
+                (entity.standing >> tbg_world_protocol::STANDING_CARGO_SHIFT) & 0b11
             } else {
                 0
             },
             on_foot,
             aim_at,
-            weapon_id: entity.weapon_id,
+            weapon_id: bandit.map_or(entity.weapon_id, |b| b.weapon_id),
             action_seq: entity.action_seq,
             confirmed_shot: entity.confirmed_shot,
-            appearance: entity.appearance,
+            appearance: bandit.map_or(entity.appearance, |b| match b.org {
+                tbg_world_core::content::BanditOrg::AshClaw => 1,
+                tbg_world_core::content::BanditOrg::IronFang => 2,
+                tbg_world_core::content::BanditOrg::FrostCrown => 0,
+            }),
             look: crate::game::roster::custom_look(
                 entity.appearance,
                 session
@@ -194,6 +224,8 @@ pub(in crate::game) fn update(
         let Some(asset_name) = asset_name else {
             continue;
         };
+        // A model swapped for another under the same lifetime is not a new arrival.
+        let known = scene.avatars.contains_key(&key);
         if let Some(avatar) = scene.avatars.get(&key) {
             // An Evolution keeps the same model and grows it in place.
             if avatar.asset.as_str() == asset_name && avatar.local == entity.local {
@@ -250,8 +282,15 @@ pub(in crate::game) fn update(
                 MeshMaterial3d(assets.local_marker_material.clone()),
                 Transform::from_xyz(0.0, 0.02, 0.0)
                     .with_rotation(Quat::from_rotation_x(-FRAC_PI_2)),
+                // The ring marks the explorer's place; it is not part of the traveller's body.
+                crate::game::transit::Untouched,
                 ChildOf(root),
             ));
+        }
+        // ADR-0061: a remote traveller set down on an arrival pad condenses out of light.
+        let traveller = on_foot || ridden;
+        if traveller && !entity.local && !known && crossings.came_by_gateway(target.position.xz()) {
+            crate::game::transit::arrive(&mut commands, root);
         }
         scene.avatars.insert(
             key,
@@ -260,6 +299,7 @@ pub(in crate::game) fn update(
                 asset,
                 local: entity.local,
                 poolable,
+                traveller,
             },
         );
     }
@@ -292,6 +332,15 @@ fn asset_for<'a>(
     let definition = catalog.0.definition_id(content_ref)?;
     if let Some(role) = super::farmers::Role::from_definition(definition.key) {
         return Some(role.asset());
+    }
+    // ADR-0066: mounted Bandit NPCs ride authored dinosaur mounts by organization tier.
+    if let Some(mount_asset) = match definition.key {
+        "bandit-raider" | "bandit-raider-alpha" => Some("raptor_forest"),
+        "bandit-pillager" | "bandit-pillager-alpha" => Some("carnotaurus_crimson"),
+        "bandit-marauder" | "bandit-marauder-alpha" => Some("carnotaurus_obsidian"),
+        _ => None,
+    } {
+        return Some(mount_asset);
     }
     let kind = match definition.kind {
         DefinitionKind::Creature => "creature",

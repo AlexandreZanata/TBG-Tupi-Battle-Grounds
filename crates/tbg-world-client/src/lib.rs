@@ -14,6 +14,8 @@ pub mod io_pool;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod launcher;
 pub mod menu_scene;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod perf;
 pub mod photo;
 pub mod profile;
 

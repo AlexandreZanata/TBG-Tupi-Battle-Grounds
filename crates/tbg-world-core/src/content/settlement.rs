@@ -39,10 +39,15 @@ pub struct ServiceCapability {
 
 impl ServiceCapability {
     /// Whether an explorer of this reputation may use the capability.
+    /// ADR-0063: Vigilantes share every lawful citizen permission.
     pub fn admits(&self, reputation: crate::Reputation) -> bool {
+        let lawful_equiv = match reputation {
+            crate::Reputation::Vigilante => crate::Reputation::Citizen,
+            other => other,
+        };
         self.allowed_reputations
             .as_ref()
-            .is_none_or(|allowed| allowed.contains(&reputation))
+            .is_none_or(|allowed| allowed.contains(&reputation) || allowed.contains(&lawful_equiv))
     }
 }
 
@@ -149,13 +154,17 @@ fn connected(service: &str, capability: &str) -> bool {
             | (_, "craft" | "upgrade" | "repair" | "gear")
             // ECO05: the stable installs and removes mount gear through its own service.
             | ("mount_stable", "saddles" | "armor")
-            // ECO06: the stable and the Botica recover and heal; the lodge pages the board.
+            // ECO06 / ADR-0064: the stable and the Botica recover and heal; the lodge pages the
+            // wanted board and sells regional survey charts.
             | ("mount_stable" | "frontier_apothecary", "recovery")
-            | ("explorer_lodge", "wanted")
+            | ("explorer_lodge", "wanted" | "charts")
             // ADR-0052: the ranch shows its stock and sells individual dinosaurs.
             | ("grand_ranch", "exhibits" | "mount_trade")
             // ADR-0056: the outfitter and the armoury preview wearables on the explorer.
             | ("explorer_outfitter" | "ancestral_armory", "fitting")
+            // ADR-0057: Lawless Frontier clan hall and world event center counters.
+            | ("clan_hall", "my_clan" | "invites" | "alliances")
+            | ("world_event_center", "active" | "rewards")
     )
 }
 
@@ -212,7 +221,7 @@ pub(super) fn validate(region: &RegionDefinition) -> Result<(), CatalogError> {
                     || !label_ok(&c.label, 64)
                     || c.allowed_reputations
                         .as_ref()
-                        .is_some_and(|l| l.is_empty() || l.len() > 3)
+                        .is_some_and(|l| l.is_empty() || l.len() > crate::Reputation::COUNT)
                     || (c.availability == ServiceAvailability::Available
                         && !connected(&service.id, &c.id))
             })

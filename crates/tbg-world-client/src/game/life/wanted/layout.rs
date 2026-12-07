@@ -21,6 +21,7 @@ pub(super) struct Board<'a> {
     pub view: Option<&'a WantedView>,
     pub pending: bool,
     pub refused: Option<Answer>,
+    pub palette: tbg_world_protocol::NameplatePalette,
 }
 
 fn region(l: Locale, game: &GameCatalog, id: u16) -> String {
@@ -50,12 +51,27 @@ fn cells(ui: &mut Ui, parent: Entity, values: [(String, Color); 5], heading: boo
     }
 }
 
-fn bandit(ui: &mut Ui, parent: Entity, game: &GameCatalog, row: &WantedRow) {
+fn bandit(
+    ui: &mut Ui,
+    parent: Entity,
+    game: &GameCatalog,
+    palette: &tbg_world_protocol::NameplatePalette,
+    row: &WantedRow,
+) {
     let l = ui.l;
-    let red = standing::tint(Reputation::Bandit);
-    let title = text::notoriety(l, row.notoriety)
-        .unwrap_or_default()
-        .to_owned();
+    let (title, status_color) = if row.notoriety == 0 {
+        (
+            text::reputation(l, Reputation::Fugitive).to_owned(),
+            standing::tint_with(palette, Reputation::Fugitive),
+        )
+    } else {
+        (
+            text::notoriety(l, row.notoriety)
+                .unwrap_or_default()
+                .to_owned(),
+            standing::tint_with(palette, Reputation::Bandit),
+        )
+    };
     let (dot, dot_color) = if row.online {
         (format!("● {}", tr(l, "Sim", "Yes")), GOOD)
     } else {
@@ -65,8 +81,8 @@ fn bandit(ui: &mut Ui, parent: Entity, game: &GameCatalog, row: &WantedRow) {
         ui,
         parent,
         [
-            (row.name.clone(), PAPER),
-            (title, red),
+            (row.name.clone(), status_color),
+            (title, status_color),
             (text::clock(row.remaining_s), PAPER),
             (region(l, game, row.last_region), MUTED),
             (dot, dot_color),
@@ -125,8 +141,8 @@ pub(super) fn paint(
     let panel = crate::game::counter_kit::dialog_body(ui.cmd, root, panel);
     let about = tr(
         l,
-        "Bandidos da fronteira por notoriedade. O mural mostra a última região vista, nunca a posição.",
-        "Frontier bandits by notoriety. The board shows the region last seen, never a position.",
+        "Foragidos e bandidos da fronteira por notoriedade. O mural mostra a última região vista, nunca a posição.",
+        "Frontier fugitives and bandits by notoriety. The board shows the region last seen, never a position.",
     );
     ui.label(panel, about, 12., MUTED);
     if let Some(Answer::Refused(code)) = board.refused {
@@ -155,13 +171,13 @@ pub(super) fn paint(
     if view.rows.is_empty() {
         let none = tr(
             l,
-            "Nenhum bandido procurado no momento.",
-            "No bandits are wanted right now.",
+            "Nenhum foragido ou bandido procurado no momento.",
+            "No fugitives or bandits are wanted right now.",
         );
         ui.label(panel, none, 13., PAPER);
     }
     for row in &view.rows {
-        bandit(ui, panel, game, row);
+        bandit(ui, panel, game, &board.palette, row);
     }
     pages(ui, panel, board, view);
 }

@@ -12,10 +12,10 @@ use tbg_world_backend::{
 };
 use tbg_world_core::{CharacterId, Position, content::Catalog};
 use tbg_world_protocol::{
-    ArsenalView, AttireNotice, ClientMsg, CraftAction, CraftView, GearAction, GearView, Hello,
-    Intent, IntentKind, LifeAction, LifeView, MarketAction, MarketView, OutfitAction, OutfitView,
-    RanchAction, RanchBoard, RanchView, RegionBegin, ResultCode, ServerDecoder, ServerMsg,
-    StableView, VaultAction, VaultView, encode_client,
+    ArsenalView, AttireNotice, ClientMsg, CraftAction, CraftView, DiscoveryView, GearAction,
+    GearView, Hello, Intent, IntentKind, LifeAction, LifeView, MarketAction, MarketView,
+    OutfitAction, OutfitView, RanchAction, RanchBoard, RanchView, RegionBegin, ResultCode,
+    ServerDecoder, ServerMsg, StableView, VaultAction, VaultView, encode_client,
 };
 use tbg_world_server::{
     RunningServer, ServerConfig, load_catalog,
@@ -234,6 +234,8 @@ pub struct WireClient {
     /// ADR-0056: the latest outfit view, and every attire notice received.
     pub outfit: Option<OutfitView>,
     pub attires: Vec<AttireNotice>,
+    /// ADR-0064: the latest map discovery view the authority pushed.
+    pub discovery: Option<DiscoveryView>,
 }
 
 impl WireClient {
@@ -264,12 +266,14 @@ impl WireClient {
             board: None,
             outfit: None,
             attires: Vec::new(),
+            discovery: None,
         }
     }
 
     pub async fn request(&mut self, kind: IntentKind) -> (ResultCode, Option<ServerMsg>) {
-        // A pushed outfit view answers only an outfit request.
+        // Pushed outfit and discovery views answer only their matching requests.
         let outfit = matches!(kind, IntentKind::Outfit { .. });
+        let discovery = matches!(kind, IntentKind::Discovery { .. });
         self.seq += 1;
         let seq = self.seq;
         let intent = Intent {
@@ -309,6 +313,12 @@ impl WireClient {
                         }
                     }
                     ServerMsg::Attire(notice) => self.attires.push(notice),
+                    ServerMsg::Discovery(view) => {
+                        self.discovery = Some(view.clone());
+                        if discovery {
+                            private = Some(ServerMsg::Discovery(view));
+                        }
+                    }
                     ServerMsg::RegionBegin(begin) => self.begin = begin,
                     ServerMsg::Arsenal(belt) => self.arsenal = Some(belt),
                     ServerMsg::Stable(view) => self.stable = Some(view),
@@ -384,6 +394,7 @@ impl WireClient {
                     ServerMsg::RanchBoard(board) => self.board = Some(board),
                     ServerMsg::Outfit(view) => self.outfit = Some(view),
                     ServerMsg::Attire(notice) => self.attires.push(notice),
+                    ServerMsg::Discovery(view) => self.discovery = Some(view),
                     ServerMsg::RegionBegin(begin) => self.begin = begin,
                     ServerMsg::Arsenal(belt) => self.arsenal = Some(belt),
                     ServerMsg::Stable(view) => self.stable = Some(view),

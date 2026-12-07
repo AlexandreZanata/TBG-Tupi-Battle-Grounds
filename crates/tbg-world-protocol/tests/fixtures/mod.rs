@@ -1,12 +1,5 @@
 //! Load a named exact byte fixture independently of the protocol encoder.
 
-pub fn inherited(name: &str) -> Vec<u8> {
-    let mut bytes = section(include_str!("v1_19.hex"), name);
-    assert_eq!(&bytes[..6], b"TBGO\x01\x13");
-    bytes[5] = tbg_world_protocol::VERSION_MINOR;
-    bytes
-}
-
 pub fn section(source: &str, name: &str) -> Vec<u8> {
     let section = format!("[{name}]");
     let bytes: Vec<_> = source

@@ -77,11 +77,20 @@ ICONS = [
     ("triceratops_young", "creatures/triceratops_young/lod0.glb", (0.86, -0.86, 0.28), 1.80, 0.04),
     ("triceratops_adult", "creatures/triceratops_adult/lod0.glb", (0.86, -0.86, 0.28), 1.80, 0.04),
     ("triceratops_alpha", "creatures/triceratops_alpha/lod0.glb", (0.86, -0.86, 0.28), 1.80, 0.04),
+    # Playable boss mounts & upgraded hyperrealistic colossal boss portraits
+    ("tyrannosaurus_mount", "creatures/tyrannosaurus_mount/lod0.glb", (0.85, -0.85, 0.24), 1.72, 0.04),
+    ("brontosaurus_mount", "creatures/brontosaurus_mount/lod0.glb", (0.82, -0.88, 0.28), 1.56, 0.05),
+    ("species_tyrannosaurus_rex", "creatures/tyrannosaurus_rex/lod0.glb", (0.85, -0.85, 0.24), 1.72, 0.04),
+    ("species_ancestral_brontosaurus", "creatures/ancestral_brontosaurus/lod0.glb", (0.82, -0.88, 0.28), 1.56, 0.05),
 ]
 
 # `--field-kit`: 128 px item icons in assets/ui/field-kit, beside the raptor saddle's.
 FIELD_KIT_OUT = ASSETS / "ui" / "field-kit"
 FIELD_KIT = [
+    ("raptor_saddle", "equipment/raptor_saddle/lod0.glb", (0.70, -0.95, 0.42), 1.95, 0.0),
+    ("reinforced_saddle", "equipment/raptor_adult_saddle/lod0.glb", (0.70, -0.95, 0.42), 1.95, 0.0),
+    ("carnotaurus_saddle", "equipment/carnotaurus_saddle/lod0.glb", (0.70, -0.95, 0.42), 1.95, 0.0),
+    ("ankylosaurus_saddle", "equipment/ankylosaurus_saddle/lod0.glb", (0.70, -0.95, 0.42), 1.95, 0.0),
     ("parasaurolophus_saddle", "equipment/parasaurolophus_saddle/lod0.glb", (0.70, -0.95, 0.42), 1.95, 0.0),
     ("parasaurolophus_adult_saddle", "equipment/parasaurolophus_adult_saddle/lod0.glb", (0.70, -0.95, 0.42), 1.95,
      0.0),
@@ -90,6 +99,8 @@ FIELD_KIT = [
     ("triceratops_saddle", "equipment/triceratops_saddle/lod0.glb", (0.70, -0.95, 0.42), 1.95, 0.0),
     ("triceratops_adult_saddle", "equipment/triceratops_adult_saddle/lod0.glb", (0.70, -0.95, 0.42), 1.95, 0.0),
     ("triceratops_alpha_saddle", "equipment/triceratops_alpha_saddle/lod0.glb", (0.70, -0.95, 0.42), 1.95, 0.0),
+    ("tyrannosaurus_saddle", "equipment/tyrannosaurus_saddle/lod0.glb", (0.70, -0.95, 0.42), 1.95, 0.0),
+    ("brontosaurus_saddle", "equipment/brontosaurus_saddle/lod0.glb", (0.70, -0.95, 0.42), 1.95, 0.0),
 ]
 
 

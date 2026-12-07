@@ -1,9 +1,7 @@
-//! Instrument bezel, north-up map frames, atlas marginalia and live marker pools.
+//! Instrument bezel of the compact map, and the frame, heading and chart both maps share.
 
 use super::{MapScale, markers};
-use crate::frontier_ui::{
-    self, BORDER, BRONZE, CARD, DEEP, GOLD_BRIGHT, IVORY, MUTED, SCRIM, SECONDARY, SURFACE,
-};
+use crate::frontier_ui::{self, BORDER, BRONZE, DEEP, GOLD_BRIGHT, IVORY, MUTED, SURFACE};
 use bevy::{prelude::*, ui::RelativeCursorPosition};
 
 #[derive(Component)]
@@ -32,7 +30,13 @@ pub(super) enum Caption {
     SectorTravel,
 }
 
-fn label(commands: &mut Commands, parent: Entity, value: &str, size: f32, color: Color) -> Entity {
+pub(super) fn label(
+    commands: &mut Commands,
+    parent: Entity,
+    value: &str,
+    size: f32,
+    color: Color,
+) -> Entity {
     commands
         .spawn((
             Text::new(value),
@@ -73,6 +77,7 @@ pub(in crate::game) fn setup(
         ))
         .id();
     let title = frontier_ui::title_font(&assets);
+    commands.insert_resource(super::atlas::TitleFont(title.clone()));
     header(&mut commands, mini, MapScale::Mini, &title);
     let sheet = chart(&mut commands, mini, MapScale::Mini, &icons);
     rose(&mut commands, sheet);
@@ -95,145 +100,16 @@ pub(in crate::game) fn setup(
     commands.entity(coords).insert(Readout(Caption::Location));
     crate::game::hud::lunar::spawn(&mut commands, mini, &mut images);
 
-    let overlay = commands
-        .spawn((
-            MapRoot(MapScale::Full),
-            RelativeCursorPosition::default(),
-            GlobalZIndex(80),
-            Node {
-                position_type: PositionType::Absolute,
-                width: percent(100),
-                height: percent(100),
-                align_items: AlignItems::Center,
-                justify_content: JustifyContent::Center,
-                display: Display::None,
-                ..default()
-            },
-            BackgroundColor(SCRIM),
-        ))
-        .id();
-    let panel = commands
-        .spawn((
-            crate::game::hud::viewport::HudDock::ModalCentre,
-            Node {
-                padding: UiRect::all(px(18)),
-                row_gap: px(12),
-                flex_direction: FlexDirection::Column,
-                border: UiRect::all(px(1.)),
-                border_radius: frontier_ui::radius(),
-                ..default()
-            },
-            BackgroundColor(SURFACE),
-            BorderColor::all(BRONZE),
-            ChildOf(overlay),
-        ))
-        .id();
-    header(&mut commands, panel, MapScale::Full, &title);
-    let row = commands
-        .spawn((
-            Node {
-                column_gap: px(16),
-                align_items: AlignItems::Start,
-                ..default()
-            },
-            ChildOf(panel),
-        ))
-        .id();
-    chart(&mut commands, row, MapScale::Full, &icons);
-    let side = commands
-        .spawn((
-            Node {
-                width: px(220),
-                padding: UiRect::axes(px(12), px(10)),
-                flex_direction: FlexDirection::Column,
-                row_gap: px(8),
-                border: UiRect::all(px(1.)),
-                border_radius: frontier_ui::small_radius(),
-                ..default()
-            },
-            BackgroundColor(CARD),
-            BorderColor::all(BORDER),
-            ChildOf(row),
-        ))
-        .id();
-    sector_controls(&mut commands, side);
-    super::legend::setup(&mut commands, side, &icons);
-    let hint = label(&mut commands, panel, "", 14., GOLD_BRIGHT);
-    commands.entity(hint).insert(Readout(Caption::Hint));
     super::zones::setup(&mut commands, margin, &icons);
     commands.insert_resource(icons);
 }
 
-fn sector_controls(commands: &mut Commands, parent: Entity) {
-    let row = commands
-        .spawn((
-            Node {
-                width: percent(100),
-                align_items: AlignItems::Center,
-                column_gap: px(4),
-                ..default()
-            },
-            ChildOf(parent),
-        ))
-        .id();
-    for (action, text) in [
-        (SectorAction::Previous, "‹"),
-        (SectorAction::Travel, ""),
-        (SectorAction::Next, "›"),
-    ] {
-        let travel = matches!(action, SectorAction::Travel);
-        let button = commands
-            .spawn((
-                action,
-                RelativeCursorPosition::default(),
-                Node {
-                    min_width: px(26),
-                    height: px(32),
-                    flex_grow: if travel { 1. } else { 0. },
-                    justify_content: JustifyContent::Center,
-                    align_items: AlignItems::Center,
-                    border: UiRect::all(px(1)),
-                    border_radius: frontier_ui::small_radius(),
-                    ..default()
-                },
-                BackgroundColor(SURFACE),
-                BorderColor::all(BRONZE),
-                ChildOf(row),
-            ))
-            .id();
-        let caption = label(
-            commands,
-            button,
-            text,
-            if travel { 14. } else { 19. },
-            GOLD_BRIGHT,
-        );
-        if travel {
-            commands
-                .entity(caption)
-                .insert(Readout(Caption::SectorTravel));
-        }
-    }
-    let preference = commands
-        .spawn((
-            SectorAction::Button,
-            RelativeCursorPosition::default(),
-            Node {
-                width: percent(100),
-                height: px(21),
-                align_items: AlignItems::Center,
-                ..default()
-            },
-            ChildOf(parent),
-        ))
-        .id();
-    let text = label(commands, preference, "", 13., GOLD_BRIGHT);
-    commands.entity(text).insert(Readout(Caption::RouteButton));
-    let info = label(commands, parent, "", 13., SECONDARY);
-    commands.entity(info).insert(Readout(Caption::SectorInfo));
-}
-
-fn header(commands: &mut Commands, parent: Entity, scale: MapScale, font: &Handle<Font>) {
+pub(super) fn header(
+    commands: &mut Commands,
+    parent: Entity,
+    scale: MapScale,
+    font: &Handle<Font>,
+) {
     let row = commands
         .spawn((
             Node {
@@ -294,7 +170,7 @@ fn header(commands: &mut Commands, parent: Entity, scale: MapScale, font: &Handl
     );
 }
 
-fn chart(
+pub(super) fn chart(
     commands: &mut Commands,
     parent: Entity,
     scale: MapScale,

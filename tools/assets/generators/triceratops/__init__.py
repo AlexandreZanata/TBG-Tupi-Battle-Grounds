@@ -1,14 +1,11 @@
-"""Triceratops "Guardiao da Fronteira" mount: the shared ornithischian mount build with this species' anatomy."""
+"""Triceratops "Guardiao da Fronteira" mount: Creature Realism pipeline with species anatomy."""
 
-from generators import herbivore_mount, triceratops_family
-
-from .flesh import TriceratopsBody
-from .forms import FORMS
-from .strikes import STRIKES
+from generators import triceratops_family
+from generators.creature_realism import triceratops as realism_triceratops
 
 
 def build(recipe, out_dir=None):
-    return herbivore_mount.build(recipe, out_dir, triceratops_family, FORMS, TriceratopsBody, STRIKES)
+    return realism_triceratops.build(recipe, out_dir=out_dir)
 
 
 BUILDERS = {triceratops_family.TEMPLATE: build}

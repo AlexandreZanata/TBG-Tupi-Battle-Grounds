@@ -1,4 +1,4 @@
-//! Localized atlas key using the exact marker artwork drawn on the chart.
+//! Localized atlas key using the exact marker artwork drawn on the chart (`ADR-0057`).
 
 use super::icons::MapIcons;
 use crate::game::{i18n::Locale, settings::SettingsState};
@@ -6,13 +6,30 @@ use bevy::prelude::*;
 #[derive(Component)]
 pub(in crate::game) struct LegendText(&'static str, &'static str);
 
-pub(super) fn setup(commands: &mut Commands, parent: Entity, icons: &MapIcons) {
+pub(super) fn setup(commands: &mut Commands, parent: Entity, icons: &MapIcons, locale: Locale) {
     for (key, pt, en) in [
-        ("safe", "Zona segura", "Safe zone"),
-        ("pvp", "Zona PvP", "PvP zone"),
+        (
+            "safe",
+            "Zona Segura (Cidade / Santuário)",
+            "Safe Zone (City / Sanctuary)",
+        ),
+        (
+            "pvp",
+            "Área Mista / Terras Sem Lei (PvP)",
+            "Mixed Area / Lawless Lands (PvP)",
+        ),
+        (
+            "world_event_center",
+            "Evento Mundial disputável",
+            "Disputable World Event",
+        ),
         ("player", "Você", "You"),
-        ("peer", "Explorador em zona segura", "Explorer in safe zone"),
-        ("peer-pvp", "Explorador em zona PvP", "Explorer in PvP zone"),
+        ("peer", "Explorador protegido", "Protected explorer"),
+        (
+            "peer-pvp",
+            "Explorador em risco / Saque PvP",
+            "At-risk explorer / PvP Loot",
+        ),
         ("parked", "Montaria parada", "Parked mount"),
         ("creature", "Criatura", "Creature"),
         ("elite", "Elite", "Elite"),
@@ -42,7 +59,8 @@ pub(super) fn setup(commands: &mut Commands, parent: Entity, icons: &MapIcons) {
         ));
         commands.spawn((
             LegendText(pt, en),
-            Text::new(en),
+            // `update` rewrites a legend only when the language changes, so it is built in it.
+            Text::new(if locale == Locale::PtBr { pt } else { en }),
             TextFont::from_font_size(13.),
             TextColor(crate::game::hud::theme::TEXT_IVORY),
             ChildOf(row),

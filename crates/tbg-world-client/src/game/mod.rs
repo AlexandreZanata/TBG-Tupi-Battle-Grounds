@@ -21,8 +21,11 @@ mod counter_kit;
 mod cues;
 mod customization;
 mod diagnostics_overlay;
+mod discovery_ui;
 mod effects;
 mod farmers;
+#[cfg(not(target_arch = "wasm32"))]
+mod frame_timeline;
 mod gateway;
 mod ground_items;
 mod hud;
@@ -36,6 +39,10 @@ pub(crate) mod lab_motion;
 pub(crate) mod lab_mount;
 pub(crate) mod lab_timeline;
 pub(crate) mod lab_volumes;
+#[cfg(not(target_arch = "wasm32"))]
+mod lawless_capture;
+mod lawless_ui;
+mod lawless_world;
 mod life;
 mod lighting;
 mod living;
@@ -73,6 +80,7 @@ mod titan_skins;
 mod titans;
 #[cfg(not(target_arch = "wasm32"))]
 mod tour;
+mod transit;
 mod transport;
 mod vault;
 mod water;
@@ -187,6 +195,28 @@ pub(super) struct RenderEntity {
     pub standing: u8,
 }
 
+/// How the region now viewed began (ADR-0061): the session's admission, or a crossing the
+/// authority committed after a `Pending` passage notice. A respawn or resync of the same region
+/// is neither. Recorded when the `RegionBegin` arrives, so a crossing is never missed when its
+/// `Pending` notice and the new region land in one frame.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) struct Arrival {
+    pub seq: u64,
+    pub from: Option<RegionId>,
+    pub to: RegionId,
+    pub after_pending: bool,
+}
+
+/// The stamina of the body that carries the local character, as predicted for the newest
+/// local step (ADR-0062).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) struct StaminaGauge {
+    pub left: u16,
+    pub max: u16,
+    /// A winded body walks until it has recovered the rule's share.
+    pub winded: bool,
+}
+
 #[derive(Default, Resource)]
 pub(super) struct GameFrame {
     pub region_id: Option<RegionId>,
@@ -199,6 +229,7 @@ pub(super) struct GameFrame {
     pub interpolation_underrun: bool,
     pub passage: Option<TransferNotice>,
     pub passage_notice_seq: u64,
+    pub arrival: Option<Arrival>,
     pub target: Option<(u64, u64)>,
     pub attack_result: Option<ResultCode>,
     pub attack_ready_tick: u64,
@@ -229,19 +260,39 @@ pub(super) struct GameFrame {
     /// the last page of the wanted board.
     pub life: Option<std::sync::Arc<tbg_world_protocol::LifeView>>,
     pub wanted: Option<std::sync::Arc<tbg_world_protocol::WantedView>>,
+    /// ADR-0063: server-defined sRGB nameplate colors per status delivered in `Welcome`.
+    pub nameplate_colors: Option<tbg_world_protocol::NameplatePalette>,
     pub inventory: Option<tbg_world_protocol::InventoryView>,
     pub drops: Vec<tbg_world_protocol::GroundDrop>,
     pub wallet_balance: Option<u64>,
     pub reward: Option<RewardNotice>,
     /// The selected mount's experience (ADR-0031).
     pub experience: u32,
+    /// `None` when the catalog has no running.
+    pub stamina: Option<StaminaGauge>,
     /// Every own mount that has earned experience, by public ordinal (wire 1.12).
     pub mount_experience: Vec<tbg_world_protocol::MountExperience>,
     /// The recipient's dinosaurs as individuals, authority-computed (ADR-0035, wire 1.14).
     pub mount_individuals: Vec<tbg_world_protocol::MountInstanceRow>,
+    /// ADR-0057: Lawless Frontier world events, caravans, clans, parties, loot bags, and chat.
+    pub world_events: Option<std::sync::Arc<tbg_world_protocol::WorldEventsView>>,
+    pub caravan: Option<std::sync::Arc<tbg_world_protocol::CaravanView>>,
+    pub clan: Option<std::sync::Arc<tbg_world_protocol::ClanView>>,
+    pub party: Option<std::sync::Arc<tbg_world_protocol::PartyView>>,
+    pub loot_bags: Option<std::sync::Arc<tbg_world_protocol::LootBagsView>>,
+    pub loot_bag_detail: Option<std::sync::Arc<tbg_world_protocol::LootBagDetail>>,
+    pub chat_log: Vec<tbg_world_protocol::ChatNotice>,
+    pub chat_seq: u64,
+    /// ADR-0064: authoritative map discovery grids and Explorer City regional chart offers.
+    pub discovery: Option<std::sync::Arc<tbg_world_protocol::DiscoveryView>>,
 }
 
 impl GameFrame {
+    pub(in crate::game) fn nameplate_palette(&self) -> tbg_world_protocol::NameplatePalette {
+        self.nameplate_colors
+            .unwrap_or(tbg_world_core::Reputation::DEFAULT_NAMEPLATE_RGB)
+    }
+
     fn public_identity(
         &self,
         entity: &RenderEntity,
@@ -264,6 +315,20 @@ pub(in crate::game) struct Session {
     pub credential: [u8; 32],
     pub clock: Instant,
     pub sync: ClientSync,
+}
+
+impl Session {
+    /// The session clock at the instant Bevy stamped the current frame. Receiving, stepping
+    /// and presenting all read this one value: a clock sampled where each system happens to
+    /// run moves by the work done before it and shows up as uneven motion.
+    pub(in crate::game) fn frame_time(&self, time: &Time<Real>) -> std::time::Duration {
+        #[cfg(not(target_arch = "wasm32"))]
+        if let Some(at) = time.last_update() {
+            return at.saturating_duration_since(self.clock);
+        }
+        let _ = time;
+        self.clock.elapsed()
+    }
 }
 
 #[derive(Default)]
@@ -307,8 +372,10 @@ pub fn run(
     options: GameOptions,
 ) -> Result<(), &'static str> {
     let catalog = catalog::load().map_err(|_| "Gameplay catalog could not be loaded")?;
+    // `TBG_PROFILE_VSYNC` keeps the player's present mode while profiling, to study pacing.
     #[cfg(not(target_arch = "wasm32"))]
-    let measure_frames = options.profile.is_some() || options.outpost_tour.is_some();
+    let measure_frames = (options.profile.is_some() || options.outpost_tour.is_some())
+        && std::env::var_os("TBG_PROFILE_VSYNC").is_none();
     #[cfg(target_arch = "wasm32")]
     let measure_frames = options.profile.is_some();
     let window = Window {
@@ -341,7 +408,8 @@ pub fn run(
                 .set(WindowPlugin {
                     primary_window: Some(window),
                     ..default()
-                }),
+                })
+                .set(log_plugin()),
         )
         .add_plugins(AssetRegistryPlugin)
         .add_plugins(roster::RosterPlugin)
@@ -400,7 +468,7 @@ pub fn run(
                 mount_gear::setup,
                 outfit::setup,
                 farmers::setup,
-                settings::panel::setup,
+                settings::panel::preload,
                 diagnostics_overlay::setup,
             ),
         )
@@ -450,7 +518,12 @@ pub fn run(
         .init_resource::<crate::photo::PhotoMode>()
         .add_systems(
             Update,
-            (crate::photo::toggle, crate::photo::hide_roots).chain(),
+            (
+                crate::photo::toggle,
+                // After the HUD chain, so a panel spawned this frame is hidden on its first one.
+                crate::photo::hide_roots.after(apply_ui_font),
+            )
+                .chain(),
         )
         .add_systems(Last, open_connection)
         .init_resource::<orders::Orders>()
@@ -472,7 +545,11 @@ pub fn run(
         .add_plugins(MaterialPlugin::<terrain::TerrainMaterial>::default())
         .add_plugins(water::WaterPlugin)
         .add_plugins(gateway::GatewayPlugin)
+        .add_plugins(transit::TransitPlugin)
         .add_plugins(ground_items::GroundItemsPlugin)
+        .add_plugins(lawless_world::LawlessWorldPlugin)
+        .add_plugins(lawless_ui::LawlessUiPlugin)
+        .add_plugins(discovery_ui::DiscoveryUiPlugin)
         .add_plugins(camera_mode::CameraModePlugin)
         .insert_resource(terrain::Terrain::new(options.terrain))
         .add_systems(Update, (terrain::select, terrain::prepare).chain())
@@ -530,14 +607,23 @@ pub fn run(
                     )
                         .chain(),
                     hud::progress,
+                    hud::stamina::update.run_if(hud::stamina::active),
                     (hunter_bag::update, hunter_bag::refresh_live).chain(),
                     autofarm::scan_nearby,
                     autofarm::update_panel.run_if(map::world_input_enabled),
                     autofarm::drive_autopilot,
                     (stable::cards, stable::update, stable::appearance).chain(),
                     farmers::update,
-                    settings::panel::update,
+                    // The modal is spawned on the frame it opens, between its input and its view.
                     (
+                        settings::panel::input,
+                        settings::panel::sync,
+                        settings::panel::update,
+                    )
+                        .chain(),
+                    (
+                        // The atlas is spawned on the frame the map opens, before it is filled.
+                        map::sync_atlas,
                         map::populate_places,
                         map::update_legend,
                         map::update,
@@ -581,6 +667,13 @@ pub fn run(
             .add_systems(Update, mp_capture::run.after(publish).before(hud::update));
     }
     #[cfg(not(target_arch = "wasm32"))]
+    if let Some(cap) = lawless_capture::LawlessCapture::from_env() {
+        app.insert_resource(cap).add_systems(
+            Update,
+            lawless_capture::run.after(publish).before(hud::update),
+        );
+    }
+    #[cfg(not(target_arch = "wasm32"))]
     if let Some(cap) = collision_capture::CollisionCapture::from_env() {
         app.init_resource::<avatar::CameraOverride>()
             .insert_resource(cap)
@@ -603,7 +696,12 @@ pub fn run(
     #[cfg(not(target_arch = "wasm32"))]
     {
         motion_trace::install(&mut app);
-        app.add_plugins(crate::desktop_update::Plugin);
+        frame_timeline::install(&mut app);
+        app.add_plugins(crate::desktop_update::Plugin)
+            .configure_sets(
+                Update,
+                crate::desktop_update::Captions.after(settings::panel::sync),
+            );
     }
     #[cfg(target_arch = "wasm32")]
     app.add_plugins(
@@ -611,8 +709,19 @@ pub fn run(
             scene::web_sharpening::WorldSharpening,
         >::default(),
     );
+    #[cfg(not(target_arch = "wasm32"))]
+    crate::perf::install(&mut app);
     app.run();
     Ok(())
+}
+
+/// The default log plugin, plus the per-system timer in diagnostic builds.
+fn log_plugin() -> bevy::log::LogPlugin {
+    bevy::log::LogPlugin {
+        #[cfg(all(feature = "system-trace", not(target_arch = "wasm32")))]
+        custom_layer: crate::perf::system_trace::layer,
+        ..default()
+    }
 }
 
 fn init_ui_font(mut commands: Commands, asset_server: Res<AssetServer>) {

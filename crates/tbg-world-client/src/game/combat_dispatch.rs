@@ -24,6 +24,7 @@ fn confirmed(
 #[allow(clippy::too_many_arguments)]
 pub(super) fn auto_strike(
     look: Res<super::camera_mode::Look>,
+    transit: Option<Res<super::transit::Tracker>>,
     mut session: ResMut<Session>,
     mut orders: ResMut<orders::Orders>,
     bodies: Res<bodies::Bodies>,
@@ -32,7 +33,7 @@ pub(super) fn auto_strike(
     mut gate: ResMut<life::AttackGate>,
     mut link: NonSendMut<Link>,
 ) {
-    if look.first && !look.captured {
+    if (look.first && !look.captured) || transit.as_deref().is_some_and(|t| t.fire_suppressed()) {
         return;
     }
     let Some(connection) = link.0.as_mut() else {
@@ -57,9 +58,9 @@ pub(super) fn auto_strike(
     // or broken hand only the mount strikes, so nothing stands "trying to shoot" (ADR-0049).
     let armed = session.sync.usable_weapon().is_some();
     let message = if want_shoot || (want_melee && armed) {
-        session.sync.prepare_shoot(now)
+        session.sync.prepare_shoot(&catalog.0, now)
     } else if want_melee {
-        session.sync.prepare_attack(now)
+        session.sync.prepare_attack(&catalog.0, now)
     } else {
         None
     };
@@ -79,6 +80,7 @@ pub(super) fn auto_strike(
 pub(super) fn combat_input(
     keys: Res<ButtonInput<KeyCode>>,
     look: Res<super::camera_mode::Look>,
+    transit: Option<Res<super::transit::Tracker>>,
     interface: Res<super::interfaces::InterfaceFocus>,
     window: Query<&Window, With<PrimaryWindow>>,
     mut session: ResMut<Session>,
@@ -88,7 +90,10 @@ pub(super) fn combat_input(
     catalog: Res<GameCatalog>,
     mut link: NonSendMut<Link>,
 ) {
-    if (look.first && !look.captured) || !window.single().is_ok_and(|window| window.focused) {
+    if (look.first && !look.captured)
+        || transit.as_deref().is_some_and(|t| t.fire_suppressed())
+        || !window.single().is_ok_and(|window| window.focused)
+    {
         return;
     }
     let now = session.clock.elapsed();
@@ -110,14 +115,14 @@ pub(super) fn combat_input(
     if !look.first
         && keys.just_pressed(KeyCode::Space)
         && let Some(connection) = link.0.as_mut()
-        && let Some(shot) = session.sync.prepare_shoot(now)
+        && let Some(shot) = session.sync.prepare_shoot(&catalog.0, now)
         && confirmed(&mut gate, &session, &catalog, &mut orders)
     {
         send(&mut session.sync, &catalog.0, connection, &shot, now);
     }
     if keys.just_pressed(KeyCode::KeyE)
         && let Some(connection) = link.0.as_mut()
-        && let Some(attack) = session.sync.prepare_attack(now)
+        && let Some(attack) = session.sync.prepare_attack(&catalog.0, now)
         && confirmed(&mut gate, &session, &catalog, &mut orders)
     {
         send(&mut session.sync, &catalog.0, connection, &attack, now);

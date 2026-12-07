@@ -75,6 +75,22 @@ outside the creature bank against its manifest. The rollout evidence records
 the independent comparison to the release tag.
 [Creature rollout evidence](../../docs/audio/evidence/BIO07-CREATURE-ROLLOUT.md)
 
+## Build the ancestral portal cues
+
+ADR-0061 adds the gateway hums and transit layers under `sfx/portal/`. The
+build stages the Ogg files, receipts and manifest rows under `--out/portal/`.
+Verification decodes the staged files and checks every other shipped cue
+against its manifest hash. Installation appends or replaces only the portal
+rows, receipts and files.
+
+```sh
+python tools/audio/cli.py portal-bank build --out /tmp/origins-portal-bank --jobs 2
+python tools/audio/cli.py portal-bank verify --out /tmp/origins-portal-bank
+python tools/audio/cli.py portal-bank install --out /tmp/origins-portal-bank
+```
+
+[Portal cue evidence](../../docs/audio/evidence/PORTAL-CUES.md)
+
 ## Inspect shipped cues
 
 Read-only tools for the current game bank remain available.

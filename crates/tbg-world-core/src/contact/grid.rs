@@ -31,11 +31,27 @@ pub struct ContactGrid {
 impl ContactGrid {
     /// Index `bounds` (one per body, in the caller's deterministic order) in square cells.
     pub fn build(&mut self, bounds: &[Bounds], cell_cm: i64) {
+        self.build_filtered(bounds, |_| true, cell_cm);
+    }
+
+    /// Index only active (non-ghost) bodies in square cells, preventing O(k^2) broad-phase
+    /// pair generation among crowded ghosts on anti-blocking pads.
+    pub fn build_filtered(
+        &mut self,
+        bounds: &[Bounds],
+        mut include: impl FnMut(usize) -> bool,
+        cell_cm: i64,
+    ) {
         self.entries.clear();
         self.pairs.clear();
         let cell_cm = cell_cm.max(1);
         let cell = |value: i64| value.div_euclid(cell_cm);
+        let mut active_bodies = 0_u32;
         for (body, area) in bounds.iter().enumerate().take(usize::from(u16::MAX)) {
+            if !include(body) {
+                continue;
+            }
+            active_bodies += 1;
             for x in cell(area.min_x)..=cell(area.max_x) {
                 for z in cell(area.min_z)..=cell(area.max_z) {
                     self.entries.push((x, z, body as u16));
@@ -44,7 +60,7 @@ impl ContactGrid {
         }
         self.entries.sort_unstable();
         let mut stats = GridStats {
-            bodies: bounds.len() as u32,
+            bodies: active_bodies,
             ..GridStats::default()
         };
         let mut start = 0;

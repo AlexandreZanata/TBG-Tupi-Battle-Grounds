@@ -1,198 +1,275 @@
-"""Build, skin and export an original 13 m Tyrannosaurus from its anatomical fields."""
+"""Creature Realism Tyrannosaurus rex end-to-end production pipeline (Boss + Playable Mount).
+
+Upgrades BOTH:
+  - `tyrannosaurus_rex` (`theropod_colossal_v1`, 13.13 m colossal wild boss, LOD0..LOD3 + skins)
+  - `tyrannosaurus_mount` (`tyrannosaurus_mount_v1`, 7.40 m playable apex mount, LOD0..LOD2 + saddle sockets)
+
+using our unified Raptor-grade Creature Realism methodology:
+  1. Controlled closed-manifold quad-flow BMesh cage (`topology.py`) -> L3 3-pass sculpt (`sculpt_detail.py`)
+  2. Multi-zone biological Cycles shader (`shading.py` + `skin_biology.py`) + wet 3D golden-amber eyes
+  3. Clamshell open-disk UV unwrap (head/brow 1.65x texel boost) + adaptive bake cage
+  4. 2048 px Cycles OptiX GPU PBR bake (2048 Albedo, 2048 Normal, 1024 ORM) + `skin_finish.finish()`
+  5. Clean LOD series (`<= 10000 / 5000 / 2000 [/ 600]` tris, `<= 16 MiB` total, `0` findings!)
+"""
 
 from pathlib import Path
 
 import bmesh
 import bpy
-import numpy as np
-from mathutils import Matrix, Vector
+from mathutils import Vector
+
 from generators import theropod_colossal_family as family
-from generators.sculpt import surface, skinning, rigging
-from .. import common, contacts, titan_variants
-from . import anatomy, details, motion
-from .. import titan_hide as hide
+from generators.creature_realism import common, contacts, titan_variants
+from generators.creature_realism.herbivores import cage_ops, pipeline as shared_pipe
+from generators.creature_realism.raptor import shading as raptor_shading
+from generators.paleo import _smaller_maps
+from generators.sculpt import bake as baking
 
-SOURCE = (
-    Path(__file__).resolve().parents[5] / "asset_source/creature_realism/tyrannosaurus"
-)
+from . import accessories, anatomy, motion, rig_and_weights, sculpt_detail, shading, topology
 
-
-def joined(objects):
-    bpy.ops.object.select_all(action="DESELECT")
-    for obj in objects:
-        obj.select_set(True)
-    bpy.context.view_layer.objects.active = objects[0]
-    bpy.ops.object.join()
-    return objects[0]
+SOURCE = Path(__file__).resolve().parents[5] / "asset_source/creature_realism/tyrannosaurus"
+BODY_TEX_LOD0 = 2048
+EYE_TEX_LODS = (512, 256, 128, 64)
+BODY_TEX_LOWER = {1: 512, 2: 256, 3: 128}
+LOWER_LOD_TRIS = {1: 4500, 2: 1820, 3: 540}
 
 
-def smooth(obj):
-    for poly in obj.data.polygons:
-        poly.use_smooth = True
-    return obj
+def _clean_weights_for_export(raw_w, parents):
+    clean_w = []
+    for row in raw_w:
+        row.sort(key=lambda pair: -pair[1])
+        row = [(bn, w) for bn, w in row[:4] if w > 0.0 and bn in parents and bn != "root"]
+        if not row:
+            row = [("pelvis", 1.0)]
+        tot = sum(w for _, w in row)
+        row = [(bn, w / tot) for bn, w in row if w / tot >= 0.015]
+        if not row:
+            row = [("pelvis", 1.0)]
+        tot = sum(w for _, w in row)
+        clean_w.append([(bn, w / tot) for bn, w in row])
+    return clean_w
 
 
-def muscle_sculpt(obj):
-    """Incise load-bearing flexion creases and a healed flank scar into the high-poly hide."""
-    count = len(obj.data.vertices)
-    pts = np.empty(count * 3, np.float32)
-    nrm = np.empty_like(pts)
-    obj.data.vertices.foreach_get("co", pts)
-    obj.data.vertices.foreach_get("normal", nrm)
-    pts = pts.reshape(-1, 3)
-    nrm = nrm.reshape(-1, 3)
-    x, y, z = pts.T
-    flank = np.clip((np.abs(x) - 0.35) * 2, 0, 1)
-
-    def envelope(cy, cz, ry, rz):
-        return np.exp(-(((y - cy) / ry) ** 2) - ((z - cz) / rz) ** 2)
-
-    neck = envelope(-2.72, 3.62, 0.76, 0.44)
-    joints = envelope(-0.2, 2.16, 0.32, 0.25) + envelope(0.54, 1.0, 0.30, 0.25)
-    scar = envelope(-1.0, 3.30, 0.39, 0.20) * np.exp(
-        -(((z - 3.30 - 0.52 * (y + 1)) / 0.018) ** 2)
-    )
-    disp = (
-        0.012 * np.sin(20 * y + 3 * z + 1.6 * np.sin(4 * z)) * neck
-        + 0.010 * np.sin(37 * z + 2.3 * np.sin(5 * y)) * joints
-        - 0.026 * scar
-    ) * flank
-    common.commit_vertex_positions(obj.data, pts + nrm * disp[:, None])
-
-
-def cage(source, name, budget, mat):
-    mesh = source.data.copy()
-    obj = surface.link(name, mesh)
-    surface.decimate(obj, budget)
-    mesh = obj.data
-    mesh.materials.clear()
-    mesh.materials.append(mat)
-    return smooth(obj)
-
-
-def socket(arm, name, location):
-    obj = bpy.data.objects.new(name, None)
-    bpy.context.collection.objects.link(obj)
-    obj.parent = arm
-    obj.parent_type = "BONE"
-    obj.parent_bone = "spine_01"
-    bpy.context.view_layer.update()
-    obj.matrix_world = Matrix.Translation(location)
-    bpy.context.view_layer.update()
-    loc, rot, _ = (obj.matrix_parent_inverse @ obj.matrix_basis).decompose()
-    obj.matrix_parent_inverse = Matrix()
-    obj.location = loc
-    obj.rotation_mode = "QUATERNION"
-    obj.rotation_quaternion = rot.normalized()
-    obj.scale = (1, 1, 1)
+def _eye_weights(eye_obj):
+    """Weight left eyeball strictly to `eye_l` and right eyeball to `eye_r`."""
+    return [[("eye_l" if v.co.x >= 0.0 else "eye_r", 1.0)] for v in eye_obj.data.vertices]
 
 
 def build(recipe, out_dir=None):
+    """Build hyperrealistic Creature Realism Tyrannosaurus (wild boss or playable mount)."""
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.context.preferences.filepaths.save_version = 0
     scene = bpy.context.scene
     scene.unit_settings.system = "METRIC"
+    scene.unit_settings.scale_length = 1.0
     scene.render.fps = 30
+
     SOURCE.mkdir(parents=True, exist_ok=True)
-    bones, flesh, mandible = anatomy.make()
-    for side in ("l", "r"):
-        start, end = bones[f"eye_{side}"]
-        bones[f"lid_{side}"] = (
-            start + Vector((0, 0, 0.045)),
-            end + Vector((0, 0, 0.045)),
-        )
+    asset_id = recipe["id"]
+    mount_mode = recipe.get("template") == family.MOUNT_TEMPLATE
     appearance = recipe["sections"]["appearance"]
-    mats = [
-        hide.skin(appearance, seed=recipe["seed"]),
-        hide.material("Dentin", (0.53, 0.43, 0.27), 0.40),
-        hide.material("Ungual sheath", (0.074, 0.056, 0.037), 0.52),
-        hide.material("Cornea", (0.050, 0.027, 0.012), 0.16),
-        hide.material("Amber iris", (0.38, 0.18, 0.032), 0.22),
-        hide.material("Pupil and naris", (0.016, 0.012, 0.009), 0.22),
-        hide.material("Tongue", (0.24, 0.066, 0.063), 0.44),
-    ]
-    hp = smooth(
-        surface.link(
-            "Axial and appendicular sculpt",
-            surface.field_mesh("Tyrannosaur sculpt", flesh, 0.028),
-        )
+    seed = int(recipe.get("seed", 4201))
+    scar_strength = float(appearance.get("scar_strength", 0.55))
+
+    # 1. Exact 34-bone landmarks scaled cleanly to `anatomy.length_m` (13.13 m boss / 7.40 m mount)
+    lm = anatomy.reference_frame(recipe)
+    bones = lm["bones"]
+    sc = lm["scale"]
+
+    # 2. Controlled closed-manifold quad-flow cage -> L2 silhouette & L3 detailed High-Poly Sculpt
+    cage = topology.build_cage(lm, name="Tyrannosaurus_Canonical_Cage")
+    hp_l2, min_z_l2 = sculpt_detail.sculpt_highpoly(
+        cage, lm, scar_strength=scar_strength, subsurf_levels=2, include_tertiary=False, name="Tyrannosaurus_HP_L2"
     )
-    lower = smooth(
-        surface.link(
-            "Mandibular sculpt",
-            surface.field_mesh("Mandibular sculpt", mandible, 0.018),
-        )
+    hp_body, min_z_hp = sculpt_detail.sculpt_highpoly(
+        cage, lm, scar_strength=scar_strength, subsurf_levels=3, include_tertiary=True, name="Tyrannosaurus_HP_Body"
     )
-    muscle_sculpt(hp)
-    for obj in (hp, lower):
-        obj.data.materials.append(mats[0])
-    detail, _ = details.build(0, mats, bones, family)
-    bpy.ops.wm.save_as_mainfile(
-        filepath=str(SOURCE / "tyrannosaurus_highpoly.blend"), compress=True
+
+    # Re-ground cage & hp_l2 cleanly to exact `min_z_hp`
+    for v in cage.data.vertices:
+        v.co.z -= min_z_hp
+    cage.data.update()
+    for v in hp_l2.data.vertices:
+        v.co.z += (min_z_l2 - min_z_hp)
+    hp_l2.data.update()
+
+    # Project LOD0 cage onto Level 2 anatomy while guarding fine eye/nostril/brow collars!
+    shared_pipe._project_cage_to_highpoly(cage, hp_l2, extra_protected=(cage_ops.REGION_HORN_BASE,))
+    bpy.data.objects.remove(hp_l2, do_unlink=True)
+
+    # 3. Closed-manifold teeth, talons, hand claws, tongue + wet 3D binocular eyeballs
+    lod_indices = (0, 1, 2) if mount_mode else (0, 1, 2, 3)
+    hp_acc, _ = accessories.build_keratin_and_tongue(lm, high_poly=True)
+    gr_acc, acc_bone_names = accessories.build_keratin_and_tongue(lm, high_poly=False)
+    eye_specs = {0: (16, 10), 1: (10, 6), 2: (8, 5), 3: (6, 4)}
+    gr_eyes = {
+        lod: accessories.build_eyeballs(lm, name=f"Tyrannosaurus_Eyes_L{lod}", segs=eye_specs[lod][0], rings=eye_specs[lod][1])
+        for lod in lod_indices
+    }
+
+    shift_z = Vector((0.0, 0.0, -min_z_hp))
+    for obj in (hp_acc, gr_acc, *gr_eyes.values()):
+        for v in obj.data.vertices:
+            v.co.z -= min_z_hp
+        obj.data.update()
+
+    bones = {
+        k: (v[0] if k == "root" else v[0] + shift_z, v[1] if k == "root" else v[1] + shift_z)
+        for k, v in bones.items()
+    }
+    lm["bones"] = bones
+    for k in ("skull_base", "snout", "eye_center_l", "eye_center_r", "mouth_corner", "mouth_tip"):
+        if k in lm and isinstance(lm[k], Vector):
+            lm[k] = lm[k] + shift_z
+
+    # 4. Tag semantic zones & attach Raptor-grade biological Cycles shaders to High-Poly source
+    shading.tag_highpoly_zones(hp_body, lm)
+    raptor_shading.tag_accessories_kind(hp_acc)
+    hp_skin_mat = shading.skin_material(appearance, lm, seed=seed)
+    hp_acc_mat = raptor_shading.accessories_material(appearance)
+    hp_body.data.materials.append(hp_skin_mat)
+    hp_acc.data.materials.append(hp_acc_mat)
+
+    eye_mats = {lod: shading.build_eye_material(appearance, size=EYE_TEX_LODS[lod]) for lod in lod_indices}
+    for lod, eo in gr_eyes.items():
+        eo.data.materials.append(eye_mats[lod])
+
+    if asset_id == "tyrannosaurus_rex":
+        bpy.ops.wm.save_as_mainfile(filepath=str(SOURCE / "tyrannosaurus_highpoly.blend"), compress=True)
+
+    # 5. Compute semantic skin weights & attach as vertex groups BEFORE joining!
+    body_weights = rig_and_weights.compute_body_weights(cage, bones, lm)
+    bm_acc = bmesh.new()
+    bm_acc.from_mesh(gr_acc.data)
+    bl = bm_acc.verts.layers.int.get("cr_bone_id")
+    acc_weights = [[(acc_bone_names[v[bl]], 1.0)] for v in bm_acc.verts]
+    bm_acc.free()
+
+    shared_pipe._attach_vgroups(cage, body_weights)
+    shared_pipe._attach_vgroups(gr_acc, acc_weights)
+    for eo in gr_eyes.values():
+        shared_pipe._attach_vgroups(eo, _eye_weights(eo))
+
+    acc_start_face = len(cage.data.polygons)
+    acc_start_vert = len(cage.data.vertices)
+
+    # Join Body + Teeth/Claws/Tongue into ONE baked mesh
+    bpy.ops.object.select_all(action="DESELECT")
+    cage.select_set(True)
+    gr_acc.select_set(True)
+    bpy.context.view_layer.objects.active = cage
+    bpy.ops.object.join()
+    cage.name = "tyrannosaurus_body"
+
+    # 6. Clamshell UV unwrap (head/brow boosted 1.65x!) + adaptive bake cage + 2048 px Cycles OptiX bake!
+    for eo in gr_eyes.values():
+        eo.hide_render = True
+    neck_split_y = float(bones["spine_03"][1].y)
+    tail_split_y = float(bones["tail_02"][0].y)
+    shared_pipe._unwrap_gameready(cage, acc_start_face, neck_split_y, tail_split_y, head_boost=1.65)
+    bake_cage = shared_pipe._build_bake_cage(cage, acc_start_vert, scale_hint=sc * 1.75)
+    _, maps_lod0 = shared_pipe._bake_body_maps(
+        cage, [hp_body, hp_acc], bake_cage, "Tyrannosaurus_CR_Skin", ao_dist=0.55 * sc, size=BODY_TEX_LOD0
     )
-    bpy.data.objects.remove(detail, do_unlink=True)
-    for obj in (hp, lower):
-        obj.hide_render = True
-        obj.hide_set(True)
-    ground = min(v.co.z for v in hp.data.vertices)
-    scale = recipe["sections"]["anatomy"]["length_m"] / 13.13
-    transform = Matrix.Scale(scale, 4) @ Matrix.Translation((0, 0, -ground))
-    lods = []
-    for i, (budget, jaw_budget, res) in enumerate(
-        ((5950, 520, 1024), (2750, 260, 512), (1120, 145, 256), (370, 65, 128))
-    ):
-        torso = cage(hp, f"Tyrannosaurus_LOD{i}", budget, mats[0])
-        jaw = cage(lower, "Mandible", jaw_budget, mats[0])
-        face, face_weights = details.build(i, mats, bones, family)
-        coords = np.array([v.co[:] for v in torso.data.vertices])
-        weights = skinning.skin(coords, flesh, bones)
-        jaw_weights = [[("jaw", 1.0)] for v in jaw.data.vertices]
-        # Bind each shell before joining. Blender remaps named vertex groups while combining objects.
-        for obj, rows in ((torso, weights), (jaw, jaw_weights), (face, face_weights)):
-            names = sorted({name for influences in rows for name, _ in influences})
-            groups = {name: obj.vertex_groups.new(name=name) for name in names}
-            for vi, influences in enumerate(rows):
-                for name, wt in influences:
-                    groups[name].add([vi], wt, "REPLACE")
-        mesh = joined([torso, jaw, face])
-        hide.unwrap(mesh, -3.32)
-        common.finalize_game_mesh(mesh)
-        baked = hide.bake(
-            mesh, res, SOURCE / "tyrannosaurus_rex_height.png" if i == 0 else None
-        )
-        mesh.data.materials.clear()
-        mesh.data.materials.append(baked)
-        for poly in mesh.data.polygons:
-            poly.material_index = 0
-        mesh.data.transform(transform)
-        mesh.hide_render = True
-        mesh.hide_set(True)
-        lods.append((i, mesh))
-    for obj in (hp, lower):
+
+    for obj in (hp_body, hp_acc, bake_cage):
         bpy.data.objects.remove(obj, do_unlink=True)
+    for eo in gr_eyes.values():
+        eo.hide_render = False
+
+    # 7. Create LOD1..LOD2 (or LOD3 for wild boss) cleanly, preserving UVs, 2 materials & outward winding!
+    lower_lods = []
+    for lod_idx in lod_indices[1:]:
+        body_copy = cage.copy()
+        body_copy.data = cage.data.copy()
+        body_copy.name = f"{asset_id}_body_lod{lod_idx}"
+        bpy.context.collection.objects.link(body_copy)
+
+        if lod_idx >= 2:
+            bm_strip = bmesh.new()
+            bm_strip.from_mesh(body_copy.data)
+            kl = bm_strip.faces.layers.int.get("cr_acc_kind")
+            if kl is not None:
+                drop_kinds = (1, 2, 3) if lod_idx >= 3 else (1, 3)
+                drop_fs = [f for f in bm_strip.faces if f[kl] in drop_kinds]
+                if drop_fs:
+                    bmesh.ops.delete(bm_strip, geom=drop_fs, context="FACES")
+                    bm_strip.to_mesh(body_copy.data)
+                    body_copy.data.update()
+            bm_strip.free()
+
+        eye_lod = gr_eyes[lod_idx]
+        eye_tris = sum(max(1, len(p.vertices) - 2) for p in eye_lod.data.polygons)
+        target_body_tris = max(240, LOWER_LOD_TRIS[lod_idx] - eye_tris)
+        cur_tris = sum(max(1, len(p.vertices) - 2) for p in body_copy.data.polygons)
+        if cur_tris > target_body_tris:
+            mod = body_copy.modifiers.new("Decimate", "DECIMATE")
+            mod.ratio = max(0.03, min(1.0, target_body_tris / cur_tris))
+            mod.use_collapse_triangulate = True
+            bpy.context.view_layer.objects.active = body_copy
+            bpy.ops.object.modifier_apply(modifier=mod.name)
+
+        small_maps = _smaller_maps(maps_lod0, BODY_TEX_LOWER[lod_idx], lod_idx)
+        body_mat_l = baking.runtime_material(small_maps)
+        body_mat_l.name = f"Tyrannosaurus_CR_Skin_L{lod_idx}"
+        body_copy.data.materials.clear()
+        body_copy.data.materials.append(body_mat_l)
+
+        eye_lod.data.materials.clear()
+        eye_lod.data.materials.append(eye_mats[lod_idx])
+
+        bpy.ops.object.select_all(action="DESELECT")
+        body_copy.select_set(True)
+        eye_lod.select_set(True)
+        bpy.context.view_layer.objects.active = body_copy
+        bpy.ops.object.join()
+        body_copy.name = f"Tyrannosaurus_LOD{lod_idx}"
+        shared_pipe._triangulate_clean(body_copy)
+        lower_lods.append((lod_idx, body_copy))
+
+    # 8. Join glossy wet 3D Eyes (`Material #2`) onto LOD0 (cap cleanly <= 9800 tris if needed!)
+    eye0 = gr_eyes[0]
+    eye0_tris = sum(max(1, len(p.vertices) - 2) for p in eye0.data.polygons)
+    cur0_tris = sum(max(1, len(p.vertices) - 2) for p in cage.data.polygons)
+    if cur0_tris + eye0_tris > 9800:
+        mod0 = cage.modifiers.new("Decimate", "DECIMATE")
+        mod0.ratio = max(0.5, (9700 - eye0_tris) / max(cur0_tris, 1))
+        mod0.use_collapse_triangulate = True
+        bpy.context.view_layer.objects.active = cage
+        bpy.ops.object.modifier_apply(modifier=mod0.name)
+    bpy.ops.object.select_all(action="DESELECT")
+    cage.select_set(True)
+    eye0.select_set(True)
+    bpy.context.view_layer.objects.active = cage
+    bpy.ops.object.join()
+    cage.name = "Tyrannosaurus_LOD0"
+    shared_pipe._triangulate_clean(cage)
+
+    lods = [(0, cage), *lower_lods]
+
+    # 9. Build exact 34-bone armature, bind all LODs with normalized <=4 weights, sockets & clips!
     root = bpy.data.objects.new("asset_root", None)
     bpy.context.collection.objects.link(root)
-    bones = {
-        n: (transform @ a, transform @ b) if n != "root" else (a, b)
-        for n, (a, b) in bones.items()
-    }
-    arm = rigging.create(root, bones, family.PARENTS, "Tyrannosaurus")
-    for i, mesh in lods:
-        mesh.parent = arm
-        mod = mesh.modifiers.new("Tyrannosaurus Skin", "ARMATURE")
+    arm = rig_and_weights.create_armature(root, bones)
+    for _, obj in lods:
+        clean_w = _clean_weights_for_export(shared_pipe._extract_vgroups(obj), family.PARENTS)
+        obj.vertex_groups.clear()
+        shared_pipe._attach_vgroups(obj, clean_w)
+        obj.parent = arm
+        mod = obj.modifiers.new("Tyrannosaurus Skin", "ARMATURE")
         mod.object = arm
-    for name in family.SOCKETS:
-        socket(arm, f"socket_{name}", transform @ Vector((0, -0.23, 4.21)))
-    motion.bake(arm, bones)
-    contacts.publish(recipe["id"], out_dir)
-    for i, mesh in lods:
-        mesh.hide_set(False)
-        mesh.hide_render = False
-    bpy.ops.outliner.orphans_purge(
-        do_local_ids=True, do_linked_ids=True, do_recursive=True
-    )
-    bpy.ops.wm.save_as_mainfile(
-        filepath=str(SOURCE / "tyrannosaurus_canonical_gameready.blend"), compress=True
-    )
-    titan_variants.export(recipe["id"], lods, out_dir)
-    return common.export_lod_series(lods, out_dir)
+        common.finalize_game_mesh(obj)
+
+    rig_and_weights.attach_sockets(arm, lods[0][1], lm, seat_lift=0.040 if mount_mode else 0.0)
+    motion.bake(arm, bones, scale=sc, mount_mode=mount_mode)
+    if asset_id == "tyrannosaurus_rex":
+        contacts.publish(asset_id, out_dir)
+
+    bpy.ops.outliner.orphans_purge(do_local_ids=True, do_linked_ids=True, do_recursive=True)
+    if asset_id == "tyrannosaurus_rex":
+        bpy.ops.wm.save_as_mainfile(filepath=str(SOURCE / "tyrannosaurus_canonical_gameready.blend"), compress=True)
+        if out_dir is not None:
+            titan_variants.export(asset_id, lods, out_dir)
+    if out_dir is not None:
+        return common.export_lod_series(lods, out_dir)
+    return {}

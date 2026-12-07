@@ -187,57 +187,58 @@ def sculpt_highpoly(
 
     # --- PASS 3: TERTIARY FOLDS, ARTICULATION WRINKLES, PEBBLE OSTEODERMS & AGE MARKS ---
     if include_tertiary:
-        # 3a. Rhythmic neck flexion pleats along underside & lateral throat (vital against plastic hose look!)
+        # 3a. Rhythmic neck flexion pleats along underside & lateral throat (deep elephantine folds!)
         if neck_mask.any():
-            phase = pts[:, 1] * (2.0 * np.pi / (0.36 * L)) + pts[:, 2] * (1.2 / L)
-            pleat = np.sin(phase)
-            underside = np.clip((0.35 - nrm[:, 2]) / 0.85, 0.0, 1.0)
+            phase = pts[:, 1] * (2.0 * np.pi / (0.34 * L)) + pts[:, 2] * (1.35 / L)
+            pleat = np.sin(phase) + 0.35 * np.sin(phase * 2.1 + 0.8)
+            underside = np.clip((0.45 - nrm[:, 2]) / 0.90, 0.0, 1.0)
             disp += np.where(
                 neck_mask,
-                (0.005 + 0.004 * age_wear) * L * underside * np.tanh(1.8 * pleat),
+                (0.016 + 0.012 * age_wear) * L * underside * np.tanh(1.9 * pleat),
                 0.0,
             )
 
-        # 3b. Armpit / groin / elbow / knee joint wrinkles
+        # 3b. Heavy columnar elbow / wrist / knee / ankle skin cuffs & joint folds
         for sx in (-1.0, 1.0):
             fx = landmarks["fore_x"] * sx
             hx = landmarks["hind_x"] * sx
             elbow_w = common.gauss3(
-                pts, (fx, -2.02 * L, 2.04 * L), (0.38 * L, 0.38 * L, 0.24 * L)
+                pts, (fx, -2.02 * L, 2.04 * L), (0.42 * L, 0.42 * L, 0.30 * L)
             )
             wrist_w = common.gauss3(
-                pts, (fx, -2.18 * L, 0.62 * L), (0.38 * L, 0.38 * L, 0.18 * L)
+                pts, (fx, -2.18 * L, 0.62 * L), (0.42 * L, 0.42 * L, 0.24 * L)
             )
             knee_w = common.gauss3(
-                pts, (hx, 2.10 * L, 2.35 * L), (0.42 * L, 0.42 * L, 0.26 * L)
+                pts, (hx, 2.10 * L, 2.35 * L), (0.46 * L, 0.46 * L, 0.32 * L)
             )
             ankle_w = common.gauss3(
-                pts, (hx, 2.38 * L, 0.78 * L), (0.40 * L, 0.40 * L, 0.20 * L)
+                pts, (hx, 2.38 * L, 0.78 * L), (0.44 * L, 0.44 * L, 0.25 * L)
             )
-            joint_env = np.clip(elbow_w + wrist_w + knee_w + ankle_w, 0.0, 1.2)
+            joint_env = np.clip(elbow_w + wrist_w + knee_w + ankle_w, 0.0, 1.3)
             j_fold = np.sin(pts[:, 2] * (2.0 * np.pi / (0.14 * L)))
             disp += np.where(
-                fore_mask | hind_mask | foot_mask, 0.015 * L * joint_env * j_fold, 0.0
+                fore_mask | hind_mask | foot_mask, 0.026 * L * joint_env * j_fold, 0.0
             )
 
-        # 3c. Sagging belly gravity pleats + coarse dorsal scutes/osteoderms
+        # 3c. Sagging belly gravity pleats + bold sculpted dorsal osteoderm bosses (clear of spine_02 saddle seat!)
         belly_mask = reg == anatomy.REGION_BELLY
         if belly_mask.any():
             b_fold = np.sin((pts[:, 1] / L) * 9.5 + np.sin(pts[:, 0] / L * 4.0) * 1.4)
-            low_env = np.clip((3.1 * L - pts[:, 2]) / (1.0 * L), 0.0, 1.0)
-            disp += np.where(belly_mask, 0.022 * L * low_env * b_fold, 0.0)
+            low_env = np.clip((3.2 * L - pts[:, 2]) / (1.05 * L), 0.0, 1.0)
+            disp += np.where(belly_mask, 0.036 * L * low_env * b_fold, 0.0)
 
         dors_mask = (
             (reg == anatomy.REGION_BACK)
-            | (neck_mask & (nrm[:, 2] > 0.55))
-            | (tail_mask & (nrm[:, 2] > 0.55))
+            | (neck_mask & (nrm[:, 2] > 0.52))
+            | (tail_mask & (nrm[:, 2] > 0.52))
         )
         if dors_mask.any():
-            # Clustered multi-frequency organic pebble ridges along spine & shoulders
-            c1 = np.sin(pts[:, 0] * 14.0 / L) * np.cos(pts[:, 1] * 12.0 / L)
-            c2 = np.cos((pts[:, 0] + pts[:, 1]) * 26.0 / L + pts[:, 2] * 15.0 / L)
-            osteoderm = np.maximum(0.0, c1 * 0.65 + c2 * 0.35) ** 1.6
-            disp += np.where(dors_mask, 0.018 * L * osteoderm, 0.0)
+            # Keep saddle cradle around y=-0.35*L gently contoured while sculpting bold osteoderm rows fore & aft!
+            saddle_clear = 1.0 - 0.72 * np.exp(-(((pts[:, 1] + 0.35 * L) / (0.85 * L)) ** 2))
+            c1 = np.sin(pts[:, 0] * 14.0 / L) * np.cos(pts[:, 1] * 11.0 / L)
+            c2 = np.cos((pts[:, 0] + pts[:, 1]) * 24.0 / L + pts[:, 2] * 14.0 / L)
+            osteoderm = np.maximum(0.0, c1 * 0.65 + c2 * 0.35) ** 1.5
+            disp += np.where(dors_mask, 0.034 * L * saddle_clear * osteoderm, 0.0)
 
         # 3d. Natural weathered hide scars on ancient colossal flank/shoulder
         if scar_strength > 0.02 and torso_mask.any():

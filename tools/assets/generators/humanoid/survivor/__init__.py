@@ -22,7 +22,12 @@ def geometry(anatomy, detail=1, outfit=0, prims=()):
     rest = bones()
 
     def skin(points):
-        return skinning.skin(np.array([tuple(point) for point in points]), prims, rest)
+        return skinning.skin(
+            np.array([tuple(point) for point in points]),
+            prims,
+            rest,
+            root_membership=skinning.MEMBERSHIP,
+        )
 
     head.build(patch, anatomy)
     beard.build(patch, anatomy)

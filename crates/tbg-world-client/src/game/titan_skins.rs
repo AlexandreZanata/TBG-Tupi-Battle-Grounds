@@ -117,6 +117,12 @@ pub(super) fn apply(
     server: Res<AssetServer>,
     mut images: ResMut<Assets<Image>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
+    mut cache: Local<
+        std::collections::HashMap<
+            (AssetId<StandardMaterial>, AssetId<Image>),
+            Handle<StandardMaterial>,
+        >,
+    >,
     roots: Query<(&AvatarTarget, &AnimationBinding), Without<Pooled>>,
     pending: Query<(Entity, &Pending, &Original)>,
 ) {
@@ -128,22 +134,36 @@ pub(super) fn apply(
             commands.entity(mesh).remove::<Pending>();
             continue;
         }
-        let Some(mut texture) = images.get_mut(&request.image) else {
+        let Some(mip_count) = images
+            .get(&request.image)
+            .map(|img| img.texture_descriptor.mip_level_count)
+        else {
             continue;
         };
-        if texture.texture_descriptor.mip_level_count == 1
-            && !super::terrain::paint_mips(&mut texture)
-        {
-            commands.entity(mesh).remove::<Pending>();
-            continue;
+        if mip_count == 1 {
+            let Some(mut texture) = images.get_mut(&request.image) else {
+                continue;
+            };
+            if !super::terrain::paint_mips(&mut texture) {
+                commands.entity(mesh).remove::<Pending>();
+                continue;
+            }
         }
-        let Some(mut material) = materials.get(&original.0).cloned() else {
-            continue;
+        let key = (original.0.id(), request.image.id());
+        let handle = if let Some(existing) = cache.get(&key) {
+            existing.clone()
+        } else {
+            let Some(mut material) = materials.get(&original.0).cloned() else {
+                continue;
+            };
+            material.base_color_texture = Some(request.image.clone());
+            let created = materials.add(material);
+            cache.insert(key, created.clone());
+            created
         };
-        material.base_color_texture = Some(request.image.clone());
         commands
             .entity(mesh)
-            .insert(MeshMaterial3d(materials.add(material)))
+            .insert(MeshMaterial3d(handle))
             .remove::<Pending>();
     }
 }

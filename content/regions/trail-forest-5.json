@@ -1,0 +1,499 @@
+{
+  "schema_version": 1,
+  "id": "trail-forest-5",
+  "online_id": 10,
+  "biome": "frontier",
+  "pt_br": "Floresta Primordial",
+  "en_us": "Primeval Canopy",
+  "bounds": {
+    "min_x_cm": -5800,
+    "min_z_cm": -5200,
+    "max_x_cm": 5800,
+    "max_z_cm": 5200
+  },
+  "default_risk": "red",
+  "safe_zones": [],
+  "arrival_sanctuaries": [
+    {
+      "min_x_cm": -4870,
+      "min_z_cm": -520,
+      "max_x_cm": -3830,
+      "max_z_cm": 520
+    },
+    {
+      "min_x_cm": 3830,
+      "min_z_cm": -520,
+      "max_x_cm": 4870,
+      "max_z_cm": 520
+    }
+  ],
+  "red_zones": [],
+  "map_palette": {
+    "safe": [
+      103,
+      178,
+      153
+    ],
+    "pvp": [
+      170,
+      81,
+      84
+    ],
+    "frontier": [
+      208,
+      162,
+      74
+    ],
+    "lawless": [
+      176,
+      56,
+      54
+    ]
+  },
+  "map_places": [
+    {
+      "id": "west-gate",
+      "icon": "passage",
+      "pt_br": "Trilha da Mata da Presa",
+      "en_us": "Back to Fangshade",
+      "x_cm": -5200,
+      "z_cm": 0,
+      "radius_cm": 260,
+      "ink": [
+        118,
+        214,
+        198
+      ]
+    },
+    {
+      "id": "east-gate",
+      "icon": "passage",
+      "pt_br": "Portal da Terra Arrasada",
+      "en_us": "Scorched Badlands Portal",
+      "x_cm": 5200,
+      "z_cm": 0,
+      "radius_cm": 260,
+      "ink": [
+        118,
+        214,
+        198
+      ]
+    },
+    {
+      "id": "tf5-ancient-den",
+      "icon": "den",
+      "pt_br": "Clareira Ancestral",
+      "en_us": "Primeval Glade",
+      "x_cm": -1400,
+      "z_cm": -2300,
+      "radius_cm": 700,
+      "ink": [
+        196,
+        174,
+        118
+      ]
+    },
+    {
+      "id": "tf5-apex-ridge",
+      "icon": "den",
+      "pt_br": "Domínio do Tirano",
+      "en_us": "Tyrant Domain",
+      "x_cm": 1600,
+      "z_cm": 2200,
+      "radius_cm": 700,
+      "ink": [
+        196,
+        174,
+        118
+      ]
+    }
+  ],
+  "default_spawn_pad": "west-arrival",
+  "obstacles": [
+    {
+      "min_x_cm": -4000,
+      "min_z_cm": -4000,
+      "max_x_cm": -3400,
+      "max_z_cm": -3400
+    },
+    {
+      "min_x_cm": 3400,
+      "min_z_cm": -4000,
+      "max_x_cm": 4000,
+      "max_z_cm": -3400
+    },
+    {
+      "min_x_cm": -4000,
+      "min_z_cm": 3400,
+      "max_x_cm": -3400,
+      "max_z_cm": 4000
+    },
+    {
+      "min_x_cm": 3400,
+      "min_z_cm": 3400,
+      "max_x_cm": 4000,
+      "max_z_cm": 4000
+    }
+  ],
+  "water": [
+    {
+      "min_x_cm": -400,
+      "min_z_cm": -450,
+      "max_x_cm": 500,
+      "max_z_cm": 450
+    }
+  ],
+  "spawn_pads": [
+    {
+      "id": "west-arrival",
+      "role": "arrival",
+      "bounds": {
+        "min_x_cm": -4550,
+        "min_z_cm": -200,
+        "max_x_cm": -4150,
+        "max_z_cm": 200
+      }
+    },
+    {
+      "id": "east-arrival",
+      "role": "arrival",
+      "bounds": {
+        "min_x_cm": 4150,
+        "min_z_cm": -200,
+        "max_x_cm": 4550,
+        "max_z_cm": 200
+      }
+    },
+    {
+      "id": "tf5-den-pad",
+      "role": "herd_home",
+      "bounds": {
+        "min_x_cm": -1580,
+        "min_z_cm": -2480,
+        "max_x_cm": -1220,
+        "max_z_cm": -2120
+      }
+    },
+    {
+      "id": "tf5-apex-pad",
+      "role": "herd_home",
+      "bounds": {
+        "min_x_cm": 1420,
+        "min_z_cm": 2020,
+        "max_x_cm": 1780,
+        "max_z_cm": 2380
+      }
+    }
+  ],
+  "passages": [
+    {
+      "id": "west-gate",
+      "kind": "portal",
+      "preserve_arrival_lane": true,
+      "trigger": {
+        "min_x_cm": -5350,
+        "min_z_cm": -350,
+        "max_x_cm": -5050,
+        "max_z_cm": 350
+      },
+      "destination_region": "trail-forest-4",
+      "destination_pad": "east-arrival"
+    },
+    {
+      "id": "east-gate",
+      "kind": "portal",
+      "preserve_arrival_lane": true,
+      "trigger": {
+        "min_x_cm": 5050,
+        "min_z_cm": -350,
+        "max_x_cm": 5350,
+        "max_z_cm": 350
+      },
+      "destination_region": "scorched-lands",
+      "destination_pad": "west-arrival"
+    }
+  ],
+  "species": [
+    {
+      "id": "aucasaurus",
+      "temperament": "territorial",
+      "step_cm": 10,
+      "run_step_cm": 25,
+      "footprint_half_extent_cm": 90,
+      "body_half_length_cm": 230,
+      "body_half_width_cm": 55,
+      "max_hp": 725,
+      "experience": 271,
+      "attack": {
+        "contact": {
+          "primary": "bite",
+          "primary_ticks": 10,
+          "primary_radius_cm": 305,
+          "sweep_ticks": 9,
+          "sweep_radius_cm": 330
+        },
+        "range_cm": 75,
+        "damage_hp": 47,
+        "cooldown_ticks": 40
+      },
+      "charge": {
+        "windup_ticks": 22,
+        "charge_ticks": 14,
+        "step_cm": 38,
+        "damage_hp": 57,
+        "cooldown_ticks": 150,
+        "min_cm": 400,
+        "max_cm": 800
+      },
+      "tuning": {
+        "leash_margin_cm": 500,
+        "flee_distance_cm": 700,
+        "threat_memory_ticks": 60,
+        "home_recovery_ticks": 80,
+        "herd": {
+          "flee_together": false,
+          "alert_together": false,
+          "defend_kin": false,
+          "assist_companions": false
+        },
+        "graze_ticks": 60,
+        "wander_ticks": 60,
+        "flee_ticks": 0,
+        "alarm_cm": 0,
+        "pursue_ticks": 120,
+        "aggro_cm": 900,
+        "corpse_ticks": 120
+      },
+      "elite": {
+        "id": "aucasaurus-alpha",
+        "temperament": "territorial",
+        "step_cm": 10,
+        "run_step_cm": 26,
+        "footprint_half_extent_cm": 100,
+        "body_half_length_cm": 255,
+        "body_half_width_cm": 62,
+        "max_hp": 1189,
+        "experience": 455,
+        "attack": {
+          "contact": {
+            "primary": "bite",
+            "primary_ticks": 11,
+            "primary_radius_cm": 340,
+            "sweep_ticks": 10,
+            "sweep_radius_cm": 370
+          },
+          "range_cm": 85,
+          "damage_hp": 62,
+          "cooldown_ticks": 44
+        },
+        "charge": {
+          "windup_ticks": 24,
+          "charge_ticks": 15,
+          "step_cm": 40,
+          "damage_hp": 73,
+          "cooldown_ticks": 160,
+          "min_cm": 420,
+          "max_cm": 850
+        },
+        "tuning": {
+          "leash_margin_cm": 500,
+          "flee_distance_cm": 700,
+          "threat_memory_ticks": 60,
+          "home_recovery_ticks": 80,
+          "herd": {
+            "flee_together": false,
+            "alert_together": false,
+            "defend_kin": false,
+            "assist_companions": false
+          },
+          "graze_ticks": 60,
+          "wander_ticks": 60,
+          "flee_ticks": 0,
+          "alarm_cm": 0,
+          "pursue_ticks": 140,
+          "aggro_cm": 950,
+          "corpse_ticks": 140
+        },
+        "companions": []
+      },
+      "elite_every_spawns": 3,
+      "companions": [
+        "megatherium"
+      ]
+    },
+    {
+      "id": "megatherium",
+      "temperament": "defensive",
+      "step_cm": 4,
+      "run_step_cm": 10,
+      "footprint_half_extent_cm": 97,
+      "body_half_length_cm": 165,
+      "body_half_width_cm": 66,
+      "max_hp": 546,
+      "experience": 198,
+      "attack": {
+        "range_cm": 70,
+        "damage_hp": 39,
+        "cooldown_ticks": 44
+      },
+      "tuning": {
+        "leash_margin_cm": 850,
+        "flee_distance_cm": 700,
+        "threat_memory_ticks": 45,
+        "home_recovery_ticks": 60,
+        "herd": {
+          "flee_together": false,
+          "alert_together": true,
+          "defend_kin": true,
+          "assist_companions": false
+        },
+        "graze_ticks": 100,
+        "wander_ticks": 60,
+        "flee_ticks": 0,
+        "alarm_cm": 1200,
+        "pursue_ticks": 120,
+        "aggro_cm": 0,
+        "corpse_ticks": 80
+      },
+      "elite": {
+        "id": "megatherium-alpha",
+        "temperament": "territorial",
+        "step_cm": 4,
+        "run_step_cm": 12,
+        "footprint_half_extent_cm": 124,
+        "body_half_length_cm": 193,
+        "body_half_width_cm": 81,
+        "max_hp": 1190,
+        "experience": 551,
+        "attack": {
+          "range_cm": 84,
+          "damage_hp": 62,
+          "cooldown_ticks": 52
+        },
+        "charge": {
+          "windup_ticks": 25,
+          "charge_ticks": 13,
+          "step_cm": 21,
+          "damage_hp": 70,
+          "cooldown_ticks": 120,
+          "min_cm": 210,
+          "max_cm": 445
+        },
+        "tuning": {
+          "leash_margin_cm": 650,
+          "flee_distance_cm": 700,
+          "threat_memory_ticks": 45,
+          "home_recovery_ticks": 60,
+          "herd": {
+            "flee_together": false,
+            "alert_together": true,
+            "defend_kin": true,
+            "assist_companions": false
+          },
+          "graze_ticks": 100,
+          "wander_ticks": 60,
+          "flee_ticks": 0,
+          "alarm_cm": 1200,
+          "pursue_ticks": 160,
+          "aggro_cm": 900,
+          "corpse_ticks": 100
+        },
+        "companions": []
+      },
+      "elite_every_spawns": 2,
+      "companions": [
+        "aucasaurus"
+      ]
+    },
+    {
+      "id": "tyrannosaurus-rex",
+      "temperament": "territorial",
+      "step_cm": 12,
+      "run_step_cm": 27,
+      "footprint_half_extent_cm": 160,
+      "body_half_length_cm": 315,
+      "body_half_width_cm": 115,
+      "max_hp": 1500,
+      "experience": 578,
+      "attack": {
+        "range_cm": 145,
+        "damage_hp": 41,
+        "cooldown_ticks": 56,
+        "contact": {
+          "primary": "bite",
+          "primary_ticks": 12,
+          "primary_radius_cm": 460,
+          "sweep_ticks": 9,
+          "sweep_radius_cm": 490
+        }
+      },
+      "tuning": {
+        "leash_margin_cm": 450,
+        "flee_distance_cm": 700,
+        "threat_memory_ticks": 60,
+        "home_recovery_ticks": 80,
+        "herd": {
+          "flee_together": false,
+          "alert_together": false,
+          "defend_kin": false,
+          "assist_companions": false
+        },
+        "graze_ticks": 96,
+        "wander_ticks": 76,
+        "flee_ticks": 0,
+        "alarm_cm": 0,
+        "pursue_ticks": 180,
+        "aggro_cm": 1100,
+        "corpse_ticks": 130
+      },
+      "charge": {
+        "windup_ticks": 32,
+        "charge_ticks": 18,
+        "step_cm": 42,
+        "damage_hp": 55,
+        "cooldown_ticks": 180,
+        "min_cm": 650,
+        "max_cm": 1020
+      },
+      "companions": []
+    }
+  ],
+  "territories": [
+    {
+      "id": "tf5-ancient-den",
+      "home_pad": "tf5-den-pad",
+      "habitat_half_extent_cm": 900,
+      "spread_cm": 580,
+      "spawn_interval_ticks": 55,
+      "exclusive": false,
+      "residents": [
+        {
+          "species": "megatherium",
+          "count": 3,
+          "respawn_ticks": 360
+        },
+        {
+          "species": "aucasaurus",
+          "count": 2,
+          "respawn_ticks": 360
+        }
+      ]
+    },
+    {
+      "id": "tf5-apex-ridge",
+      "home_pad": "tf5-apex-pad",
+      "habitat_half_extent_cm": 900,
+      "spread_cm": 580,
+      "spawn_interval_ticks": 55,
+      "exclusive": true,
+      "residents": [
+        {
+          "species": "tyrannosaurus-rex",
+          "count": 1,
+          "respawn_ticks": 360
+        }
+      ]
+    }
+  ],
+  "structures": []
+}
