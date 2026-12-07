@@ -8,7 +8,7 @@ use tbg_world_protocol::{
 mod fixtures;
 
 fn fixture(name: &str) -> Vec<u8> {
-    fixtures::section(include_str!("fixtures/v1_29.hex"), name)
+    fixtures::section(include_str!("fixtures/v1_30.hex"), name)
 }
 
 fn reward(region_run: [u8; 16], spawn_ordinal: u64, phase: RewardPhase) -> ServerMsg {
@@ -30,6 +30,7 @@ fn combat_snapshot_keeps_cooldown_and_life_fields_at_their_wire_positions() {
         last_resolved_client_seq: 12,
         self_attack_ready_tick: 240,
         self_experience: 42,
+        self_stamina: 0,
         rows: vec![
             EntityRow {
                 entity_id: 1,
@@ -91,7 +92,19 @@ fn combat_snapshot_keeps_cooldown_and_life_fields_at_their_wire_positions() {
         ],
     });
     let exact = fixture("combat_view");
-    assert_eq!(&exact[..HEADER_LEN], b"TBGO\x01\x1d\x83\x00");
+    assert_eq!(
+        &exact[..HEADER_LEN],
+        &[
+            b'T',
+            b'B',
+            b'G',
+            b'O',
+            1,
+            tbg_world_protocol::VERSION_MINOR,
+            0x83,
+            0
+        ]
+    );
     assert_eq!(encode_server(&snapshot), Ok(exact.clone()));
     assert_eq!(decode_server(&exact), Ok(snapshot));
 }
@@ -184,7 +197,19 @@ fn reward_phases_use_exact_identity_and_commit_fields() {
     ];
     for (name, notice) in samples {
         let exact = fixture(name);
-        assert_eq!(&exact[..HEADER_LEN], b"TBGO\x01\x1d\x88\x00");
+        assert_eq!(
+            &exact[..HEADER_LEN],
+            &[
+                b'T',
+                b'B',
+                b'G',
+                b'O',
+                1,
+                tbg_world_protocol::VERSION_MINOR,
+                0x88,
+                0
+            ]
+        );
         assert_eq!(encode_server(&notice), Ok(exact.clone()));
         assert_eq!(decode_server(&exact), Ok(notice));
     }

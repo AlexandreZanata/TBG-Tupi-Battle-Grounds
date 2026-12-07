@@ -98,6 +98,8 @@ pub const MOUNT_CUSTOMIZATION_REVISION: u32 = 23;
 pub const LIVING_EQUIPMENT_REVISION: u32 = 24;
 /// The first catalog revision with Lawless Frontier risk tiers, flags, and tuning (ADR-0057).
 pub const LAWLESS_FRONTIER_REVISION: u32 = 25;
+/// The first catalog revision with running and stamina tuning (ADR-0062).
+pub const RUNNING_REVISION: u32 = 26;
 
 const SCHEMA_VERSION: u16 = 1;
 pub const MAX_MANIFEST_ENTRIES: usize = 64;

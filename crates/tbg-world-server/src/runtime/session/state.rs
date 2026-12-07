@@ -5,8 +5,8 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
 use tbg_world_core::{
-    ControlLease, Direction, EntityGeneration, EntityHandle, EntityId, LoadoutCommand, RegionEpoch,
-    RideCommand, Tick, content::Catalog,
+    ControlLease, Direction, EntityGeneration, EntityHandle, EntityId, LoadoutCommand, Pace,
+    RegionEpoch, RideCommand, Tick, content::Catalog,
 };
 use tbg_world_protocol::{
     ClientSequence, IntentKind, IntentResult, RegionBegin, ResultCode, RewardNotice, ServerMsg,
@@ -224,6 +224,7 @@ impl SessionState {
                 IntentKind::Move { dir_x, dir_z } => match Direction::new(*dir_x, *dir_z) {
                     Some(direction) => Operation::Move {
                         direction,
+                        pace: Pace::Walk,
                         epoch: self.epoch,
                     },
                     None => Operation::Resolve(ResultCode::InvalidIntent),
@@ -232,6 +233,17 @@ impl SessionState {
                 IntentKind::Steer { dir_x, dir_z } => match Direction::steer(*dir_x, *dir_z) {
                     Some(direction) => Operation::Move {
                         direction,
+                        pace: Pace::Walk,
+                        epoch: self.epoch,
+                    },
+                    None => Operation::Resolve(ResultCode::InvalidIntent),
+                },
+                // ADR-0062: the same held direction at a run; the rule decides whether the
+                // body still has the stamina for it.
+                IntentKind::Sprint { dir_x, dir_z } => match Direction::steer(*dir_x, *dir_z) {
+                    Some(direction) => Operation::Move {
+                        direction,
+                        pace: Pace::Run,
                         epoch: self.epoch,
                     },
                     None => Operation::Resolve(ResultCode::InvalidIntent),

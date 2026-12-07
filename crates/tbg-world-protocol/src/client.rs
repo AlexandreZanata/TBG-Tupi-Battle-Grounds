@@ -54,6 +54,8 @@ const CLAN: u8 = 0x18;
 const CHAT: u8 = 0x19;
 const LOOT_BAG: u8 = 0x1a;
 const PARTY: u8 = 0x1b;
+/// ADR-0062 wire 1.30: hold a heading at a running pace.
+const SPRINT: u8 = 0x1c;
 /// Largest weapon slot ID admitted on the wire before checking catalog membership.
 pub const MAX_WEAPON_ID: u8 = 15;
 /// The largest analog steering component (ADR-0024).
@@ -111,6 +113,12 @@ pub enum IntentKind {
     },
     /// Hold any heading; the server moves one full step along the vector.
     Steer {
+        dir_x: i8,
+        dir_z: i8,
+    },
+    /// Hold any heading and ask to run it (ADR-0062). The authority decides whether the
+    /// body runs: the request carries no speed.
+    Sprint {
         dir_x: i8,
         dir_z: i8,
     },
@@ -325,7 +333,7 @@ impl Intent {
                 entity_id,
                 entity_generation,
             } => require_nonzero(&[*entity_id, *entity_generation]),
-            IntentKind::Steer { dir_x, dir_z } => {
+            IntentKind::Steer { dir_x, dir_z } | IntentKind::Sprint { dir_x, dir_z } => {
                 let range = -STEER_LIMIT..=STEER_LIMIT;
                 if range.contains(dir_x) && range.contains(dir_z) {
                     Ok(())
@@ -426,6 +434,13 @@ fn encode_intent(writer: &mut Writer, intent: &Intent) -> Result<(), WireError> 
             intent.client_seq,
             intent.region_epoch,
             STEER,
+            *dir_x,
+            *dir_z,
+        )),
+        IntentKind::Sprint { dir_x, dir_z } => writer.append(&(
+            intent.client_seq,
+            intent.region_epoch,
+            SPRINT,
             *dir_x,
             *dir_z,
         )),
@@ -665,6 +680,10 @@ fn decode_intent(reader: &mut Reader<'_>) -> Result<Intent, WireError> {
             let revision = reader.take()?;
             let action = crate::PartyAction::decode(reader)?;
             IntentKind::Party { revision, action }
+        }
+        SPRINT => {
+            let (dir_x, dir_z) = reader.take()?;
+            IntentKind::Sprint { dir_x, dir_z }
         }
         _ => return Err(WireError::UnknownOpcode),
     };

@@ -15,7 +15,10 @@ fn uuidv7() -> [u8; 16] {
 
 #[test]
 fn adr0055_mount_customize_intent_round_trips_and_enforces_bounds() {
-    assert_eq!(VERSION_MINOR, 29);
+    assert!(
+        VERSION_MINOR >= 27,
+        "mount customization exists from 1.27 on"
+    );
     let browse = ClientMsg::Intent(Intent {
         client_seq: 5,
         region_epoch: 1,
@@ -27,7 +30,10 @@ fn adr0055_mount_customize_intent_round_trips_and_enforces_bounds() {
         }),
     });
     let encoded = encode_client(&browse).unwrap();
-    assert_eq!(&encoded[..HEADER_LEN], b"TBGO\x01\x1d\x02\x00");
+    assert_eq!(
+        &encoded[..HEADER_LEN],
+        &[b'T', b'B', b'G', b'O', 1, VERSION_MINOR, 0x02, 0]
+    );
     assert_eq!(decode_client(&encoded).unwrap(), browse);
 
     let apply = ClientMsg::Intent(Intent {
@@ -108,7 +114,10 @@ fn adr0055_mount_customization_view_and_public_styles_round_trip() {
         ],
     });
     let bytes = encode_server(&view).unwrap();
-    assert_eq!(&bytes[..HEADER_LEN], b"TBGO\x01\x1d\x99\x00");
+    assert_eq!(
+        &bytes[..HEADER_LEN],
+        &[b'T', b'B', b'G', b'O', 1, VERSION_MINOR, 0x99, 0]
+    );
     assert_eq!(decode_server(&bytes).unwrap(), view);
 
     let styles = ServerMsg::MountStyles(MountStyles {
@@ -129,7 +138,10 @@ fn adr0055_mount_customization_view_and_public_styles_round_trip() {
         ],
     });
     let bytes = encode_server(&styles).unwrap();
-    assert_eq!(&bytes[..HEADER_LEN], b"TBGO\x01\x1d\x9a\x00");
+    assert_eq!(
+        &bytes[..HEADER_LEN],
+        &[b'T', b'B', b'G', b'O', 1, VERSION_MINOR, 0x9a, 0]
+    );
     assert_eq!(decode_server(&bytes).unwrap(), styles);
 
     // Unordered style rows are rejected.

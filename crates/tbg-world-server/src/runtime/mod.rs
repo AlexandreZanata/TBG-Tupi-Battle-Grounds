@@ -524,7 +524,9 @@ pub(super) fn queue_movement(
     operation: Operation,
 ) -> Operation {
     let queued = match &operation {
-        Operation::Move { direction, .. } => world.enqueue_movement(route, seq, *direction),
+        Operation::Move {
+            direction, pace, ..
+        } => world.enqueue_paced_movement(route, seq, *direction, *pace),
         Operation::Ride { command, .. } => world.enqueue_ride(route, seq, *command),
         Operation::Loadout { command, .. } => world.enqueue_loadout(route, seq, command.clone()),
         _ => return operation,

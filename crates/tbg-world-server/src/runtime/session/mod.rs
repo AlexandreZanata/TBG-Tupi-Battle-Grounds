@@ -22,7 +22,8 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
 use tbg_world_core::{
-    ClientSeq, Direction, EntityHandle, LoadoutCommand, RegionEpoch, RideCommand, SessionBinding,
+    ClientSeq, Direction, EntityHandle, LoadoutCommand, Pace, RegionEpoch, RideCommand,
+    SessionBinding,
 };
 use tbg_world_protocol::{ClientMsg, ClientSequence, RegionBegin, ResultCode, Snapshot, Welcome};
 use tokio::sync::{OwnedSemaphorePermit, Semaphore, mpsc, watch};
@@ -237,6 +238,8 @@ pub(crate) enum Operation {
     },
     Move {
         direction: Direction,
+        /// ADR-0062: walk or run, held with the direction.
+        pace: Pace,
         epoch: RegionEpoch,
     },
     /// ADR-0027: a mount or dismount request in movement order.

@@ -7,9 +7,9 @@ use tbg_world_protocol::{
     EntityLife, EntityRow, HEADER_LEN, Intent, IntentKind, LootBagAction, LootBagDetail,
     LootBagInstance, LootBagMarker, LootBagResult, LootBagsView, LootGood, MAX_CHAT_BYTES,
     PartyAction, PartyInviteRow, PartyMemberRow, PartyResult, PartyView, STANDING_CARGO_SHIFT,
-    ServerMsg, Snapshot, TransportOffer, WireError, WorldEventAction, WorldEventKind,
-    WorldEventResult, WorldEventRow, WorldEventsView, decode_client, decode_server, encode_client,
-    encode_server,
+    ServerMsg, Snapshot, TransportOffer, VERSION_MINOR, WireError, WorldEventAction,
+    WorldEventKind, WorldEventResult, WorldEventRow, WorldEventsView, decode_client, decode_server,
+    encode_client, encode_server,
 };
 
 fn round_trip_client(kind: IntentKind) {
@@ -19,7 +19,7 @@ fn round_trip_client(kind: IntentKind) {
         kind,
     });
     let bytes = encode_client(&msg).expect("client message must encode");
-    assert_eq!(&bytes[..6], b"TBGO\x01\x1d");
+    assert_eq!(&bytes[..6], &[b'T', b'B', b'G', b'O', 1, VERSION_MINOR]);
     assert_eq!(decode_client(&bytes).expect("must decode"), msg);
 }
 
@@ -27,7 +27,7 @@ fn round_trip_server(msg: ServerMsg, expected_opcode: u8) {
     let bytes = encode_server(&msg).expect("server message must encode");
     assert_eq!(
         &bytes[..HEADER_LEN],
-        &[b'T', b'B', b'G', b'O', 1, 29, expected_opcode, 0]
+        &[b'T', b'B', b'G', b'O', 1, VERSION_MINOR, expected_opcode, 0]
     );
     assert_eq!(decode_server(&bytes).expect("must decode"), msg);
 }
@@ -299,6 +299,7 @@ fn adr0057_server_messages_and_standing_cargo_bits_round_trip() {
             last_resolved_client_seq: 0,
             self_attack_ready_tick: 0,
             self_experience: 0,
+            self_stamina: 0,
             rows: vec![EntityRow {
                 entity_id: 1,
                 entity_generation: 1,

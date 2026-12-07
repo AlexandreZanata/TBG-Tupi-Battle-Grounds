@@ -12,7 +12,7 @@ use tbg_world_core::{
 };
 
 fn boot_world() -> (Catalog, WorldState) {
-    let catalog = Catalog::shipped().expect("shipped catalog must load at revision 25");
+    let catalog = Catalog::shipped().expect("shipped catalog must load");
     let world = regions::world(&catalog, 1, 77);
     (catalog, world)
 }

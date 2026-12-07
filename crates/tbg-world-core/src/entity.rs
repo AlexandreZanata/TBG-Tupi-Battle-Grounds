@@ -262,6 +262,16 @@ pub(crate) struct Character {
     /// packed into bits 6..7 of `EntityRow.standing` (0 extra wire bytes).
     #[serde(default)]
     pub(crate) cargo_tier: u8,
+    /// ADR-0062: the pace held with `held_direction`, and whether the body ran this tick.
+    #[serde(default)]
+    pub(crate) pace: crate::Pace,
+    #[serde(default)]
+    pub(crate) running: bool,
+    /// ADR-0062: the explorer's stamina on foot and the ridden dinosaur's.
+    #[serde(default)]
+    pub(crate) explorer_stamina: crate::Stamina,
+    #[serde(default)]
+    pub(crate) mount_stamina: crate::Stamina,
 }
 
 fn every_weapon() -> u16 {
@@ -304,6 +314,10 @@ impl Character {
             outfit: Vec::new(),
             attire_revision: 0,
             cargo_tier: 0,
+            pace: crate::Pace::Walk,
+            running: false,
+            explorer_stamina: crate::Stamina::default(),
+            mount_stamina: crate::Stamina::default(),
             aggressors: BTreeMap::new(),
             weapon_id: 0,
             carried_weapons: 3,
@@ -319,6 +333,8 @@ impl Character {
         }
         let arriving = self.stabled_experience.remove(mount_key).unwrap_or(0);
         let leaving = std::mem::replace(&mut self.mount_key, mount_key.to_owned());
+        // ADR-0062: another animal comes out of the stable rested.
+        self.mount_stamina = crate::Stamina::default();
         if self.experience > 0 || leaving != "starter-mount" {
             self.stabled_experience.insert(leaving, self.experience);
         }
@@ -440,6 +456,10 @@ impl Character {
             self.instance_experience.insert(previous, self.experience);
         }
         self.experience = self.instance_experience.remove(&id).unwrap_or(0);
+        if self.mount_instance != Some(id) {
+            // ADR-0062: another animal comes out of the stable rested.
+            self.mount_stamina = crate::Stamina::default();
+        }
         self.mount_instance = Some(id);
         self.mount_key = coat;
     }

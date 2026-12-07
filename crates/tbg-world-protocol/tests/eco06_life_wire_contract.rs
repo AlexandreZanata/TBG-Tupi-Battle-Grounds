@@ -151,6 +151,7 @@ fn eco06_row_standing_is_reputation_notoriety_and_the_initiator_tag() {
             last_resolved_client_seq: 0,
             self_attack_ready_tick: 0,
             self_experience: 0,
+            self_stamina: 0,
             rows: vec![EntityRow {
                 entity_id: 1,
                 entity_generation: 1,

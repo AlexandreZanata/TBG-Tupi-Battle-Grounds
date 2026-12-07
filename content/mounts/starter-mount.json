@@ -19,6 +19,22 @@
       "max_hp": 160
     }
   ],
+  "running": {
+    "stamina_max": 1000,
+    "recover_at": 250,
+    "explorer": {
+      "step_bps": 16400,
+      "drain_per_tick": 5,
+      "walk_regen_per_tick": 2,
+      "rest_regen_per_tick": 4
+    },
+    "mount": {
+      "step_bps": 14000,
+      "drain_per_tick": 4,
+      "walk_regen_per_tick": 2,
+      "rest_regen_per_tick": 4
+    }
+  },
   "rider": {
     "id": "rider",
     "step_cm": 11,

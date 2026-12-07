@@ -27,6 +27,7 @@ mod progression;
 mod respawn;
 mod riding;
 mod stable_ownership;
+mod stamina;
 mod vault;
 mod view;
 
@@ -117,6 +118,8 @@ pub(super) struct PendingMove {
     pub(super) client_seq: ClientSeq,
     pub(super) ingress: IngressOrder,
     pub(super) direction: Direction,
+    /// The pace held with the direction (ADR-0062).
+    pub(super) pace: crate::Pace,
     /// A mount or dismount request rides the same ordered queue (ADR-0027).
     pub(super) ride: Option<RideCommand>,
     /// A weapon or stable-mount loadout switch rides the same ordered queue (ADR-0030).
@@ -155,6 +158,8 @@ pub struct RegionState {
     pub(super) weapons: Vec<WeaponRules>,
     pub(super) stable_mounts: Vec<StableMountRule>,
     pub(super) mount_rules: Option<mount_individual::MountGrowth>,
+    /// ADR-0062: running and stamina tuning; `None` never runs.
+    pub(super) run_rules: Option<crate::RunRules>,
     /// ECO06: dinosaurs that fell, shown on the ground until the tick they leave.
     pub(super) fallen: Vec<(EntityHandle, Tick)>,
     /// ECO06: defeats and incapacitations awaiting durable settlement.
@@ -213,6 +218,7 @@ impl RegionState {
             weapons: Vec::new(),
             stable_mounts: Vec::new(),
             mount_rules: None,
+            run_rules: None,
             fallen: Vec::new(),
             life_events: Vec::new(),
             contact: None,
@@ -342,6 +348,7 @@ impl RegionState {
         }
         let movement_results = self.apply_movement_inputs();
         self.begin_contact();
+        self.advance_stamina();
         let passage_entries = self.integrate_movement();
         self.advance_riding();
         let encounter_event = self.advance_creature(tick);

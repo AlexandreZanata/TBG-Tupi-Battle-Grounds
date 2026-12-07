@@ -20,6 +20,7 @@ mod region;
 mod rider_aim;
 mod rng;
 mod spatial;
+mod stamina;
 mod world;
 
 pub use appearance::{
@@ -45,8 +46,8 @@ pub use identity::{
     WorldId,
 };
 pub use movement::{
-    Direction, Facing, MovePose, MoveProfile, Position, TICK_DURATION_MS, TICKS_PER_SECOND,
-    step_movement, step_movement_with,
+    Direction, Facing, MAX_STEP_CM, MovePose, MoveProfile, Position, TICK_DURATION_MS,
+    TICKS_PER_SECOND, step_movement, step_movement_with,
 };
 pub use player_identity::{PlayerIdentity, PlayerIdentityError, suggest_player_id};
 pub use region::{
@@ -74,4 +75,5 @@ pub use region::{
 pub use rider_aim::mounted_shot_in_arc;
 pub use rng::SimulationRng;
 pub use spatial::{CELL_SIDE_CM, Cell, ENTER_RADIUS_CM, EXIT_RADIUS_CM};
+pub use stamina::{MAX_STAMINA, Pace, RunRules, Runner, RunnerRules, Stamina};
 pub use world::{PassageDestination, RegionActivation, WorldError, WorldState};

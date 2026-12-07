@@ -206,6 +206,9 @@ pub struct Snapshot {
     pub self_attack_ready_tick: u64,
     /// The recipient's experience (ADR-0024).
     pub self_experience: u32,
+    /// What is left of the stamina of the body that carries the recipient, with bit 15 set
+    /// while it is winded (ADR-0062). Zero when the catalog has no running.
+    pub self_stamina: u16,
     pub rows: Vec<EntityRow>,
 }
 
@@ -382,6 +385,7 @@ struct SnapshotHeader {
     last_resolved_client_seq: u64,
     self_attack_ready_tick: u64,
     self_experience: u32,
+    self_stamina: u16,
     row_count: u16,
 }
 
@@ -720,6 +724,7 @@ fn write_snapshot(writer: &mut Writer, snapshot: &Snapshot) -> Result<(), WireEr
         last_resolved_client_seq: snapshot.last_resolved_client_seq,
         self_attack_ready_tick: snapshot.self_attack_ready_tick,
         self_experience: snapshot.self_experience,
+        self_stamina: snapshot.self_stamina,
         row_count,
     })?;
     for row in &snapshot.rows {
@@ -756,6 +761,7 @@ fn decode_snapshot(reader: &mut Reader<'_>) -> Result<Snapshot, WireError> {
         last_resolved_client_seq: header.last_resolved_client_seq,
         self_attack_ready_tick: header.self_attack_ready_tick,
         self_experience: header.self_experience,
+        self_stamina: header.self_stamina,
         rows,
     })
 }

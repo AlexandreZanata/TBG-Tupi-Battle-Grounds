@@ -11,7 +11,7 @@ use tbg_world_protocol::{
 };
 
 fn fixture(name: &str) -> Vec<u8> {
-    fixtures::section(include_str!("fixtures/v1_29.hex"), name)
+    fixtures::section(include_str!("fixtures/v1_30.hex"), name)
 }
 
 fn widest() -> CharacterAppearance {
@@ -63,7 +63,10 @@ fn adr0047_appearance_notices_match_exact_fixtures() {
         let bytes = fixture(name);
         assert_eq!(bytes.len(), length, "{name}");
         assert!(bytes.len() <= MAX_CONTROL_FRAME);
-        assert_eq!(&bytes[..HEADER_LEN], b"TBGO\x01\x1d\x93\x00");
+        assert_eq!(
+            &bytes[..HEADER_LEN],
+            &[b'T', b'B', b'G', b'O', 1, VERSION_MINOR, 0x93, 0]
+        );
         assert_eq!(encode_server(&message), Ok(bytes.clone()), "{name}");
         assert_eq!(decode_server(&bytes), Ok(message), "{name}");
         assert_eq!(decode_client(&bytes), Err(WireError::WrongDirection));

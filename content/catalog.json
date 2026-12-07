@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 25,
+  "revision": 26,
   "entries": [
     {
       "path": "appearance/catalog.json",
@@ -42,7 +42,7 @@
       "path": "mounts/starter-mount.json",
       "kind": "mount",
       "id": "starter-mount",
-      "sha256": "d3de0eefb16b0632334a3019f0e969116aa2ff73a78886a655701d0536c50840"
+      "sha256": "9134528c8f1df29054a8f7549a5e1456ac590f59603612857e3b208ac820ebcc"
     },
     {
       "path": "onboarding/onboarding.json",

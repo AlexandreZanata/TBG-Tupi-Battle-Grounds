@@ -415,3 +415,31 @@ Every inherited layout matches 1.27 with the minor version byte set to 28
 [Canonical 1.28 fixtures](../../crates/tbg-world-protocol/tests/fixtures/v1_28.hex)
 pin the inherited frames alongside `outfit_wear`, `attire_notice_empty`, and
 `attire_notice_max`.
+
+### Version 1.30 (ADR-0062)
+
+Adds authoritative running pace and carrying-body stamina on top of 1.29
+(Lawless Frontier, ADR-0057):
+
+- Client intent kind `0x1c Sprint`: `(dir_x: i8, dir_z: i8)`, with the same
+  steering bounds (`-127..=127`) as `0x03 Steer`. `Steer` keeps meaning a
+  walking pace; `Sprint` asks the authority to run in that held direction. The
+  wire carries no speed or stamina claim.
+- Server opcode `0x83 Snapshot`: appends `self_stamina: u16` (unsigned varint)
+  to the snapshot header immediately after `self_experience` and before
+  `row_count`. Bits `0..=14` hold what is left of the carrying body's stamina
+  pool; bit 15 (`0x8000`) is set while that body is winded and forced to walk
+  until it reaches `recover_at`. Zero when the catalog defines no running rule.
+  Only the recipient sees its own value; entity rows are unchanged.
+- Server opcode `0x94 SnapshotDelta`: appends `self_stamina: i16` (zigzag
+  signed varint) to `DeltaHeader` immediately after `self_experience` and
+  before `entered`, holding the wrapping difference
+  `view.self_stamina.wrapping_sub(baseline.self_stamina) as i16` so small
+  per-tick drains and recoveries fit in one byte.
+
+Every inherited layout matches 1.29 with the minor version byte set to 30
+(`0x1e`).
+[Canonical 1.30 fixtures](../../crates/tbg-world-protocol/tests/fixtures/v1_30.hex)
+pin the inherited frames, updated snapshots and deltas, and `sprint_min`,
+`sprint_max`, `sprint_out_of_range`, `snapshot_stamina_winded`,
+`delta_stamina_drain`, and `delta_stamina_recover`.

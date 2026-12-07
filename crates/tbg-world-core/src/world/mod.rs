@@ -191,6 +191,7 @@ impl WorldState {
             region.configure_weapons(weapons.clone());
             region.configure_stable_mounts(stable_mounts.clone());
             region.configure_mount_rules(crate::region::MountGrowth::from_catalog(catalog));
+            region.configure_running(catalog.mount().running().copied());
             if let Some(physics) = catalog.physics() {
                 region.configure_contact(physics, catalog.mount().rider().key());
             }
