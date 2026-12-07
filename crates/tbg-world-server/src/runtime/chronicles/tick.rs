@@ -298,7 +298,8 @@ impl Owner {
         let Some(session) = resident.session.as_mut() else {
             return;
         };
-        let Some(slot) = session.reserve_control() else {
+        // Pushes never take the control credits an intent answer needs; they wait a tick.
+        let Some(slot) = session.reserve_idle_control() else {
             return;
         };
         let full = r.full_due;

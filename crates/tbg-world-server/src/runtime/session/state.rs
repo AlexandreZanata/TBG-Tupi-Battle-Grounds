@@ -435,6 +435,16 @@ impl SessionState {
         reserve(&self.controls).ok()
     }
 
+    /// A slot for an unsolicited push (ADR-0067 Chronicles views), taken only while no other
+    /// control is queued or being paced, so pushes never starve the answers to requests.
+    pub fn reserve_idle_control(&self) -> Option<OwnedSemaphorePermit> {
+        if self.controls.available_permits() >= super::CONTROL_RESERVE {
+            self.reserve_control()
+        } else {
+            None
+        }
+    }
+
     pub fn farm_notice(
         &self,
         notice: tbg_world_protocol::FarmNotice,
