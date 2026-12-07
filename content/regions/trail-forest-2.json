@@ -106,6 +106,20 @@
         174,
         118
       ]
+    },
+    {
+      "id": "tf2-ashclaw-ambush",
+      "icon": "den",
+      "pt_br": "Emboscada Garra de Cinza",
+      "en_us": "Ashclaw Ambush",
+      "x_cm": -1400,
+      "z_cm": -2300,
+      "radius_cm": 650,
+      "ink": [
+        224,
+        96,
+        72
+      ]
     }
   ],
   "default_spawn_pad": "west-arrival",
@@ -182,6 +196,16 @@
         "min_z_cm": -2380,
         "max_x_cm": 1880,
         "max_z_cm": -2020
+      }
+    },
+    {
+      "id": "tf2-ashclaw-pad",
+      "role": "herd_home",
+      "bounds": {
+        "min_x_cm": -1580,
+        "min_z_cm": -2480,
+        "max_x_cm": -1220,
+        "max_z_cm": -2120
       }
     }
   ],
@@ -380,6 +404,105 @@
         "companions": []
       },
       "elite_every_spawns": 12
+    },
+    {
+      "id": "bandit-raider",
+      "temperament": "territorial",
+      "step_cm": 12,
+      "run_step_cm": 20,
+      "footprint_half_extent_cm": 45,
+      "body_half_length_cm": 102,
+      "body_half_width_cm": 40,
+      "max_hp": 72,
+      "experience": 55,
+      "bandit": {
+        "org": "ash_claw",
+        "weapon_id": 1,
+        "armored": false
+      },
+      "attack": {
+        "range_cm": 160,
+        "damage_hp": 9,
+        "cooldown_ticks": 20
+      },
+      "charge": {
+        "windup_ticks": 18,
+        "charge_ticks": 12,
+        "step_cm": 26,
+        "damage_hp": 15,
+        "cooldown_ticks": 95,
+        "min_cm": 320,
+        "max_cm": 950
+      },
+      "tuning": {
+        "leash_margin_cm": 650,
+        "flee_distance_cm": 500,
+        "threat_memory_ticks": 65,
+        "home_recovery_ticks": 50,
+        "herd": {
+          "flee_together": false,
+          "alert_together": true,
+          "defend_kin": true,
+          "assist_companions": true
+        },
+        "graze_ticks": 55,
+        "wander_ticks": 70,
+        "flee_ticks": 0,
+        "alarm_cm": 1000,
+        "pursue_ticks": 140,
+        "aggro_cm": 950,
+        "corpse_ticks": 70
+      },
+      "elite": {
+        "id": "bandit-raider-alpha",
+        "temperament": "territorial",
+        "step_cm": 13,
+        "run_step_cm": 21,
+        "footprint_half_extent_cm": 52,
+        "body_half_length_cm": 118,
+        "body_half_width_cm": 46,
+        "max_hp": 135,
+        "experience": 115,
+        "bandit": {
+          "org": "ash_claw",
+          "weapon_id": 2,
+          "armored": true
+        },
+        "attack": {
+          "range_cm": 180,
+          "damage_hp": 14,
+          "cooldown_ticks": 18
+        },
+        "charge": {
+          "windup_ticks": 16,
+          "charge_ticks": 14,
+          "step_cm": 28,
+          "damage_hp": 22,
+          "cooldown_ticks": 85,
+          "min_cm": 320,
+          "max_cm": 1050
+        },
+        "tuning": {
+          "leash_margin_cm": 700,
+          "flee_distance_cm": 500,
+          "threat_memory_ticks": 70,
+          "home_recovery_ticks": 50,
+          "herd": {
+            "flee_together": false,
+            "alert_together": true,
+            "defend_kin": true,
+            "assist_companions": true
+          },
+          "graze_ticks": 50,
+          "wander_ticks": 70,
+          "flee_ticks": 0,
+          "alarm_cm": 1100,
+          "pursue_ticks": 160,
+          "aggro_cm": 1050,
+          "corpse_ticks": 80
+        }
+      },
+      "elite_every_spawns": 3
     }
   ],
   "territories": [
@@ -413,6 +536,21 @@
       "residents": [
         {
           "species": "toxodon",
+          "count": 3,
+          "respawn_ticks": 360
+        }
+      ]
+    },
+    {
+      "id": "tf2-ashclaw-ambush",
+      "home_pad": "tf2-ashclaw-pad",
+      "habitat_half_extent_cm": 850,
+      "spread_cm": 560,
+      "spawn_interval_ticks": 50,
+      "exclusive": true,
+      "residents": [
+        {
+          "species": "bandit-raider",
           "count": 3,
           "respawn_ticks": 360
         }

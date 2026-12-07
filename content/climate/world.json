@@ -277,6 +277,26 @@
         8,
         2
       ]
+    },
+    {
+      "region": "bandit-city",
+      "position": [
+        2280,
+        620
+      ],
+      "temperature_deci_celsius": 335,
+      "diurnal_swing_deci_celsius": 70,
+      "humidity_permille": 210,
+      "morning_mist_permille": 140,
+      "wind_speed_cm_s": 440,
+      "prevailing_wind_turns": 24576,
+      "weights": [
+        48,
+        28,
+        12,
+        8,
+        4
+      ]
     }
   ]
 }

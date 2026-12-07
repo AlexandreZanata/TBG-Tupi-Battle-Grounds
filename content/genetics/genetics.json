@@ -397,6 +397,60 @@
         "maximum": 23
       },
       "defense": 18
+    },
+    "bandit-raider": {
+      "reference_level": 8,
+      "levels": {
+        "kind": "uniform",
+        "minimum": 6,
+        "maximum": 12
+      },
+      "defense": 8
+    },
+    "bandit-raider-alpha": {
+      "reference_level": 13,
+      "levels": {
+        "kind": "uniform",
+        "minimum": 12,
+        "maximum": 16
+      },
+      "defense": 14
+    },
+    "bandit-pillager": {
+      "reference_level": 16,
+      "levels": {
+        "kind": "uniform",
+        "minimum": 14,
+        "maximum": 21
+      },
+      "defense": 14
+    },
+    "bandit-pillager-alpha": {
+      "reference_level": 22,
+      "levels": {
+        "kind": "uniform",
+        "minimum": 20,
+        "maximum": 25
+      },
+      "defense": 22
+    },
+    "bandit-marauder": {
+      "reference_level": 24,
+      "levels": {
+        "kind": "uniform",
+        "minimum": 22,
+        "maximum": 28
+      },
+      "defense": 20
+    },
+    "bandit-marauder-alpha": {
+      "reference_level": 29,
+      "levels": {
+        "kind": "uniform",
+        "minimum": 27,
+        "maximum": 32
+      },
+      "defense": 28
     }
   },
   "territories": {
@@ -600,6 +654,62 @@
         "kind": "uniform",
         "minimum": 1,
         "maximum": 2
+      }
+    },
+    "tf2-ashclaw-ambush": {
+      "bandit-raider": {
+        "kind": "uniform",
+        "minimum": 7,
+        "maximum": 10
+      }
+    },
+    "tf4-ironfang-camp": {
+      "bandit-pillager": {
+        "kind": "uniform",
+        "minimum": 14,
+        "maximum": 18
+      }
+    },
+    "sand-ironfang-raiders": {
+      "bandit-pillager": {
+        "kind": "uniform",
+        "minimum": 19,
+        "maximum": 23
+      }
+    },
+    "frozen-frostcrown-pack": {
+      "bandit-marauder": {
+        "kind": "uniform",
+        "minimum": 24,
+        "maximum": 28
+      }
+    },
+    "bandit-gate-patrol": {
+      "bandit-raider": {
+        "kind": "uniform",
+        "minimum": 12,
+        "maximum": 15
+      }
+    },
+    "bandit-forge-ring": {
+      "bandit-pillager": {
+        "kind": "uniform",
+        "minimum": 18,
+        "maximum": 21
+      }
+    },
+    "bandit-east-camp": {
+      "bandit-pillager": {
+        "kind": "uniform",
+        "minimum": 21,
+        "maximum": 24
+      }
+    },
+    "bandit-citadel-crown": {
+      "bandit-marauder": {
+        "kind": "uniform",
+        "minimum": 26,
+        "maximum": 30
       }
     }
   }

@@ -93,9 +93,10 @@ fn c007_c014_catalog_loads_with_exact_digest_and_public_ordinals() {
     // Revision 27 activates the Explorer Lodge survey charts capability without changing any
     // public ordinal (ADR-0064).
     // Revision 28 expands the world to 13 regions without shifting any public ordinal (ADR-0065).
+    // Revision 29 adds Bandit City and mounted Bandit NPC packs at ordinals 45..=50 (ADR-0066).
     assert_eq!(
         catalog.revision(),
-        tbg_world_core::content::WORLD_EXPANSION_REVISION
+        tbg_world_core::content::BANDIT_NPCS_REVISION
     );
     assert!(
         catalog
@@ -130,7 +131,8 @@ fn c007_c014_catalog_loads_with_exact_digest_and_public_ordinals() {
             "trail-forest-5",
             "scorched-lands",
             "sand-desert",
-            "frozen-desert"
+            "frozen-desert",
+            "bandit-city"
         ]
     );
 
@@ -138,7 +140,7 @@ fn c007_c014_catalog_loads_with_exact_digest_and_public_ordinals() {
     // (ADR-0024/0025) Evolution forms and Outer Forest species, then
     // (ADR-0027) the rider on foot, then (ADR-0029) Explorer Outpost species,
     // then (ADR-0030) Casa da Montaria stable mounts so earlier ordinals never move.
-    assert_eq!(catalog.public_definition_count(), 44);
+    assert_eq!(catalog.public_definition_count(), 50);
     for (kind, key, ordinal) in [
         (DefinitionKind::Creature, "forest-creature", 1),
         (DefinitionKind::Mount, "starter-mount", 2),
@@ -200,7 +202,7 @@ fn c007_c014_catalog_loads_with_exact_digest_and_public_ordinals() {
         assert_eq!(catalog.content_ref(ContentId { kind, key }), None);
     }
     assert_eq!(catalog.definition_id(0), None);
-    assert_eq!(catalog.definition_id(45), None);
+    assert_eq!(catalog.definition_id(51), None);
     assert_eq!(catalog.definition_id(u16::MAX), None);
     assert_eq!(catalog.mount().step_cm(), 15);
     assert_eq!(catalog.attack().tuning().cooldown_ticks, 20);

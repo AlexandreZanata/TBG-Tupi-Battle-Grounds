@@ -63,6 +63,12 @@ pub(super) fn species_presentation(key: &str) -> (&'static str, usize) {
         "secernosaurus" => ("Secernosaurus", 22),
         "aucasaurus" => ("Aucasaurus", 23),
         "aucasaurus-alpha" => ("Alpha Aucasaurus", 24),
+        "bandit-raider" => ("Bandit Raider", 5),
+        "bandit-raider-alpha" => ("Alpha Raider", 24),
+        "bandit-pillager" => ("Bandit Pillager", 23),
+        "bandit-pillager-alpha" => ("Alpha Pillager", 24),
+        "bandit-marauder" => ("Bandit Marauder", 23),
+        "bandit-marauder-alpha" => ("Alpha Marauder", 24),
         _ => ("Creature", 5),
     }
 }

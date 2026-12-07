@@ -1,11 +1,44 @@
 //! Recipient-specific AOI snapshot projection onto wire `EntityRow`s (`C006`).
 
-use std::{collections::BTreeMap, sync::Arc};
+use std::{
+    collections::{BTreeMap, HashMap},
+    hash::{BuildHasherDefault, Hasher},
+    sync::Arc,
+};
 
 use tbg_world_core::{EntityHandle, EntityView, RegionState, ViewCandidates, content::Catalog};
 use tbg_world_protocol::{EntityRow, RiderPose, Snapshot};
 
 use super::{Projection, SessionState};
+
+/// Fast non-cryptographic hasher for internal per-tick `EntityHandle` tables (not attacker-seeded).
+#[derive(Default)]
+struct HandleHasher(u64);
+
+impl Hasher for HandleHasher {
+    fn write(&mut self, bytes: &[u8]) {
+        for &byte in bytes {
+            self.0 = self.0.wrapping_mul(0x9E37_79B9_7F4A_7C15) ^ u64::from(byte);
+        }
+    }
+
+    fn write_u64(&mut self, value: u64) {
+        self.0 = (self.0 ^ value).wrapping_mul(0x9E37_79B9_7F4A_7C15);
+    }
+
+    fn finish(&self) -> u64 {
+        self.0 ^ (self.0 >> 32)
+    }
+}
+
+/// Cached recipient-independent entity row and rider metadata built once per projection pass.
+struct CachedRow {
+    row: EntityRow,
+    aim_target: Option<EntityHandle>,
+    parked_mount: Option<EntityHandle>,
+    ticks_left: u8,
+    landing_delta_cm: Option<(i16, i16)>,
+}
 
 /// Work one projection pass shares between its views: each cell range's AOI candidates and
 /// each entity's public row, built once. It describes the world as the pass found it, so a
@@ -15,7 +48,7 @@ pub(in crate::runtime) struct ProjectionPass {
     candidates: ViewCandidates,
     /// `None` marks an entity whose row cannot be represented; each view holding it fails
     /// (C006-I07).
-    rows: BTreeMap<EntityHandle, Option<EntityRow>>,
+    rows: HashMap<EntityHandle, Option<CachedRow>, BuildHasherDefault<HandleHasher>>,
 }
 
 impl SessionState {
@@ -35,7 +68,7 @@ impl SessionState {
             return Projection::Idle;
         }
         let recipient = self.lease.entity();
-        let Ok(view) = region.project_view_with(
+        let Ok(handles) = region.project_handles_with(
             &mut pass.candidates,
             recipient,
             &self.previous,
@@ -47,20 +80,16 @@ impl SessionState {
             return Projection::Failed;
         };
         // Sized up front: collecting through `Option` cannot see the length and regrows.
-        let mut rows = Vec::with_capacity(view.len());
-        for entity in &view {
-            let Some(mut row) = pass
-                .rows
-                .entry(entity.handle)
-                .or_insert_with(|| public_row(region, catalog, appearances, entity))
-                .clone()
-            else {
+        let mut rows = Vec::with_capacity(handles.len());
+        for &handle in &handles {
+            let Some(cached) = pass.rows.entry(handle).or_insert_with(|| {
+                let entity = region.visible_entity_view(handle).ok()?;
+                cached_row(region, catalog, appearances, &entity)
+            }) else {
                 return Projection::Failed;
             };
-            let Some(pose) = rider(&view, entity) else {
-                return Projection::Failed;
-            };
-            row.rider = pose;
+            let mut row = cached.row.clone();
+            row.rider = rider(&handles, cached);
             rows.push(row);
         }
         let Ok(attack_ready_tick) = region.attack_ready_tick(recipient) else {
@@ -83,13 +112,35 @@ impl SessionState {
             self_stamina: stamina,
             rows,
         })));
-        self.previous.clear();
-        self.previous
-            .extend(view.iter().map(|entity| entity.handle));
+        self.previous = handles;
         self.view_seq = view_seq;
         self.force_view = false;
         Projection::Published(self.previous.len())
     }
+}
+
+/// Builds the cached recipient-independent wire row and rider metadata once per pass.
+fn cached_row(
+    region: &RegionState,
+    catalog: &Catalog,
+    appearances: &BTreeMap<EntityHandle, super::Look>,
+    entity: &EntityView<'_>,
+) -> Option<CachedRow> {
+    let row = public_row(region, catalog, appearances, entity)?;
+    let ticks_left = u8::try_from(entity.climb_ticks_left).ok()?;
+    let landing_delta_cm = entity.landing.and_then(|p| {
+        Some((
+            i16::try_from(p.x_cm.checked_sub(entity.pose.position.x_cm)?).ok()?,
+            i16::try_from(p.z_cm.checked_sub(entity.pose.position.z_cm)?).ok()?,
+        ))
+    });
+    Some(CachedRow {
+        row,
+        aim_target: entity.aim_target,
+        parked_mount: entity.parked_mount,
+        ticks_left,
+        landing_delta_cm,
+    })
 }
 
 /// The recipient-independent part of a row; `rider` is filled per view.
@@ -140,25 +191,24 @@ fn public_row(
     })
 }
 
-/// Rider hints reference rows of this view by their one-based position; `None` fails the view.
-fn rider(view: &[EntityView<'_>], entity: &EntityView<'_>) -> Option<Option<RiderPose>> {
-    // `project_view` returns rows in handle order, so a binary search finds the same row a scan
-    // would, without a scan per aiming rider.
-    debug_assert!(view.windows(2).all(|pair| pair[0].handle < pair[1].handle));
-    let index = |handle| {
-        view.binary_search_by(|row| row.handle.cmp(&handle))
-            .map_or(0, |i| (i + 1) as u8)
-    };
+/// Rider hints reference rows of this view by their one-based position.
+fn rider(handles: &[EntityHandle], cached: &CachedRow) -> Option<RiderPose> {
+    if cached.aim_target.is_none()
+        && cached.parked_mount.is_none()
+        && cached.ticks_left == 0
+        && cached.landing_delta_cm.is_none()
+    {
+        return None;
+    }
+    // `project_handles_with` returns handles in order, so a binary search finds the same row
+    // a scan would, without a scan per aiming rider.
+    debug_assert!(handles.windows(2).all(|pair| pair[0] < pair[1]));
+    let index = |handle| handles.binary_search(&handle).map_or(0, |i| (i + 1) as u8);
     let hint = RiderPose {
-        aim_row: entity.aim_target.map_or(0, index),
-        parked_row: entity.parked_mount.map_or(0, index),
-        ticks_left: u8::try_from(entity.climb_ticks_left).ok()?,
-        landing_delta_cm: entity.landing.and_then(|p| {
-            Some((
-                i16::try_from(p.x_cm.checked_sub(entity.pose.position.x_cm)?).ok()?,
-                i16::try_from(p.z_cm.checked_sub(entity.pose.position.z_cm)?).ok()?,
-            ))
-        }),
+        aim_row: cached.aim_target.map_or(0, index),
+        parked_row: cached.parked_mount.map_or(0, index),
+        ticks_left: cached.ticks_left,
+        landing_delta_cm: cached.landing_delta_cm,
     };
-    Some((hint != RiderPose::default()).then_some(hint))
+    (hint != RiderPose::default()).then_some(hint)
 }

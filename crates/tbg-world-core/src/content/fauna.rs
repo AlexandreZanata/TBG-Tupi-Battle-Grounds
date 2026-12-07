@@ -119,6 +119,25 @@ pub struct FaunaTuning {
     pub corpse_ticks: u16,
 }
 
+/// Outlaw NPC organization membership (`ADR-0066`).
+#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum BanditOrg {
+    AshClaw,
+    IronFang,
+    FrostCrown,
+}
+
+/// Metadata identifying a mounted aggressive bandit NPC species (`ADR-0066`).
+#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+pub struct BanditProfile {
+    pub org: BanditOrg,
+    pub weapon_id: u8,
+    #[serde(default)]
+    pub armored: bool,
+}
+
 #[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct SpeciesDefinition {
@@ -140,6 +159,9 @@ pub struct SpeciesDefinition {
     #[serde(default)]
     pub(super) charge: Option<FaunaCharge>,
     pub(super) tuning: FaunaTuning,
+    /// Optional mounted outlaw NPC metadata (`ADR-0066`).
+    #[serde(default)]
+    pub(super) bandit: Option<BanditProfile>,
     /// The mini-boss form; it replaces a regular spawn now and then.
     #[serde(default)]
     pub(super) elite: Option<Box<SpeciesDefinition>>,
@@ -152,6 +174,10 @@ impl SpeciesDefinition {
     /// The public creature definition key.
     pub fn key(&self) -> &str {
         &self.id
+    }
+
+    pub fn bandit(&self) -> Option<BanditProfile> {
+        self.bandit
     }
 
     pub fn temperament(&self) -> Temperament {

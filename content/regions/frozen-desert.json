@@ -86,6 +86,20 @@
         198,
         242
       ]
+    },
+    {
+      "id": "frozen-frostcrown-pack",
+      "icon": "den",
+      "pt_br": "Bando Coroa de Geada",
+      "en_us": "Frostfang Warband",
+      "x_cm": 2100,
+      "z_cm": -2300,
+      "radius_cm": 650,
+      "ink": [
+        224,
+        96,
+        72
+      ]
     }
   ],
   "default_spawn_pad": "glacier-arrival",
@@ -152,6 +166,16 @@
         "min_z_cm": 1920,
         "max_x_cm": 2380,
         "max_z_cm": 2280
+      }
+    },
+    {
+      "id": "fd-frostcrown-pad",
+      "role": "herd_home",
+      "bounds": {
+        "min_x_cm": 1920,
+        "min_z_cm": -2480,
+        "max_x_cm": 2280,
+        "max_z_cm": -2120
       }
     }
   ],
@@ -393,6 +417,105 @@
       "companions": [
         "megatherium"
       ]
+    },
+    {
+      "id": "bandit-marauder",
+      "temperament": "territorial",
+      "step_cm": 13,
+      "run_step_cm": 22,
+      "footprint_half_extent_cm": 60,
+      "body_half_length_cm": 144,
+      "body_half_width_cm": 54,
+      "max_hp": 225,
+      "experience": 185,
+      "bandit": {
+        "org": "frost_crown",
+        "weapon_id": 4,
+        "armored": true
+      },
+      "attack": {
+        "range_cm": 200,
+        "damage_hp": 21,
+        "cooldown_ticks": 19
+      },
+      "charge": {
+        "windup_ticks": 18,
+        "charge_ticks": 14,
+        "step_cm": 30,
+        "damage_hp": 32,
+        "cooldown_ticks": 90,
+        "min_cm": 350,
+        "max_cm": 1100
+      },
+      "tuning": {
+        "leash_margin_cm": 750,
+        "flee_distance_cm": 500,
+        "threat_memory_ticks": 75,
+        "home_recovery_ticks": 50,
+        "herd": {
+          "flee_together": false,
+          "alert_together": true,
+          "defend_kin": true,
+          "assist_companions": true
+        },
+        "graze_ticks": 45,
+        "wander_ticks": 70,
+        "flee_ticks": 0,
+        "alarm_cm": 1150,
+        "pursue_ticks": 175,
+        "aggro_cm": 1100,
+        "corpse_ticks": 85
+      },
+      "elite": {
+        "id": "bandit-marauder-alpha",
+        "temperament": "territorial",
+        "step_cm": 14,
+        "run_step_cm": 23,
+        "footprint_half_extent_cm": 68,
+        "body_half_length_cm": 160,
+        "body_half_width_cm": 60,
+        "max_hp": 380,
+        "experience": 340,
+        "bandit": {
+          "org": "frost_crown",
+          "weapon_id": 5,
+          "armored": true
+        },
+        "attack": {
+          "range_cm": 220,
+          "damage_hp": 30,
+          "cooldown_ticks": 17
+        },
+        "charge": {
+          "windup_ticks": 16,
+          "charge_ticks": 15,
+          "step_cm": 32,
+          "damage_hp": 46,
+          "cooldown_ticks": 80,
+          "min_cm": 350,
+          "max_cm": 1200
+        },
+        "tuning": {
+          "leash_margin_cm": 800,
+          "flee_distance_cm": 500,
+          "threat_memory_ticks": 80,
+          "home_recovery_ticks": 50,
+          "herd": {
+            "flee_together": false,
+            "alert_together": true,
+            "defend_kin": true,
+            "assist_companions": true
+          },
+          "graze_ticks": 45,
+          "wander_ticks": 75,
+          "flee_ticks": 0,
+          "alarm_cm": 1250,
+          "pursue_ticks": 200,
+          "aggro_cm": 1150,
+          "corpse_ticks": 100
+        }
+      },
+      "elite_every_spawns": 2
     }
   ],
   "territories": [
@@ -432,6 +555,21 @@
         {
           "species": "megatherium",
           "count": 2,
+          "respawn_ticks": 360
+        }
+      ]
+    },
+    {
+      "id": "frozen-frostcrown-pack",
+      "home_pad": "fd-frostcrown-pad",
+      "habitat_half_extent_cm": 850,
+      "spread_cm": 560,
+      "spawn_interval_ticks": 50,
+      "exclusive": true,
+      "residents": [
+        {
+          "species": "bandit-marauder",
+          "count": 3,
           "respawn_ticks": 360
         }
       ]

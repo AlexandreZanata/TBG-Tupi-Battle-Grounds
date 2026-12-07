@@ -86,6 +86,20 @@
         92,
         62
       ]
+    },
+    {
+      "id": "bandit-city-gate",
+      "icon": "passage",
+      "pt_br": "Portal da Cidade dos Bandidos",
+      "en_us": "Bandit City Portal",
+      "x_cm": 5200,
+      "z_cm": 0,
+      "radius_cm": 260,
+      "ink": [
+        224,
+        92,
+        68
+      ]
     }
   ],
   "default_spawn_pad": "west-arrival",
@@ -153,6 +167,16 @@
         "max_x_cm": 2380,
         "max_z_cm": 2280
       }
+    },
+    {
+      "id": "bandit-arrival",
+      "role": "arrival",
+      "bounds": {
+        "min_x_cm": 4150,
+        "min_z_cm": -200,
+        "max_x_cm": 4550,
+        "max_z_cm": 200
+      }
     }
   ],
   "passages": [
@@ -168,6 +192,19 @@
       },
       "destination_region": "trail-forest-5",
       "destination_pad": "east-arrival"
+    },
+    {
+      "id": "bandit-city-gate",
+      "kind": "portal",
+      "preserve_arrival_lane": true,
+      "trigger": {
+        "min_x_cm": 5050,
+        "min_z_cm": -350,
+        "max_x_cm": 5350,
+        "max_z_cm": 350
+      },
+      "destination_region": "bandit-city",
+      "destination_pad": "scorched-arrival"
     }
   ],
   "species": [

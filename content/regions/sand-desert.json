@@ -93,6 +93,20 @@
         148,
         76
       ]
+    },
+    {
+      "id": "sand-ironfang-raiders",
+      "icon": "den",
+      "pt_br": "Saqueadores das Dunas",
+      "en_us": "Dune Ironfang Raiders",
+      "x_cm": -1400,
+      "z_cm": -2300,
+      "radius_cm": 650,
+      "ink": [
+        224,
+        96,
+        72
+      ]
     }
   ],
   "default_spawn_pad": "desert-arrival",
@@ -159,6 +173,16 @@
         "min_z_cm": -2380,
         "max_x_cm": 2480,
         "max_z_cm": -2020
+      }
+    },
+    {
+      "id": "sd-ironfang-pad",
+      "role": "herd_home",
+      "bounds": {
+        "min_x_cm": -1580,
+        "min_z_cm": -2480,
+        "max_x_cm": -1220,
+        "max_z_cm": -2120
       }
     }
   ],
@@ -405,6 +429,105 @@
       "companions": [
         "terror-bird"
       ]
+    },
+    {
+      "id": "bandit-pillager",
+      "temperament": "territorial",
+      "step_cm": 13,
+      "run_step_cm": 21,
+      "footprint_half_extent_cm": 58,
+      "body_half_length_cm": 138,
+      "body_half_width_cm": 52,
+      "max_hp": 145,
+      "experience": 115,
+      "bandit": {
+        "org": "iron_fang",
+        "weapon_id": 2,
+        "armored": false
+      },
+      "attack": {
+        "range_cm": 190,
+        "damage_hp": 15,
+        "cooldown_ticks": 20
+      },
+      "charge": {
+        "windup_ticks": 18,
+        "charge_ticks": 13,
+        "step_cm": 28,
+        "damage_hp": 24,
+        "cooldown_ticks": 95,
+        "min_cm": 350,
+        "max_cm": 1050
+      },
+      "tuning": {
+        "leash_margin_cm": 700,
+        "flee_distance_cm": 500,
+        "threat_memory_ticks": 70,
+        "home_recovery_ticks": 50,
+        "herd": {
+          "flee_together": false,
+          "alert_together": true,
+          "defend_kin": true,
+          "assist_companions": true
+        },
+        "graze_ticks": 50,
+        "wander_ticks": 70,
+        "flee_ticks": 0,
+        "alarm_cm": 1100,
+        "pursue_ticks": 160,
+        "aggro_cm": 1050,
+        "corpse_ticks": 75
+      },
+      "elite": {
+        "id": "bandit-pillager-alpha",
+        "temperament": "territorial",
+        "step_cm": 14,
+        "run_step_cm": 22,
+        "footprint_half_extent_cm": 66,
+        "body_half_length_cm": 154,
+        "body_half_width_cm": 58,
+        "max_hp": 250,
+        "experience": 220,
+        "bandit": {
+          "org": "iron_fang",
+          "weapon_id": 3,
+          "armored": true
+        },
+        "attack": {
+          "range_cm": 210,
+          "damage_hp": 22,
+          "cooldown_ticks": 18
+        },
+        "charge": {
+          "windup_ticks": 18,
+          "charge_ticks": 14,
+          "step_cm": 30,
+          "damage_hp": 34,
+          "cooldown_ticks": 85,
+          "min_cm": 350,
+          "max_cm": 1150
+        },
+        "tuning": {
+          "leash_margin_cm": 750,
+          "flee_distance_cm": 500,
+          "threat_memory_ticks": 75,
+          "home_recovery_ticks": 50,
+          "herd": {
+            "flee_together": false,
+            "alert_together": true,
+            "defend_kin": true,
+            "assist_companions": true
+          },
+          "graze_ticks": 45,
+          "wander_ticks": 75,
+          "flee_ticks": 0,
+          "alarm_cm": 1200,
+          "pursue_ticks": 180,
+          "aggro_cm": 1100,
+          "corpse_ticks": 90
+        }
+      },
+      "elite_every_spawns": 3
     }
   ],
   "territories": [
@@ -444,6 +567,21 @@
         {
           "species": "terror-bird",
           "count": 2,
+          "respawn_ticks": 360
+        }
+      ]
+    },
+    {
+      "id": "sand-ironfang-raiders",
+      "home_pad": "sd-ironfang-pad",
+      "habitat_half_extent_cm": 850,
+      "spread_cm": 560,
+      "spawn_interval_ticks": 50,
+      "exclusive": true,
+      "residents": [
+        {
+          "species": "bandit-pillager",
+          "count": 3,
           "respawn_ticks": 360
         }
       ]

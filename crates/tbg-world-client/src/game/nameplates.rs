@@ -111,9 +111,14 @@ enum PlateKind {
     Target {
         elite: bool,
         explorer: bool,
+        bandit_org: Option<tbg_world_core::content::BanditOrg>,
     },
     Followed,
     Explorer,
+    Bandit {
+        org: tbg_world_core::content::BanditOrg,
+        elite: bool,
+    },
     Elite,
     ParkedMount,
 }
@@ -124,10 +129,45 @@ impl PlateKind {
             Self::Target { .. } => 0,
             Self::Followed => 1,
             Self::Explorer => 2,
+            Self::Bandit { elite: true, .. } => 3,
             Self::Elite => 3,
-            Self::ParkedMount => 4,
+            Self::Bandit { elite: false, .. } => 4,
+            Self::ParkedMount => 5,
         }
     }
+}
+
+fn bandit_org_line(
+    locale: i18n::Locale,
+    org: tbg_world_core::content::BanditOrg,
+    level: u16,
+) -> (String, Color) {
+    use tbg_world_core::content::BanditOrg;
+    let (name, color) = match (locale, org) {
+        (i18n::Locale::PtBr, BanditOrg::AshClaw) => {
+            ("Garra de Cinza", Color::srgb(0.96, 0.44, 0.32))
+        }
+        (i18n::Locale::EnUs, BanditOrg::AshClaw) => {
+            ("Ashclaw Raiders", Color::srgb(0.96, 0.44, 0.32))
+        }
+        (i18n::Locale::PtBr, BanditOrg::IronFang) => {
+            ("Dente de Ferro", Color::srgb(0.95, 0.32, 0.28))
+        }
+        (i18n::Locale::EnUs, BanditOrg::IronFang) => {
+            ("Ironfang Syndicate", Color::srgb(0.95, 0.32, 0.28))
+        }
+        (i18n::Locale::PtBr, BanditOrg::FrostCrown) => {
+            ("Coroa de Geada", Color::srgb(0.88, 0.36, 0.62))
+        }
+        (i18n::Locale::EnUs, BanditOrg::FrostCrown) => {
+            ("Frostfang Cartel", Color::srgb(0.88, 0.36, 0.62))
+        }
+    };
+    let lvl_tag = match locale {
+        i18n::Locale::PtBr => format!("{name} · Nv {level}"),
+        i18n::Locale::EnUs => format!("{name} · Lv {level}"),
+    };
+    (lvl_tag, color)
 }
 
 struct Pick<'a> {
@@ -176,23 +216,53 @@ impl<'a> Candidate<'a> {
             )
         };
         match pick.kind {
-            PlateKind::Target { elite, explorer } => {
+            PlateKind::Target {
+                elite,
+                explorer,
+                bandit_org,
+            } => {
                 let mut label = pick
                     .name
                     .map_or_else(|| display_name(locale, pick.key), str::to_owned);
                 if elite {
                     label.push_str("  ♦");
                 }
-                let plate = plate(
+                let mut plate = plate(
                     label,
-                    Color::srgb(1.0, 0.88, 0.64),
+                    if bandit_org.is_some() {
+                        Color::srgb(1.0, 0.38, 0.32)
+                    } else {
+                        Color::srgb(1.0, 0.88, 0.64)
+                    },
                     Color::srgb(0.86, 0.22, 0.16),
                 );
                 if explorer {
                     plate.with_standing(locale, palette)
                 } else {
+                    if let Some(org) = bandit_org {
+                        plate.standing = Some(bandit_org_line(locale, org, entity.level));
+                    }
                     plate
                 }
+            }
+            PlateKind::Bandit { org, elite } => {
+                let name = if elite {
+                    format!("♦  {}", display_name(locale, pick.key))
+                } else {
+                    display_name(locale, pick.key)
+                };
+                let (org_text, org_color) = bandit_org_line(locale, org, entity.level);
+                let mut out = plate(
+                    name,
+                    if elite {
+                        Color::srgb(1.0, 0.42, 0.30)
+                    } else {
+                        Color::srgb(0.95, 0.34, 0.28)
+                    },
+                    Color::srgb(0.84, 0.18, 0.16),
+                );
+                out.standing = Some((org_text, org_color));
+                out
             }
             PlateKind::Followed => plate(
                 format!("› {}", who()),
@@ -301,12 +371,27 @@ pub(super) fn update(
                         .iter()
                         .all(|regular| regular.key() != species.key())
                 });
+            let bandit_org = if id.kind == DefinitionKind::Creature {
+                catalog
+                    .0
+                    .species(id.key)
+                    .and_then(|(_, species)| species.bandit())
+                    .map(|b| b.org)
+            } else {
+                None
+            };
             let kind = if frame.target == Some(key_pair) {
-                PlateKind::Target { elite, explorer }
+                PlateKind::Target {
+                    elite,
+                    explorer,
+                    bandit_org,
+                }
             } else if followed == Some(key_pair) && explorer {
                 PlateKind::Followed
             } else if explorer && entity.life == EntityLife::Live {
                 PlateKind::Explorer
+            } else if let Some(org) = bandit_org {
+                PlateKind::Bandit { org, elite }
             } else if elite {
                 PlateKind::Elite
             } else if id.kind == DefinitionKind::Mount && entity.life == EntityLife::Parked {

@@ -284,5 +284,57 @@
       1.0,
       1.0
     ]
+  },
+  {
+    "region": "scorched-lands",
+    "passage": "bandit-city-gate",
+    "asset": "gateway_scorched_obsidian",
+    "road_entry_yaw_degrees": -90.0,
+    "front_yaw_degrees": -90.0,
+    "before_trigger_m": 1.45,
+    "scale": [
+      1.0,
+      1.0,
+      1.0
+    ]
+  },
+  {
+    "region": "ancient-highlands",
+    "passage": "bandit-city-gate",
+    "asset": "gateway_scorched_obsidian",
+    "road_entry_yaw_degrees": 180.0,
+    "front_yaw_degrees": 180.0,
+    "before_trigger_m": 1.45,
+    "scale": [
+      1.0,
+      1.0,
+      1.0
+    ]
+  },
+  {
+    "region": "bandit-city",
+    "passage": "scorched-gate",
+    "asset": "gateway_scorched_obsidian",
+    "road_entry_yaw_degrees": 90.0,
+    "front_yaw_degrees": 90.0,
+    "before_trigger_m": 1.45,
+    "scale": [
+      1.0,
+      1.0,
+      1.0
+    ]
+  },
+  {
+    "region": "bandit-city",
+    "passage": "highlands-gate",
+    "asset": "gateway_scorched_obsidian",
+    "road_entry_yaw_degrees": 0.0,
+    "front_yaw_degrees": 0.0,
+    "before_trigger_m": 1.45,
+    "scale": [
+      1.0,
+      1.0,
+      1.0
+    ]
   }
 ]

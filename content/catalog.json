@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 28,
+  "revision": 29,
   "entries": [
     {
       "path": "appearance/catalog.json",
@@ -18,7 +18,7 @@
       "path": "climate/world.json",
       "kind": "climate",
       "id": "world-climate",
-      "sha256": "b8b018136ca8169ac287f7b9bd136194e79a78708bbc91652b0444cacd0dc1e5"
+      "sha256": "cdd8323c5be7de2b2e6d7bc8f99bafe5b1b7d1f59e5561449ad1e0881d8e812e"
     },
     {
       "path": "creatures/forest-creature.json",
@@ -30,7 +30,7 @@
       "path": "genetics/genetics.json",
       "kind": "genetics",
       "id": "genetics",
-      "sha256": "b84a2aef619e4594957edc0eadac1fe7db824f149e35656371debec132a68afa"
+      "sha256": "2faa623f424b337e4f6651e8109313bbdbf1cd132ecfc28715252e7bb87b0175"
     },
     {
       "path": "lawless/config.json",
@@ -54,13 +54,19 @@
       "path": "physics/bodies.json",
       "kind": "physics",
       "id": "bodies",
-      "sha256": "cbf1ca9bd93bff0ed36aa552564aac2903f1abd0381bc58a7adb7dd45ea27901"
+      "sha256": "fefe26a93692303538895288059bc6a4bcdd7ec32bbd0e8161cfeb4257b5718b"
     },
     {
       "path": "regions/ancient-highlands.json",
       "kind": "region",
       "id": "ancient-highlands",
-      "sha256": "d546b3bb8340cfc7181766d4e3b3b6aa56a5b52a5ba3e2dabea3d0cb3e4a311d"
+      "sha256": "2827774069f11a2f4f9ba3c827d7da077eeb8e0c2af658779bc93524212a29de"
+    },
+    {
+      "path": "regions/bandit-city.json",
+      "kind": "region",
+      "id": "bandit-city",
+      "sha256": "ad621f9b781091bbd66b744a09e4304992c0afcd473f214a589f2921e44e5760"
     },
     {
       "path": "regions/beginners-city.json",
@@ -78,7 +84,7 @@
       "path": "regions/frozen-desert.json",
       "kind": "region",
       "id": "frozen-desert",
-      "sha256": "3a614e5c50b046c2d36ca2d9055f38ff0dfb942195d6adea509d79876e26229e"
+      "sha256": "4d7fe4dfbd2baee8720996e3e8923504665a27c51264f8c512c6e816a300529e"
     },
     {
       "path": "regions/outer-forest.json",
@@ -96,13 +102,13 @@
       "path": "regions/sand-desert.json",
       "kind": "region",
       "id": "sand-desert",
-      "sha256": "1e608bcfbbb34113dbc8b94b3a31ff06135b3567bb592b9eb6a6f5250d7306b6"
+      "sha256": "81c16f0d0d3f664a1a0597a9e085f9c8a8be40d414e8fb68f2762f1df99dac01"
     },
     {
       "path": "regions/scorched-lands.json",
       "kind": "region",
       "id": "scorched-lands",
-      "sha256": "bc3abd927ff9c647873abad462bfaea0013418cc548176ca986f16f38ac7040d"
+      "sha256": "d04c6df9cb6fec7dd5a890c49b633b33d890d457501d24ec29779f575082d5f0"
     },
     {
       "path": "regions/trail-forest-1.json",
@@ -114,7 +120,7 @@
       "path": "regions/trail-forest-2.json",
       "kind": "region",
       "id": "trail-forest-2",
-      "sha256": "8d6cfbbdc6af08dac5936d58bf2d7ed802c9313c7da03513661a55fe8b893e9f"
+      "sha256": "0a00830a2df8343a8dc5d8059d49a954a7d505b227da5a421deee05ea74bfa5b"
     },
     {
       "path": "regions/trail-forest-3.json",
@@ -126,7 +132,7 @@
       "path": "regions/trail-forest-4.json",
       "kind": "region",
       "id": "trail-forest-4",
-      "sha256": "8601777db9d310ca319cbf048511ac2f44809e148032c986bc5647fc8f1c4474"
+      "sha256": "77a966386922b4b3922e2f592175448991ee376fe31fe4e445a867c48f0e7781"
     },
     {
       "path": "regions/trail-forest-5.json",

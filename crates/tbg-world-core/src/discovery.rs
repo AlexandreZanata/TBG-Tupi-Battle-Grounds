@@ -91,6 +91,11 @@ pub fn chart_cost_for(region: &RegionDefinition) -> ChartCost {
             wood_cost: 55,
             fiber_cost: 40,
         },
+        "bandit-city" => ChartCost {
+            tc_cost: 160,
+            wood_cost: 60,
+            fiber_cost: 45,
+        },
         _ => match region.default_risk() {
             RiskTier::Green => ChartCost {
                 tc_cost: 25,
