@@ -7,6 +7,8 @@ pub(in crate::game) enum HudDock {
     TopLeft,
     TopRight,
     BottomLeft,
+    BottomCenter,
+    BottomRight,
     /// A modal pinned by its top edge; it never shrinks below its authored size.
     ModalTop,
     /// A modal centred by its parent; it never shrinks below its authored size.
@@ -28,6 +30,8 @@ impl HudDock {
             Self::TopLeft => (half, half),
             Self::TopRight => (-half, half),
             Self::BottomLeft => (half, -half),
+            Self::BottomCenter => (0., -half),
+            Self::BottomRight => (-half, -half),
             Self::ModalTop => (0., half),
             Self::ModalCentre => (0., 0.),
         };

@@ -1,23 +1,37 @@
-//! Repaint the satchel only on a model, locale or selection change and route all equips to the authority.
+//! Repaint the satchel and quickbar only on state/perspective change and route equip/consume actions.
+
+use std::hash::{Hash, Hasher};
 
 use super::{
     Action, HunterBagState, Locale,
-    layout::{self, BagRoot},
+    layout::{self, BagLeftRoot, BagRightRoot, BagRoot},
     model::{self, Entry, Sort, Tab},
 };
 use crate::game::{
-    GameCatalog, GameFrame, Link, Session, i18n::UiFont, mount_profile::WEAPONS, send,
+    GameCatalog, GameFrame, Link, Session,
+    camera_mode::Look,
+    combat_dispatch::StrikeRequested,
+    i18n::UiFont,
+    life::{
+        bag::remedies,
+        lane::{self, LifeLane, Origin},
+    },
+    mount_profile::WEAPONS,
+    mounting::Mounting,
+    send,
     settings::SettingsState,
 };
 use bevy::{
     ecs::system::SystemParam, prelude::*, ui::RelativeCursorPosition, window::PrimaryWindow,
 };
-use tbg_world_protocol::InventoryView;
+use tbg_world_protocol::{InventoryView, LifeAction};
 
 #[derive(Clone, Copy, Eq, PartialEq)]
 struct View {
     locale: Locale,
     open: bool,
+    first_person: bool,
+    local_ref: u16,
     selected_bag: u8,
     active: u8,
     carried: u16,
@@ -27,10 +41,11 @@ struct View {
     page: usize,
     /// ECO04: the belt's armed position, levels and which weapons are broken.
     belt: u64,
+    /// First three healing stacks in slot order (slots 5, 6, 7).
+    remedies: u64,
 }
 
-/// A fingerprint of what the quick bar draws of the belt. Wear and reloading are left out: a
-/// shot or a reload updates its readouts in place (`live`), so it never rebuilds the bar.
+/// A fingerprint of what the quick bar draws of the belt. Wear and reloading update in place.
 fn belt_print(frame: &GameFrame) -> u64 {
     frame.arsenal.as_deref().map_or(0, |b| {
         b.weapons.iter().fold(u64::from(b.armed) + 1, |h, c| {
@@ -42,6 +57,18 @@ fn belt_print(frame: &GameFrame) -> u64 {
         })
     })
 }
+
+fn remedies_print(frame: &GameFrame) -> u64 {
+    let mut h = std::collections::hash_map::DefaultHasher::new();
+    for r in remedies(frame.inventory.as_ref()).into_iter().take(3) {
+        r.item_id.hash(&mut h);
+        r.quantity.hash(&mut h);
+        r.slot.hash(&mut h);
+        r.mount.hash(&mut h);
+    }
+    h.finish()
+}
+
 #[derive(Default)]
 pub(in crate::game) struct Painted {
     view: Option<View>,
@@ -49,6 +76,7 @@ pub(in crate::game) struct Painted {
     inspected: Option<Entry>,
     entries: Vec<Entry>,
 }
+
 #[derive(SystemParam)]
 pub(in crate::game) struct BagUi<'w, 's> {
     input: crate::game::map::WorldInput<'w>,
@@ -65,12 +93,43 @@ pub(in crate::game) struct BagUi<'w, 's> {
             &'static ComputedNode,
         ),
     >,
-    root: Single<'w, 's, Entity, With<BagRoot>>,
+    center_root: Single<
+        'w,
+        's,
+        (Entity, &'static mut Node),
+        (With<BagRoot>, Without<BagLeftRoot>, Without<BagRightRoot>),
+    >,
+    left_root: Single<
+        'w,
+        's,
+        (Entity, &'static mut Node),
+        (With<BagLeftRoot>, Without<BagRoot>, Without<BagRightRoot>),
+    >,
+    right_root: Single<
+        'w,
+        's,
+        (Entity, &'static mut Node),
+        (With<BagRightRoot>, Without<BagRoot>, Without<BagLeftRoot>),
+    >,
     assets: Res<'w, AssetServer>,
     font: Res<'w, UiFont>,
     settings: Res<'w, SettingsState>,
+    look: Res<'w, Look>,
 }
-fn accept(action: Action, state: &mut HunterBagState, entries: &[Entry], frame: &GameFrame) {
+
+#[allow(clippy::too_many_arguments)]
+fn accept(
+    action: Action,
+    state: &mut HunterBagState,
+    entries: &[Entry],
+    frame: &GameFrame,
+    catalog: &GameCatalog,
+    session: &mut Session,
+    link: &mut Link,
+    mounting: &mut Mounting,
+    strike: &mut StrikeRequested,
+    life_lane: &mut LifeLane,
+) {
     match action {
         Action::Toggle => state.open = !state.open,
         Action::Tab(tab) => {
@@ -103,29 +162,70 @@ fn accept(action: Action, state: &mut HunterBagState, entries: &[Entry], frame: 
             Some(entry) => state.requested_weapon = entry.weapon(),
             None => {}
         },
+        Action::ToggleMount => mounting.requested = true,
+        Action::Strike => strike.0 = true,
+        Action::ConsumeRemedy(idx) => {
+            if let Some(remedy) = remedies(frame.inventory.as_ref()).get(idx) {
+                let mount = if remedy.mount {
+                    frame.life.as_deref().map_or(0, |v| {
+                        v.mounts
+                            .iter()
+                            .filter(|m| !m.incapacitated)
+                            .find(|m| m.instance == v.active_mount)
+                            .or_else(|| v.mounts.iter().find(|m| !m.incapacitated))
+                            .map_or(v.active_mount, |m| m.instance)
+                    })
+                } else {
+                    0
+                };
+                let _ = lane::request(
+                    life_lane,
+                    (session, link, catalog),
+                    frame,
+                    Origin::Recovery,
+                    LifeAction::Consume {
+                        slot: remedy.slot,
+                        mount,
+                    },
+                );
+            }
+        }
     }
 }
+
 #[allow(clippy::too_many_arguments)]
 pub(in crate::game) fn update(
     mut commands: Commands,
-    ui: BagUi,
+    mut ui: BagUi,
     frame: Res<GameFrame>,
     catalog: Res<GameCatalog>,
     mut state: ResMut<HunterBagState>,
     mut session: ResMut<Session>,
     mut link: NonSendMut<Link>,
+    mut mounting: ResMut<Mounting>,
+    mut strike: ResMut<StrikeRequested>,
+    mut life_lane: ResMut<LifeLane>,
     mut previous: Local<Painted>,
 ) {
-    // Keep painting authoritative inventory changes while a modal owns the controls.
     let accepts_input = ui.input.enabled();
     if accepts_input
         && state.action.is_some()
         && let Some(action) = state.action.take()
     {
-        accept(action, &mut state, &previous.entries, &frame);
+        accept(
+            action,
+            &mut state,
+            &previous.entries,
+            &frame,
+            &catalog,
+            &mut session,
+            &mut link,
+            &mut mounting,
+            &mut strike,
+            &mut life_lane,
+        );
     }
     if accepts_input && ui.window.focused {
-        // B also closes settings; that press must not open the bag behind it.
         if ui.keys.just_pressed(KeyCode::KeyB) && !ui.settings.open {
             state.open = !state.open;
         }
@@ -143,16 +243,50 @@ pub(in crate::game) fn update(
                 _ => None,
             };
             if let Some(action) = action {
-                accept(action, &mut state, &previous.entries, &frame);
+                accept(
+                    action,
+                    &mut state,
+                    &previous.entries,
+                    &frame,
+                    &catalog,
+                    &mut session,
+                    &mut link,
+                    &mut mounting,
+                    &mut strike,
+                    &mut life_lane,
+                );
             }
         }
-        // ADR-0049: Q takes the claw, so only the dinosaur fights.
+        if !ui.settings.open
+            && let Some(idx) = [KeyCode::Digit5, KeyCode::Digit6, KeyCode::Digit7]
+                .into_iter()
+                .position(|k| ui.keys.just_pressed(k))
+        {
+            accept(
+                Action::ConsumeRemedy(idx),
+                &mut state,
+                &previous.entries,
+                &frame,
+                &catalog,
+                &mut session,
+                &mut link,
+                &mut mounting,
+                &mut strike,
+                &mut life_lane,
+            );
+        }
         if !ui.settings.open && ui.keys.just_pressed(KeyCode::KeyQ) && frame.arsenal.is_some() {
             accept(
                 Action::Arm(tbg_world_protocol::UNARMED_SLOT),
                 &mut state,
                 &previous.entries,
                 &frame,
+                &catalog,
+                &mut session,
+                &mut link,
+                &mut mounting,
+                &mut strike,
+                &mut life_lane,
             );
         }
         if !ui.settings.open
@@ -162,7 +296,18 @@ pub(in crate::game) fn update(
                 .iter()
                 .find(|(_, p, v, n)| v.get() && !n.is_empty() && p.cursor_over())
         {
-            accept(*action, &mut state, &previous.entries, &frame);
+            accept(
+                *action,
+                &mut state,
+                &previous.entries,
+                &frame,
+                &catalog,
+                &mut session,
+                &mut link,
+                &mut mounting,
+                &mut strike,
+                &mut life_lane,
+            );
         }
     }
     if accepts_input
@@ -189,6 +334,28 @@ pub(in crate::game) fn update(
             send(&mut session.sync, &catalog.0, connection, &msg, now);
         }
     }
+
+    let first_person = ui.look.first;
+    let center_display = if !first_person || state.open {
+        Display::Flex
+    } else {
+        Display::None
+    };
+    if ui.center_root.1.display != center_display {
+        ui.center_root.1.display = center_display;
+    }
+    let wings_display = if first_person {
+        Display::Flex
+    } else {
+        Display::None
+    };
+    if ui.left_root.1.display != wings_display {
+        ui.left_root.1.display = wings_display;
+    }
+    if ui.right_root.1.display != wings_display {
+        ui.right_root.1.display = wings_display;
+    }
+
     let local = frame.entities.iter().find(|p| p.local);
     let active = local
         .map(|p| p.weapon_id)
@@ -203,6 +370,8 @@ pub(in crate::game) fn update(
     let mut view = View {
         locale,
         open: state.open,
+        first_person,
+        local_ref: local.map_or(0, |p| p.content_ref),
         selected_bag: state.active_bag,
         active,
         carried_count: frame.inventory.as_ref().map_or(0, |bag| bag.carried_count),
@@ -214,6 +383,7 @@ pub(in crate::game) fn update(
         sort: state.sort,
         page: state.page,
         belt: belt_print(&frame),
+        remedies: remedies_print(&frame),
     };
     if previous.view == Some(view)
         && previous.inspected == state.inspected
@@ -237,11 +407,12 @@ pub(in crate::game) fn update(
     }
     layout::paint(
         &mut commands,
-        *ui.root,
+        (ui.center_root.0, ui.left_root.0, ui.right_root.0),
         &ui.assets,
         &ui.font,
         locale,
         &state,
+        first_person,
         &frame,
         &catalog,
         (

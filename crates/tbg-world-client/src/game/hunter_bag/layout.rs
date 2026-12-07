@@ -1,4 +1,4 @@
-//! Build the five-column satchel, its quick weapons and the selected item's inspection card.
+//! Build the five-column satchel, centered TP-1 medallion hotbar, and FP-3 corner wings.
 
 use super::{
     Action, HunterBagState, Locale,
@@ -18,18 +18,49 @@ use bevy::prelude::*;
 
 #[derive(Component)]
 pub(super) struct BagRoot;
+
+#[derive(Component)]
+pub(super) struct BagLeftRoot;
+
+#[derive(Component)]
+pub(super) struct BagRightRoot;
+
 pub(in crate::game) fn setup(mut commands: Commands) {
     commands.init_resource::<HunterBagState>();
     commands.spawn((
-        crate::game::hud::viewport::HudDock::BottomLeft,
+        crate::game::hud::viewport::HudDock::BottomCenter,
         BagRoot,
         GameplayHud,
         Node {
             position_type: PositionType::Absolute,
-            left: vw(1.65),
-            bottom: vh(2.2),
+            left: percent(50),
+            bottom: px(12),
             width: px(1),
             height: px(1),
+            ..default()
+        },
+    ));
+    commands.spawn((
+        crate::game::hud::viewport::HudDock::BottomLeft,
+        BagLeftRoot,
+        GameplayHud,
+        Node {
+            position_type: PositionType::Absolute,
+            left: px(16),
+            bottom: px(12),
+            display: Display::None,
+            ..default()
+        },
+    ));
+    commands.spawn((
+        crate::game::hud::viewport::HudDock::BottomRight,
+        BagRightRoot,
+        GameplayHud,
+        Node {
+            position_type: PositionType::Absolute,
+            right: px(16),
+            bottom: px(12),
+            display: Display::None,
             ..default()
         },
     ));
@@ -38,17 +69,20 @@ pub(in crate::game) fn setup(mut commands: Commands) {
 #[allow(clippy::too_many_arguments)]
 pub(super) fn paint(
     commands: &mut Commands,
-    root: Entity,
+    (center_root, left_root, right_root): (Entity, Entity, Entity),
     assets: &AssetServer,
     font: &UiFont,
     l: Locale,
     state: &HunterBagState,
+    first_person: bool,
     frame: &GameFrame,
     catalog: &GameCatalog,
     (active, reloading): (u8, bool),
     rows: &[Entry],
 ) {
-    commands.entity(root).despawn_related::<Children>();
+    for entity in [center_root, left_root, right_root] {
+        commands.entity(entity).despawn_related::<Children>();
+    }
     let mut ui = Kit {
         cmds: commands,
         assets,
@@ -57,40 +91,51 @@ pub(super) fn paint(
         order: 0,
     };
     if state.open {
-        drawer(&mut ui, root, state, frame, rows);
+        drawer(&mut ui, center_root, state, frame, rows);
+        let selected = state
+            .inspected
+            .as_ref()
+            .and_then(|old| rows.iter().find(|e| e.same_item(old)));
+        let belt = frame.arsenal.as_deref();
+        let equipped = match belt {
+            Some(b) => b
+                .weapons
+                .get(usize::from(b.armed))
+                .map(|c| Entry::Armed(b.armed, c.weapon_id)),
+            None => WEAPONS
+                .get(usize::from(active))
+                .map(|weapon| Entry::Weapon(weapon.id)),
+        };
+        let claw = belt.is_some_and(|b| b.armed == tbg_world_protocol::UNARMED_SLOT);
+        if claw && selected.is_none() {
+            detail::claw(&mut ui, center_root);
+        } else if let Some(entry) = selected.or(equipped.as_ref()) {
+            detail::paint(
+                &mut ui,
+                center_root,
+                state,
+                entry,
+                (catalog, belt),
+                (active, reloading),
+            );
+        }
     }
-    quickbar::paint(&mut ui, root, active, state.open, frame);
-    let selected = state
-        .inspected
-        .as_ref()
-        .and_then(|old| rows.iter().find(|e| e.same_item(old)));
-    let belt = frame.arsenal.as_deref();
-    let equipped = match belt {
-        Some(b) => b
-            .weapons
-            .get(usize::from(b.armed))
-            .map(|c| Entry::Armed(b.armed, c.weapon_id)),
-        None => WEAPONS
-            .get(usize::from(active))
-            .map(|weapon| Entry::Weapon(weapon.id)),
-    };
-    let claw = belt.is_some_and(|b| b.armed == tbg_world_protocol::UNARMED_SLOT);
-    if claw && selected.filter(|_| state.open).is_none() {
-        detail::claw(&mut ui, root);
-    } else if let Some(entry) = selected.filter(|_| state.open).or(equipped.as_ref()) {
-        detail::paint(
-            &mut ui,
-            root,
-            state,
-            entry,
-            (catalog, belt),
-            (active, reloading),
-        );
-    }
+    quickbar::paint(
+        &mut ui,
+        center_root,
+        left_root,
+        right_root,
+        first_person,
+        active,
+        state.open,
+        frame,
+        catalog,
+    );
 }
+
 fn drawer(ui: &mut Kit, root: Entity, state: &HunterBagState, frame: &GameFrame, items: &[Entry]) {
     let l = ui.lang;
-    let panel = ui.frame(root, anchor(0., 124., 478., 366.));
+    let panel = ui.frame(root, anchor(-409., 108., 478., 366.));
     ui.title(
         panel,
         tr(l, "Bolsa do jogador", "Player Satchel"),

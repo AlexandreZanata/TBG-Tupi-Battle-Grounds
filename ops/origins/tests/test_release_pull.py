@@ -308,5 +308,12 @@ class ReleaseTests(unittest.TestCase):
                 )
 
 
+    def test_semver_supports_three_to_five_part_hotfix_versions(self):
+        for ver in ("0.9.3", "0.9.3.1", "0.9.3.1.01", "0.9.3.2"):
+            self.assertIsNotNone(source.VERSION.fullmatch(ver), ver)
+        self.assertLess(pull.semver("0.9.3.1"), pull.semver("0.9.3.1.01"))
+        self.assertLess(pull.semver("0.9.3.1.01"), pull.semver("0.9.3.2"))
+
+
 if __name__ == "__main__":
     unittest.main()

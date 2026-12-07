@@ -121,30 +121,6 @@ impl Kit<'_, '_, '_> {
             .entity(slot)
             .insert((BorderColor::all(AMBER), BackgroundColor(theme::SELECTED)));
     }
-    pub fn keycap(&mut self, parent: Entity, label: &str, selected: bool, node: Node) {
-        let cap = self
-            .cmds
-            .spawn((
-                Node {
-                    align_items: AlignItems::Center,
-                    justify_content: JustifyContent::Center,
-                    border: UiRect::all(px(1.)),
-                    border_radius: theme::small_radius(),
-                    ..node
-                },
-                BackgroundColor(if selected { AMBER } else { theme::DEEP }),
-                BorderColor::all(if selected { AMBER } else { theme::BRONZE }),
-                ChildOf(parent),
-            ))
-            .id();
-        self.text(
-            cap,
-            label,
-            13.,
-            if selected { theme::DEEP } else { PAPER },
-            Node::default(),
-        );
-    }
     pub fn image(&mut self, parent: Entity, path: &'static str, n: Node) {
         self.cmds
             .spawn((n, ImageNode::new(self.assets.load(path)), ChildOf(parent)));

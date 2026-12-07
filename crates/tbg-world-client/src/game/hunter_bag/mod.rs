@@ -28,6 +28,12 @@ pub(in crate::game) enum Action {
     /// ECO04: arm the carried weapon instance at this belt position.
     Arm(u8),
     Equip,
+    /// Toggle mount/dismount (`[F]` via medallion click).
+    ToggleMount,
+    /// Trigger mount melee strike (`[E]` via hotbar click).
+    Strike,
+    /// Consume healing remedy index `0 | 1 | 2` (`5` / `6` / `7` hotbar slots).
+    ConsumeRemedy(usize),
 }
 
 #[derive(Resource, Default)]

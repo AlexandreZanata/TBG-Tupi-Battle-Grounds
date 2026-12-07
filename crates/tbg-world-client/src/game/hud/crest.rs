@@ -1,4 +1,4 @@
-//! Top-left Dino Storm frontier crest components and SystemParam bundle (`ADR-0030`).
+//! Top-left Ancestral Frontier crest components and SystemParam bundle (`ADR-0030`).
 
 use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
@@ -11,26 +11,25 @@ pub(super) use super::crest_layout::{spawn_controls_drawer, spawn_crest};
 pub(in crate::game) use super::crest_update::toggle_help;
 pub(super) use super::crest_update::update_crest;
 
-#[derive(Component)]
-pub(super) struct UnitLabel;
+#[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
+pub(in crate::game) enum CrestPart {
+    Root,
+    HeaderBar,
+    BrandCluster,
+    MountCard,
+    MountPortrait,
+    ExplorerPortrait,
+    ProgressTrack,
+}
 
 #[derive(Component)]
-pub(super) struct CompassLabel;
+pub(super) struct UnitLabel;
 
 #[derive(Component)]
 pub(super) struct HpFill;
 
 #[derive(Component)]
 pub(super) struct HpText;
-
-#[derive(Component)]
-pub(super) struct WeaponIcon;
-
-#[derive(Component)]
-pub(super) struct WeaponNameLabel;
-
-#[derive(Component)]
-pub(super) struct CooldownFill;
 
 #[derive(Component)]
 pub(super) struct TokensLabel;
@@ -64,26 +63,7 @@ pub(in crate::game) struct CrestNodes<'w, 's> {
         &'static mut Text,
         (
             With<UnitLabel>,
-            Without<CompassLabel>,
             Without<HpText>,
-            Without<WeaponNameLabel>,
-            Without<TokensLabel>,
-            Without<AlertBanner>,
-            Without<TargetNameLabel>,
-            Without<TargetHpText>,
-            Without<ControlsHelpText>,
-            Without<TargetSubLabel>,
-        ),
-    >,
-    pub(super) compass_label: Single<
-        'w,
-        's,
-        &'static mut Text,
-        (
-            With<CompassLabel>,
-            Without<UnitLabel>,
-            Without<HpText>,
-            Without<WeaponNameLabel>,
             Without<TokensLabel>,
             Without<AlertBanner>,
             Without<TargetNameLabel>,
@@ -98,7 +78,6 @@ pub(in crate::game) struct CrestNodes<'w, 's> {
         (&'static mut Node, &'static mut BackgroundColor),
         (
             With<HpFill>,
-            Without<CooldownFill>,
             Without<AlertBanner>,
             Without<TargetPlate>,
             Without<TargetHpFill>,
@@ -112,44 +91,11 @@ pub(in crate::game) struct CrestNodes<'w, 's> {
         (
             With<HpText>,
             Without<UnitLabel>,
-            Without<CompassLabel>,
-            Without<WeaponNameLabel>,
             Without<TokensLabel>,
             Without<AlertBanner>,
             Without<TargetNameLabel>,
             Without<TargetHpText>,
             Without<ControlsHelpText>,
-            Without<TargetSubLabel>,
-        ),
-    >,
-    pub(super) weapon_icon: Single<'w, 's, &'static mut ImageNode, With<WeaponIcon>>,
-    pub(super) weapon_name: Single<
-        'w,
-        's,
-        &'static mut Text,
-        (
-            With<WeaponNameLabel>,
-            Without<UnitLabel>,
-            Without<CompassLabel>,
-            Without<HpText>,
-            Without<TokensLabel>,
-            Without<AlertBanner>,
-            Without<TargetNameLabel>,
-            Without<TargetHpText>,
-            Without<ControlsHelpText>,
-            Without<TargetSubLabel>,
-        ),
-    >,
-    pub(super) cd_fill: Single<
-        'w,
-        's,
-        (&'static mut Node, &'static mut BackgroundColor),
-        (
-            With<CooldownFill>,
-            Without<HpFill>,
-            Without<AlertBanner>,
-            Without<TargetPlate>,
-            Without<TargetHpFill>,
             Without<TargetSubLabel>,
         ),
     >,
@@ -160,30 +106,11 @@ pub(in crate::game) struct CrestNodes<'w, 's> {
         (
             With<TokensLabel>,
             Without<UnitLabel>,
-            Without<CompassLabel>,
             Without<HpText>,
-            Without<WeaponNameLabel>,
             Without<AlertBanner>,
             Without<TargetNameLabel>,
             Without<TargetHpText>,
             Without<ControlsHelpText>,
-            Without<TargetSubLabel>,
-        ),
-    >,
-    pub(super) help_text: Single<
-        'w,
-        's,
-        &'static mut Text,
-        (
-            With<ControlsHelpText>,
-            Without<UnitLabel>,
-            Without<CompassLabel>,
-            Without<HpText>,
-            Without<WeaponNameLabel>,
-            Without<TokensLabel>,
-            Without<AlertBanner>,
-            Without<TargetNameLabel>,
-            Without<TargetHpText>,
             Without<TargetSubLabel>,
         ),
     >,
@@ -194,17 +121,29 @@ pub(in crate::game) struct CrestNodes<'w, 's> {
         (
             With<AlertBanner>,
             Without<UnitLabel>,
-            Without<CompassLabel>,
             Without<HpText>,
-            Without<WeaponNameLabel>,
             Without<TokensLabel>,
-            Without<HpFill>,
-            Without<CooldownFill>,
-            Without<TargetPlate>,
-            Without<TargetHpFill>,
             Without<TargetNameLabel>,
             Without<TargetHpText>,
             Without<ControlsHelpText>,
+            Without<TargetSubLabel>,
+            Without<HpFill>,
+            Without<TargetPlate>,
+            Without<TargetHpFill>,
+        ),
+    >,
+    pub(super) help_text: Single<
+        'w,
+        's,
+        &'static mut Text,
+        (
+            With<ControlsHelpText>,
+            Without<UnitLabel>,
+            Without<HpText>,
+            Without<TokensLabel>,
+            Without<AlertBanner>,
+            Without<TargetNameLabel>,
+            Without<TargetHpText>,
             Without<TargetSubLabel>,
         ),
     >,

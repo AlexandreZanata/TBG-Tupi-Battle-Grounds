@@ -14,6 +14,7 @@ use super::{standing, text};
 use crate::frontier_ui::{self, DANGER, DEEP, GOLD_BRIGHT, HEALTH, MOUNT_HEALTH};
 use crate::game::{
     GameCatalog, GameFrame, body_weight,
+    camera_mode::Look,
     hud::{VitalsSlot, gauge, theme::TEXT_MUTED},
     hunter_bag::tr,
     i18n::{self, Locale, TextKey},
@@ -42,16 +43,10 @@ pub(super) enum Line {
 pub(super) enum Part {
     MountRow,
     Badge,
+    StatusRow,
 }
 
-fn labelled_gauge(
-    commands: &mut Commands,
-    slot: Entity,
-    part: Option<Part>,
-    rows: (Line, Line, Fill),
-    font: &Handle<Font>,
-) {
-    let (label, caption, fill) = rows;
+fn spawn_explorer_row(commands: &mut Commands, slot: Entity, font: &Handle<Font>) {
     let row = commands
         .spawn((
             Node {
@@ -64,29 +59,91 @@ fn labelled_gauge(
             ChildOf(slot),
         ))
         .id();
-    if let Some(part) = part {
-        commands.entity(row).insert(part);
-    }
+    let header = commands
+        .spawn((
+            Node {
+                width: percent(100),
+                flex_direction: FlexDirection::Row,
+                align_items: AlignItems::Center,
+                justify_content: JustifyContent::SpaceBetween,
+                column_gap: px(6),
+                ..default()
+            },
+            ChildOf(row),
+        ))
+        .id();
     commands.spawn((
-        label,
+        Line::ExplorerLabel,
         Text::new(""),
-        TextFont::from_font_size(19.).with_font(font.clone()),
+        TextFont::from_font_size(16.5).with_font(font.clone()),
+        TextColor(frontier_ui::IVORY),
+        TextLayout::default().with_no_wrap(),
+        ChildOf(header),
+    ));
+    let badge = commands
+        .spawn((
+            Part::Badge,
+            Node {
+                padding: UiRect::axes(px(7), px(1)),
+                border: UiRect::all(px(1)),
+                border_radius: BorderRadius::MAX,
+                flex_shrink: 0.,
+                ..default()
+            },
+            BackgroundColor(standing::plate(Reputation::Citizen)),
+            BorderColor::all(standing::tint(Reputation::Citizen)),
+            ChildOf(header),
+        ))
+        .id();
+    commands.spawn((
+        Line::Badge,
+        Text::new(""),
+        TextFont::from_font_size(11.0),
+        TextColor(standing::tint(Reputation::Citizen)),
+        TextLayout::default().with_no_wrap(),
+        ChildOf(badge),
+    ));
+    gauge(
+        commands,
+        row,
+        18.,
+        DEEP,
+        (Fill::Explorer, BackgroundColor(HEALTH)),
+        Line::Explorer,
+        12.0,
+    );
+}
+
+fn spawn_mount_row(commands: &mut Commands, slot: Entity, font: &Handle<Font>) {
+    let row = commands
+        .spawn((
+            Part::MountRow,
+            Node {
+                width: percent(100),
+                flex_direction: FlexDirection::Column,
+                align_items: AlignItems::Stretch,
+                row_gap: px(3),
+                ..default()
+            },
+            ChildOf(slot),
+        ))
+        .id();
+    commands.spawn((
+        Line::MountLabel,
+        Text::new(""),
+        TextFont::from_font_size(14.5).with_font(font.clone()),
         TextColor(frontier_ui::IVORY),
         TextLayout::default().with_no_wrap(),
         ChildOf(row),
     ));
-    let tint = match fill {
-        Fill::Explorer => HEALTH,
-        Fill::Mount => MOUNT_HEALTH,
-    };
     gauge(
         commands,
         row,
-        20.,
+        17.,
         DEEP,
-        (fill, BackgroundColor(tint)),
-        caption,
-        13.,
+        (Fill::Mount, BackgroundColor(MOUNT_HEALTH)),
+        Line::Mount,
+        11.5,
     );
 }
 
@@ -97,51 +154,38 @@ pub(super) fn setup(
 ) {
     let slot = *slot;
     let title = frontier_ui::title_font(&assets);
-    let explorer = (Line::ExplorerLabel, Line::Explorer, Fill::Explorer);
-    labelled_gauge(&mut commands, slot, None, explorer, &title);
-    let mount = (Line::MountLabel, Line::Mount, Fill::Mount);
-    labelled_gauge(&mut commands, slot, Some(Part::MountRow), mount, &title);
+    spawn_explorer_row(&mut commands, slot, &title);
+    spawn_mount_row(&mut commands, slot, &title);
     let status = commands
         .spawn((
+            Part::StatusRow,
             Node {
                 width: percent(100),
                 flex_wrap: FlexWrap::Wrap,
                 align_items: AlignItems::Center,
                 column_gap: px(8),
-                row_gap: px(3),
+                row_gap: px(2),
                 ..default()
             },
             ChildOf(slot),
         ))
         .id();
-    let badge = commands
-        .spawn((
-            Part::Badge,
-            Node {
-                padding: UiRect::axes(px(6), px(1)),
-                border: UiRect::all(px(1)),
-                border_radius: frontier_ui::small_radius(),
-                flex_shrink: 0.,
-                ..default()
-            },
-            BackgroundColor(standing::plate(Reputation::Citizen)),
-            BorderColor::all(standing::tint(Reputation::Citizen)),
-            ChildOf(status),
-        ))
-        .id();
-    for (line, parent, color) in [
-        (Line::Badge, badge, standing::tint(Reputation::Citizen)),
-        (Line::Combat, status, DANGER),
-        (Line::Weight, status, TEXT_MUTED),
-        (Line::Hints, status, TEXT_MUTED),
+    for (line, color) in [
+        (Line::Combat, DANGER),
+        (Line::Weight, TEXT_MUTED),
+        (Line::Hints, TEXT_MUTED),
     ] {
         commands.spawn((
             line,
+            Node {
+                display: Display::None,
+                ..default()
+            },
             Text::new(""),
-            TextFont::from_font_size(12.5),
+            TextFont::from_font_size(11.0),
             TextColor(color),
             TextLayout::default().with_no_wrap(),
-            ChildOf(parent),
+            ChildOf(status),
         ));
     }
 }
@@ -224,7 +268,16 @@ pub(super) fn update(
     frame: Res<GameFrame>,
     catalog: Res<GameCatalog>,
     settings: Res<SettingsState>,
-    mut slot: Single<&mut Node, (With<VitalsSlot>, Without<Fill>, Without<Part>)>,
+    look: Res<Look>,
+    mut slot: Single<
+        &mut Node,
+        (
+            With<VitalsSlot>,
+            Without<Fill>,
+            Without<Part>,
+            Without<Line>,
+        ),
+    >,
     mut parts: Query<
         (
             &mut Node,
@@ -232,13 +285,16 @@ pub(super) fn update(
             Option<&mut BackgroundColor>,
             Option<&mut BorderColor>,
         ),
-        (Without<VitalsSlot>, Without<Fill>),
+        (Without<VitalsSlot>, Without<Fill>, Without<Line>),
     >,
     mut fills: Query<
         (&mut Node, &mut BackgroundColor, &Fill),
-        (Without<VitalsSlot>, Without<Part>),
+        (Without<VitalsSlot>, Without<Part>, Without<Line>),
     >,
-    mut lines: Query<(&mut Text, &mut TextColor, &Line)>,
+    mut lines: Query<
+        (&mut Text, &mut TextColor, Option<&mut Node>, &Line),
+        (Without<VitalsSlot>, Without<Fill>, Without<Part>),
+    >,
 ) {
     let Some(view) = frame.life.as_deref() else {
         show(&mut slot, false);
@@ -249,7 +305,6 @@ pub(super) fn update(
     let mount = view.mounts.iter().find(|m| m.instance == view.active_mount);
     let (mount_share, mount_caption, fallen) =
         mount.map_or((0., String::new(), false), |m| mount_bar(l, m));
-    // While mounted, the crest above already displays the ridden actor's health.
     let riding = frame
         .entities
         .iter()
@@ -262,10 +317,19 @@ pub(super) fn update(
     let palette = frame.nameplate_palette();
     let badge_tint = standing::tint_with(&palette, rep);
     let badge_plate = standing::plate_with(&palette, rep);
-    let weight = own_weight(l, &catalog.0, &frame);
+    let combat = view.record.combat_s;
+    let hint_text = hints(l, view);
+    let weight = if look.first {
+        String::new()
+    } else {
+        own_weight(l, &catalog.0, &frame)
+    };
+    let show_status_row = combat > 0 || !weight.is_empty() || !hint_text.is_empty();
+
     for (mut node, part, background, border) in &mut parts {
         match part {
             Part::MountRow => show(&mut node, show_mount),
+            Part::StatusRow => show(&mut node, show_status_row),
             Part::Badge => {
                 if let Some(mut background) = background {
                     background.set_if_neq(BackgroundColor(badge_plate));
@@ -288,15 +352,14 @@ pub(super) fn update(
         }
         color.set_if_neq(BackgroundColor(tint));
     }
-    let combat = view.record.combat_s;
-    for (mut text, mut color, line) in &mut lines {
+    for (mut text, mut color, node_opt, line) in &mut lines {
         let (value, tint) = match line {
             Line::ExplorerLabel => (
                 tr(l, "Explorador", "Explorer").to_owned(),
                 frontier_ui::IVORY,
             ),
             Line::Explorer => (
-                format!("{} / {}", view.human_hp, view.human_max),
+                format!("HP {} / {}", view.human_hp, view.human_max),
                 Color::WHITE,
             ),
             Line::MountLabel => (tr(l, "Montaria", "Mount").to_owned(), frontier_ui::IVORY),
@@ -311,8 +374,11 @@ pub(super) fn update(
             ),
             Line::Combat => (String::new(), DANGER),
             Line::Weight => (weight.clone(), TEXT_MUTED),
-            Line::Hints => (hints(l, view), TEXT_MUTED),
+            Line::Hints => (hint_text.clone(), TEXT_MUTED),
         };
+        if let Some(mut n) = node_opt {
+            show(&mut n, !value.is_empty());
+        }
         if text.0 != value {
             text.0 = value;
         }
