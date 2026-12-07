@@ -437,6 +437,12 @@ impl BackendCatalog {
         if matches!(o.kind, K::DeliverItem) && def.giver.is_none() && def.turn_in.is_none() {
             report.add(id, at("a delivery needs an NPC to hand the items to"));
         }
+        if matches!(o.kind, K::DeliverItem)
+            && (wildcard || self.items.get(target).is_some_and(|item| !item.stackable))
+        {
+            // Deliveries take stack units from the bag (`ADR-0067` §4); instances never.
+            report.add(id, at("a delivery must name a stackable item"));
+        }
         if matches!(o.kind, K::CollectItem | K::DeliverItem)
             && !wildcard
             && !obtainable.contains(target)
@@ -515,6 +521,13 @@ impl BackendCatalog {
                 report.add(
                     owner,
                     format!("reward item {} is unknown or has a bad quantity", i.item_id),
+                );
+            } else if !self.items[&i.item_id].stackable {
+                // The claim transaction fills bag stacks only; instanced weapons and gear
+                // come from the forge, the ranch and the loot paths (`ADR-0067` C-R01).
+                report.add(
+                    owner,
+                    format!("reward item {} must be stackable", i.item_id),
                 );
             }
         }

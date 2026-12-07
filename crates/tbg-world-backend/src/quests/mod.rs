@@ -7,6 +7,7 @@ mod event;
 mod index;
 mod markers;
 mod progress;
+mod queries;
 mod reward;
 mod store;
 
@@ -19,5 +20,6 @@ pub use event::{ANY, ChronicleEvent, GroupContext, norm};
 pub use index::{ChronicleIndex, ObjRef};
 pub use markers::Marker;
 pub use progress::{QuestProgress, QuestStatus};
+pub use queries::Delivery;
 pub use reward::{ClaimPlan, plan as plan_claim};
 pub use store::QuestStore;

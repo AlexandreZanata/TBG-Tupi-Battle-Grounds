@@ -230,11 +230,28 @@ impl CharacterQuests {
         event: &ChronicleEvent,
         now_ms: TimestampMs,
     ) -> Vec<Change> {
+        self.apply_where(index, catalog, event, now_ms, |_| true)
+    }
+
+    /// [`apply`](Self::apply) restricted to the quests `only` accepts, e.g. the delivery the
+    /// server just committed for one NPC, so another quest naming the same item never counts
+    /// goods it did not receive.
+    pub fn apply_where(
+        &mut self,
+        index: &ChronicleIndex,
+        catalog: &BackendCatalog,
+        event: &ChronicleEvent,
+        now_ms: TimestampMs,
+        only: impl Fn(&str) -> bool,
+    ) -> Vec<Change> {
         let mut changes = Vec::new();
         if self.active.is_empty() {
             return changes;
         }
         for r in index.matching(event) {
+            if !only(&r.quest) {
+                continue;
+            }
             let Some(progress) = self.active.get_mut(&*r.quest) else {
                 continue;
             };
