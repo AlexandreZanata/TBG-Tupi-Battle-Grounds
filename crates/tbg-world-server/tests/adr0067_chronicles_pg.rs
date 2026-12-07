@@ -8,76 +8,33 @@
 //! - Reconnecting restores the journal: the quest done, the campaign started, the next offer.
 //! - An existing explorer stays optional and is not re-onboarded (C-E01).
 //!
-//! Beginners' City has no NPC Aruan in this branch yet, so the test runs over a copy of the
-//! content whose first chapter names the Explorer Bank resident instead (`resident-aruan` ->
-//! `resident-explorer-bank`), with the backend manifest digest recomputed.
+//! The test runs over the shipped content: Aruan, the Master of Apprentices, stands in
+//! Beginners' City and the new explorer is placed beside the lodge.
 //!
 //! Run with:
 //! `scripts/origins-db-fixture.sh cargo test -p tbg-world-server --test adr0067_chronicles_pg -- --ignored --test-threads=1`
 
 mod city_support;
 
-use std::path::{Path, PathBuf};
-
 use city_support::*;
-use tbg_world_backend::ids::{hex_encode, sha256_bytes};
 use tbg_world_core::Position;
+use tbg_world_core::content::Catalog;
 use tbg_world_protocol::{
     ChronicleAction, ChronicleCampaign, ChronicleResult, ChronicleStatus, ChronicleUiAction,
     ResultCode,
 };
 use tbg_world_server::{load_catalog, persistence::Database};
 
-const QUEST_FILE: &str = "quests/ch01_first_steps.json";
-const STAND_IN: &str = "resident-explorer-bank";
+const ARUAN: &str = "resident-aruan";
+const CITY: &str = "beginners-city";
 const FIRST: &str = "ch01_q01_welcome";
 const SECOND: &str = "ch01_q02_gear_and_map";
 
-fn copy_dir(from: &Path, to: &Path) {
-    std::fs::create_dir_all(to).unwrap();
-    for entry in std::fs::read_dir(from).unwrap() {
-        let entry = entry.unwrap();
-        let target = to.join(entry.file_name());
-        if entry.file_type().unwrap().is_dir() {
-            copy_dir(&entry.path(), &target);
-        } else {
-            std::fs::copy(entry.path(), target).unwrap();
-        }
-    }
-}
-
-/// A private content copy whose first chapter is given by a capital NPC.
-fn stand_in_content() -> PathBuf {
-    let root = std::env::temp_dir().join(format!("tbg-chronicles-content-{}", std::process::id()));
-    let _ = std::fs::remove_dir_all(&root);
-    copy_dir(content(), &root);
-    let backend = root.join("backend");
-    let quests = std::fs::read_to_string(backend.join(QUEST_FILE)).unwrap();
-    let quests = quests.replace("resident-aruan", STAND_IN);
-    std::fs::write(backend.join(QUEST_FILE), &quests).unwrap();
-    let manifest_path = backend.join("manifest.json");
-    let mut manifest: serde_json::Value =
-        serde_json::from_str(&std::fs::read_to_string(&manifest_path).unwrap()).unwrap();
-    for file in manifest["files"].as_array_mut().unwrap() {
-        if file["path"] == QUEST_FILE {
-            file["bytes"] = quests.len().into();
-            file["sha256"] = hex_encode(&sha256_bytes(quests.as_bytes())).into();
-        }
-    }
-    std::fs::write(
-        &manifest_path,
-        serde_json::to_string_pretty(&manifest).unwrap(),
-    )
-    .unwrap();
-    // SAFETY: the suite runs single-threaded (`--test-threads=1`) and sets this before any
-    // server task reads it.
-    unsafe { std::env::set_var("TBG_ORIGINS_CONTENT_DIR", &root) };
-    root
-}
-
-fn bank_spot(catalog: &tbg_world_core::content::Catalog) -> Position {
-    // `outpost-vault` stands 1.5 m from the bank resident.
-    place(catalog, "outpost-vault")
+/// A map place of Beginners' City; the lodge marker stands 1.7 m from Aruan.
+fn city_place(catalog: &Catalog, id: &str) -> Position {
+    let city = catalog.region(CITY).unwrap();
+    let p = city.map_places().iter().find(|p| p.id == id).unwrap();
+    Position::new(p.x_cm, p.z_cm)
 }
 
 async fn set_campaign(fx: &Fixture, who: i64, campaign: &str) {
@@ -95,9 +52,8 @@ async fn set_campaign(fx: &Fixture, who: i64, campaign: &str) {
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 #[ignore = "requires scripts/origins-db-fixture.sh"]
 async fn adr0067_first_quest_flow_hostile_intents_and_reconnect() {
-    let root = stand_in_content();
-    let catalog = load_catalog(&root).unwrap();
-    let fx = Fixture::open_from(&catalog, &root).await;
+    let catalog = load_catalog(content()).unwrap();
+    let fx = Fixture::open(&catalog).await;
     let issuer = Database::open(&fx.runtime, &catalog).await.unwrap();
     let (tok, veteran_tok) = (token(), token());
     let who = number(
@@ -117,10 +73,11 @@ async fn adr0067_first_quest_flow_hostile_intents_and_reconnect() {
     drop(issuer);
     // `who` plays as a brand-new explorer; `veteran` existed before the Chronicles.
     set_campaign(&fx, who, "pending").await;
-    fx.place(who, bank_spot(&catalog)).await;
+    fx.place_in(who, CITY, city_place(&catalog, "beginners-aruan"))
+        .await;
     let before = fx.wallet(who).await;
 
-    let server = serve_from(&fx, &root).await;
+    let server = serve(&fx).await;
     let mut alice = WireClient::enter(server.gameplay_addr, tok, &catalog).await;
     // C-E01: the first quest is accepted on admission and shown in a full view.
     let first = alice
@@ -208,12 +165,7 @@ async fn adr0067_first_quest_flow_hostile_intents_and_reconnect() {
 
     // Talking to the NPC completes the step; the claim pays only after its commit.
     let (_, talked) = alice
-        .chronicle(
-            0,
-            ChronicleAction::Talk {
-                npc: STAND_IN.into(),
-            },
-        )
+        .chronicle(0, ChronicleAction::Talk { npc: ARUAN.into() })
         .await;
     let talked = talked.unwrap();
     assert_eq!(talked.result, ChronicleResult::Applied);
@@ -262,8 +214,9 @@ async fn adr0067_first_quest_flow_hostile_intents_and_reconnect() {
 
     // Reconnect far from the NPC: the journal survives and the NPC is out of reach.
     assert!(server.shutdown().await.unwrap().clean);
-    fx.place(who, place(&catalog, "plaza")).await;
-    let server = serve_from(&fx, &root).await;
+    fx.place_in(who, CITY, city_place(&catalog, "beginners-plaza"))
+        .await;
+    let server = serve(&fx).await;
     let mut alice = WireClient::enter(server.gameplay_addr, tok, &catalog).await;
     let back = alice
         .await_chronicles(|v| v.full)
@@ -273,12 +226,7 @@ async fn adr0067_first_quest_flow_hostile_intents_and_reconnect() {
     assert_eq!(back.campaign, ChronicleCampaign::Started);
     assert!(back.offers.iter().any(|o| o.quest == SECOND));
     let (_, far) = alice
-        .chronicle(
-            0,
-            ChronicleAction::Talk {
-                npc: STAND_IN.into(),
-            },
-        )
+        .chronicle(0, ChronicleAction::Talk { npc: ARUAN.into() })
         .await;
     assert_eq!(far.unwrap().result, ChronicleResult::TooFar);
 
@@ -305,5 +253,4 @@ async fn adr0067_first_quest_flow_hostile_intents_and_reconnect() {
     assert_eq!(stored, "optional");
     drop((alice, bob));
     assert!(server.shutdown().await.unwrap().clean);
-    let _ = std::fs::remove_dir_all(root);
 }
