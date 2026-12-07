@@ -3,7 +3,7 @@
 - **Status:** Proposed. Requested by the owner on 2026-12-07 (Chronicles of the Frontier).
 - **Date:** 2026-12-07
 - **Contracts:** [C003](../contracts/C003-identity-and-authority.md), [C007](../contracts/C007-wire-protocol.md), [C014](../contracts/C014-content-and-assets.md), [C015](../contracts/C015-persistence-and-migrations.md), [C016](../contracts/C016-inventory-and-economy.md), [C020](../contracts/C020-quests-and-events.md), [C022](../contracts/C022-rendering-and-presentation.md).
-- **Extends:** Wire `1.32 -> 1.33`, backend manifest revision `15 -> 16`, server migration `0014`, backend migration `1021`.
+- **Extends:** Wire `1.32 -> 1.33`, backend manifest revision `15 -> 16`, backend migration `1021` (the series the server applies, as `1020` map discovery did).
 
 ## Context
 
@@ -126,7 +126,7 @@ Objective kinds (32, `QuestObjectiveKind::ALL`): `kill_creature`, `collect_item`
 
 ### 8. Persistence (`C015`)
 
-- Migration `0014` (server series) / `1021` (backend series): `tbg_origins.chronicle_progress`,
+- Backend migration `1021-chronicles.sql`: `tbg_origins.chronicle_progress`,
   `chronicle_claims` (unique `(character, quest, occurrence)`), `chronicle_state` (campaign, tracked, trust,
   titles, contract seed). Non-destructive, additive; `quest_progress` (1005) stays untouched and unused.
 - Hydrated on login, flushed by the DB worker, claims in the same transaction as the ledger and inventory writes.
