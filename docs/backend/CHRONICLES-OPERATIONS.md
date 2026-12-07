@@ -17,6 +17,32 @@ The contract is [C020](../contracts/C020-quests-and-events.md); the tables are i
 A server started against a database without migration 1021 keeps working; every explorer's journal is
 `Unavailable` (intents answer `RuleRejected`, counted under `result="unavailable"`).
 
+### The previous bundle must still load
+
+`ops/origins/install-release.sh` migrates with the **new** binary against the **previous** release's content
+(`migrate "$previous/content" migrate`), then rebinds the catalog, then migrates again. A new loader that
+rejects the previous bundle stops the rollout after the database dump: the world is restored and keeps serving,
+but nothing deploys. Release 0.9.4 hit this: the strict Chronicles quest schema refused the previous bundle's
+two sample quests (`unknown field name`), and the watcher failed with `incompatible Origins database or durable
+state` on every run. Bundles whose backend manifest revision is below 16 now load with no quests
+(`content/loader.rs`, covered by `tests/previous_bundle_compat.rs`).
+
+Before every release that changes a content schema, rehearse the installer's three database steps on a
+disposable PostgreSQL with the previous release's content:
+
+```bash
+git archive <previous-release-commit> content | tar -x -C /tmp/previous
+scripts/origins-db-fixture.sh bash -c '
+  export TBG_ORIGINS_MIGRATOR_URL=$TBG_ORIGINS_TEST_MIGRATOR_URL
+  old=$(sha256sum /tmp/previous/content/catalog.json | cut -d" " -f1)
+  TBG_ORIGINS_CONTENT_DIR=/tmp/previous/content target/debug/tbg-world-server migrate
+  TBG_ORIGINS_CONTENT_DIR=content target/debug/tbg-world-server rebind-catalog "$old"
+  TBG_ORIGINS_CONTENT_DIR=content target/debug/tbg-world-server migrate'
+```
+
+All three must exit 0. The `tbg-backend-admin validate-content --content <previous>/content/backend` command
+is a quicker first check of the same property.
+
 ## Runtime behaviour
 
 | Item | Value (proposed) | Where |

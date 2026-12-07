@@ -1,5 +1,7 @@
 # TBG Origins 0.9.4 — Crônicas da Fronteira
 
+> Superseded by [0.9.4.1](origins-v0.9.4.1.md). This build was never deployed: the server installer could not read the previous release's content.
+
 Sistema completo de missões, campanha, tutorial e navegação guiada. Quem cria um personagem novo agora começa na Cidade dos Iniciantes, conversa com o Aruan, Mestre dos Aprendizes, e segue uma campanha de sete capítulos até os Colossos, com o Rastro Ancestral apontando o caminho.
 
 Chronicles of the Frontier adds a server-authoritative quest system on top of the existing Tupi Coins economy (PR #194):

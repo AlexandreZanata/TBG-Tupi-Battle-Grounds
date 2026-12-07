@@ -144,6 +144,40 @@ and catalog checks, core and protocol contract tests, server and backend `cargo 
 the rest) were replayed locally with the validation lock. The final replay on the last commit
 is recorded in the pull request; the workflow there is authoritative.
 
+## 8. Release 0.9.4 could not deploy: the previous bundle did not load
+
+PR #194 and the staging PR #195 merged, `origins-release` built and published `origins-v0.9.4` as a
+prerelease, and the VPS watcher failed on every six-minute run with `incompatible Origins database or durable
+state` right after its `pg_dump`. Each failed run sealed admissions for a few seconds, restored the world and
+left it serving release 0.9.3.1.01 (the rollout record stayed `ready` for `fd44ed03`, `account/options`
+answered 200). No player was offered 0.9.4: the desktop updater ignores prereleases and the promote workflow
+only promotes the version on `main` after the public world reports it ready.
+
+Cause: the installer migrates with the new binary against the previous release's content before it rebinds the
+catalog. The new backend loader read every file under `quests/` in the Chronicles shape, so the previous bundle's
+sample `starter_quests.json` failed with `unknown field name` and `Hunting::load` returned `Incompatible`.
+Nothing in the PostgreSQL log, because no statement failed. The PostgreSQL suites and the benchmark never ran
+the installer's three steps over the previous bundle, which is why this was not found before release (it was
+listed neither as verified nor as unverified).
+
+Reproduction and fix, on the branch `fix/origins-previous-bundle-compat`, one fresh PostgreSQL per run, previous
+content from `git archive fd44ed03 content`:
+
+| Step (new binary) | Before the fix | After the fix |
+| --- | --- | --- |
+| `migrate` with the previous content | exit 1, `incompatible Origins database or durable state` | exit 0 |
+| `rebind-catalog <previous digest>` with the new content | exit 0 | exit 0 |
+| `migrate` with the new content | exit 0 | exit 0 |
+| `tbg-backend-admin validate-content` on the previous backend bundle | `unknown field name` | `revision=15 ... quests=0` |
+
+The loader now treats a bundle below backend manifest revision 16 as having no quests, and keeps rejecting the
+old shape in a revision-16 bundle (`tests/previous_bundle_compat.rs`, two tests, pass). The release that carries
+the fix is 0.9.4.1.
+
+Not covered by this rehearsal: production rows (the fix does not depend on them, since the failing step reads
+only content and creates no rows) and the live-authority start after the rebind, which the deployment itself
+exercises.
+
 ## Not verified
 
 - A multi-client run on the integrated build with several simultaneous explorers on the live

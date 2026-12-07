@@ -117,4 +117,4 @@ abaixo da base nos dois casos. O servidor ao vivo não usava o caminho do rastre
    catálogo (rebind). O instalador de versão faz o rebind do conteúdo novo primeiro.
 3. O PR #193 já foi incorporado a este ramo sem conflito. Qualquer outra frente que use a versão 1.33 do
    fio ou a migração `1021` colide com esta.
-4. A publicação segue a versão 0.9.4. O estado real da implantação está nas notas dessa versão.
+4. A versão 0.9.4 foi construída, mas o instalador do VPS recusou a implantação (o carregador novo não lia o conteúdo da versão anterior); o mundo continuou na 0.9.3.1.01 e nenhum jogador viu a 0.9.4. A correção e o mesmo conteúdo saem na 0.9.4.1.
