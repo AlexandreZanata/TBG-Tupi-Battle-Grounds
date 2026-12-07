@@ -178,6 +178,20 @@ impl CatalogBinding {
         self.regions[0].spawn_position_for(character)
     }
 
+    /// ADR-0067 C-E01: a new explorer starts in the beginners' city when the catalog has one;
+    /// returns the region id and the deterministic spawn there.
+    pub(in crate::persistence) fn beginners_spawn_for(
+        &self,
+        character: tbg_world_core::CharacterId,
+    ) -> Option<(i64, Position)> {
+        let index = self
+            .regions
+            .iter()
+            .position(|region| region.key() == "beginners-city")?;
+        let id = i64::try_from(index).ok()?.checked_add(1)?;
+        Some((id, self.regions[index].spawn_position_for(character)))
+    }
+
     pub(in crate::persistence) fn validate_placement(
         &self,
         world: WorldId,
