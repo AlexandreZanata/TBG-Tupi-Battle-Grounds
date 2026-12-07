@@ -1,6 +1,6 @@
 # ADR-0067: Chronicles of the Frontier — Server-Authoritative Quests, Campaign and Guided Navigation
 
-- **Status:** Proposed. Requested by the owner on 2026-12-07 (Chronicles of the Frontier).
+- **Status:** Accepted (Proposed coin values, contract caps and trust gains subject to owner review). Requested by the owner on 2026-12-07 (Chronicles of the Frontier); delivery and release 0.9.4 requested the same day.
 - **Date:** 2026-12-07
 - **Contracts:** [C003](../contracts/C003-identity-and-authority.md), [C007](../contracts/C007-wire-protocol.md), [C014](../contracts/C014-content-and-assets.md), [C015](../contracts/C015-persistence-and-migrations.md), [C016](../contracts/C016-inventory-and-economy.md), [C020](../contracts/C020-quests-and-events.md), [C022](../contracts/C022-rendering-and-presentation.md).
 - **Extends:** Wire `1.32 -> 1.33`, backend manifest revision `15 -> 16`, backend migration `1021` (the series the server applies, as `1020` map discovery did).

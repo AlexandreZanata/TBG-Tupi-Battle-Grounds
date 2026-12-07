@@ -4,8 +4,9 @@ Evidence for [ADR-0067](../decisions/ADR-0067-chronicles-of-the-frontier.md), co
 [C007](../contracts/C007-wire-protocol.md), [C015](../contracts/C015-persistence-and-migrations.md),
 [C016](../contracts/C016-economy-and-rewards.md) and [C020](../contracts/C020-world-content.md).
 
-- **Source:** branch `feat/origins-chronicles-of-the-frontier`, 35 commits on top of
-  `47590ed2` (`main` before PR #193). Nothing was pushed, merged or deployed.
+- **Source:** branch `feat/origins-chronicles-of-the-frontier`, 43 commits on top of
+  `47590ed2` (`main` before PR #193), with PR #193 merged in. Every number below was produced
+  on this branch before it was pushed.
 - **Machine:** the owner's workstation (31 GB RAM, root disk full, builds on `/data`). Every
   Cargo run took the shared validation lock and used two jobs at most. Database suites ran one
   per fresh `scripts/origins-db-fixture.sh` PostgreSQL.
@@ -83,13 +84,73 @@ The branch is now faster than the base in both profiles because the base's per-o
 catalog copy is gone. The base's debug failure is older than this work and is listed here
 only for the comparison.
 
+## 5. PostgreSQL suites, branch against base
+
+Each row ran alone in a fresh `scripts/origins-db-fixture.sh` database. A combined run in one
+database failed in almost every suite because suites leave rows behind; it is not evidence
+either way and is not used here. The base is `47590ed2` in its own worktree and target
+directory.
+
+**Pass on the branch**
+
+| Suite | Notes |
+| --- | --- |
+| `tbg-world-server --test adr0067_chronicles_pg` | Real Aruan flow, and two new explorers beside Aruan who progress and claim independently: wallets +5 each, two rows in `chronicle_claims`. |
+| `dino_commerce_pg`, `frontier_forge_pg`, `regional_production_pg`, `resource_market_pg`, `tupi_coins_pg` | `tbg-world-server`. |
+| `be25_admin_loopback_pg`, `be25_persistence_pg` | `tbg-world-backend`. |
+| `be25_gateway_worker_pg`, `be25_load_ladder_pg` | `tbg-world-server`. Both failed first because they accepted the sample quest `quest_first_hunt`, which the 167 Chronicles definitions replaced. They now accept `ch01_q01_welcome` (commit `fb91102c`) and pass. The load ladder also fails intermittently on the base (23 failed requests of 200 in one base run). |
+
+**Intermittent on both, so not caused by this branch**
+
+- `weaponsmith_pg`: the branch passed 2 of 3 runs and the base 1 of 3. The failures are
+  `Busy` answers to a workshop or vault request.
+- Login `Busy` on admission: 1 run in 5 on both builds.
+
+**Same failing tests on the base and on the branch**
+
+`hot_runtime`, `living_skies_pg`, `mount_artisan_pg`, `p07_server_contract` (3 tests),
+`p08_multiplayer_contract`, `p08_predecessor_contract`, `p09_handoff_contract` (2),
+`p10_combat_reward_contract` (2), `preview_accounts` (the branch fails 3 of the base's 4),
+`be25_cutover_pg`, `be25_content_extensibility_pg` and the `mount_experience` test in the
+server library. These fail on `47590ed2` before any Chronicles code exists, so they are not
+regressions of this work and are not fixed here.
+
+`vault_transfers_replay_and_survive_relogin` failed in the branch's full library run and passes
+alone on both the branch and the base with the same filter, so that failure is cross-test
+contamination.
+
+## 6. Real game, real server
+
+`scripts/origins-hud-shots.py` drives the shipped client against the shipped server, a
+disposable PostgreSQL and the real content, on a private display. A new explorer is placed
+in Beginners' City beside Aruan with the campaign pending. Images are in
+[docs/media/chronicles/](../media/chronicles/).
+
+| Step | Image | What it shows |
+| --- | --- | --- |
+| Arrive | `real-aruan-lodge-ptbr.png` | Tracker "Fale com Aruan 0/1", `?` marker over the lodge, `[G]` prompt, 0 TC. |
+| Talk | `real-aruan-dialogue-ptbr.png` | Aruan's dialogue panel; the server marks the talk objective done ("Pronta: volte para concluir"). |
+| Claim | `real-claim-5tc-ptbr.png` | After Enter: wallet 0 TC to 5 TC, "Missão concluída: Bem-vindo à Fronteira +5 TC", trust 5%, and the next quest offered. |
+| Journal | `real-journal-ptbr.png` | Journal on `T`: the finished quest ticked, its objective and rewards, the other chapters. |
+| Accept | `real-tracker-accepted-ptbr.png` | Second quest accepted: tracker "Abra a mochila 0/1, Abra o mapa 0/1". |
+
+The other images in that folder come from the client with the demo view and are labelled
+`demo` in their names.
+
+## 7. CI replay
+
+The 13 steps of the `check` workflow (format, frame rules, registry and bake checks, manifest
+and catalog checks, core and protocol contract tests, server and backend `cargo check`, and
+the rest) were replayed locally with the validation lock. The final replay on the last commit
+is recorded in the pull request; the workflow there is authoritative.
+
 ## Not verified
 
-- Per-suite PostgreSQL results for the other server and backend suites are listed in
-  section 5 if they were produced; a combined run in one database failed in almost every
-  suite because suites leave rows behind, and is not evidence either way.
-- Real-game captures of Aruan, the dialogue and the claim, and a multi-client run on the
-  integrated build.
+- A multi-client run on the integrated build with several simultaneous explorers on the live
+  client. The two-explorer PostgreSQL test covers the server side of it.
+- The Ancestral Trail on `Y` in the real game: the real run tracked only interface
+  objectives, which have no place to point at. The trail is covered by the client tests and
+  the demo captures.
 - Windows. The client changes use no platform API, but no Windows run was made.
 - Live play balance. Coin values, contract caps and trust gains are proposed values (see the
   catalog report); nothing was measured with players.
