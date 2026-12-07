@@ -94,9 +94,11 @@ fn c007_c014_catalog_loads_with_exact_digest_and_public_ordinals() {
     // public ordinal (ADR-0064).
     // Revision 28 expands the world to 13 regions without shifting any public ordinal (ADR-0065).
     // Revision 29 adds Bandit City and mounted Bandit NPC packs at ordinals 45..=50 (ADR-0066).
+    // Revision 30 adds Aruan's Apprentice Lodge in Beginners' City and the `quests` capability
+    // on the quest-hosting residents, without changing any public ordinal (ADR-0067).
     assert_eq!(
         catalog.revision(),
-        tbg_world_core::content::BANDIT_NPCS_REVISION
+        tbg_world_core::content::CHRONICLES_REVISION
     );
     assert!(
         catalog

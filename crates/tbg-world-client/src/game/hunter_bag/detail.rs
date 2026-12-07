@@ -2,7 +2,7 @@
 
 use super::{
     Action, HunterBagState, Locale,
-    catalog::{self, QUESTS, RECIPES, tr},
+    catalog::{self, RECIPES, tr},
     live::{self, ReloadText, WearFill, WearText},
     model::{Entry, read_item},
     widgets::{AMBER, Kit, PAPER, abs, anchor},
@@ -117,7 +117,7 @@ pub(super) fn paint(
         );
         ui.text(
             body,
-            description(entry, l, catalog),
+            description(entry, l),
             13.,
             theme::SECONDARY,
             Node::default(),
@@ -186,7 +186,7 @@ pub(super) fn claw(ui: &mut Kit, root: Entity) {
     );
 }
 
-fn description(entry: &Entry, locale: Locale, game: &GameCatalog) -> String {
+fn description(entry: &Entry, locale: Locale) -> String {
     match entry {
         Entry::Material(id, qty, _) => read_item(id).map_or_else(
             || format!("{qty} ×"),
@@ -227,27 +227,16 @@ fn description(entry: &Entry, locale: Locale, game: &GameCatalog) -> String {
             )
         }
         Entry::Quest(i) => {
-            let q = &QUESTS[*i];
+            let q = &crate::game::chronicles::catalog::catalog().quests[*i];
             let goals = q
-                .objectives
-                .iter()
-                .map(|o| {
-                    let label = match o.kind.as_str() {
-                        "CollectItem" | "CraftItem" => {
-                            catalog::item_title(locale, &o.target_id).to_owned()
-                        }
-                        "VisitRegion" => game
-                            .0
-                            .region(&o.target_id)
-                            .map(|r| i18n::region_name(locale, r).to_owned())
-                            .unwrap_or_else(|| o.target_id.replace('-', " ")),
-                        _ => i18n::display_name(locale, &o.target_id.replace('_', "-")),
-                    };
-                    format!("{label} ×{}", o.required_count)
+                .objectives()
+                .map(|(_, o)| {
+                    let text = crate::game::chronicles::catalog::tr(locale, &o.text);
+                    format!("{text} ×{}", o.count)
                 })
                 .collect::<Vec<_>>()
                 .join(" · ");
-            format!("{goals}\n{} XP  ·  {} TC", q.reward_xp, q.reward_tokens)
+            format!("{goals}\n{} TC", q.rewards.coins)
         }
         Entry::Weapon(_) | Entry::Armed(..) => String::new(),
     }

@@ -44,7 +44,7 @@ impl BackendEngine {
             return Ok(existing.clone());
         }
 
-        let catalog = self.content.active().clone();
+        let catalog = self.content.active_arc();
         let creature = catalog
             .creatures
             .get(creature_id)
@@ -161,7 +161,7 @@ impl BackendEngine {
         operation_id: OperationId,
         now_ms: TimestampMs,
     ) -> BackendResult<AbilityActivationOutcome> {
-        let catalog = self.content.active().clone();
+        let catalog = self.content.active_arc();
         // Aiming at another existing character is PvP; the server decides.
         let pvp_target = match target_character {
             Some(target) if target != character_id => {

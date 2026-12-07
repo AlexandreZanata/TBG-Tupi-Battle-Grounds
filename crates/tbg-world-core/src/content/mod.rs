@@ -111,6 +111,9 @@ pub const DISCOVERY_REVISION: u32 = 27;
 pub const WORLD_EXPANSION_REVISION: u32 = 28;
 /// ADR-0066: Mounted aggressive Bandit NPC packs, alphas, 3 organizations, and Bandit City.
 pub const BANDIT_NPCS_REVISION: u32 = 29;
+/// ADR-0067: Aruan's Apprentice Lodge in Beginners' City and the `quests` capability on every
+/// quest-hosting resident (Chronicles of the Frontier).
+pub const CHRONICLES_REVISION: u32 = 30;
 
 const SCHEMA_VERSION: u16 = 1;
 pub const MAX_MANIFEST_ENTRIES: usize = 64;

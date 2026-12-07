@@ -1,4 +1,5 @@
-//! Inventory names, illustrations and field notes for the authoritative item, recipe and quest catalogs.
+//! Inventory names, illustrations and field notes for the authoritative item and recipe catalogs;
+//! quest titles read the shared Chronicles catalog.
 
 use super::Locale;
 use serde::Deserialize;
@@ -42,30 +43,12 @@ pub(super) struct Recipe {
     pub required_level: u16,
 }
 #[derive(Deserialize)]
-pub(super) struct Objective {
-    pub kind: String,
-    pub target_id: String,
-    pub required_count: u16,
-}
-#[derive(Deserialize)]
-pub(super) struct Quest {
-    pub id: String,
-    pub name: String,
-    pub objectives: Vec<Objective>,
-    pub reward_xp: u32,
-    pub reward_tokens: u32,
-}
-#[derive(Deserialize)]
 struct Items {
     items: Vec<Item>,
 }
 #[derive(Deserialize)]
 struct Recipes {
     recipes: Vec<Recipe>,
-}
-#[derive(Deserialize)]
-struct Quests {
-    quests: Vec<Quest>,
 }
 pub(super) static ITEMS: LazyLock<Vec<Item>> = LazyLock::new(|| {
     serde_json::from_str::<Items>(include_str!(
@@ -81,14 +64,6 @@ pub(super) static RECIPES: LazyLock<Vec<Recipe>> = LazyLock::new(|| {
     .expect("bundled recipe catalog")
     .recipes
 });
-pub(super) static QUESTS: LazyLock<Vec<Quest>> = LazyLock::new(|| {
-    serde_json::from_str::<Quests>(include_str!(
-        "../../../../../content/backend/quests/starter_quests.json"
-    ))
-    .expect("bundled quest catalog")
-    .quests
-});
-
 pub(in crate::game) fn tr<'a>(locale: Locale, pt: &'a str, en: &'a str) -> &'a str {
     if locale == Locale::PtBr { pt } else { en }
 }
@@ -240,19 +215,9 @@ pub(super) fn recipe_title(locale: Locale, r: &Recipe) -> &str {
         _ => item_title(locale, &r.output_item_id),
     }
 }
-pub(super) fn quest_title(locale: Locale, q: &Quest) -> &str {
-    tr(
-        locale,
-        match q.id.as_str() {
-            "quest_first_hunt" => "Primeira caçada",
-            "quest_frontier_scout" => "Patrulha da fronteira",
-            "quest_first_forge" => "Primeira forja",
-            "quest_oxbow_survey" => "Reconhecimento da várzea",
-            "quest_fossil_watch" => "Vigília dos fósseis",
-            _ => &q.name,
-        },
-        &q.name,
-    )
+/// Quests come from the shared Chronicles catalog (`ADR-0067`), embedded once for the client.
+pub(super) fn quest_title(locale: Locale, q: &crate::game::chronicles::catalog::Quest) -> &str {
+    crate::game::chronicles::catalog::tr(locale, &q.title)
 }
 pub(super) fn category(locale: Locale, kind: &str) -> &str {
     match kind {

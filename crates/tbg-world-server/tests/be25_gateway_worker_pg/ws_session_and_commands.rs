@@ -136,7 +136,7 @@ async fn gateway_worker_auth_takeover_fencing_and_metrics_end_to_end() {
         &mut ws2,
         gen2,
         DomainCommand::QuestAccept {
-            quest_id: "quest_first_hunt".into(),
+            quest_id: "ch01_q01_welcome".into(),
         },
     )
     .await;

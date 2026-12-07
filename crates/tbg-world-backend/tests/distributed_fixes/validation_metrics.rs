@@ -2,13 +2,20 @@
 
 use std::collections::BTreeSet;
 
-use tbg_world_backend::content::{QuestObjectiveDef, QuestObjectiveKind};
+use tbg_world_backend::content::{Localized, ObjectiveDef, QuestObjectiveKind, StepDef, StepMode};
 use tbg_world_backend::error::BackendError;
 use tbg_world_backend::ids::Uuid128;
 use tbg_world_backend::live_content::LiveContentManager;
 use tbg_world_backend::rolling_deploy::{ReleaseCompatibility, WorkerSlot};
 
 use crate::support::{headroom, load_catalog, revision, snapshot};
+
+fn text(pt: &str, en: &str) -> Localized {
+    Localized {
+        pt_br: pt.into(),
+        en_us: en.into(),
+    }
+}
 
 #[test]
 fn content_validation_rejects_unknown_upgrade_targets_and_quest_objective_targets() {
@@ -52,13 +59,15 @@ fn content_validation_rejects_unknown_upgrade_targets_and_quest_objective_target
         Err(BackendError::ContentValidation(m)) if m.contains("unknown station")
     ));
 
-    // Unknown targets for every QuestObjectiveKind -> rejected (BE001-I03).
+    // Unknown targets are rejected for every kind the backend catalog can resolve (BE001-I03).
+    // Regions, NPCs, buildings and places are resolved against the world catalog instead.
     let bad_objectives = [
         (QuestObjectiveKind::KillCreature, "ghost_dragon"),
+        (QuestObjectiveKind::KillBandit, "ghost_gang"),
         (QuestObjectiveKind::CollectItem, "ghost_item"),
         (QuestObjectiveKind::DeliverItem, "ghost_item"),
-        (QuestObjectiveKind::VisitRegion, "ghost_region"),
-        (QuestObjectiveKind::InteractWithNpc, "ghost_npc"),
+        (QuestObjectiveKind::BuyItem, "ghost_item"),
+        (QuestObjectiveKind::UiAction, "ghost_action"),
         (QuestObjectiveKind::CraftItem, "wood"), // exists as item, but no recipe crafts wood
         (QuestObjectiveKind::CraftItem, "ghost_craft"),
     ];
@@ -66,30 +75,43 @@ fn content_validation_rejects_unknown_upgrade_targets_and_quest_objective_target
         let mut bad_quest = revision(&base, candidate);
         bad_quest
             .quests
-            .get_mut("quest_first_hunt")
+            .get_mut("ch01_q04_capybara_pen")
             .unwrap()
-            .objectives = vec![QuestObjectiveDef {
-            kind,
-            target_id: target.into(),
-            required_count: 1,
+            .steps = vec![StepDef {
+            id: "s1".into(),
+            mode: StepMode::All,
+            title: text("Etapa", "Step"),
+            objectives: vec![ObjectiveDef {
+                id: "o_bad".into(),
+                kind,
+                target: target.into(),
+                count: 1,
+                text: text("Objetivo", "Objective"),
+                region: None,
+                retroactive: false,
+                waypoint: None,
+                guaranteed_drop_from: None,
+                group: None,
+            }],
         }];
         assert!(
             matches!(
                 bad_quest.validate_internal(),
-                Err(BackendError::ContentValidation(m)) if m.contains("unknown target")
+                Err(BackendError::ContentValidation(m)) if m.contains("does not exist")
             ),
             "expected ContentValidation for {kind:?} -> {target}"
         );
     }
 
-    // Zero required_count on a quest objective -> rejected.
+    // Zero count on a quest objective -> rejected.
     let mut zero_count = revision(&base, candidate);
     zero_count
         .quests
-        .get_mut("quest_first_hunt")
+        .get_mut("ch01_q04_capybara_pen")
         .unwrap()
+        .steps[0]
         .objectives[0]
-        .required_count = 0;
+        .count = 0;
     assert!(matches!(
         zero_count.validate_internal(),
         Err(BackendError::ContentValidation(_))

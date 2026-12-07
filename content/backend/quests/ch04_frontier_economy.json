@@ -1,0 +1,1116 @@
+{
+  "quests": [
+    {
+      "id": "ch04_q01_raw_materials",
+      "category": "main",
+      "chapter": "ch04_frontier_economy",
+      "order": 1,
+      "title": {
+        "pt_br": "Matéria-Prima",
+        "en_us": "Raw Materials"
+      },
+      "summary": {
+        "pt_br": "Maíra, a ferreira, ensina a transformar recursos. Primeiro, traga madeira e fibra.",
+        "en_us": "Maíra the smith teaches how to turn resources into goods. First, bring wood and fibre."
+      },
+      "giver": "resident-explorer-lodge",
+      "turn_in": "resident-frontier-forge",
+      "region": "capital",
+      "difficulty": "easy",
+      "risk": "safe",
+      "requires": [
+        "ch03_q08_forest_alpha"
+      ],
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Compre o material",
+            "en_us": "Buy the materials"
+          },
+          "objectives": [
+            {
+              "id": "o_wood",
+              "kind": "buy_item",
+              "target": "wood",
+              "count": 2,
+              "text": {
+                "pt_br": "Compre duas unidades de madeira",
+                "en_us": "Buy two pieces of wood"
+              },
+              "region": "capital",
+              "waypoint": {
+                "region": "capital",
+                "at": {
+                  "npc": "resident-resource-market"
+                }
+              }
+            },
+            {
+              "id": "o_fiber",
+              "kind": "buy_item",
+              "target": "plant_fiber",
+              "count": 4,
+              "text": {
+                "pt_br": "Compre quatro fibras vegetais",
+                "en_us": "Buy four plant fibres"
+              },
+              "region": "capital",
+              "waypoint": {
+                "region": "capital",
+                "at": {
+                  "npc": "resident-resource-market"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "s2",
+          "mode": "all",
+          "title": {
+            "pt_br": "Leve tudo à ferraria",
+            "en_us": "Take it all to the forge"
+          },
+          "objectives": [
+            {
+              "id": "o_maira",
+              "kind": "interact_with_npc",
+              "target": "resident-frontier-forge",
+              "count": 1,
+              "text": {
+                "pt_br": "Fale com Maíra na Ferraria da Fronteira",
+                "en_us": "Speak with Maíra at the Frontier Forge"
+              },
+              "waypoint": {
+                "region": "capital",
+                "at": {
+                  "npc": "resident-frontier-forge"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Caçar é metade do ofício. A outra metade acontece na bigorna. Procure Maíra.",
+          "en_us": "Hunting is half the trade. The other half happens at the anvil. Look for Maíra."
+        },
+        "active": {
+          "pt_br": "Davi vende madeira e fibra. Compre e traga para mim.",
+          "en_us": "Davi sells wood and fibre. Buy some and bring it to me."
+        },
+        "ready": {
+          "pt_br": "Bom material. Agora vou ensinar você a refinar.",
+          "en_us": "Good material. Now I will teach you to refine it."
+        },
+        "done": {
+          "pt_br": "Recurso bruto vale pouco. Recurso refinado vale ofício.",
+          "en_us": "Raw resources are worth little. Refined ones are worth a trade."
+        }
+      },
+      "rewards": {
+        "coins": 40,
+        "trust": [
+          {
+            "npc": "resident-frontier-forge",
+            "points": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": "ch04_q02_first_refine",
+      "category": "main",
+      "chapter": "ch04_frontier_economy",
+      "order": 2,
+      "title": {
+        "pt_br": "Primeiro Refino",
+        "en_us": "First Refining"
+      },
+      "summary": {
+        "pt_br": "Na ferraria, transforme madeira em madeira tratada e fibra em corda.",
+        "en_us": "At the forge, turn wood into treated wood and fibre into rope."
+      },
+      "giver": "resident-frontier-forge",
+      "turn_in": "resident-frontier-forge",
+      "region": "capital",
+      "difficulty": "normal",
+      "risk": "safe",
+      "requires": [
+        "ch04_q01_raw_materials"
+      ],
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Refine na ferraria",
+            "en_us": "Refine at the forge"
+          },
+          "objectives": [
+            {
+              "id": "o_twood",
+              "kind": "refine_item",
+              "target": "treated_wood",
+              "count": 1,
+              "text": {
+                "pt_br": "Refine madeira tratada",
+                "en_us": "Refine treated wood"
+              },
+              "region": "capital",
+              "waypoint": {
+                "region": "capital",
+                "at": {
+                  "npc": "resident-frontier-forge"
+                }
+              }
+            },
+            {
+              "id": "o_rope",
+              "kind": "refine_item",
+              "target": "fiber_rope",
+              "count": 1,
+              "text": {
+                "pt_br": "Refine uma corda de fibra",
+                "en_us": "Refine a fibre rope"
+              },
+              "region": "capital",
+              "waypoint": {
+                "region": "capital",
+                "at": {
+                  "npc": "resident-frontier-forge"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Duas madeiras viram uma tratada; quatro fibras viram uma corda. Mãos à obra.",
+          "en_us": "Two woods make one treated wood; four fibres make a rope. Let us get to work."
+        },
+        "active": {
+          "pt_br": "Use a bancada da ferraria. A receita aparece quando você tem o material.",
+          "en_us": "Use the forge bench. The recipe lights up when you have the materials."
+        },
+        "ready": {
+          "pt_br": "Corda firme e madeira seca. Você tem jeito para a coisa.",
+          "en_us": "Firm rope and dry wood. You have a knack for this."
+        },
+        "done": {
+          "pt_br": "Tudo o que Gael e Iraci fabricam começa aqui.",
+          "en_us": "Everything Gael and Iraci make starts here."
+        }
+      },
+      "rewards": {
+        "coins": 45,
+        "trust": [
+          {
+            "npc": "resident-frontier-forge",
+            "points": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": "ch04_q03_bone_plate",
+      "category": "main",
+      "chapter": "ch04_frontier_economy",
+      "order": 3,
+      "title": {
+        "pt_br": "Placas de Osso",
+        "en_us": "Bone Plates"
+      },
+      "summary": {
+        "pt_br": "Ossos de animais viram placas resistentes. Junte ossos caçando e refine uma placa.",
+        "en_us": "Animal bones become tough plates. Gather bones while hunting and refine a plate."
+      },
+      "giver": "resident-frontier-forge",
+      "turn_in": "resident-frontier-forge",
+      "region": "capital",
+      "difficulty": "normal",
+      "risk": "wild",
+      "requires": [
+        "ch04_q02_first_refine"
+      ],
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Junte ossos",
+            "en_us": "Gather bones"
+          },
+          "objectives": [
+            {
+              "id": "o_bones",
+              "kind": "collect_item",
+              "target": "animal_bone",
+              "count": 3,
+              "text": {
+                "pt_br": "Recolha três ossos de animais caçando na floresta",
+                "en_us": "Pick up three animal bones while hunting in the forest"
+              },
+              "waypoint": {
+                "region": "outer-forest",
+                "at": {
+                  "territory": "fern-grove"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "s2",
+          "mode": "all",
+          "title": {
+            "pt_br": "Refine a placa",
+            "en_us": "Refine the plate"
+          },
+          "objectives": [
+            {
+              "id": "o_plate",
+              "kind": "refine_item",
+              "target": "bone_plate",
+              "count": 1,
+              "text": {
+                "pt_br": "Refine uma placa de osso na ferraria",
+                "en_us": "Refine a bone plate at the forge"
+              },
+              "region": "capital",
+              "waypoint": {
+                "region": "capital",
+                "at": {
+                  "npc": "resident-frontier-forge"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Quase todo bicho da floresta deixa ossos. Três bastam para uma placa.",
+          "en_us": "Almost every forest beast leaves bones behind. Three are enough for a plate."
+        },
+        "active": {
+          "pt_br": "Procure no chão depois de cada caçada. Ou compre de Davi, se tiver pressa.",
+          "en_us": "Look on the ground after every hunt. Or buy them from Davi if you are in a hurry."
+        },
+        "ready": {
+          "pt_br": "Uma placa de osso bem prensada. Gael vai gostar disso.",
+          "en_us": "A well-pressed bone plate. Gael will like this."
+        },
+        "done": {
+          "pt_br": "Placas reforçam armas, selas e armaduras.",
+          "en_us": "Plates reinforce weapons, saddles and armour."
+        }
+      },
+      "rewards": {
+        "coins": 50,
+        "trust": [
+          {
+            "npc": "resident-frontier-forge",
+            "points": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": "ch04_q04_weaponsmith",
+      "category": "main",
+      "chapter": "ch04_frontier_economy",
+      "order": 4,
+      "title": {
+        "pt_br": "A Besta Tupi",
+        "en_us": "The Tupi Crossbow"
+      },
+      "summary": {
+        "pt_br": "Com madeira tratada, cordas e placas de osso, Gael ensina você a fabricar uma Besta Tupi.",
+        "en_us": "With treated wood, ropes and bone plates, Gael teaches you to build a Tupi Crossbow."
+      },
+      "giver": "resident-weapon-workshop",
+      "turn_in": "resident-weapon-workshop",
+      "region": "capital",
+      "difficulty": "normal",
+      "risk": "safe",
+      "requires": [
+        "ch04_q03_bone_plate"
+      ],
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Fabrique a besta",
+            "en_us": "Build the crossbow"
+          },
+          "objectives": [
+            {
+              "id": "o_craft",
+              "kind": "craft_item",
+              "target": "besta_tupi",
+              "count": 1,
+              "text": {
+                "pt_br": "Fabrique uma Besta Tupi na Oficina do Armeiro",
+                "en_us": "Craft a Tupi Crossbow at the Weaponsmith's Workshop"
+              },
+              "region": "capital",
+              "waypoint": {
+                "region": "capital",
+                "at": {
+                  "npc": "resident-weapon-workshop"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Maíra disse que você refina bem. Que tal fabricar sua primeira arma?",
+          "en_us": "Maíra says you refine well. How about crafting your first weapon?"
+        },
+        "active": {
+          "pt_br": "Três madeiras tratadas, duas cordas e duas placas de osso. Traga e monte comigo.",
+          "en_us": "Three treated woods, two ropes and two bone plates. Bring them and build it with me."
+        },
+        "ready": {
+          "pt_br": "Uma Besta Tupi feita por você! Cada arma tem o nome de quem a fez.",
+          "en_us": "A Tupi Crossbow made by you! Every weapon carries its maker's name."
+        },
+        "done": {
+          "pt_br": "Cuide bem dela. Arma desgastada falha na hora errada.",
+          "en_us": "Look after it. A worn weapon fails at the worst moment."
+        }
+      },
+      "rewards": {
+        "coins": 80,
+        "trust": [
+          {
+            "npc": "resident-weapon-workshop",
+            "points": 10
+          }
+        ]
+      }
+    },
+    {
+      "id": "ch04_q05_upgrade",
+      "category": "main",
+      "chapter": "ch04_frontier_economy",
+      "order": 5,
+      "title": {
+        "pt_br": "Arma Aprimorada",
+        "en_us": "An Upgraded Weapon"
+      },
+      "summary": {
+        "pt_br": "Toda arma pode melhorar. Aprimore uma das suas na oficina de Gael.",
+        "en_us": "Every weapon can improve. Upgrade one of yours at Gael's workshop."
+      },
+      "giver": "resident-weapon-workshop",
+      "turn_in": "resident-weapon-workshop",
+      "region": "capital",
+      "difficulty": "normal",
+      "risk": "safe",
+      "requires": [
+        "ch04_q04_weaponsmith"
+      ],
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Aprimore uma arma",
+            "en_us": "Upgrade a weapon"
+          },
+          "objectives": [
+            {
+              "id": "o_up",
+              "kind": "upgrade_item",
+              "target": "*",
+              "count": 1,
+              "text": {
+                "pt_br": "Aprimore uma arma ou equipamento em uma oficina",
+                "en_us": "Upgrade a weapon or piece of gear at a workshop"
+              },
+              "region": "capital",
+              "waypoint": {
+                "region": "capital",
+                "at": {
+                  "npc": "resident-weapon-workshop"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Um arco de explorador com placa de osso e corda nova atira mais longe. Quer ver?",
+          "en_us": "An explorer's bow with a bone plate and fresh rope shoots farther. Want to see?"
+        },
+        "active": {
+          "pt_br": "Escolha a arma na bancada de aprimoramento. Cada nível pede um pouco mais.",
+          "en_us": "Pick the weapon at the upgrade bench. Each level asks for a little more."
+        },
+        "ready": {
+          "pt_br": "Sentiu a diferença no peso? Isso é trabalho bem feito.",
+          "en_us": "Feel the difference in the balance? That is good work."
+        },
+        "done": {
+          "pt_br": "Três níveis é o limite da oficina. Depois disso, só arma nova.",
+          "en_us": "Three levels is the workshop's limit. After that, only a new weapon will do."
+        }
+      },
+      "rewards": {
+        "coins": 60,
+        "trust": [
+          {
+            "npc": "resident-weapon-workshop",
+            "points": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": "ch04_q06_apothecary_brew",
+      "category": "main",
+      "chapter": "ch04_frontier_economy",
+      "order": 6,
+      "title": {
+        "pt_br": "Tônico Restaurador",
+        "en_us": "Restorative Tonic"
+      },
+      "summary": {
+        "pt_br": "Alda ensina a preparar um tônico de vigor com ervas e fibra.",
+        "en_us": "Alda teaches you to brew a stamina tonic from herbs and fibre."
+      },
+      "giver": "resident-frontier-apothecary",
+      "turn_in": "resident-frontier-apothecary",
+      "region": "capital",
+      "difficulty": "normal",
+      "risk": "safe",
+      "requires": [
+        "ch04_q05_upgrade"
+      ],
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Prepare o tônico",
+            "en_us": "Brew the tonic"
+          },
+          "objectives": [
+            {
+              "id": "o_tonic",
+              "kind": "craft_item",
+              "target": "stamina_tonic",
+              "count": 1,
+              "text": {
+                "pt_br": "Prepare um tônico de vigor na Botica",
+                "en_us": "Brew a stamina tonic at the Apothecary"
+              },
+              "region": "capital",
+              "waypoint": {
+                "region": "capital",
+                "at": {
+                  "npc": "resident-frontier-apothecary"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Comprar remédio é fácil. Saber fazer é o que separa o explorador do turista.",
+          "en_us": "Buying medicine is easy. Knowing how to make it is what separates an explorer from a tourist."
+        },
+        "active": {
+          "pt_br": "Duas ervas curativas e duas fibras vegetais. A bancada da Botica faz o resto.",
+          "en_us": "Two healing herbs and two plant fibres. The Apothecary bench does the rest."
+        },
+        "ready": {
+          "pt_br": "Cheiro de mato e mel. Está perfeito.",
+          "en_us": "It smells of herbs and honey. Perfect."
+        },
+        "done": {
+          "pt_br": "Tônico de vigor salva vidas em longas corridas.",
+          "en_us": "Stamina tonic saves lives on long runs."
+        }
+      },
+      "rewards": {
+        "coins": 45,
+        "trust": [
+          {
+            "npc": "resident-frontier-apothecary",
+            "points": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": "ch04_q07_tannery_order",
+      "category": "main",
+      "chapter": "ch04_frontier_economy",
+      "order": 7,
+      "title": {
+        "pt_br": "Encomenda do Curtume",
+        "en_us": "The Tannery's Order"
+      },
+      "summary": {
+        "pt_br": "Inês, a curtidora, sempre precisa de matéria-prima. Atenda uma das encomendas dela.",
+        "en_us": "Inês the tanner always needs raw materials. Fill one of her supply orders."
+      },
+      "giver": "resident-frontier-tannery",
+      "turn_in": "resident-frontier-tannery",
+      "region": "capital",
+      "difficulty": "normal",
+      "risk": "safe",
+      "requires": [
+        "ch04_q06_apothecary_brew"
+      ],
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Atenda o curtume",
+            "en_us": "Supply the tannery"
+          },
+          "objectives": [
+            {
+              "id": "o_order",
+              "kind": "supply_order",
+              "target": "frontier_tanner",
+              "count": 1,
+              "text": {
+                "pt_br": "Atenda uma encomenda do Curtume da Fronteira",
+                "en_us": "Fill a Frontier Tannery supply order"
+              },
+              "region": "capital",
+              "waypoint": {
+                "region": "capital",
+                "at": {
+                  "npc": "resident-frontier-tannery"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Couro de toxodonte, resina, calcário... O curtume consome de tudo. Pode ajudar?",
+          "en_us": "Toxodon hide, resin, limestone... The tannery uses everything. Can you help?"
+        },
+        "active": {
+          "pt_br": "Veja as encomendas no meu balcão e escolha a que você consegue atender.",
+          "en_us": "Check the orders at my counter and pick one you can fill."
+        },
+        "ready": {
+          "pt_br": "Isso mantém os tanques trabalhando mais um dia.",
+          "en_us": "That keeps the vats working one more day."
+        },
+        "done": {
+          "pt_br": "Volte amanhã: as encomendas se renovam.",
+          "en_us": "Come back tomorrow: the orders renew."
+        }
+      },
+      "rewards": {
+        "coins": 60,
+        "trust": [
+          {
+            "npc": "resident-frontier-tannery",
+            "points": 10
+          }
+        ]
+      }
+    },
+    {
+      "id": "ch04_q08_weaver_barter",
+      "category": "main",
+      "chapter": "ch04_frontier_economy",
+      "order": 8,
+      "title": {
+        "pt_br": "Troca na Oficina de Fibras",
+        "en_us": "Barter at the Fiber Workshop"
+      },
+      "summary": {
+        "pt_br": "Nem tudo se paga com moedas. Jaci, a tecelã, troca fibras por cordas e tecidos.",
+        "en_us": "Not everything is paid in coin. Jaci the weaver trades fibre for rope and cloth."
+      },
+      "giver": "resident-fiber-workshop",
+      "turn_in": "resident-fiber-workshop",
+      "region": "capital",
+      "difficulty": "normal",
+      "risk": "safe",
+      "requires": [
+        "ch04_q07_tannery_order"
+      ],
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Negocie com Jaci",
+            "en_us": "Trade with Jaci"
+          },
+          "objectives": [
+            {
+              "id": "o_barter",
+              "kind": "barter",
+              "target": "*",
+              "count": 1,
+              "text": {
+                "pt_br": "Faça uma troca na Oficina de Fibras",
+                "en_us": "Make a barter at the Fiber Workshop"
+              },
+              "region": "capital",
+              "waypoint": {
+                "region": "capital",
+                "at": {
+                  "npc": "resident-fiber-workshop"
+                }
+              }
+            },
+            {
+              "id": "o_sell",
+              "kind": "sell_item",
+              "target": "*",
+              "count": 2,
+              "text": {
+                "pt_br": "Venda dois itens a qualquer comerciante",
+                "en_us": "Sell two items to any merchant"
+              },
+              "region": "capital",
+              "waypoint": {
+                "region": "capital",
+                "at": {
+                  "npc": "resident-fiber-workshop"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Cinco fibras viram uma corda aqui, sem gastar uma moeda. Quer aprender?",
+          "en_us": "Five fibres become a rope here, without spending a coin. Want to learn?"
+        },
+        "active": {
+          "pt_br": "Escolha uma troca no balcão. Depois venda alguma sobra.",
+          "en_us": "Pick a barter at the counter. Then sell some leftovers."
+        },
+        "ready": {
+          "pt_br": "Escambo é a moeda mais antiga da fronteira.",
+          "en_us": "Barter is the oldest currency on the frontier."
+        },
+        "done": {
+          "pt_br": "Compare sempre: às vezes a troca rende mais que a venda.",
+          "en_us": "Always compare: sometimes a barter is worth more than a sale."
+        }
+      },
+      "rewards": {
+        "coins": 45,
+        "trust": [
+          {
+            "npc": "resident-fiber-workshop",
+            "points": 10
+          }
+        ]
+      }
+    },
+    {
+      "id": "ch04_q09_outfitter",
+      "category": "main",
+      "chapter": "ch04_frontier_economy",
+      "order": 9,
+      "title": {
+        "pt_br": "Luvas de Explorador",
+        "en_us": "Explorer Gloves"
+      },
+      "summary": {
+        "pt_br": "No Ateliê do Explorador, a outra Jaci costura roupas de couro. Faça e vista suas luvas.",
+        "en_us": "At the Explorer's Outfitter, the other Jaci stitches leather gear. Make and wear your gloves."
+      },
+      "giver": "resident-explorer-outfitter",
+      "turn_in": "resident-explorer-outfitter",
+      "region": "capital",
+      "difficulty": "normal",
+      "risk": "safe",
+      "requires": [
+        "ch04_q08_weaver_barter"
+      ],
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Costure as luvas",
+            "en_us": "Stitch the gloves"
+          },
+          "objectives": [
+            {
+              "id": "o_craft",
+              "kind": "craft_item",
+              "target": "explorer_gloves",
+              "count": 1,
+              "text": {
+                "pt_br": "Fabrique luvas de explorador no Ateliê",
+                "en_us": "Craft explorer gloves at the Outfitter"
+              },
+              "region": "capital",
+              "waypoint": {
+                "region": "capital",
+                "at": {
+                  "npc": "resident-explorer-outfitter"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "s2",
+          "mode": "all",
+          "title": {
+            "pt_br": "Vista as luvas",
+            "en_us": "Wear the gloves"
+          },
+          "objectives": [
+            {
+              "id": "o_equip",
+              "kind": "equip_item",
+              "target": "explorer_gloves",
+              "count": 1,
+              "text": {
+                "pt_br": "Vista as luvas de explorador",
+                "en_us": "Put on the explorer gloves"
+              },
+              "retroactive": true,
+              "waypoint": {
+                "region": "capital",
+                "at": {
+                  "npc": "resident-explorer-outfitter"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Mãos protegidas seguram melhor a arma. Um couro tratado basta para as luvas.",
+          "en_us": "Protected hands grip a weapon better. One treated leather is enough for gloves."
+        },
+        "active": {
+          "pt_br": "Refine couro na ferraria ou compre no curtume. Depois costure aqui e vista.",
+          "en_us": "Refine leather at the forge or buy it at the tannery. Then stitch it here and wear it."
+        },
+        "ready": {
+          "pt_br": "Serviram como se fossem feitas sob medida. E foram!",
+          "en_us": "They fit like they were made to measure. And they were!"
+        },
+        "done": {
+          "pt_br": "Roupa também se gasta. Traga para reparo quando precisar.",
+          "en_us": "Clothes wear out too. Bring them for repair when needed."
+        }
+      },
+      "rewards": {
+        "coins": 70,
+        "trust": [
+          {
+            "npc": "resident-explorer-outfitter",
+            "points": 10
+          }
+        ]
+      }
+    },
+    {
+      "id": "ch04_q10_farm_order",
+      "category": "main",
+      "chapter": "ch04_frontier_economy",
+      "order": 10,
+      "title": {
+        "pt_br": "Encomenda da Fazenda",
+        "en_us": "The Farm's Order"
+      },
+      "summary": {
+        "pt_br": "Zélia cuida da fazenda da cidade e precisa de madeira para as cercas. Atenda uma encomenda.",
+        "en_us": "Zélia runs the city farm and needs timber for the fences. Fill one of her orders."
+      },
+      "giver": "resident-resource-farm",
+      "turn_in": "resident-resource-farm",
+      "region": "capital",
+      "difficulty": "normal",
+      "risk": "safe",
+      "requires": [
+        "ch04_q09_outfitter"
+      ],
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Abasteça a fazenda",
+            "en_us": "Supply the farm"
+          },
+          "objectives": [
+            {
+              "id": "o_order",
+              "kind": "supply_order",
+              "target": "farm_steward",
+              "count": 1,
+              "text": {
+                "pt_br": "Atenda uma encomenda da Fazenda de Recursos",
+                "en_us": "Fill a Resource Farm supply order"
+              },
+              "region": "capital",
+              "waypoint": {
+                "region": "capital",
+                "at": {
+                  "npc": "resident-resource-farm"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "As cercas da horta estão caindo e o gado anda solto. Tem madeira sobrando?",
+          "en_us": "The garden fences are falling down and the livestock wanders loose. Got any spare wood?"
+        },
+        "active": {
+          "pt_br": "Quatro madeiras resolvem a encomenda das cercas. Ou veja as outras no balcão.",
+          "en_us": "Four woods fill the fence order. Or check the others at the counter."
+        },
+        "ready": {
+          "pt_br": "Cerca de pé, horta segura. Obrigada!",
+          "en_us": "Fences up, garden safe. Thank you!"
+        },
+        "done": {
+          "pt_br": "Aqui você também troca fibra por ração para a montaria.",
+          "en_us": "Here you can also trade fibre for mount feed."
+        }
+      },
+      "rewards": {
+        "coins": 55,
+        "trust": [
+          {
+            "npc": "resident-resource-farm",
+            "points": 10
+          }
+        ]
+      }
+    },
+    {
+      "id": "ch04_q11_savings",
+      "category": "main",
+      "chapter": "ch04_frontier_economy",
+      "order": 11,
+      "title": {
+        "pt_br": "A Poupança do Artesão",
+        "en_us": "The Artisan's Savings"
+      },
+      "summary": {
+        "pt_br": "Lídia aconselha: venda o que sobra e guarde o lucro no banco antes de voltar à estrada.",
+        "en_us": "Lídia advises: sell your surplus and keep the profit in the bank before hitting the road again."
+      },
+      "giver": "resident-explorer-bank",
+      "turn_in": "resident-explorer-bank",
+      "region": "capital",
+      "difficulty": "normal",
+      "risk": "safe",
+      "requires": [
+        "ch04_q10_farm_order"
+      ],
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Venda o excedente",
+            "en_us": "Sell the surplus"
+          },
+          "objectives": [
+            {
+              "id": "o_sell",
+              "kind": "sell_item",
+              "target": "*",
+              "count": 5,
+              "text": {
+                "pt_br": "Venda cinco itens a comerciantes",
+                "en_us": "Sell five items to merchants"
+              },
+              "region": "capital",
+              "waypoint": {
+                "region": "capital",
+                "at": {
+                  "npc": "resident-resource-market"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "s2",
+          "mode": "all",
+          "title": {
+            "pt_br": "Guarde o lucro",
+            "en_us": "Bank the profit"
+          },
+          "objectives": [
+            {
+              "id": "o_deposit",
+              "kind": "bank_deposit",
+              "target": "coins",
+              "count": 1,
+              "text": {
+                "pt_br": "Deposite moedas no banco",
+                "en_us": "Deposit coins at the bank"
+              },
+              "waypoint": {
+                "region": "capital",
+                "at": {
+                  "npc": "resident-explorer-bank"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Bolso cheio na fronteira é convite para ladrão. Venda, guarde e durma tranquilo.",
+          "en_us": "A full pocket on the frontier invites thieves. Sell, save and sleep soundly."
+        },
+        "active": {
+          "pt_br": "Cinco vendas e um depósito. Simples assim.",
+          "en_us": "Five sales and one deposit. Simple as that."
+        },
+        "ready": {
+          "pt_br": "Seu cofre está crescendo. É assim que se constrói uma vida aqui.",
+          "en_us": "Your vault is growing. That is how a life is built out here."
+        },
+        "done": {
+          "pt_br": "Lembre-se: procurados pela justiça não podem depositar.",
+          "en_us": "Remember: those wanted by the law cannot make deposits."
+        }
+      },
+      "rewards": {
+        "coins": 50,
+        "trust": [
+          {
+            "npc": "resident-explorer-bank",
+            "points": 10
+          }
+        ]
+      }
+    },
+    {
+      "id": "ch04_q12_artisan_proof",
+      "category": "main",
+      "chapter": "ch04_frontier_economy",
+      "order": 12,
+      "title": {
+        "pt_br": "A Prova do Artesão",
+        "en_us": "The Artisan's Proof"
+      },
+      "summary": {
+        "pt_br": "Ubiratã, o armeiro ancestral, só respeita quem fabrica a própria proteção. Faça braçadeiras de osso.",
+        "en_us": "Ubiratã, the ancestral armourer, only respects those who craft their own protection. Make bone bracers."
+      },
+      "giver": "resident-ancestral-armory",
+      "turn_in": "resident-ancestral-armory",
+      "region": "capital",
+      "difficulty": "hard",
+      "risk": "safe",
+      "requires": [
+        "ch04_q11_savings"
+      ],
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Fabrique e vista",
+            "en_us": "Craft and wear"
+          },
+          "objectives": [
+            {
+              "id": "o_craft",
+              "kind": "craft_item",
+              "target": "bone_bracers",
+              "count": 1,
+              "text": {
+                "pt_br": "Fabrique braçadeiras de osso na Armaria Ancestral",
+                "en_us": "Craft bone bracers at the Ancestral Armoury"
+              },
+              "region": "capital",
+              "waypoint": {
+                "region": "capital",
+                "at": {
+                  "npc": "resident-ancestral-armory"
+                }
+              }
+            },
+            {
+              "id": "o_equip",
+              "kind": "equip_item",
+              "target": "bone_bracers",
+              "count": 1,
+              "text": {
+                "pt_br": "Vista as braçadeiras de osso",
+                "en_us": "Put on the bone bracers"
+              },
+              "retroactive": true,
+              "waypoint": {
+                "region": "capital",
+                "at": {
+                  "npc": "resident-ancestral-armory"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Meus avós vestiam o que caçavam. Mostre que você sabe fazer o mesmo.",
+          "en_us": "My grandparents wore what they hunted. Show me you can do the same."
+        },
+        "active": {
+          "pt_br": "Uma placa de osso e um couro tratado. A armaria tem a forma certa.",
+          "en_us": "One bone plate and one treated leather. The armoury has the right mould."
+        },
+        "ready": {
+          "pt_br": "Agora você é artesão da fronteira. Pode se orgulhar.",
+          "en_us": "Now you are a frontier artisan. Wear it with pride."
+        },
+        "done": {
+          "pt_br": "Quando voltar dos lugares perigosos, traga osteodermos. Faremos coisa maior.",
+          "en_us": "When you return from dangerous places, bring osteoderms. We will make something bigger."
+        }
+      },
+      "rewards": {
+        "coins": 150,
+        "trust": [
+          {
+            "npc": "resident-ancestral-armory",
+            "points": 10
+          }
+        ],
+        "titles": [
+          "title_artisan"
+        ]
+      }
+    }
+  ]
+}

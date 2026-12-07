@@ -50,17 +50,6 @@ pub enum LootMode {
     Independent,
 }
 
-/// Six server-event-driven quest objective kinds (`BE015`).
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-pub enum QuestObjectiveKind {
-    KillCreature,
-    CollectItem,
-    DeliverItem,
-    VisitRegion,
-    InteractWithNpc,
-    CraftItem,
-}
-
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ContentManifestFile {
     pub path: String,
@@ -283,24 +272,6 @@ pub struct CraftingRecipeDef {
     /// ADR-0056: an upgrade or repair of every wearable of this family, instead of one model.
     #[serde(default)]
     pub service_family: Option<String>,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct QuestObjectiveDef {
-    pub kind: QuestObjectiveKind,
-    pub target_id: String,
-    pub required_count: u32,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct QuestDef {
-    pub id: String,
-    pub name: String,
-    pub min_level: u32,
-    pub objectives: Vec<QuestObjectiveDef>,
-    pub reward_xp: u64,
-    pub reward_tokens: i64,
-    pub reward_items: Vec<ItemQty>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

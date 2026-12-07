@@ -45,7 +45,9 @@ impl Section {
             Choice::Detail(_) | Choice::DetailAuto | Choice::PassageEnergy => {
                 self == Self::Graphics
             }
-            Choice::CameraMode | Choice::CameraAdjust(_) => self == Self::Controls,
+            Choice::CameraMode | Choice::CameraAdjust(_) | Choice::Chronicle(_) => {
+                self == Self::Controls
+            }
             _ => false,
         }
     }
@@ -130,6 +132,7 @@ pub(in crate::game) fn activate(settings: &mut SettingsState, choice: Choice) {
         Choice::PassageEnergy => settings.passage_energy = !settings.passage_energy,
         Choice::CameraMode => settings.camera.toggle(),
         Choice::CameraAdjust(action) => crate::game::camera_mode::tuning::adjust(settings, action),
+        Choice::Chronicle(choice) => choice.apply(&mut settings.chronicles),
         _ => return,
     }
     settings.persist(previous);
@@ -305,6 +308,7 @@ fn selected(settings: &SettingsState, choice: Choice) -> bool {
         Choice::Mute => settings.muted,
         Choice::Barks => settings.periodic_barks,
         Choice::PassageEnergy => settings.passage_energy,
+        Choice::Chronicle(choice) => choice.selected(&settings.chronicles),
         _ => false,
     }
 }

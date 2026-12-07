@@ -10,8 +10,8 @@ use super::{
 };
 
 /// Every interface that takes the pointer from first-person play while open: the counters of
-/// every establishment and farmer, the bag, outfit, settings, map, stable, roster, help and the
-/// Auto-Farm menu.
+/// every establishment and farmer, the bag, outfit, settings, map, stable, roster, help, the
+/// Chronicles journal and the Auto-Farm menu.
 #[derive(SystemParam)]
 pub(in crate::game) struct Interfaces<'w> {
     settings: Res<'w, SettingsState>,
@@ -23,6 +23,7 @@ pub(in crate::game) struct Interfaces<'w> {
     map: Res<'w, TacticalMap>,
     trader: Res<'w, farmers::InteractionState>,
     help: Res<'w, hud::ControlsHelpOpen>,
+    journal: Res<'w, super::chronicles::JournalUi>,
     focus: Res<'w, hud::selector::KeyboardFocus>,
     lawless: Res<'w, LawlessUiState>,
 }
@@ -38,6 +39,7 @@ impl Interfaces<'_> {
             || self.map.open
             || self.trader.open
             || self.help.0
+            || self.journal.open
             || self.focus.farm_menu()
             || self.lawless.captures_input()
     }

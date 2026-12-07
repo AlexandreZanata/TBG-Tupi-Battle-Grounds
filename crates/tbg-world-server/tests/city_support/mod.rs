@@ -12,10 +12,11 @@ use tbg_world_backend::{
 };
 use tbg_world_core::{CharacterId, Position, content::Catalog};
 use tbg_world_protocol::{
-    ArsenalView, AttireNotice, ClientMsg, CraftAction, CraftView, DiscoveryView, GearAction,
-    GearView, Hello, Intent, IntentKind, LifeAction, LifeView, MarketAction, MarketView,
-    OutfitAction, OutfitView, RanchAction, RanchBoard, RanchView, RegionBegin, ResultCode,
-    ServerDecoder, ServerMsg, StableView, VaultAction, VaultView, encode_client,
+    ArsenalView, AttireNotice, ChronicleAction, ChronicleResult, ChroniclesView, ClientMsg,
+    CraftAction, CraftView, DiscoveryView, GearAction, GearView, Hello, Intent, IntentKind,
+    LifeAction, LifeView, MarketAction, MarketView, OutfitAction, OutfitView, RanchAction,
+    RanchBoard, RanchView, RegionBegin, ResultCode, ServerDecoder, ServerMsg, StableView,
+    VaultAction, VaultView, encode_client,
 };
 use tbg_world_server::{
     RunningServer, ServerConfig, load_catalog,
@@ -76,6 +77,11 @@ pub struct Fixture {
 
 impl Fixture {
     pub async fn open(catalog: &Catalog) -> Self {
+        Self::open_from(catalog, content()).await
+    }
+
+    /// The release path over another content root (a test copy with mutated catalogs).
+    pub async fn open_from(catalog: &Catalog, root: &Path) -> Self {
         let migrator = DatabaseConfig::parse_test(
             &url("TBG_ORIGINS_TEST_MIGRATOR_URL"),
             DatabasePurpose::Migrate,
@@ -98,9 +104,7 @@ impl Fixture {
         .unwrap()
         .unwrap();
         // The release path: backend schema, the Tupi Coins ledger and the merchant seed.
-        Database::prepare_hunting(&migrator, content())
-            .await
-            .unwrap();
+        Database::prepare_hunting(&migrator, root).await.unwrap();
         let (sql, connection) =
             tokio_postgres::connect(&url("TBG_ORIGINS_TEST_MIGRATOR_URL"), NoTls)
                 .await
@@ -183,9 +187,15 @@ impl Fixture {
 }
 
 pub async fn serve(fx: &Fixture) -> RunningServer {
+    serve_from(fx, content()).await
+}
+
+/// Starts the authority over `root`; the hunting catalogs follow `TBG_ORIGINS_CONTENT_DIR`,
+/// which a caller with a mutated copy must point at the same root.
+pub async fn serve_from(fx: &Fixture, root: &Path) -> RunningServer {
     let any = "127.0.0.1:0".parse().unwrap();
     let config = ServerConfig::new(any, any, true, None).unwrap();
-    start(config, &fx.runtime, load_catalog(content()).unwrap())
+    start(config, &fx.runtime, load_catalog(root).unwrap())
         .await
         .unwrap()
 }
@@ -236,6 +246,8 @@ pub struct WireClient {
     pub attires: Vec<AttireNotice>,
     /// ADR-0064: the latest map discovery view the authority pushed.
     pub discovery: Option<DiscoveryView>,
+    /// ADR-0067: every Chronicles view the authority pushed, oldest first.
+    pub chronicles: Vec<ChroniclesView>,
 }
 
 impl WireClient {
@@ -267,6 +279,7 @@ impl WireClient {
             outfit: None,
             attires: Vec::new(),
             discovery: None,
+            chronicles: Vec::new(),
         }
     }
 
@@ -313,6 +326,7 @@ impl WireClient {
                         }
                     }
                     ServerMsg::Attire(notice) => self.attires.push(notice),
+                    ServerMsg::Chronicles(view) => self.chronicles.push(view),
                     ServerMsg::Discovery(view) => {
                         self.discovery = Some(view.clone());
                         if discovery {
@@ -395,6 +409,7 @@ impl WireClient {
                     ServerMsg::Outfit(view) => self.outfit = Some(view),
                     ServerMsg::Attire(notice) => self.attires.push(notice),
                     ServerMsg::Discovery(view) => self.discovery = Some(view),
+                    ServerMsg::Chronicles(view) => self.chronicles.push(view),
                     ServerMsg::RegionBegin(begin) => self.begin = begin,
                     ServerMsg::Arsenal(belt) => self.arsenal = Some(belt),
                     ServerMsg::Stable(view) => self.stable = Some(view),
@@ -403,6 +418,79 @@ impl WireClient {
             }
         })
         .await;
+    }
+
+    /// ADR-0067: one Chronicles intent; the code and the view answering it. Answers that wait
+    /// for a commit arrive after the intent result, so this keeps reading until a view whose
+    /// result is not a plain push (`Ready`), or a full view for `Inspect`.
+    pub async fn chronicle(
+        &mut self,
+        revision: u64,
+        action: ChronicleAction,
+    ) -> (ResultCode, Option<ChroniclesView>) {
+        let inspect = matches!(action, ChronicleAction::Inspect);
+        let silent = matches!(
+            action,
+            ChronicleAction::Ui { .. } | ChronicleAction::Ack { .. }
+        );
+        let start = self.chronicles.len();
+        let (code, _) = self
+            .request(IntentKind::Chronicles { revision, action })
+            .await;
+        if code != ResultCode::Accepted || silent {
+            return (code, None);
+        }
+        let answers = |v: &ChroniclesView| {
+            if inspect {
+                v.full
+            } else {
+                v.result != ChronicleResult::Ready
+            }
+        };
+        let found = timeout(DEADLINE, async {
+            loop {
+                if let Some(view) = self.chronicles[start..].iter().find(|v| answers(v)) {
+                    return view.clone();
+                }
+                match receive(&mut self.socket).await {
+                    ServerMsg::Chronicles(view) => self.chronicles.push(view),
+                    ServerMsg::RegionBegin(begin) => self.begin = begin,
+                    ServerMsg::Life(view) => self.life = Some(view),
+                    ServerMsg::Discovery(view) => self.discovery = Some(view),
+                    _ => {}
+                }
+            }
+        })
+        .await
+        .ok();
+        (code, found)
+    }
+
+    /// Waits until the authority pushes a Chronicles view matching `wanted`.
+    pub async fn await_chronicles(
+        &mut self,
+        wanted: impl Fn(&ChroniclesView) -> bool,
+    ) -> Option<ChroniclesView> {
+        let start = 0;
+        timeout(DEADLINE, async {
+            loop {
+                if let Some(view) = self.chronicles[start..].iter().rev().find(|v| wanted(v)) {
+                    return view.clone();
+                }
+                match receive(&mut self.socket).await {
+                    ServerMsg::Chronicles(view) => self.chronicles.push(view),
+                    ServerMsg::RegionBegin(begin) => self.begin = begin,
+                    _ => {}
+                }
+            }
+        })
+        .await
+        .ok()
+    }
+
+    /// The revision the next mutating Chronicles intent must name.
+    pub fn chronicle_revision(&self) -> u64 {
+        self.chronicles.last().map_or(1, |v| v.revision)
     }
 
     /// ADR-0052: a ranch request; the code and the buyer's private view answering it.

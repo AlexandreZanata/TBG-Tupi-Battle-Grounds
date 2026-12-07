@@ -73,7 +73,8 @@ pub(in crate::game) fn item_notes(locale: Locale, id: &str) -> (Option<&'static 
 }
 
 pub(in crate::game) fn settlement_quest_names(locale: Locale) -> Vec<String> {
-    catalog::QUESTS
+    crate::game::chronicles::catalog::catalog()
+        .quests
         .iter()
         .take(3)
         .map(|q| catalog::quest_title(locale, q).to_owned())

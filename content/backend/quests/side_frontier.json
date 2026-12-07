@@ -1,0 +1,1525 @@
+{
+  "quests": [
+    {
+      "id": "side_caetano_dense_corridor",
+      "category": "regional",
+      "title": {
+        "pt_br": "O Corredor da Mata Densa",
+        "en_us": "The Dense Thicket Corridor"
+      },
+      "summary": {
+        "pt_br": "Buitreraptores tomaram o corredor por onde passam as toras. Caetano precisa dele livre.",
+        "en_us": "Buitreraptors have taken the corridor the logs travel through. Caetano needs it clear."
+      },
+      "giver": "resident-forest-sawmill",
+      "turn_in": "resident-forest-sawmill",
+      "region": "outer-forest",
+      "difficulty": "normal",
+      "recommended_level": 4,
+      "risk": "wild",
+      "requires": [
+        "ch03_q07_titan_clearing"
+      ],
+      "abandonable": true,
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Libere o corredor",
+            "en_us": "Clear the corridor"
+          },
+          "objectives": [
+            {
+              "id": "o_raptors",
+              "kind": "kill_creature",
+              "target": "buitreraptor",
+              "count": 3,
+              "text": {
+                "pt_br": "Derrote três buitreraptores no corredor",
+                "en_us": "Defeat three buitreraptors in the corridor"
+              },
+              "region": "outer-forest",
+              "waypoint": {
+                "region": "outer-forest",
+                "at": {
+                  "territory": "dense-corridor"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "As toras não passam com aqueles bichos no caminho.",
+          "en_us": "The logs cannot get through with those beasts in the way."
+        },
+        "active": {
+          "pt_br": "O corredor fica no nordeste da floresta.",
+          "en_us": "The corridor is in the north-east of the forest."
+        },
+        "ready": {
+          "pt_br": "O corredor está livre. As toras voltam a descer.",
+          "en_us": "The corridor is clear. The logs are rolling again."
+        },
+        "done": {
+          "pt_br": "Serraria parada é cidade sem madeira.",
+          "en_us": "An idle sawmill means a city without timber."
+        }
+      },
+      "rewards": {
+        "coins": 70,
+        "trust": [
+          {
+            "npc": "resident-forest-sawmill",
+            "points": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": "side_caetano_standing_orders",
+      "category": "trust",
+      "title": {
+        "pt_br": "Encomendas Fixas",
+        "en_us": "Standing Orders"
+      },
+      "summary": {
+        "pt_br": "Caetano confia em você para manter a serraria abastecida. Atenda duas encomendas.",
+        "en_us": "Caetano trusts you to keep the sawmill supplied. Fill two supply orders."
+      },
+      "giver": "resident-forest-sawmill",
+      "turn_in": "resident-forest-sawmill",
+      "region": "outer-forest",
+      "difficulty": "normal",
+      "risk": "wild",
+      "requires": [
+        "ch03_q03_sawmill_order"
+      ],
+      "requires_trust": 25,
+      "abandonable": true,
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Abasteça a serraria",
+            "en_us": "Supply the sawmill"
+          },
+          "objectives": [
+            {
+              "id": "o_orders",
+              "kind": "supply_order",
+              "target": "forest_sawyer",
+              "count": 2,
+              "text": {
+                "pt_br": "Atenda duas encomendas da serraria",
+                "en_us": "Fill two sawmill supply orders"
+              },
+              "waypoint": {
+                "region": "outer-forest",
+                "at": {
+                  "npc": "resident-forest-sawmill"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Você é a primeira pessoa que eu chamo quando falta material.",
+          "en_us": "You are the first person I call when supplies run short."
+        },
+        "active": {
+          "pt_br": "Duas encomendas, as que você conseguir.",
+          "en_us": "Two orders, whichever you can manage."
+        },
+        "ready": {
+          "pt_br": "Serraria cheia de trabalho. Do jeito que eu gosto.",
+          "en_us": "A sawmill full of work. Just how I like it."
+        },
+        "done": {
+          "pt_br": "Leve esta madeira de lei, de presente.",
+          "en_us": "Take this hardwood, as a gift."
+        }
+      },
+      "rewards": {
+        "coins": 90,
+        "items": [
+          {
+            "item_id": "hardwood",
+            "qty": 1
+          }
+        ],
+        "trust": [
+          {
+            "npc": "resident-forest-sawmill",
+            "points": 10
+          }
+        ]
+      }
+    },
+    {
+      "id": "side_bruna_dry_banks",
+      "category": "regional",
+      "title": {
+        "pt_br": "As Margens Secas",
+        "en_us": "The Dry Banks"
+      },
+      "summary": {
+        "pt_br": "Campinassucos tomaram as margens secas, em zona vermelha. Bruna quer as margens de volta.",
+        "en_us": "Campinasuchus have taken the dry banks, in a red zone. Bruna wants the banks back."
+      },
+      "giver": "resident-basalt-quarry",
+      "turn_in": "resident-basalt-quarry",
+      "region": "river-basin",
+      "difficulty": "hard",
+      "recommended_level": 7,
+      "risk": "lawless",
+      "requires": [
+        "ch05_q05_basalt_ford"
+      ],
+      "abandonable": true,
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Retome as margens",
+            "en_us": "Retake the banks"
+          },
+          "objectives": [
+            {
+              "id": "o_croc",
+              "kind": "kill_creature",
+              "target": "campinasuchus",
+              "count": 3,
+              "text": {
+                "pt_br": "Derrote três campinassucos nas Margens Secas (zona vermelha)",
+                "en_us": "Defeat three campinasuchus at the Dry Banks (red zone)"
+              },
+              "region": "river-basin",
+              "waypoint": {
+                "region": "river-basin",
+                "at": {
+                  "territory": "dry-banks"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "As margens secas têm o melhor calcário da bacia. E os piores crocodilos.",
+          "en_us": "The dry banks have the basin's best limestone. And its worst crocodiles."
+        },
+        "active": {
+          "pt_br": "É zona vermelha. Guarde o que for valioso antes de ir.",
+          "en_us": "It is a red zone. Bank anything valuable before you go."
+        },
+        "ready": {
+          "pt_br": "Margens livres! Meus canteiros agradecem.",
+          "en_us": "The banks are free! My stonecutters thank you."
+        },
+        "done": {
+          "pt_br": "Calcário vale bem no curtume.",
+          "en_us": "Limestone sells well at the tannery."
+        }
+      },
+      "rewards": {
+        "coins": 150,
+        "trust": [
+          {
+            "npc": "resident-basalt-quarry",
+            "points": 10
+          }
+        ]
+      }
+    },
+    {
+      "id": "side_bruna_quarry_orders",
+      "category": "side",
+      "title": {
+        "pt_br": "Encomendas da Pedreira",
+        "en_us": "Quarry Orders"
+      },
+      "summary": {
+        "pt_br": "A pedreira precisa de corda, ferro e carvão. Atenda duas encomendas de Bruna.",
+        "en_us": "The quarry needs rope, iron and charcoal. Fill two of Bruna's orders."
+      },
+      "giver": "resident-basalt-quarry",
+      "turn_in": "resident-basalt-quarry",
+      "region": "river-basin",
+      "difficulty": "normal",
+      "recommended_level": 5,
+      "risk": "wild",
+      "requires": [
+        "ch05_q04_river_basin"
+      ],
+      "abandonable": true,
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Abasteça a pedreira",
+            "en_us": "Supply the quarry"
+          },
+          "objectives": [
+            {
+              "id": "o_orders",
+              "kind": "supply_order",
+              "target": "basalt_quarryman",
+              "count": 2,
+              "text": {
+                "pt_br": "Atenda duas encomendas da pedreira",
+                "en_us": "Fill two quarry supply orders"
+              },
+              "waypoint": {
+                "region": "river-basin",
+                "at": {
+                  "npc": "resident-basalt-quarry"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Pedra não sai do chão sozinha. Preciso de material.",
+          "en_us": "Stone does not leave the ground by itself. I need supplies."
+        },
+        "active": {
+          "pt_br": "Veja as encomendas no balcão e escolha duas.",
+          "en_us": "Check the orders at the counter and pick two."
+        },
+        "ready": {
+          "pt_br": "A pedreira volta a trabalhar.",
+          "en_us": "The quarry is back at work."
+        },
+        "done": {
+          "pt_br": "Basalto daqui sustenta metade da cidade.",
+          "en_us": "Basalt from here holds up half the city."
+        }
+      },
+      "rewards": {
+        "coins": 80,
+        "trust": [
+          {
+            "npc": "resident-basalt-quarry",
+            "points": 10
+          }
+        ]
+      }
+    },
+    {
+      "id": "side_tobias_mine_orders",
+      "category": "side",
+      "title": {
+        "pt_br": "Encomendas da Mina",
+        "en_us": "Mine Orders"
+      },
+      "summary": {
+        "pt_br": "A mina de Tobias consome madeira tratada, resina e corda. Atenda duas encomendas.",
+        "en_us": "Tobias's mine uses treated wood, resin and rope. Fill two orders."
+      },
+      "giver": "resident-highland-mine",
+      "turn_in": "resident-highland-mine",
+      "region": "ancient-highlands",
+      "difficulty": "normal",
+      "recommended_level": 7,
+      "risk": "wild",
+      "requires": [
+        "ch05_q09_highlands"
+      ],
+      "abandonable": true,
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Abasteça a mina",
+            "en_us": "Supply the mine"
+          },
+          "objectives": [
+            {
+              "id": "o_orders",
+              "kind": "supply_order",
+              "target": "highland_miner",
+              "count": 2,
+              "text": {
+                "pt_br": "Atenda duas encomendas da mina",
+                "en_us": "Fill two mine supply orders"
+              },
+              "waypoint": {
+                "region": "ancient-highlands",
+                "at": {
+                  "npc": "resident-highland-mine"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Escora fraca é túnel caído. Preciso de madeira e corda.",
+          "en_us": "Weak shoring means a collapsed tunnel. I need wood and rope."
+        },
+        "active": {
+          "pt_br": "Duas encomendas e o turno da noite pode trabalhar.",
+          "en_us": "Two orders and the night shift can work."
+        },
+        "ready": {
+          "pt_br": "Túneis firmes, mineiros felizes.",
+          "en_us": "Firm tunnels, happy miners."
+        },
+        "done": {
+          "pt_br": "O minério que sai daqui vira arma na cidade.",
+          "en_us": "The ore that leaves here becomes weapons in the city."
+        }
+      },
+      "rewards": {
+        "coins": 80,
+        "trust": [
+          {
+            "npc": "resident-highland-mine",
+            "points": 10
+          }
+        ]
+      }
+    },
+    {
+      "id": "side_tobias_megatherium_glade",
+      "category": "regional",
+      "title": {
+        "pt_br": "A Clareira do Megatério",
+        "en_us": "The Megatherium Glade"
+      },
+      "summary": {
+        "pt_br": "Megatérios fecham a trilha dos minérios na clareira, em zona vermelha. Tobias precisa de ajuda.",
+        "en_us": "Megatheria block the ore trail at the glade, in a red zone. Tobias needs help."
+      },
+      "giver": "resident-highland-mine",
+      "turn_in": "resident-highland-mine",
+      "region": "ancient-highlands",
+      "difficulty": "hard",
+      "recommended_level": 9,
+      "risk": "lawless",
+      "requires": [
+        "ch05_q11_fossil_watch"
+      ],
+      "abandonable": true,
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Abra a trilha",
+            "en_us": "Open the trail"
+          },
+          "objectives": [
+            {
+              "id": "o_mega",
+              "kind": "kill_creature",
+              "target": "megatherium",
+              "count": 2,
+              "text": {
+                "pt_br": "Derrote dois megatérios na clareira (zona vermelha)",
+                "en_us": "Defeat two megatheria at the glade (red zone)"
+              },
+              "region": "ancient-highlands",
+              "waypoint": {
+                "region": "ancient-highlands",
+                "at": {
+                  "territory": "megatherium-glade"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "As carroças de minério não passam pela clareira. Os megatérios não deixam.",
+          "en_us": "The ore carts cannot cross the glade. The megatheria will not let them."
+        },
+        "active": {
+          "pt_br": "A clareira fica no norte das Terras Altas, em zona vermelha.",
+          "en_us": "The glade lies in the north of the Highlands, in a red zone."
+        },
+        "ready": {
+          "pt_br": "A trilha está aberta. O ferro volta a descer.",
+          "en_us": "The trail is open. The iron flows again."
+        },
+        "done": {
+          "pt_br": "Garras de megatério alfa valem uma fortuna no museu.",
+          "en_us": "Alpha megatherium claws are worth a fortune at the museum."
+        }
+      },
+      "rewards": {
+        "coins": 180,
+        "trust": [
+          {
+            "npc": "resident-highland-mine",
+            "points": 10
+          }
+        ]
+      }
+    },
+    {
+      "id": "side_celina_expedition_party",
+      "category": "cooperative",
+      "title": {
+        "pt_br": "Expedição em Grupo",
+        "en_us": "Group Expedition"
+      },
+      "summary": {
+        "pt_br": "Celina testa expedições em grupo: cacem toxodontes juntos, em um grupo de exploradores.",
+        "en_us": "Celina is testing group expeditions: hunt toxodons together, in a party of explorers."
+      },
+      "giver": "resident-expedition-center",
+      "turn_in": "resident-expedition-center",
+      "region": "outer-forest",
+      "difficulty": "normal",
+      "recommended_level": 4,
+      "risk": "wild",
+      "requires": [
+        "ch03_q05_toxodon_wallow"
+      ],
+      "abandonable": true,
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Cacem em grupo",
+            "en_us": "Hunt as a party"
+          },
+          "objectives": [
+            {
+              "id": "o_toxo",
+              "kind": "kill_creature",
+              "target": "toxodon",
+              "count": 4,
+              "text": {
+                "pt_br": "Derrote quatro toxodontes enquanto estiver em um grupo",
+                "en_us": "Defeat four toxodons while in a party"
+              },
+              "region": "outer-forest",
+              "waypoint": {
+                "region": "outer-forest",
+                "at": {
+                  "territory": "toxodon-wallow"
+                }
+              },
+              "group": "party"
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Sozinho você vai longe; em grupo, vai mais longe. Vamos provar isso.",
+          "en_us": "Alone you go far; in a party, you go farther. Let us prove it."
+        },
+        "active": {
+          "pt_br": "Forme um grupo pelo painel social e cacem juntos no lamaçal.",
+          "en_us": "Form a party from the social panel and hunt together at the wallow."
+        },
+        "ready": {
+          "pt_br": "Viu como rende? Cada um faz o seu progresso, mas ninguém luta sozinho.",
+          "en_us": "See how much better it goes? Each makes their own progress, but nobody fights alone."
+        },
+        "done": {
+          "pt_br": "A Central vai organizar mais expedições assim.",
+          "en_us": "The Center will organise more expeditions like this."
+        }
+      },
+      "rewards": {
+        "coins": 90,
+        "trust": [
+          {
+            "npc": "resident-expedition-center",
+            "points": 10
+          }
+        ]
+      }
+    },
+    {
+      "id": "side_celina_long_trail",
+      "category": "regional",
+      "title": {
+        "pt_br": "A Longa Trilha",
+        "en_us": "The Long Trail"
+      },
+      "summary": {
+        "pt_br": "Celina quer cronometrar a grande trilha: percorra as três primeiras matas.",
+        "en_us": "Celina wants to time the great trail: travel through the first three woods."
+      },
+      "giver": "resident-expedition-center",
+      "turn_in": "resident-expedition-center",
+      "region": "trail-forest-1",
+      "difficulty": "normal",
+      "recommended_level": 8,
+      "risk": "wild",
+      "requires": [
+        "ch05_q16_vinecanopy"
+      ],
+      "abandonable": true,
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Percorra as matas",
+            "en_us": "Travel the woods"
+          },
+          "objectives": [
+            {
+              "id": "o_t1",
+              "kind": "visit_region",
+              "target": "trail-forest-1",
+              "count": 1,
+              "text": {
+                "pt_br": "Passe pela Mata do Broto",
+                "en_us": "Pass through the Sproutwood"
+              },
+              "waypoint": {
+                "region": "trail-forest-1",
+                "at": {
+                  "place": "west-gate"
+                }
+              }
+            },
+            {
+              "id": "o_t2",
+              "kind": "visit_region",
+              "target": "trail-forest-2",
+              "count": 1,
+              "text": {
+                "pt_br": "Passe pelo Bosque da Neblina",
+                "en_us": "Pass through the Mistbark Grove"
+              },
+              "waypoint": {
+                "region": "trail-forest-2",
+                "at": {
+                  "place": "west-gate"
+                }
+              }
+            },
+            {
+              "id": "o_t3",
+              "kind": "visit_region",
+              "target": "trail-forest-3",
+              "count": 1,
+              "text": {
+                "pt_br": "Chegue à Selva dos Cipós",
+                "en_us": "Reach the Vinecanopy Wilds"
+              },
+              "waypoint": {
+                "region": "trail-forest-3",
+                "at": {
+                  "place": "west-gate"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Quero saber quanto tempo leva a trilha até a Selva dos Cipós.",
+          "en_us": "I want to know how long the trail takes to the Vinecanopy."
+        },
+        "active": {
+          "pt_br": "Vá de portal em portal, sem desvios.",
+          "en_us": "Go from portal to portal, no detours."
+        },
+        "ready": {
+          "pt_br": "Ótimo tempo. Vou anotar no quadro da Central.",
+          "en_us": "Great time. I will put it on the Center's board."
+        },
+        "done": {
+          "pt_br": "A trilha completa ainda espera por você.",
+          "en_us": "The full trail still awaits you."
+        }
+      },
+      "rewards": {
+        "coins": 90,
+        "trust": [
+          {
+            "npc": "resident-expedition-center",
+            "points": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": "side_raul_clan_patrol",
+      "category": "cooperative",
+      "title": {
+        "pt_br": "Patrulha dos Clãs",
+        "en_us": "Clan Patrol"
+      },
+      "summary": {
+        "pt_br": "Raul organiza patrulhas de clã contra os Garra de Cinza. Lute ao lado do seu clã ou grupo.",
+        "en_us": "Raul organises clan patrols against the Ash Claw. Fight beside your clan or party."
+      },
+      "giver": "resident-clan-hall",
+      "turn_in": "resident-clan-hall",
+      "region": "trail-forest-2",
+      "difficulty": "hard",
+      "recommended_level": 9,
+      "risk": "wild",
+      "requires": [
+        "ch06_q02_ashclaw_ambush"
+      ],
+      "abandonable": true,
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Patrulhe com aliados",
+            "en_us": "Patrol with allies"
+          },
+          "objectives": [
+            {
+              "id": "o_bandits",
+              "kind": "kill_bandit",
+              "target": "ash_claw",
+              "count": 6,
+              "text": {
+                "pt_br": "Derrote seis Garra de Cinza junto de um clã ou grupo",
+                "en_us": "Defeat six Ash Claw alongside a clan or party"
+              },
+              "region": "trail-forest-2",
+              "waypoint": {
+                "region": "trail-forest-2",
+                "at": {
+                  "territory": "tf2-ashclaw-ambush"
+                }
+              },
+              "group": "any"
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Clã que patrulha junto fica junto. Reúna o seu.",
+          "en_us": "A clan that patrols together stays together. Gather yours."
+        },
+        "active": {
+          "pt_br": "Leve ao menos um aliado do clã ou do grupo para a emboscada.",
+          "en_us": "Bring at least one ally from your clan or party to the ambush."
+        },
+        "ready": {
+          "pt_br": "Seis Garra de Cinza! Os clãs vão falar dessa patrulha.",
+          "en_us": "Six Ash Claw! The clans will talk about this patrol."
+        },
+        "done": {
+          "pt_br": "A sede está aberta para quem quiser fundar um clã.",
+          "en_us": "The hall is open to anyone who wants to found a clan."
+        }
+      },
+      "rewards": {
+        "coins": 180,
+        "trust": [
+          {
+            "npc": "resident-clan-hall",
+            "points": 10
+          }
+        ]
+      }
+    },
+    {
+      "id": "side_raul_iron_oath",
+      "category": "cooperative",
+      "title": {
+        "pt_br": "O Juramento de Ferro",
+        "en_us": "The Iron Oath"
+      },
+      "summary": {
+        "pt_br": "Um grupo jurou expulsar os Dente de Ferro do deserto. Raul pede que você se junte.",
+        "en_us": "A party has sworn to drive the Iron Fang out of the desert. Raul asks you to join."
+      },
+      "giver": "resident-clan-hall",
+      "turn_in": "resident-clan-hall",
+      "region": "sand-desert",
+      "difficulty": "hard",
+      "recommended_level": 10,
+      "risk": "wild",
+      "requires": [
+        "ch06_q04_dune_raiders"
+      ],
+      "abandonable": true,
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Cumpra o juramento",
+            "en_us": "Keep the oath"
+          },
+          "objectives": [
+            {
+              "id": "o_bandits",
+              "kind": "kill_bandit",
+              "target": "iron_fang",
+              "count": 6,
+              "text": {
+                "pt_br": "Derrote seis Dente de Ferro no deserto, em um grupo",
+                "en_us": "Defeat six Iron Fang in the desert, in a party"
+              },
+              "region": "sand-desert",
+              "waypoint": {
+                "region": "sand-desert",
+                "at": {
+                  "territory": "sand-ironfang-raiders"
+                }
+              },
+              "group": "party"
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Juramento feito em grupo se cumpre em grupo.",
+          "en_us": "An oath sworn as a party is kept as a party."
+        },
+        "active": {
+          "pt_br": "O acampamento do deserto fica ao norte do portal.",
+          "en_us": "The desert camp lies north of the portal."
+        },
+        "ready": {
+          "pt_br": "Juramento cumprido. O deserto respira.",
+          "en_us": "Oath kept. The desert breathes."
+        },
+        "done": {
+          "pt_br": "Bom ter você ao nosso lado.",
+          "en_us": "Good to have you on our side."
+        }
+      },
+      "rewards": {
+        "coins": 200,
+        "trust": [
+          {
+            "npc": "resident-clan-hall",
+            "points": 10
+          }
+        ]
+      }
+    },
+    {
+      "id": "side_raul_alpha_race",
+      "category": "competitive",
+      "title": {
+        "pt_br": "A Corrida do Alfa",
+        "en_us": "The Alpha Race"
+      },
+      "summary": {
+        "pt_br": "Clãs apostam quem derruba primeiro uma ave do terror alfa. Outros exploradores disputam o mesmo alvo.",
+        "en_us": "Clans bet on who downs an alpha terror bird first. Other explorers chase the same target."
+      },
+      "giver": "resident-clan-hall",
+      "turn_in": "resident-clan-hall",
+      "region": "outer-forest",
+      "difficulty": "hard",
+      "recommended_level": 6,
+      "risk": "competitive",
+      "requires": [
+        "ch03_q08_forest_alpha"
+      ],
+      "abandonable": true,
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Vença a disputa",
+            "en_us": "Win the contest"
+          },
+          "objectives": [
+            {
+              "id": "o_alpha",
+              "kind": "kill_alpha",
+              "target": "terror_bird_alpha",
+              "count": 1,
+              "text": {
+                "pt_br": "Derrote uma ave do terror alfa na floresta",
+                "en_us": "Defeat an alpha terror bird in the forest"
+              },
+              "region": "outer-forest",
+              "waypoint": {
+                "region": "outer-forest",
+                "at": {
+                  "territory": "terror-bird-roost"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Os clãs apostaram alto. Quer entrar na disputa?",
+          "en_us": "The clans have bet big. Want to join the contest?"
+        },
+        "active": {
+          "pt_br": "Outros vão atrás da mesma ave. Cada um ganha pelo próprio feito.",
+          "en_us": "Others will hunt the same bird. Each earns their own reward."
+        },
+        "ready": {
+          "pt_br": "Você derrubou o alfa! A sede inteira comemorou.",
+          "en_us": "You downed the alpha! The whole hall cheered."
+        },
+        "done": {
+          "pt_br": "Haverá outras disputas.",
+          "en_us": "There will be other contests."
+        }
+      },
+      "rewards": {
+        "coins": 180,
+        "trust": [
+          {
+            "npc": "resident-clan-hall",
+            "points": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": "side_joana_ashclaw_bounty",
+      "category": "justice",
+      "title": {
+        "pt_br": "Recompensa: Garra de Cinza",
+        "en_us": "Bounty: Ash Claw"
+      },
+      "summary": {
+        "pt_br": "Cinco saqueadores Garra de Cinza estão no quadro de procurados. Joana paga por cada um.",
+        "en_us": "Five Ash Claw raiders are on the wanted board. Joana pays for every one."
+      },
+      "giver": "resident-explorer-lodge",
+      "turn_in": "resident-explorer-lodge",
+      "region": "trail-forest-2",
+      "difficulty": "hard",
+      "recommended_level": 9,
+      "risk": "wild",
+      "requires": [
+        "ch06_q03_ashclaw_alpha"
+      ],
+      "abandonable": true,
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Cumpra a recompensa",
+            "en_us": "Collect the bounty"
+          },
+          "objectives": [
+            {
+              "id": "o_raiders",
+              "kind": "kill_bandit",
+              "target": "bandit_raider",
+              "count": 5,
+              "text": {
+                "pt_br": "Derrote cinco saqueadores Garra de Cinza",
+                "en_us": "Defeat five Ash Claw raiders"
+              },
+              "region": "trail-forest-2",
+              "waypoint": {
+                "region": "trail-forest-2",
+                "at": {
+                  "territory": "tf2-ashclaw-ambush"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "O quadro não para de crescer. Cinco Garra de Cinza, pagamento na entrega.",
+          "en_us": "The board keeps growing. Five Ash Claw, payment on completion."
+        },
+        "active": {
+          "pt_br": "A emboscada do Bosque da Neblina é o lugar certo.",
+          "en_us": "The Mistbark ambush is the place to go."
+        },
+        "ready": {
+          "pt_br": "Cinco a menos no quadro. Aqui está o pagamento.",
+          "en_us": "Five fewer on the board. Here is your payment."
+        },
+        "done": {
+          "pt_br": "Sempre há mais nomes no quadro.",
+          "en_us": "There are always more names on the board."
+        }
+      },
+      "rewards": {
+        "coins": 140,
+        "trust": [
+          {
+            "npc": "resident-explorer-lodge",
+            "points": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": "side_joana_frost_bounty",
+      "category": "justice",
+      "title": {
+        "pt_br": "Recompensa: Coroa de Geada",
+        "en_us": "Bounty: Frost Crown"
+      },
+      "summary": {
+        "pt_br": "A Coroa de Geada voltou a se agrupar na cidadela dos bandidos. Joana oferece uma recompensa alta.",
+        "en_us": "The Frost Crown have regrouped at the bandits' citadel. Joana offers a high bounty."
+      },
+      "giver": "resident-explorer-lodge",
+      "turn_in": "resident-explorer-lodge",
+      "region": "bandit-city",
+      "difficulty": "elite",
+      "recommended_level": 13,
+      "risk": "lawless",
+      "requires": [
+        "ch06_q13_citadel_crown"
+      ],
+      "abandonable": true,
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Cumpra a recompensa",
+            "en_us": "Collect the bounty"
+          },
+          "objectives": [
+            {
+              "id": "o_marauders",
+              "kind": "kill_bandit",
+              "target": "bandit_marauder",
+              "count": 5,
+              "text": {
+                "pt_br": "Derrote cinco saqueadores Coroa de Geada",
+                "en_us": "Defeat five Frost Crown marauders"
+              },
+              "region": "bandit-city",
+              "waypoint": {
+                "region": "bandit-city",
+                "at": {
+                  "territory": "bandit-citadel-crown"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "A cidadela se reergueu. Vamos derrubá-la de novo.",
+          "en_us": "The citadel has risen again. Let us bring it down again."
+        },
+        "active": {
+          "pt_br": "Cinco saqueadores da cidadela. Leve aliados.",
+          "en_us": "Five marauders from the citadel. Bring allies."
+        },
+        "ready": {
+          "pt_br": "Recompensa merecida.",
+          "en_us": "A well-earned bounty."
+        },
+        "done": {
+          "pt_br": "A justiça da fronteira é um trabalho sem fim.",
+          "en_us": "Frontier justice is never-ending work."
+        }
+      },
+      "rewards": {
+        "coins": 380,
+        "trust": [
+          {
+            "npc": "resident-explorer-lodge",
+            "points": 10
+          }
+        ]
+      }
+    },
+    {
+      "id": "side_sol_ancestral_treasure",
+      "category": "emergent",
+      "title": {
+        "pt_br": "O Tesouro Ancestral",
+        "en_us": "The Ancestral Treasure"
+      },
+      "summary": {
+        "pt_br": "Às vezes um tesouro ancestral surge na fronteira. Sol avisa onde, mas outros também correm atrás.",
+        "en_us": "Every so often an ancestral treasure appears on the frontier. Sol tells you where, but others race for it too."
+      },
+      "giver": "resident-world-event-center",
+      "turn_in": "resident-world-event-center",
+      "region": "capital",
+      "difficulty": "normal",
+      "recommended_level": 4,
+      "risk": "competitive",
+      "requires": [
+        "ch03_q01_capybara_meadow"
+      ],
+      "abandonable": true,
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Dispute o tesouro",
+            "en_us": "Contest the treasure"
+          },
+          "objectives": [
+            {
+              "id": "o_event",
+              "kind": "world_event",
+              "target": "ancestral_treasure",
+              "count": 1,
+              "text": {
+                "pt_br": "Participe de um Tesouro Ancestral",
+                "en_us": "Take part in an Ancestral Treasure"
+              },
+              "waypoint": {
+                "region": "capital",
+                "at": {
+                  "npc": "resident-world-event-center"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Quando o tesouro surgir, o mapa vai brilhar. Esteja pronto.",
+          "en_us": "When the treasure appears, the map will glow. Be ready."
+        },
+        "active": {
+          "pt_br": "Fique de olho no centro de eventos e no mapa.",
+          "en_us": "Keep an eye on the event center and the map."
+        },
+        "ready": {
+          "pt_br": "Você chegou a tempo! Nem todos conseguem.",
+          "en_us": "You made it in time! Not everyone does."
+        },
+        "done": {
+          "pt_br": "Haverá outros tesouros. A fronteira guarda muitos segredos.",
+          "en_us": "There will be other treasures. The frontier keeps many secrets."
+        }
+      },
+      "rewards": {
+        "coins": 90,
+        "trust": [
+          {
+            "npc": "resident-world-event-center",
+            "points": 10
+          }
+        ]
+      }
+    },
+    {
+      "id": "side_sol_ancestral_vein",
+      "category": "emergent",
+      "title": {
+        "pt_br": "O Veio Ancestral",
+        "en_us": "The Ancestral Vein"
+      },
+      "summary": {
+        "pt_br": "Veios ancestrais brotam do chão por pouco tempo. Sol pede que você participe de um.",
+        "en_us": "Ancestral veins burst from the ground for a short while. Sol asks you to take part in one."
+      },
+      "giver": "resident-world-event-center",
+      "turn_in": "resident-world-event-center",
+      "region": "capital",
+      "difficulty": "normal",
+      "recommended_level": 4,
+      "risk": "competitive",
+      "requires": [
+        "ch03_q01_capybara_meadow"
+      ],
+      "abandonable": true,
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Dispute o veio",
+            "en_us": "Contest the vein"
+          },
+          "objectives": [
+            {
+              "id": "o_event",
+              "kind": "world_event",
+              "target": "ancestral_vein",
+              "count": 1,
+              "text": {
+                "pt_br": "Participe de um Veio Ancestral",
+                "en_us": "Take part in an Ancestral Vein"
+              },
+              "waypoint": {
+                "region": "capital",
+                "at": {
+                  "npc": "resident-world-event-center"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Um veio ancestral rende pouco por vez, mas rende para muitos.",
+          "en_us": "An ancestral vein yields a little at a time, but it yields for many."
+        },
+        "active": {
+          "pt_br": "Quando surgir, corra. O estoque acaba rápido.",
+          "en_us": "When it appears, run. The stock runs out fast."
+        },
+        "ready": {
+          "pt_br": "Você garantiu a sua parte.",
+          "en_us": "You secured your share."
+        },
+        "done": {
+          "pt_br": "Os veios aparecem nas florestas, na bacia e nas Terras Altas.",
+          "en_us": "Veins appear in the forests, the basin and the Highlands."
+        }
+      },
+      "rewards": {
+        "coins": 90,
+        "trust": [
+          {
+            "npc": "resident-world-event-center",
+            "points": 10
+          }
+        ]
+      }
+    },
+    {
+      "id": "side_sol_event_veteran",
+      "category": "competitive",
+      "title": {
+        "pt_br": "Veterano dos Eventos",
+        "en_us": "Event Veteran"
+      },
+      "summary": {
+        "pt_br": "Sol mantém um quadro com os exploradores mais presentes nos eventos. Participe de mais três.",
+        "en_us": "Sol keeps a board of the explorers who show up most at events. Take part in three more."
+      },
+      "giver": "resident-world-event-center",
+      "turn_in": "resident-world-event-center",
+      "region": "capital",
+      "difficulty": "hard",
+      "recommended_level": 6,
+      "risk": "competitive",
+      "requires": [
+        "side_sol_ancestral_treasure"
+      ],
+      "abandonable": true,
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Participe de eventos",
+            "en_us": "Take part in events"
+          },
+          "objectives": [
+            {
+              "id": "o_events",
+              "kind": "world_event",
+              "target": "*",
+              "count": 3,
+              "text": {
+                "pt_br": "Participe de três eventos do mundo",
+                "en_us": "Take part in three world events"
+              },
+              "waypoint": {
+                "region": "capital",
+                "at": {
+                  "npc": "resident-world-event-center"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Seu nome está quase no quadro dos veteranos.",
+          "en_us": "Your name is almost on the veterans' board."
+        },
+        "active": {
+          "pt_br": "Tesouros ou veios, tanto faz. Três participações.",
+          "en_us": "Treasures or veins, either way. Three appearances."
+        },
+        "ready": {
+          "pt_br": "Seu nome está no quadro. Parabéns, veterano.",
+          "en_us": "Your name is on the board. Congratulations, veteran."
+        },
+        "done": {
+          "pt_br": "Os eventos continuam. Os veteranos também.",
+          "en_us": "The events go on. So do the veterans."
+        }
+      },
+      "rewards": {
+        "coins": 200,
+        "trust": [
+          {
+            "npc": "resident-world-event-center",
+            "points": 10
+          }
+        ]
+      }
+    },
+    {
+      "id": "side_legend_scorched_tyrant",
+      "category": "legendary",
+      "title": {
+        "pt_br": "O Tirano de Obsidiana",
+        "en_us": "The Obsidian Tyrant"
+      },
+      "summary": {
+        "pt_br": "Na Fenda de Obsidiana, na Terra Arrasada, vive um tiranossauro coberto de cinzas. Vá com um grupo.",
+        "en_us": "In the Obsidian Maw of the Scorched Badlands lives an ash-covered tyrannosaurus. Go with a party."
+      },
+      "giver": "resident-ancestral-museum",
+      "turn_in": "resident-ancestral-museum",
+      "region": "scorched-lands",
+      "difficulty": "legendary",
+      "recommended_level": 15,
+      "risk": "lawless",
+      "requires": [
+        "ch07_q08_highland_tyrant"
+      ],
+      "abandonable": true,
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Derrote o tirano de obsidiana",
+            "en_us": "Defeat the obsidian tyrant"
+          },
+          "objectives": [
+            {
+              "id": "o_rex",
+              "kind": "kill_creature",
+              "target": "tyrannosaurus_rex",
+              "count": 1,
+              "text": {
+                "pt_br": "Derrote o tiranossauro da Fenda de Obsidiana em um grupo",
+                "en_us": "Defeat the Obsidian Maw tyrannosaurus in a party"
+              },
+              "region": "scorched-lands",
+              "waypoint": {
+                "region": "scorched-lands",
+                "at": {
+                  "territory": "scorched-obsidian-maw"
+                }
+              },
+              "group": "party"
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Dizem que o tirano de obsidiana tem a pele dura como rocha vulcânica.",
+          "en_us": "They say the obsidian tyrant's hide is as hard as volcanic rock."
+        },
+        "active": {
+          "pt_br": "A fenda fica no sul da Terra Arrasada. Leve um grupo inteiro.",
+          "en_us": "The maw lies in the south of the Badlands. Bring a whole party."
+        },
+        "ready": {
+          "pt_br": "Uma lenda derrubada. O museu ganha mais uma sala.",
+          "en_us": "A legend brought down. The museum gains another hall."
+        },
+        "done": {
+          "pt_br": "A fronteira nunca vai esquecer esse dia.",
+          "en_us": "The frontier will never forget this day."
+        }
+      },
+      "rewards": {
+        "coins": 700,
+        "trust": [
+          {
+            "npc": "resident-ancestral-museum",
+            "points": 10
+          }
+        ],
+        "titles": [
+          "title_tyrant_slayer"
+        ]
+      }
+    },
+    {
+      "id": "side_legend_primeval_tyrant",
+      "category": "legendary",
+      "title": {
+        "pt_br": "O Domínio do Tirano",
+        "en_us": "The Tyrant's Domain"
+      },
+      "summary": {
+        "pt_br": "Celina quer mapear o Domínio do Tirano, na Floresta Primordial. Para isso, o tirano precisa cair.",
+        "en_us": "Celina wants to map the Tyrant's Domain in the Primeval Canopy. For that, the tyrant must fall."
+      },
+      "giver": "resident-expedition-center",
+      "turn_in": "resident-expedition-center",
+      "region": "trail-forest-5",
+      "difficulty": "legendary",
+      "recommended_level": 15,
+      "risk": "lawless",
+      "requires": [
+        "ch07_q08_highland_tyrant"
+      ],
+      "abandonable": true,
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Derrote o tirano primordial",
+            "en_us": "Defeat the primeval tyrant"
+          },
+          "objectives": [
+            {
+              "id": "o_rex",
+              "kind": "kill_creature",
+              "target": "tyrannosaurus_rex",
+              "count": 1,
+              "text": {
+                "pt_br": "Derrote o tiranossauro do Domínio do Tirano",
+                "en_us": "Defeat the tyrannosaurus of the Tyrant's Domain"
+              },
+              "region": "trail-forest-5",
+              "waypoint": {
+                "region": "trail-forest-5",
+                "at": {
+                  "territory": "tf5-apex-ridge"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "O Domínio do Tirano é o último pedaço em branco do meu mapa.",
+          "en_us": "The Tyrant's Domain is the last blank piece of my map."
+        },
+        "active": {
+          "pt_br": "O domínio fica no sul da Floresta Primordial.",
+          "en_us": "The domain lies in the south of the Primeval Canopy."
+        },
+        "ready": {
+          "pt_br": "O mapa está completo. De verdade, agora.",
+          "en_us": "The map is complete. For real, this time."
+        },
+        "done": {
+          "pt_br": "Ninguém mais pode dizer que a fronteira é desconhecida.",
+          "en_us": "Nobody can say the frontier is unknown any more."
+        }
+      },
+      "rewards": {
+        "coins": 650,
+        "trust": [
+          {
+            "npc": "resident-expedition-center",
+            "points": 10
+          }
+        ]
+      }
+    },
+    {
+      "id": "side_luzia_aucasaurus_alpha",
+      "category": "cooperative",
+      "title": {
+        "pt_br": "O Alfa do Covil Sombrio",
+        "en_us": "The Shadow Den Alpha"
+      },
+      "summary": {
+        "pt_br": "Um aucassauro alfa domina o Covil Sombrio da Mata da Presa. Luzia quer estudá-lo; vá em grupo.",
+        "en_us": "An alpha aucasaurus rules the Shadow Den of the Fangshade. Luzia wants to study it; go as a party."
+      },
+      "giver": "resident-ancestral-museum",
+      "turn_in": "resident-ancestral-museum",
+      "region": "trail-forest-4",
+      "difficulty": "elite",
+      "recommended_level": 11,
+      "risk": "lawless",
+      "requires": [
+        "ch05_q19_fang_marsh"
+      ],
+      "abandonable": true,
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Derrote o alfa em grupo",
+            "en_us": "Defeat the alpha as a party"
+          },
+          "objectives": [
+            {
+              "id": "o_alpha",
+              "kind": "kill_alpha",
+              "target": "aucasaurus_alpha",
+              "count": 1,
+              "text": {
+                "pt_br": "Derrote um aucassauro alfa em um grupo",
+                "en_us": "Defeat an alpha aucasaurus in a party"
+              },
+              "region": "trail-forest-4",
+              "waypoint": {
+                "region": "trail-forest-4",
+                "at": {
+                  "territory": "tf4-predator-den"
+                }
+              },
+              "group": "any"
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "O aucassauro alfa é o predador mais esperto da fronteira.",
+          "en_us": "The alpha aucasaurus is the frontier's cleverest predator."
+        },
+        "active": {
+          "pt_br": "O covil fica ao norte da Mata da Presa, em zona vermelha. Não vá sozinho.",
+          "en_us": "The den lies north in the Fangshade, in a red zone. Do not go alone."
+        },
+        "ready": {
+          "pt_br": "Fascinante. Os dentes dele contam muito sobre a caça.",
+          "en_us": "Fascinating. Its teeth say a lot about how it hunts."
+        },
+        "done": {
+          "pt_br": "Obrigada por voltar inteiro.",
+          "en_us": "Thank you for coming back in one piece."
+        }
+      },
+      "rewards": {
+        "coins": 300,
+        "trust": [
+          {
+            "npc": "resident-ancestral-museum",
+            "points": 10
+          }
+        ]
+      }
+    }
+  ]
+}

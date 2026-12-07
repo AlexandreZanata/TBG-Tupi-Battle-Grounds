@@ -1,6 +1,6 @@
 //! Exercise contention and expiry with independent real PostgreSQL runtime connections.
 
-use super::{Hunting, Player, Round, Spawn, perform};
+use super::{Hunting, Player, Round, Spawn, perform, perform_settled};
 use crate::persistence::{Database, DatabaseConfig, DatabasePurpose};
 use std::{path::Path, sync::Arc, time::Duration};
 use tbg_world_core::content::Catalog;
@@ -103,6 +103,7 @@ async fn farmer_and_field_share_slots(
         [("plant_fiber", 2)]
     );
     let herb = Spawn {
+        reserved_for: None,
         ordinal: 4,
         item: "healing_herb".into(),
         quantity: 3,
@@ -189,6 +190,7 @@ async fn concurrent_ground_claims_are_unique_prioritized_and_expire() {
         .unwrap()
         .get(0);
     let spawn = Spawn {
+        reserved_for: None,
         run,
         born: std::time::SystemTime::now(),
         ordinal: 1,
@@ -261,6 +263,7 @@ async fn concurrent_ground_claims_are_unique_prioritized_and_expire() {
     admin.execute("INSERT INTO tbg_origins.inventory_slots(world_id,character_id,slot_index,item_id,quantity)
         SELECT 1,$1,idx::smallint,'wood',100 FROM generate_series(1,9) idx",&[&low]).await.unwrap();
     let pelt = Spawn {
+        reserved_for: None,
         ordinal: 2,
         item: "capybara_pelt".into(),
         ..spawn.clone()
@@ -278,6 +281,7 @@ async fn concurrent_ground_claims_are_unique_prioritized_and_expire() {
     short.rules.lifetime_seconds = 1;
     let short = Arc::new(short);
     let expires = Spawn {
+        reserved_for: None,
         born: std::time::SystemTime::now(),
         ordinal: 3,
         ..spawn
@@ -299,4 +303,69 @@ async fn concurrent_ground_claims_are_unique_prioritized_and_expire() {
     assert!(view.iter().all(|(_, _, items)| items.is_empty()));
     assert_eq!(receipt(&admin, &expires).await, (1, None, 0));
     farmer_and_field_share_slots(&mut client, &admin, &hunt, &expires).await;
+}
+
+/// ADR-0067 C-O05: a guaranteed objective drop is reserved for its explorer; a nearer
+/// explorer never takes it, the owner picks it up and the round reports the pickup.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+#[ignore = "requires the isolated Origins PostgreSQL 19 fixture"]
+async fn c_o05_reserved_quest_drops_go_only_to_their_explorer() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
+    let migrator = config("TBG_ORIGINS_TEST_MIGRATOR_URL", DatabasePurpose::Migrate);
+    let runtime = config("TBG_ORIGINS_TEST_RUNTIME_URL", DatabasePurpose::Runtime);
+    Database::migrate(&migrator, &Catalog::shipped().unwrap())
+        .await
+        .unwrap();
+    Database::prepare_hunting(&migrator, &root).await.unwrap();
+    let admin = migrator
+        .connect(DatabasePurpose::Migrate, None)
+        .await
+        .unwrap();
+    let mut client = runtime
+        .connect(DatabasePurpose::Runtime, None)
+        .await
+        .unwrap();
+    let owner = actor(&admin).await;
+    let other = actor(&admin).await;
+    let run: String = admin
+        .query_one("SELECT gen_random_uuid()::text", &[])
+        .await
+        .unwrap()
+        .get(0);
+    let hunt = Arc::new(Hunting::load(&root).unwrap());
+    let drop = Spawn {
+        reserved_for: Some(owner),
+        run,
+        born: std::time::SystemTime::now(),
+        ordinal: 1,
+        part: 64,
+        region: 2,
+        x: 0,
+        z: 0,
+        item: "capybara_pelt".into(),
+        quantity: 1,
+        rarity: 0,
+    };
+    // The other explorer stands on the drop; the owner is out of reach.
+    let first = perform_settled(
+        &mut client,
+        make_round(&hunt, &drop, &[player(other, 0), player(owner, 5_000)]),
+    )
+    .await
+    .unwrap();
+    assert!(
+        first.pickups.is_empty(),
+        "nobody else may take a reserved drop"
+    );
+    assert_eq!(receipt(&admin, &drop).await, (1, None, 0));
+    let second = perform_settled(
+        &mut client,
+        make_round(&hunt, &drop, &[player(other, 0), player(owner, 10)]),
+    )
+    .await
+    .unwrap();
+    assert_eq!(receipt(&admin, &drop).await, (1, Some(owner), 1));
+    assert_eq!(second.pickups.len(), 1);
+    assert_eq!(second.pickups[0].0, owner);
+    assert_eq!(second.pickups[0].2, "capybara_pelt");
 }

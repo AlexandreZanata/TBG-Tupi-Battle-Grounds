@@ -10,7 +10,7 @@ use tbg_world_protocol::{
 };
 
 fn fixture(name: &str) -> Vec<u8> {
-    fixtures::section(include_str!("fixtures/v1_32.hex"), name)
+    fixtures::section(include_str!("fixtures/v1_33.hex"), name)
 }
 
 fn row(entity_id: u64, x_cm: i32) -> EntityRow {

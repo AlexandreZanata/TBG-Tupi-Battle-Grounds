@@ -23,7 +23,7 @@ impl BackendEngine {
             .get(&character_id)
             .ok_or_else(|| BackendError::NotFound(format!("character {character_id}")))?
             .level;
-        let catalog = self.content.active().clone();
+        let catalog = self.content.active_arc();
         self.quests
             .accept(&catalog, character_id, level, quest_id, now_ms)
             .cloned()
@@ -45,35 +45,35 @@ impl BackendEngine {
         {
             return Ok(());
         }
-        let catalog = self.content.active().clone();
+        let catalog = self.content.active_arc();
         let def = catalog
             .quests
             .get(quest_id)
             .ok_or_else(|| BackendError::NotFound(format!("quest {quest_id}")))?;
         let rewards: Vec<(String, u32)> = def
-            .reward_items
+            .rewards
+            .items
             .iter()
             .map(|reward| (reward.item_id.clone(), reward.qty))
             .collect();
         self.rehearse_rewards(character_id, &catalog, &rewards)?;
-        self.quests.mark_claimed(character_id, quest_id, now_ms)?;
-        if def.reward_tokens > 0 {
+        let plan = self
+            .quests
+            .mark_claimed(&catalog, character_id, quest_id, now_ms)?;
+        if plan.coins > 0 {
             self.ledger.credit_from_mint(
                 character_id,
-                def.reward_tokens,
+                i64::from(plan.coins),
                 operation_id,
                 "quest_reward",
                 now_ms,
             )?;
         }
-        if let Some(profile) = self.characters.get_mut(&character_id) {
-            profile.grant_xp(def.reward_xp, &catalog);
-        }
         let inv = self
             .inventories
             .get_mut(&character_id)
             .ok_or_else(|| BackendError::NotFound("inventory".into()))?;
-        for reward in &def.reward_items {
+        for reward in &plan.items {
             inv.deliver_reward_item(
                 &catalog,
                 &mut self.items,
@@ -115,7 +115,7 @@ impl BackendEngine {
         {
             return Ok(());
         }
-        let catalog = self.content.active().clone();
+        let catalog = self.content.active_arc();
         let def = catalog
             .events
             .get(event_id)
@@ -179,7 +179,7 @@ impl BackendEngine {
         event: DomainEvent,
         now_ms: TimestampMs,
     ) {
-        let catalog = self.content.active().clone();
+        let catalog = self.content.active_arc();
         self.quests.apply_event(&catalog, &event, now_ms);
         self.outbox.enqueue(operation_id, topic, event, now_ms);
     }

@@ -126,7 +126,8 @@ pub(super) fn sample(
     let now = Moment {
         captured: look.captured && cursor.grab_mode != CursorGrabMode::None,
         panel,
-        opening: keys.any_just_pressed(MENU_KEYS),
+        opening: keys.any_just_pressed(MENU_KEYS)
+            || keys.just_pressed(prefs.chronicles.journal_key.code()),
         release: keys.just_pressed(KeyCode::Escape) && !panel,
         focused: window.focused,
         playing: first && (frame.status == ClientStatus::Active || in_transit),

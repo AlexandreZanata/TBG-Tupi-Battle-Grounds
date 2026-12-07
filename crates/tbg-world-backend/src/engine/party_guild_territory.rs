@@ -162,7 +162,7 @@ impl BackendEngine {
             .ok_or_else(|| {
                 BackendError::PermissionDenied("must belong to a guild to contest territory".into())
             })?;
-        let catalog = self.content.active().clone();
+        let catalog = self.content.active_arc();
         let def = catalog
             .territories
             .get(territory_id)

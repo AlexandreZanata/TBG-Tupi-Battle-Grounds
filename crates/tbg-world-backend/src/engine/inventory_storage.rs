@@ -47,7 +47,7 @@ impl BackendEngine {
         to_slot: usize,
     ) -> BackendResult<()> {
         self.ensure_db_available()?;
-        let catalog = self.content.active().clone();
+        let catalog = self.content.active_arc();
         let inv = self
             .inventories
             .get_mut(&character_id)
@@ -99,7 +99,7 @@ impl BackendEngine {
         {
             return Ok(());
         }
-        let catalog = self.content.active().clone();
+        let catalog = self.content.active_arc();
         let inv = self
             .inventories
             .get_mut(&character_id)
@@ -138,7 +138,7 @@ impl BackendEngine {
         {
             return Ok(());
         }
-        let catalog = self.content.active().clone();
+        let catalog = self.content.active_arc();
         let inv = self
             .inventories
             .get_mut(&character_id)
@@ -252,7 +252,7 @@ impl BackendEngine {
         {
             return Ok(());
         }
-        let catalog = self.content.active().clone();
+        let catalog = self.content.active_arc();
         let inv = self
             .inventories
             .get_mut(&character_id)

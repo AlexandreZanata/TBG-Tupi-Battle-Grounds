@@ -211,8 +211,9 @@ mod contract {
         }
         assert_eq!(available(&sql, a).await, (40, 0));
         let tx = runtime.transaction().await.unwrap();
+        // ADR-0067 enabled `quest_rewards`; a disabled source is still refused.
         let quest = Issuance {
-            source: "quest_rewards",
+            source: "world_boss_rewards",
             ..issuance
         };
         assert!(matches!(

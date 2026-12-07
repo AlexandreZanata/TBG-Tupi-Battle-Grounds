@@ -287,7 +287,7 @@ tbg-backend-admin publish-content --content content/backend --assets assets/regi
 - **Loot Tables (`loot_tables/loot_tables.json`)**: Modes `WeightedSingle`, `WeightedMulti` (`rolls >= 1`), `Independent` (percent roll `1..=100 <= weight`). Every item must exist in `items.json`.
 - **NPC Shops (`shops/frontier_trader.json`)**: `region_id` (kebab-case), `initial_stock: null` means unlimited, `sell_multiplier_bps <= 10_000`. Increment `price_revision` whenever prices change.
 - **Crafting (`crafting_recipes/recipes.json`)**: Holds `"stations"` (`region_id`, `x_cm`, `z_cm`, `interaction_radius_cm`) and `"recipes"`. The server derives station proximity from the character's authoritative position (clients never send `station_id`). `upgrade_target_item_id` (when set) must exist and be non-stackable.
-- **Quests (`quests/starter_quests.json`)**: Objective kinds `KillCreature`, `CollectItem`, `DeliverItem`, `VisitRegion`, `InteractWithNpc`, `CraftItem` — all target IDs validated at load time.
+- **Quests (`quests/*.json`, `quests/meta.json`)**: Chronicles of the Frontier (`ADR-0067`), 32 objective kinds; see [section 4](#4-chronicles-quests).
 - **Events & Territories (`events/ancestral_hunt.json`, `territories/outer_forest_outpost.json`)**: Kebab-case `region_id`, `duration_seconds > 0`, `pvp_enabled_by_default: false` unless PvP is explicitly desired.
 - **Progression (`progression/levels.json`)**: `market_fee_bps <= 2_500`, consecutive `levels` starting at 1 with strictly increasing `min_xp`, and `mounts` (first entry is the starter mount).
 
@@ -314,3 +314,68 @@ TBG_ORIGINS_MIGRATOR_URL=... tbg-backend-admin rollback-content \
   --reason "revert rev 2 tuning" \
   --worker-uds /run/tbg-origins/worker-a.sock
 ```
+
+## 4. Chronicles Quests
+
+Chronicles of the Frontier (`ADR-0067`) quests live in `content/backend/quests/`. There is one JSON file per chapter
+or concern, each shaped `{"quests": [...]}`, plus `meta.json`. The service overview is in
+[docs/city/services/quests.md](../city/services/quests.md), and the generated quest list is in
+[docs/city/CHRONICLES-CATALOG.md](../city/CHRONICLES-CATALOG.md).
+
+### Adding or changing a quest
+
+1. Pick the file:
+   - main chapters: `chNN_*.json`;
+   - side quests: `side_city.json` or `side_frontier.json`;
+   - contracts: `contracts_daily.json` or `contracts_weekly.json`.
+
+   A new file must be listed in `content/backend/manifest.json`, which `scripts/refresh-backend-manifest.py`
+   rewrites.
+2. Ids:
+   - Quest ids are permanent: 3–48 characters of `[a-z0-9_]`.
+   - Step and objective ids are local to the quest and at most 32 characters.
+   - Progress is stored under objective ids, so never rename one that has shipped. Bump `revision` when the
+     structure changes.
+3. Texts are bilingual (`pt_br` first-class, idiomatic `en_us`). Limits:
+   - title 60;
+   - summary 240;
+   - each dialogue line (`offer`, `active`, `ready`, `done`) 280;
+   - objective 160;
+   - step title 120.
+4. NPCs are settlement resident ids (`resident-…`). The giver and the turn-in must belong to a service with the
+   `quests` capability. Every quest host must offer at least one live quest.
+5. Targets follow the table in the service doc:
+   - places, buildings and passages need an objective `region`;
+   - kill targets must spawn in that region;
+   - `guaranteed_drop_from` needs a creature whose loot table holds the item.
+6. Every quest needs at least one waypoint (`npc`, `place`, `territory`, `passage` or a walkable `point`). It must
+   lie in the objective's region.
+7. Declare the honest risk notice: the highest tier among waypoints, places and the most lenient spawn of each kill
+   target. A red tier must be declared `lawless`.
+8. Rewards:
+   - coins stay within the difficulty ceiling (10/40/90/200/400/800);
+   - a quest with a UI-only objective pays at most 15;
+   - trust grants are 1–25 points;
+   - titles must exist in `meta.json`;
+   - **no quest pays experience**.
+9. Chapters: the first main quest of a chapter must require the last main quest of the previous chapter.
+10. Contracts:
+    - They need `repeat` `daily` or `weekly`, a matching category and a `pool`.
+    - They are never abandonable.
+    - The best draw (the highest coin templates filling every slot) must stay under the period cap in `meta.json`.
+11. Use `availability: "prepared"` for quests whose mechanic is not live yet (for example `evolve_mount`). A live
+    quest may not require one, and a contract may not be prepared.
+
+### Validate
+
+```bash
+python3 scripts/refresh-backend-manifest.py          # after adding or editing quest files (no --bump in a branch)
+python3 scripts/refresh-backend-manifest.py --check
+python3 scripts/chronicles-catalog-report.py         # regenerate docs/city/CHRONICLES-CATALOG.md
+python3 scripts/chronicles-catalog-report.py --check
+cargo test -p tbg-world-backend --test chronicles_engine --test chronicles_world -j2
+```
+
+`BackendCatalog::load_from_dir` runs `chronicle_problems()`, and the server refuses a catalog with problems.
+`validate_against_world_and_assets` (also run by `tbg-backend-admin validate-content`) adds the world checks.
+Their error lists every problem as `quest_id: message`.

@@ -1,0 +1,2465 @@
+{
+  "quests": [
+    {
+      "id": "side_aruan_pen_keeper",
+      "category": "side",
+      "title": {
+        "pt_br": "O Guardião do Cercado",
+        "en_us": "Keeper of the Pen"
+      },
+      "summary": {
+        "pt_br": "O cercado das capivaras jovens precisa de equilíbrio. Aruan pede ajuda para controlar o bando.",
+        "en_us": "The young capybara pen needs balance. Aruan asks for help keeping the herd in check."
+      },
+      "giver": "resident-aruan",
+      "turn_in": "resident-aruan",
+      "region": "beginners-city",
+      "difficulty": "easy",
+      "risk": "safe",
+      "requires": [
+        "ch01_q04_capybara_pen"
+      ],
+      "abandonable": true,
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Equilibre o cercado",
+            "en_us": "Balance the pen"
+          },
+          "objectives": [
+            {
+              "id": "o_kill",
+              "kind": "kill_creature",
+              "target": "capybara_juvenile",
+              "count": 5,
+              "text": {
+                "pt_br": "Derrote cinco capivaras jovens no cercado",
+                "en_us": "Defeat five young capybaras in the pen"
+              },
+              "region": "beginners-city",
+              "waypoint": {
+                "region": "beginners-city",
+                "at": {
+                  "territory": "beginners-capybara-pen"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Capivara demais come toda a grama do cercado. Pode me ajudar?",
+          "en_us": "Too many capybaras eat all the grass in the pen. Can you help me?"
+        },
+        "active": {
+          "pt_br": "Cinco bastam. Os novatos precisam de algumas para treinar.",
+          "en_us": "Five will do. The newcomers need a few left to practise on."
+        },
+        "ready": {
+          "pt_br": "O cercado agradece, e a grama também.",
+          "en_us": "The pen thanks you, and so does the grass."
+        },
+        "done": {
+          "pt_br": "Volte sempre que quiser ajudar os novatos.",
+          "en_us": "Come back whenever you want to help the newcomers."
+        }
+      },
+      "rewards": {
+        "coins": 20,
+        "trust": [
+          {
+            "npc": "resident-aruan",
+            "points": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": "side_aruan_teach_by_example",
+      "category": "trust",
+      "title": {
+        "pt_br": "Ensinar pelo Exemplo",
+        "en_us": "Teach by Example"
+      },
+      "summary": {
+        "pt_br": "Aruan confia em você o bastante para pedir uma demonstração aos novatos no cercado.",
+        "en_us": "Aruan trusts you enough to ask for a demonstration for the newcomers at the pen."
+      },
+      "giver": "resident-aruan",
+      "turn_in": "resident-aruan",
+      "region": "beginners-city",
+      "difficulty": "easy",
+      "risk": "safe",
+      "requires": [
+        "ch01_q10_road_to_explorer_city"
+      ],
+      "requires_trust": 25,
+      "abandonable": true,
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Demonstre a caça montada",
+            "en_us": "Demonstrate mounted hunting"
+          },
+          "objectives": [
+            {
+              "id": "o_pen",
+              "kind": "reach_location",
+              "target": "beginners-capybara-pen",
+              "count": 1,
+              "text": {
+                "pt_br": "Vá ao cercado das capivaras",
+                "en_us": "Go to the capybara pen"
+              },
+              "region": "beginners-city",
+              "waypoint": {
+                "region": "beginners-city",
+                "at": {
+                  "place": "beginners-capybara-pen"
+                }
+              }
+            },
+            {
+              "id": "o_bite",
+              "kind": "natural_attack",
+              "target": "*",
+              "count": 5,
+              "text": {
+                "pt_br": "Acerte cinco ataques naturais com a montaria",
+                "en_us": "Land five natural attacks with your mount"
+              },
+              "region": "beginners-city",
+              "waypoint": {
+                "region": "beginners-city",
+                "at": {
+                  "territory": "beginners-capybara-pen"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Os novatos olham para você agora. Mostre como se caça montado.",
+          "en_us": "The newcomers look up to you now. Show them how to hunt from the saddle."
+        },
+        "active": {
+          "pt_br": "Cinco ataques da montaria, bem à vista deles.",
+          "en_us": "Five mount attacks, right where they can see."
+        },
+        "ready": {
+          "pt_br": "Viu a cara deles? Você virou exemplo.",
+          "en_us": "Did you see their faces? You have become an example."
+        },
+        "done": {
+          "pt_br": "Um bom mestre também aprende ao ensinar.",
+          "en_us": "A good master also learns by teaching."
+        }
+      },
+      "rewards": {
+        "coins": 30,
+        "items": [
+          {
+            "item_id": "healing_herb",
+            "qty": 3
+          }
+        ],
+        "trust": [
+          {
+            "npc": "resident-aruan",
+            "points": 10
+          }
+        ]
+      }
+    },
+    {
+      "id": "side_lidia_strongbox",
+      "category": "trust",
+      "title": {
+        "pt_br": "O Cofre de Ferro",
+        "en_us": "The Iron Strongbox"
+      },
+      "summary": {
+        "pt_br": "Lídia quer reforçar o cofre do banco com lingotes de ferro e confia em você para trazê-los.",
+        "en_us": "Lídia wants to reinforce the bank vault with iron ingots and trusts you to bring them."
+      },
+      "giver": "resident-explorer-bank",
+      "turn_in": "resident-explorer-bank",
+      "region": "capital",
+      "difficulty": "normal",
+      "risk": "safe",
+      "requires": [
+        "ch05_q09_highlands"
+      ],
+      "requires_trust": 15,
+      "abandonable": true,
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Traga os lingotes",
+            "en_us": "Bring the ingots"
+          },
+          "objectives": [
+            {
+              "id": "o_ingots",
+              "kind": "deliver_item",
+              "target": "iron_ingot",
+              "count": 2,
+              "text": {
+                "pt_br": "Entregue dois lingotes de ferro a Lídia",
+                "en_us": "Hand two iron ingots to Lídia"
+              },
+              "waypoint": {
+                "region": "capital",
+                "at": {
+                  "npc": "resident-explorer-bank"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Um cofre é tão seguro quanto suas dobradiças. Preciso de ferro bom.",
+          "en_us": "A vault is only as safe as its hinges. I need good iron."
+        },
+        "active": {
+          "pt_br": "Minério da mina das Terras Altas, refinado na ferraria de Maíra.",
+          "en_us": "Ore from the Highlands mine, refined at Maíra's forge."
+        },
+        "ready": {
+          "pt_br": "Ferro de primeira. O banco fica mais seguro para todos.",
+          "en_us": "First-rate iron. The bank is safer for everyone."
+        },
+        "done": {
+          "pt_br": "Obrigada pela confiança. Ela é recíproca.",
+          "en_us": "Thank you for your trust. It goes both ways."
+        }
+      },
+      "rewards": {
+        "coins": 60,
+        "trust": [
+          {
+            "npc": "resident-explorer-bank",
+            "points": 10
+          }
+        ]
+      }
+    },
+    {
+      "id": "side_davi_hide_trade",
+      "category": "side",
+      "title": {
+        "pt_br": "Troca de Couros",
+        "en_us": "Hide Trading"
+      },
+      "summary": {
+        "pt_br": "Davi troca couros de capivara por couro de toxodonte. Aprenda a lucrar com a troca.",
+        "en_us": "Davi swaps capybara pelts for toxodon hide. Learn to profit from bartering."
+      },
+      "giver": "resident-resource-market",
+      "turn_in": "resident-resource-market",
+      "region": "capital",
+      "difficulty": "normal",
+      "risk": "safe",
+      "requires": [
+        "ch02_q02_resource_market"
+      ],
+      "abandonable": true,
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Troque e venda",
+            "en_us": "Barter and sell"
+          },
+          "objectives": [
+            {
+              "id": "o_barter",
+              "kind": "barter",
+              "target": "*",
+              "count": 2,
+              "text": {
+                "pt_br": "Faça duas trocas no Mercado de Recursos",
+                "en_us": "Make two barters at the Resource Market"
+              },
+              "region": "capital",
+              "waypoint": {
+                "region": "capital",
+                "at": {
+                  "npc": "resident-resource-market"
+                }
+              }
+            },
+            {
+              "id": "o_sell",
+              "kind": "sell_item",
+              "target": "toxodon_hide",
+              "count": 1,
+              "text": {
+                "pt_br": "Venda um couro de toxodonte",
+                "en_us": "Sell a toxodon hide"
+              },
+              "region": "capital",
+              "waypoint": {
+                "region": "capital",
+                "at": {
+                  "npc": "resident-resource-market"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Quem só vende perde dinheiro. Quem troca bem sempre ganha.",
+          "en_us": "Those who only sell lose money. Those who barter well always win."
+        },
+        "active": {
+          "pt_br": "Duas trocas e uma venda de couro de toxodonte. Compare os preços.",
+          "en_us": "Two barters and one toxodon hide sale. Compare the prices."
+        },
+        "ready": {
+          "pt_br": "Agora você pensa como comerciante.",
+          "en_us": "Now you think like a merchant."
+        },
+        "done": {
+          "pt_br": "Os preços mudam com o estoque. Fique de olho.",
+          "en_us": "Prices change with the stock. Keep watching."
+        }
+      },
+      "rewards": {
+        "coins": 45,
+        "trust": [
+          {
+            "npc": "resident-resource-market",
+            "points": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": "side_davi_feather_buyer",
+      "category": "regional",
+      "title": {
+        "pt_br": "Penas para o Mercado",
+        "en_us": "Feathers for the Market"
+      },
+      "summary": {
+        "pt_br": "Um cliente de Davi quer penas de ave do terror para flechas. Traga três da floresta.",
+        "en_us": "One of Davi's customers wants terror bird feathers for arrows. Bring three from the forest."
+      },
+      "giver": "resident-resource-market",
+      "turn_in": "resident-resource-market",
+      "region": "outer-forest",
+      "difficulty": "normal",
+      "recommended_level": 4,
+      "risk": "wild",
+      "requires": [
+        "ch03_q06_terror_bird_roost"
+      ],
+      "abandonable": true,
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Traga as penas",
+            "en_us": "Bring the feathers"
+          },
+          "objectives": [
+            {
+              "id": "o_feathers",
+              "kind": "deliver_item",
+              "target": "terror_bird_feather",
+              "count": 3,
+              "text": {
+                "pt_br": "Entregue três penas de ave do terror a Davi",
+                "en_us": "Hand three terror bird feathers to Davi"
+              },
+              "waypoint": {
+                "region": "outer-forest",
+                "at": {
+                  "territory": "terror-bird-roost"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Penas de ave do terror voam rápido daqui. Consegue três?",
+          "en_us": "Terror bird feathers sell fast here. Can you get three?"
+        },
+        "active": {
+          "pt_br": "As aves ficam na clareira a nordeste da floresta.",
+          "en_us": "The birds are at the clearing in the forest's north-east."
+        },
+        "ready": {
+          "pt_br": "Penas perfeitas. O cliente vai ficar feliz.",
+          "en_us": "Perfect feathers. The customer will be happy."
+        },
+        "done": {
+          "pt_br": "Se tiver mais, compro pelo preço do dia.",
+          "en_us": "If you have more, I buy at the day's price."
+        }
+      },
+      "rewards": {
+        "coins": 70,
+        "trust": [
+          {
+            "npc": "resident-resource-market",
+            "points": 10
+          }
+        ]
+      }
+    },
+    {
+      "id": "side_gael_longbow",
+      "category": "side",
+      "title": {
+        "pt_br": "O Arco Longo de Ipê",
+        "en_us": "The Ipê Longbow"
+      },
+      "summary": {
+        "pt_br": "Gael ensina a fabricar o arco longo de ipê, a arma de alcance favorita dos caçadores.",
+        "en_us": "Gael teaches you to craft the ipê longbow, the hunters' favourite ranged weapon."
+      },
+      "giver": "resident-weapon-workshop",
+      "turn_in": "resident-weapon-workshop",
+      "region": "capital",
+      "difficulty": "hard",
+      "risk": "safe",
+      "requires": [
+        "ch04_q04_weaponsmith"
+      ],
+      "abandonable": true,
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Fabrique o arco",
+            "en_us": "Craft the bow"
+          },
+          "objectives": [
+            {
+              "id": "o_craft",
+              "kind": "craft_item",
+              "target": "arco_longo_ipe",
+              "count": 1,
+              "text": {
+                "pt_br": "Fabrique um arco longo de ipê na oficina",
+                "en_us": "Craft an ipê longbow at the workshop"
+              },
+              "region": "capital",
+              "waypoint": {
+                "region": "capital",
+                "at": {
+                  "npc": "resident-weapon-workshop"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Madeira tratada, corda e penas. O arco longo atira mais longe que qualquer besta.",
+          "en_us": "Treated wood, rope and feathers. The longbow shoots farther than any crossbow."
+        },
+        "active": {
+          "pt_br": "Penas de ave do terror ou de terópode servem. Escolha a receita.",
+          "en_us": "Terror bird or theropod feathers both work. Pick the recipe."
+        },
+        "ready": {
+          "pt_br": "Que arco! Ele leva seu nome gravado.",
+          "en_us": "What a bow! It carries your name engraved."
+        },
+        "done": {
+          "pt_br": "Arco bom se cuida com corda nova.",
+          "en_us": "A good bow is kept with fresh string."
+        }
+      },
+      "rewards": {
+        "coins": 150,
+        "trust": [
+          {
+            "npc": "resident-weapon-workshop",
+            "points": 10
+          }
+        ]
+      }
+    },
+    {
+      "id": "side_gael_flintlock",
+      "category": "trust",
+      "title": {
+        "pt_br": "A Pistola de Sílex",
+        "en_us": "The Flintlock Pistol"
+      },
+      "summary": {
+        "pt_br": "Gael só ensina a pistola de sílex dupla a quem já provou ser de confiança.",
+        "en_us": "Gael only teaches the double flintlock pistol to those who have proven trustworthy."
+      },
+      "giver": "resident-weapon-workshop",
+      "turn_in": "resident-weapon-workshop",
+      "region": "capital",
+      "difficulty": "hard",
+      "risk": "safe",
+      "requires": [
+        "side_gael_longbow"
+      ],
+      "requires_trust": 25,
+      "abandonable": true,
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Fabrique a pistola",
+            "en_us": "Craft the pistol"
+          },
+          "objectives": [
+            {
+              "id": "o_craft",
+              "kind": "craft_item",
+              "target": "pistola_silex_dupla",
+              "count": 1,
+              "text": {
+                "pt_br": "Fabrique uma pistola de sílex dupla",
+                "en_us": "Craft a double flintlock pistol"
+              },
+              "region": "capital",
+              "waypoint": {
+                "region": "capital",
+                "at": {
+                  "npc": "resident-weapon-workshop"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Pólvora e sílex não são brinquedo. Mas em você eu confio.",
+          "en_us": "Powder and flint are no toys. But I trust you."
+        },
+        "active": {
+          "pt_br": "Sílex da pedreira da bacia, encaixes de metal da ferraria e couro tratado.",
+          "en_us": "Flint from the basin quarry, metal fittings from the forge and treated leather."
+        },
+        "ready": {
+          "pt_br": "Dois tiros antes de recarregar. Use com juízo.",
+          "en_us": "Two shots before reloading. Use them wisely."
+        },
+        "done": {
+          "pt_br": "Agora você sabe o segredo da oficina.",
+          "en_us": "Now you know the workshop's secret."
+        }
+      },
+      "rewards": {
+        "coins": 180,
+        "trust": [
+          {
+            "npc": "resident-weapon-workshop",
+            "points": 10
+          }
+        ]
+      }
+    },
+    {
+      "id": "side_maira_highland_iron",
+      "category": "side",
+      "title": {
+        "pt_br": "Ferro das Terras Altas",
+        "en_us": "Highland Iron"
+      },
+      "summary": {
+        "pt_br": "Maíra quer ensinar a trabalhar o metal. Refine lingotes e transforme um em encaixes.",
+        "en_us": "Maíra wants to teach metalwork. Refine ingots and turn one into fittings."
+      },
+      "giver": "resident-frontier-forge",
+      "turn_in": "resident-frontier-forge",
+      "region": "capital",
+      "difficulty": "normal",
+      "risk": "safe",
+      "requires": [
+        "ch05_q09_highlands"
+      ],
+      "abandonable": true,
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Trabalhe o metal",
+            "en_us": "Work the metal"
+          },
+          "objectives": [
+            {
+              "id": "o_ingot",
+              "kind": "refine_item",
+              "target": "iron_ingot",
+              "count": 2,
+              "text": {
+                "pt_br": "Refine dois lingotes de ferro",
+                "en_us": "Refine two iron ingots"
+              },
+              "region": "capital",
+              "waypoint": {
+                "region": "capital",
+                "at": {
+                  "npc": "resident-frontier-forge"
+                }
+              }
+            },
+            {
+              "id": "o_fit",
+              "kind": "refine_item",
+              "target": "metal_fittings",
+              "count": 1,
+              "text": {
+                "pt_br": "Produza encaixes de metal",
+                "en_us": "Produce metal fittings"
+              },
+              "region": "capital",
+              "waypoint": {
+                "region": "capital",
+                "at": {
+                  "npc": "resident-frontier-forge"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Madeira e osso você já domina. Agora, o metal.",
+          "en_us": "You have mastered wood and bone. Now, metal."
+        },
+        "active": {
+          "pt_br": "Minério de ferro vem da mina de Tobias. Três por lingote.",
+          "en_us": "Iron ore comes from Tobias's mine. Three per ingot."
+        },
+        "ready": {
+          "pt_br": "O ferro obedece a quem tem paciência.",
+          "en_us": "Iron obeys those who are patient."
+        },
+        "done": {
+          "pt_br": "Encaixes de metal são a alma das armas de pólvora.",
+          "en_us": "Metal fittings are the soul of black-powder weapons."
+        }
+      },
+      "rewards": {
+        "coins": 80,
+        "trust": [
+          {
+            "npc": "resident-frontier-forge",
+            "points": 10
+          }
+        ]
+      }
+    },
+    {
+      "id": "side_maira_reinforced_plates",
+      "category": "side",
+      "title": {
+        "pt_br": "Placas Reforçadas",
+        "en_us": "Reinforced Plates"
+      },
+      "summary": {
+        "pt_br": "Placas reforçadas sustentam as melhores armas e armaduras. Maíra pede duas.",
+        "en_us": "Reinforced plates hold up the finest weapons and armour. Maíra asks for two."
+      },
+      "giver": "resident-frontier-forge",
+      "turn_in": "resident-frontier-forge",
+      "region": "capital",
+      "difficulty": "normal",
+      "risk": "safe",
+      "requires": [
+        "ch04_q12_artisan_proof"
+      ],
+      "abandonable": true,
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Prense as placas",
+            "en_us": "Press the plates"
+          },
+          "objectives": [
+            {
+              "id": "o_plates",
+              "kind": "refine_item",
+              "target": "reinforced_bone_plate",
+              "count": 2,
+              "text": {
+                "pt_br": "Produza duas placas de osso reforçadas na ferraria",
+                "en_us": "Produce two reinforced bone plates at the forge"
+              },
+              "region": "capital",
+              "waypoint": {
+                "region": "capital",
+                "at": {
+                  "npc": "resident-frontier-forge"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Osteodermo, casco ou dente de predador: tudo vira placa reforçada.",
+          "en_us": "Osteoderm, shell or predator tooth: all of it becomes reinforced plate."
+        },
+        "active": {
+          "pt_br": "Escolha a receita que combina com o que você caçou.",
+          "en_us": "Pick the recipe that matches what you hunted."
+        },
+        "ready": {
+          "pt_br": "Duas placas firmes como rocha.",
+          "en_us": "Two plates firm as rock."
+        },
+        "done": {
+          "pt_br": "Gael e Ubiratã vão disputar essas placas.",
+          "en_us": "Gael and Ubiratã will fight over these plates."
+        }
+      },
+      "rewards": {
+        "coins": 85,
+        "trust": [
+          {
+            "npc": "resident-frontier-forge",
+            "points": 10
+          }
+        ]
+      }
+    },
+    {
+      "id": "side_nilo_wounded_mount",
+      "category": "side",
+      "title": {
+        "pt_br": "Montaria Ferida",
+        "en_us": "A Wounded Mount"
+      },
+      "summary": {
+        "pt_br": "Toda montaria cai um dia. Nilo ensina a recuperá-la no estábulo e a tratar as feridas.",
+        "en_us": "Every mount falls one day. Nilo teaches you to recover it at the stable and tend its wounds."
+      },
+      "giver": "resident-mount-stable",
+      "turn_in": "resident-mount-stable",
+      "region": "capital",
+      "difficulty": "normal",
+      "risk": "safe",
+      "requires": [
+        "ch02_q05_mount_stable"
+      ],
+      "abandonable": true,
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Cuide da montaria",
+            "en_us": "Care for your mount"
+          },
+          "objectives": [
+            {
+              "id": "o_recover",
+              "kind": "recover_mount",
+              "target": "*",
+              "count": 1,
+              "text": {
+                "pt_br": "Recupere uma montaria na Casa da Montaria",
+                "en_us": "Recover a mount at the Mount House"
+              },
+              "region": "capital",
+              "waypoint": {
+                "region": "capital",
+                "at": {
+                  "npc": "resident-mount-stable"
+                }
+              }
+            },
+            {
+              "id": "o_balm",
+              "kind": "use_consumable",
+              "target": "mount_healing_balm",
+              "count": 1,
+              "text": {
+                "pt_br": "Use um bálsamo de montaria",
+                "en_us": "Use a mount balm"
+              },
+              "waypoint": {
+                "region": "capital",
+                "at": {
+                  "npc": "resident-mount-stable"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Montaria caída não é montaria perdida. Traga-a para cá.",
+          "en_us": "A fallen mount is not a lost mount. Bring it here."
+        },
+        "active": {
+          "pt_br": "Recupere a montaria aqui e trate as feridas com bálsamo.",
+          "en_us": "Recover your mount here and treat its wounds with balm."
+        },
+        "ready": {
+          "pt_br": "Pronto, inteira de novo.",
+          "en_us": "There, whole again."
+        },
+        "done": {
+          "pt_br": "Bálsamo na bolsa, sempre.",
+          "en_us": "Balm in your bag, always."
+        }
+      },
+      "rewards": {
+        "coins": 50,
+        "trust": [
+          {
+            "npc": "resident-mount-stable",
+            "points": 10
+          }
+        ]
+      }
+    },
+    {
+      "id": "side_nilo_ancestral_bond",
+      "category": "legendary",
+      "title": {
+        "pt_br": "O Laço Ancestral",
+        "en_us": "The Ancestral Bond"
+      },
+      "summary": {
+        "pt_br": "Nilo acredita que o laço com uma montaria pode despertar sua forma ancestral.",
+        "en_us": "Nilo believes the bond with a mount can awaken its ancestral form."
+      },
+      "giver": "resident-mount-stable",
+      "turn_in": "resident-mount-stable",
+      "region": "capital",
+      "difficulty": "hard",
+      "risk": "safe",
+      "requires": [
+        "ch02_q05_mount_stable"
+      ],
+      "availability": "prepared",
+      "abandonable": true,
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Desperte a forma ancestral",
+            "en_us": "Awaken the ancestral form"
+          },
+          "objectives": [
+            {
+              "id": "o_evolve",
+              "kind": "evolve_mount",
+              "target": "*",
+              "count": 1,
+              "text": {
+                "pt_br": "Faça sua montaria evoluir",
+                "en_us": "Evolve your mount"
+              },
+              "waypoint": {
+                "region": "capital",
+                "at": {
+                  "npc": "resident-mount-stable"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Há montarias que mudam quando confiam de verdade no cavaleiro.",
+          "en_us": "Some mounts change when they truly trust their rider."
+        },
+        "active": {
+          "pt_br": "Lute ao lado dela e cuide dela. O resto vem com o tempo.",
+          "en_us": "Fight beside it and care for it. The rest comes with time."
+        },
+        "ready": {
+          "pt_br": "Você viu? Ela despertou.",
+          "en_us": "Did you see? It has awakened."
+        },
+        "done": {
+          "pt_br": "Esse laço é para a vida toda.",
+          "en_us": "That bond lasts a lifetime."
+        }
+      },
+      "rewards": {
+        "coins": 100,
+        "trust": [
+          {
+            "npc": "resident-mount-stable",
+            "points": 10
+          }
+        ]
+      }
+    },
+    {
+      "id": "side_iraci_saddle",
+      "category": "side",
+      "title": {
+        "pt_br": "Sela de Raptor",
+        "en_us": "A Raptor Saddle"
+      },
+      "summary": {
+        "pt_br": "Iraci, a artesã de selas, ensina a fazer uma sela de raptor do começo ao fim.",
+        "en_us": "Iraci the saddler teaches you to make a raptor saddle from start to finish."
+      },
+      "giver": "resident-mount-artisan",
+      "turn_in": "resident-mount-artisan",
+      "region": "capital",
+      "difficulty": "normal",
+      "risk": "safe",
+      "requires": [
+        "ch04_q02_first_refine"
+      ],
+      "abandonable": true,
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Faça a sela",
+            "en_us": "Make the saddle"
+          },
+          "objectives": [
+            {
+              "id": "o_craft",
+              "kind": "craft_item",
+              "target": "raptor_saddle",
+              "count": 1,
+              "text": {
+                "pt_br": "Fabrique uma sela de raptor no Artesão de Montarias",
+                "en_us": "Craft a raptor saddle at the Mount Artisan"
+              },
+              "region": "capital",
+              "waypoint": {
+                "region": "capital",
+                "at": {
+                  "npc": "resident-mount-artisan"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Uma boa sela é metade da velocidade de um raptor.",
+          "en_us": "A good saddle is half a raptor's speed."
+        },
+        "active": {
+          "pt_br": "Couro tratado, corda e madeira tratada, dois de cada.",
+          "en_us": "Treated leather, rope and treated wood, two of each."
+        },
+        "ready": {
+          "pt_br": "Costura firme e couro macio. Ficou ótima.",
+          "en_us": "Firm stitching and soft leather. It turned out great."
+        },
+        "done": {
+          "pt_br": "O Criatório de Tainá sempre precisa de selas.",
+          "en_us": "Tainá's ranch always needs saddles."
+        }
+      },
+      "rewards": {
+        "coins": 90,
+        "trust": [
+          {
+            "npc": "resident-mount-artisan",
+            "points": 10
+          }
+        ]
+      }
+    },
+    {
+      "id": "side_iraci_bone_barding",
+      "category": "trust",
+      "title": {
+        "pt_br": "Barda de Osso",
+        "en_us": "Bone Barding"
+      },
+      "summary": {
+        "pt_br": "Iraci confia em você para fabricar uma barda de osso, a armadura corporal do raptor.",
+        "en_us": "Iraci trusts you to craft bone barding, the raptor's body armour."
+      },
+      "giver": "resident-mount-artisan",
+      "turn_in": "resident-mount-artisan",
+      "region": "capital",
+      "difficulty": "hard",
+      "risk": "safe",
+      "requires": [
+        "side_iraci_saddle"
+      ],
+      "requires_trust": 10,
+      "abandonable": true,
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Fabrique a barda",
+            "en_us": "Craft the barding"
+          },
+          "objectives": [
+            {
+              "id": "o_craft",
+              "kind": "craft_item",
+              "target": "raptor_bone_barding",
+              "count": 1,
+              "text": {
+                "pt_br": "Fabrique uma barda de osso para raptor",
+                "en_us": "Craft raptor bone barding"
+              },
+              "region": "capital",
+              "waypoint": {
+                "region": "capital",
+                "at": {
+                  "npc": "resident-mount-artisan"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "A barda protege o raptor, mas pesa. Precisa de mão experiente.",
+          "en_us": "Barding protects the raptor, but it is heavy. It takes an experienced hand."
+        },
+        "active": {
+          "pt_br": "Couro reforçado, placas reforçadas e corda.",
+          "en_us": "Reinforced leather, reinforced plates and rope."
+        },
+        "ready": {
+          "pt_br": "Uma barda digna de um raptor de guerra.",
+          "en_us": "Barding worthy of a war raptor."
+        },
+        "done": {
+          "pt_br": "Lembre-se: armadura pesada deixa a montaria mais lenta.",
+          "en_us": "Remember: heavy armour slows your mount down."
+        }
+      },
+      "rewards": {
+        "coins": 180,
+        "trust": [
+          {
+            "npc": "resident-mount-artisan",
+            "points": 10
+          }
+        ]
+      }
+    },
+    {
+      "id": "side_joana_city_gates",
+      "category": "regional",
+      "title": {
+        "pt_br": "Os Portões da Cidade",
+        "en_us": "The City Gates"
+      },
+      "summary": {
+        "pt_br": "Joana quer que todo explorador saiba onde ficam as quatro saídas da cidade.",
+        "en_us": "Joana wants every explorer to know where the city's four exits are."
+      },
+      "giver": "resident-explorer-lodge",
+      "turn_in": "resident-explorer-lodge",
+      "region": "capital",
+      "difficulty": "easy",
+      "risk": "safe",
+      "requires": [
+        "ch02_q07_cartographer"
+      ],
+      "abandonable": true,
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Visite os portões",
+            "en_us": "Visit the gates"
+          },
+          "objectives": [
+            {
+              "id": "o_road",
+              "kind": "reach_location",
+              "target": "beginners-road",
+              "count": 1,
+              "text": {
+                "pt_br": "Chegue à Estrada dos Iniciantes, a oeste",
+                "en_us": "Reach the Beginners' Road to the west"
+              },
+              "region": "capital",
+              "waypoint": {
+                "region": "capital",
+                "at": {
+                  "place": "beginners-road"
+                }
+              }
+            },
+            {
+              "id": "o_forest",
+              "kind": "reach_location",
+              "target": "forest-gate",
+              "count": 1,
+              "text": {
+                "pt_br": "Chegue ao Portão da Floresta, a leste",
+                "en_us": "Reach the Forest Gate to the east"
+              },
+              "region": "capital",
+              "waypoint": {
+                "region": "capital",
+                "at": {
+                  "place": "forest-gate"
+                }
+              }
+            },
+            {
+              "id": "o_sand",
+              "kind": "reach_location",
+              "target": "sand-desert-gate",
+              "count": 1,
+              "text": {
+                "pt_br": "Chegue ao Portal do Deserto de Areia",
+                "en_us": "Reach the Sunscorch Dunes portal"
+              },
+              "region": "capital",
+              "waypoint": {
+                "region": "capital",
+                "at": {
+                  "place": "sand-desert-gate"
+                }
+              }
+            },
+            {
+              "id": "o_frozen",
+              "kind": "reach_location",
+              "target": "frozen-desert-gate",
+              "count": 1,
+              "text": {
+                "pt_br": "Chegue ao Portal do Deserto Congelado",
+                "en_us": "Reach the Frostbite Wastes portal"
+              },
+              "region": "capital",
+              "waypoint": {
+                "region": "capital",
+                "at": {
+                  "place": "frozen-desert-gate"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Quatro saídas, quatro mundos. Conheça todas antes de escolher uma.",
+          "en_us": "Four exits, four worlds. Know them all before you choose one."
+        },
+        "active": {
+          "pt_br": "A estrada fica a oeste; os três portais, a leste.",
+          "en_us": "The road is to the west; the three portals are to the east."
+        },
+        "ready": {
+          "pt_br": "Agora você não se perde nem de olhos fechados.",
+          "en_us": "Now you could not get lost even with your eyes shut."
+        },
+        "done": {
+          "pt_br": "Os portais dos desertos levam a lugares perigosos. Vá preparado.",
+          "en_us": "The desert portals lead to dangerous places. Go prepared."
+        }
+      },
+      "rewards": {
+        "coins": 30,
+        "trust": [
+          {
+            "npc": "resident-explorer-lodge",
+            "points": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": "side_zelia_fence_timber",
+      "category": "side",
+      "title": {
+        "pt_br": "Madeira para as Cercas",
+        "en_us": "Timber for the Fences"
+      },
+      "summary": {
+        "pt_br": "A fazenda de Zélia está crescendo. Atenda duas encomendas para manter tudo de pé.",
+        "en_us": "Zélia's farm is growing. Fill two supply orders to keep everything standing."
+      },
+      "giver": "resident-resource-farm",
+      "turn_in": "resident-resource-farm",
+      "region": "capital",
+      "difficulty": "normal",
+      "risk": "safe",
+      "requires": [
+        "ch04_q10_farm_order"
+      ],
+      "abandonable": true,
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Abasteça a fazenda",
+            "en_us": "Supply the farm"
+          },
+          "objectives": [
+            {
+              "id": "o_orders",
+              "kind": "supply_order",
+              "target": "farm_steward",
+              "count": 2,
+              "text": {
+                "pt_br": "Atenda duas encomendas da Fazenda de Recursos",
+                "en_us": "Fill two Resource Farm supply orders"
+              },
+              "region": "capital",
+              "waypoint": {
+                "region": "capital",
+                "at": {
+                  "npc": "resident-resource-farm"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Mais horta, mais cerca. Mais cerca, mais madeira.",
+          "en_us": "More garden, more fence. More fence, more timber."
+        },
+        "active": {
+          "pt_br": "Duas encomendas, qualquer uma delas.",
+          "en_us": "Two orders, any of them."
+        },
+        "ready": {
+          "pt_br": "A fazenda está bonita, não está?",
+          "en_us": "The farm looks lovely, doesn't it?"
+        },
+        "done": {
+          "pt_br": "Pegue umas ervas na saída. Crescem bem aqui.",
+          "en_us": "Take some herbs on the way out. They grow well here."
+        }
+      },
+      "rewards": {
+        "coins": 60,
+        "items": [
+          {
+            "item_id": "healing_herb",
+            "qty": 2
+          }
+        ],
+        "trust": [
+          {
+            "npc": "resident-resource-farm",
+            "points": 10
+          }
+        ]
+      }
+    },
+    {
+      "id": "side_zelia_garden_grazers",
+      "category": "side",
+      "title": {
+        "pt_br": "Pastores Indesejados",
+        "en_us": "Unwelcome Grazers"
+      },
+      "summary": {
+        "pt_br": "Gasparinissauros invadiram as plantações a leste da cidade. Zélia quer a horta de volta.",
+        "en_us": "Gasparinisaurs have invaded the plantations east of the city. Zélia wants her garden back."
+      },
+      "giver": "resident-resource-farm",
+      "turn_in": "resident-resource-farm",
+      "region": "capital",
+      "difficulty": "easy",
+      "risk": "safe",
+      "requires": [
+        "ch02_q02_resource_market"
+      ],
+      "abandonable": true,
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Proteja as plantações",
+            "en_us": "Protect the plantations"
+          },
+          "objectives": [
+            {
+              "id": "o_gaspa",
+              "kind": "kill_creature",
+              "target": "gasparinisaura",
+              "count": 4,
+              "text": {
+                "pt_br": "Derrote quatro gasparinissauros nas plantações",
+                "en_us": "Defeat four gasparinisaurs in the plantations"
+              },
+              "region": "capital",
+              "waypoint": {
+                "region": "capital",
+                "at": {
+                  "territory": "city-plantation-grazers"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Eles comem a horta inteira numa tarde!",
+          "en_us": "They eat the whole garden in an afternoon!"
+        },
+        "active": {
+          "pt_br": "As plantações ficam a leste. A cidade é segura, só os bichos é que não sabem.",
+          "en_us": "The plantations are to the east. The city is safe; only the beasts do not know it."
+        },
+        "ready": {
+          "pt_br": "A horta respira de novo. Obrigada.",
+          "en_us": "The garden can breathe again. Thank you."
+        },
+        "done": {
+          "pt_br": "Eles voltam todo ano. Faz parte.",
+          "en_us": "They come back every year. It is part of life."
+        }
+      },
+      "rewards": {
+        "coins": 30,
+        "trust": [
+          {
+            "npc": "resident-resource-farm",
+            "points": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": "side_rui_marksman",
+      "category": "side",
+      "title": {
+        "pt_br": "Treino de Pontaria",
+        "en_us": "Marksman Drill"
+      },
+      "summary": {
+        "pt_br": "Rui, o instrutor, acredita que pontaria só vem com repetição. Trinta disparos, sem desculpas.",
+        "en_us": "Rui the drill instructor believes aim only comes with repetition. Thirty shots, no excuses."
+      },
+      "giver": "resident-training-ground",
+      "turn_in": "resident-training-ground",
+      "region": "capital",
+      "difficulty": "easy",
+      "risk": "safe",
+      "requires": [
+        "ch02_q09_tavern"
+      ],
+      "abandonable": true,
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Pratique",
+            "en_us": "Practise"
+          },
+          "objectives": [
+            {
+              "id": "o_shots",
+              "kind": "use_weapon",
+              "target": "*",
+              "count": 30,
+              "text": {
+                "pt_br": "Use sua arma trinta vezes",
+                "en_us": "Use your weapon thirty times"
+              },
+              "waypoint": {
+                "region": "capital",
+                "at": {
+                  "npc": "resident-training-ground"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Trinta disparos. Depois a gente conversa.",
+          "en_us": "Thirty shots. Then we talk."
+        },
+        "active": {
+          "pt_br": "Em qualquer lugar, contra qualquer alvo. Só não pare.",
+          "en_us": "Anywhere, at any target. Just do not stop."
+        },
+        "ready": {
+          "pt_br": "Melhorou. Muito.",
+          "en_us": "Better. Much better."
+        },
+        "done": {
+          "pt_br": "Volte quando quiser mais treino.",
+          "en_us": "Come back whenever you want more drills."
+        }
+      },
+      "rewards": {
+        "coins": 35,
+        "trust": [
+          {
+            "npc": "resident-training-ground",
+            "points": 10
+          }
+        ]
+      }
+    },
+    {
+      "id": "side_rui_scuttler_drill",
+      "category": "side",
+      "title": {
+        "pt_br": "Exercício com Jakapils",
+        "en_us": "Jakapil Drill"
+      },
+      "summary": {
+        "pt_br": "Os jakapils do pomar oeste são couraçados. Rui usa eles para ensinar a mirar nos pontos fracos.",
+        "en_us": "The jakapils of the west orchard are armoured. Rui uses them to teach aiming at weak spots."
+      },
+      "giver": "resident-training-ground",
+      "turn_in": "resident-training-ground",
+      "region": "capital",
+      "difficulty": "easy",
+      "risk": "safe",
+      "requires": [
+        "side_rui_marksman"
+      ],
+      "abandonable": true,
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Ache os pontos fracos",
+            "en_us": "Find the weak spots"
+          },
+          "objectives": [
+            {
+              "id": "o_jaka",
+              "kind": "kill_creature",
+              "target": "jakapil",
+              "count": 4,
+              "text": {
+                "pt_br": "Derrote quatro jakapils nos Jardins do Oeste",
+                "en_us": "Defeat four jakapils in the West Gardens"
+              },
+              "region": "capital",
+              "waypoint": {
+                "region": "capital",
+                "at": {
+                  "territory": "city-west-scuttlers"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Couraça não protege tudo. Mostre que você sabe onde mirar.",
+          "en_us": "Armour does not cover everything. Show me you know where to aim."
+        },
+        "active": {
+          "pt_br": "Os jakapils ficam nos jardins a oeste. Pernas e pescoço.",
+          "en_us": "The jakapils are in the gardens to the west. Legs and neck."
+        },
+        "ready": {
+          "pt_br": "Precisão de caçador. Gostei.",
+          "en_us": "A hunter's precision. I like it."
+        },
+        "done": {
+          "pt_br": "Isso vai valer muito contra os grandes.",
+          "en_us": "That will count for a lot against the big ones."
+        }
+      },
+      "rewards": {
+        "coins": 35,
+        "trust": [
+          {
+            "npc": "resident-training-ground",
+            "points": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": "side_luzia_fossil_donation",
+      "category": "side",
+      "title": {
+        "pt_br": "Um Fóssil para o Museu",
+        "en_us": "A Fossil for the Museum"
+      },
+      "summary": {
+        "pt_br": "Luzia procura fósseis raros para a coleção. Às vezes eles aparecem no espólio dos grandes animais.",
+        "en_us": "Luzia seeks rare fossils for the collection. They sometimes turn up in the spoils of large beasts."
+      },
+      "giver": "resident-ancestral-museum",
+      "turn_in": "resident-ancestral-museum",
+      "region": "capital",
+      "difficulty": "hard",
+      "recommended_level": 4,
+      "risk": "wild",
+      "requires": [
+        "ch02_q08_museum"
+      ],
+      "abandonable": true,
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Doe um fóssil",
+            "en_us": "Donate a fossil"
+          },
+          "objectives": [
+            {
+              "id": "o_fossil",
+              "kind": "deliver_item",
+              "target": "rare_fossil",
+              "count": 1,
+              "text": {
+                "pt_br": "Entregue um fóssil raro a Luzia",
+                "en_us": "Hand a rare fossil to Luzia"
+              },
+              "waypoint": {
+                "region": "outer-forest",
+                "at": {
+                  "territory": "toxodon-wallow"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Cada fóssil é uma página da história. Encontre um para mim.",
+          "en_us": "Every fossil is a page of history. Find one for me."
+        },
+        "active": {
+          "pt_br": "Toxodontes e alfas às vezes deixam fósseis. Ou procure no mercado.",
+          "en_us": "Toxodons and alphas sometimes leave fossils. Or look at the market."
+        },
+        "ready": {
+          "pt_br": "Que achado! Vai para a vitrine principal.",
+          "en_us": "What a find! It goes into the main display."
+        },
+        "done": {
+          "pt_br": "Seu nome vai na plaqueta.",
+          "en_us": "Your name goes on the plaque."
+        }
+      },
+      "rewards": {
+        "coins": 150,
+        "trust": [
+          {
+            "npc": "resident-ancestral-museum",
+            "points": 10
+          }
+        ]
+      }
+    },
+    {
+      "id": "side_luzia_alpha_trophies",
+      "category": "trust",
+      "title": {
+        "pt_br": "Troféus dos Alfas",
+        "en_us": "Alpha Trophies"
+      },
+      "summary": {
+        "pt_br": "Luzia confia em você para buscar troféus de alfas das zonas vermelhas: um dente e uma garra.",
+        "en_us": "Luzia trusts you to fetch alpha trophies from the red zones: a tooth and a claw."
+      },
+      "giver": "resident-ancestral-museum",
+      "turn_in": "resident-ancestral-museum",
+      "region": "capital",
+      "difficulty": "elite",
+      "recommended_level": 10,
+      "risk": "lawless",
+      "requires": [
+        "ch05_q11_fossil_watch"
+      ],
+      "requires_trust": 25,
+      "abandonable": true,
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Traga os troféus",
+            "en_us": "Bring the trophies"
+          },
+          "objectives": [
+            {
+              "id": "o_tooth",
+              "kind": "deliver_item",
+              "target": "oxbow_alpha_tooth",
+              "count": 1,
+              "text": {
+                "pt_br": "Entregue um dente de alfa da lagoa",
+                "en_us": "Hand over an oxbow alpha tooth"
+              },
+              "waypoint": {
+                "region": "river-basin",
+                "at": {
+                  "territory": "irritator-oxbow"
+                }
+              }
+            },
+            {
+              "id": "o_claw",
+              "kind": "deliver_item",
+              "target": "highland_alpha_claw",
+              "count": 1,
+              "text": {
+                "pt_br": "Entregue uma garra de alfa das Terras Altas",
+                "en_us": "Hand over a highland alpha claw"
+              },
+              "waypoint": {
+                "region": "ancient-highlands",
+                "at": {
+                  "territory": "megatherium-glade"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "O irritator alfa e o megatério alfa vivem em zonas sem lei. Só peço a quem confio.",
+          "en_us": "The alpha irritator and the alpha megatherium live in lawless zones. I only ask those I trust."
+        },
+        "active": {
+          "pt_br": "Um dente da lagoa dos jacarés e uma garra da clareira do megatério.",
+          "en_us": "A tooth from the caiman oxbow and a claw from the megatherium glade."
+        },
+        "ready": {
+          "pt_br": "Troféus magníficos. A sala dos alfas está pronta.",
+          "en_us": "Magnificent trophies. The alpha hall is ready."
+        },
+        "done": {
+          "pt_br": "Ninguém trouxe isso antes de você.",
+          "en_us": "Nobody brought these before you."
+        }
+      },
+      "rewards": {
+        "coins": 350,
+        "trust": [
+          {
+            "npc": "resident-ancestral-museum",
+            "points": 10
+          }
+        ]
+      }
+    },
+    {
+      "id": "side_tadeu_tavern_tales",
+      "category": "side",
+      "title": {
+        "pt_br": "Notícias da Taverna",
+        "en_us": "Tavern News"
+      },
+      "summary": {
+        "pt_br": "Tadeu sabe de tudo antes de todos. Leve as novidades a Joana, Raul e Sol.",
+        "en_us": "Tadeu hears everything before anyone else. Carry the news to Joana, Raul and Sol."
+      },
+      "giver": "resident-explorer-tavern",
+      "turn_in": "resident-explorer-tavern",
+      "region": "capital",
+      "difficulty": "easy",
+      "risk": "safe",
+      "requires": [
+        "ch02_q09_tavern"
+      ],
+      "abandonable": true,
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Espalhe as notícias",
+            "en_us": "Spread the news"
+          },
+          "objectives": [
+            {
+              "id": "o_joana",
+              "kind": "interact_with_npc",
+              "target": "resident-explorer-lodge",
+              "count": 1,
+              "text": {
+                "pt_br": "Leve as notícias a Joana",
+                "en_us": "Bring the news to Joana"
+              },
+              "waypoint": {
+                "region": "capital",
+                "at": {
+                  "npc": "resident-explorer-lodge"
+                }
+              }
+            },
+            {
+              "id": "o_raul",
+              "kind": "interact_with_npc",
+              "target": "resident-clan-hall",
+              "count": 1,
+              "text": {
+                "pt_br": "Leve as notícias a Raul",
+                "en_us": "Bring the news to Raul"
+              },
+              "waypoint": {
+                "region": "capital",
+                "at": {
+                  "npc": "resident-clan-hall"
+                }
+              }
+            },
+            {
+              "id": "o_sol",
+              "kind": "interact_with_npc",
+              "target": "resident-world-event-center",
+              "count": 1,
+              "text": {
+                "pt_br": "Leve as notícias a Sol",
+                "en_us": "Bring the news to Sol"
+              },
+              "waypoint": {
+                "region": "capital",
+                "at": {
+                  "npc": "resident-world-event-center"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Chegaram notícias da fronteira e eu não posso largar o balcão. Me ajuda?",
+          "en_us": "News has come in from the frontier and I cannot leave the counter. Will you help?"
+        },
+        "active": {
+          "pt_br": "Joana, Raul e Sol. Cada um vai querer a sua parte da história.",
+          "en_us": "Joana, Raul and Sol. Each will want their part of the story."
+        },
+        "ready": {
+          "pt_br": "Notícia entregue é favor devolvido. Sente-se, a próxima é por minha conta.",
+          "en_us": "News delivered is a favour returned. Sit down, the next one is on me."
+        },
+        "done": {
+          "pt_br": "Volte para ouvir mais histórias.",
+          "en_us": "Come back to hear more stories."
+        }
+      },
+      "rewards": {
+        "coins": 25,
+        "trust": [
+          {
+            "npc": "resident-explorer-tavern",
+            "points": 5
+          },
+          {
+            "npc": "resident-world-event-center",
+            "points": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": "side_tadeu_hunters_supper",
+      "category": "side",
+      "title": {
+        "pt_br": "A Ceia dos Caçadores",
+        "en_us": "The Hunters' Supper"
+      },
+      "summary": {
+        "pt_br": "Tadeu prepara uma ceia para os caçadores e precisa de couro para as mesas e bancos.",
+        "en_us": "Tadeu is preparing a supper for the hunters and needs hide for the tables and benches."
+      },
+      "giver": "resident-explorer-tavern",
+      "turn_in": "resident-explorer-tavern",
+      "region": "capital",
+      "difficulty": "normal",
+      "recommended_level": 3,
+      "risk": "wild",
+      "requires": [
+        "ch03_q04_conifer_vale"
+      ],
+      "abandonable": true,
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Traga o couro",
+            "en_us": "Bring the hide"
+          },
+          "objectives": [
+            {
+              "id": "o_hide",
+              "kind": "deliver_item",
+              "target": "dinosaur_hide",
+              "count": 3,
+              "text": {
+                "pt_br": "Entregue três couros de dinossauro a Tadeu",
+                "en_us": "Hand three dinosaur hides to Tadeu"
+              },
+              "waypoint": {
+                "region": "outer-forest",
+                "at": {
+                  "territory": "conifer-vale"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Bancos de couro duram uma vida. Os velhos estão em frangalhos.",
+          "en_us": "Leather benches last a lifetime. The old ones are in tatters."
+        },
+        "active": {
+          "pt_br": "Mussauros e gasparinissauros dão bom couro.",
+          "en_us": "Mussaurs and gasparinisaurs give good hide."
+        },
+        "ready": {
+          "pt_br": "Agora sim, a ceia vai ter onde sentar.",
+          "en_us": "Now the supper will have somewhere to sit."
+        },
+        "done": {
+          "pt_br": "Você está convidado, é claro.",
+          "en_us": "You are invited, of course."
+        }
+      },
+      "rewards": {
+        "coins": 60,
+        "trust": [
+          {
+            "npc": "resident-explorer-tavern",
+            "points": 10
+          }
+        ]
+      }
+    },
+    {
+      "id": "side_alda_herb_restock",
+      "category": "side",
+      "title": {
+        "pt_br": "Reposição de Ervas",
+        "en_us": "Herb Restock"
+      },
+      "summary": {
+        "pt_br": "As prateleiras da Botica estão vazias. Alda pede quatro ervas curativas.",
+        "en_us": "The Apothecary's shelves are empty. Alda asks for four healing herbs."
+      },
+      "giver": "resident-frontier-apothecary",
+      "turn_in": "resident-frontier-apothecary",
+      "region": "capital",
+      "difficulty": "normal",
+      "risk": "safe",
+      "requires": [
+        "ch02_q04_apothecary"
+      ],
+      "abandonable": true,
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Reponha as ervas",
+            "en_us": "Restock the herbs"
+          },
+          "objectives": [
+            {
+              "id": "o_herbs",
+              "kind": "deliver_item",
+              "target": "healing_herb",
+              "count": 4,
+              "text": {
+                "pt_br": "Entregue quatro ervas curativas a Alda",
+                "en_us": "Hand four healing herbs to Alda"
+              },
+              "waypoint": {
+                "region": "capital",
+                "at": {
+                  "npc": "resident-resource-farm"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Muitos feridos voltando da floresta e pouca erva no estoque.",
+          "en_us": "Many wounded coming back from the forest and few herbs in stock."
+        },
+        "active": {
+          "pt_br": "A fazenda de Zélia vende ervas, e capivaras às vezes deixam algumas.",
+          "en_us": "Zélia's farm sells herbs, and capybaras sometimes leave some behind."
+        },
+        "ready": {
+          "pt_br": "Prateleira cheia, coração tranquilo.",
+          "en_us": "Full shelves, easy mind."
+        },
+        "done": {
+          "pt_br": "Obrigada. Os feridos agradecem.",
+          "en_us": "Thank you. The wounded thank you."
+        }
+      },
+      "rewards": {
+        "coins": 50,
+        "trust": [
+          {
+            "npc": "resident-frontier-apothecary",
+            "points": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": "side_alda_restorative",
+      "category": "trust",
+      "title": {
+        "pt_br": "O Tônico Restaurador",
+        "en_us": "The Restorative Tonic"
+      },
+      "summary": {
+        "pt_br": "Alda confia a você a receita do tônico restaurador de montaria, o remédio mais forte da Botica.",
+        "en_us": "Alda entrusts you with the mount restorative tonic recipe, the Apothecary's strongest remedy."
+      },
+      "giver": "resident-frontier-apothecary",
+      "turn_in": "resident-frontier-apothecary",
+      "region": "capital",
+      "difficulty": "normal",
+      "risk": "safe",
+      "requires": [
+        "ch04_q06_apothecary_brew"
+      ],
+      "requires_trust": 25,
+      "abandonable": true,
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Prepare o tônico",
+            "en_us": "Brew the tonic"
+          },
+          "objectives": [
+            {
+              "id": "o_tonic",
+              "kind": "craft_item",
+              "target": "mount_restorative_tonic",
+              "count": 1,
+              "text": {
+                "pt_br": "Prepare um tônico restaurador de montaria",
+                "en_us": "Brew a mount restorative tonic"
+              },
+              "region": "capital",
+              "waypoint": {
+                "region": "capital",
+                "at": {
+                  "npc": "resident-frontier-apothecary"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Esta receita não sai daqui. Mas você mereceu.",
+          "en_us": "This recipe does not leave this room. But you have earned it."
+        },
+        "active": {
+          "pt_br": "Dois bálsamos e duas ervas. Mexa devagar.",
+          "en_us": "Two balms and two herbs. Stir slowly."
+        },
+        "ready": {
+          "pt_br": "Perfeito. Esse tônico levanta até montaria desacordada.",
+          "en_us": "Perfect. This tonic gets even an unconscious mount back up."
+        },
+        "done": {
+          "pt_br": "Guarde para os dias difíceis.",
+          "en_us": "Save it for the hard days."
+        }
+      },
+      "rewards": {
+        "coins": 90,
+        "trust": [
+          {
+            "npc": "resident-frontier-apothecary",
+            "points": 10
+          }
+        ]
+      }
+    },
+    {
+      "id": "side_ines_toxodon_hides",
+      "category": "side",
+      "title": {
+        "pt_br": "Couros de Toxodonte",
+        "en_us": "Toxodon Hides"
+      },
+      "summary": {
+        "pt_br": "Inês recebeu uma grande encomenda de couro reforçado e precisa de couros de toxodonte.",
+        "en_us": "Inês received a large order for reinforced leather and needs toxodon hides."
+      },
+      "giver": "resident-frontier-tannery",
+      "turn_in": "resident-frontier-tannery",
+      "region": "capital",
+      "difficulty": "normal",
+      "recommended_level": 3,
+      "risk": "wild",
+      "requires": [
+        "ch03_q05_toxodon_wallow"
+      ],
+      "abandonable": true,
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Traga os couros",
+            "en_us": "Bring the hides"
+          },
+          "objectives": [
+            {
+              "id": "o_hides",
+              "kind": "deliver_item",
+              "target": "toxodon_hide",
+              "count": 3,
+              "text": {
+                "pt_br": "Entregue três couros de toxodonte a Inês",
+                "en_us": "Hand three toxodon hides to Inês"
+              },
+              "waypoint": {
+                "region": "outer-forest",
+                "at": {
+                  "territory": "toxodon-wallow"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Três couros de toxodonte e eu fecho a encomenda do mês.",
+          "en_us": "Three toxodon hides and I can close this month's order."
+        },
+        "active": {
+          "pt_br": "O lamaçal dos toxodontes fica a sudeste da floresta.",
+          "en_us": "The toxodon wallow lies in the forest's south-east."
+        },
+        "ready": {
+          "pt_br": "Couros grossos e inteiros. Excelente.",
+          "en_us": "Thick, whole hides. Excellent."
+        },
+        "done": {
+          "pt_br": "O curtume tem trabalho para semanas agora.",
+          "en_us": "The tannery has weeks of work now."
+        }
+      },
+      "rewards": {
+        "coins": 80,
+        "trust": [
+          {
+            "npc": "resident-frontier-tannery",
+            "points": 10
+          }
+        ]
+      }
+    },
+    {
+      "id": "side_jaci_rope_makers",
+      "category": "side",
+      "title": {
+        "pt_br": "Os Cordoeiros",
+        "en_us": "The Rope Makers"
+      },
+      "summary": {
+        "pt_br": "Jaci, a tecelã, precisa de cordas para os teares. Refine três na ferraria.",
+        "en_us": "Jaci the weaver needs ropes for the looms. Refine three at the forge."
+      },
+      "giver": "resident-fiber-workshop",
+      "turn_in": "resident-fiber-workshop",
+      "region": "capital",
+      "difficulty": "normal",
+      "risk": "safe",
+      "requires": [
+        "ch04_q08_weaver_barter"
+      ],
+      "abandonable": true,
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Faça as cordas",
+            "en_us": "Make the ropes"
+          },
+          "objectives": [
+            {
+              "id": "o_rope",
+              "kind": "refine_item",
+              "target": "fiber_rope",
+              "count": 3,
+              "text": {
+                "pt_br": "Refine três cordas de fibra",
+                "en_us": "Refine three fibre ropes"
+              },
+              "region": "capital",
+              "waypoint": {
+                "region": "capital",
+                "at": {
+                  "npc": "resident-frontier-forge"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Meus teares estão sem corda. Maíra ensina você a fazer.",
+          "en_us": "My looms are out of rope. Maíra will teach you to make some."
+        },
+        "active": {
+          "pt_br": "Quatro fibras por corda, na ferraria.",
+          "en_us": "Four fibres per rope, at the forge."
+        },
+        "ready": {
+          "pt_br": "Os teares voltaram a trabalhar.",
+          "en_us": "The looms are working again."
+        },
+        "done": {
+          "pt_br": "Fibra boa faz tecido bom.",
+          "en_us": "Good fibre makes good cloth."
+        }
+      },
+      "rewards": {
+        "coins": 50,
+        "trust": [
+          {
+            "npc": "resident-fiber-workshop",
+            "points": 10
+          }
+        ]
+      }
+    },
+    {
+      "id": "side_taina_ranch_tour",
+      "category": "side",
+      "title": {
+        "pt_br": "Visita ao Criatório",
+        "en_us": "A Ranch Tour"
+      },
+      "summary": {
+        "pt_br": "Tainá convida você a conhecer os currais e a examinar sua montaria com olhos de criador.",
+        "en_us": "Tainá invites you to see the pens and look at your mount with a breeder's eye."
+      },
+      "giver": "resident-grand-ranch",
+      "turn_in": "resident-grand-ranch",
+      "region": "capital",
+      "difficulty": "trivial",
+      "risk": "safe",
+      "requires": [
+        "ch02_q06_grand_ranch"
+      ],
+      "abandonable": true,
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Conheça os currais",
+            "en_us": "See the pens"
+          },
+          "objectives": [
+            {
+              "id": "o_hall",
+              "kind": "visit_building",
+              "target": "city-grand-ranch-hall",
+              "count": 1,
+              "text": {
+                "pt_br": "Visite o salão do criatório",
+                "en_us": "Visit the ranch hall"
+              },
+              "region": "capital",
+              "waypoint": {
+                "region": "capital",
+                "at": {
+                  "place": "city-grand-ranch"
+                }
+              }
+            },
+            {
+              "id": "o_inspect",
+              "kind": "ui_action",
+              "target": "mount_inspected",
+              "count": 1,
+              "text": {
+                "pt_br": "Examine os detalhes da sua montaria",
+                "en_us": "Inspect your mount's details"
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Quer entender de dinossauros? Comece olhando o seu com atenção.",
+          "en_us": "Want to understand dinosaurs? Start by looking closely at yours."
+        },
+        "active": {
+          "pt_br": "Veja os genes, a força e a raridade dela.",
+          "en_us": "Look at its genes, strength and rarity."
+        },
+        "ready": {
+          "pt_br": "Agora você sabe o que procurar quando vier comprar.",
+          "en_us": "Now you know what to look for when you come to buy."
+        },
+        "done": {
+          "pt_br": "Cada dinossauro é único. Até o seu.",
+          "en_us": "Every dinosaur is unique. Even yours."
+        }
+      },
+      "rewards": {
+        "coins": 10,
+        "trust": [
+          {
+            "npc": "resident-grand-ranch",
+            "points": 10
+          }
+        ]
+      }
+    },
+    {
+      "id": "side_jacio_explorer_outfit",
+      "category": "side",
+      "title": {
+        "pt_br": "O Traje do Explorador",
+        "en_us": "The Explorer's Outfit"
+      },
+      "summary": {
+        "pt_br": "A Jaci do ateliê quer ver você bem vestido: botas e cinto de explorador.",
+        "en_us": "Jaci at the outfitter wants to see you well dressed: explorer boots and belt."
+      },
+      "giver": "resident-explorer-outfitter",
+      "turn_in": "resident-explorer-outfitter",
+      "region": "capital",
+      "difficulty": "normal",
+      "risk": "safe",
+      "requires": [
+        "ch04_q09_outfitter"
+      ],
+      "abandonable": true,
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Complete o traje",
+            "en_us": "Complete the outfit"
+          },
+          "objectives": [
+            {
+              "id": "o_boots",
+              "kind": "craft_item",
+              "target": "explorer_boots",
+              "count": 1,
+              "text": {
+                "pt_br": "Fabrique botas de explorador",
+                "en_us": "Craft explorer boots"
+              },
+              "region": "capital",
+              "waypoint": {
+                "region": "capital",
+                "at": {
+                  "npc": "resident-explorer-outfitter"
+                }
+              }
+            },
+            {
+              "id": "o_belt",
+              "kind": "craft_item",
+              "target": "explorer_belt",
+              "count": 1,
+              "text": {
+                "pt_br": "Fabrique um cinto de explorador",
+                "en_us": "Craft an explorer belt"
+              },
+              "region": "capital",
+              "waypoint": {
+                "region": "capital",
+                "at": {
+                  "npc": "resident-explorer-outfitter"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Luvas já temos. Faltam botas e cinto.",
+          "en_us": "We have the gloves. Boots and a belt are missing."
+        },
+        "active": {
+          "pt_br": "Couro tratado e corda. A bancada do ateliê ajuda.",
+          "en_us": "Treated leather and rope. The outfitter's bench will help."
+        },
+        "ready": {
+          "pt_br": "Agora sim, um explorador de verdade.",
+          "en_us": "Now that is a real explorer."
+        },
+        "done": {
+          "pt_br": "Volte quando quiser mudar de visual.",
+          "en_us": "Come back whenever you want a new look."
+        }
+      },
+      "rewards": {
+        "coins": 90,
+        "trust": [
+          {
+            "npc": "resident-explorer-outfitter",
+            "points": 10
+          }
+        ]
+      }
+    },
+    {
+      "id": "side_ubirata_bone_helm",
+      "category": "side",
+      "title": {
+        "pt_br": "O Elmo de Osso",
+        "en_us": "The Bone Helm"
+      },
+      "summary": {
+        "pt_br": "Ubiratã quer completar sua proteção com um elmo de osso feito por você.",
+        "en_us": "Ubiratã wants to complete your protection with a bone helm made by you."
+      },
+      "giver": "resident-ancestral-armory",
+      "turn_in": "resident-ancestral-armory",
+      "region": "capital",
+      "difficulty": "hard",
+      "risk": "safe",
+      "requires": [
+        "ch04_q12_artisan_proof"
+      ],
+      "abandonable": true,
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Forje e vista o elmo",
+            "en_us": "Forge and wear the helm"
+          },
+          "objectives": [
+            {
+              "id": "o_craft",
+              "kind": "craft_item",
+              "target": "bone_helmet",
+              "count": 1,
+              "text": {
+                "pt_br": "Fabrique um elmo de osso",
+                "en_us": "Craft a bone helm"
+              },
+              "region": "capital",
+              "waypoint": {
+                "region": "capital",
+                "at": {
+                  "npc": "resident-ancestral-armory"
+                }
+              }
+            },
+            {
+              "id": "o_equip",
+              "kind": "equip_item",
+              "target": "bone_helmet",
+              "count": 1,
+              "text": {
+                "pt_br": "Vista o elmo de osso",
+                "en_us": "Put on the bone helm"
+              },
+              "retroactive": true,
+              "waypoint": {
+                "region": "capital",
+                "at": {
+                  "npc": "resident-ancestral-armory"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Cabeça protegida pensa melhor no meio da luta.",
+          "en_us": "A protected head thinks better mid-fight."
+        },
+        "active": {
+          "pt_br": "Duas placas de osso e um couro tratado.",
+          "en_us": "Two bone plates and one treated leather."
+        },
+        "ready": {
+          "pt_br": "Você parece um guardião antigo.",
+          "en_us": "You look like an ancient guardian."
+        },
+        "done": {
+          "pt_br": "O resto do conjunto espera por você aqui.",
+          "en_us": "The rest of the set awaits you here."
+        }
+      },
+      "rewards": {
+        "coins": 120,
+        "trust": [
+          {
+            "npc": "resident-ancestral-armory",
+            "points": 10
+          }
+        ]
+      }
+    }
+  ]
+}

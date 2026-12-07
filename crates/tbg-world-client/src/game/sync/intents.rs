@@ -383,6 +383,21 @@ impl ClientSync {
         }))
     }
 
+    /// ADR-0067: a Chronicles intention; the server alone decides progress and rewards.
+    pub(in crate::game) fn prepare_chronicles(
+        &self,
+        revision: u64,
+        action: tbg_world_protocol::ChronicleAction,
+        now: Duration,
+    ) -> Option<ClientMsg> {
+        self.can_intend(now).then_some(())?;
+        Some(ClientMsg::Intent(Intent {
+            client_seq: self.sequence.next_expected(),
+            region_epoch: self.view.region()?.region_epoch,
+            kind: IntentKind::Chronicles { revision, action },
+        }))
+    }
+
     pub(in crate::game) fn prepare_farm(
         &self,
         farmer: u8,
@@ -662,6 +677,18 @@ impl ClientSync {
                 kind: IntentKind::Discovery { revision, action },
                 ..
             }) if self.prepare_discovery(*revision, *action, now).as_ref() == Some(message) => {
+                self.sequence
+                    .observe(message)
+                    .map_err(|_| SyncError::InvalidSequence)?;
+            }
+            ClientMsg::Intent(Intent {
+                kind: IntentKind::Chronicles { revision, action },
+                ..
+            }) if self
+                .prepare_chronicles(*revision, action.clone(), now)
+                .as_ref()
+                == Some(message) =>
+            {
                 self.sequence
                     .observe(message)
                     .map_err(|_| SyncError::InvalidSequence)?;

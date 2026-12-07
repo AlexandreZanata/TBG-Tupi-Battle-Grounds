@@ -67,60 +67,31 @@ fn scenario_14_combat_consumable_boundary_quests_events_social_mail_and_territor
     // 2. Quest engine across events + idempotent reward claim.
     engine
         .quests
-        .accept(&cat, char_a, 1, "quest_frontier_scout", 2_100)
+        .accept(&cat, char_a, 1, "ch01_q01_welcome", 2_100)
         .unwrap();
-    engine.emit_domain_event(
-        Uuid128::from_u128(903),
-        "world",
-        DomainEvent::RegionVisited {
-            character_id: char_a,
-            region_id: "outer-forest".into(),
-        },
-        2_101,
-    );
     engine.emit_domain_event(
         Uuid128::from_u128(904),
         "world",
         DomainEvent::NpcInteracted {
             character_id: char_a,
-            npc_id: "frontier_trader".into(),
+            npc_id: "resident-aruan".into(),
         },
         2_102,
-    );
-    engine.emit_domain_event(
-        Uuid128::from_u128(905),
-        "world",
-        DomainEvent::ItemDelivered {
-            character_id: char_a,
-            item_id: "wood".into(),
-            qty: 2,
-        },
-        2_103,
     );
     assert_eq!(
         engine
             .quests
-            .get(char_a, "quest_frontier_scout")
+            .get(char_a, "ch01_q01_welcome")
             .unwrap()
             .status,
-        QuestStatus::Completed
+        QuestStatus::Ready
     );
     engine
-        .claim_quest_reward(
-            char_a,
-            "quest_frontier_scout",
-            Uuid128::from_u128(906),
-            2_104,
-        )
+        .claim_quest_reward(char_a, "ch01_q01_welcome", Uuid128::from_u128(906), 2_104)
         .unwrap();
     assert!(
         engine
-            .claim_quest_reward(
-                char_a,
-                "quest_frontier_scout",
-                Uuid128::from_u128(907),
-                2_105
-            )
+            .claim_quest_reward(char_a, "ch01_q01_welcome", Uuid128::from_u128(907), 2_105)
             .is_err()
     );
 
@@ -198,12 +169,24 @@ fn scenario_14_combat_consumable_boundary_quests_events_social_mail_and_territor
         Some(guild_id)
     );
 
-    // Escrow mail with tokens + unique Besta Tupi obtained from quest!
-    let quest_weapon = engine.inventories[&char_a]
-        .slots
-        .values()
-        .find_map(|s| s.instance_id)
-        .expect("quest rewarded besta_tupi");
+    // Escrow mail with tokens + a unique Besta Tupi delivered like any authoritative reward.
+    let quest_weapon = {
+        let inv = engine.inventories.get_mut(&char_a).unwrap();
+        inv.deliver_reward_item(
+            &cat,
+            &mut engine.items,
+            "besta_tupi",
+            1,
+            Uuid128::from_u128(910),
+            "test_reward",
+            2_106,
+        )
+        .unwrap();
+        inv.slots
+            .values()
+            .find_map(|s| s.instance_id)
+            .expect("a unique besta_tupi instance")
+    };
     let mail_id = engine
         .send_mail(
             char_a,

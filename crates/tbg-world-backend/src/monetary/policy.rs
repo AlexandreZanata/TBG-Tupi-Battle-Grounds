@@ -109,7 +109,9 @@ mod tests {
         );
         assert!(policy.authorize("creature_rewards", 1, false).is_ok());
         assert!(policy.authorize("creature_rewards", 0, false).is_err());
-        assert!(policy.authorize("quest_rewards", 1, false).is_err());
+        // ADR-0067: quest rewards are an enabled, capped source; the claim planner sets the amount.
+        assert!(policy.authorize("quest_rewards", 1, false).is_ok());
+        assert!(policy.authorize("quest_rewards", 1_001, false).is_err());
         assert!(
             policy.authorize("world_boss_rewards", 10, true).is_err(),
             "not enabled yet"

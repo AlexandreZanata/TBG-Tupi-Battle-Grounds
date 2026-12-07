@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 15,
+  "revision": 16,
   "files": [
     {
       "path": "items/items.json",
@@ -73,11 +73,6 @@
       "sha256": "75faeae73a98a4727a2bb549598a9e54293db56f76b53b55c08155ab5c8ee8fe"
     },
     {
-      "path": "quests/starter_quests.json",
-      "bytes": 2429,
-      "sha256": "142ed6c9ae244f8dc699dd97bf39fc2da2b8121587f01ce10f01bba122f61cd6"
-    },
-    {
       "path": "events/ancestral_hunt.json",
       "bytes": 338,
       "sha256": "95093a8b0b298c72ebdfbb98abfc1d24fb551488afcd9115a45bfe05e4f34df7"
@@ -111,6 +106,66 @@
       "path": "ranch/grand_ranch.json",
       "bytes": 2330,
       "sha256": "bbd53fa7da3416841219ad1a7e8609f597a6268d38dede628e0a0cbc43819f23"
+    },
+    {
+      "path": "quests/ch01_first_steps.json",
+      "bytes": 33053,
+      "sha256": "35b0c691e46e792c4cc9c9b69a0e91256e2ee304a3da41062de33f4e5ea71960"
+    },
+    {
+      "path": "quests/meta.json",
+      "bytes": 5887,
+      "sha256": "dcc4b5cce90fafbe8cb7f4d519260cd496df614557fd9c5db0511c7f8e25548c"
+    },
+    {
+      "path": "quests/ch02_explorer_city.json",
+      "bytes": 34494,
+      "sha256": "d5f95a79b2d1765ba52b579121c7fe76d4409b57110ec05f0c666616ba0aaa40"
+    },
+    {
+      "path": "quests/ch03_outer_forest.json",
+      "bytes": 24231,
+      "sha256": "ed12f4c8dfa039294c5a6800fe322510e5895ce265d21eaa0c3a2ce581721844"
+    },
+    {
+      "path": "quests/ch04_frontier_economy.json",
+      "bytes": 34939,
+      "sha256": "0d830bb43caddd37ff0fccda64c97cde7d9f541ebeedab93a151bcd907e98b78"
+    },
+    {
+      "path": "quests/ch05_frontier_atlas.json",
+      "bytes": 96747,
+      "sha256": "ae4261613f25cc7ca77bcd7e120ce8ebcdc29be7b38a3718670c77b95aa8c14a"
+    },
+    {
+      "path": "quests/ch06_lawless_frontier.json",
+      "bytes": 39953,
+      "sha256": "2a4932635d381faf8d73233294ff08a62e5bb912feff9a34506657930b7ec97f"
+    },
+    {
+      "path": "quests/ch07_colossi.json",
+      "bytes": 27848,
+      "sha256": "d3c1be9e04c0d4378dd6ec602bd525cfeb6219cfb1005989cdb420f8f0ef0ea3"
+    },
+    {
+      "path": "quests/contracts_daily.json",
+      "bytes": 32273,
+      "sha256": "200d4e3793202fa4b703767d5cf5c8fdce1af3d9e69ccb6880a97973aab06ed2"
+    },
+    {
+      "path": "quests/contracts_weekly.json",
+      "bytes": 20211,
+      "sha256": "b521c61eaa92f6ee5961beb6227315e21cddcb5b34a72ca364d3863d17d9cea7"
+    },
+    {
+      "path": "quests/side_city.json",
+      "bytes": 74707,
+      "sha256": "698dc17fca7f4e1b1e51d08e11e7d7a1845d9edcb8b751206e4b5f20f3683604"
+    },
+    {
+      "path": "quests/side_frontier.json",
+      "bytes": 47148,
+      "sha256": "9632e4297bcadd6a7e15bd672b7fd2bd516b9e31dad1938f1faea8843b67371f"
     }
   ]
 }

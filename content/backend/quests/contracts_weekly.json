@@ -1,0 +1,704 @@
+{
+  "quests": [
+    {
+      "id": "contract_weekly_terror_birds",
+      "category": "weekly",
+      "title": {
+        "pt_br": "Revoada das Aves do Terror",
+        "en_us": "Terror Bird Flight"
+      },
+      "summary": {
+        "pt_br": "Reduza a revoada das aves do terror na Floresta Exterior.",
+        "en_us": "Thin the terror bird flock in the Outer Forest."
+      },
+      "giver": "resident-explorer-lodge",
+      "turn_in": "resident-explorer-lodge",
+      "region": "outer-forest",
+      "difficulty": "hard",
+      "risk": "wild",
+      "requires": [
+        "ch03_q06_terror_bird_roost"
+      ],
+      "repeat": "weekly",
+      "pool": "weekly_expedition",
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Revoada das Aves do Terror",
+            "en_us": "Terror Bird Flight"
+          },
+          "objectives": [
+            {
+              "id": "o_kill",
+              "kind": "kill_creature",
+              "target": "terror_bird",
+              "count": 6,
+              "text": {
+                "pt_br": "Derrote seis aves do terror na Floresta Exterior",
+                "en_us": "Defeat six terror birds in the Outer Forest"
+              },
+              "region": "outer-forest",
+              "waypoint": {
+                "region": "outer-forest",
+                "at": {
+                  "territory": "terror-bird-roost"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "As aves do terror estão se multiplicando. Contrato da semana.",
+          "en_us": "The terror birds are multiplying. This week's contract."
+        },
+        "active": {
+          "pt_br": "O contrato vale até o fim da semana.",
+          "en_us": "The contract runs until the end of the week."
+        },
+        "ready": {
+          "pt_br": "Revoada controlada. Bom trabalho.",
+          "en_us": "Flock under control. Good work."
+        },
+        "done": {
+          "pt_br": "Na próxima semana, novos contratos.",
+          "en_us": "Next week, new contracts."
+        }
+      },
+      "rewards": {
+        "coins": 120,
+        "trust": [
+          {
+            "npc": "resident-explorer-lodge",
+            "points": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "contract_weekly_forest_alpha",
+      "category": "weekly",
+      "title": {
+        "pt_br": "O Alfa da Semana",
+        "en_us": "Alpha of the Week"
+      },
+      "summary": {
+        "pt_br": "Derrube um alfa da Floresta Exterior.",
+        "en_us": "Bring down an alpha in the Outer Forest."
+      },
+      "giver": "resident-expedition-center",
+      "turn_in": "resident-expedition-center",
+      "region": "outer-forest",
+      "difficulty": "hard",
+      "risk": "wild",
+      "requires": [
+        "ch03_q08_forest_alpha"
+      ],
+      "repeat": "weekly",
+      "pool": "weekly_expedition",
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "O Alfa da Semana",
+            "en_us": "Alpha of the Week"
+          },
+          "objectives": [
+            {
+              "id": "o_alpha",
+              "kind": "kill_alpha",
+              "target": "*",
+              "count": 1,
+              "text": {
+                "pt_br": "Derrote um alfa na Floresta Exterior",
+                "en_us": "Defeat an alpha in the Outer Forest"
+              },
+              "region": "outer-forest",
+              "waypoint": {
+                "region": "outer-forest",
+                "at": {
+                  "territory": "toxodon-wallow"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Um alfa por semana mantém os bandos em ordem.",
+          "en_us": "One alpha a week keeps the herds in order."
+        },
+        "active": {
+          "pt_br": "O contrato vale até o fim da semana.",
+          "en_us": "The contract runs until the end of the week."
+        },
+        "ready": {
+          "pt_br": "Alfa derrubado. A Central agradece.",
+          "en_us": "Alpha down. The Center thanks you."
+        },
+        "done": {
+          "pt_br": "Na próxima semana, novos contratos.",
+          "en_us": "Next week, new contracts."
+        }
+      },
+      "rewards": {
+        "coins": 150,
+        "trust": [
+          {
+            "npc": "resident-expedition-center",
+            "points": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "contract_weekly_highland_hunt",
+      "category": "weekly",
+      "title": {
+        "pt_br": "Caçada nas Encostas",
+        "en_us": "Slope Hunt"
+      },
+      "summary": {
+        "pt_br": "Mantenha a trilha dos mineiros livre de estegouros.",
+        "en_us": "Keep the miners' trail clear of stegouros."
+      },
+      "giver": "resident-highland-mine",
+      "turn_in": "resident-highland-mine",
+      "region": "ancient-highlands",
+      "difficulty": "hard",
+      "risk": "wild",
+      "requires": [
+        "ch05_q10_fossil_slopes"
+      ],
+      "repeat": "weekly",
+      "pool": "weekly_expedition",
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Caçada nas Encostas",
+            "en_us": "Slope Hunt"
+          },
+          "objectives": [
+            {
+              "id": "o_kill",
+              "kind": "kill_creature",
+              "target": "stegouros",
+              "count": 4,
+              "text": {
+                "pt_br": "Derrote quatro estegouros nas Terras Altas",
+                "en_us": "Defeat four stegouros in the Ancient Highlands"
+              },
+              "region": "ancient-highlands",
+              "waypoint": {
+                "region": "ancient-highlands",
+                "at": {
+                  "territory": "fossil-slopes"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Os estegouros voltaram às encostas.",
+          "en_us": "The stegouros are back on the slopes."
+        },
+        "active": {
+          "pt_br": "O contrato vale até o fim da semana.",
+          "en_us": "The contract runs until the end of the week."
+        },
+        "ready": {
+          "pt_br": "Trilha livre por mais uma semana.",
+          "en_us": "The trail is clear for another week."
+        },
+        "done": {
+          "pt_br": "Na próxima semana, novos contratos.",
+          "en_us": "Next week, new contracts."
+        }
+      },
+      "rewards": {
+        "coins": 140,
+        "trust": [
+          {
+            "npc": "resident-highland-mine",
+            "points": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "contract_weekly_bandit_bounty",
+      "category": "weekly",
+      "title": {
+        "pt_br": "Recompensa Semanal",
+        "en_us": "Weekly Bounty"
+      },
+      "summary": {
+        "pt_br": "Derrote bandidos de qualquer bando, onde estiverem.",
+        "en_us": "Defeat bandits of any gang, wherever they ride."
+      },
+      "giver": "resident-explorer-lodge",
+      "turn_in": "resident-explorer-lodge",
+      "region": "trail-forest-2",
+      "difficulty": "hard",
+      "risk": "wild",
+      "requires": [
+        "ch06_q02_ashclaw_ambush"
+      ],
+      "repeat": "weekly",
+      "pool": "weekly_bounty",
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Recompensa Semanal",
+            "en_us": "Weekly Bounty"
+          },
+          "objectives": [
+            {
+              "id": "o_kill",
+              "kind": "kill_bandit",
+              "target": "*",
+              "count": 6,
+              "text": {
+                "pt_br": "Derrote seis bandidos de qualquer bando",
+                "en_us": "Defeat six bandits of any gang"
+              },
+              "waypoint": {
+                "region": "trail-forest-2",
+                "at": {
+                  "territory": "tf2-ashclaw-ambush"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "O quadro de procurados está cheio esta semana.",
+          "en_us": "The wanted board is full this week."
+        },
+        "active": {
+          "pt_br": "O contrato vale até o fim da semana.",
+          "en_us": "The contract runs until the end of the week."
+        },
+        "ready": {
+          "pt_br": "Seis nomes riscados do quadro.",
+          "en_us": "Six names crossed off the board."
+        },
+        "done": {
+          "pt_br": "Na próxima semana, novos contratos.",
+          "en_us": "Next week, new contracts."
+        }
+      },
+      "rewards": {
+        "coins": 160,
+        "trust": [
+          {
+            "npc": "resident-explorer-lodge",
+            "points": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "contract_weekly_ironfang_bounty",
+      "category": "weekly",
+      "title": {
+        "pt_br": "Caravanas Seguras",
+        "en_us": "Safe Caravans"
+      },
+      "summary": {
+        "pt_br": "Proteja as caravanas do deserto dos Dente de Ferro.",
+        "en_us": "Protect the desert caravans from the Iron Fang."
+      },
+      "giver": "resident-clan-hall",
+      "turn_in": "resident-clan-hall",
+      "region": "sand-desert",
+      "difficulty": "hard",
+      "risk": "wild",
+      "requires": [
+        "ch06_q04_dune_raiders"
+      ],
+      "repeat": "weekly",
+      "pool": "weekly_bounty",
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Caravanas Seguras",
+            "en_us": "Safe Caravans"
+          },
+          "objectives": [
+            {
+              "id": "o_kill",
+              "kind": "kill_bandit",
+              "target": "iron_fang",
+              "count": 6,
+              "text": {
+                "pt_br": "Derrote seis Dente de Ferro no Deserto de Areia",
+                "en_us": "Defeat six Iron Fang in the Sunscorch Dunes"
+              },
+              "region": "sand-desert",
+              "waypoint": {
+                "region": "sand-desert",
+                "at": {
+                  "territory": "sand-ironfang-raiders"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "As caravanas só saem com escolta. Seja a escolta.",
+          "en_us": "The caravans only leave with an escort. Be the escort."
+        },
+        "active": {
+          "pt_br": "O contrato vale até o fim da semana.",
+          "en_us": "The contract runs until the end of the week."
+        },
+        "ready": {
+          "pt_br": "Caravanas chegaram inteiras.",
+          "en_us": "The caravans arrived intact."
+        },
+        "done": {
+          "pt_br": "Na próxima semana, novos contratos.",
+          "en_us": "Next week, new contracts."
+        }
+      },
+      "rewards": {
+        "coins": 170,
+        "trust": [
+          {
+            "npc": "resident-clan-hall",
+            "points": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "contract_weekly_frost_bounty",
+      "category": "weekly",
+      "title": {
+        "pt_br": "Gelo sem Coroa",
+        "en_us": "Ice without a Crown"
+      },
+      "summary": {
+        "pt_br": "Mantenha a Coroa de Geada longe do portal do gelo.",
+        "en_us": "Keep the Frost Crown away from the ice portal."
+      },
+      "giver": "resident-clan-hall",
+      "turn_in": "resident-clan-hall",
+      "region": "frozen-desert",
+      "difficulty": "hard",
+      "risk": "lawless",
+      "requires": [
+        "ch06_q08_frost_crown_pack"
+      ],
+      "repeat": "weekly",
+      "pool": "weekly_bounty",
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Gelo sem Coroa",
+            "en_us": "Ice without a Crown"
+          },
+          "objectives": [
+            {
+              "id": "o_kill",
+              "kind": "kill_bandit",
+              "target": "frost_crown",
+              "count": 5,
+              "text": {
+                "pt_br": "Derrote cinco Coroa de Geada no Deserto Congelado",
+                "en_us": "Defeat five Frost Crown in the Frostbite Wastes"
+              },
+              "region": "frozen-desert",
+              "waypoint": {
+                "region": "frozen-desert",
+                "at": {
+                  "territory": "frozen-frostcrown-pack"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "A Coroa de Geada voltou a rondar o portal.",
+          "en_us": "The Frost Crown are prowling near the portal again."
+        },
+        "active": {
+          "pt_br": "O contrato vale até o fim da semana.",
+          "en_us": "The contract runs until the end of the week."
+        },
+        "ready": {
+          "pt_br": "O portal está seguro por mais uma semana.",
+          "en_us": "The portal is safe for another week."
+        },
+        "done": {
+          "pt_br": "Na próxima semana, novos contratos.",
+          "en_us": "Next week, new contracts."
+        }
+      },
+      "rewards": {
+        "coins": 180,
+        "trust": [
+          {
+            "npc": "resident-clan-hall",
+            "points": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "contract_weekly_reinforced_plates",
+      "category": "weekly",
+      "title": {
+        "pt_br": "Placas para a Guarda",
+        "en_us": "Plates for the Guard"
+      },
+      "summary": {
+        "pt_br": "A guarda da cidade precisa de placas reforçadas.",
+        "en_us": "The city guard needs reinforced plates."
+      },
+      "giver": "resident-frontier-forge",
+      "turn_in": "resident-frontier-forge",
+      "region": "capital",
+      "difficulty": "hard",
+      "risk": "safe",
+      "requires": [
+        "ch04_q12_artisan_proof"
+      ],
+      "repeat": "weekly",
+      "pool": "weekly_artisan",
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Placas para a Guarda",
+            "en_us": "Plates for the Guard"
+          },
+          "objectives": [
+            {
+              "id": "o_refine",
+              "kind": "refine_item",
+              "target": "reinforced_bone_plate",
+              "count": 3,
+              "text": {
+                "pt_br": "Produza três placas de osso reforçadas",
+                "en_us": "Produce three reinforced bone plates"
+              },
+              "region": "capital",
+              "waypoint": {
+                "region": "capital",
+                "at": {
+                  "npc": "resident-frontier-forge"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Três placas reforçadas para a guarda.",
+          "en_us": "Three reinforced plates for the guard."
+        },
+        "active": {
+          "pt_br": "O contrato vale até o fim da semana.",
+          "en_us": "The contract runs until the end of the week."
+        },
+        "ready": {
+          "pt_br": "A guarda vai ficar bem protegida.",
+          "en_us": "The guard will be well protected."
+        },
+        "done": {
+          "pt_br": "Na próxima semana, novos contratos.",
+          "en_us": "Next week, new contracts."
+        }
+      },
+      "rewards": {
+        "coins": 140,
+        "trust": [
+          {
+            "npc": "resident-frontier-forge",
+            "points": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "contract_weekly_regional_orders",
+      "category": "weekly",
+      "title": {
+        "pt_br": "Abastecimento Regional",
+        "en_us": "Regional Supply"
+      },
+      "summary": {
+        "pt_br": "Atenda encomendas dos estabelecimentos da fronteira.",
+        "en_us": "Fill supply orders for the frontier's establishments."
+      },
+      "giver": "resident-highland-mine",
+      "turn_in": "resident-highland-mine",
+      "region": "ancient-highlands",
+      "difficulty": "hard",
+      "risk": "wild",
+      "requires": [
+        "ch05_q09_highlands"
+      ],
+      "repeat": "weekly",
+      "pool": "weekly_artisan",
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Abastecimento Regional",
+            "en_us": "Regional Supply"
+          },
+          "objectives": [
+            {
+              "id": "o_orders",
+              "kind": "supply_order",
+              "target": "*",
+              "count": 4,
+              "text": {
+                "pt_br": "Atenda quatro encomendas de qualquer estabelecimento",
+                "en_us": "Fill four supply orders at any establishment"
+              },
+              "waypoint": {
+                "region": "ancient-highlands",
+                "at": {
+                  "npc": "resident-highland-mine"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "A mina, a pedreira e a serraria trabalham melhor juntas.",
+          "en_us": "The mine, the quarry and the sawmill work better together."
+        },
+        "active": {
+          "pt_br": "O contrato vale até o fim da semana.",
+          "en_us": "The contract runs until the end of the week."
+        },
+        "ready": {
+          "pt_br": "A fronteira produz graças a você.",
+          "en_us": "The frontier produces thanks to you."
+        },
+        "done": {
+          "pt_br": "Na próxima semana, novos contratos.",
+          "en_us": "Next week, new contracts."
+        }
+      },
+      "rewards": {
+        "coins": 150,
+        "trust": [
+          {
+            "npc": "resident-highland-mine",
+            "points": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "contract_weekly_outfitter",
+      "category": "weekly",
+      "title": {
+        "pt_br": "Semana do Artesão",
+        "en_us": "Artisan's Week"
+      },
+      "summary": {
+        "pt_br": "O ateliê recebeu muitos pedidos. Fabrique três peças em qualquer oficina.",
+        "en_us": "The outfitter has a pile of orders. Craft three items at any workshop."
+      },
+      "giver": "resident-explorer-outfitter",
+      "turn_in": "resident-explorer-outfitter",
+      "region": "capital",
+      "difficulty": "hard",
+      "risk": "safe",
+      "requires": [
+        "ch04_q09_outfitter"
+      ],
+      "repeat": "weekly",
+      "pool": "weekly_artisan",
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Semana do Artesão",
+            "en_us": "Artisan's Week"
+          },
+          "objectives": [
+            {
+              "id": "o_craft",
+              "kind": "craft_item",
+              "target": "*",
+              "count": 3,
+              "text": {
+                "pt_br": "Fabrique três itens em oficinas da cidade",
+                "en_us": "Craft three items at the city's workshops"
+              },
+              "region": "capital",
+              "waypoint": {
+                "region": "capital",
+                "at": {
+                  "npc": "resident-explorer-outfitter"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Pedidos não param de chegar.",
+          "en_us": "The orders keep coming in."
+        },
+        "active": {
+          "pt_br": "O contrato vale até o fim da semana.",
+          "en_us": "The contract runs until the end of the week."
+        },
+        "ready": {
+          "pt_br": "Três peças prontas. Os clientes agradecem.",
+          "en_us": "Three pieces done. The customers thank you."
+        },
+        "done": {
+          "pt_br": "Na próxima semana, novos contratos.",
+          "en_us": "Next week, new contracts."
+        }
+      },
+      "rewards": {
+        "coins": 130,
+        "trust": [
+          {
+            "npc": "resident-explorer-outfitter",
+            "points": 2
+          }
+        ]
+      }
+    }
+  ]
+}

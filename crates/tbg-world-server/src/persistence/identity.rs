@@ -455,11 +455,21 @@ pub(super) async fn initialize_character(
     id: i64,
     position: Position,
 ) -> Result<(), StorageError> {
+    initialize_character_in(tx, id, 1, position).await
+}
+
+/// Seeds a new character's location, balances and wallet in `region` (`ADR-0067` C-E01).
+pub(super) async fn initialize_character_in(
+    tx: &Transaction<'_>,
+    id: i64,
+    region: i64,
+    position: Position,
+) -> Result<(), StorageError> {
     tx.execute(
         "INSERT INTO tbg_origins.character_locations
              (world_id, character_id, region_id, x_cm, z_cm, character_revision)
-         VALUES (1, $1, 1, $2, $3, 1)",
-        &[&id, &position.x_cm, &position.z_cm],
+         VALUES (1, $1, $4, $2, $3, 1)",
+        &[&id, &position.x_cm, &position.z_cm, &region],
     )
     .await
     .map_err(|_| StorageError::Unavailable)?;

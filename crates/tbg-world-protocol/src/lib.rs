@@ -3,9 +3,17 @@
 #![forbid(unsafe_code)]
 
 mod armory;
+mod chronicles;
 mod client;
 mod climate;
 mod customization;
+pub use chronicles::{
+    ChronicleAction, ChronicleActiveRow, ChronicleCampaign, ChronicleMarkerRow, ChronicleNotice,
+    ChronicleOfferRow, ChroniclePeriods, ChronicleResult, ChronicleStatus, ChronicleTrustRow,
+    ChronicleUiAction, ChroniclesView, MAX_CHRONICLE_ACTIVE, MAX_CHRONICLE_COUNTS,
+    MAX_CHRONICLE_ID_BYTES, MAX_CHRONICLE_LIST, MAX_CHRONICLE_MARKERS, MAX_CHRONICLE_NOTICES,
+    MAX_CHRONICLE_TITLES, MAX_CHRONICLE_TRUST,
+};
 mod discovery;
 pub use discovery::{
     ChartOffer, ChartPayment, DiscoveryAction, DiscoveryResult, DiscoveryView, RegionDiscovery,

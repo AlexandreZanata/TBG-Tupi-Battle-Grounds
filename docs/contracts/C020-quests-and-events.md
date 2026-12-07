@@ -2,82 +2,127 @@
 
 **ID** — `C020`
 
-**Version** — 0.1.0
+**Version** — 1.0.0
 
-**Status** — Draft. Quest and world event implementation is planned beyond the Technical Preview.
+**Status** — Implemented for quests (Chronicles of the Frontier, [ADR-0067](../decisions/ADR-0067-chronicles-of-the-frontier.md)). World events keep their own Lawless Frontier implementation and feed quest objectives.
 
 **Owner** — Origins gameplay and event maintainers.
 
-**Consumers** — Authoritative gameplay, future quest projection, persistence, economy and operators.
+**Consumers** — Authoritative gameplay, the desktop client journal, persistence, economy and operators.
 
 ## Scope
 
-Plan objective progression and scheduled world events using trusted game
-events. The preview keeps its direct qualifying defeat reward under
-[C012](C012-combat-and-life-cycle.md) and [C016](C016-inventory-and-economy.md).
-It has no quest journal, scheduler or event rewards.
+Server-authoritative quests, the Frontier campaign, daily and weekly
+contracts, NPC trust, titles and survey-chart rewards. Progress comes only
+from authoritative events at the sites that own them; rewards settle
+through [C016](C016-inventory-and-economy.md) in one durable transaction.
+The pure engine is `tbg_world_backend::quests`; the runtime is
+`tbg-world-server/src/runtime/chronicles/`; persistence is
+`tbg-world-server/src/persistence/chronicles/` over migration 1021
+([C015](C015-persistence-and-migrations.md)). Operations:
+[CHRONICLES-OPERATIONS](../backend/CHRONICLES-OPERATIONS.md).
 
 ## Inputs and outputs
 
-A future versioned `QuestId` or `WorldEventId` identifies a definition
-under [C014](C014-content-and-assets.md). A stable occurrence identifies
-a subscription, cycle or scheduled window. Authoritative events carry
-a stable source event ID and relevant character/region context. Future
-outputs are eligibility, objective progress, completion and a
-server-authored payout or typed rejection routed through C016.
+- **Input:** `IntentKind::Chronicles { revision, action }` (wire 1.33,
+  [C007](C007-wire-protocol.md)) with `Inspect`, `Accept`, `Abandon`,
+  `Track`, `Claim`, `Talk`, `Deliver`, `Ui` (eight interface kinds) and `Ack`.
+  The client names a quest or an NPC; it never sends progress or rewards.
+- **Input:** authoritative events queued by hooks after their own commit or
+  simulation step (table below). A hook is one index lookup when no catalog
+  objective reacts to its kind.
+- **Output:** `ServerMsg::Chronicles(ChroniclesView)`: a full journal on
+  admission, reattach, `Inspect`, stale or conflicting revisions and period
+  rollovers; bounded patches afterwards, at most one per explorer every
+  250 ms and only when something changed. `revision` is the next revision a
+  mutating intent must name.
+
+| Objective kind | Emitted from | Target |
+| --- | --- | --- |
+| `kill_creature`, `kill_alpha` | creature defeat in the region step | species id (normalised) |
+| `kill_bandit` | defeat of a bandit species | species id and organisation |
+| `collect_item` | ground pickups, merchant buys and barters, crafted outputs | item id |
+| `deliver_item` | `Deliver` at the hand-in NPC (durable) | item id |
+| `interact_with_npc` | `Talk` within 6 m | NPC id |
+| `visit_region` | first observation of a region and every region change | region key |
+| `use_passage` | the passage whose trigger held the explorer when a transfer started | passage id |
+| `discover_area` | newly revealed map percent | region key, one unit per percent |
+| `reach_location`, `visit_building` | position sample every 500 ms, only for explorers with such a quest | map place, service or structure id |
+| `buy_item`, `sell_item`, `barter`, `supply_order` | committed merchant receipt | item id; merchant id for orders |
+| `craft_item`, `refine_item` | committed workshop receipt (refinement/components recipes refine) | output item id |
+| `upgrade_item`, `repair_item`, `equip_item` | committed workshop, gear and outfit results; loadout selection | `*` |
+| `bank_deposit`, `bank_withdraw` | committed vault operation | `coins` or `*` |
+| `use_consumable`, `recover_mount` | committed life heal or recovery | `*` |
+| `mount`, `dismount`, `natural_attack`, `use_weapon` | accepted ride, attack and shot intents | `*` |
+| `world_event` | committed world-event claim | `ancestral_treasure` or `ancestral_vein` |
+| `caravan_delivery` | committed caravan contract delivery | `*` |
+| `ui_action` | `Ui`, at most 4 per second | interface kind |
+
+`evolve_mount` is never emitted (C-O03).
 
 ## Invariants
 
 | Stable ID | Requirement |
 | --- | --- |
-| `C020-I01` | Update progress only from eligible authoritative events, never from a client report of completion. |
-| `C020-I02` | Apply progress at most once per eligible event and objective within one character and quest occurrence. The same event may satisfy distinct configured objectives only under an explicit rule. |
-| `C020-I03` | Bind a completion payout to its immutable completion entitlement and C016 transaction. A replay or simultaneous claim cannot grant it twice. |
-| `C020-I04` | Activate events from server-owned schedule and eligibility rules. Translate due service-time schedule transitions into ordered simulation inputs without reading a wall clock in core. |
-| `C020-I05` | Interpret progress against the admitted definition revision and occurrence. A content update, expiry or replay cannot silently transfer earned credit to another occurrence. |
+| `C020-I01` | Update progress only from eligible authoritative events, never from a client report of completion. `ui_action` is the only client-reported kind and guards at most 15 coins (ADR-0067 W-01, C-O04). |
+| `C020-I02` | Apply progress at most once per eligible event and objective within one character and quest occurrence. Only the current step counts (C-O02). |
+| `C020-I03` | A claim or delivery commits in one PostgreSQL transaction before memory or the client changes; `chronicle_claims` is unique on `(character, quest, occurrence)`, so a replay or a concurrent claim pays nothing (`AlreadyDone`, C-R01, P-05). A full bag rolls the whole claim back (`InventoryFull`). |
+| `C020-I04` | Contract periods come from the server clock (`Periods::at`); draws are deterministic in the persisted per-explorer seed; occurrences are period ids, so reconnects, restarts and client clocks cannot renew a contract (P-04). Coins are clipped to the per-period cap. |
+| `C020-I05` | Progress is stored per objective id and reconciled against the live catalog on load; a revision never moves credit to another occurrence (P-02). |
+| `C020-I06` | Only characters created after migration 1021 start in `beginners-city` with the campaign `pending`; existing characters stay `optional` and are never moved or re-onboarded (C-E01). |
+| `C020-I07` | No SQL in the tick, no global scans: hooks are O(1) when nothing reacts, the inbox is bounded (4096 events, overflow counted), views are bounded by the `MAX_CHRONICLE_*` limits, and the write-behind crash window is one flush interval (2 s) of non-economic counters. |
+| `C020-I08` | Guaranteed objective drops (C-O05) spawn one unit per kill, only for one-time quests, only while the current step still needs the item, and are reserved for the killer (`ground_drops.reserved_for`). |
 
 ## Limits and open decisions
 
-Set objective, active subscription, event density, duration and reward
-caps before implementation. Repetition rules, accepted time zones and
-compatibility migration for edited goals remain product decisions. Keep
-future scheduling outside the fixed step from
-[C004](C004-simulation-and-time.md).
+Active quests per explorer, offers and contract slots come from
+`content/backend/quests/meta.json`. Proposed runtime limits (measure before
+changing): flush interval 2 s, patch coalescing 250 ms, spatial sampling
+500 ms, NPC reach 6 m, 4 interface acknowledgements per second, inbox 4096
+events. Interface acknowledgements and rides count wildcard objectives only;
+the wire names slots, not catalog items.
 
 ## States and errors
 
-Future quest state is eligible → active → complete → settled, with
-explicit withdrawn or expired outcomes. Event state is scheduled →
-admitting → active → closed. An invalid occurrence, stale revision,
-unqualified event or duplicate event cannot increment progress. A claim
-without its C016 commit stays pending or visibly failed.
+Occurrence status: `active` → `ready` → `claimed`, or `abandoned` /
+`expired`. Campaign: `pending` → `started` (first paying claim) or
+`optional`. Results (`ChronicleResult`): `Ready`, `Applied`, `Stale`,
+`Conflict`, `Locked`, `NotOffered`, `AlreadyActive`, `AlreadyDone`,
+`NotReady`, `NotActive`, `NotAbandonable`, `TooFar`, `MissingItems`,
+`InventoryFull`, `TooMany`, `UnknownTarget`, `Unavailable`. Mutating
+intents (`Accept`, `Abandon`, `Track`, `Claim`, `Deliver`) must name
+`journal revision + 1`: lower is `Stale`, higher is `Conflict`, both answered
+with a full view. `Ui` floods and `Ack` produce no view. A journal still
+loading or settling answers `Busy`; a schema without migration 1021 answers
+`RuleRejected` and counts `Unavailable`.
 
 ## Concurrency and security
 
-A responsible owner serializes progress by character and occurrence.
-Validate eligibility before any expensive calculation. Do not trust
-client timestamps, region assertions or event IDs. Cross-region events
-must retain event identity and route authority through the owning
-boundaries.
+The owner task serialises all journal changes per explorer; one claim or
+delivery is in flight per explorer and blocks further intents. The claim
+transaction locks the explorer's `chronicle_state` row first. The
+write-behind upsert never overwrites a `claimed` row and merges counters
+with `GREATEST` for the same accepted occurrence, so a late flush cannot
+lower progress written by a delivery. Talk, Deliver and turn-in claims
+check the authoritative position against the settlement NPC (6 m, alive,
+same region, not in transfer).
 
 ## Persistence and compatibility
 
-Persist accepted contributions and completion identity sufficiently to
-deduplicate and restore the effects this future feature promises. Ties
-between progress and payouts require an explicit transaction or durable
-retry contract. Keep revision, event, occurrence and receipt meanings
-stable across migrations.
+Migration 1021 adds `chronicle_state`, `chronicle_progress` and
+`chronicle_claims` and `ground_drops.reserved_for`; `quest_progress` (1005)
+is untouched. Details in [C015](C015-persistence-and-migrations.md).
 
 ## Acceptance and evidence
 
-Future fixtures replay one source event, race a completion claim, restart
-after its commit, change catalog revision, and exercise closed-window
-arrivals. The implementation must prove persistence with real database
-transactions. P05 records a draft design only.
+- Engine: `cargo test -p tbg-world-backend --test chronicles_engine`.
+- Runtime: `cargo test -p tbg-world-server --lib chronicles`.
+- PostgreSQL: `scripts/origins-db-fixture.sh cargo test -p tbg-world-server --lib chronicles::pg_test -- --ignored --test-threads=1`,
+  the `c_o05_reserved_quest_drops_go_only_to_their_explorer` ground test and
+  `--test adr0067_chronicles_pg -- --ignored --test-threads=1`.
+- Per-tick cost: `cargo test -p tbg-world-server --lib chronicles_tick_cost -- --ignored --nocapture`.
 
 ## Planned implementation and evolution
 
-Plan quest content, scheduler and persistence after the preview and owner
-prioritization. Before implementation, resolve source-event ordering,
-power limits and occurrence migration with C014–C016 and
-[C028](C028-privacy-and-monetization.md).
+Open for the owner: XP destinations (C-X01), shared cooperative progress
+(C-C01), `evolve_mount` emission and item-specific `equip_item` targets.

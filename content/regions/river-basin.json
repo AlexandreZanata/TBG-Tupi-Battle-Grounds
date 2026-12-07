@@ -573,7 +573,8 @@
         {"id": "buy", "label": {"pt_br": "Comprar", "en_us": "Buy"}, "availability": "available"},
         {"id": "sell", "label": {"pt_br": "Vender", "en_us": "Sell"}, "availability": "available"},
         {"id": "barter", "label": {"pt_br": "Trocar", "en_us": "Barter"}, "availability": "available"},
-        {"id": "orders", "label": {"pt_br": "Encomendas", "en_us": "Orders"}, "availability": "available"}
+        {"id": "orders", "label": {"pt_br": "Encomendas", "en_us": "Orders"}, "availability": "available"},
+        {"id": "quests", "label": {"pt_br": "Missões", "en_us": "Quests"}, "availability": "available"}
       ]
     }
   ]

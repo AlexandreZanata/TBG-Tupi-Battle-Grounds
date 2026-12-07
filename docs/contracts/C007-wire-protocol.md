@@ -493,3 +493,26 @@ on top of 1.31:
 Every inherited layout matches 1.31 with the minor version byte set to 32 (`0x20`).
 [Canonical 1.32 fixtures](../../crates/tbg-world-protocol/tests/fixtures/v1_32.hex)
 pin the inherited frames and the ADR-0064 discovery frames.
+
+### Version 1.33 (ADR-0067)
+
+Adds the Chronicles of the Frontier quest journal on top of 1.32:
+
+- Client intent kind `0x1e Chronicles`: `(revision: u64, action: ChronicleAction)` where the action is `Inspect`,
+  `Accept { quest }`, `Abandon { quest }`, `Track { quest: Option }`, `Claim { quest }`, `Talk { npc }`,
+  `Deliver { npc }`, `Ui { action }` (eight interface acknowledgements) or `Ack { seq }`. Every id is a catalog id of
+  `1..=48` bytes matching `[a-z][a-z0-9_-]*`; the revision is `<= i64::MAX`. The client never reports progress.
+- Server opcode `0xa5 Chronicles`: `ChroniclesView` carrying `revision`, `result`, `full`, `campaign`, `tracked`,
+  bounded rows (`<= 24` active quests with `<= 36` objective counts, `<= 256` claimed/closed/offered ids, `<= 64`
+  trust rows and titles, `<= 96` markers, `<= 8` notices in ascending `seq`), the authority's clock (`now_unix`, UNIX
+  seconds, the only time source for contract countdowns) with the contract period ends and paid coins, and the new
+  `wallet_balance` after a paying claim. `full = true` replaces the journal; `false` patches it. `tracked` is the
+  current tracked quest in every view, full or patch (`None` means nothing is tracked), so a client replaces it
+  without merging.
+- `Snapshot` (`0x83`), `SnapshotDelta` (`0x94`) and `EntityRow` are unchanged (zero per-tick overhead). The
+  `0xa5` frame may exceed `MAX_CONTROL_FRAME` and is bounded by `MAX_SERVER_FRAME`; the server pages nothing and
+  keeps the catalog below the documented bounds.
+
+Every inherited layout matches 1.32 with the minor version byte set to 33 (`0x21`).
+[Canonical 1.33 fixtures](../../crates/tbg-world-protocol/tests/fixtures/v1_33.hex)
+pin the inherited frames and the ADR-0067 Chronicles frames.

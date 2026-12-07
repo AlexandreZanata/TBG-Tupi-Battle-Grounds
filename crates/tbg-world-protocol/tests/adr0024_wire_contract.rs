@@ -5,7 +5,7 @@ mod fixtures;
 use tbg_world_protocol::{ClientMsg, Intent, IntentKind, WireError, decode_client, encode_client};
 
 fn fixture(name: &str) -> Vec<u8> {
-    fixtures::section(include_str!("fixtures/v1_32.hex"), name)
+    fixtures::section(include_str!("fixtures/v1_33.hex"), name)
 }
 
 #[test]

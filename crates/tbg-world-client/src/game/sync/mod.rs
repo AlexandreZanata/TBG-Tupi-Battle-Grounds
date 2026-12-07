@@ -61,6 +61,9 @@ use prediction::LocalMotion;
 use remote::RemoteTrack;
 use types::{EntityKey, PendingMove, SyncError, VIEW_DEADLINE};
 
+/// Chronicles views held between two journal drains (ADR-0067).
+const CHRONICLE_INBOX: usize = 32;
+
 pub(super) struct ClientSync {
     status: ClientStatus,
     view: ClientView,
@@ -168,6 +171,8 @@ pub(super) struct ClientSync {
     chat_seq: u64,
     /// ADR-0064: authoritative map discovery state and regional chart offers.
     discovery: Option<std::sync::Arc<tbg_world_protocol::DiscoveryView>>,
+    /// ADR-0067: Chronicles views in arrival order, drained once per frame by the journal.
+    chronicles: Vec<tbg_world_protocol::ChroniclesView>,
 }
 
 impl Default for ClientSync {
@@ -264,6 +269,7 @@ impl ClientSync {
             chat_log: VecDeque::new(),
             chat_seq: 0,
             discovery: None,
+            chronicles: Vec::new(),
         }
     }
 
@@ -276,6 +282,17 @@ impl ClientSync {
             status: ClientStatus::Closed(reason),
             ..Self::new()
         };
+    }
+
+    /// ADR-0067: hand the Chronicles views received since the last call to the journal, in order.
+    pub(in crate::game) fn drain_chronicles(
+        &mut self,
+    ) -> std::vec::Drain<'_, tbg_world_protocol::ChroniclesView> {
+        self.chronicles.drain(..)
+    }
+
+    pub(in crate::game) fn has_chronicles(&self) -> bool {
+        !self.chronicles.is_empty()
     }
 
     pub(super) fn advance(&mut self, now: Duration) {
@@ -484,6 +501,20 @@ impl ClientSync {
                     self.wallet = Some((balance, rev));
                 }
                 self.discovery = Some(std::sync::Arc::new(view));
+            }
+            // ADR-0067: patches must apply in order, so every view is kept until the journal
+            // drains them; a paying claim carries the new wallet balance, as discovery does.
+            ServerMsg::Chronicles(view) => {
+                if let Some(balance) = view.wallet_balance {
+                    let rev = self.wallet.map_or(1, |(_, r)| r);
+                    self.wallet = Some((balance, rev));
+                }
+                // The journal drains every frame; a backlog this deep means frames stalled, and
+                // the full view the journal then requests replaces whatever was dropped.
+                if self.chronicles.len() == CHRONICLE_INBOX {
+                    self.chronicles.clear();
+                }
+                self.chronicles.push(view);
             }
             ServerMsg::LootBags(view) => self.loot_bags = Some(std::sync::Arc::new(view)),
             ServerMsg::LootBagDetail(detail) => {

@@ -142,6 +142,10 @@ impl Owner {
                     finish_at,
                     last_progress_sent: now,
                 });
+                resident.chronicles.world_event = Some(match ev.kind {
+                    WorldEventKind::AncestralTreasure => "ancestral_treasure",
+                    WorldEventKind::AncestralVein => "ancestral_vein",
+                });
                 let view = WorldEventsView {
                     epoch,
                     result: WorldEventResult::ChannelStarted,
@@ -239,6 +243,22 @@ impl Owner {
                     match pending.rx.try_recv() {
                         Ok(Ok(outcome)) => {
                             let pending = resident.lawless.pending_event.take().unwrap();
+                            // ADR-0067: a committed claim feeds `world_event` objectives.
+                            let kind = resident.chronicles.world_event.take();
+                            if let Some(kind) = kind.filter(|_| {
+                                matches!(
+                                    outcome.result,
+                                    WorldEventResult::Claimed | WorldEventResult::Collected
+                                )
+                            }) {
+                                self.chronicles.emit_kind(
+                                    cid,
+                                    tbg_world_backend::content::QuestObjectiveKind::WorldEvent,
+                                    kind,
+                                    1,
+                                    Some(resident.handle.region),
+                                );
+                            }
                             if let Some((bal, rev)) = outcome.new_wallet {
                                 resident.wallet.balance = bal;
                                 resident.wallet.revision = rev;

@@ -1,0 +1,1284 @@
+{
+  "quests": [
+    {
+      "id": "ch06_q01_wanted_board",
+      "category": "main",
+      "chapter": "ch06_lawless_frontier",
+      "order": 1,
+      "title": {
+        "pt_br": "O Quadro de Procurados",
+        "en_us": "The Wanted Board"
+      },
+      "summary": {
+        "pt_br": "Três bandos montados aterrorizam a fronteira. Joana e Raul explicam quem são.",
+        "en_us": "Three mounted gangs terrorise the frontier. Joana and Raul explain who they are."
+      },
+      "giver": "resident-explorer-lodge",
+      "turn_in": "resident-explorer-lodge",
+      "region": "capital",
+      "difficulty": "easy",
+      "risk": "safe",
+      "requires": [
+        "ch05_q30_atlas_complete"
+      ],
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Conheça os bandos",
+            "en_us": "Learn about the gangs"
+          },
+          "objectives": [
+            {
+              "id": "o_raul",
+              "kind": "interact_with_npc",
+              "target": "resident-clan-hall",
+              "count": 1,
+              "text": {
+                "pt_br": "Fale com Raul, o arauto dos clãs",
+                "en_us": "Speak with Raul, the clan herald"
+              },
+              "waypoint": {
+                "region": "capital",
+                "at": {
+                  "npc": "resident-clan-hall"
+                }
+              }
+            },
+            {
+              "id": "o_joana",
+              "kind": "interact_with_npc",
+              "target": "resident-explorer-lodge",
+              "count": 1,
+              "text": {
+                "pt_br": "Volte a Joana e consulte o quadro de procurados",
+                "en_us": "Return to Joana and check the wanted board"
+              },
+              "waypoint": {
+                "region": "capital",
+                "at": {
+                  "npc": "resident-explorer-lodge"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Garra de Cinza, Dente de Ferro e Coroa de Geada. Você já cruzou com eles no atlas.",
+          "en_us": "Ash Claw, Iron Fang and Frost Crown. You crossed paths with them while mapping."
+        },
+        "active": {
+          "pt_br": "Raul sabe onde cada bando acampa. Fale com ele e volte aqui.",
+          "en_us": "Raul knows where each gang camps. Talk to him and come back here."
+        },
+        "ready": {
+          "pt_br": "Agora você sabe contra quem está lutando. A justiça da fronteira começa assim.",
+          "en_us": "Now you know who you are up against. Frontier justice starts like this."
+        },
+        "done": {
+          "pt_br": "Fora das zonas seguras, quem caça bandido também pode ser caçado.",
+          "en_us": "Outside the safe zones, those who hunt bandits can be hunted too."
+        }
+      },
+      "rewards": {
+        "coins": 30,
+        "trust": [
+          {
+            "npc": "resident-explorer-lodge",
+            "points": 5
+          },
+          {
+            "npc": "resident-clan-hall",
+            "points": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": "ch06_q02_ashclaw_ambush",
+      "category": "main",
+      "chapter": "ch06_lawless_frontier",
+      "order": 2,
+      "title": {
+        "pt_br": "A Emboscada Garra de Cinza",
+        "en_us": "The Ash Claw Ambush"
+      },
+      "summary": {
+        "pt_br": "Os Garra de Cinza emboscam viajantes no Bosque da Neblina. Desfaça a emboscada.",
+        "en_us": "The Ash Claw ambush travellers in the Mistbark Grove. Break the ambush."
+      },
+      "giver": "resident-clan-hall",
+      "turn_in": "resident-clan-hall",
+      "region": "trail-forest-2",
+      "difficulty": "hard",
+      "recommended_level": 8,
+      "risk": "wild",
+      "requires": [
+        "ch06_q01_wanted_board"
+      ],
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Desfaça a emboscada",
+            "en_us": "Break the ambush"
+          },
+          "objectives": [
+            {
+              "id": "o_bandits",
+              "kind": "kill_bandit",
+              "target": "ash_claw",
+              "count": 3,
+              "text": {
+                "pt_br": "Derrote três saqueadores Garra de Cinza",
+                "en_us": "Defeat three Ash Claw raiders"
+              },
+              "region": "trail-forest-2",
+              "waypoint": {
+                "region": "trail-forest-2",
+                "at": {
+                  "territory": "tf2-ashclaw-ambush"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Os Garra de Cinza montam raptores e atacam em bando. Comece por eles.",
+          "en_us": "The Ash Claw ride raptors and strike as a pack. Start with them."
+        },
+        "active": {
+          "pt_br": "A emboscada fica ao norte do Bosque da Neblina. Mire nos cavaleiros.",
+          "en_us": "The ambush is north in the Mistbark Grove. Aim for the riders."
+        },
+        "ready": {
+          "pt_br": "Três a menos. Os viajantes vão notar a diferença.",
+          "en_us": "Three fewer. Travellers will notice the difference."
+        },
+        "done": {
+          "pt_br": "O líder deles não vai gostar nada disso.",
+          "en_us": "Their leader will not like this one bit."
+        }
+      },
+      "rewards": {
+        "coins": 120,
+        "trust": [
+          {
+            "npc": "resident-clan-hall",
+            "points": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": "ch06_q03_ashclaw_alpha",
+      "category": "main",
+      "chapter": "ch06_lawless_frontier",
+      "order": 3,
+      "title": {
+        "pt_br": "O Líder Garra de Cinza",
+        "en_us": "The Ash Claw Leader"
+      },
+      "summary": {
+        "pt_br": "De tempos em tempos um líder Garra de Cinza assume a emboscada. Derrube-o.",
+        "en_us": "Every so often an Ash Claw leader takes over the ambush. Bring him down."
+      },
+      "giver": "resident-clan-hall",
+      "turn_in": "resident-clan-hall",
+      "region": "trail-forest-2",
+      "difficulty": "hard",
+      "recommended_level": 9,
+      "risk": "wild",
+      "requires": [
+        "ch06_q02_ashclaw_ambush"
+      ],
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Derrube o líder",
+            "en_us": "Bring down the leader"
+          },
+          "objectives": [
+            {
+              "id": "o_alpha",
+              "kind": "kill_alpha",
+              "target": "bandit_raider_alpha",
+              "count": 1,
+              "text": {
+                "pt_br": "Derrote o líder dos saqueadores Garra de Cinza",
+                "en_us": "Defeat the Ash Claw raider leader"
+              },
+              "region": "trail-forest-2",
+              "waypoint": {
+                "region": "trail-forest-2",
+                "at": {
+                  "territory": "tf2-ashclaw-ambush"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "O líder só aparece quando o bando perde gente. Você já fez a sua parte.",
+          "en_us": "The leader only shows up when the gang loses people. You have done your part."
+        },
+        "active": {
+          "pt_br": "Continue pressionando a emboscada até ele surgir.",
+          "en_us": "Keep pressing the ambush until he shows."
+        },
+        "ready": {
+          "pt_br": "Sem líder, os Garra de Cinza vão se espalhar.",
+          "en_us": "Without a leader, the Ash Claw will scatter."
+        },
+        "done": {
+          "pt_br": "Os Dente de Ferro são outra história.",
+          "en_us": "The Iron Fang are another story."
+        }
+      },
+      "rewards": {
+        "coins": 160,
+        "trust": [
+          {
+            "npc": "resident-clan-hall",
+            "points": 10
+          }
+        ]
+      }
+    },
+    {
+      "id": "ch06_q04_dune_raiders",
+      "category": "main",
+      "chapter": "ch06_lawless_frontier",
+      "order": 4,
+      "title": {
+        "pt_br": "Saqueadores das Dunas",
+        "en_us": "Dune Raiders"
+      },
+      "summary": {
+        "pt_br": "Os Dente de Ferro saqueiam as caravanas do deserto. Joana oferece recompensa.",
+        "en_us": "The Iron Fang plunder the desert caravans. Joana offers a bounty."
+      },
+      "giver": "resident-explorer-lodge",
+      "turn_in": "resident-explorer-lodge",
+      "region": "sand-desert",
+      "difficulty": "hard",
+      "recommended_level": 9,
+      "risk": "wild",
+      "requires": [
+        "ch06_q01_wanted_board"
+      ],
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Proteja as caravanas",
+            "en_us": "Protect the caravans"
+          },
+          "objectives": [
+            {
+              "id": "o_bandits",
+              "kind": "kill_bandit",
+              "target": "iron_fang",
+              "count": 3,
+              "text": {
+                "pt_br": "Derrote três saqueadores Dente de Ferro no deserto",
+                "en_us": "Defeat three Iron Fang pillagers in the desert"
+              },
+              "region": "sand-desert",
+              "waypoint": {
+                "region": "sand-desert",
+                "at": {
+                  "territory": "sand-ironfang-raiders"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Os Dente de Ferro cavalgam carnotauros. São mais fortes que os Garra de Cinza.",
+          "en_us": "The Iron Fang ride carnotaurs. They are stronger than the Ash Claw."
+        },
+        "active": {
+          "pt_br": "O acampamento deles no deserto fica ao norte do portal, fora da zona vermelha.",
+          "en_us": "Their desert camp is north of the portal, outside the red zone."
+        },
+        "ready": {
+          "pt_br": "As caravanas podem passar de novo. A recompensa é sua.",
+          "en_us": "The caravans can pass again. The bounty is yours."
+        },
+        "done": {
+          "pt_br": "Eles têm um acampamento maior na Mata da Presa.",
+          "en_us": "They have a bigger camp in the Fangshade."
+        }
+      },
+      "rewards": {
+        "coins": 150,
+        "trust": [
+          {
+            "npc": "resident-explorer-lodge",
+            "points": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": "ch06_q05_ironfang_camp",
+      "category": "main",
+      "chapter": "ch06_lawless_frontier",
+      "order": 5,
+      "title": {
+        "pt_br": "O Acampamento Dente de Ferro",
+        "en_us": "The Iron Fang Camp"
+      },
+      "summary": {
+        "pt_br": "O acampamento principal dos Dente de Ferro fica em zona vermelha na Mata da Presa.",
+        "en_us": "The Iron Fang's main camp lies in a red zone in the Fangshade Deepwood."
+      },
+      "giver": "resident-explorer-lodge",
+      "turn_in": "resident-explorer-lodge",
+      "region": "trail-forest-4",
+      "difficulty": "hard",
+      "recommended_level": 10,
+      "risk": "lawless",
+      "requires": [
+        "ch06_q04_dune_raiders"
+      ],
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Ataque o acampamento",
+            "en_us": "Strike the camp"
+          },
+          "objectives": [
+            {
+              "id": "o_bandits",
+              "kind": "kill_bandit",
+              "target": "iron_fang",
+              "count": 3,
+              "text": {
+                "pt_br": "Derrote três saqueadores no Acampamento Dente de Ferro",
+                "en_us": "Defeat three pillagers at the Iron Fang Camp"
+              },
+              "region": "trail-forest-4",
+              "waypoint": {
+                "region": "trail-forest-4",
+                "at": {
+                  "territory": "tf4-ironfang-camp"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "No acampamento deles não há lei. Se cair, outro explorador pode levar seu saque.",
+          "en_us": "There is no law at their camp. If you fall, another explorer may take your loot."
+        },
+        "active": {
+          "pt_br": "O acampamento fica ao sul da Mata da Presa.",
+          "en_us": "The camp lies south in the Fangshade."
+        },
+        "ready": {
+          "pt_br": "O acampamento está em pânico. Ótimo trabalho.",
+          "en_us": "The camp is in a panic. Great work."
+        },
+        "done": {
+          "pt_br": "O chefe deles vai querer vingança.",
+          "en_us": "Their chief will want revenge."
+        }
+      },
+      "rewards": {
+        "coins": 180,
+        "trust": [
+          {
+            "npc": "resident-explorer-lodge",
+            "points": 10
+          }
+        ]
+      }
+    },
+    {
+      "id": "ch06_q06_ironfang_alpha",
+      "category": "main",
+      "chapter": "ch06_lawless_frontier",
+      "order": 6,
+      "title": {
+        "pt_br": "O Chefe Dente de Ferro",
+        "en_us": "The Iron Fang Chief"
+      },
+      "summary": {
+        "pt_br": "O chefe dos Dente de Ferro apareceu no acampamento da Mata da Presa. Acabe com o reinado dele.",
+        "en_us": "The Iron Fang chief has appeared at the Fangshade camp. End his reign."
+      },
+      "giver": "resident-explorer-lodge",
+      "turn_in": "resident-explorer-lodge",
+      "region": "trail-forest-4",
+      "difficulty": "elite",
+      "recommended_level": 11,
+      "risk": "lawless",
+      "requires": [
+        "ch06_q05_ironfang_camp"
+      ],
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Derrube o chefe",
+            "en_us": "Bring down the chief"
+          },
+          "objectives": [
+            {
+              "id": "o_alpha",
+              "kind": "kill_alpha",
+              "target": "bandit_pillager_alpha",
+              "count": 1,
+              "text": {
+                "pt_br": "Derrote o chefe dos saqueadores Dente de Ferro",
+                "en_us": "Defeat the Iron Fang pillager chief"
+              },
+              "region": "trail-forest-4",
+              "waypoint": {
+                "region": "trail-forest-4",
+                "at": {
+                  "territory": "tf4-ironfang-camp"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Um chefe Dente de Ferro tem armadura e montaria de guerra. Não vá sozinho se puder.",
+          "en_us": "An Iron Fang chief has armour and a war mount. Do not go alone if you can help it."
+        },
+        "active": {
+          "pt_br": "Ele surge quando o acampamento perde homens. Pressione.",
+          "en_us": "He shows up when the camp loses men. Keep up the pressure."
+        },
+        "ready": {
+          "pt_br": "O chefe caiu! Raul já está espalhando a notícia.",
+          "en_us": "The chief has fallen! Raul is already spreading the news."
+        },
+        "done": {
+          "pt_br": "Resta a Coroa de Geada, no gelo.",
+          "en_us": "That leaves the Frost Crown, out on the ice."
+        }
+      },
+      "rewards": {
+        "coins": 300,
+        "trust": [
+          {
+            "npc": "resident-explorer-lodge",
+            "points": 10
+          }
+        ]
+      }
+    },
+    {
+      "id": "ch06_q07_frost_scouting",
+      "category": "main",
+      "chapter": "ch06_lawless_frontier",
+      "order": 7,
+      "title": {
+        "pt_br": "Rastro na Neve",
+        "en_us": "Tracks in the Snow"
+      },
+      "summary": {
+        "pt_br": "Antes de enfrentar a Coroa de Geada, localize o acampamento deles no Deserto Congelado.",
+        "en_us": "Before facing the Frost Crown, locate their camp in the Frostbite Wastes."
+      },
+      "giver": "resident-clan-hall",
+      "turn_in": "resident-clan-hall",
+      "region": "frozen-desert",
+      "difficulty": "hard",
+      "recommended_level": 10,
+      "risk": "lawless",
+      "requires": [
+        "ch06_q01_wanted_board"
+      ],
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Encontre o acampamento",
+            "en_us": "Find the camp"
+          },
+          "objectives": [
+            {
+              "id": "o_camp",
+              "kind": "reach_location",
+              "target": "frozen-frostcrown-pack",
+              "count": 1,
+              "text": {
+                "pt_br": "Localize o Bando Coroa de Geada",
+                "en_us": "Locate the Frost Crown pack"
+              },
+              "region": "frozen-desert",
+              "waypoint": {
+                "region": "frozen-desert",
+                "at": {
+                  "place": "frozen-frostcrown-pack"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "A Coroa de Geada é o bando mais perigoso: armaduras pesadas e carnotauros negros.",
+          "en_us": "The Frost Crown is the deadliest gang: heavy armour and black carnotaurs."
+        },
+        "active": {
+          "pt_br": "Ache o acampamento no nordeste do gelo e volte para planejarmos.",
+          "en_us": "Find the camp in the north-east of the ice and come back so we can plan."
+        },
+        "ready": {
+          "pt_br": "Agora sabemos onde bater.",
+          "en_us": "Now we know where to strike."
+        },
+        "done": {
+          "pt_br": "Leve tônicos. O frio cansa mais que a luta.",
+          "en_us": "Bring tonics. The cold tires you more than the fight."
+        }
+      },
+      "rewards": {
+        "coins": 150,
+        "trust": [
+          {
+            "npc": "resident-clan-hall",
+            "points": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": "ch06_q08_frost_crown_pack",
+      "category": "main",
+      "chapter": "ch06_lawless_frontier",
+      "order": 8,
+      "title": {
+        "pt_br": "O Bando Coroa de Geada",
+        "en_us": "The Frost Crown Pack"
+      },
+      "summary": {
+        "pt_br": "Enfrente os saqueadores blindados da Coroa de Geada no gelo.",
+        "en_us": "Face the armoured Frost Crown marauders on the ice."
+      },
+      "giver": "resident-clan-hall",
+      "turn_in": "resident-clan-hall",
+      "region": "frozen-desert",
+      "difficulty": "elite",
+      "recommended_level": 11,
+      "risk": "lawless",
+      "requires": [
+        "ch06_q07_frost_scouting"
+      ],
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Enfrente o bando",
+            "en_us": "Face the pack"
+          },
+          "objectives": [
+            {
+              "id": "o_bandits",
+              "kind": "kill_bandit",
+              "target": "frost_crown",
+              "count": 3,
+              "text": {
+                "pt_br": "Derrote três saqueadores Coroa de Geada",
+                "en_us": "Defeat three Frost Crown marauders"
+              },
+              "region": "frozen-desert",
+              "waypoint": {
+                "region": "frozen-desert",
+                "at": {
+                  "territory": "frozen-frostcrown-pack"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Eles usam armadura. Arma fraca não passa. Aprimore a sua antes.",
+          "en_us": "They wear armour. A weak weapon will not get through. Upgrade yours first."
+        },
+        "active": {
+          "pt_br": "Três saqueadores. Lute perto do portal se precisar fugir.",
+          "en_us": "Three marauders. Fight near the portal in case you need to flee."
+        },
+        "ready": {
+          "pt_br": "Três Coroas de Geada! Os outros clãs vão falar de você.",
+          "en_us": "Three Frost Crowns! The other clans will talk about you."
+        },
+        "done": {
+          "pt_br": "O rei deles ainda está lá.",
+          "en_us": "Their king is still out there."
+        }
+      },
+      "rewards": {
+        "coins": 280,
+        "trust": [
+          {
+            "npc": "resident-clan-hall",
+            "points": 10
+          }
+        ]
+      }
+    },
+    {
+      "id": "ch06_q09_frost_crown_alpha",
+      "category": "main",
+      "chapter": "ch06_lawless_frontier",
+      "order": 9,
+      "title": {
+        "pt_br": "O Rei da Geada",
+        "en_us": "The Frost King"
+      },
+      "summary": {
+        "pt_br": "O líder da Coroa de Geada comanda do gelo. Derrube o Rei da Geada.",
+        "en_us": "The Frost Crown leader commands from the ice. Bring down the Frost King."
+      },
+      "giver": "resident-clan-hall",
+      "turn_in": "resident-clan-hall",
+      "region": "frozen-desert",
+      "difficulty": "elite",
+      "recommended_level": 12,
+      "risk": "lawless",
+      "requires": [
+        "ch06_q08_frost_crown_pack"
+      ],
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Derrube o rei",
+            "en_us": "Bring down the king"
+          },
+          "objectives": [
+            {
+              "id": "o_alpha",
+              "kind": "kill_alpha",
+              "target": "bandit_marauder_alpha",
+              "count": 1,
+              "text": {
+                "pt_br": "Derrote o líder dos saqueadores Coroa de Geada",
+                "en_us": "Defeat the Frost Crown marauder leader"
+              },
+              "region": "frozen-desert",
+              "waypoint": {
+                "region": "frozen-desert",
+                "at": {
+                  "territory": "frozen-frostcrown-pack"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "O Rei da Geada nunca perdeu uma luta. Que tal ser o primeiro a vencê-lo?",
+          "en_us": "The Frost King has never lost a fight. How about being the first to beat him?"
+        },
+        "active": {
+          "pt_br": "Leve aliados. Um grupo da sede dos clãs faria diferença.",
+          "en_us": "Bring allies. A party from the clan hall would make a difference."
+        },
+        "ready": {
+          "pt_br": "O Rei da Geada caiu. A fronteira inteira vai saber.",
+          "en_us": "The Frost King has fallen. The whole frontier will know."
+        },
+        "done": {
+          "pt_br": "Agora só resta a cidade deles.",
+          "en_us": "Now only their city remains."
+        }
+      },
+      "rewards": {
+        "coins": 380,
+        "trust": [
+          {
+            "npc": "resident-clan-hall",
+            "points": 10
+          }
+        ]
+      }
+    },
+    {
+      "id": "ch06_q10_city_patrol",
+      "category": "main",
+      "chapter": "ch06_lawless_frontier",
+      "order": 10,
+      "title": {
+        "pt_br": "A Patrulha da Cidade",
+        "en_us": "The City Patrol"
+      },
+      "summary": {
+        "pt_br": "Na Cidade dos Bandidos, os Garra de Cinza patrulham o portão oeste. Rompa a patrulha.",
+        "en_us": "In Bandit City, the Ash Claw patrol the west gate. Break the patrol."
+      },
+      "giver": "resident-clan-hall",
+      "turn_in": "resident-clan-hall",
+      "region": "bandit-city",
+      "difficulty": "hard",
+      "recommended_level": 12,
+      "risk": "lawless",
+      "requires": [
+        "ch06_q03_ashclaw_alpha",
+        "ch06_q06_ironfang_alpha"
+      ],
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Rompa a patrulha",
+            "en_us": "Break the patrol"
+          },
+          "objectives": [
+            {
+              "id": "o_bandits",
+              "kind": "kill_bandit",
+              "target": "ash_claw",
+              "count": 4,
+              "text": {
+                "pt_br": "Derrote quatro Garra de Cinza na Cidade dos Bandidos",
+                "en_us": "Defeat four Ash Claw in Bandit City"
+              },
+              "region": "bandit-city",
+              "waypoint": {
+                "region": "bandit-city",
+                "at": {
+                  "territory": "bandit-gate-patrol"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Chegou a hora de levar a luta até a casa deles.",
+          "en_us": "It is time to take the fight to their home."
+        },
+        "active": {
+          "pt_br": "A patrulha fica perto do portão oeste. Entre pela Terra Arrasada.",
+          "en_us": "The patrol is near the west gate. Enter from the Scorched Badlands."
+        },
+        "ready": {
+          "pt_br": "O portão oeste caiu. A cidade sabe que você chegou.",
+          "en_us": "The west gate has fallen. The city knows you are here."
+        },
+        "done": {
+          "pt_br": "Os Dente de Ferro guardam a forja.",
+          "en_us": "The Iron Fang guard the forge."
+        }
+      },
+      "rewards": {
+        "coins": 200,
+        "trust": [
+          {
+            "npc": "resident-clan-hall",
+            "points": 10
+          }
+        ]
+      }
+    },
+    {
+      "id": "ch06_q11_forge_ring",
+      "category": "main",
+      "chapter": "ch06_lawless_frontier",
+      "order": 11,
+      "title": {
+        "pt_br": "O Anel da Forja",
+        "en_us": "The Forge Ring"
+      },
+      "summary": {
+        "pt_br": "Os Dente de Ferro guardam a forja dos bandidos. Desmonte a guarda.",
+        "en_us": "The Iron Fang guard the bandits' forge. Take the guard apart."
+      },
+      "giver": "resident-clan-hall",
+      "turn_in": "resident-clan-hall",
+      "region": "bandit-city",
+      "difficulty": "elite",
+      "recommended_level": 12,
+      "risk": "lawless",
+      "requires": [
+        "ch06_q10_city_patrol"
+      ],
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Desmonte a guarda",
+            "en_us": "Take the guard apart"
+          },
+          "objectives": [
+            {
+              "id": "o_bandits",
+              "kind": "kill_bandit",
+              "target": "iron_fang",
+              "count": 4,
+              "text": {
+                "pt_br": "Derrote quatro Dente de Ferro no anel da forja",
+                "en_us": "Defeat four Iron Fang at the forge ring"
+              },
+              "region": "bandit-city",
+              "waypoint": {
+                "region": "bandit-city",
+                "at": {
+                  "territory": "bandit-forge-ring"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Sem a forja, eles não consertam armas. Sem armas, não saqueiam.",
+          "en_us": "Without the forge, they cannot mend weapons. Without weapons, they cannot raid."
+        },
+        "active": {
+          "pt_br": "O anel da forja fica no sudoeste da cidade.",
+          "en_us": "The forge ring lies in the south-west of the city."
+        },
+        "ready": {
+          "pt_br": "A forja está sem guarda. Ubiratã quer ver os dentes que você trouxer.",
+          "en_us": "The forge is unguarded. Ubiratã wants to see the teeth you bring back."
+        },
+        "done": {
+          "pt_br": "Cada bando derrotado é uma estrada mais segura.",
+          "en_us": "Every gang defeated is a safer road."
+        }
+      },
+      "rewards": {
+        "coins": 300,
+        "trust": [
+          {
+            "npc": "resident-clan-hall",
+            "points": 10
+          }
+        ]
+      }
+    },
+    {
+      "id": "ch06_q12_know_the_den",
+      "category": "main",
+      "chapter": "ch06_lawless_frontier",
+      "order": 12,
+      "title": {
+        "pt_br": "O Covil dos Bandidos",
+        "en_us": "The Bandits' Den"
+      },
+      "summary": {
+        "pt_br": "Raul quer saber como a cidade funciona: visite a taverna, a forja e o arsenal dos bandidos.",
+        "en_us": "Raul wants to know how the city works: visit the bandits' tavern, forge and armoury."
+      },
+      "giver": "resident-clan-hall",
+      "turn_in": "resident-clan-hall",
+      "region": "bandit-city",
+      "difficulty": "hard",
+      "recommended_level": 12,
+      "risk": "lawless",
+      "requires": [
+        "ch06_q10_city_patrol"
+      ],
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Espione a cidade",
+            "en_us": "Scout the city"
+          },
+          "objectives": [
+            {
+              "id": "o_tavern",
+              "kind": "visit_building",
+              "target": "bc_tavern",
+              "count": 1,
+              "text": {
+                "pt_br": "Visite a taverna dos bandidos",
+                "en_us": "Visit the bandits' tavern"
+              },
+              "region": "bandit-city",
+              "waypoint": {
+                "region": "bandit-city",
+                "at": {
+                  "point": {
+                    "x_cm": -650,
+                    "z_cm": -4200
+                  }
+                }
+              }
+            },
+            {
+              "id": "o_forge",
+              "kind": "visit_building",
+              "target": "bc_forge",
+              "count": 1,
+              "text": {
+                "pt_br": "Visite a forja dos bandidos",
+                "en_us": "Visit the bandits' forge"
+              },
+              "region": "bandit-city",
+              "waypoint": {
+                "region": "bandit-city",
+                "at": {
+                  "point": {
+                    "x_cm": 650,
+                    "z_cm": -4200
+                  }
+                }
+              }
+            },
+            {
+              "id": "o_armory",
+              "kind": "visit_building",
+              "target": "bc_armory",
+              "count": 1,
+              "text": {
+                "pt_br": "Visite o arsenal dos bandidos",
+                "en_us": "Visit the bandits' armoury"
+              },
+              "region": "bandit-city",
+              "waypoint": {
+                "region": "bandit-city",
+                "at": {
+                  "point": {
+                    "x_cm": 0,
+                    "z_cm": 4100
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Para vencer um inimigo, conheça a casa dele.",
+          "en_us": "To beat an enemy, know their home."
+        },
+        "active": {
+          "pt_br": "Taverna e forja ficam ao norte, perto do portal; o arsenal fica no sul.",
+          "en_us": "The tavern and forge are north, near the portal; the armoury is in the south."
+        },
+        "ready": {
+          "pt_br": "Tudo anotado. Isso vale ouro para os clãs.",
+          "en_us": "All noted. This is worth gold to the clans."
+        },
+        "done": {
+          "pt_br": "A cidadela da Coroa de Geada é o último bastião.",
+          "en_us": "The Frost Crown citadel is the last bastion."
+        }
+      },
+      "rewards": {
+        "coins": 180,
+        "trust": [
+          {
+            "npc": "resident-clan-hall",
+            "points": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": "ch06_q13_citadel_crown",
+      "category": "main",
+      "chapter": "ch06_lawless_frontier",
+      "order": 13,
+      "title": {
+        "pt_br": "A Cidadela da Coroa",
+        "en_us": "The Crown Citadel"
+      },
+      "summary": {
+        "pt_br": "A Coroa de Geada guarda a cidadela no sudeste da cidade. Invada a cidadela.",
+        "en_us": "The Frost Crown guard the citadel in the south-east of the city. Storm the citadel."
+      },
+      "giver": "resident-clan-hall",
+      "turn_in": "resident-clan-hall",
+      "region": "bandit-city",
+      "difficulty": "elite",
+      "recommended_level": 13,
+      "risk": "lawless",
+      "requires": [
+        "ch06_q12_know_the_den",
+        "ch06_q09_frost_crown_alpha"
+      ],
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Invada a cidadela",
+            "en_us": "Storm the citadel"
+          },
+          "objectives": [
+            {
+              "id": "o_bandits",
+              "kind": "kill_bandit",
+              "target": "frost_crown",
+              "count": 4,
+              "text": {
+                "pt_br": "Derrote quatro Coroa de Geada na cidadela",
+                "en_us": "Defeat four Frost Crown at the citadel"
+              },
+              "region": "bandit-city",
+              "waypoint": {
+                "region": "bandit-city",
+                "at": {
+                  "territory": "bandit-citadel-crown"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "A cidadela é o coração da cidade. Se cair, os bandos perdem o rumo.",
+          "en_us": "The citadel is the heart of the city. If it falls, the gangs lose their way."
+        },
+        "active": {
+          "pt_br": "Leve aliados e muitos tônicos. É a luta mais dura até agora.",
+          "en_us": "Bring allies and plenty of tonics. It is the hardest fight so far."
+        },
+        "ready": {
+          "pt_br": "A cidadela tremeu. Os bandos vão demorar a se reorganizar.",
+          "en_us": "The citadel shook. The gangs will take a long time to regroup."
+        },
+        "done": {
+          "pt_br": "Eles sempre voltam, mas agora sabem quem você é.",
+          "en_us": "They always come back, but now they know who you are."
+        }
+      },
+      "rewards": {
+        "coins": 380,
+        "trust": [
+          {
+            "npc": "resident-clan-hall",
+            "points": 10
+          }
+        ]
+      }
+    },
+    {
+      "id": "ch06_q14_recovered_spoils",
+      "category": "main",
+      "chapter": "ch06_lawless_frontier",
+      "order": 14,
+      "title": {
+        "pt_br": "Espólio Recuperado",
+        "en_us": "Recovered Spoils"
+      },
+      "summary": {
+        "pt_br": "Ubiratã transforma dentes de predador tomados dos bandidos em armaduras. Leve três a ele.",
+        "en_us": "Ubiratã turns predator teeth taken from bandits into armour. Bring him three."
+      },
+      "giver": "resident-clan-hall",
+      "turn_in": "resident-ancestral-armory",
+      "region": "capital",
+      "difficulty": "hard",
+      "recommended_level": 12,
+      "risk": "lawless",
+      "requires": [
+        "ch06_q11_forge_ring"
+      ],
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Leve os dentes",
+            "en_us": "Bring the teeth"
+          },
+          "objectives": [
+            {
+              "id": "o_teeth",
+              "kind": "deliver_item",
+              "target": "predator_tooth",
+              "count": 3,
+              "text": {
+                "pt_br": "Entregue três dentes de predador a Ubiratã",
+                "en_us": "Hand three predator teeth to Ubiratã"
+              },
+              "waypoint": {
+                "region": "capital",
+                "at": {
+                  "npc": "resident-ancestral-armory"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Os bandidos carregam dentes de predador como troféu. Para mim, são matéria-prima.",
+          "en_us": "Bandits carry predator teeth as trophies. To me, they are raw material."
+        },
+        "active": {
+          "pt_br": "Recolha os dentes que caem dos bandidos e traga três.",
+          "en_us": "Pick up the teeth bandits drop and bring me three."
+        },
+        "ready": {
+          "pt_br": "Bons dentes. Vão virar placas para quem defende a fronteira.",
+          "en_us": "Good teeth. They will become plates for those who defend the frontier."
+        },
+        "done": {
+          "pt_br": "O que foi tirado à força volta para quem protege.",
+          "en_us": "What was taken by force returns to those who protect."
+        }
+      },
+      "rewards": {
+        "coins": 150,
+        "trust": [
+          {
+            "npc": "resident-ancestral-armory",
+            "points": 10
+          }
+        ]
+      }
+    },
+    {
+      "id": "ch06_q15_frontier_justice",
+      "category": "main",
+      "chapter": "ch06_lawless_frontier",
+      "order": 15,
+      "title": {
+        "pt_br": "Justiça da Fronteira",
+        "en_us": "Frontier Justice"
+      },
+      "summary": {
+        "pt_br": "Dez bandidos derrotados, onde quer que estejam. Depois, preste contas a Joana.",
+        "en_us": "Ten bandits defeated, wherever they ride. Then report to Joana."
+      },
+      "giver": "resident-explorer-lodge",
+      "turn_in": "resident-explorer-lodge",
+      "region": "capital",
+      "difficulty": "elite",
+      "recommended_level": 13,
+      "risk": "lawless",
+      "requires": [
+        "ch06_q13_citadel_crown",
+        "ch06_q14_recovered_spoils"
+      ],
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Faça justiça",
+            "en_us": "Bring justice"
+          },
+          "objectives": [
+            {
+              "id": "o_bandits",
+              "kind": "kill_bandit",
+              "target": "*",
+              "count": 10,
+              "text": {
+                "pt_br": "Derrote dez bandidos de qualquer bando",
+                "en_us": "Defeat ten bandits of any gang"
+              },
+              "waypoint": {
+                "region": "bandit-city",
+                "at": {
+                  "territory": "bandit-gate-patrol"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "s2",
+          "mode": "all",
+          "title": {
+            "pt_br": "Preste contas",
+            "en_us": "Report back"
+          },
+          "objectives": [
+            {
+              "id": "o_joana",
+              "kind": "interact_with_npc",
+              "target": "resident-explorer-lodge",
+              "count": 1,
+              "text": {
+                "pt_br": "Preste contas a Joana na Cabana",
+                "en_us": "Report to Joana at the Lodge"
+              },
+              "waypoint": {
+                "region": "capital",
+                "at": {
+                  "npc": "resident-explorer-lodge"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Um último esforço e seu nome sai do quadro de caçadores para o de lendas.",
+          "en_us": "One last push and your name moves from the hunters' board to the legends'."
+        },
+        "active": {
+          "pt_br": "Qualquer bando, qualquer região. Dez cavaleiros a menos na fronteira.",
+          "en_us": "Any gang, any region. Ten fewer riders on the frontier."
+        },
+        "ready": {
+          "pt_br": "Você enfrentou a fronteira sem lei e voltou. Poucos podem dizer isso.",
+          "en_us": "You faced the lawless frontier and came back. Few can say that."
+        },
+        "done": {
+          "pt_br": "A justiça não acaba. Os contratos de recompensa continuam no quadro.",
+          "en_us": "Justice never ends. The bounty contracts stay on the board."
+        }
+      },
+      "rewards": {
+        "coins": 400,
+        "trust": [
+          {
+            "npc": "resident-explorer-lodge",
+            "points": 10
+          },
+          {
+            "npc": "resident-clan-hall",
+            "points": 10
+          }
+        ],
+        "titles": [
+          "title_lawbreaker"
+        ]
+      }
+    }
+  ]
+}

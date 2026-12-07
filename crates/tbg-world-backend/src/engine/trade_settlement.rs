@@ -71,7 +71,7 @@ impl BackendEngine {
 
         // Settlement is rehearsed on copies first, so no step below can fail
         // halfway; a trade that cannot settle is cancelled untouched.
-        let catalog = self.content.active().clone();
+        let catalog = self.content.active_arc();
         let candidate = self
             .trades
             .get(&trade_id)
