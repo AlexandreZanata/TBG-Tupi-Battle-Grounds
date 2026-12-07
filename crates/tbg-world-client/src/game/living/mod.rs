@@ -39,6 +39,8 @@ pub(super) use pose::{apply, restore};
 const STARTLE_SECONDS: f32 = 4.0;
 /// Seconds the jaw stays open for a vocal call.
 const CALL_SECONDS: f32 = 0.9;
+/// A resident's greeting bow, down and back up (ADR-0067 §3).
+const GREET_SECONDS: f32 = 1.6;
 
 /// What the body is doing this frame, gathered once from the presented avatar.
 #[derive(Clone, Copy, Debug, Default)]
@@ -66,6 +68,8 @@ pub(in crate::game) struct Living {
     startle: f32,
     last_hits: u32,
     call: f32,
+    /// Seconds left of a greeting bow.
+    greet: f32,
     /// 1 while alive; fades out after defeat so breathing stops with the body.
     life: f32,
     clock: f32,
@@ -86,6 +90,7 @@ impl Living {
             startle: 0.0,
             last_hits: 0,
             call: 0.0,
+            greet: 0.0,
             life: 0.0,
             clock: 0.0,
         }
@@ -115,6 +120,7 @@ impl Living {
         }
         self.startle = (self.startle - dt).max(0.0);
         self.call = (self.call - dt).max(0.0);
+        self.greet = (self.greet - dt).max(0.0);
         self.clock = (self.clock + dt) % 3600.0;
         let effort = if self.startle > 0.0 {
             Effort::Combat
@@ -186,6 +192,11 @@ impl Living {
             &|name| binding.is_some_and(|b| b.node(name).is_some()),
             dt.min(0.1),
         );
+    }
+
+    /// Bow to a visitor: chest and head dip and rise over `GREET_SECONDS`.
+    pub(in crate::game) fn greet(&mut self) {
+        self.greet = GREET_SECONDS;
     }
 
     /// Open the jaw for the vocal call the presentation just queued.

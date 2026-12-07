@@ -13,6 +13,9 @@ pub(in crate::game) struct Attendant {
     index: usize,
     base_yaw: f32,
     coarse: bool,
+    /// ADR-0067 §3: bows when a visitor opens the counter.
+    greets: bool,
+    serving: bool,
 }
 #[derive(Default)]
 pub(in crate::game) struct Residents {
@@ -114,6 +117,8 @@ pub(in crate::game) fn update(
                     npc.coarse = coarse;
                 }
                 let serving = ctx.open && ctx.near == Some(Target::Building(npc.index));
+                let greet = serving && !npc.serving && npc.greets;
+                npc.serving = serving;
                 let target = if serving {
                     (player.x - pos.x).atan2(player.y - pos.y)
                 } else {
@@ -125,6 +130,9 @@ pub(in crate::game) fn update(
                 );
                 tr.translation.y = ground.height_at(pos).unwrap_or(0.);
                 if let Some(mut body) = body {
+                    if greet {
+                        body.greet();
+                    }
                     body.at_counter(
                         index as u64 + 1,
                         target,
@@ -139,7 +147,14 @@ pub(in crate::game) fn update(
         if distance > 42. {
             continue;
         }
-        let Some(model) = AssetId::parse(&npc.model) else {
+        // ADR-0067 §3: a quest NPC with a Character Creator look wears it instead of its roster model.
+        let look = crate::game::chronicles::npc_looks::look(&npc.id);
+        let model_id = if look.is_some() {
+            crate::appearance::BODY_ASSET
+        } else {
+            npc.model.as_str()
+        };
+        let Some(model) = AssetId::parse(model_id) else {
             continue;
         };
         let base_yaw = f32::from(npc.yaw_deg).to_radians();
@@ -155,13 +170,26 @@ pub(in crate::game) fn update(
                 index,
                 base_yaw,
                 coarse: distance > 23.,
+                greets: look.is_some_and(|l| l.greets),
+                serving: false,
             },
         ));
+        if let Some(look) = look {
+            commands
+                .entity(actor)
+                .insert((crate::appearance::AppearanceLook(look.recipe), look.attire));
+        }
         if distance > 23. {
             request_lod(&mut commands, actor, 1);
         }
-        play_animation(&mut commands, actor, &npc.animation);
-        if let Some((socket, id)) = gear(&service.id)
+        let clip = if look.is_some() {
+            "idle"
+        } else {
+            npc.animation.as_str()
+        };
+        play_animation(&mut commands, actor, clip);
+        if look.is_none()
+            && let Some((socket, id)) = gear(&service.id)
             && let Some(id) = AssetId::parse(id)
         {
             attach_equipment(&mut commands, actor, socket, id);
