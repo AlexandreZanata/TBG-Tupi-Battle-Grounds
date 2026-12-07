@@ -167,6 +167,36 @@ a stored recipe against the shipped catalog limits and refuses an
 incompatible one as an incompatible schema. No existing table changes; the
 legacy `appearance_id` stays and only stops changing once a row exists.
 
+## Migration 1021 (ADR-0067)
+
+Backend series migration `1021-chronicles.sql`, additive only:
+
+- `chronicle_state` — one row per `(world_id, character_id)`: `campaign`
+  (`pending`, `started`, `optional`; default `optional`), `tracked_quest`,
+  `trust jsonb` (NPC id → percent), `titles text[]`, `charts text[]`,
+  `contract_seed bytea` (16 random bytes), `daily_period`/`daily_paid`,
+  `weekly_period`/`weekly_paid` and the journal `revision`. Existing
+  characters are backfilled as `optional`; a character without a row gets an
+  `optional` row on first load. Only `create_character` inserts `pending`.
+  Runtime: `SELECT`, `INSERT`, `UPDATE`.
+- `chronicle_progress` — one row per `(world_id, character_id, quest_id,
+  occurrence)` with `quest_revision`, `status` (`active`, `ready`, `claimed`,
+  `abandoned`, `expired`), `counts jsonb` (objective id → count) and the
+  accepted, completed and claimed times in milliseconds. The write-behind
+  upsert never changes a `claimed` row and, for the same `accepted_at_ms`,
+  keeps the per-objective maximum and never turns `ready` back to `active`.
+- `chronicle_claims` — the immutable settlement record, unique on
+  `(character_id, quest_id, occurrence)`: coins (≤ 1000), whether they were
+  clipped, items, trust, titles, charts and the catalog revision. Runtime:
+  `SELECT`, `INSERT` only.
+- `ground_drops.reserved_for bigint` — a guaranteed objective drop only that
+  character may pick up (C-O05); `NULL` for ordinary drops.
+
+The server checks `to_regclass('tbg_origins.chronicle_claims')`; without
+the migration the Chronicles are unavailable and nothing else changes.
+Loads read at most 64 open occurrences and the claims of one-time quests
+plus the contract claims of the last 8 days.
+
 ## Acceptance and evidence
 
 The prerequisite fixture upgrades an actual v1 database, rejects a migration gap and verifies that a denied statement leaves other storage work available. See [the repair evidence](../evidence/P08-PREDECESSOR-REPAIRS.md).

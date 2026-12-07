@@ -149,6 +149,22 @@ receipt format interpretation and uniqueness across migrations. Retention
 or eventual compaction must preserve idempotency for any identity still
 replayable, including recovery inputs.
 
+## Quest rewards (ADR-0067)
+
+`quest_rewards` is an enabled issuance source (`max_per_event` 1000, no
+budget). A Chronicles claim mints through `monetary::mint` with operation id
+`sha256("TBG-CHRONICLE-CLAIM:{character}:{quest}:{occurrence}")`, kind
+`quest_reward` and event key `chronicle:{character}:{quest}:{occurrence}`,
+in the same transaction as the `chronicle_claims` row, the stackable reward
+items (`goods::apply`, all or nothing), trust, titles, charts and the period
+paid counters. A replayed mint or an existing claim row returns
+`AlreadyDone` and pays nothing; a bag without room rolls everything back
+with `InventoryFull`. Reward and delivery items must be stackable (catalog
+validation). A delivery takes up to the remaining count of each open
+`deliver_item` objective from unreserved bag units and records the new
+count in the same transaction; with nothing to take it is `MissingItems`.
+The client sees the coins only in the view sent after the commit.
+
 ## Acceptance and evidence
 
 P07 applied the balance and reward receipt schema in isolated PostgreSQL
