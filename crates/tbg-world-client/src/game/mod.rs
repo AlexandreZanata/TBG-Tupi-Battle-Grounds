@@ -11,6 +11,7 @@ mod bodies;
 mod body_weight;
 mod camera_mode;
 pub(crate) mod catalog;
+mod chronicles;
 mod city;
 #[cfg(not(target_arch = "wasm32"))]
 mod collision_capture;
@@ -550,6 +551,7 @@ pub fn run(
         .add_plugins(lawless_world::LawlessWorldPlugin)
         .add_plugins(lawless_ui::LawlessUiPlugin)
         .add_plugins(discovery_ui::DiscoveryUiPlugin)
+        .add_plugins(chronicles::ChroniclesPlugin)
         .add_plugins(camera_mode::CameraModePlugin)
         .insert_resource(terrain::Terrain::new(options.terrain))
         .add_systems(Update, (terrain::select, terrain::prepare).chain())
@@ -631,6 +633,7 @@ pub fn run(
                         map::update_markers,
                         hud::lunar::update,
                         map::draw_route,
+                        map::draw_chronicles.run_if(map::chronicles_needed),
                         map::update_zone,
                     )
                         .chain(),
