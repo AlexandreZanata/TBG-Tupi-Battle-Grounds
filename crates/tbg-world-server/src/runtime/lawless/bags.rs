@@ -106,6 +106,7 @@ impl Owner {
             .definition()
             .settlement_at(entity.pose.position)
             .map(|s| s.id.clone());
+        let delivers = matches!(action, CaravanAction::DeliverContract { .. });
         let req = CaravanRequest {
             epoch: session.epoch().get(),
             revision,
@@ -122,6 +123,7 @@ impl Owner {
         let Ok(rx) = self.db.try_caravan(lawless_cfg.caravans, req) else {
             return ResultCode::Busy;
         };
+        resident.chronicles.caravan_delivery = delivers;
         resident.lawless.pending_caravan = Some(PendingOp { slot, rx });
         ResultCode::Accepted
     }
@@ -205,6 +207,18 @@ impl Owner {
                     match pending.rx.try_recv() {
                         Ok(Ok(outcome)) => {
                             let pending = resident.lawless.pending_caravan.take().unwrap();
+                            // ADR-0067: a committed contract delivery feeds `caravan_delivery`.
+                            if std::mem::take(&mut resident.chronicles.caravan_delivery)
+                                && outcome.view.result == tbg_world_protocol::CaravanResult::Applied
+                            {
+                                self.chronicles.emit_kind(
+                                    cid,
+                                    tbg_world_backend::content::QuestObjectiveKind::CaravanDelivery,
+                                    tbg_world_backend::quests::ANY,
+                                    1,
+                                    Some(resident.handle.region),
+                                );
+                            }
                             if let Some((bal, rev)) = outcome.new_wallet {
                                 resident.wallet.balance = bal;
                                 resident.wallet.revision = rev;

@@ -30,6 +30,8 @@ pub(super) struct Pending {
     artisan: bool,
     /// ADR-0056: work at the outfitter changes pieces the explorer wears.
     outfitter: bool,
+    /// ADR-0067: the committed receipt feeds crafting objectives.
+    action: CraftAction,
 }
 
 /// Every dinosaur coat the rig map names, with its public ordinal (the coats a gear recipe
@@ -137,6 +139,7 @@ impl Pending {
                 armory: counter.armory(),
                 artisan: counter.artisan,
                 outfitter: counter.outfitter,
+                action,
             }),
             Err(_) => Err((input, ResultCode::Busy)),
         }
@@ -189,6 +192,18 @@ impl Owner {
                 && let Ok(who) = i64::try_from(character.get())
             {
                 Self::reload_outfit(&self.db, &self.ground, resident, who);
+            }
+            if view.result == CraftResult::Applied {
+                let region = Some(resident.handle.region);
+                let events = super::chronicles::workshop_events(
+                    self.chronicles.catalog(),
+                    pending.action,
+                    &view,
+                );
+                for (kind, target, qty) in events {
+                    self.chronicles
+                        .emit_kind(character, kind, &target, qty, region);
+                }
             }
             let Some(session) = resident.session.as_mut() else {
                 continue;

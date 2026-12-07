@@ -232,10 +232,20 @@ impl Owner {
     pub(super) fn finish_outfits(&mut self, now: Instant) {
         let base_step = self.base_step();
         let hunting = &self.ground.hunting;
-        for resident in self.residents.values_mut() {
+        for (&character, resident) in &mut self.residents {
             reread(&mut self.world, resident, hunting);
             push(&self.world, resident, base_step, now);
-            finish_request(&mut self.world, resident, (hunting, base_step), now);
+            if finish_request(&mut self.world, resident, (hunting, base_step), now) {
+                // ADR-0067: committed wardrobe changes count toward wildcard `equip_item`.
+                let region = Some(resident.handle.region);
+                self.chronicles.emit_kind(
+                    character,
+                    tbg_world_backend::content::QuestObjectiveKind::EquipItem,
+                    tbg_world_backend::quests::ANY,
+                    1,
+                    region,
+                );
+            }
         }
     }
 }
@@ -280,33 +290,35 @@ fn push(world: &WorldState, resident: &mut Resident, base_step: i32, now: Instan
     }
 }
 
+/// Returns whether a committed change was applied (`OutfitResult::Applied`).
 fn finish_request(
     world: &mut WorldState,
     resident: &mut Resident,
     (hunting, base_step): (&Hunting, i32),
     now: Instant,
-) {
+) -> bool {
     let Some(pending) = resident.outfit.pending.as_mut() else {
-        return;
+        return false;
     };
     let completed = match pending.receiver.try_recv() {
-        Err(TryRecvError::Empty) => return,
+        Err(TryRecvError::Empty) => return false,
         Ok(Ok(outcome)) => Some(outcome),
         _ => None,
     };
     let Some(pending) = resident.outfit.pending.take() else {
-        return;
+        return false;
     };
     // The outcome may have committed: the client inspects again after reconnecting.
     let Some(outcome) = completed.filter(|o| install(world, resident, o, hunting)) else {
         detach(world, resident, now, CloseReason::Detached);
-        return;
+        return false;
     };
+    let applied = outcome.result == OutfitResult::Applied;
     let Some(session) = resident.session.as_mut() else {
-        return;
+        return applied;
     };
     if pending.input.session != session.lease.binding() {
-        return;
+        return applied;
     }
     let shown = world.region(resident.handle.region).and_then(|region| {
         view(
@@ -318,7 +330,7 @@ fn finish_request(
     });
     let Some(shown) = shown else {
         detach(world, resident, now, CloseReason::Detached);
-        return;
+        return applied;
     };
     let code = match outcome.result {
         OutfitResult::Ready | OutfitResult::Applied => ResultCode::Accepted,
@@ -330,4 +342,5 @@ fn finish_request(
     {
         detach(world, resident, now, CloseReason::Detached);
     }
+    applied
 }
