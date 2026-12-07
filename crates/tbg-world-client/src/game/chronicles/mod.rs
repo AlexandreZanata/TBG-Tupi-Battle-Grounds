@@ -7,6 +7,7 @@ pub(in crate::game) mod catalog;
 mod clock;
 mod demo;
 pub(in crate::game) mod dialogue;
+pub(in crate::game) mod hud;
 mod ingest;
 pub(in crate::game) mod journal;
 pub(in crate::game) mod markers;
@@ -16,16 +17,16 @@ mod outbox;
 mod prefs;
 mod settings_ui;
 pub(in crate::game) mod state;
+pub(in crate::game) mod trail;
 mod ui_acks;
 
 use bevy::prelude::*;
 
-pub(in crate::game) use dialogue::DialogueUi;
 pub(in crate::game) use journal::JournalUi;
-pub(in crate::game) use outbox::ChronicleOutbox;
-pub(in crate::game) use prefs::{ChroniclePrefs, HotKey, TrailMode};
+pub(in crate::game) use prefs::ChroniclePrefs;
+#[cfg(test)]
+pub(in crate::game) use prefs::HotKey;
 pub(in crate::game) use settings_ui::{ChronicleChoice, rows as settings_rows};
-pub(in crate::game) use state::Chronicles;
 
 pub(in crate::game) struct ChroniclesPlugin;
 
@@ -40,9 +41,18 @@ impl Plugin for ChroniclesPlugin {
             .init_resource::<journal::JournalUi>()
             .init_resource::<dialogue::DialogueUi>()
             .init_resource::<markers::ChronicleMarks>()
+            .init_resource::<trail::TrailGoal>()
+            .init_resource::<trail::TrailPlanner>()
             .add_systems(
                 Startup,
-                (npcs::setup, clock::setup, dialogue::setup, markers::setup),
+                (
+                    npcs::setup,
+                    clock::setup,
+                    dialogue::setup,
+                    markers::setup,
+                    hud::setup_tracker,
+                    hud::setup_toasts,
+                ),
             )
             .add_systems(
                 Update,
@@ -56,6 +66,17 @@ impl Plugin for ChroniclesPlugin {
                     )
                         .chain(),
                     (ui_acks::refresh, ui_acks::report.run_if(ui_acks::wanted)).chain(),
+                    (
+                        trail::toggle,
+                        trail::aim.run_if(trail::aiming),
+                        trail::update.run_if(trail::active),
+                    )
+                        .chain(),
+                    (
+                        hud::update_tracker.run_if(hud::tracker_needed),
+                        hud::update_toasts.run_if(hud::toasts_needed),
+                    )
+                        .chain(),
                     (
                         markers::rebuild,
                         markers::update_world.run_if(markers::badges_needed),

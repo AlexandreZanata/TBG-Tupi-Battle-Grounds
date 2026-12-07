@@ -18,8 +18,6 @@ pub(in crate::game) struct NpcEntry {
     pub at: Position,
     /// Index of its counter in the region's `settlement_services`.
     pub service: usize,
-    /// The counter offers the `quests` capability: the dialogue opens there.
-    pub quests: bool,
 }
 
 #[derive(Resource, Default)]
@@ -44,7 +42,6 @@ impl NpcDirectory {
                     region_key: region.key().to_owned(),
                     at: Position::new(s.npc.x_cm, s.npc.z_cm),
                     service,
-                    quests: s.offers("quests"),
                 });
             }
         }

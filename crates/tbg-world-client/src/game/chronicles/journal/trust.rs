@@ -101,9 +101,11 @@ fn periods(ui: &mut Ui, parent: Entity, ctx: &Context) {
     ui.label(
         parent,
         format!(
-            "{}: {}  ·  {} {}/{} TC",
+            "{}: {}  ·  {} {}  ·  {} {}/{} TC",
             tr(l, "Diários renovam em", "Dailies renew in"),
             left(p.day_end_unix),
+            tr(l, "vagas", "slots"),
+            limits.daily_slots,
             tr(l, "pagos", "paid"),
             p.daily_paid,
             limits.daily_coin_cap
@@ -114,9 +116,11 @@ fn periods(ui: &mut Ui, parent: Entity, ctx: &Context) {
     ui.label(
         parent,
         format!(
-            "{}: {}  ·  {} {}/{} TC",
+            "{}: {}  ·  {} {}  ·  {} {}/{} TC",
             tr(l, "Semanais renovam em", "Weeklies renew in"),
             left(p.week_end_unix),
+            tr(l, "vagas", "slots"),
+            limits.weekly_slots,
             tr(l, "pagos", "paid"),
             p.weekly_paid,
             limits.weekly_coin_cap
@@ -144,12 +148,12 @@ fn titles(ui: &mut Ui, parent: Entity, ctx: &Context) {
         let earned = ctx.journal.titles.contains(&title.id);
         let (name, tint) = if earned {
             (
-                format!("★ {}", catalog::tr(l, &title.name)),
+                format!("♦ {}", catalog::tr(l, &title.name)),
                 theme::GOLD_BRIGHT,
             )
         } else {
             (
-                format!("☆ {}", tr(l, "Título por revelar", "Title to reveal")),
+                format!("◊ {}", tr(l, "Título por revelar", "Title to reveal")),
                 MUTED,
             )
         };

@@ -125,9 +125,9 @@ pub(super) fn state_mark(state: QuestState) -> (&'static str, Color) {
     match state {
         QuestState::Locked => ("·", MUTED),
         QuestState::Offered { .. } => ("!", theme::GOLD_BRIGHT),
-        QuestState::Active => ("◆", PAPER),
+        QuestState::Active => ("♦", PAPER),
         QuestState::Ready => ("?", GOOD),
-        QuestState::Done => ("✓", MUTED),
+        QuestState::Done => ("√", MUTED),
     }
 }
 
@@ -144,7 +144,14 @@ fn list(ui: &mut Ui, parent: Entity, ctx: &Context, rows: &[Row], selected: Opti
     }
     for row in rows {
         match *row {
-            Row::Heading(h) => ui.label(parent, heading_text(l, h), 13., GOLD),
+            Row::Heading(h) => {
+                ui.label(parent, heading_text(l, h), 13., GOLD);
+                if let Heading::Chapter(i) = h
+                    && let Some(chapter) = catalog().meta.chapters.get(i)
+                {
+                    ui.label(parent, catalog::tr(l, &chapter.summary), 11.5, MUTED);
+                }
+            }
             Row::Quest(index) => {
                 let Some(quest) = catalog().quests.get(index) else {
                     continue;

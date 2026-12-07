@@ -140,7 +140,7 @@ fn objectives(ui: &mut Ui, parent: Entity, ctx: &Context, quest: &Quest, state: 
             count
         };
         let met = count >= objective.count;
-        let mark = if met { "✓" } else { "•" };
+        let mark = if met { "√" } else { "•" };
         let line = ui.row(card, 8.);
         ui.label(
             line,
@@ -205,7 +205,7 @@ fn rewards(ui: &mut Ui, parent: Entity, ctx: &Context, quest: &Quest) {
     }
     ui.label(parent, tr(l, "Recompensas", "Rewards"), 14., GOLD);
     for part in parts {
-        ui.label(parent, format!("◇ {part}"), 13., PAPER);
+        ui.label(parent, format!("◊ {part}"), 13., PAPER);
     }
 }
 
@@ -291,6 +291,22 @@ pub(super) fn paint(ui: &mut Ui, parent: Entity, ctx: &Context, quest: &Quest) {
             13.,
             MUTED,
         );
+        if quest.requires_trust > 0
+            && let Some(npc) = quest.giver.as_deref().and_then(|id| ctx.npcs.get(id))
+        {
+            ui.label(
+                parent,
+                format!(
+                    "{} {}% {} {}",
+                    tr(l, "Requer confiança", "Requires trust"),
+                    quest.requires_trust,
+                    tr(l, "com", "with"),
+                    npc.name
+                ),
+                13.,
+                GOLD,
+            );
+        }
         return;
     }
     ui.label(

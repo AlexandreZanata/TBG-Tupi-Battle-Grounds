@@ -23,7 +23,7 @@ pub(in crate::game) fn glyph(marker: u8) -> Option<Glyph> {
         3 => ("!", RED),
         4 => ("!", GOLD),
         5 => ("?", GOLD),
-        6 => ("✓", GREEN),
+        6 => ("√", GREEN),
         _ => return None,
     };
     Some(Glyph { text, color })
@@ -56,7 +56,7 @@ mod tests {
         assert_eq!(glyph(3).map(|g| (g.text, g.color)), Some(("!", RED)));
         assert_eq!(glyph(4).map(|g| (g.text, g.color)), Some(("!", GOLD)));
         assert_eq!(glyph(5).map(|g| (g.text, g.color)), Some(("?", GOLD)));
-        assert_eq!(glyph(6).map(|g| (g.text, g.color)), Some(("✓", GREEN)));
+        assert_eq!(glyph(6).map(|g| (g.text, g.color)), Some(("√", GREEN)));
         assert!(priority(5) < priority(4) && priority(4) < priority(1));
     }
 }

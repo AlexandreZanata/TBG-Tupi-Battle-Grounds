@@ -53,6 +53,7 @@ RULES = (
             "game/transport/browser_inbox.rs": "arrival stamps of the browser transport",
             "game/audio/native_playback.rs": "stamps a cue so a late decode stays silent",
             "game/customization.rs": "wall time inside a UUIDv7 operation identity (ADR-0055)",
+            "game/chronicles/clock.rs": "one startup read anchors contract countdowns (ADR-0067)",
             "launcher/onboarding/creator/state.rs": "wall time seeds the creator's random look",
             "game/ik/mod.rs": "times the system for the F8 motion overlay",
             "game/riders/aim.rs": "times the system for the F8 motion overlay",

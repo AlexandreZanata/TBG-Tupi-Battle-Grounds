@@ -55,12 +55,6 @@ pub(in crate::game) struct DialogueUi {
     shown: Option<Shown>,
 }
 
-impl DialogueUi {
-    pub(in crate::game) fn open(&self) -> bool {
-        self.npc.is_some()
-    }
-}
-
 #[derive(Component)]
 pub(super) struct Root;
 
