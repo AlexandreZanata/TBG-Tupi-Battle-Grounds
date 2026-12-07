@@ -49,7 +49,6 @@ pub(super) struct Objective {
     pub required_count: u16,
 }
 pub(super) struct Quest {
-    pub id: String,
     pub name: String,
     pub name_pt: String,
     pub objectives: Vec<Objective>,
@@ -78,7 +77,6 @@ struct RawReward {
 }
 #[derive(Deserialize)]
 struct RawQuest {
-    id: String,
     title: RawLocalized,
     steps: Vec<RawStep>,
     #[serde(default)]
@@ -127,7 +125,6 @@ pub(super) static QUESTS: LazyLock<Vec<Quest>> = LazyLock::new(|| {
                 .quests
         })
         .map(|q| Quest {
-            id: q.id,
             name: q.title.en_us,
             name_pt: q.title.pt_br,
             objectives: q
