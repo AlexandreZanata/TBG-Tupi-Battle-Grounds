@@ -109,8 +109,8 @@
     },
     {
       "path": "quests/ch01_first_steps.json",
-      "bytes": 32484,
-      "sha256": "5da5703b95714856b9686229b1e23354d20d26d1e030eb521e343e05ba6e8604"
+      "bytes": 33053,
+      "sha256": "35b0c691e46e792c4cc9c9b69a0e91256e2ee304a3da41062de33f4e5ea71960"
     },
     {
       "path": "quests/meta.json",
@@ -160,7 +160,7 @@
     {
       "path": "quests/side_city.json",
       "bytes": 74707,
-      "sha256": "495267f88c50c33ce4f1a4475a73db4752edc58cb6aa90d9871f107491eba276"
+      "sha256": "698dc17fca7f4e1b1e51d08e11e7d7a1845d9edcb8b751206e4b5f20f3683604"
     },
     {
       "path": "quests/side_frontier.json",

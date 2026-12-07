@@ -197,7 +197,7 @@
       "requires": [
         "ch05_q09_highlands"
       ],
-      "requires_trust": 25,
+      "requires_trust": 15,
       "abandonable": true,
       "steps": [
         {

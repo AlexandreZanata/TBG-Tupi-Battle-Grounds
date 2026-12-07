@@ -143,7 +143,13 @@
                 "pt_br": "Equipe sua arma inicial",
                 "en_us": "Equip your starter weapon"
               },
-              "retroactive": true
+              "retroactive": true,
+              "waypoint": {
+                "region": "beginners-city",
+                "at": {
+                  "npc": "resident-aruan"
+                }
+              }
             }
           ]
         }
@@ -221,7 +227,13 @@
                 "pt_br": "Monte seu dinossauro",
                 "en_us": "Mount your dinosaur"
               },
-              "retroactive": true
+              "retroactive": true,
+              "waypoint": {
+                "region": "beginners-city",
+                "at": {
+                  "place": "beginners-plaza"
+                }
+              }
             },
             {
               "id": "o_dismount",
@@ -532,8 +544,14 @@
               "target": "target_selected",
               "count": 1,
               "text": {
-                "pt_br": "Selecione um alvo",
-                "en_us": "Select a target"
+                "pt_br": "Selecione um alvo no pátio de treino",
+                "en_us": "Select a target at the training yard"
+              },
+              "waypoint": {
+                "region": "beginners-city",
+                "at": {
+                  "place": "beginners-training"
+                }
               }
             },
             {
