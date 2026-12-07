@@ -224,7 +224,7 @@ fn previous(row: &Row) -> Result<Option<Hash>, StorageError> {
         .map(|value| value.try_into().map_err(|_| StorageError::Incompatible))
         .transpose()
 }
-async fn create_character(
+pub(in crate::persistence) async fn create_character(
     tx: &Transaction<'_>,
     binding: &CatalogBinding,
 ) -> Result<i64, StorageError> {

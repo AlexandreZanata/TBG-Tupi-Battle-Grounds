@@ -7,6 +7,9 @@ mod deliver;
 mod load;
 mod rows;
 
+#[cfg(test)]
+mod pg_test;
+
 use std::collections::{BTreeMap, BTreeSet};
 
 use tbg_world_backend::quests::{CampaignState, QuestProgress};
