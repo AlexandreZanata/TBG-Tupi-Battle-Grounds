@@ -85,6 +85,12 @@ fn prepass_sample_color_and_alpha_discard(in: VertexOutput) {
     }
 }
 
+// Origins: the main pass multiplies the vertex colour into the base colour before its alpha
+// test (`pbr_fragment`), so the prepass and shadow passes must test the same alpha. Without
+// this, a mesh that thins out through vertex alpha keeps depth where it draws nothing.
+@if(VERTEX_COLORS)
+    output_color = output_color * in.color;
+
     prepass_alpha_discard(flags, alpha_cutoff, output_color);
 }
 }

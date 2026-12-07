@@ -54,6 +54,7 @@ usage: tbg-world-client --asset-lab [options]
   --wear W                 ADR-0056 pieces over the look: set:NAME[@DYE], items:A,B[@DYE],
                            or varied:SEED for a different set and dye per instance
   --detail D               graphics profile: low, medium, high or ultra (texture filtering)
+  --depth-prepass          render through the world camera's depth prepass (no MSAA)
 ";
 
 struct Launch {
@@ -121,6 +122,7 @@ fn parse(mut args: impl Iterator<Item = String>) -> Result<Launch, String> {
                 options.wear = Some(tbg_world_client::asset_lab::wear::LabWear::parse(&value()?)?);
             }
             "--detail" => options.set_detail(&value()?)?,
+            "--depth-prepass" => options.depth_prepass = true,
             "--rest-after" => options.rest_after = Some(number(&value()?, "--rest-after")?),
             "--asset-root" => launch.asset_root = Some(PathBuf::from(value()?)),
             "--asset" => options.asset = Some(asset_id(&value()?)?),

@@ -80,6 +80,9 @@ pub struct LabOptions {
     pub wear: Option<wear::LabWear>,
     /// The graphics profile whose texture filtering the lab applies (`--detail`).
     pub(crate) detail: Option<crate::game::settings::quality::Detail>,
+    /// Render through the depth prepass every world camera profile runs (`--depth-prepass`), so a
+    /// material whose prepass and main pass disagree shows in the lab as it does in play.
+    pub depth_prepass: bool,
 }
 
 impl Default for LabOptions {
@@ -117,6 +120,7 @@ impl Default for LabOptions {
             look: None,
             wear: None,
             detail: None,
+            depth_prepass: false,
         }
     }
 }
