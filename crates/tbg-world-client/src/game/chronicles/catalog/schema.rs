@@ -30,7 +30,6 @@ pub(in crate::game) struct Waypoint {
 
 #[derive(Clone, Debug, Deserialize)]
 pub(in crate::game) struct Objective {
-    pub id: String,
     /// `QuestObjectiveKind` in snake case; kept as text so a new kind never breaks the client.
     pub kind: String,
     pub target: String,
@@ -45,7 +44,6 @@ pub(in crate::game) struct Objective {
 
 #[derive(Clone, Debug, Deserialize)]
 pub(in crate::game) struct Step {
-    pub id: String,
     /// `all` (simultaneous) or `any` (alternative).
     #[serde(default = "all")]
     pub mode: String,

@@ -1,15 +1,13 @@
 //! The Chronicles catalog files the client embeds (`ADR-0067` §6): texts and waypoints never travel
-//! on the wire. Every `content/backend/quests/*.json` must be listed here; the test below reads the
-//! directory and fails on a file that is not embedded.
+//! on the wire. The build script lists every `content/backend/quests/*.json`; the test below reads
+//! the directory again and fails on a file that is not embedded.
 
 /// `quests/meta.json`: chapters, trust levels, titles and contract limits.
 pub(super) const META: &str = include_str!("../../../../../../content/backend/quests/meta.json");
 
-/// Every quest file, by file name. Add new files here (and only here).
-pub(super) const QUEST_FILES: &[(&str, &str)] = &[(
-    "ch01_first_steps.json",
-    include_str!("../../../../../../content/backend/quests/ch01_first_steps.json"),
-)];
+/// Every quest file, by file name, as `build.rs` found them.
+pub(super) const QUEST_FILES: &[(&str, &str)] =
+    include!(concat!(env!("OUT_DIR"), "/chronicle_quests.rs"));
 
 #[cfg(test)]
 mod tests {
@@ -30,7 +28,7 @@ mod tests {
         embedded.sort();
         assert_eq!(
             on_disk, embedded,
-            "list every content/backend/quests/*.json in chronicles/catalog/embed.rs"
+            "build.rs must embed every content/backend/quests/*.json"
         );
     }
 }

@@ -7,9 +7,7 @@ pub(in crate::game) mod text;
 
 use std::{collections::HashMap, sync::LazyLock};
 
-pub(in crate::game) use schema::{
-    Chapter, Localized, Meta, Objective, Quest, Step, Waypoint, WaypointAt,
-};
+pub(in crate::game) use schema::{Localized, Meta, Objective, Quest, Step, WaypointAt};
 
 use crate::game::i18n::Locale;
 
@@ -58,6 +56,7 @@ impl ChronicleCatalog {
     }
 
     /// The quests of one chapter, in their order.
+    #[cfg(test)]
     pub(in crate::game) fn chapter(&self, id: &str) -> impl Iterator<Item = &Quest> {
         self.quests
             .iter()
