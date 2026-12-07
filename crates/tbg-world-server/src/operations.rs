@@ -155,6 +155,8 @@ async fn metrics(State(ops): State<Operations>) -> String {
     for ((region, _), totals) in world.region_timings.iter().zip(&world.region_contacts) {
         write_contact_totals(&mut report, region, totals);
     }
+    // ADR-0067: aggregate Chronicles counters, no player ids.
+    world.chronicles.render(&mut report);
     write_latency(&mut report, "climate_evaluation", &world.climate_evaluation);
     write_latency(&mut report, "rtt", &transport.rtt);
     for (operation, stats) in database.operations() {

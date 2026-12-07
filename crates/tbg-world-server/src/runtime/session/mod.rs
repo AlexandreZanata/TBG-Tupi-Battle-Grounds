@@ -235,6 +235,11 @@ pub(crate) enum Operation {
         revision: u64,
         action: tbg_world_protocol::DiscoveryAction,
     },
+    /// ADR-0067: a Chronicles journal request.
+    Chronicles {
+        revision: u64,
+        action: tbg_world_protocol::ChronicleAction,
+    },
     Appearance(u8),
     Farm {
         farmer: u8,

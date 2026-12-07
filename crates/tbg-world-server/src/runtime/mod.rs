@@ -3,6 +3,7 @@
 mod appearance;
 mod armory;
 mod checkpoint;
+mod chronicles;
 mod climate;
 mod customization;
 pub(crate) mod cutover;
@@ -116,6 +117,8 @@ pub struct RuntimeHealth {
     encounter_events: [u64; EncounterEvent::COUNT],
     pub checkpoint_in_flight: usize,
     pub oldest_dirty_checkpoint_ms: u64,
+    /// ADR-0067: aggregate Chronicles counters (no player labels).
+    pub(crate) chronicles: chronicles::ChronicleTotals,
 }
 
 impl RuntimeHealth {
@@ -229,6 +232,8 @@ impl WorldHandle {
             (None, None) => None,
             _ => return None,
         };
+        let ground = hunting::GroundState::new()?;
+        let chronicles = chronicles::ChroniclesRuntime::new(ground.hunting.clone(), &catalog);
         let mut owner = Owner {
             hot: cutover::Cutover::new(hot_receiver, path),
             db,
@@ -238,7 +243,8 @@ impl WorldHandle {
             regions,
             residents: BTreeMap::new(),
             rewards: Vec::new(),
-            ground: hunting::GroundState::new()?,
+            ground,
+            chronicles,
             life_settlement: Default::default(),
             ranch: Default::default(),
             lawless: Default::default(),
@@ -436,6 +442,8 @@ pub(super) struct Resident {
     pub(super) lawless: lawless::ResidentLawless,
     /// ADR-0064: per-region walked map discovery grids and survey chart purchase state.
     pub(super) discovery: discovery::ResidentDiscovery,
+    /// ADR-0067: the explorer's Chronicles journal, its flush and the claim in flight.
+    pub(super) chronicles: chronicles::ResidentChronicles,
 }
 
 impl Resident {
@@ -466,6 +474,8 @@ pub(super) struct Owner {
     pub(super) residents: BTreeMap<CharacterId, Resident>,
     rewards: Vec<PendingReward>,
     ground: hunting::GroundState,
+    /// ADR-0067: the shared quest index, NPC positions and the bounded event inbox.
+    chronicles: chronicles::ChroniclesRuntime,
     /// ECO06: deaths being settled and the loot expiry sweep.
     life_settlement: life_service::Settlement,
     /// ADR-0052: the public ranch board and its off-tick refresh.

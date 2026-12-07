@@ -247,9 +247,26 @@ impl Owner {
             let Ok(destination) = self.world.passage_destination(entry) else {
                 continue;
             };
+            // ADR-0067: the passage whose trigger holds the explorer feeds `use_passage`
+            // once the destination region is observed.
+            let crossing = self
+                .world
+                .region(resident.handle.region)
+                .and_then(|region| {
+                    let at = region.entity_view(resident.handle).ok()?.pose.position;
+                    region
+                        .definition()
+                        .passages()
+                        .iter()
+                        .find(|p| p.trigger().contains(at))
+                        .map(|p| p.key().to_string())
+                });
             if ready {
                 resident.transfer =
                     Handoff::start(&mut self.world, &self.db, resident, entry, destination, now);
+            }
+            if resident.transfer.is_some() && crossing.is_some() {
+                resident.chronicles.note_passage(crossing);
             }
             if resident.transfer.is_none() {
                 self.health.transfers_rejected = self.health.transfers_rejected.saturating_add(1);
@@ -419,6 +436,7 @@ fn publish_arrival(
     resident.location = Location::new(&stored, now);
     resident.lawless.on_session_reattach();
     resident.discovery.on_session_reattach();
+    resident.chronicles.on_session_reattach();
     let established = match (
         resident.session.as_mut(),
         lease,
