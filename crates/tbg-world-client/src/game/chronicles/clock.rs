@@ -1,32 +1,30 @@
-//! Contract countdowns (`ADR-0067` P-04): the view carries period ends in server UNIX seconds but
-//! not the server's time, so the client reads the wall clock once at startup and advances it with
-//! Bevy's real-time clock. Frame code never reads the wall clock again (F4).
+//! Contract countdowns (`ADR-0067` P-04): every view carries the authority's UNIX time
+//! (`periods.now_unix`) beside the period ends, so countdowns follow the server and never the
+//! player's own clock. The clock re-anchors on each view and advances with Bevy's real-time
+//! clock in between; nothing here reads the system clock (F4).
 
 use bevy::prelude::*;
 
-use super::demo::Demo;
-
 #[derive(Resource, Clone, Copy, Default)]
-pub(in crate::game) struct WallAnchor {
+pub(in crate::game) struct ServerClock {
     unix: u64,
+    at_secs: u64,
 }
 
-impl WallAnchor {
-    /// The current UNIX second, measured from the startup anchor.
+impl ServerClock {
+    /// The server's UNIX second now, or `0` before the first view arrived.
     pub(in crate::game) fn now(&self, time: &Time<Real>) -> u64 {
-        self.unix + time.elapsed().as_secs()
+        if self.unix == 0 {
+            return 0;
+        }
+        self.unix + time.elapsed().as_secs().saturating_sub(self.at_secs)
     }
-}
 
-pub(super) fn setup(mut commands: Commands, demo: Option<Res<Demo>>) {
-    let unix = if demo.is_some() {
-        u64::from(Demo::now_unix())
-    } else {
-        web_time::SystemTime::now()
-            .duration_since(web_time::UNIX_EPOCH)
-            .map_or(0, |d| d.as_secs())
-    };
-    commands.insert_resource(WallAnchor { unix });
+    /// Anchor to the authority's time carried by a view that just arrived.
+    pub(super) fn sync(&mut self, server_unix: u32, time: &Time<Real>) {
+        self.unix = u64::from(server_unix);
+        self.at_secs = time.elapsed().as_secs();
+    }
 }
 
 /// `h:mm` (or `Nd h h`) left until `end`, or `None` once it passed.
@@ -43,6 +41,19 @@ pub(in crate::game) fn left(now: u64, end: u32) -> Option<String> {
 #[cfg(test)]
 mod tests {
     use super::left;
+
+    #[test]
+    fn adr0067_clock_follows_the_server_and_waits_for_a_view() {
+        use bevy::prelude::*;
+        let mut time = Time::<Real>::default();
+        let mut clock = super::ServerClock::default();
+        assert_eq!(clock.now(&time), 0, "no view yet");
+        time.advance_by(std::time::Duration::from_secs(40));
+        clock.sync(1_800_000_000, &time);
+        assert_eq!(clock.now(&time), 1_800_000_000);
+        time.advance_by(std::time::Duration::from_secs(90));
+        assert_eq!(clock.now(&time), 1_800_000_090);
+    }
 
     #[test]
     fn adr0067_countdown_formats_days_hours_and_minutes() {

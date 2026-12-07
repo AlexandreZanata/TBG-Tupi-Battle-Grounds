@@ -63,6 +63,7 @@ fn view() -> ChroniclesView {
             },
         ],
         periods: ChroniclePeriods {
+            now_unix: 1_800_000_000,
             day_end_unix: 1_800_086_400,
             week_end_unix: 1_800_489_600,
             daily_paid: 20,
@@ -243,6 +244,7 @@ fn adr0067_a_maximal_journal_fits_one_server_frame() {
             })
             .collect(),
         periods: ChroniclePeriods {
+            now_unix: u32::MAX,
             day_end_unix: u32::MAX,
             week_end_unix: u32::MAX,
             daily_paid: u32::MAX,

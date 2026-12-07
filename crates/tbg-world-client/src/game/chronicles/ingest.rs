@@ -5,7 +5,7 @@
 use bevy::prelude::*;
 use tbg_world_protocol::{ChronicleAction, ServerMsg};
 
-use super::{demo::Demo, outbox::ChronicleOutbox, state::Chronicles};
+use super::{clock::ServerClock, demo::Demo, outbox::ChronicleOutbox, state::Chronicles};
 use crate::game::{ClientStatus, GameCatalog, GameFrame, Session};
 
 #[allow(clippy::too_many_arguments)]
@@ -15,6 +15,8 @@ pub(super) fn ingest(
     mut session: ResMut<Session>,
     mut journal: ResMut<Chronicles>,
     mut outbox: ResMut<ChronicleOutbox>,
+    mut clock: ResMut<ServerClock>,
+    time: Res<Time<Real>>,
     demo: Option<ResMut<Demo>>,
     mut was_active: Local<bool>,
 ) {
@@ -54,6 +56,7 @@ pub(super) fn ingest(
     let mut requery = false;
     for view in session.sync.drain_chronicles() {
         requery |= !view.full && !journal.known;
+        clock.sync(view.periods.now_unix, &time);
         journal.apply(view);
     }
     if let Some(seq) = journal.ack_due.take() {

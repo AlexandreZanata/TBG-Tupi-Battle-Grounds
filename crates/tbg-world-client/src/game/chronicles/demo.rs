@@ -148,6 +148,7 @@ impl Demo {
             markers: self.markers(),
             notices,
             periods: ChroniclePeriods {
+                now_unix: Self::now_unix(),
                 day_end_unix: DAY_END,
                 week_end_unix: DAY_END + 4 * 86_400,
                 daily_paid: 35,

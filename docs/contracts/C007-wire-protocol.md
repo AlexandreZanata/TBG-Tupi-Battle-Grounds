@@ -504,8 +504,11 @@ Adds the Chronicles of the Frontier quest journal on top of 1.32:
   `1..=48` bytes matching `[a-z][a-z0-9_-]*`; the revision is `<= i64::MAX`. The client never reports progress.
 - Server opcode `0xa5 Chronicles`: `ChroniclesView` carrying `revision`, `result`, `full`, `campaign`, `tracked`,
   bounded rows (`<= 24` active quests with `<= 36` objective counts, `<= 256` claimed/closed/offered ids, `<= 64`
-  trust rows and titles, `<= 96` markers, `<= 8` notices in ascending `seq`), contract period ends and paid coins and
-  the new `wallet_balance` after a paying claim. `full = true` replaces the journal; `false` patches it.
+  trust rows and titles, `<= 96` markers, `<= 8` notices in ascending `seq`), the authority's clock (`now_unix`, UNIX
+  seconds, the only time source for contract countdowns) with the contract period ends and paid coins, and the new
+  `wallet_balance` after a paying claim. `full = true` replaces the journal; `false` patches it. `tracked` is the
+  current tracked quest in every view, full or patch (`None` means nothing is tracked), so a client replaces it
+  without merging.
 - `Snapshot` (`0x83`), `SnapshotDelta` (`0x94`) and `EntityRow` are unchanged (zero per-tick overhead). The
   `0xa5` frame may exceed `MAX_CONTROL_FRAME` and is bounded by `MAX_SERVER_FRAME`; the server pages nothing and
   keeps the catalog below the documented bounds.

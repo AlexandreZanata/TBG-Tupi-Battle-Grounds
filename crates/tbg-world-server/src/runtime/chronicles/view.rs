@@ -229,6 +229,7 @@ pub(super) fn build(
         markers: marker_rows,
         notices,
         periods: ChroniclePeriods {
+            now_unix: u32::try_from(super::unix_s()).unwrap_or(u32::MAX),
             day_end_unix: unix_end(periods, RepeatPolicy::Daily),
             week_end_unix: unix_end(periods, RepeatPolicy::Weekly),
             daily_paid: r.paid(RepeatPolicy::Daily),

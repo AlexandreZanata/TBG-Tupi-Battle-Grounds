@@ -15,7 +15,7 @@ use tbg_world_protocol::ChronicleAction;
 
 use super::{
     catalog::{catalog, text},
-    clock::WallAnchor,
+    clock::ServerClock,
     npcs::NpcDirectory,
     outbox::ChronicleOutbox,
     state::Chronicles,
@@ -224,7 +224,7 @@ pub(super) struct Paint<'w, 's> {
     assets: Res<'w, AssetServer>,
     font: Res<'w, i18n::UiFont>,
     settings: Res<'w, SettingsState>,
-    anchor: Res<'w, WallAnchor>,
+    anchor: Res<'w, ServerClock>,
     time: Res<'w, Time<Real>>,
     npcs: Res<'w, NpcDirectory>,
     game: Res<'w, crate::game::GameCatalog>,

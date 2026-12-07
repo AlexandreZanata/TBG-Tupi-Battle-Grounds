@@ -36,6 +36,7 @@ impl Plugin for ChroniclesPlugin {
             app.insert_resource(demo);
         }
         app.init_resource::<state::Chronicles>()
+            .init_resource::<clock::ServerClock>()
             .init_resource::<outbox::ChronicleOutbox>()
             .init_resource::<ui_acks::WantedAcks>()
             .init_resource::<journal::JournalUi>()
@@ -47,7 +48,6 @@ impl Plugin for ChroniclesPlugin {
                 Startup,
                 (
                     npcs::setup,
-                    clock::setup,
                     dialogue::setup,
                     markers::setup,
                     hud::setup_tracker,

@@ -352,6 +352,9 @@ pub struct ChronicleNotice {
 
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 pub struct ChroniclePeriods {
+    /// The authority's clock (UNIX seconds) when the view was built. Countdowns to the period
+    /// ends below advance from it, so a player's own clock never matters.
+    pub now_unix: u32,
     pub day_end_unix: u32,
     pub week_end_unix: u32,
     /// Coins contracts already paid in the current periods.
@@ -370,6 +373,7 @@ pub struct ChroniclesView {
     /// replace by NPC, and `offers` is always the complete list.
     pub full: bool,
     pub campaign: ChronicleCampaign,
+    /// The tracked quest in every view, full or patch: `None` means nothing is tracked.
     pub tracked: Option<String>,
     pub active: Vec<ChronicleActiveRow>,
     pub closed: Vec<String>,
@@ -431,6 +435,7 @@ impl ChroniclesView {
             self.result as u8,
             self.full,
             self.campaign as u8,
+            self.periods.now_unix,
             self.periods.day_end_unix,
             self.periods.week_end_unix,
             self.periods.daily_paid,
@@ -487,13 +492,26 @@ impl ChroniclesView {
             result,
             full,
             campaign,
+            now_unix,
             day_end_unix,
             week_end_unix,
             daily_paid,
             weekly_paid,
             has_tracked,
             wallet_balance,
-        ): (u64, u8, bool, u8, u32, u32, u32, u32, bool, Option<u64>) = r.take()?;
+        ): (
+            u64,
+            u8,
+            bool,
+            u8,
+            u32,
+            u32,
+            u32,
+            u32,
+            u32,
+            bool,
+            Option<u64>,
+        ) = r.take()?;
         let tracked = if has_tracked { Some(read_id(r)?) } else { None };
         let active_count = read_count(r, MAX_CHRONICLE_ACTIVE)?;
         let mut active = Vec::with_capacity(active_count);
@@ -572,6 +590,7 @@ impl ChroniclesView {
             markers,
             notices,
             periods: ChroniclePeriods {
+                now_unix,
                 day_end_unix,
                 week_end_unix,
                 daily_paid,
