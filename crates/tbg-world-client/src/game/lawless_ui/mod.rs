@@ -328,6 +328,7 @@ struct RouteInputs<'w, 's> {
     outfit: Res<'w, outfit::OutfitUi>,
     stable: Res<'w, stable::StableUiState>,
     help: Res<'w, hud::ControlsHelpOpen>,
+    journal: Res<'w, super::chronicles::JournalUi>,
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -500,6 +501,7 @@ fn route_input(
         || ui.outfit.open
         || ui.stable.open
         || ui.help.0
+        || ui.journal.open
         || (ui.city.open
             && !matches!(
                 ui.city.handler(&catalog),
