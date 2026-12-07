@@ -360,6 +360,7 @@ pub(super) struct ChatPainted {
     chat_seq: u64,
     version: u64,
     locale: Locale,
+    first_person: bool,
 }
 
 fn channel_meta(ch: ChatChannel, pt: bool) -> (&'static str, Color) {
@@ -393,7 +394,7 @@ pub(super) fn paint_chat_dock(
     } else {
         px(12.)
     };
-    let desired_w = px(if look.first { 256. } else { 376. });
+    let desired_w = px(if look.first { 236. } else { 376. });
     if root.1.bottom != desired_bottom {
         root.1.bottom = desired_bottom;
     }
@@ -407,6 +408,7 @@ pub(super) fn paint_chat_dock(
         chat_seq: frame.chat_seq,
         version: state.version,
         locale: settings.active_locale(),
+        first_person: look.first,
     };
     if last.as_ref() == Some(&next) {
         return;
@@ -458,24 +460,26 @@ pub(super) fn paint_chat_dock(
             state.chat_channel == ch,
         );
     }
-    ui.button(
-        tabs,
-        "[L]",
-        Some(LawlessAction::OpenModal(LawlessModal::Caravan)),
-        state.modal == Some(LawlessModal::Caravan),
-    );
-    ui.button(
-        tabs,
-        "[U]",
-        Some(LawlessAction::OpenModal(LawlessModal::Clan)),
-        state.modal == Some(LawlessModal::Clan),
-    );
-    ui.button(
-        tabs,
-        "[N]",
-        Some(LawlessAction::OpenModal(LawlessModal::Events)),
-        state.modal == Some(LawlessModal::Events),
-    );
+    if !next.first_person {
+        ui.button(
+            tabs,
+            "[L]",
+            Some(LawlessAction::OpenModal(LawlessModal::Caravan)),
+            state.modal == Some(LawlessModal::Caravan),
+        );
+        ui.button(
+            tabs,
+            "[U]",
+            Some(LawlessAction::OpenModal(LawlessModal::Clan)),
+            state.modal == Some(LawlessModal::Clan),
+        );
+        ui.button(
+            tabs,
+            "[N]",
+            Some(LawlessAction::OpenModal(LawlessModal::Events)),
+            state.modal == Some(LawlessModal::Events),
+        );
+    }
 
     // Last 4 messages (only shown when messages exist so dock stays compact at rest).
     let start = frame.chat_log.len().saturating_sub(4);
@@ -558,5 +562,20 @@ pub(super) fn paint_chat_dock(
             Some(LawlessAction::ReportPeer(peer_id, ch, excerpt)),
             false,
         );
+    }
+    if next.first_person {
+        let pills = ui.row(dock, 4.);
+        for (lbl, m) in [
+            ("[L]", LawlessModal::Caravan),
+            ("[U]", LawlessModal::Clan),
+            ("[N]", LawlessModal::Events),
+        ] {
+            ui.button(
+                pills,
+                lbl,
+                Some(LawlessAction::OpenModal(m)),
+                state.modal == Some(m),
+            );
+        }
     }
 }

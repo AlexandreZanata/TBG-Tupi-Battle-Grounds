@@ -647,7 +647,18 @@ pub fn run(
                 .chain(),
         )
         .add_systems(Startup, (effects::setup, map::setup, nameplates::setup))
-        .configure_sets(Update, AssetSystems::BindAttachments.after(riders::equip))
+        .configure_sets(
+            Update,
+            (
+                AssetSystems::Pipeline
+                    .after(effects::update)
+                    .before(hud::look_portrait::stage),
+                crate::appearance::AppearanceUpdateSystems
+                    .after(AssetSystems::Pipeline)
+                    .before(hud::look_portrait::stage),
+                AssetSystems::BindAttachments.after(riders::equip),
+            ),
+        )
         .add_systems(PostUpdate, pose_order::pose_chain())
         .add_systems(
             PostUpdate,

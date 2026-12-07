@@ -117,7 +117,7 @@ fn paint_fp3_left(ui: &mut Kit, root: Entity, active: u8, frame: &GameFrame) {
         ui,
         root,
         Node {
-            width: px(214),
+            width: px(236),
             flex_direction: FlexDirection::Column,
             row_gap: px(5),
             padding: UiRect::axes(px(8), px(6)),
@@ -154,7 +154,7 @@ fn paint_fp3_right(ui: &mut Kit, root: Entity, bag_open: bool, frame: &GameFrame
         ui,
         root,
         Node {
-            width: px(214),
+            width: px(236),
             flex_direction: FlexDirection::Column,
             row_gap: px(5),
             padding: UiRect::axes(px(8), px(6)),

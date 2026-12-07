@@ -56,7 +56,7 @@ pub(in crate::game) fn setup(
 ) {
     let icons = super::icons::MapIcons::new(&assets);
     commands.init_resource::<super::landmarks::PinRegion>();
-    let mini_w = MapScale::Mini.extent() + 20.;
+    let mini_w = MapScale::Mini.extent() + 44.;
     let mini = commands
         .spawn((
             crate::game::hud::viewport::HudDock::TopRight,
@@ -85,22 +85,7 @@ pub(in crate::game) fn setup(
     let sheet = radar_chart(&mut commands, mini, &assets, &mut radar_materials, &icons);
     rose(&mut commands, sheet, true);
 
-    let coords_clip = commands
-        .spawn((
-            Node {
-                width: percent(100),
-                align_items: AlignItems::Center,
-                justify_content: JustifyContent::Center,
-                overflow: Overflow::clip(),
-                ..default()
-            },
-            ChildOf(mini),
-        ))
-        .id();
-    let coords = label(&mut commands, coords_clip, "", 10.5, MUTED);
-    commands.entity(coords).insert(Readout(Caption::Location));
-
-    let footer = commands
+    let meta_row = commands
         .spawn((
             Node {
                 width: percent(100),
@@ -108,6 +93,23 @@ pub(in crate::game) fn setup(
                 align_items: AlignItems::Center,
                 justify_content: JustifyContent::SpaceBetween,
                 column_gap: px(4),
+                overflow: Overflow::clip(),
+                ..default()
+            },
+            ChildOf(mini),
+        ))
+        .id();
+    let coords = label(&mut commands, meta_row, "", 10.5, MUTED);
+    commands.entity(coords).insert(Readout(Caption::Location));
+    crate::game::hud::lunar::spawn(&mut commands, meta_row, &mut images);
+
+    let footer = commands
+        .spawn((
+            Node {
+                width: percent(100),
+                flex_direction: FlexDirection::Row,
+                align_items: AlignItems::Center,
+                justify_content: JustifyContent::Center,
                 border: UiRect::top(px(1.)),
                 padding: UiRect::top(px(5.)),
                 ..default()
@@ -117,7 +119,6 @@ pub(in crate::game) fn setup(
         ))
         .id();
     super::zones::setup(&mut commands, footer, &icons);
-    crate::game::hud::lunar::spawn(&mut commands, footer, &mut images);
     commands.insert_resource(icons);
 }
 

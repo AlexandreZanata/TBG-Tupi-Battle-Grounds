@@ -43,7 +43,8 @@ impl Plugin for CameraModePlugin {
                 Update,
                 (view::track_human, body::mask)
                     .chain()
-                    .after(avatar::present),
+                    .after(avatar::present)
+                    .after(crate::appearance::AppearanceUpdateSystems),
             )
             .add_systems(Update, controls::show_reticle.after(controls::fire))
             .add_systems(

@@ -472,7 +472,7 @@ fn collect_toggle(commands: &mut Commands, font: &i18n::UiFont, row: Entity) {
             AutoFarmCollectButton,
             RelativeCursorPosition::default(),
             Node {
-                width: px(68),
+                width: px(88),
                 flex_direction: FlexDirection::Column,
                 align_items: AlignItems::Center,
                 justify_content: JustifyContent::Center,
@@ -521,7 +521,7 @@ fn collect_toggle(commands: &mut Commands, font: &i18n::UiFont, row: Entity) {
         Text::new(""),
         i18n::ui_text_font(font, 10.5),
         TextColor(TEXT_IVORY),
-        TextLayout::justify(Justify::Center),
+        TextLayout::default().with_no_wrap(),
         ChildOf(toggle),
     ));
 }
@@ -565,7 +565,7 @@ pub(in crate::game) fn update_panel(
     } else {
         px(12.)
     };
-    let desired_w = px(if look.first { 214. } else { 236. });
+    let desired_w = px(236.);
     if ui.panel.bottom != desired_bottom {
         ui.panel.bottom = desired_bottom;
     }

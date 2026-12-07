@@ -42,7 +42,7 @@ pub(super) fn setup(mut commands: Commands) {
             position_type: PositionType::Absolute,
             top: px(306),
             right: px(16),
-            width: px(212),
+            width: px(236),
             flex_direction: FlexDirection::Column,
             row_gap: px(5),
             ..default()
@@ -190,7 +190,7 @@ pub(super) fn paint(
     modal_root: Single<Entity, With<ModalRoot>>,
     mut last: Local<Option<Painted>>,
 ) {
-    let radar_h = 282.0 * crate::game::hud::viewport::scale(&window);
+    let radar_h = 286.0 * crate::game::hud::viewport::scale(&window);
     let desired_top = px(14.0 + radar_h + 8.0);
     if tracker_root.1.top != desired_top {
         tracker_root.1.top = desired_top;
