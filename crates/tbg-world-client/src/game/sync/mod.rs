@@ -485,6 +485,8 @@ impl ClientSync {
                 }
                 self.discovery = Some(std::sync::Arc::new(view));
             }
+            // ADR-0067: the journal state is wired by the client work stream.
+            ServerMsg::Chronicles(_) => {}
             ServerMsg::LootBags(view) => self.loot_bags = Some(std::sync::Arc::new(view)),
             ServerMsg::LootBagDetail(detail) => {
                 self.loot_bag_detail = Some(std::sync::Arc::new(detail));

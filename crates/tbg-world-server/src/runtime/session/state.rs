@@ -329,6 +329,8 @@ impl SessionState {
                     _revision: *revision,
                     action: action.clone(),
                 },
+                // ADR-0067: refused until the server work stream wires the Chronicles runtime.
+                IntentKind::Chronicles { .. } => Operation::Resolve(ResultCode::UnsupportedIntent),
                 IntentKind::Discovery { revision, action } => Operation::Discovery {
                     revision: *revision,
                     action: *action,

@@ -58,6 +58,8 @@ const PARTY: u8 = 0x1b;
 const SPRINT: u8 = 0x1c;
 /// ADR-0064 wire 1.32: inspect discovery grids or buy a region survey chart at Explorer City.
 const DISCOVERY: u8 = 0x1d;
+/// ADR-0067 wire 1.33: Chronicles of the Frontier quest journal actions.
+const CHRONICLES: u8 = 0x1e;
 /// Largest weapon slot ID admitted on the wire before checking catalog membership.
 pub const MAX_WEAPON_ID: u8 = 15;
 /// The largest analog steering component (ADR-0024).
@@ -231,6 +233,11 @@ pub enum IntentKind {
         revision: u64,
         action: crate::DiscoveryAction,
     },
+    /// ADR-0067: accept, track, talk to NPCs about, deliver for or claim a Chronicles quest.
+    Chronicles {
+        revision: u64,
+        action: crate::ChronicleAction,
+    },
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
@@ -316,6 +323,7 @@ impl Intent {
             IntentKind::LootBag { action } => action.validate(),
             IntentKind::Party { revision, action } => action.validate(*revision),
             IntentKind::Discovery { revision, action } => action.validate(*revision),
+            IntentKind::Chronicles { revision, action } => action.validate(*revision),
             IntentKind::Market {
                 revision,
                 prices,
@@ -577,6 +585,15 @@ fn encode_intent(writer: &mut Writer, intent: &Intent) -> Result<(), WireError> 
             *revision,
             *action,
         )),
+        IntentKind::Chronicles { revision, action } => {
+            writer.append(&(
+                intent.client_seq,
+                intent.region_epoch,
+                CHRONICLES,
+                *revision,
+            ))?;
+            action.encode(writer)
+        }
     }
 }
 
@@ -703,6 +720,11 @@ fn decode_intent(reader: &mut Reader<'_>) -> Result<Intent, WireError> {
         DISCOVERY => {
             let (revision, action) = reader.take()?;
             IntentKind::Discovery { revision, action }
+        }
+        CHRONICLES => {
+            let revision = reader.take()?;
+            let action = crate::ChronicleAction::decode(reader)?;
+            IntentKind::Chronicles { revision, action }
         }
         _ => return Err(WireError::UnknownOpcode),
     };

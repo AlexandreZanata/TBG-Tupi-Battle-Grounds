@@ -57,6 +57,8 @@ pub(crate) const LOOT_BAG_DETAIL: u8 = 0xa2;
 pub(crate) const PARTY: u8 = 0xa3;
 /// ADR-0064 wire 1.32: recipient's per-region walked discovery grids and chart offers.
 pub(crate) const DISCOVERY: u8 = 0xa4;
+/// ADR-0067 wire 1.33: the recipient's Chronicles journal, NPC markers and notices.
+pub(crate) const CHRONICLES: u8 = 0xa5;
 pub(crate) const STABLE: u8 = 0x8b;
 const MIN_ROW_LEN: usize = 11;
 const MAX_HP: u16 = 10_000;
@@ -117,6 +119,8 @@ pub enum ServerMsg {
     Party(crate::PartyView),
     /// Per-region walked map discovery grids and purchasable regional survey charts (1.32, ADR-0064).
     Discovery(crate::DiscoveryView),
+    /// The private Chronicles of the Frontier journal (1.33, ADR-0067).
+    Chronicles(crate::ChroniclesView),
 }
 
 /// The recipe behind an `APPEARANCE_CUSTOM` row, for the entity its snapshot rows name.
@@ -434,6 +438,7 @@ pub fn encode_server(message: &ServerMsg) -> Result<Vec<u8>, WireError> {
         ServerMsg::LootBagDetail(_) => (LOOT_BAG_DETAIL, crate::MAX_SERVER_FRAME),
         ServerMsg::Party(_) => (PARTY, crate::MAX_SERVER_FRAME),
         ServerMsg::Discovery(_) => (DISCOVERY, crate::MAX_SERVER_FRAME),
+        ServerMsg::Chronicles(_) => (CHRONICLES, crate::MAX_SERVER_FRAME),
     };
     let mut writer = Writer::new(opcode, limit);
     match message {
@@ -478,6 +483,7 @@ pub fn encode_server(message: &ServerMsg) -> Result<Vec<u8>, WireError> {
         ServerMsg::LootBagDetail(detail) => detail.encode(&mut writer)?,
         ServerMsg::Party(view) => view.encode(&mut writer)?,
         ServerMsg::Discovery(view) => view.encode(&mut writer)?,
+        ServerMsg::Chronicles(view) => view.encode(&mut writer)?,
     }
     Ok(writer.finish())
 }
@@ -560,6 +566,7 @@ pub(crate) fn decode_frame(
         LOOT_BAG_DETAIL => ServerMsg::LootBagDetail(crate::LootBagDetail::decode(&mut reader)?),
         PARTY => ServerMsg::Party(crate::PartyView::decode(&mut reader)?),
         DISCOVERY => ServerMsg::Discovery(crate::DiscoveryView::decode(&mut reader)?),
+        CHRONICLES => ServerMsg::Chronicles(crate::ChroniclesView::decode(&mut reader)?),
         _ => return Err(WireError::UnknownOpcode),
     };
     reader.finish()?;
@@ -590,6 +597,7 @@ impl ServerMsg {
             Self::LootBagDetail(detail) => detail.validate(),
             Self::Party(view) => view.validate(),
             Self::Discovery(view) => view.validate(),
+            Self::Chronicles(view) => view.validate(),
             Self::Forage(view) => view.validate(),
             Self::Vault(view) => view.validate(),
             Self::Market(view) => view.validate(),
