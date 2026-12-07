@@ -1,7 +1,9 @@
 //! Two camera perspectives over the same local actor, rig, AOI and authoritative controls.
 
 mod body;
+mod chase;
 mod controls;
+mod orbit;
 mod preferences;
 #[cfg(not(target_arch = "wasm32"))]
 mod trace;
@@ -10,6 +12,7 @@ mod view;
 
 use super::{avatar, scene};
 use bevy::prelude::*;
+pub(in crate::game) use orbit::Orbit;
 pub(in crate::game) use preferences::button;
 pub use preferences::{CameraMode, CameraPreferences};
 #[cfg(test)]
@@ -25,14 +28,17 @@ impl Plugin for CameraModePlugin {
         trace::install(app);
         app.init_resource::<Look>()
             .init_resource::<super::interfaces::InterfaceFocus>()
-            .add_systems(Startup, controls::reticle)
+            .add_systems(Startup, (controls::reticle, orbit::load))
             .add_systems(
                 PreUpdate,
-                (super::interfaces::track, controls::sample)
+                (super::interfaces::track, controls::sample, orbit::sample)
                     .chain()
                     .after(bevy::input::InputSystems),
             )
-            .add_systems(Update, (preferences::update, tuning::update))
+            .add_systems(
+                Update,
+                (preferences::update, tuning::update, orbit::persist),
+            )
             .add_systems(
                 Update,
                 controls::fire
@@ -46,6 +52,7 @@ impl Plugin for CameraModePlugin {
                     .after(avatar::present)
                     .after(crate::appearance::AppearanceUpdateSystems),
             )
+            .add_systems(Update, chase::update.after(avatar::present))
             .add_systems(Update, controls::show_reticle.after(controls::fire))
             .add_systems(
                 PostUpdate,
@@ -88,6 +95,8 @@ pub(in crate::game) struct Look {
     desired_pitch: f32,
     pub eye: Vec3,
     pub human: Option<Entity>,
+    /// The third-person view: dragged with the right button, saved in the settings.
+    pub orbit: Orbit,
 }
 impl Look {
     pub(in crate::game) fn rotation(&self) -> Quat {
@@ -98,7 +107,8 @@ impl Look {
     }
     pub(in crate::game) fn steering(&self, keys: (i8, i8)) -> (i8, i8) {
         if !self.first {
-            return keys;
+            // The keys follow the camera: W goes where the view looks.
+            return orbit::steer(self.orbit.view_yaw(), keys);
         }
         if !self.captured || keys == (0, 0) {
             return (0, 0);

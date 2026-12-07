@@ -92,6 +92,7 @@ pub(in crate::game) fn drive_autopilot(
     settings: Res<SettingsState>,
     map: Res<crate::game::map::TacticalMap>,
     interface: Res<crate::game::interfaces::InterfaceFocus>,
+    look: Res<crate::game::camera_mode::Look>,
     mut session: ResMut<Session>,
     mut orders: ResMut<Orders>,
     mut state: ResMut<AutoFarmState>,
@@ -117,8 +118,13 @@ pub(in crate::game) fn drive_autopilot(
     let over_ui = panels
         .iter()
         .any(|(cursor, node)| node.display != Display::None && cursor.cursor_over());
-    let manual_right_click =
-        focused && !map.captures_input() && clicks.just_pressed(MouseButton::Right) && !over_ui;
+    // In third person a right press may begin a camera drag: only a click that stays put cancels.
+    let right_click = if look.first {
+        clicks.just_pressed(MouseButton::Right)
+    } else {
+        look.orbit.clicked()
+    };
+    let manual_right_click = focused && !map.captures_input() && right_click && !over_ui;
     let Some(local) = frame.entities.iter().find(|e| e.local) else {
         return;
     };

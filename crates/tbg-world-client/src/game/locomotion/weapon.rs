@@ -8,6 +8,22 @@ use crate::game::{
     sync::{ACTION_DUAL_ATTACK, ACTION_RELOAD, ACTION_SHOOT},
 };
 use bevy::animation::graph::AnimationNodeIndex;
+use tbg_world_protocol::UNARMED_SLOT;
+
+/// The weapon layer a rider plays: 0 aim, 1 release, 2 reload. A rider who holds no weapon (the
+/// claw slot, `UNARMED_SLOT`) fights through the dinosaur and keeps both hands on the saddle, so
+/// no stroke is ever drawn for it.
+fn layer(action: u8, weapon_id: u8, aiming: bool) -> Option<usize> {
+    if weapon_id == UNARMED_SLOT {
+        return None;
+    }
+    match action {
+        ACTION_SHOOT | ACTION_DUAL_ATTACK => Some(1),
+        ACTION_RELOAD => Some(2),
+        _ if aiming => Some(0),
+        _ => None,
+    }
+}
 
 #[derive(Default)]
 pub(in crate::game) struct WeaponLayers {
@@ -26,12 +42,7 @@ impl WeaponLayers {
         dt: f32,
     ) {
         self.weapon_id = target.weapon_id;
-        let action = match target.action {
-            ACTION_SHOOT | ACTION_DUAL_ATTACK => Some(1),
-            ACTION_RELOAD => Some(2),
-            _ if target.aim_at.is_some() => Some(0),
-            _ => None,
-        };
+        let action = layer(target.action, target.weapon_id, target.aim_at.is_some());
         let blend = 1.0 - (-dt * 26.0).exp();
         for (i, weight) in self.weights.iter_mut().enumerate() {
             let goal = if action == Some(i) { 1.0 } else { 0.0 };
@@ -131,6 +142,33 @@ impl WeaponLayers {
                     self.weights[i] * LAYERED_WEIGHT * profile,
                     at.min((length - 0.001).max(0.0)),
                 ));
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn an_armed_rider_aims_shoots_and_reloads() {
+        assert_eq!(layer(0, 0, true), Some(0));
+        assert_eq!(layer(0, 1, false), None);
+        assert_eq!(layer(ACTION_SHOOT, 2, true), Some(1));
+        assert_eq!(layer(ACTION_DUAL_ATTACK, 0, false), Some(1));
+        assert_eq!(layer(ACTION_RELOAD, 1, false), Some(2));
+    }
+
+    #[test]
+    fn a_rider_on_the_claw_slot_never_raises_a_weapon_layer() {
+        for action in [0, ACTION_SHOOT, ACTION_RELOAD, ACTION_DUAL_ATTACK] {
+            for aiming in [false, true] {
+                assert_eq!(
+                    layer(action, UNARMED_SLOT, aiming),
+                    None,
+                    "action {action} aiming {aiming}"
+                );
             }
         }
     }

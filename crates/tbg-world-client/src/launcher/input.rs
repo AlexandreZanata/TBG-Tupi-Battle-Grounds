@@ -243,8 +243,10 @@ pub(super) fn controls(
     mut settings: ResMut<SettingsState>,
     mut requests: ResMut<Requests>,
     mut exit: MessageWriter<AppExit>,
+    gate: Res<crate::desktop_update::Gate>,
 ) {
-    let enabled = win.focused && !requests.busy();
+    // The update notice covers the menu: nothing behind it takes a click or a key.
+    let enabled = win.focused && !requests.busy() && !gate.is_open();
     let ime = enabled && form.focus.is_some();
     if win.ime_enabled != ime {
         win.ime_enabled = ime;

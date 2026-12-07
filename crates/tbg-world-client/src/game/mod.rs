@@ -83,6 +83,8 @@ mod titans;
 mod tour;
 mod transit;
 mod transport;
+#[cfg(not(target_arch = "wasm32"))]
+mod update_required;
 mod vault;
 mod water;
 mod workshop;
@@ -714,11 +716,12 @@ pub fn run(
     {
         motion_trace::install(&mut app);
         frame_timeline::install(&mut app);
-        app.add_plugins(crate::desktop_update::Plugin)
+        app.add_plugins(crate::desktop_update::Plugin { in_game: true })
             .configure_sets(
                 Update,
                 crate::desktop_update::Captions.after(settings::panel::sync),
-            );
+            )
+            .add_systems(Update, update_required::watch);
     }
     #[cfg(target_arch = "wasm32")]
     app.add_plugins(

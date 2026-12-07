@@ -5,7 +5,7 @@ use crate::{
     assets::{AimBones, AssetInstance},
     game::{
         GameCatalog, GameFrame,
-        avatar::{AvatarState, AvatarTarget, CameraOverride, follow_transform},
+        avatar::{AvatarState, AvatarTarget, CameraOverride, follow_transform_with},
         city::ServiceContext,
         mount_profile::MountProfile,
         riders::Equipped,
@@ -154,7 +154,12 @@ pub(super) fn place(
     follow.counter_offset = follow.counter_offset.lerp(offset, gain);
     follow.counter_zoom += (zoom - follow.counter_zoom) * gain;
     let focus = root + follow.counter_offset;
-    let mut third = follow_transform(focus);
+    let view = look.orbit;
+    // Behind the explorer, looking ahead: the camera frames the ground in front of the mount, so
+    // the explorer sits low in the view and what lies ahead is the focus.
+    let yaw = view.view_yaw();
+    let ahead = Quat::from_rotation_y(yaw) * Vec3::NEG_Z * (view.distance * super::orbit::LEAD);
+    let mut third = follow_transform_with(focus + ahead, yaw, view.pitch, view.distance);
     third.translation += (third.translation - (focus + Vec3::Y * 0.65)) * follow.counter_zoom;
     pull_in(
         &mut third,

@@ -117,7 +117,7 @@ pub fn run(options: LauncherOptions) -> AppExit {
                     ..default()
                 }),
         )
-        .add_plugins(crate::desktop_update::Plugin)
+        .add_plugins(crate::desktop_update::Plugin { in_game: false })
         .add_plugins(crate::menu_scene::MenuScenePlugin)
         .add_plugins(crate::game::launcher_audio::Plugin(
             options.asset_root.clone(),

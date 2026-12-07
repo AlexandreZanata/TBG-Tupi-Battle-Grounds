@@ -301,32 +301,35 @@ impl WorldState {
         self.owning_region(handle)?.expire_detached_combat(handle)
     }
 
-    /// PvP casualties return to the first active region with a protected arrival pad.
+    /// Every defeat, PvE or PvP, returns the explorer to the first active region with a
+    /// protected arrival pad: Explorer City in the shipped world (owner decision 2026-12-07).
+    /// A world with no such region respawns a PvE defeat on its own pad.
     pub fn respawn_destination(
         &self,
         handle: EntityHandle,
     ) -> Option<(CharacterRevision, super::PassageDestination)> {
         let source = self.region(handle.region)?;
         let (revision, local_pad) = source.respawn_plan(handle)?;
-        if !source.is_pvp_defeat(handle) || source.definition().is_safe_zone(local_pad) {
-            return Some((
-                revision,
-                super::PassageDestination {
-                    region: handle.region,
-                    position: local_pad,
-                },
-            ));
-        }
-        self.regions().find_map(|region| {
+        let home = self.regions().find_map(|region| {
             let position = region.definition().default_spawn_position();
-            region.definition().is_safe_zone(position).then_some((
-                revision,
-                super::PassageDestination {
+            region
+                .definition()
+                .is_safe_zone(position)
+                .then_some(super::PassageDestination {
                     region: region.id(),
                     position,
-                },
-            ))
-        })
+                })
+        });
+        if let Some(home) = home.filter(|home| home.region != handle.region) {
+            return Some((revision, home));
+        }
+        (!source.is_pvp_defeat(handle) || source.definition().is_safe_zone(local_pad)).then_some((
+            revision,
+            super::PassageDestination {
+                region: handle.region,
+                position: local_pad,
+            },
+        ))
     }
 
     pub fn respawn_character(
