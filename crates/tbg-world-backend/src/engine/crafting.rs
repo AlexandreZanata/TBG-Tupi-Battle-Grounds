@@ -57,7 +57,7 @@ impl BackendEngine {
                 .map_err(|e| BackendError::InvalidState(format!("decode replay: {e}")));
         }
 
-        let catalog = self.content.active().clone();
+        let catalog = self.content.active_arc();
         let recipe = catalog
             .recipes
             .get(recipe_id)

@@ -38,7 +38,7 @@ impl BackendEngine {
                 .map_err(|e| BackendError::InvalidState(format!("decode replay: {e}")));
         }
 
-        let catalog = self.content.active().clone();
+        let catalog = self.content.active_arc();
         let profile = self
             .characters
             .get(&character_id)
@@ -176,7 +176,7 @@ impl BackendEngine {
                 .map_err(|e| BackendError::InvalidState(format!("decode replay: {e}")));
         }
 
-        let catalog = self.content.active().clone();
+        let catalog = self.content.active_arc();
         let profile = self
             .characters
             .get(&character_id)

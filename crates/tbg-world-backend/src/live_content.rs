@@ -2,6 +2,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
+use std::sync::Arc;
 
 use serde::{Deserialize, Serialize};
 
@@ -35,7 +36,8 @@ pub struct ContentRevisionRecord {
 #[derive(Debug, Clone)]
 pub struct LiveContentManager {
     active_revision: u32,
-    revisions: BTreeMap<u32, BackendCatalog>,
+    /// Shared so an operation can hold the catalog it started with at no copy cost.
+    revisions: BTreeMap<u32, Arc<BackendCatalog>>,
     records: BTreeMap<u32, ContentRevisionRecord>,
     /// Tracks active operations pinned to a specific content revision until they complete.
     pinned_ops: BTreeMap<u32, usize>,
@@ -48,7 +50,7 @@ impl LiveContentManager {
         let rev = initial.revision;
         let digest = initial.bundle_sha256;
         let mut revisions = BTreeMap::new();
-        revisions.insert(rev, initial);
+        revisions.insert(rev, Arc::new(initial));
         let mut records = BTreeMap::new();
         records.insert(
             rev,
@@ -72,12 +74,17 @@ impl LiveContentManager {
         &self.revisions[&self.active_revision]
     }
 
+    /// A shared handle on the active catalog: cloning it never copies the content.
+    pub fn active_arc(&self) -> Arc<BackendCatalog> {
+        Arc::clone(&self.revisions[&self.active_revision])
+    }
+
     pub fn active_revision(&self) -> u32 {
         self.active_revision
     }
 
     pub fn get_revision(&self, revision: u32) -> Option<&BackendCatalog> {
-        self.revisions.get(&revision)
+        self.revisions.get(&revision).map(|catalog| &**catalog)
     }
 
     /// Pins an in-flight operation (e.g., open NPC shop, active craft, open loot roll) to current revision.
@@ -147,7 +154,7 @@ impl LiveContentManager {
         }
         let rev = candidate.revision;
         let digest = candidate.bundle_sha256;
-        self.revisions.insert(rev, candidate);
+        self.revisions.insert(rev, Arc::new(candidate));
         self.records.insert(
             rev,
             ContentRevisionRecord {

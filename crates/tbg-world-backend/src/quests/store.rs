@@ -97,7 +97,8 @@ fn map_accept(error: AcceptError, quest_id: &str) -> BackendError {
 }
 
 impl QuestStore {
-    fn index(&mut self, catalog: &BackendCatalog) -> &ChronicleIndex {
+    /// Rebuilds the event index only when the catalog it was built from changed.
+    fn ensure_index(&mut self, catalog: &BackendCatalog) {
         let stamp = (catalog.bundle_sha256, catalog.quests.len());
         if self
             .index
@@ -106,7 +107,6 @@ impl QuestStore {
         {
             self.index = Some((stamp.0, stamp.1, ChronicleIndex::build(catalog)));
         }
-        &self.index.as_ref().expect("index just built").2
     }
 
     fn state(&mut self, character_id: CharacterId) -> &mut CharacterQuests {
@@ -146,12 +146,17 @@ impl QuestStore {
         let Some((character_id, events)) = translate(catalog, event) else {
             return;
         };
-        self.index(catalog);
-        let index = self.index.as_ref().map(|(_, _, i)| i.clone());
-        let Some(index) = index else { return };
-        let state = self.state(character_id);
+        self.ensure_index(catalog);
+        // Disjoint borrows: the index is read in place for every event, never copied.
+        let Self { characters, index } = self;
+        let Some((_, _, index)) = index.as_ref() else {
+            return;
+        };
+        let state = characters
+            .entry(character_id)
+            .or_insert_with(|| CharacterQuests::new(CampaignState::Optional));
         for e in &events {
-            state.apply(&index, catalog, e, now_ms);
+            state.apply(index, catalog, e, now_ms);
         }
     }
 

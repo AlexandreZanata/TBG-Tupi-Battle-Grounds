@@ -19,7 +19,8 @@ pub struct ObjRef {
 /// The index over every quest of a catalog.
 #[derive(Debug, Clone, Default)]
 pub struct ChronicleIndex {
-    by_key: HashMap<(QuestObjectiveKind, Box<str>), Vec<ObjRef>>,
+    /// Kind, then normalised target: a lookup borrows the event's target and never allocates.
+    by_key: HashMap<QuestObjectiveKind, HashMap<Box<str>, Vec<ObjRef>>>,
     kinds: HashSet<QuestObjectiveKind>,
     /// Quests whose objectives need position sampling (`reach_location`, `visit_building`).
     spatial: Vec<Arc<str>>,
@@ -45,7 +46,9 @@ impl ChronicleIndex {
                     QuestObjectiveKind::ReachLocation | QuestObjectiveKind::VisitBuilding
                 );
                 self.by_key
-                    .entry((o.kind, norm(&o.target).into_boxed_str()))
+                    .entry(o.kind)
+                    .or_default()
+                    .entry(norm(&o.target).into_boxed_str())
                     .or_default()
                     .push(ObjRef {
                         quest: id.clone(),
@@ -61,12 +64,11 @@ impl ChronicleIndex {
 
     /// The objectives an event can advance: exact target plus the wildcard.
     pub fn matching<'a>(&'a self, event: &'a ChronicleEvent) -> impl Iterator<Item = &'a ObjRef> {
-        let exact = self
-            .by_key
-            .get(&(event.kind, event.target.clone().into_boxed_str()));
-        let any = (event.target != ANY)
-            .then(|| self.by_key.get(&(event.kind, Box::from(ANY))))
-            .flatten();
+        let targets = self.by_key.get(&event.kind);
+        let exact = targets.and_then(|t| t.get(event.target.as_str()));
+        let any = targets
+            .filter(|_| event.target != ANY)
+            .and_then(|t| t.get(ANY));
         exact.into_iter().chain(any).flatten()
     }
 

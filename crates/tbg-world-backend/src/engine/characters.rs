@@ -33,7 +33,7 @@ impl BackendEngine {
         let character_id = self.next_character_id;
         self.accounts.attach_character(account_id, character_id)?;
         self.next_character_id += 1;
-        let catalog = self.content.active().clone();
+        let catalog = self.content.active_arc();
         let profile = CharacterProfile::new(
             self.world_id,
             account_id,
@@ -107,7 +107,7 @@ impl BackendEngine {
         if self.next_character_id <= preview_character_id {
             self.next_character_id = preview_character_id.saturating_add(1);
         }
-        let catalog = self.content.active().clone();
+        let catalog = self.content.active_arc();
         self.characters
             .entry(preview_character_id)
             .or_insert_with(|| {
@@ -216,7 +216,7 @@ impl BackendEngine {
         slot: EquipSlot,
     ) -> BackendResult<Option<ItemInstanceId>> {
         self.ensure_db_available()?;
-        let catalog = self.content.active().clone();
+        let catalog = self.content.active_arc();
         let profile = self
             .characters
             .get(&character_id)

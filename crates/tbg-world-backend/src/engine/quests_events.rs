@@ -23,7 +23,7 @@ impl BackendEngine {
             .get(&character_id)
             .ok_or_else(|| BackendError::NotFound(format!("character {character_id}")))?
             .level;
-        let catalog = self.content.active().clone();
+        let catalog = self.content.active_arc();
         self.quests
             .accept(&catalog, character_id, level, quest_id, now_ms)
             .cloned()
@@ -45,7 +45,7 @@ impl BackendEngine {
         {
             return Ok(());
         }
-        let catalog = self.content.active().clone();
+        let catalog = self.content.active_arc();
         let def = catalog
             .quests
             .get(quest_id)
@@ -115,7 +115,7 @@ impl BackendEngine {
         {
             return Ok(());
         }
-        let catalog = self.content.active().clone();
+        let catalog = self.content.active_arc();
         let def = catalog
             .events
             .get(event_id)
@@ -179,7 +179,7 @@ impl BackendEngine {
         event: DomainEvent,
         now_ms: TimestampMs,
     ) {
-        let catalog = self.content.active().clone();
+        let catalog = self.content.active_arc();
         self.quests.apply_event(&catalog, &event, now_ms);
         self.outbox.enqueue(operation_id, topic, event, now_ms);
     }

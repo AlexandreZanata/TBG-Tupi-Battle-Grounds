@@ -200,7 +200,7 @@ impl BackendEngine {
         }
 
         // Pre-validate buyer space & funds before mutating listing or ledger.
-        let catalog = self.content.active().clone();
+        let catalog = self.content.active_arc();
         let buyer_inv = self
             .inventories
             .get(&buyer_id)
@@ -318,7 +318,7 @@ impl BackendEngine {
                 "listing already finalized".into(),
             ));
         }
-        let catalog = self.content.active().clone();
+        let catalog = self.content.active_arc();
         let inventory = self
             .inventories
             .get_mut(&seller_id)
