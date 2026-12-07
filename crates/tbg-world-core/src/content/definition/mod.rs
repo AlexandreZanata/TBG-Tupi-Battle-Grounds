@@ -12,6 +12,6 @@ pub use entity::{
 };
 pub(super) use region::RegionSource;
 pub use region::{
-    PadRole, PassageDefinition, PlazaDefinition, RegionDefinition, StructureDefinition,
-    StructureKind,
+    PadRole, PassageDefinition, PassageKind, PlazaDefinition, RegionBiome, RegionDefinition,
+    StructureDefinition, StructureKind,
 };

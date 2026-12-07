@@ -225,8 +225,15 @@ fn three_mounted_gate_lanes_admit_distinct_forest_arrivals() {
     let capital = catalog.region_id("capital").unwrap();
     let mut world = regions::world(&catalog, 1, 20);
     let mut arrived = Vec::new();
+    let forest_trigger = catalog.region("capital").unwrap().passages()[0].trigger();
+    let entry_x = forest_trigger.min().x_cm - 2;
     for (i, lane) in [-330, 0, 330].into_iter().enumerate() {
-        let lease = join(&mut world, capital, 1 + i as u64, Position::new(3048, lane));
+        let lease = join(
+            &mut world,
+            capital,
+            1 + i as u64,
+            Position::new(entry_x, lane),
+        );
         world
             .enqueue_movement(
                 lease,

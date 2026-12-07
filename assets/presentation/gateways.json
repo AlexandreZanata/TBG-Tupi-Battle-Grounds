@@ -11,5 +11,278 @@
       1.0,
       1.0
     ]
+  },
+  {
+    "region": "capital",
+    "passage": "sand-desert-gate",
+    "asset": "gateway_sand_sandstone",
+    "road_entry_yaw_degrees": -90.0,
+    "front_yaw_degrees": -90.0,
+    "before_trigger_m": 1.45,
+    "scale": [
+      1.0,
+      1.0,
+      1.0
+    ]
+  },
+  {
+    "region": "capital",
+    "passage": "frozen-desert-gate",
+    "asset": "gateway_frozen_glacier",
+    "road_entry_yaw_degrees": -90.0,
+    "front_yaw_degrees": -90.0,
+    "before_trigger_m": 1.45,
+    "scale": [
+      1.0,
+      1.0,
+      1.0
+    ]
+  },
+  {
+    "region": "outer-forest",
+    "passage": "capital-gate",
+    "asset": "ancestral_gateway_ruin",
+    "road_entry_yaw_degrees": 90.0,
+    "front_yaw_degrees": 90.0,
+    "before_trigger_m": 1.45,
+    "scale": [
+      1.0,
+      1.0,
+      1.0
+    ]
+  },
+  {
+    "region": "outer-forest",
+    "passage": "basin-gate",
+    "asset": "ancestral_gateway_ruin",
+    "road_entry_yaw_degrees": 0.0,
+    "front_yaw_degrees": 0.0,
+    "before_trigger_m": 1.45,
+    "scale": [
+      1.0,
+      1.0,
+      1.0
+    ]
+  },
+  {
+    "region": "outer-forest",
+    "passage": "trail-1-gate",
+    "asset": "ancestral_gateway_ruin",
+    "road_entry_yaw_degrees": -90.0,
+    "front_yaw_degrees": -90.0,
+    "before_trigger_m": 1.45,
+    "scale": [
+      1.0,
+      1.0,
+      1.0
+    ]
+  },
+  {
+    "region": "river-basin",
+    "passage": "forest-gate",
+    "asset": "ancestral_gateway_ruin",
+    "road_entry_yaw_degrees": 90.0,
+    "front_yaw_degrees": 90.0,
+    "before_trigger_m": 1.45,
+    "scale": [
+      1.0,
+      1.0,
+      1.0
+    ]
+  },
+  {
+    "region": "river-basin",
+    "passage": "highlands-gate",
+    "asset": "ancestral_gateway_ruin",
+    "road_entry_yaw_degrees": -90.0,
+    "front_yaw_degrees": -90.0,
+    "before_trigger_m": 1.45,
+    "scale": [
+      1.0,
+      1.0,
+      1.0
+    ]
+  },
+  {
+    "region": "ancient-highlands",
+    "passage": "basin-gate",
+    "asset": "ancestral_gateway_ruin",
+    "road_entry_yaw_degrees": 90.0,
+    "front_yaw_degrees": 90.0,
+    "before_trigger_m": 1.45,
+    "scale": [
+      1.0,
+      1.0,
+      1.0
+    ]
+  },
+  {
+    "region": "trail-forest-1",
+    "passage": "west-gate",
+    "asset": "ancestral_gateway_ruin",
+    "road_entry_yaw_degrees": 90.0,
+    "front_yaw_degrees": 90.0,
+    "before_trigger_m": 1.45,
+    "scale": [
+      1.0,
+      1.0,
+      1.0
+    ]
+  },
+  {
+    "region": "trail-forest-1",
+    "passage": "east-gate",
+    "asset": "ancestral_gateway_ruin",
+    "road_entry_yaw_degrees": -90.0,
+    "front_yaw_degrees": -90.0,
+    "before_trigger_m": 1.45,
+    "scale": [
+      1.0,
+      1.0,
+      1.0
+    ]
+  },
+  {
+    "region": "trail-forest-2",
+    "passage": "west-gate",
+    "asset": "ancestral_gateway_ruin",
+    "road_entry_yaw_degrees": 90.0,
+    "front_yaw_degrees": 90.0,
+    "before_trigger_m": 1.45,
+    "scale": [
+      1.0,
+      1.0,
+      1.0
+    ]
+  },
+  {
+    "region": "trail-forest-2",
+    "passage": "east-gate",
+    "asset": "ancestral_gateway_ruin",
+    "road_entry_yaw_degrees": -90.0,
+    "front_yaw_degrees": -90.0,
+    "before_trigger_m": 1.45,
+    "scale": [
+      1.0,
+      1.0,
+      1.0
+    ]
+  },
+  {
+    "region": "trail-forest-3",
+    "passage": "west-gate",
+    "asset": "ancestral_gateway_ruin",
+    "road_entry_yaw_degrees": 90.0,
+    "front_yaw_degrees": 90.0,
+    "before_trigger_m": 1.45,
+    "scale": [
+      1.0,
+      1.0,
+      1.0
+    ]
+  },
+  {
+    "region": "trail-forest-3",
+    "passage": "east-gate",
+    "asset": "ancestral_gateway_ruin",
+    "road_entry_yaw_degrees": -90.0,
+    "front_yaw_degrees": -90.0,
+    "before_trigger_m": 1.45,
+    "scale": [
+      1.0,
+      1.0,
+      1.0
+    ]
+  },
+  {
+    "region": "trail-forest-4",
+    "passage": "west-gate",
+    "asset": "ancestral_gateway_ruin",
+    "road_entry_yaw_degrees": 90.0,
+    "front_yaw_degrees": 90.0,
+    "before_trigger_m": 1.45,
+    "scale": [
+      1.0,
+      1.0,
+      1.0
+    ]
+  },
+  {
+    "region": "trail-forest-4",
+    "passage": "east-gate",
+    "asset": "ancestral_gateway_ruin",
+    "road_entry_yaw_degrees": -90.0,
+    "front_yaw_degrees": -90.0,
+    "before_trigger_m": 1.45,
+    "scale": [
+      1.0,
+      1.0,
+      1.0
+    ]
+  },
+  {
+    "region": "trail-forest-5",
+    "passage": "west-gate",
+    "asset": "ancestral_gateway_ruin",
+    "road_entry_yaw_degrees": 90.0,
+    "front_yaw_degrees": 90.0,
+    "before_trigger_m": 1.45,
+    "scale": [
+      1.0,
+      1.0,
+      1.0
+    ]
+  },
+  {
+    "region": "trail-forest-5",
+    "passage": "east-gate",
+    "asset": "gateway_scorched_obsidian",
+    "road_entry_yaw_degrees": -90.0,
+    "front_yaw_degrees": -90.0,
+    "before_trigger_m": 1.45,
+    "scale": [
+      1.0,
+      1.0,
+      1.0
+    ]
+  },
+  {
+    "region": "scorched-lands",
+    "passage": "primeval-gate",
+    "asset": "gateway_scorched_obsidian",
+    "road_entry_yaw_degrees": 90.0,
+    "front_yaw_degrees": 90.0,
+    "before_trigger_m": 1.45,
+    "scale": [
+      1.0,
+      1.0,
+      1.0
+    ]
+  },
+  {
+    "region": "sand-desert",
+    "passage": "capital-portal",
+    "asset": "gateway_sand_sandstone",
+    "road_entry_yaw_degrees": 90.0,
+    "front_yaw_degrees": 90.0,
+    "before_trigger_m": 1.45,
+    "scale": [
+      1.0,
+      1.0,
+      1.0
+    ]
+  },
+  {
+    "region": "frozen-desert",
+    "passage": "capital-portal",
+    "asset": "gateway_frozen_glacier",
+    "road_entry_yaw_degrees": 90.0,
+    "front_yaw_degrees": 90.0,
+    "before_trigger_m": 1.45,
+    "scale": [
+      1.0,
+      1.0,
+      1.0
+    ]
   }
 ]

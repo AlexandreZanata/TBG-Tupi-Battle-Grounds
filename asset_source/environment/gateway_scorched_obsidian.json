@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "id": "gateway_scorched_obsidian",
+  "template": "env_explorer_city_v1",
+  "seed": 6511,
+  "shape": {
+    "design": 41
+  },
+  "placeholder": false
+}

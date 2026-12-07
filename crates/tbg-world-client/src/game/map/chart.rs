@@ -44,7 +44,8 @@ impl Canvas {
     }
 }
 
-fn relief(p: Vec2) -> ([u8; 3], f32) {
+fn relief(p: Vec2, biome: tbg_world_core::content::RegionBiome) -> ([u8; 3], f32) {
+    use tbg_world_core::content::RegionBiome;
     let ridge = (p.x * 0.049 + (p.y * 0.047).sin() * 1.85).sin()
         + (p.y * 0.086 + p.x * 0.035).sin() * 0.57
         + ((p.x - p.y) * 0.24).cos() * 0.12;
@@ -56,11 +57,17 @@ fn relief(p: Vec2) -> ([u8; 3], f32) {
         } else {
             0.
         };
+    let [r, g, b] = match biome {
+        RegionBiome::Frontier => [55.0_f32, 78.0, 65.0],
+        RegionBiome::Scorched => [62.0, 48.0, 44.0],
+        RegionBiome::SandDesert => [146.0, 118.0, 74.0],
+        RegionBiome::FrozenDesert => [138.0, 158.0, 174.0],
+    };
     (
         [
-            (55. + shade) as u8,
-            (78. + shade) as u8,
-            (65. + shade) as u8,
+            (r + shade).clamp(0., 255.) as u8,
+            (g + shade).clamp(0., 255.) as u8,
+            (b + shade).clamp(0., 255.) as u8,
         ],
         1.,
     )
@@ -118,7 +125,8 @@ pub(super) fn paint(
         size,
         pixels: vec![255; (size.x * size.y * 4) as usize],
     };
-    art.layer(layout.bounds, relief);
+    let biome = region.biome();
+    art.layer(layout.bounds, |p| relief(p, biome));
     let overlay = super::zones::ZoneOverlay::new(region);
     art.layer(layout.bounds, |at| overlay.ink(at));
     for place in places {

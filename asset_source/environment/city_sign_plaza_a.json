@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "id": "city_sign_plaza_a",
+  "template": "env_explorer_city_v1",
+  "seed": 6505,
+  "shape": {
+    "design": 39
+  },
+  "placeholder": false
+}

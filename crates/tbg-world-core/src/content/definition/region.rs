@@ -7,12 +7,32 @@ use super::super::geometry::{Area, Bounds};
 use super::super::limited_vec;
 use crate::{CharacterId, Position};
 
-pub(in crate::content) const MAX_OBSTACLES: usize = 64;
-pub(in crate::content) const MAX_SPAWN_PADS: usize = 16;
+pub(in crate::content) const MAX_OBSTACLES: usize = 128;
+pub(in crate::content) const MAX_SPAWN_PADS: usize = 24;
 pub(in crate::content) const MAX_PASSAGES: usize = 8;
 pub(in crate::content) const MAX_WATER: usize = 16;
-pub(in crate::content) const MAX_STRUCTURES: usize = 96;
+pub(in crate::content) const MAX_STRUCTURES: usize = 192;
 pub(in crate::content) const MAX_EXPANSION_PLOTS: usize = 8;
+
+/// High-level surface and flora biome authored on a region (`ADR-0065`).
+#[derive(Clone, Copy, Debug, Default, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum RegionBiome {
+    #[default]
+    Frontier,
+    Scorched,
+    SandDesert,
+    FrozenDesert,
+}
+
+/// Whether a passage crosses an ancestral portal monument or an open direct road (`ADR-0065`).
+#[derive(Clone, Copy, Debug, Default, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum PassageKind {
+    #[default]
+    Portal,
+    Road,
+}
 
 fn default_scale_pct() -> u16 {
     100
@@ -103,6 +123,8 @@ pub struct RegionSource {
     pub(in crate::content) en_us: Option<String>,
     pub(in crate::content) schema_version: u16,
     pub(in crate::content) id: String,
+    #[serde(default)]
+    pub(in crate::content) biome: RegionBiome,
     pub(in crate::content) bounds: Bounds,
     #[serde(
         default,
@@ -187,6 +209,9 @@ impl RegionDefinition {
     }
     pub fn key(&self) -> &str {
         &self.source.id
+    }
+    pub fn biome(&self) -> RegionBiome {
+        self.source.biome
     }
     pub fn bounds(&self) -> Bounds {
         self.source.bounds
@@ -334,6 +359,8 @@ pub enum PadRole {
 #[serde(deny_unknown_fields)]
 pub struct PassageDefinition {
     pub(in crate::content) id: String,
+    #[serde(default)]
+    pub(in crate::content) kind: PassageKind,
     pub(in crate::content) trigger: Bounds,
     pub(in crate::content) destination_region: String,
     pub(in crate::content) destination_pad: String,
@@ -344,6 +371,9 @@ pub struct PassageDefinition {
 impl PassageDefinition {
     pub fn key(&self) -> &str {
         &self.id
+    }
+    pub fn kind(&self) -> PassageKind {
+        self.kind
     }
     /// Project the crossing's transverse fraction onto the usable destination pad.
     /// Older passages keep their centre spawn.

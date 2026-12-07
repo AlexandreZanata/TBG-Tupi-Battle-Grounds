@@ -52,9 +52,9 @@ pub use customization::{
 
 pub use definition::{
     AttackDefinition, AttackTuning, CreatureDefinition, CreatureTuning, EvolutionStage,
-    MAX_MAP_PLACES, MapPalette, MapPlace, MountDefinition, PassageDefinition, PlazaDefinition,
-    RegionDefinition, RewardDefinition, RiderDefinition, StableMountDefinition,
-    StructureDefinition, StructureKind, WeaponDefinition,
+    MAX_MAP_PLACES, MapPalette, MapPlace, MountDefinition, PassageDefinition, PassageKind,
+    PlazaDefinition, RegionBiome, RegionDefinition, RewardDefinition, RiderDefinition,
+    StableMountDefinition, StructureDefinition, StructureKind, WeaponDefinition,
 };
 pub(crate) use fauna::MAX_TORSO_HALF_LENGTH_CM;
 pub use fauna::{
@@ -73,10 +73,12 @@ use validate::validate_definitions;
 
 pub const MAX_MANIFEST_BYTES: usize = 256 * 1024;
 pub const MAX_DEFINITION_BYTES: usize = 16 * 1024;
-/// Region files can include an entire settlement and its bilingual service catalogue; the
-/// appearance catalog names every creator option in both locales (ADR-0047).
+/// Region files can include an entire expanded settlement and its bilingual service catalogue;
+/// the appearance catalog names every creator option in both locales (ADR-0047, ADR-0065).
 pub fn definition_byte_limit(path: &str) -> usize {
-    if path.starts_with("regions/") || path.starts_with("appearance/") {
+    if path.starts_with("regions/") {
+        128 * 1024
+    } else if path.starts_with("appearance/") {
         64 * 1024
     } else {
         MAX_DEFINITION_BYTES
@@ -102,6 +104,8 @@ pub const LAWLESS_FRONTIER_REVISION: u32 = 25;
 pub const RUNNING_REVISION: u32 = 26;
 /// ADR-0064: Explorer City Cartographer counter (`explorer_lodge.charts`) ships in revision 27.
 pub const DISCOVERY_REVISION: u32 = 27;
+/// ADR-0065: Square Explorer City, Beginners' City, 5 trail forests, Scorched Badlands, and portal-only deserts.
+pub const WORLD_EXPANSION_REVISION: u32 = 28;
 
 const SCHEMA_VERSION: u16 = 1;
 pub const MAX_MANIFEST_ENTRIES: usize = 64;
@@ -604,7 +608,24 @@ fn public_definitions(
     let (titans, wildlife): (Vec<_>, Vec<_>) = additions
         .into_iter()
         .partition(|(family, _)| matches!(*family, "ancestral-brontosaurus" | "tyrannosaurus-rex"));
-    // Revision 16 Prehistoric Wildlife (ADR-0042) appends after the titans, in region order.
+    // Revision 16 Prehistoric Wildlife (ADR-0042) preserves released ordinal order even when
+    // existing species also inhabit new regions or Explorer City gardens (ADR-0065).
+    let rev16_order = |key: &str| match key {
+        "gasparinisaura" => 0,
+        "jakapil" => 1,
+        "buitreraptor" => 2,
+        "mussaurus" => 3,
+        "bauruemys" => 4,
+        "campinasuchus" => 5,
+        "austroraptor" => 6,
+        "stegouros" => 7,
+        "secernosaurus" => 8,
+        "aucasaurus" => 9,
+        "aucasaurus-alpha" => 10,
+        _ => 11,
+    };
+    let mut wildlife = wildlife;
+    wildlife.sort_by_key(|(_, (_, key))| rev16_order(key));
     public.extend(
         released
             .into_iter()
@@ -618,6 +639,10 @@ fn public_definitions(
             .chain(entry.evolution().iter().map(|stage| stage.key()))
             .map(|key| (DefinitionKind::Mount, key.to_owned()))
     }));
+    // ADR-0065: when an existing species appears in multiple regions, keep only its first
+    // stable wire ordinal so released public ordinals never shift or duplicate.
+    let mut seen = std::collections::BTreeSet::new();
+    public.retain(|row| seen.insert(row.clone()));
     public
 }
 

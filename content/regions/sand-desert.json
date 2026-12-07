@@ -1,0 +1,453 @@
+{
+  "schema_version": 1,
+  "id": "sand-desert",
+  "online_id": 12,
+  "biome": "sand_desert",
+  "pt_br": "Deserto de Areia",
+  "en_us": "Sunscorch Dunes",
+  "bounds": {
+    "min_x_cm": -5800,
+    "min_z_cm": -5200,
+    "max_x_cm": 5800,
+    "max_z_cm": 5200
+  },
+  "default_risk": "yellow",
+  "safe_zones": [],
+  "arrival_sanctuaries": [
+    {
+      "min_x_cm": -4870,
+      "min_z_cm": -520,
+      "max_x_cm": -3830,
+      "max_z_cm": 520
+    }
+  ],
+  "red_zones": [
+    {
+      "min_x_cm": 200,
+      "min_z_cm": -4800,
+      "max_x_cm": 5200,
+      "max_z_cm": 4800
+    }
+  ],
+  "map_palette": {
+    "safe": [
+      128,
+      182,
+      142
+    ],
+    "pvp": [
+      194,
+      114,
+      62
+    ],
+    "frontier": [
+      224,
+      174,
+      88
+    ],
+    "lawless": [
+      194,
+      72,
+      52
+    ]
+  },
+  "map_places": [
+    {
+      "id": "capital-portal",
+      "icon": "passage",
+      "pt_br": "Portal da Cidade dos Exploradores",
+      "en_us": "Explorer City Portal",
+      "x_cm": -5200,
+      "z_cm": 0,
+      "radius_cm": 260,
+      "ink": [
+        232,
+        188,
+        92
+      ]
+    },
+    {
+      "id": "sand-oasis-rim",
+      "icon": "wallow",
+      "pt_br": "Oásis das Dunas",
+      "en_us": "Dune Oasis",
+      "x_cm": -900,
+      "z_cm": 2300,
+      "radius_cm": 700,
+      "ink": [
+        232,
+        194,
+        108
+      ]
+    },
+    {
+      "id": "sand-sun-canyon",
+      "icon": "den",
+      "pt_br": "Cânion Solar",
+      "en_us": "Sunscorch Canyon",
+      "x_cm": 2300,
+      "z_cm": -2200,
+      "radius_cm": 700,
+      "ink": [
+        228,
+        148,
+        76
+      ]
+    }
+  ],
+  "default_spawn_pad": "desert-arrival",
+  "obstacles": [
+    {
+      "min_x_cm": -4000,
+      "min_z_cm": -4000,
+      "max_x_cm": -3300,
+      "max_z_cm": -3300
+    },
+    {
+      "min_x_cm": 3500,
+      "min_z_cm": 3400,
+      "max_x_cm": 4200,
+      "max_z_cm": 4100
+    },
+    {
+      "min_x_cm": 4100,
+      "min_z_cm": -400,
+      "max_x_cm": 4700,
+      "max_z_cm": 400
+    },
+    {
+      "min_x_cm": -4000,
+      "min_z_cm": 3600,
+      "max_x_cm": -3300,
+      "max_z_cm": 4200
+    }
+  ],
+  "water": [
+    {
+      "min_x_cm": -600,
+      "min_z_cm": -450,
+      "max_x_cm": 500,
+      "max_z_cm": 450
+    }
+  ],
+  "spawn_pads": [
+    {
+      "id": "desert-arrival",
+      "role": "arrival",
+      "bounds": {
+        "min_x_cm": -4550,
+        "min_z_cm": -200,
+        "max_x_cm": -4150,
+        "max_z_cm": 200
+      }
+    },
+    {
+      "id": "sd-oasis-pad",
+      "role": "herd_home",
+      "bounds": {
+        "min_x_cm": -1080,
+        "min_z_cm": 2120,
+        "max_x_cm": -720,
+        "max_z_cm": 2480
+      }
+    },
+    {
+      "id": "sd-canyon-pad",
+      "role": "herd_home",
+      "bounds": {
+        "min_x_cm": 2120,
+        "min_z_cm": -2380,
+        "max_x_cm": 2480,
+        "max_z_cm": -2020
+      }
+    }
+  ],
+  "passages": [
+    {
+      "id": "capital-portal",
+      "kind": "portal",
+      "preserve_arrival_lane": true,
+      "trigger": {
+        "min_x_cm": -5350,
+        "min_z_cm": -350,
+        "max_x_cm": -5050,
+        "max_z_cm": 350
+      },
+      "destination_region": "capital",
+      "destination_pad": "sand-return-arrival"
+    }
+  ],
+  "species": [
+    {
+      "id": "terror-bird",
+      "temperament": "territorial",
+      "step_cm": 8,
+      "run_step_cm": 19,
+      "footprint_half_extent_cm": 50,
+      "body_half_length_cm": 66,
+      "body_half_width_cm": 29,
+      "max_hp": 248,
+      "experience": 110,
+      "attack": {
+        "range_cm": 45,
+        "damage_hp": 32,
+        "cooldown_ticks": 32
+      },
+      "tuning": {
+        "leash_margin_cm": 650,
+        "flee_distance_cm": 700,
+        "threat_memory_ticks": 45,
+        "home_recovery_ticks": 60,
+        "herd": {
+          "flee_together": false,
+          "alert_together": true,
+          "defend_kin": true,
+          "assist_companions": false
+        },
+        "graze_ticks": 30,
+        "wander_ticks": 50,
+        "flee_ticks": 0,
+        "alarm_cm": 750,
+        "pursue_ticks": 70,
+        "aggro_cm": 650,
+        "corpse_ticks": 80
+      },
+      "elite": {
+        "id": "terror-bird-alpha",
+        "temperament": "territorial",
+        "step_cm": 8,
+        "run_step_cm": 21,
+        "footprint_half_extent_cm": 65,
+        "body_half_length_cm": 77,
+        "body_half_width_cm": 37,
+        "max_hp": 672,
+        "experience": 352,
+        "attack": {
+          "range_cm": 55,
+          "damage_hp": 52,
+          "cooldown_ticks": 36
+        },
+        "tuning": {
+          "leash_margin_cm": 650,
+          "flee_distance_cm": 700,
+          "threat_memory_ticks": 45,
+          "home_recovery_ticks": 60,
+          "herd": {
+            "flee_together": false,
+            "alert_together": true,
+            "defend_kin": true,
+            "assist_companions": false
+          },
+          "graze_ticks": 30,
+          "wander_ticks": 50,
+          "flee_ticks": 0,
+          "alarm_cm": 750,
+          "pursue_ticks": 70,
+          "aggro_cm": 650,
+          "corpse_ticks": 80
+        },
+        "companions": []
+      },
+      "elite_every_spawns": 3,
+      "companions": [
+        "stegouros",
+        "aucasaurus"
+      ]
+    },
+    {
+      "id": "stegouros",
+      "temperament": "defensive",
+      "step_cm": 4,
+      "run_step_cm": 10,
+      "footprint_half_extent_cm": 50,
+      "body_half_length_cm": 105,
+      "body_half_width_cm": 42,
+      "max_hp": 380,
+      "experience": 166,
+      "attack": {
+        "contact": {
+          "primary": "bite",
+          "primary_ticks": 10,
+          "primary_radius_cm": 175,
+          "sweep_ticks": 16,
+          "sweep_radius_cm": 290
+        },
+        "range_cm": 70,
+        "damage_hp": 25,
+        "cooldown_ticks": 44
+      },
+      "tuning": {
+        "leash_margin_cm": 350,
+        "flee_distance_cm": 700,
+        "threat_memory_ticks": 45,
+        "home_recovery_ticks": 60,
+        "herd": {
+          "flee_together": false,
+          "alert_together": true,
+          "defend_kin": true,
+          "assist_companions": false
+        },
+        "graze_ticks": 110,
+        "wander_ticks": 60,
+        "flee_ticks": 0,
+        "alarm_cm": 900,
+        "pursue_ticks": 70,
+        "aggro_cm": 0,
+        "corpse_ticks": 100
+      },
+      "companions": [
+        "terror-bird"
+      ]
+    },
+    {
+      "id": "aucasaurus",
+      "temperament": "territorial",
+      "step_cm": 10,
+      "run_step_cm": 25,
+      "footprint_half_extent_cm": 90,
+      "body_half_length_cm": 230,
+      "body_half_width_cm": 55,
+      "max_hp": 850,
+      "experience": 310,
+      "attack": {
+        "contact": {
+          "primary": "bite",
+          "primary_ticks": 10,
+          "primary_radius_cm": 305,
+          "sweep_ticks": 9,
+          "sweep_radius_cm": 330
+        },
+        "range_cm": 75,
+        "damage_hp": 52,
+        "cooldown_ticks": 40
+      },
+      "charge": {
+        "windup_ticks": 22,
+        "charge_ticks": 14,
+        "step_cm": 38,
+        "damage_hp": 63,
+        "cooldown_ticks": 150,
+        "min_cm": 400,
+        "max_cm": 800
+      },
+      "tuning": {
+        "leash_margin_cm": 500,
+        "flee_distance_cm": 700,
+        "threat_memory_ticks": 60,
+        "home_recovery_ticks": 80,
+        "herd": {
+          "flee_together": false,
+          "alert_together": false,
+          "defend_kin": false,
+          "assist_companions": false
+        },
+        "graze_ticks": 60,
+        "wander_ticks": 60,
+        "flee_ticks": 0,
+        "alarm_cm": 0,
+        "pursue_ticks": 120,
+        "aggro_cm": 900,
+        "corpse_ticks": 120
+      },
+      "elite": {
+        "id": "aucasaurus-alpha",
+        "temperament": "territorial",
+        "step_cm": 10,
+        "run_step_cm": 26,
+        "footprint_half_extent_cm": 100,
+        "body_half_length_cm": 255,
+        "body_half_width_cm": 62,
+        "max_hp": 1394,
+        "experience": 520,
+        "attack": {
+          "contact": {
+            "primary": "bite",
+            "primary_ticks": 11,
+            "primary_radius_cm": 340,
+            "sweep_ticks": 10,
+            "sweep_radius_cm": 370
+          },
+          "range_cm": 85,
+          "damage_hp": 69,
+          "cooldown_ticks": 44
+        },
+        "charge": {
+          "windup_ticks": 24,
+          "charge_ticks": 15,
+          "step_cm": 40,
+          "damage_hp": 81,
+          "cooldown_ticks": 160,
+          "min_cm": 420,
+          "max_cm": 850
+        },
+        "tuning": {
+          "leash_margin_cm": 500,
+          "flee_distance_cm": 700,
+          "threat_memory_ticks": 60,
+          "home_recovery_ticks": 80,
+          "herd": {
+            "flee_together": false,
+            "alert_together": false,
+            "defend_kin": false,
+            "assist_companions": false
+          },
+          "graze_ticks": 60,
+          "wander_ticks": 60,
+          "flee_ticks": 0,
+          "alarm_cm": 0,
+          "pursue_ticks": 140,
+          "aggro_cm": 950,
+          "corpse_ticks": 140
+        },
+        "companions": []
+      },
+      "elite_every_spawns": 3,
+      "companions": [
+        "terror-bird"
+      ]
+    }
+  ],
+  "territories": [
+    {
+      "id": "sand-oasis-rim",
+      "home_pad": "sd-oasis-pad",
+      "habitat_half_extent_cm": 900,
+      "spread_cm": 580,
+      "spawn_interval_ticks": 55,
+      "exclusive": false,
+      "residents": [
+        {
+          "species": "stegouros",
+          "count": 3,
+          "respawn_ticks": 360
+        },
+        {
+          "species": "terror-bird",
+          "count": 2,
+          "respawn_ticks": 360
+        }
+      ]
+    },
+    {
+      "id": "sand-sun-canyon",
+      "home_pad": "sd-canyon-pad",
+      "habitat_half_extent_cm": 900,
+      "spread_cm": 580,
+      "spawn_interval_ticks": 55,
+      "exclusive": false,
+      "residents": [
+        {
+          "species": "aucasaurus",
+          "count": 3,
+          "respawn_ticks": 360
+        },
+        {
+          "species": "terror-bird",
+          "count": 2,
+          "respawn_ticks": 360
+        }
+      ]
+    }
+  ],
+  "structures": []
+}

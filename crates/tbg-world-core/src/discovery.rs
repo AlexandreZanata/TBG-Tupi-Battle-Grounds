@@ -31,6 +31,11 @@ pub fn chart_cost_for(region: &RegionDefinition) -> ChartCost {
             wood_cost: 10,
             fiber_cost: 10,
         },
+        "beginners-city" => ChartCost {
+            tc_cost: 15,
+            wood_cost: 6,
+            fiber_cost: 6,
+        },
         "outer-forest" => ChartCost {
             tc_cost: 40,
             wood_cost: 15,
@@ -45,6 +50,46 @@ pub fn chart_cost_for(region: &RegionDefinition) -> ChartCost {
             tc_cost: 95,
             wood_cost: 35,
             fiber_cost: 25,
+        },
+        "trail-forest-1" => ChartCost {
+            tc_cost: 45,
+            wood_cost: 16,
+            fiber_cost: 12,
+        },
+        "trail-forest-2" => ChartCost {
+            tc_cost: 60,
+            wood_cost: 22,
+            fiber_cost: 16,
+        },
+        "trail-forest-3" => ChartCost {
+            tc_cost: 75,
+            wood_cost: 28,
+            fiber_cost: 20,
+        },
+        "trail-forest-4" => ChartCost {
+            tc_cost: 90,
+            wood_cost: 34,
+            fiber_cost: 24,
+        },
+        "trail-forest-5" => ChartCost {
+            tc_cost: 110,
+            wood_cost: 40,
+            fiber_cost: 30,
+        },
+        "scorched-lands" => ChartCost {
+            tc_cost: 125,
+            wood_cost: 45,
+            fiber_cost: 35,
+        },
+        "sand-desert" => ChartCost {
+            tc_cost: 135,
+            wood_cost: 50,
+            fiber_cost: 35,
+        },
+        "frozen-desert" => ChartCost {
+            tc_cost: 150,
+            wood_cost: 55,
+            fiber_cost: 40,
         },
         _ => match region.default_risk() {
             RiskTier::Green => ChartCost {

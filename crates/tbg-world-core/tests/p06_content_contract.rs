@@ -92,9 +92,10 @@ fn c007_c014_catalog_loads_with_exact_digest_and_public_ordinals() {
     // (ADR-0062).
     // Revision 27 activates the Explorer Lodge survey charts capability without changing any
     // public ordinal (ADR-0064).
+    // Revision 28 expands the world to 13 regions without shifting any public ordinal (ADR-0065).
     assert_eq!(
         catalog.revision(),
-        tbg_world_core::content::DISCOVERY_REVISION
+        tbg_world_core::content::WORLD_EXPANSION_REVISION
     );
     assert!(
         catalog
@@ -120,7 +121,16 @@ fn c007_c014_catalog_loads_with_exact_digest_and_public_ordinals() {
             "capital",
             "outer-forest",
             "river-basin",
-            "ancient-highlands"
+            "ancient-highlands",
+            "beginners-city",
+            "trail-forest-1",
+            "trail-forest-2",
+            "trail-forest-3",
+            "trail-forest-4",
+            "trail-forest-5",
+            "scorched-lands",
+            "sand-desert",
+            "frozen-desert"
         ]
     );
 
@@ -289,8 +299,8 @@ fn c005_i01_i02_i06_static_geometry_and_the_return_route_are_walkable() {
         );
     }
     let capital = catalog.region("capital").unwrap();
-    assert!(capital.is_walkable(Position::new(3460, 0), extent));
-    assert!(!capital.is_walkable(Position::new(3461, 0), extent));
+    assert!(capital.is_walkable(Position::new(9960, 0), extent));
+    assert!(!capital.is_walkable(Position::new(9961, 0), extent));
     assert!(capital.is_walkable(Position::new(-1721, -1620), extent));
     assert!(!capital.is_walkable(Position::new(-1720, -1620), extent));
     assert!(!capital.sweep_axis(
@@ -435,7 +445,7 @@ fn c014_i03_c013_i01_reject_invalid_references_blocked_pads_and_habitat() {
             json!({
                 "min_x_cm": -10, "min_z_cm": 300, "max_x_cm": 10, "max_z_cm": 310,
             });
-            65
+            129
         ]);
     });
     assert_eq!(

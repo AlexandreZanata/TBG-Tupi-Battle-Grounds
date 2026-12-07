@@ -227,24 +227,43 @@ mod tests {
     #[test]
     fn the_pilot_faces_the_outpost_road_before_the_existing_trigger() {
         let catalog = crate::game::catalog::load().unwrap();
-        let mut pilots = Vec::new();
+        let mut portal_count = 0usize;
+        let mut road_count = 0usize;
         for region in catalog.regions() {
             for passage in region.passages() {
-                if let Some(config) = style(region, passage) {
-                    let layout = world_layout::build(region, &catalog);
-                    let area = world_layout::rect(passage.trigger());
-                    let tf = config.placement(area, &layout);
-                    let facade = tf.rotation * Vec3::Z;
-                    let expected = Quat::from_rotation_y((-72_f32).to_radians()) * Vec3::Z;
-                    assert!(facade.dot(expected) > 0.9999);
-                    assert_eq!(tf.scale, Vec3::new(1.15, 1., 1.));
-                    assert!((area.min.x - tf.translation.x - 1.45).abs() < 1e-4);
-                    assert!(tf.translation.z.abs() < 1e-4);
-                    pilots.push((region.key(), passage.key(), passage.destination_region()));
+                let config = style(region, passage);
+                match passage.kind() {
+                    tbg_world_core::content::PassageKind::Portal => {
+                        let config = config.unwrap_or_else(|| {
+                            panic!("missing gateway for {}:{}", region.key(), passage.key())
+                        });
+                        portal_count += 1;
+                        if region.key() == "capital" && passage.key() == "forest-gate" {
+                            let layout = world_layout::build(region, &catalog);
+                            let area = world_layout::rect(passage.trigger());
+                            let tf = config.placement(area, &layout);
+                            let facade = tf.rotation * Vec3::Z;
+                            let expected = Quat::from_rotation_y((-72_f32).to_radians()) * Vec3::Z;
+                            assert!(facade.dot(expected) > 0.9999);
+                            assert_eq!(tf.scale, Vec3::new(1.15, 1., 1.));
+                            assert!((area.min.x - tf.translation.x - 1.45).abs() < 1e-4);
+                            assert!(tf.translation.z.abs() < 1e-4);
+                        }
+                    }
+                    tbg_world_core::content::PassageKind::Road => {
+                        assert!(
+                            config.is_none(),
+                            "direct road {}:{} must not have a portal gateway",
+                            region.key(),
+                            passage.key()
+                        );
+                        road_count += 1;
+                    }
                 }
             }
         }
-        assert_eq!(pilots, [("capital", "forest-gate", "outer-forest")]);
+        assert_eq!(portal_count, 22);
+        assert_eq!(road_count, 2);
     }
     #[test]
     fn activity_follows_the_view_and_rejection_rearms_only_after_leaving() {

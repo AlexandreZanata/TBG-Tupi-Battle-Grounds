@@ -406,6 +406,201 @@
         "minimum": 3,
         "maximum": 5
       }
+    },
+    "tf1-glade": {
+      "gasparinisaura": {
+        "kind": "uniform",
+        "minimum": 3,
+        "maximum": 5
+      },
+      "mussaurus": {
+        "kind": "uniform",
+        "minimum": 3,
+        "maximum": 5
+      }
+    },
+    "tf1-hollow": {
+      "buitreraptor": {
+        "kind": "uniform",
+        "minimum": 4,
+        "maximum": 6
+      }
+    },
+    "tf2-mist-bank": {
+      "campinasuchus": {
+        "kind": "uniform",
+        "minimum": 6,
+        "maximum": 8
+      },
+      "jakapil": {
+        "kind": "uniform",
+        "minimum": 6,
+        "maximum": 8
+      }
+    },
+    "tf2-moss-ridge": {
+      "toxodon": {
+        "kind": "uniform",
+        "minimum": 7,
+        "maximum": 9
+      }
+    },
+    "tf3-canopy-hunt": {
+      "austroraptor": {
+        "kind": "uniform",
+        "minimum": 9,
+        "maximum": 12
+      },
+      "stegouros": {
+        "kind": "uniform",
+        "minimum": 9,
+        "maximum": 12
+      }
+    },
+    "tf3-terror-roost": {
+      "terror-bird": {
+        "kind": "uniform",
+        "minimum": 10,
+        "maximum": 13
+      }
+    },
+    "tf4-fang-marsh": {
+      "irritator": {
+        "kind": "uniform",
+        "minimum": 13,
+        "maximum": 16
+      },
+      "secernosaurus": {
+        "kind": "uniform",
+        "minimum": 13,
+        "maximum": 15
+      }
+    },
+    "tf4-predator-den": {
+      "aucasaurus": {
+        "kind": "uniform",
+        "minimum": 14,
+        "maximum": 17
+      }
+    },
+    "tf5-ancient-den": {
+      "megatherium": {
+        "kind": "uniform",
+        "minimum": 17,
+        "maximum": 20
+      },
+      "aucasaurus": {
+        "kind": "uniform",
+        "minimum": 17,
+        "maximum": 20
+      }
+    },
+    "tf5-apex-ridge": {
+      "tyrannosaurus-rex": {
+        "kind": "uniform",
+        "minimum": 19,
+        "maximum": 22
+      }
+    },
+    "scorched-caldera": {
+      "aucasaurus": {
+        "kind": "uniform",
+        "minimum": 21,
+        "maximum": 24
+      },
+      "megatherium": {
+        "kind": "uniform",
+        "minimum": 21,
+        "maximum": 24
+      }
+    },
+    "scorched-obsidian-maw": {
+      "tyrannosaurus-rex": {
+        "kind": "uniform",
+        "minimum": 23,
+        "maximum": 26
+      },
+      "aucasaurus": {
+        "kind": "uniform",
+        "minimum": 22,
+        "maximum": 25
+      }
+    },
+    "sand-oasis-rim": {
+      "stegouros": {
+        "kind": "uniform",
+        "minimum": 18,
+        "maximum": 21
+      },
+      "terror-bird": {
+        "kind": "uniform",
+        "minimum": 19,
+        "maximum": 22
+      }
+    },
+    "sand-sun-canyon": {
+      "aucasaurus": {
+        "kind": "uniform",
+        "minimum": 21,
+        "maximum": 24
+      },
+      "terror-bird": {
+        "kind": "uniform",
+        "minimum": 20,
+        "maximum": 23
+      }
+    },
+    "frozen-glacier-shelf": {
+      "megatherium": {
+        "kind": "uniform",
+        "minimum": 22,
+        "maximum": 25
+      },
+      "toxodon": {
+        "kind": "uniform",
+        "minimum": 22,
+        "maximum": 25
+      }
+    },
+    "frozen-frost-crown": {
+      "tyrannosaurus-rex": {
+        "kind": "uniform",
+        "minimum": 25,
+        "maximum": 28
+      },
+      "megatherium": {
+        "kind": "uniform",
+        "minimum": 24,
+        "maximum": 27
+      }
+    },
+    "city-plantation-grazers": {
+      "gasparinisaura": {
+        "kind": "uniform",
+        "minimum": 1,
+        "maximum": 2
+      }
+    },
+    "city-pond-turtles": {
+      "bauruemys": {
+        "kind": "uniform",
+        "minimum": 1,
+        "maximum": 2
+      }
+    },
+    "city-west-scuttlers": {
+      "jakapil": {
+        "kind": "uniform",
+        "minimum": 1,
+        "maximum": 2
+      }
+    },
+    "beginners-capybara-pen": {
+      "capybara-juvenile": {
+        "kind": "uniform",
+        "minimum": 1,
+        "maximum": 2
+      }
     }
   }
 }

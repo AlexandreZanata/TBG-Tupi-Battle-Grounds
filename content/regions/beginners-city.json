@@ -1,0 +1,444 @@
+{
+  "schema_version": 1,
+  "id": "beginners-city",
+  "online_id": 5,
+  "biome": "frontier",
+  "pt_br": "Cidade dos Iniciantes",
+  "en_us": "Beginners' City",
+  "bounds": {
+    "min_x_cm": -5200,
+    "min_z_cm": -5200,
+    "max_x_cm": 5200,
+    "max_z_cm": 5200
+  },
+  "default_risk": "green",
+  "safe_zones": [
+    {
+      "min_x_cm": -5200,
+      "min_z_cm": -5200,
+      "max_x_cm": 5200,
+      "max_z_cm": 5200
+    }
+  ],
+  "arrival_sanctuaries": [],
+  "red_zones": [],
+  "map_palette": {
+    "safe": [
+      108,
+      184,
+      134
+    ],
+    "pvp": [
+      177,
+      79,
+      73
+    ],
+    "frontier": [
+      208,
+      162,
+      74
+    ],
+    "lawless": [
+      176,
+      56,
+      54
+    ]
+  },
+  "map_places": [
+    {
+      "id": "beginners-plaza",
+      "icon": "trail",
+      "pt_br": "Praça dos Aprendizes",
+      "en_us": "Apprentice Plaza",
+      "x_cm": 0,
+      "z_cm": 0,
+      "radius_cm": 420,
+      "ink": [
+        212,
+        186,
+        120
+      ]
+    },
+    {
+      "id": "beginners-capybara-pen",
+      "icon": "farm",
+      "pt_br": "Cercado de Capivaras Jovens",
+      "en_us": "Young Capybara Pen",
+      "x_cm": -550,
+      "z_cm": 2300,
+      "radius_cm": 680,
+      "ink": [
+        160,
+        214,
+        132
+      ]
+    },
+    {
+      "id": "beginners-training",
+      "icon": "training_ground",
+      "pt_br": "Pátio de Treino",
+      "en_us": "Training Yard",
+      "x_cm": -3100,
+      "z_cm": -1150,
+      "radius_cm": 500,
+      "ink": [
+        198,
+        174,
+        118
+      ]
+    },
+    {
+      "id": "explorer-road",
+      "icon": "trail",
+      "pt_br": "Estrada para a Cidade",
+      "en_us": "Road to Explorer City",
+      "x_cm": 4700,
+      "z_cm": 0,
+      "radius_cm": 300,
+      "ink": [
+        142,
+        216,
+        146
+      ]
+    }
+  ],
+  "default_spawn_pad": "beginners-plaza",
+  "plaza": {
+    "x_cm": 0,
+    "z_cm": 0,
+    "radius_cm": 750
+  },
+  "obstacles": [
+    {
+      "min_x_cm": 4300,
+      "min_z_cm": -580,
+      "max_x_cm": 4460,
+      "max_z_cm": -420
+    },
+    {
+      "min_x_cm": 4300,
+      "min_z_cm": 420,
+      "max_x_cm": 4460,
+      "max_z_cm": 580
+    },
+    {
+      "min_x_cm": -1400,
+      "min_z_cm": -2900,
+      "max_x_cm": -600,
+      "max_z_cm": -2100
+    },
+    {
+      "min_x_cm": 1200,
+      "min_z_cm": -2900,
+      "max_x_cm": 2050,
+      "max_z_cm": -2150
+    },
+    {
+      "min_x_cm": -3600,
+      "min_z_cm": -1600,
+      "max_x_cm": -2600,
+      "max_z_cm": -700
+    },
+    {
+      "min_x_cm": 1100,
+      "min_z_cm": 1800,
+      "max_x_cm": 2200,
+      "max_z_cm": 2900
+    },
+    {
+      "min_x_cm": -3400,
+      "min_z_cm": 1700,
+      "max_x_cm": -2550,
+      "max_z_cm": 2350
+    },
+    {
+      "min_x_cm": -2000,
+      "min_z_cm": 1200,
+      "max_x_cm": -900,
+      "max_z_cm": 1300
+    },
+    {
+      "min_x_cm": -200,
+      "min_z_cm": 1200,
+      "max_x_cm": 900,
+      "max_z_cm": 1300
+    },
+    {
+      "min_x_cm": -2000,
+      "min_z_cm": 3300,
+      "max_x_cm": 900,
+      "max_z_cm": 3400
+    },
+    {
+      "min_x_cm": 3200,
+      "min_z_cm": -760,
+      "max_x_cm": 3310,
+      "max_z_cm": -650
+    },
+    {
+      "min_x_cm": 1400,
+      "min_z_cm": 620,
+      "max_x_cm": 1510,
+      "max_z_cm": 730
+    },
+    {
+      "min_x_cm": -2100,
+      "min_z_cm": -1950,
+      "max_x_cm": -1990,
+      "max_z_cm": -1840
+    }
+  ],
+  "water": [
+    {
+      "min_x_cm": -4400,
+      "min_z_cm": -4400,
+      "max_x_cm": -3300,
+      "max_z_cm": -3400
+    }
+  ],
+  "spawn_pads": [
+    {
+      "id": "beginners-plaza",
+      "role": "arrival",
+      "bounds": {
+        "min_x_cm": -220,
+        "min_z_cm": -220,
+        "max_x_cm": 220,
+        "max_z_cm": 220
+      }
+    },
+    {
+      "id": "explorer-road-arrival",
+      "role": "arrival",
+      "bounds": {
+        "min_x_cm": 3650,
+        "min_z_cm": -200,
+        "max_x_cm": 4050,
+        "max_z_cm": 200
+      }
+    },
+    {
+      "id": "beginners-capybara-home",
+      "role": "herd_home",
+      "bounds": {
+        "min_x_cm": -730,
+        "min_z_cm": 2120,
+        "max_x_cm": -370,
+        "max_z_cm": 2480
+      }
+    }
+  ],
+  "passages": [
+    {
+      "id": "explorer-road",
+      "kind": "road",
+      "preserve_arrival_lane": true,
+      "trigger": {
+        "min_x_cm": 4550,
+        "min_z_cm": -350,
+        "max_x_cm": 4850,
+        "max_z_cm": 350
+      },
+      "destination_region": "capital",
+      "destination_pad": "beginners-road-arrival"
+    }
+  ],
+  "species": [
+    {
+      "id": "capybara-juvenile",
+      "temperament": "passive",
+      "step_cm": 5,
+      "run_step_cm": 12,
+      "footprint_half_extent_cm": 28,
+      "body_half_length_cm": 44,
+      "body_half_width_cm": 18,
+      "max_hp": 12,
+      "experience": 8,
+      "tuning": {
+        "leash_margin_cm": 0,
+        "flee_distance_cm": 530,
+        "threat_memory_ticks": 45,
+        "home_recovery_ticks": 60,
+        "herd": {
+          "flee_together": true,
+          "alert_together": true,
+          "defend_kin": false,
+          "assist_companions": false
+        },
+        "graze_ticks": 90,
+        "wander_ticks": 45,
+        "flee_ticks": 70,
+        "alarm_cm": 600,
+        "pursue_ticks": 0,
+        "aggro_cm": 0,
+        "corpse_ticks": 60
+      }
+    }
+  ],
+  "territories": [
+    {
+      "id": "beginners-capybara-pen",
+      "home_pad": "beginners-capybara-home",
+      "habitat_half_extent_cm": 820,
+      "spread_cm": 540,
+      "spawn_interval_ticks": 40,
+      "exclusive": true,
+      "residents": [
+        {
+          "species": "capybara-juvenile",
+          "count": 6,
+          "respawn_ticks": 240
+        }
+      ]
+    }
+  ],
+  "structures": [
+    {
+      "id": "bc_gate_post_n",
+      "asset_id": "outpost_gate_post_a",
+      "kind": "gate",
+      "x_cm": 4380,
+      "z_cm": -500,
+      "yaw_deg": -90,
+      "scale_pct": 100
+    },
+    {
+      "id": "bc_gate_post_s",
+      "asset_id": "outpost_gate_post_a",
+      "kind": "gate",
+      "x_cm": 4380,
+      "z_cm": 500,
+      "yaw_deg": -90,
+      "scale_pct": 100
+    },
+    {
+      "id": "bc_lodge",
+      "asset_id": "outpost_lodge_a",
+      "kind": "building",
+      "x_cm": -1000,
+      "z_cm": -2500,
+      "yaw_deg": 0,
+      "scale_pct": 100,
+      "footprint": {
+        "min_x_cm": -1400,
+        "min_z_cm": -2900,
+        "max_x_cm": -600,
+        "max_z_cm": -2100
+      }
+    },
+    {
+      "id": "bc_stable",
+      "asset_id": "outpost_stable_a",
+      "kind": "building",
+      "x_cm": 1625,
+      "z_cm": -2525,
+      "yaw_deg": 0,
+      "scale_pct": 100,
+      "footprint": {
+        "min_x_cm": 1200,
+        "min_z_cm": -2900,
+        "max_x_cm": 2050,
+        "max_z_cm": -2150
+      }
+    },
+    {
+      "id": "bc_training",
+      "asset_id": "city_training_ground_a",
+      "kind": "building",
+      "x_cm": -3100,
+      "z_cm": -1150,
+      "yaw_deg": 90,
+      "scale_pct": 100,
+      "footprint": {
+        "min_x_cm": -3600,
+        "min_z_cm": -1600,
+        "max_x_cm": -2600,
+        "max_z_cm": -700
+      }
+    },
+    {
+      "id": "bc_ring",
+      "asset_id": "city_ranch_training_ring_a",
+      "kind": "enclosure",
+      "x_cm": 1650,
+      "z_cm": 2350,
+      "yaw_deg": 0,
+      "scale_pct": 100,
+      "footprint": {
+        "min_x_cm": 1100,
+        "min_z_cm": 1800,
+        "max_x_cm": 2200,
+        "max_z_cm": 2900
+      }
+    },
+    {
+      "id": "bc_farm",
+      "asset_id": "city_resource_farm_a",
+      "kind": "building",
+      "x_cm": -2975,
+      "z_cm": 2025,
+      "yaw_deg": 90,
+      "scale_pct": 100,
+      "footprint": {
+        "min_x_cm": -3400,
+        "min_z_cm": 1700,
+        "max_x_cm": -2550,
+        "max_z_cm": 2350
+      }
+    },
+    {
+      "id": "bc_pen_fence_nw",
+      "asset_id": "outpost_fence_a",
+      "kind": "fence",
+      "x_cm": -1450,
+      "z_cm": 1250,
+      "yaw_deg": 0,
+      "scale_pct": 100
+    },
+    {
+      "id": "bc_pen_fence_ne",
+      "asset_id": "outpost_fence_a",
+      "kind": "fence",
+      "x_cm": 350,
+      "z_cm": 1250,
+      "yaw_deg": 0,
+      "scale_pct": 100
+    },
+    {
+      "id": "bc_pen_fence_s",
+      "asset_id": "outpost_fence_a",
+      "kind": "fence",
+      "x_cm": -550,
+      "z_cm": 3350,
+      "yaw_deg": 0,
+      "scale_pct": 100
+    },
+    {
+      "id": "bc_sign_road",
+      "asset_id": "city_sign_plaza_a",
+      "kind": "prop",
+      "x_cm": 3255,
+      "z_cm": -705,
+      "yaw_deg": -90,
+      "scale_pct": 115
+    },
+    {
+      "id": "bc_sign_ranch",
+      "asset_id": "city_sign_ranch_a",
+      "kind": "prop",
+      "x_cm": 1455,
+      "z_cm": 675,
+      "yaw_deg": 180,
+      "scale_pct": 115
+    },
+    {
+      "id": "bc_sign_farm",
+      "asset_id": "city_sign_farm_a",
+      "kind": "prop",
+      "x_cm": -2045,
+      "z_cm": -1895,
+      "yaw_deg": 0,
+      "scale_pct": 115
+    }
+  ]
+}

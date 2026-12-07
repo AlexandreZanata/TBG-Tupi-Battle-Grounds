@@ -12,21 +12,135 @@
   },
   "default_risk": "yellow",
   "safe_zones": [
-    {"min_x_cm": -4100, "min_z_cm": 1300, "max_x_cm": -2700, "max_z_cm": 2900}
+    {
+      "min_x_cm": -4100,
+      "min_z_cm": 1300,
+      "max_x_cm": -2700,
+      "max_z_cm": 2900
+    }
   ],
   "arrival_sanctuaries": [
-    {"min_x_cm": -3950, "min_z_cm": -550, "max_x_cm": -2700, "max_z_cm": 550},
-    {"min_x_cm": -3450, "min_z_cm": -2100, "max_x_cm": -2550, "max_z_cm": -1200}
+    {
+      "min_x_cm": -3950,
+      "min_z_cm": -550,
+      "max_x_cm": -2700,
+      "max_z_cm": 550
+    },
+    {
+      "min_x_cm": -3450,
+      "min_z_cm": -2100,
+      "max_x_cm": -2550,
+      "max_z_cm": -1200
+    }
   ],
   "red_zones": [],
-  "map_palette": {"safe": [102, 171, 122], "pvp": [177, 79, 73], "frontier": [208, 162, 74], "lawless": [176, 56, 54]},
+  "map_palette": {
+    "safe": [
+      102,
+      171,
+      122
+    ],
+    "pvp": [
+      177,
+      79,
+      73
+    ],
+    "frontier": [
+      208,
+      162,
+      74
+    ],
+    "lawless": [
+      176,
+      56,
+      54
+    ]
+  },
   "map_places": [
-    {"id": "capybara-meadow", "icon": "lagoon", "pt_br": "Lagoa das Capivaras", "en_us": "Capybara Lagoon", "x_cm": 1200, "z_cm": -2400, "radius_cm": 800, "ink": [127, 217, 195]},
-    {"id": "toxodon-wallow", "icon": "wallow", "pt_br": "Lamaçal dos Toxodontes", "en_us": "Toxodon Wallow", "x_cm": 5600, "z_cm": 3600, "radius_cm": 1100, "ink": [211, 167, 110]},
-    {"id": "terror-bird-roost", "icon": "roost", "pt_br": "Clareira das Aves do Terror", "en_us": "Terror Bird Roost", "x_cm": 6050, "z_cm": -4575, "radius_cm": 740, "ink": [244, 169, 96]},
-    {"id": "predator-den", "icon": "den", "pt_br": "Covil do Predador", "en_us": "Predator Den", "x_cm": 1800, "z_cm": 1000, "radius_cm": 800, "ink": [221, 132, 133]},
-    {"id": "capital-gate", "icon": "passage", "pt_br": "Passagem para o Posto", "en_us": "Outpost Passage", "x_cm": -3690, "z_cm": 0, "radius_cm": 220, "ink": [120, 218, 233]},
-    {"id": "basin-gate", "icon": "passage", "pt_br": "Trilha para a Bacia", "en_us": "River Basin Trail", "x_cm": -3000, "z_cm": -1550, "radius_cm": 220, "ink": [120, 218, 233]},
+    {
+      "id": "capybara-meadow",
+      "icon": "lagoon",
+      "pt_br": "Lagoa das Capivaras",
+      "en_us": "Capybara Lagoon",
+      "x_cm": 1200,
+      "z_cm": -2400,
+      "radius_cm": 800,
+      "ink": [
+        127,
+        217,
+        195
+      ]
+    },
+    {
+      "id": "toxodon-wallow",
+      "icon": "wallow",
+      "pt_br": "Lamaçal dos Toxodontes",
+      "en_us": "Toxodon Wallow",
+      "x_cm": 5600,
+      "z_cm": 3600,
+      "radius_cm": 1100,
+      "ink": [
+        211,
+        167,
+        110
+      ]
+    },
+    {
+      "id": "terror-bird-roost",
+      "icon": "roost",
+      "pt_br": "Clareira das Aves do Terror",
+      "en_us": "Terror Bird Roost",
+      "x_cm": 6050,
+      "z_cm": -4575,
+      "radius_cm": 740,
+      "ink": [
+        244,
+        169,
+        96
+      ]
+    },
+    {
+      "id": "predator-den",
+      "icon": "den",
+      "pt_br": "Covil do Predador",
+      "en_us": "Predator Den",
+      "x_cm": 1800,
+      "z_cm": 1000,
+      "radius_cm": 800,
+      "ink": [
+        221,
+        132,
+        133
+      ]
+    },
+    {
+      "id": "capital-gate",
+      "icon": "passage",
+      "pt_br": "Passagem para o Posto",
+      "en_us": "Outpost Passage",
+      "x_cm": -3690,
+      "z_cm": 0,
+      "radius_cm": 220,
+      "ink": [
+        120,
+        218,
+        233
+      ]
+    },
+    {
+      "id": "basin-gate",
+      "icon": "passage",
+      "pt_br": "Trilha para a Bacia",
+      "en_us": "River Basin Trail",
+      "x_cm": -3000,
+      "z_cm": -1550,
+      "radius_cm": 220,
+      "ink": [
+        120,
+        218,
+        233
+      ]
+    },
     {
       "id": "titan-clearing",
       "icon": "wallow",
@@ -83,7 +197,34 @@
         96
       ]
     },
-    {"id": "forest-sawmill", "icon": "forest_sawmill", "pt_br": "Serraria da Floresta", "en_us": "Forest Sawmill", "x_cm": -3400, "z_cm": 1700, "radius_cm": 300, "ink": [214, 170, 112]}
+    {
+      "id": "forest-sawmill",
+      "icon": "forest_sawmill",
+      "pt_br": "Serraria da Floresta",
+      "en_us": "Forest Sawmill",
+      "x_cm": -3400,
+      "z_cm": 1700,
+      "radius_cm": 300,
+      "ink": [
+        214,
+        170,
+        112
+      ]
+    },
+    {
+      "id": "trail-1-gate",
+      "icon": "passage",
+      "pt_br": "Trilha da Mata do Broto",
+      "en_us": "Sproutwood Trailhead",
+      "x_cm": 8550,
+      "z_cm": 0,
+      "radius_cm": 260,
+      "ink": [
+        118,
+        214,
+        174
+      ]
+    }
   ],
   "default_spawn_pad": "forest-arrival",
   "obstacles": [
@@ -217,7 +358,16 @@
         "max_z_cm": -4425
       }
     },
-    {"id": "basin-arrival", "role": "arrival", "bounds": {"min_x_cm": -3150, "min_z_cm": -1000, "max_x_cm": -2850, "max_z_cm": -700}},
+    {
+      "id": "basin-arrival",
+      "role": "arrival",
+      "bounds": {
+        "min_x_cm": -3150,
+        "min_z_cm": -1000,
+        "max_x_cm": -2850,
+        "max_z_cm": -700
+      }
+    },
     {
       "id": "titan-clearing",
       "role": "herd_home",
@@ -257,6 +407,16 @@
         "max_x_cm": 2950,
         "max_z_cm": -4650
       }
+    },
+    {
+      "id": "trail-1-arrival",
+      "role": "arrival",
+      "bounds": {
+        "min_x_cm": 7650,
+        "min_z_cm": -200,
+        "max_x_cm": 8050,
+        "max_z_cm": 200
+      }
     }
   ],
   "passages": [
@@ -269,9 +429,34 @@
         "max_z_cm": 180
       },
       "destination_region": "capital",
-      "destination_pad": "capital-arrival"
+      "destination_pad": "capital-arrival",
+      "kind": "portal"
     },
-    {"id": "basin-gate", "trigger": {"min_x_cm": -3160, "min_z_cm": -1710, "max_x_cm": -2840, "max_z_cm": -1390}, "destination_region": "river-basin", "destination_pad": "forest-arrival"}
+    {
+      "id": "basin-gate",
+      "trigger": {
+        "min_x_cm": -3160,
+        "min_z_cm": -1710,
+        "max_x_cm": -2840,
+        "max_z_cm": -1390
+      },
+      "destination_region": "river-basin",
+      "destination_pad": "forest-arrival",
+      "kind": "portal"
+    },
+    {
+      "id": "trail-1-gate",
+      "kind": "portal",
+      "preserve_arrival_lane": true,
+      "trigger": {
+        "min_x_cm": 8400,
+        "min_z_cm": -350,
+        "max_x_cm": 8700,
+        "max_z_cm": 350
+      },
+      "destination_region": "trail-forest-1",
+      "destination_pad": "west-arrival"
+    }
   ],
   "water": [
     {
@@ -306,7 +491,12 @@
         "flee_distance_cm": 700,
         "threat_memory_ticks": 45,
         "home_recovery_ticks": 60,
-        "herd": {"flee_together": true, "alert_together": true, "defend_kin": false, "assist_companions": false},
+        "herd": {
+          "flee_together": true,
+          "alert_together": true,
+          "defend_kin": false,
+          "assist_companions": false
+        },
         "graze_ticks": 80,
         "wander_ticks": 40,
         "flee_ticks": 80,
@@ -335,7 +525,12 @@
           "flee_distance_cm": 700,
           "threat_memory_ticks": 45,
           "home_recovery_ticks": 60,
-          "herd": {"flee_together": false, "alert_together": true, "defend_kin": true, "assist_companions": false},
+          "herd": {
+            "flee_together": false,
+            "alert_together": true,
+            "defend_kin": true,
+            "assist_companions": false
+          },
           "graze_ticks": 80,
           "wander_ticks": 40,
           "flee_ticks": 0,
@@ -370,7 +565,12 @@
         "flee_distance_cm": 700,
         "threat_memory_ticks": 45,
         "home_recovery_ticks": 60,
-        "herd": {"flee_together": false, "alert_together": true, "defend_kin": true, "assist_companions": false},
+        "herd": {
+          "flee_together": false,
+          "alert_together": true,
+          "defend_kin": true,
+          "assist_companions": false
+        },
         "graze_ticks": 100,
         "wander_ticks": 60,
         "flee_ticks": 0,
@@ -408,7 +608,12 @@
           "flee_distance_cm": 700,
           "threat_memory_ticks": 45,
           "home_recovery_ticks": 60,
-          "herd": {"flee_together": false, "alert_together": true, "defend_kin": true, "assist_companions": false},
+          "herd": {
+            "flee_together": false,
+            "alert_together": true,
+            "defend_kin": true,
+            "assist_companions": false
+          },
           "graze_ticks": 100,
           "wander_ticks": 60,
           "flee_ticks": 0,
@@ -440,7 +645,12 @@
         "flee_distance_cm": 700,
         "threat_memory_ticks": 45,
         "home_recovery_ticks": 60,
-        "herd": {"flee_together": false, "alert_together": true, "defend_kin": true, "assist_companions": false},
+        "herd": {
+          "flee_together": false,
+          "alert_together": true,
+          "defend_kin": true,
+          "assist_companions": false
+        },
         "graze_ticks": 30,
         "wander_ticks": 50,
         "flee_ticks": 0,
@@ -469,7 +679,12 @@
           "flee_distance_cm": 700,
           "threat_memory_ticks": 45,
           "home_recovery_ticks": 60,
-          "herd": {"flee_together": false, "alert_together": true, "defend_kin": true, "assist_companions": false},
+          "herd": {
+            "flee_together": false,
+            "alert_together": true,
+            "defend_kin": true,
+            "assist_companions": false
+          },
           "graze_ticks": 30,
           "wander_ticks": 50,
           "flee_ticks": 0,
@@ -495,7 +710,13 @@
         "range_cm": 160,
         "damage_hp": 26,
         "cooldown_ticks": 80,
-        "contact": { "primary": "stomp", "primary_ticks": 17, "primary_radius_cm": 645, "sweep_ticks": 11, "sweep_radius_cm": 720 }
+        "contact": {
+          "primary": "stomp",
+          "primary_ticks": 17,
+          "primary_radius_cm": 645,
+          "sweep_ticks": 11,
+          "sweep_radius_cm": 720
+        }
       },
       "tuning": {
         "leash_margin_cm": 260,
@@ -775,7 +996,20 @@
     }
   ],
   "structures": [
-    {"id": "forest-sawmill", "asset_id": "wild_forest_sawmill_a", "kind": "building", "x_cm": -3400, "z_cm": 2300, "yaw_deg": 180, "footprint": {"min_x_cm": -3850, "min_z_cm": 2000, "max_x_cm": -2950, "max_z_cm": 2600}}
+    {
+      "id": "forest-sawmill",
+      "asset_id": "wild_forest_sawmill_a",
+      "kind": "building",
+      "x_cm": -3400,
+      "z_cm": 2300,
+      "yaw_deg": 180,
+      "footprint": {
+        "min_x_cm": -3850,
+        "min_z_cm": 2000,
+        "max_x_cm": -2950,
+        "max_z_cm": 2600
+      }
+    }
   ],
   "settlement_services": [
     {
@@ -783,14 +1017,58 @@
       "structure_id": "forest-sawmill",
       "marker_id": "forest-sawmill",
       "sector": "industry",
-      "description": {"pt_br": "Caetano serra toras, madeira nobre, resina, casca e carvão para toda a fronteira.", "en_us": "Caetano saws logs, hardwood, resin, bark and charcoal for the whole frontier."},
-      "npc": {"id": "resident-forest-sawmill", "name": "Caetano", "role": {"pt_br": "Mestre serrador", "en_us": "Master sawyer"}, "model": "farmer_storekeeper", "animation": "idle", "x_cm": -3300, "z_cm": 1860, "yaw_deg": 180},
+      "description": {
+        "pt_br": "Caetano serra toras, madeira nobre, resina, casca e carvão para toda a fronteira.",
+        "en_us": "Caetano saws logs, hardwood, resin, bark and charcoal for the whole frontier."
+      },
+      "npc": {
+        "id": "resident-forest-sawmill",
+        "name": "Caetano",
+        "role": {
+          "pt_br": "Mestre serrador",
+          "en_us": "Master sawyer"
+        },
+        "model": "farmer_storekeeper",
+        "animation": "idle",
+        "x_cm": -3300,
+        "z_cm": 1860,
+        "yaw_deg": 180
+      },
       "capabilities": [
-        {"id": "buy", "label": {"pt_br": "Comprar", "en_us": "Buy"}, "availability": "available"},
-        {"id": "sell", "label": {"pt_br": "Vender", "en_us": "Sell"}, "availability": "available"},
-        {"id": "barter", "label": {"pt_br": "Trocar", "en_us": "Barter"}, "availability": "available"},
-        {"id": "orders", "label": {"pt_br": "Encomendas", "en_us": "Orders"}, "availability": "available"}
+        {
+          "id": "buy",
+          "label": {
+            "pt_br": "Comprar",
+            "en_us": "Buy"
+          },
+          "availability": "available"
+        },
+        {
+          "id": "sell",
+          "label": {
+            "pt_br": "Vender",
+            "en_us": "Sell"
+          },
+          "availability": "available"
+        },
+        {
+          "id": "barter",
+          "label": {
+            "pt_br": "Trocar",
+            "en_us": "Barter"
+          },
+          "availability": "available"
+        },
+        {
+          "id": "orders",
+          "label": {
+            "pt_br": "Encomendas",
+            "en_us": "Orders"
+          },
+          "availability": "available"
+        }
       ]
     }
-  ]
+  ],
+  "biome": "frontier"
 }

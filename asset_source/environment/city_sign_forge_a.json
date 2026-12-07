@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "id": "city_sign_forge_a",
+  "template": "env_explorer_city_v1",
+  "seed": 6503,
+  "shape": {
+    "design": 37
+  },
+  "placeholder": false
+}

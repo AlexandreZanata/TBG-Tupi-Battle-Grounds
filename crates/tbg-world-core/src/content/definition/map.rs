@@ -5,7 +5,7 @@ use crate::Position;
 use crate::content::{Bounds, RiskTier};
 use serde::Deserialize;
 
-pub const MAX_MAP_PLACES: usize = 32;
+pub const MAX_MAP_PLACES: usize = 48;
 pub(in crate::content) const MAX_SAFE_ZONES: usize = 16;
 pub(in crate::content) const MAX_RED_ZONES: usize = 16;
 

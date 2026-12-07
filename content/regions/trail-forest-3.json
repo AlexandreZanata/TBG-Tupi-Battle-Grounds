@@ -1,0 +1,428 @@
+{
+  "schema_version": 1,
+  "id": "trail-forest-3",
+  "online_id": 8,
+  "biome": "frontier",
+  "pt_br": "Selva dos Cipós",
+  "en_us": "Vinecanopy Wilds",
+  "bounds": {
+    "min_x_cm": -5800,
+    "min_z_cm": -5200,
+    "max_x_cm": 5800,
+    "max_z_cm": 5200
+  },
+  "default_risk": "yellow",
+  "safe_zones": [],
+  "arrival_sanctuaries": [
+    {
+      "min_x_cm": -4870,
+      "min_z_cm": -520,
+      "max_x_cm": -3830,
+      "max_z_cm": 520
+    },
+    {
+      "min_x_cm": 3830,
+      "min_z_cm": -520,
+      "max_x_cm": 4870,
+      "max_z_cm": 520
+    }
+  ],
+  "red_zones": [
+    {
+      "min_x_cm": 400,
+      "min_z_cm": -4600,
+      "max_x_cm": 4400,
+      "max_z_cm": 4600
+    }
+  ],
+  "map_palette": {
+    "safe": [
+      103,
+      178,
+      153
+    ],
+    "pvp": [
+      170,
+      81,
+      84
+    ],
+    "frontier": [
+      208,
+      162,
+      74
+    ],
+    "lawless": [
+      176,
+      56,
+      54
+    ]
+  },
+  "map_places": [
+    {
+      "id": "west-gate",
+      "icon": "passage",
+      "pt_br": "Trilha do Bosque da Neblina",
+      "en_us": "Back to Mistbark Grove",
+      "x_cm": -5200,
+      "z_cm": 0,
+      "radius_cm": 260,
+      "ink": [
+        118,
+        214,
+        198
+      ]
+    },
+    {
+      "id": "east-gate",
+      "icon": "passage",
+      "pt_br": "Trilha da Mata da Presa",
+      "en_us": "Fangshade Deepwood Gate",
+      "x_cm": 5200,
+      "z_cm": 0,
+      "radius_cm": 260,
+      "ink": [
+        118,
+        214,
+        198
+      ]
+    },
+    {
+      "id": "tf3-canopy-hunt",
+      "icon": "roost",
+      "pt_br": "Trilha dos Austroraptores",
+      "en_us": "Austroraptor Run",
+      "x_cm": -1300,
+      "z_cm": -2300,
+      "radius_cm": 700,
+      "ink": [
+        196,
+        174,
+        118
+      ]
+    },
+    {
+      "id": "tf3-terror-roost",
+      "icon": "roost",
+      "pt_br": "Ninho dos Cipós",
+      "en_us": "Vinecanopy Roost",
+      "x_cm": 1800,
+      "z_cm": 2100,
+      "radius_cm": 700,
+      "ink": [
+        196,
+        174,
+        118
+      ]
+    }
+  ],
+  "default_spawn_pad": "west-arrival",
+  "obstacles": [
+    {
+      "min_x_cm": -4000,
+      "min_z_cm": -4000,
+      "max_x_cm": -3400,
+      "max_z_cm": -3400
+    },
+    {
+      "min_x_cm": 3400,
+      "min_z_cm": -4000,
+      "max_x_cm": 4000,
+      "max_z_cm": -3400
+    },
+    {
+      "min_x_cm": -4000,
+      "min_z_cm": 3400,
+      "max_x_cm": -3400,
+      "max_z_cm": 4000
+    },
+    {
+      "min_x_cm": 3400,
+      "min_z_cm": 3400,
+      "max_x_cm": 4000,
+      "max_z_cm": 4000
+    }
+  ],
+  "water": [
+    {
+      "min_x_cm": -400,
+      "min_z_cm": -450,
+      "max_x_cm": 500,
+      "max_z_cm": 450
+    }
+  ],
+  "spawn_pads": [
+    {
+      "id": "west-arrival",
+      "role": "arrival",
+      "bounds": {
+        "min_x_cm": -4550,
+        "min_z_cm": -200,
+        "max_x_cm": -4150,
+        "max_z_cm": 200
+      }
+    },
+    {
+      "id": "east-arrival",
+      "role": "arrival",
+      "bounds": {
+        "min_x_cm": 4150,
+        "min_z_cm": -200,
+        "max_x_cm": 4550,
+        "max_z_cm": 200
+      }
+    },
+    {
+      "id": "tf3-hunt-pad",
+      "role": "herd_home",
+      "bounds": {
+        "min_x_cm": -1480,
+        "min_z_cm": -2480,
+        "max_x_cm": -1120,
+        "max_z_cm": -2120
+      }
+    },
+    {
+      "id": "tf3-roost-pad",
+      "role": "herd_home",
+      "bounds": {
+        "min_x_cm": 1620,
+        "min_z_cm": 1920,
+        "max_x_cm": 1980,
+        "max_z_cm": 2280
+      }
+    }
+  ],
+  "passages": [
+    {
+      "id": "west-gate",
+      "kind": "portal",
+      "preserve_arrival_lane": true,
+      "trigger": {
+        "min_x_cm": -5350,
+        "min_z_cm": -350,
+        "max_x_cm": -5050,
+        "max_z_cm": 350
+      },
+      "destination_region": "trail-forest-2",
+      "destination_pad": "east-arrival"
+    },
+    {
+      "id": "east-gate",
+      "kind": "portal",
+      "preserve_arrival_lane": true,
+      "trigger": {
+        "min_x_cm": 5050,
+        "min_z_cm": -350,
+        "max_x_cm": 5350,
+        "max_z_cm": 350
+      },
+      "destination_region": "trail-forest-4",
+      "destination_pad": "west-arrival"
+    }
+  ],
+  "species": [
+    {
+      "id": "austroraptor",
+      "temperament": "territorial",
+      "step_cm": 9,
+      "run_step_cm": 23,
+      "footprint_half_extent_cm": 55,
+      "body_half_length_cm": 150,
+      "body_half_width_cm": 30,
+      "max_hp": 306,
+      "experience": 133,
+      "attack": {
+        "range_cm": 55,
+        "damage_hp": 32,
+        "cooldown_ticks": 28
+      },
+      "charge": {
+        "windup_ticks": 14,
+        "charge_ticks": 12,
+        "step_cm": 34,
+        "damage_hp": 38,
+        "cooldown_ticks": 130,
+        "min_cm": 300,
+        "max_cm": 650
+      },
+      "tuning": {
+        "leash_margin_cm": 600,
+        "flee_distance_cm": 700,
+        "threat_memory_ticks": 45,
+        "home_recovery_ticks": 60,
+        "herd": {
+          "flee_together": false,
+          "alert_together": true,
+          "defend_kin": true,
+          "assist_companions": false
+        },
+        "graze_ticks": 40,
+        "wander_ticks": 50,
+        "flee_ticks": 0,
+        "alarm_cm": 800,
+        "pursue_ticks": 80,
+        "aggro_cm": 750,
+        "corpse_ticks": 90
+      },
+      "companions": [
+        "stegouros"
+      ]
+    },
+    {
+      "id": "stegouros",
+      "temperament": "defensive",
+      "step_cm": 4,
+      "run_step_cm": 10,
+      "footprint_half_extent_cm": 50,
+      "body_half_length_cm": 105,
+      "body_half_width_cm": 42,
+      "max_hp": 288,
+      "experience": 130,
+      "attack": {
+        "contact": {
+          "primary": "bite",
+          "primary_ticks": 10,
+          "primary_radius_cm": 175,
+          "sweep_ticks": 16,
+          "sweep_radius_cm": 290
+        },
+        "range_cm": 70,
+        "damage_hp": 22,
+        "cooldown_ticks": 44
+      },
+      "tuning": {
+        "leash_margin_cm": 350,
+        "flee_distance_cm": 700,
+        "threat_memory_ticks": 45,
+        "home_recovery_ticks": 60,
+        "herd": {
+          "flee_together": false,
+          "alert_together": true,
+          "defend_kin": true,
+          "assist_companions": false
+        },
+        "graze_ticks": 110,
+        "wander_ticks": 60,
+        "flee_ticks": 0,
+        "alarm_cm": 900,
+        "pursue_ticks": 70,
+        "aggro_cm": 0,
+        "corpse_ticks": 100
+      },
+      "companions": [
+        "austroraptor"
+      ]
+    },
+    {
+      "id": "terror-bird",
+      "temperament": "territorial",
+      "step_cm": 8,
+      "run_step_cm": 19,
+      "footprint_half_extent_cm": 50,
+      "body_half_length_cm": 66,
+      "body_half_width_cm": 29,
+      "max_hp": 209,
+      "experience": 87,
+      "attack": {
+        "range_cm": 45,
+        "damage_hp": 28,
+        "cooldown_ticks": 32
+      },
+      "tuning": {
+        "leash_margin_cm": 650,
+        "flee_distance_cm": 700,
+        "threat_memory_ticks": 45,
+        "home_recovery_ticks": 60,
+        "herd": {
+          "flee_together": false,
+          "alert_together": true,
+          "defend_kin": true,
+          "assist_companions": false
+        },
+        "graze_ticks": 30,
+        "wander_ticks": 50,
+        "flee_ticks": 0,
+        "alarm_cm": 750,
+        "pursue_ticks": 70,
+        "aggro_cm": 650,
+        "corpse_ticks": 80
+      },
+      "elite": {
+        "id": "terror-bird-alpha",
+        "temperament": "territorial",
+        "step_cm": 8,
+        "run_step_cm": 21,
+        "footprint_half_extent_cm": 65,
+        "body_half_length_cm": 77,
+        "body_half_width_cm": 37,
+        "max_hp": 567,
+        "experience": 278,
+        "attack": {
+          "range_cm": 55,
+          "damage_hp": 45,
+          "cooldown_ticks": 36
+        },
+        "tuning": {
+          "leash_margin_cm": 650,
+          "flee_distance_cm": 700,
+          "threat_memory_ticks": 45,
+          "home_recovery_ticks": 60,
+          "herd": {
+            "flee_together": false,
+            "alert_together": true,
+            "defend_kin": true,
+            "assist_companions": false
+          },
+          "graze_ticks": 30,
+          "wander_ticks": 50,
+          "flee_ticks": 0,
+          "alarm_cm": 750,
+          "pursue_ticks": 70,
+          "aggro_cm": 650,
+          "corpse_ticks": 80
+        },
+        "companions": []
+      },
+      "elite_every_spawns": 3,
+      "companions": []
+    }
+  ],
+  "territories": [
+    {
+      "id": "tf3-canopy-hunt",
+      "home_pad": "tf3-hunt-pad",
+      "habitat_half_extent_cm": 900,
+      "spread_cm": 580,
+      "spawn_interval_ticks": 55,
+      "exclusive": false,
+      "residents": [
+        {
+          "species": "austroraptor",
+          "count": 3,
+          "respawn_ticks": 360
+        },
+        {
+          "species": "stegouros",
+          "count": 2,
+          "respawn_ticks": 360
+        }
+      ]
+    },
+    {
+      "id": "tf3-terror-roost",
+      "home_pad": "tf3-roost-pad",
+      "habitat_half_extent_cm": 900,
+      "spread_cm": 580,
+      "spawn_interval_ticks": 55,
+      "exclusive": true,
+      "residents": [
+        {
+          "species": "terror-bird",
+          "count": 3,
+          "respawn_ticks": 360
+        }
+      ]
+    }
+  ],
+  "structures": []
+}

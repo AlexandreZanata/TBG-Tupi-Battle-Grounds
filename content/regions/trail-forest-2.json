@@ -1,0 +1,423 @@
+{
+  "schema_version": 1,
+  "id": "trail-forest-2",
+  "online_id": 7,
+  "biome": "frontier",
+  "pt_br": "Bosque da Neblina",
+  "en_us": "Mistbark Grove",
+  "bounds": {
+    "min_x_cm": -5800,
+    "min_z_cm": -5200,
+    "max_x_cm": 5800,
+    "max_z_cm": 5200
+  },
+  "default_risk": "yellow",
+  "safe_zones": [],
+  "arrival_sanctuaries": [
+    {
+      "min_x_cm": -4870,
+      "min_z_cm": -520,
+      "max_x_cm": -3830,
+      "max_z_cm": 520
+    },
+    {
+      "min_x_cm": 3830,
+      "min_z_cm": -520,
+      "max_x_cm": 4870,
+      "max_z_cm": 520
+    }
+  ],
+  "red_zones": [],
+  "map_palette": {
+    "safe": [
+      103,
+      178,
+      153
+    ],
+    "pvp": [
+      170,
+      81,
+      84
+    ],
+    "frontier": [
+      208,
+      162,
+      74
+    ],
+    "lawless": [
+      176,
+      56,
+      54
+    ]
+  },
+  "map_places": [
+    {
+      "id": "west-gate",
+      "icon": "passage",
+      "pt_br": "Trilha da Mata do Broto",
+      "en_us": "Back to Sproutwood",
+      "x_cm": -5200,
+      "z_cm": 0,
+      "radius_cm": 260,
+      "ink": [
+        118,
+        214,
+        198
+      ]
+    },
+    {
+      "id": "east-gate",
+      "icon": "passage",
+      "pt_br": "Trilha da Selva dos Cipós",
+      "en_us": "Vinecanopy Wilds Gate",
+      "x_cm": 5200,
+      "z_cm": 0,
+      "radius_cm": 260,
+      "ink": [
+        118,
+        214,
+        198
+      ]
+    },
+    {
+      "id": "tf2-mist-bank",
+      "icon": "wallow",
+      "pt_br": "Margem Nebulosa",
+      "en_us": "Misty Bank",
+      "x_cm": -1200,
+      "z_cm": 2200,
+      "radius_cm": 700,
+      "ink": [
+        196,
+        174,
+        118
+      ]
+    },
+    {
+      "id": "tf2-moss-ridge",
+      "icon": "den",
+      "pt_br": "Crista dos Toxodontes",
+      "en_us": "Toxodon Ridge",
+      "x_cm": 1700,
+      "z_cm": -2200,
+      "radius_cm": 700,
+      "ink": [
+        196,
+        174,
+        118
+      ]
+    }
+  ],
+  "default_spawn_pad": "west-arrival",
+  "obstacles": [
+    {
+      "min_x_cm": -4000,
+      "min_z_cm": -4000,
+      "max_x_cm": -3400,
+      "max_z_cm": -3400
+    },
+    {
+      "min_x_cm": 3400,
+      "min_z_cm": -4000,
+      "max_x_cm": 4000,
+      "max_z_cm": -3400
+    },
+    {
+      "min_x_cm": -4000,
+      "min_z_cm": 3400,
+      "max_x_cm": -3400,
+      "max_z_cm": 4000
+    },
+    {
+      "min_x_cm": 3400,
+      "min_z_cm": 3400,
+      "max_x_cm": 4000,
+      "max_z_cm": 4000
+    }
+  ],
+  "water": [
+    {
+      "min_x_cm": -400,
+      "min_z_cm": -450,
+      "max_x_cm": 500,
+      "max_z_cm": 450
+    }
+  ],
+  "spawn_pads": [
+    {
+      "id": "west-arrival",
+      "role": "arrival",
+      "bounds": {
+        "min_x_cm": -4550,
+        "min_z_cm": -200,
+        "max_x_cm": -4150,
+        "max_z_cm": 200
+      }
+    },
+    {
+      "id": "east-arrival",
+      "role": "arrival",
+      "bounds": {
+        "min_x_cm": 4150,
+        "min_z_cm": -200,
+        "max_x_cm": 4550,
+        "max_z_cm": 200
+      }
+    },
+    {
+      "id": "tf2-bank-pad",
+      "role": "herd_home",
+      "bounds": {
+        "min_x_cm": -1380,
+        "min_z_cm": 2020,
+        "max_x_cm": -1020,
+        "max_z_cm": 2380
+      }
+    },
+    {
+      "id": "tf2-ridge-pad",
+      "role": "herd_home",
+      "bounds": {
+        "min_x_cm": 1520,
+        "min_z_cm": -2380,
+        "max_x_cm": 1880,
+        "max_z_cm": -2020
+      }
+    }
+  ],
+  "passages": [
+    {
+      "id": "west-gate",
+      "kind": "portal",
+      "preserve_arrival_lane": true,
+      "trigger": {
+        "min_x_cm": -5350,
+        "min_z_cm": -350,
+        "max_x_cm": -5050,
+        "max_z_cm": 350
+      },
+      "destination_region": "trail-forest-1",
+      "destination_pad": "east-arrival"
+    },
+    {
+      "id": "east-gate",
+      "kind": "portal",
+      "preserve_arrival_lane": true,
+      "trigger": {
+        "min_x_cm": 5050,
+        "min_z_cm": -350,
+        "max_x_cm": 5350,
+        "max_z_cm": 350
+      },
+      "destination_region": "trail-forest-3",
+      "destination_pad": "west-arrival"
+    }
+  ],
+  "species": [
+    {
+      "id": "jakapil",
+      "temperament": "defensive",
+      "step_cm": 5,
+      "run_step_cm": 12,
+      "footprint_half_extent_cm": 32,
+      "body_half_length_cm": 58,
+      "body_half_width_cm": 22,
+      "max_hp": 94,
+      "experience": 52,
+      "companions": [
+        "campinasuchus"
+      ],
+      "attack": {
+        "range_cm": 35,
+        "damage_hp": 9,
+        "cooldown_ticks": 28
+      },
+      "tuning": {
+        "leash_margin_cm": 300,
+        "flee_distance_cm": 700,
+        "threat_memory_ticks": 45,
+        "home_recovery_ticks": 60,
+        "herd": {
+          "flee_together": false,
+          "alert_together": true,
+          "defend_kin": true,
+          "assist_companions": false
+        },
+        "graze_ticks": 90,
+        "wander_ticks": 50,
+        "flee_ticks": 0,
+        "alarm_cm": 700,
+        "pursue_ticks": 60,
+        "aggro_cm": 0,
+        "corpse_ticks": 70
+      }
+    },
+    {
+      "id": "campinasuchus",
+      "temperament": "territorial",
+      "step_cm": 5,
+      "run_step_cm": 16,
+      "footprint_half_extent_cm": 35,
+      "body_half_length_cm": 88,
+      "body_half_width_cm": 22,
+      "max_hp": 184,
+      "experience": 91,
+      "attack": {
+        "range_cm": 45,
+        "damage_hp": 23,
+        "cooldown_ticks": 30
+      },
+      "charge": {
+        "windup_ticks": 12,
+        "charge_ticks": 10,
+        "step_cm": 26,
+        "damage_hp": 28,
+        "cooldown_ticks": 110,
+        "min_cm": 200,
+        "max_cm": 450
+      },
+      "tuning": {
+        "leash_margin_cm": 400,
+        "flee_distance_cm": 700,
+        "threat_memory_ticks": 45,
+        "home_recovery_ticks": 60,
+        "herd": {
+          "flee_together": false,
+          "alert_together": true,
+          "defend_kin": false,
+          "assist_companions": false
+        },
+        "graze_ticks": 100,
+        "wander_ticks": 50,
+        "flee_ticks": 0,
+        "alarm_cm": 650,
+        "pursue_ticks": 50,
+        "aggro_cm": 500,
+        "corpse_ticks": 80
+      },
+      "companions": [
+        "jakapil"
+      ]
+    },
+    {
+      "id": "toxodon",
+      "temperament": "defensive",
+      "step_cm": 5,
+      "run_step_cm": 13,
+      "footprint_half_extent_cm": 90,
+      "body_half_length_cm": 145,
+      "body_half_width_cm": 60,
+      "max_hp": 75,
+      "experience": 81,
+      "companions": [],
+      "attack": {
+        "range_cm": 50,
+        "damage_hp": 9,
+        "cooldown_ticks": 30
+      },
+      "tuning": {
+        "leash_margin_cm": 850,
+        "flee_distance_cm": 700,
+        "threat_memory_ticks": 45,
+        "home_recovery_ticks": 60,
+        "herd": {
+          "flee_together": false,
+          "alert_together": true,
+          "defend_kin": true,
+          "assist_companions": false
+        },
+        "graze_ticks": 100,
+        "wander_ticks": 60,
+        "flee_ticks": 0,
+        "alarm_cm": 1200,
+        "pursue_ticks": 120,
+        "aggro_cm": 0,
+        "corpse_ticks": 80
+      },
+      "elite": {
+        "id": "toxodon-ancestral",
+        "temperament": "territorial",
+        "step_cm": 5,
+        "run_step_cm": 13,
+        "footprint_half_extent_cm": 115,
+        "body_half_length_cm": 190,
+        "body_half_width_cm": 78,
+        "max_hp": 225,
+        "experience": 270,
+        "attack": {
+          "range_cm": 60,
+          "damage_hp": 21,
+          "cooldown_ticks": 36
+        },
+        "charge": {
+          "windup_ticks": 16,
+          "charge_ticks": 20,
+          "step_cm": 30,
+          "damage_hp": 30,
+          "cooldown_ticks": 120,
+          "min_cm": 300,
+          "max_cm": 700
+        },
+        "tuning": {
+          "leash_margin_cm": 650,
+          "flee_distance_cm": 700,
+          "threat_memory_ticks": 45,
+          "home_recovery_ticks": 60,
+          "herd": {
+            "flee_together": false,
+            "alert_together": true,
+            "defend_kin": true,
+            "assist_companions": false
+          },
+          "graze_ticks": 100,
+          "wander_ticks": 60,
+          "flee_ticks": 0,
+          "alarm_cm": 1200,
+          "pursue_ticks": 160,
+          "aggro_cm": 900,
+          "corpse_ticks": 100
+        },
+        "companions": []
+      },
+      "elite_every_spawns": 12
+    }
+  ],
+  "territories": [
+    {
+      "id": "tf2-mist-bank",
+      "home_pad": "tf2-bank-pad",
+      "habitat_half_extent_cm": 900,
+      "spread_cm": 580,
+      "spawn_interval_ticks": 55,
+      "exclusive": false,
+      "residents": [
+        {
+          "species": "campinasuchus",
+          "count": 3,
+          "respawn_ticks": 360
+        },
+        {
+          "species": "jakapil",
+          "count": 2,
+          "respawn_ticks": 360
+        }
+      ]
+    },
+    {
+      "id": "tf2-moss-ridge",
+      "home_pad": "tf2-ridge-pad",
+      "habitat_half_extent_cm": 900,
+      "spread_cm": 580,
+      "spawn_interval_ticks": 55,
+      "exclusive": true,
+      "residents": [
+        {
+          "species": "toxodon",
+          "count": 3,
+          "respawn_ticks": 360
+        }
+      ]
+    }
+  ],
+  "structures": []
+}
