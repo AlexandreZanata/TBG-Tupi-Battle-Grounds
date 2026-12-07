@@ -103,6 +103,7 @@ async fn farmer_and_field_share_slots(
         [("plant_fiber", 2)]
     );
     let herb = Spawn {
+        reserved_for: None,
         ordinal: 4,
         item: "healing_herb".into(),
         quantity: 3,
@@ -189,6 +190,7 @@ async fn concurrent_ground_claims_are_unique_prioritized_and_expire() {
         .unwrap()
         .get(0);
     let spawn = Spawn {
+        reserved_for: None,
         run,
         born: std::time::SystemTime::now(),
         ordinal: 1,
@@ -261,6 +263,7 @@ async fn concurrent_ground_claims_are_unique_prioritized_and_expire() {
     admin.execute("INSERT INTO tbg_origins.inventory_slots(world_id,character_id,slot_index,item_id,quantity)
         SELECT 1,$1,idx::smallint,'wood',100 FROM generate_series(1,9) idx",&[&low]).await.unwrap();
     let pelt = Spawn {
+        reserved_for: None,
         ordinal: 2,
         item: "capybara_pelt".into(),
         ..spawn.clone()
@@ -278,6 +281,7 @@ async fn concurrent_ground_claims_are_unique_prioritized_and_expire() {
     short.rules.lifetime_seconds = 1;
     let short = Arc::new(short);
     let expires = Spawn {
+        reserved_for: None,
         born: std::time::SystemTime::now(),
         ordinal: 3,
         ..spawn

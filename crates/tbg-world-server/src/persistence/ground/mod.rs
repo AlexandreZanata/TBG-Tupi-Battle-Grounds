@@ -24,6 +24,8 @@ pub(crate) struct Spawn {
     pub item: String,
     pub quantity: i32,
     pub rarity: i16,
+    /// ADR-0067 C-O05: a guaranteed quest drop only this explorer may pick up.
+    pub reserved_for: Option<i64>,
 }
 #[derive(Clone, Copy)]
 pub(crate) struct Player {
@@ -41,6 +43,13 @@ pub(crate) struct Round {
     pub players: Vec<Player>,
 }
 pub(crate) type ResultView = Vec<(Player, InventoryView, Vec<GroundDrop>)>;
+/// A committed pickup: `(character, region, item, quantity)`, for quest progress (`ADR-0067`).
+pub(crate) type Pickup = (i64, i64, String, u16);
+/// The private views of a round and the pickups it committed.
+pub(crate) struct Settled {
+    pub views: ResultView,
+    pub pickups: Vec<Pickup>,
+}
 const CELL: i32 = tbg_world_core::CELL_SIDE_CM;
 const SIGHT: i32 = tbg_world_core::ENTER_RADIUS_CM;
 type Cell = (i64, i32, i32);
@@ -52,15 +61,16 @@ fn neighbors(x: i32, z: i32, r: i32) -> impl Iterator<Item = (i32, i32)> {
 }
 async fn insert(tx: &Transaction<'_>, spawn: &Spawn, h: &Hunting) -> Result<(), StorageError> {
     // A skipped roll at the local population cap is never recreated by a delayed replay.
-    tx.execute("INSERT INTO tbg_origins.ground_drops(region_id,region_run_id,spawn_ordinal,part,x_cm,z_cm,item_id,quantity,rarity,radius_cm,expires_at)
+    tx.execute("INSERT INTO tbg_origins.ground_drops(region_id,region_run_id,spawn_ordinal,part,x_cm,z_cm,item_id,quantity,rarity,radius_cm,expires_at,reserved_for)
              SELECT $1,$2::text::uuid,$3,$4,$5,$6,$7,$8,$9,$10,
              CASE WHEN (SELECT count(*)
              FROM tbg_origins.ground_drops
              WHERE region_id=$1
              AND claimant IS NULL
-             AND expires_at>clock_timestamp())<$11 THEN $13::timestamptz+make_interval(secs=>$12::int::double precision) ELSE clock_timestamp() END
+             AND expires_at>clock_timestamp())<$11 THEN $13::timestamptz+make_interval(secs=>$12::int::double precision) ELSE clock_timestamp() END,
+             $14
              ON CONFLICT(world_id,region_run_id,spawn_ordinal,part) DO NOTHING",
- &[&spawn.region,&spawn.run,&spawn.ordinal,&spawn.part,&spawn.x,&spawn.z,&spawn.item,&spawn.quantity,&spawn.rarity,&h.rules.pickup_radius_cm,&h.rules.max_active_per_region,&h.rules.lifetime_seconds,&spawn.born]).await.map_err(statement_failure)?;
+ &[&spawn.region,&spawn.run,&spawn.ordinal,&spawn.part,&spawn.x,&spawn.z,&spawn.item,&spawn.quantity,&spawn.rarity,&h.rules.pickup_radius_cm,&h.rules.max_active_per_region,&h.rules.lifetime_seconds,&spawn.born,&spawn.reserved_for]).await.map_err(statement_failure)?;
     Ok(())
 }
 fn distance(p: &Player, d: &GroundDrop) -> i64 {
@@ -68,7 +78,18 @@ fn distance(p: &Player, d: &GroundDrop) -> i64 {
     let z = i64::from(p.z) - i64::from(d.z_cm);
     x * x + z * z
 }
+#[cfg(test)]
 pub(crate) async fn perform(client: &mut Client, round: Round) -> Result<ResultView, StorageError> {
+    Ok(perform_settled(client, round).await?.views)
+}
+
+/// One ground round: admit spawns, auto-pick drops in reach, and report what each explorer
+/// picked up beside the private views.
+pub(crate) async fn perform_settled(
+    client: &mut Client,
+    round: Round,
+) -> Result<Settled, StorageError> {
+    let mut pickups = Vec::new();
     let tx = client.transaction().await.map_err(statement_failure)?;
     for spawn in &round.spawns {
         insert(&tx, spawn, &round.hunting).await?;
@@ -93,7 +114,7 @@ pub(crate) async fn perform(client: &mut Client, round: Round) -> Result<ResultV
     }
     let rows = tx
         .query(
-            "SELECT d.id,d.region_id,d.x_cm,d.z_cm,d.item_id,d.quantity,d.rarity,d.radius_cm
+            "SELECT d.id,d.region_id,d.x_cm,d.z_cm,d.item_id,d.quantity,d.rarity,d.radius_cm,d.reserved_for
              FROM tbg_origins.ground_drops d
              JOIN unnest($1::bigint[],$2::int[],$3::int[]) AS c(region,x,z)
              ON (d.region_id,floor(d.x_cm/3200.0)::int,floor(d.z_cm/3200.0)::int)=(c.region,c.x,c.z)
@@ -108,6 +129,7 @@ pub(crate) async fn perform(client: &mut Client, round: Round) -> Result<ResultV
     for row in rows {
         let region: i64 = row.get(1);
         let radius: i32 = row.get(7);
+        let reserved: Option<i64> = row.get(8);
         let drop = GroundDrop {
             id: row.get::<_, i64>(0) as u64,
             x_cm: row.get(2),
@@ -119,7 +141,7 @@ pub(crate) async fn perform(client: &mut Client, round: Round) -> Result<ResultV
         let mut candidates: Vec<_> = neighbors(drop.x_cm, drop.z_cm, radius)
             .filter_map(|(x, z)| positions.get(&(region, x, z)))
             .flatten()
-            .filter(|p| p.alive)
+            .filter(|p| p.alive && reserved.is_none_or(|owner| owner == p.id))
             .map(|p| (distance(p, &drop), p.id))
             .filter(|(d, _)| *d <= i64::from(radius).pow(2))
             .collect();
@@ -127,6 +149,7 @@ pub(crate) async fn perform(client: &mut Client, round: Round) -> Result<ResultV
         let mut claimed = false;
         for (_, id) in candidates {
             if inventory::claim(&tx, &round.hunting, id, &drop).await? {
+                pickups.push((id, region, drop.item_id.clone(), drop.quantity));
                 claimed = true;
                 break;
             }
@@ -165,7 +188,10 @@ pub(crate) async fn perform(client: &mut Client, round: Round) -> Result<ResultV
         result.push((p, inventory, seen.into_iter().cloned().collect()));
     }
     tx.commit().await.map_err(commit_failure)?;
-    Ok(result)
+    Ok(Settled {
+        views: result,
+        pickups,
+    })
 }
 
 #[cfg(test)]

@@ -118,6 +118,17 @@ pub(super) enum IdentityRequest {
         super::discovery::BuyChartRequest,
         Completion<super::discovery::BuyChartOutcome>,
     ),
+    /// ADR-0067: hydrate, flush, claim and deliver for the Chronicles of the Frontier.
+    ChroniclesLoad(i64, Completion<Option<super::chronicles::StoredChronicles>>),
+    ChroniclesFlush(super::chronicles::FlushBatch, Completion<()>),
+    ChroniclesClaim(
+        super::chronicles::ClaimRequest,
+        Completion<super::chronicles::ClaimOutcome>,
+    ),
+    ChroniclesDeliver(
+        super::chronicles::DeliverRequest,
+        Completion<super::chronicles::DeliverOutcome>,
+    ),
     Account(super::accounts::Request, Completion<super::accounts::Reply>),
     Authenticate(CredentialDigest, Completion<AuthenticatedCharacter>),
     Issue(CredentialDigest, i64, Completion<StoredCharacter>),
@@ -151,6 +162,10 @@ impl IdentityRequest {
             | Self::DiscoveryLoad(..)
             | Self::DiscoveryFlush(..)
             | Self::BuyChart(..)
+            | Self::ChroniclesLoad(..)
+            | Self::ChroniclesFlush(..)
+            | Self::ChroniclesClaim(..)
+            | Self::ChroniclesDeliver(..)
             | Self::Account(..)
             | Self::Authenticate(..) => Operation::Authenticate,
             Self::Issue(..) => Operation::Issue,
@@ -175,7 +190,7 @@ pub(super) enum CheckpointRequest {
         Completion<TransferReceipt>,
     ),
     Reward(PreparedReward, Completion<RewardReceipt>),
-    Ground(super::ground::Round, Completion<super::ground::ResultView>),
+    Ground(super::ground::Round, Completion<super::ground::Settled>),
     Experience {
         world: i64,
         character: i64,
@@ -504,6 +519,42 @@ pub(super) async fn identity_worker(
                     )
                     .await
             }
+            IdentityRequest::ChroniclesLoad(who, completion) => {
+                attempt
+                    .finish(
+                        completion,
+                        StorageError::Unavailable,
+                        super::chronicles::load(&client, who),
+                    )
+                    .await
+            }
+            IdentityRequest::ChroniclesFlush(batch, completion) => {
+                attempt
+                    .finish(
+                        completion,
+                        StorageError::UnknownOutcome,
+                        super::chronicles::flush(&mut client, batch),
+                    )
+                    .await
+            }
+            IdentityRequest::ChroniclesClaim(request, completion) => {
+                attempt
+                    .finish(
+                        completion,
+                        StorageError::UnknownOutcome,
+                        super::chronicles::claim(&mut client, request),
+                    )
+                    .await
+            }
+            IdentityRequest::ChroniclesDeliver(request, completion) => {
+                attempt
+                    .finish(
+                        completion,
+                        StorageError::UnknownOutcome,
+                        super::chronicles::deliver(&mut client, request),
+                    )
+                    .await
+            }
             IdentityRequest::Authenticate(digest, completion) => {
                 attempt
                     .finish(
@@ -597,7 +648,7 @@ pub(super) async fn checkpoint_worker(
                     .finish(
                         completion,
                         StorageError::UnknownOutcome,
-                        super::ground::perform(&mut client, round),
+                        super::ground::perform_settled(&mut client, round),
                     )
                     .await
             }
