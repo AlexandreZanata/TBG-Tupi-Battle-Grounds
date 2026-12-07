@@ -189,10 +189,11 @@ pub(super) fn setup(commands: &mut Commands, parent: Entity, icons: &MapIcons) {
         .spawn((
             Node {
                 align_items: AlignItems::Center,
-                column_gap: px(5),
-                padding: UiRect::axes(px(7), px(3)),
+                column_gap: px(4),
+                padding: UiRect::axes(px(5), px(2)),
                 border: UiRect::all(px(1.)),
                 border_radius: frontier_ui::small_radius(),
+                flex_shrink: 0.,
                 ..default()
             },
             BackgroundColor(frontier_ui::DEEP),
@@ -204,8 +205,9 @@ pub(super) fn setup(commands: &mut Commands, parent: Entity, icons: &MapIcons) {
         ZoneIcon,
         icons.image("safe"),
         Node {
-            width: px(17),
-            height: px(17),
+            width: px(14),
+            height: px(14),
+            flex_shrink: 0.,
             ..default()
         },
         ChildOf(row),
@@ -213,8 +215,9 @@ pub(super) fn setup(commands: &mut Commands, parent: Entity, icons: &MapIcons) {
     commands.spawn((
         ZoneBadge,
         Text::new(""),
-        TextFont::from_font_size(12.5),
+        TextFont::from_font_size(10.5),
         TextColor(Color::WHITE),
+        TextLayout::default().with_no_wrap(),
         ChildOf(row),
     ));
     let notice = commands

@@ -150,7 +150,8 @@ def publish_site(candidate, receipt):
 
 
 def semver(value):
-    return tuple(map(int, value.split(".")))
+    parts = [int(x) for x in value.split(".")]
+    return tuple(parts + [0] * (5 - len(parts)))
 
 
 def run():
@@ -159,7 +160,10 @@ def run():
         return
     tag = "origins-v" + version
     live = (BASE / "current").resolve(strict=True)
-    found = re.fullmatch(r"origins-v([0-9]+\.[0-9]+\.[0-9]+(?:\.[0-9]+)?)(?:-[\w.-]+)?", live.name)
+    found = re.fullmatch(
+        r"origins-v([0-9]+\.[0-9]+\.[0-9]+(?:\.[0-9]+){0,2})(?:-[\w.-]+)?",
+        live.name,
+    )
     checked(
         found and live.parent == (BASE / "releases").resolve(strict=True),
         "Unknown installed release identity",

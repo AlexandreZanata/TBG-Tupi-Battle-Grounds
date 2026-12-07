@@ -3,11 +3,11 @@
 //! death summary, notices, standing on nameplates and the illegal-attack confirmation. The
 //! authority decides every value; the client only shows its views and sends intents.
 
-mod bag;
+pub(in crate::game) mod bag;
 mod death;
 mod feedback;
 mod hud;
-mod lane;
+pub(in crate::game) mod lane;
 mod loot;
 mod notices;
 mod recovery;

@@ -30,8 +30,11 @@ pub(in crate::game) fn spawn(commands: &mut Commands, map: Entity, images: &mut 
             Node {
                 display: Display::None,
                 align_items: AlignItems::Center,
-                column_gap: px(5),
+                column_gap: px(4),
                 min_height: px(16),
+                min_width: px(0),
+                flex_shrink: 1.,
+                overflow: Overflow::clip(),
                 ..default()
             },
             ChildOf(map),

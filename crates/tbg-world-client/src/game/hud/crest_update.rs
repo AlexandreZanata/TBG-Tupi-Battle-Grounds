@@ -1,15 +1,74 @@
-//! Runtime updates for the top-left crest, controls drawer, compass, and transient alerts.
+//! Runtime updates for the top-left crest, TP-1/FP-3 adaptation, controls drawer, and alerts.
 
 use bevy::{prelude::*, ui::RelativeCursorPosition, window::PrimaryWindow};
 use tbg_world_core::{RegionId, content::DefinitionKind};
 use tbg_world_protocol::{EntityLife, ResultCode, RewardPhase, TransferPhase};
 
-use super::crest::{ControlsDrawer, CrestNodes, HelpToggleButton};
-use super::theme::{READY_FILL, RELOAD_FILL, status_label};
-use super::{ControlsHelpOpen, HudWeaponIcons};
+use super::ControlsHelpOpen;
+use super::crest::{ControlsDrawer, CrestNodes, CrestPart, HelpToggleButton};
+use super::theme::status_label;
 use crate::assets::{AssetCatalog, AssetInstance, CatalogState, InstanceState};
 use crate::frontier_ui::{HEALTH, MOUNT_HEALTH};
-use crate::game::{ClientStatus, GameCatalog, GameFrame, i18n};
+use crate::game::{ClientStatus, GameCatalog, GameFrame, camera_mode::Look, i18n};
+
+/// Adapt the top-left HUD compactly between Third-Person (TP-1) and First-Person (FP-3)
+/// strictly on perspective transitions (rules F2/F3).
+pub(in crate::game) fn sync_perspective(
+    look: Res<Look>,
+    mut last_first: Local<Option<bool>>,
+    mut parts: Query<(&CrestPart, &mut Node)>,
+) {
+    let first_person = look.first;
+    if *last_first == Some(first_person) {
+        return;
+    }
+    *last_first = Some(first_person);
+
+    let root_w = if first_person { 304. } else { 346. };
+    let portrait = if first_person { 48. } else { 60. };
+    for (part, mut node) in &mut parts {
+        match part {
+            CrestPart::Root => {
+                node.width = px(root_w);
+                node.row_gap = px(if first_person { 4. } else { 6. });
+            }
+            CrestPart::HeaderBar => {
+                node.padding = UiRect::axes(
+                    px(if first_person { 7. } else { 9. }),
+                    px(if first_person { 3. } else { 4. }),
+                );
+            }
+            CrestPart::BrandCluster => {
+                node.display = if first_person {
+                    Display::None
+                } else {
+                    Display::Flex
+                };
+            }
+            CrestPart::MountCard => {
+                node.column_gap = px(if first_person { 8. } else { 10. });
+                node.padding = UiRect::axes(
+                    px(if first_person { 8. } else { 9. }),
+                    px(if first_person { 5. } else { 7. }),
+                );
+            }
+            CrestPart::MountPortrait => {
+                node.width = px(portrait);
+                node.height = px(portrait);
+            }
+            CrestPart::ExplorerPortrait => {
+                node.display = if first_person {
+                    Display::None
+                } else {
+                    Display::Flex
+                };
+            }
+            CrestPart::ProgressTrack => {
+                node.height = px(if first_person { 13. } else { 15. });
+            }
+        }
+    }
+}
 
 /// Toggle the collapsible `[H]` controls reference card via button or `H` key.
 pub(in crate::game) fn toggle_help(
@@ -41,7 +100,6 @@ pub(super) fn update_crest(
     frame: &GameFrame,
     catalog: &AssetCatalog,
     gameplay: &GameCatalog,
-    icons: &HudWeaponIcons,
     instances: &Query<&AssetInstance>,
     locale: i18n::Locale,
     delta: f32,
@@ -53,11 +111,6 @@ pub(super) fn update_crest(
     };
     if crest.unit_label.0 != unit {
         crest.unit_label.0 = unit;
-    }
-
-    let compass = compact_compass(frame, gameplay, locale).unwrap_or_default();
-    if crest.compass_label.0 != compass {
-        crest.compass_label.0 = compass;
     }
 
     let help_body = i18n::tr(locale, i18n::TextKey::ControlsHelpBody);
@@ -81,7 +134,6 @@ pub(super) fn update_crest(
         } else {
             previous + (wanted - previous) * (1. - (-12. * delta).exp())
         };
-        // Layout runs again for every node written, so the bars are stored only on a change.
         let width = percent(shown);
         if crest.hp_fill.0.width != width {
             crest.hp_fill.0.width = width;
@@ -99,57 +151,6 @@ pub(super) fn update_crest(
         };
         if crest.hp_text.0 != hp_str {
             crest.hp_text.0 = hp_str;
-        }
-
-        let icon = icons.0.get(usize::from(player.weapon_id));
-        let tint = if icon.is_some() {
-            Color::WHITE
-        } else {
-            Color::NONE
-        };
-        if crest.weapon_icon.color != tint {
-            crest.weapon_icon.color = tint;
-        }
-        if let Some(image) = icon
-            && crest.weapon_icon.image != *image
-        {
-            crest.weapon_icon.image = image.clone();
-        }
-        let reload_ticks = gameplay
-            .0
-            .mount()
-            .weapon_by_id(player.weapon_id)
-            .map_or(1, |w| w.reload_ticks())
-            .max(1);
-        let remaining = frame
-            .server_tick
-            .map_or(0, |tick| frame.attack_ready_tick.saturating_sub(tick));
-        let ready_ratio = if remaining == 0 {
-            1.0
-        } else {
-            (1.0 - remaining as f32 / f32::from(reload_ticks)).clamp(0.0, 1.0)
-        };
-        let width = percent(ready_ratio * 100.0);
-        if crest.cd_fill.0.width != width {
-            crest.cd_fill.0.width = width;
-        }
-        let is_reloading = player.action == crate::game::sync::ACTION_RELOAD || remaining > 0;
-        crest.cd_fill.1.set_if_neq(BackgroundColor(if is_reloading {
-            RELOAD_FILL
-        } else {
-            READY_FILL
-        }));
-        let wp_title = i18n::weapon_name(locale, player.weapon_id);
-        let label_str = if player.action == crate::game::sync::ACTION_RELOAD {
-            format!(
-                "{wp_title} | {}",
-                i18n::tr(locale, i18n::TextKey::ReloadingSuffix)
-            )
-        } else {
-            wp_title.to_owned()
-        };
-        if crest.weapon_name.0 != label_str {
-            crest.weapon_name.0 = label_str;
         }
     }
 
@@ -176,47 +177,6 @@ pub(super) fn update_crest(
     } else if crest.alert.1.display != Display::None {
         crest.alert.1.display = Display::None;
     }
-}
-
-fn compact_compass(
-    frame: &GameFrame,
-    gameplay: &GameCatalog,
-    locale: i18n::Locale,
-) -> Option<String> {
-    if !matches!(frame.status, ClientStatus::Active) {
-        return None;
-    }
-    let player = frame.entities.iter().find(|e| e.local)?;
-    let passage = frame
-        .region_id
-        .and_then(|id| gameplay.0.region_by_id(id))
-        .and_then(|region| region.passages().first());
-    let mut parts = Vec::with_capacity(1);
-    if let Some(passage) = passage {
-        let dest_short = match passage.destination_region() {
-            "outer-forest" => i18n::tr(locale, i18n::TextKey::CompassForest),
-            "capital" => i18n::tr(locale, i18n::TextKey::CompassOutpost),
-            key => gameplay
-                .0
-                .region(key)
-                .map_or("", |region| i18n::region_name(locale, region)),
-        };
-        if !dest_short.is_empty() {
-            let b = passage.trigger();
-            let offset = Vec2::new(
-                (b.min().x_cm as f32 + b.max().x_cm as f32) * 0.5 - player.x_cm,
-                (b.min().z_cm as f32 + b.max().z_cm as f32) * 0.5 - player.z_cm,
-            );
-            let dirs = i18n::compass_dirs(locale);
-            let dir = (offset.y.atan2(offset.x).to_degrees() / 45.0).round() as i32;
-            let dist_m = offset.length() * 0.01;
-            parts.push(format!(
-                "{dest_short} {dist_m:.0}m {}",
-                dirs[dir.rem_euclid(8) as usize]
-            ));
-        }
-    }
-    (!parts.is_empty()).then(|| parts.join(" · "))
 }
 
 fn alert_message(

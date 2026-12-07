@@ -528,6 +528,7 @@ pub fn run(
         .add_systems(Last, open_connection)
         .init_resource::<orders::Orders>()
         .init_resource::<mounting::Mounting>()
+        .init_resource::<combat_dispatch::StrikeRequested>()
         .init_resource::<bodies::Bodies>()
         .init_resource::<scene::FittedMeshes>()
         .add_systems(
@@ -551,6 +552,7 @@ pub fn run(
         .add_plugins(lawless_ui::LawlessUiPlugin)
         .add_plugins(discovery_ui::DiscoveryUiPlugin)
         .add_plugins(camera_mode::CameraModePlugin)
+        .add_plugins(map::RadarPlugin)
         .insert_resource(terrain::Terrain::new(options.terrain))
         .add_systems(Update, (terrain::select, terrain::prepare).chain())
         .init_resource::<world_dressing::Dressing>()
@@ -601,6 +603,7 @@ pub fn run(
                         hud::look_portrait::stage,
                         hud::look_portrait::layer,
                         hud::look_portrait::settle,
+                        hud::sync_perspective,
                         hud::update,
                         hud::identity::update,
                         hud::identity::update_explorer_portrait,

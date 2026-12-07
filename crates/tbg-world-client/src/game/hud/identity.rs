@@ -25,7 +25,7 @@ pub(in crate::game) struct FootCaption;
 pub(in crate::game) struct NearbyBadge;
 
 pub(super) fn portrait(commands: &mut Commands, row: Entity) {
-    let frame = portrait_frame(commands, row);
+    let frame = portrait_frame(commands, row, super::crest::CrestPart::MountPortrait);
     commands.spawn((
         CrestPortrait,
         ImageNode::default(),
@@ -40,23 +40,24 @@ pub(super) fn portrait(commands: &mut Commands, row: Entity) {
     commands.spawn((
         FootCaption,
         Text::new(""),
-        TextFont::from_font_size(13.),
+        TextFont::from_font_size(12.5),
         TextColor(TEXT_IVORY),
         ChildOf(frame),
     ));
 }
 
-fn portrait_frame(commands: &mut Commands, row: Entity) -> Entity {
+fn portrait_frame(commands: &mut Commands, row: Entity, part: super::crest::CrestPart) -> Entity {
     commands
         .spawn((
+            part,
             Node {
-                width: px(72),
-                height: px(72),
+                width: px(60),
+                height: px(60),
                 align_items: AlignItems::Center,
                 justify_content: JustifyContent::Center,
                 flex_shrink: 0.,
                 border: UiRect::all(px(1.5)),
-                border_radius: frontier_ui::radius(),
+                border_radius: frontier_ui::small_radius(),
                 overflow: Overflow::clip(),
                 ..default()
             },
@@ -74,7 +75,7 @@ pub(in crate::game) struct ExplorerCard;
 pub(in crate::game) struct ExplorerPortrait;
 
 pub(super) fn explorer_portrait(commands: &mut Commands, row: Entity, assets: &AssetServer) {
-    let frame = portrait_frame(commands, row);
+    let frame = portrait_frame(commands, row, super::crest::CrestPart::ExplorerPortrait);
     let look = crate::game::roster::selected("");
     commands.spawn((
         ExplorerPortrait,
@@ -136,7 +137,7 @@ pub(super) fn badge(commands: &mut Commands, row: Entity) {
         NearbyBadge,
         Text::new(""),
         TextLayout::default().with_no_wrap(),
-        TextFont::from_font_size(13.),
+        TextFont::from_font_size(11.0),
         TextColor(frontier_ui::SUCCESS),
         ChildOf(row),
     ));
@@ -225,11 +226,9 @@ pub(in crate::game) fn update(
                 })
         })
         .count();
-    let value = format!(
-        "●  {count} {}",
-        i18n::tr(locale, TextKey::NearbyPlayersSuffix)
-    );
+    let value = format!("● {count}");
     if badge.0 != value {
         badge.0 = value;
     }
+    let _ = TextKey::NearbyPlayersSuffix;
 }

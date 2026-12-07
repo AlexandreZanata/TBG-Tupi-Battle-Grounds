@@ -33,16 +33,18 @@ pub(super) struct ModalRoot;
 pub(super) fn setup(mut commands: Commands) {
     commands.spawn((
         TrackerRoot,
+        crate::game::hud::viewport::HudDock::TopRight,
+        bevy::ui::RelativeCursorPosition::default(),
         GameplayHud,
         GlobalZIndex(26),
         bevy::ui::FocusPolicy::Pass,
         Node {
             position_type: PositionType::Absolute,
-            top: px(378),
-            right: vw(1.2),
-            width: px(260),
+            top: px(306),
+            right: px(16),
+            width: px(212),
             flex_direction: FlexDirection::Column,
-            row_gap: px(6),
+            row_gap: px(5),
             ..default()
         },
     ));
@@ -182,11 +184,17 @@ pub(super) fn paint(
     settings: Res<SettingsState>,
     font: Res<UiFont>,
     assets: Res<AssetServer>,
-    tracker_root: Single<Entity, With<TrackerRoot>>,
+    window: Single<&Window, With<bevy::window::PrimaryWindow>>,
+    mut tracker_root: Single<(Entity, &mut Node), With<TrackerRoot>>,
     prompt_root: Single<Entity, With<PromptRoot>>,
     modal_root: Single<Entity, With<ModalRoot>>,
     mut last: Local<Option<Painted>>,
 ) {
+    let radar_h = 282.0 * crate::game::hud::viewport::scale(&window);
+    let desired_top = px(14.0 + radar_h + 8.0);
+    if tracker_root.1.top != desired_top {
+        tracker_root.1.top = desired_top;
+    }
     let active = frame.status == ClientStatus::Active;
     let nearby = if active && state.modal.is_none() && city.near.is_none() {
         nearest_interactable(&frame)
@@ -206,7 +214,9 @@ pub(super) fn paint(
     }
     *last = Some(next.clone());
 
-    commands.entity(*tracker_root).despawn_related::<Children>();
+    commands
+        .entity(tracker_root.0)
+        .despawn_related::<Children>();
     commands.entity(*prompt_root).despawn_related::<Children>();
     commands.entity(*modal_root).despawn_related::<Children>();
     if !active {
@@ -227,22 +237,23 @@ pub(super) fn paint(
             .collect();
         if !live.is_empty() || view.channeling_occurrence != 0 {
             let box_id = ui.node(
-                *tracker_root,
+                tracker_root.0,
                 Node {
                     width: percent(100),
-                    padding: UiRect::all(px(8)),
-                    row_gap: px(5),
-                    border: UiRect::all(px(1)),
+                    padding: UiRect::all(px(7)),
+                    row_gap: px(4),
+                    border: UiRect::all(px(1.2)),
+                    border_radius: theme::small_radius(),
                     flex_direction: FlexDirection::Column,
                     ..default()
                 },
-                INK,
+                theme::SURFACE,
             );
-            let head = ui.row(box_id, 6.);
-            ui.label(head, tr(l, "EVENTOS [N]", "EVENTS [N]"), 11.5, GOLD);
+            let head = ui.row(box_id, 4.);
+            ui.label(head, format!("EVENTOS [{}]", live.len()), 11.0, GOLD);
             ui.button(
                 head,
-                tr(l, "Abrir", "Open"),
+                "[N]",
                 Some(LawlessAction::OpenModal(LawlessModal::Events)),
                 false,
             );

@@ -36,6 +36,16 @@ pub(super) const SPECIES_ICON_PATHS: [&str; 25] = [
     "ui/icons/species_aucasaurus_alpha.png",
 ];
 
+pub(in crate::game) fn species_icon_path(key: &str) -> Option<&'static str> {
+    let (_, idx) = species_presentation(key);
+    let trimmed = SPECIES_ICON_PATHS.get(idx)?;
+    if key == "forest-creature" || !matches!(idx, 5) {
+        Some(*trimmed)
+    } else {
+        None
+    }
+}
+
 pub(super) fn species_presentation(key: &str) -> (&'static str, usize) {
     match key {
         "capybara-juvenile" => ("Capybara Jr.", 0),

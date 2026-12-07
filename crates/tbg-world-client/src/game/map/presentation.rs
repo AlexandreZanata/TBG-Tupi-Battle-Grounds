@@ -3,6 +3,7 @@
 use super::{
     MapScale, MapSketch, TacticalMap, chart, fog,
     layout::{Caption, MapRoot, Readout, Sheet},
+    radar::{self, RadarMaterial},
     window_bounds,
 };
 use crate::game::{
@@ -10,16 +11,26 @@ use crate::game::{
     i18n::{self, Locale},
     settings::{MapButton, SettingsState},
 };
-use bevy::prelude::*;
+use bevy::{prelude::*, ui_render::prelude::MaterialNode};
 
+#[allow(clippy::too_many_arguments)]
 pub(in crate::game) fn update(
     frame: Res<GameFrame>,
     mut state: ResMut<TacticalMap>,
     catalog: Res<GameCatalog>,
     sketch: Option<ResMut<MapSketch>>,
     mut images: ResMut<Assets<Image>>,
+    mut radar_materials: ResMut<Assets<RadarMaterial>>,
     mut roots: Query<(&MapRoot, &mut Node), Without<Sheet>>,
-    mut sheets: Query<(&Sheet, &mut ImageNode, &mut Node), Without<MapRoot>>,
+    mut sheets: Query<
+        (
+            &Sheet,
+            Option<&mut ImageNode>,
+            Option<&MaterialNode<RadarMaterial>>,
+            &mut Node,
+        ),
+        Without<MapRoot>,
+    >,
     settings: Res<SettingsState>,
     mut captions: Query<(&Readout, &mut Text)>,
     fresh: Query<(), Added<Readout>>,
@@ -86,19 +97,30 @@ pub(in crate::game) fn update(
     let Some(window) = bounds else {
         return;
     };
-    for (sheet, mut image, mut node) in &mut sheets {
+    for (sheet, mut image_opt, mat_opt, mut node) in &mut sheets {
         if sheet.0 != scale {
             continue;
         }
-        if image.image != sketch.handle {
-            image.image = sketch.handle.clone();
+        if let Some(ref mut image) = image_opt {
+            if image.image != sketch.handle {
+                image.image = sketch.handle.clone();
+            }
+            let rect = Some(Rect::from_corners(
+                (window.min - sketch.bounds.min) * chart::PIXELS_PER_M,
+                (window.max - sketch.bounds.min) * chart::PIXELS_PER_M,
+            ));
+            if image.rect != rect {
+                image.rect = rect;
+            }
         }
-        let rect = Some(Rect::from_corners(
-            (window.min - sketch.bounds.min) * chart::PIXELS_PER_M,
-            (window.max - sketch.bounds.min) * chart::PIXELS_PER_M,
-        ));
-        if image.rect != rect {
-            image.rect = rect;
+        if let Some(mat_node) = mat_opt {
+            radar::sync_material(
+                &mut radar_materials,
+                &mat_node.0,
+                &sketch.handle,
+                sketch.bounds,
+                window,
+            );
         }
         let size = scale.sheet_size(window);
         if node.width != px(size.x) || node.height != px(size.y) {

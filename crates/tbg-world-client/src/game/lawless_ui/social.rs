@@ -10,7 +10,7 @@ use crate::{
     frontier_ui as theme,
     game::{
         ClientStatus, GameCatalog, GameFrame,
-        counter_kit::{self, CARD, GOLD, INK, MUTED, PAPER},
+        counter_kit::{self, CARD, GOLD, MUTED, PAPER},
         hunter_bag::tr,
         i18n::{Locale, UiFont},
         map::GameplayHud,
@@ -30,13 +30,15 @@ pub(super) struct ChatDockRoot;
 pub(super) fn setup(mut commands: Commands) {
     commands.spawn((
         PartyHudRoot,
+        crate::game::hud::viewport::HudDock::TopLeft,
+        bevy::ui::RelativeCursorPosition::default(),
         GameplayHud,
         GlobalZIndex(25),
         bevy::ui::FocusPolicy::Pass,
         Node {
             position_type: PositionType::Absolute,
             top: px(286),
-            left: vw(1.2),
+            left: px(16),
             width: px(235),
             flex_direction: FlexDirection::Column,
             row_gap: px(4),
@@ -59,14 +61,16 @@ pub(super) fn setup(mut commands: Commands) {
     ));
     commands.spawn((
         ChatDockRoot,
+        crate::game::hud::viewport::HudDock::BottomRight,
+        bevy::ui::RelativeCursorPosition::default(),
         GameplayHud,
         GlobalZIndex(28),
         bevy::ui::FocusPolicy::Pass,
         Node {
             position_type: PositionType::Absolute,
-            bottom: px(14),
-            right: vw(1.2),
-            width: px(400),
+            bottom: px(12),
+            right: px(16),
+            width: px(326),
             flex_direction: FlexDirection::Column,
             row_gap: px(4),
             ..default()
@@ -86,11 +90,19 @@ pub(super) fn paint_party_hud(
     mut commands: Commands,
     frame: Res<GameFrame>,
     settings: Res<SettingsState>,
+    look: Res<crate::game::camera_mode::Look>,
+    window: Single<&Window, With<bevy::window::PrimaryWindow>>,
     font: Res<UiFont>,
     assets: Res<AssetServer>,
-    root: Single<Entity, With<PartyHudRoot>>,
+    mut root: Single<(Entity, &mut Node), With<PartyHudRoot>>,
     mut last: Local<Option<PartyHudPainted>>,
 ) {
+    let scale = crate::game::hud::viewport::scale(&window);
+    let crest_h = if look.first { 154.0 } else { 222.0 };
+    let desired_top = px(14.0 + crest_h * scale + 8.0);
+    if root.1.top != desired_top {
+        root.1.top = desired_top;
+    }
     let active = frame.status == ClientStatus::Active;
     let next = PartyHudPainted {
         active,
@@ -102,7 +114,7 @@ pub(super) fn paint_party_hud(
     }
     *last = Some(next.clone());
 
-    commands.entity(*root).despawn_related::<Children>();
+    commands.entity(root.0).despawn_related::<Children>();
     let Some(view) = next.view.as_deref() else {
         return;
     };
@@ -112,16 +124,17 @@ pub(super) fn paint_party_hud(
     let l = next.locale;
     let mut ui = ui_kit(&mut commands, &font, &assets, l);
     let box_id = ui.node(
-        *root,
+        root.0,
         Node {
             width: percent(100),
             padding: UiRect::all(px(7)),
             row_gap: px(4),
-            border: UiRect::all(px(1)),
+            border: UiRect::all(px(1.2)),
+            border_radius: theme::small_radius(),
             flex_direction: FlexDirection::Column,
             ..default()
         },
-        INK,
+        theme::SURFACE,
     );
     let head = ui.row(box_id, 6.);
     ui.label(head, tr(l, "GRUPO [P]", "PARTY [P]"), 11.5, GOLD);
@@ -367,11 +380,27 @@ pub(super) fn paint_chat_dock(
     frame: Res<GameFrame>,
     state: Res<LawlessUiState>,
     settings: Res<SettingsState>,
+    look: Res<crate::game::camera_mode::Look>,
+    window: Single<&Window, With<bevy::window::PrimaryWindow>>,
     font: Res<UiFont>,
     assets: Res<AssetServer>,
-    root: Single<Entity, With<ChatDockRoot>>,
+    mut root: Single<(Entity, &mut Node), With<ChatDockRoot>>,
     mut last: Local<Option<ChatPainted>>,
 ) {
+    let scale = crate::game::hud::viewport::scale(&window);
+    let desired_bottom = if look.first {
+        px(12. + 84. * scale + 6.)
+    } else {
+        px(12.)
+    };
+    let desired_w = px(if look.first { 256. } else { 376. });
+    if root.1.bottom != desired_bottom {
+        root.1.bottom = desired_bottom;
+    }
+    if root.1.width != desired_w {
+        root.1.width = desired_w;
+    }
+
     let active = frame.status == ClientStatus::Active;
     let next = ChatPainted {
         active,
@@ -384,7 +413,7 @@ pub(super) fn paint_chat_dock(
     }
     *last = Some(next.clone());
 
-    commands.entity(*root).despawn_related::<Children>();
+    commands.entity(root.0).despawn_related::<Children>();
     if !active {
         return;
     }
@@ -394,20 +423,32 @@ pub(super) fn paint_chat_dock(
     let mut ui = ui_kit(&mut commands, &font, &assets, l);
 
     let dock = ui.node(
-        *root,
+        root.0,
         Node {
             width: percent(100),
-            padding: UiRect::all(px(7)),
+            padding: UiRect::axes(px(8), px(6)),
             row_gap: px(4),
-            border: UiRect::all(px(1)),
+            border: UiRect::all(px(1.3)),
+            border_radius: BorderRadius::all(px(9)),
             flex_direction: FlexDirection::Column,
             ..default()
         },
-        Color::srgba_u8(0x0b, 0x12, 0x0f, 0xd8),
+        theme::SURFACE,
     );
 
     // Channel tabs + quick Lawless modal pills.
-    let tabs = ui.row(dock, 4.);
+    let tabs = ui.node(
+        dock,
+        Node {
+            width: percent(100),
+            flex_wrap: FlexWrap::Wrap,
+            align_items: AlignItems::Center,
+            column_gap: px(4),
+            row_gap: px(3),
+            ..default()
+        },
+        Color::NONE,
+    );
     for ch in [ChatChannel::Local, ChatChannel::Clan, ChatChannel::Party] {
         let (lbl, _) = channel_meta(ch, pt);
         ui.button(
@@ -436,8 +477,8 @@ pub(super) fn paint_chat_dock(
         state.modal == Some(LawlessModal::Events),
     );
 
-    // Last 6 messages.
-    let start = frame.chat_log.len().saturating_sub(6);
+    // Last 4 messages (only shown when messages exist so dock stays compact at rest).
+    let start = frame.chat_log.len().saturating_sub(4);
     let mut last_peer: Option<(u64, ChatChannel, String)> = None;
     for msg in &frame.chat_log[start..] {
         let (ch_lbl, col) = channel_meta(msg.channel, pt);

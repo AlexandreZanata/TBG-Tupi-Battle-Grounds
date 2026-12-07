@@ -9,8 +9,6 @@ pub(in crate::game) use crate::frontier_ui::{
     SECONDARY as TEXT_MUTED, SURFACE as PANEL_BG,
 };
 pub(super) const HP_BG: Color = Color::srgb(0.20, 0.12, 0.10);
-pub(super) const READY_FILL: Color = Color::srgb(0.45, 0.77, 0.64);
-pub(super) const RELOAD_FILL: Color = Color::srgb(0.90, 0.66, 0.33);
 
 pub(in crate::game) fn display_name(locale: i18n::Locale, key: &str) -> String {
     i18n::display_name(locale, key)

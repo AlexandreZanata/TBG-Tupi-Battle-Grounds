@@ -119,7 +119,9 @@ pub fn ui_text_font(font: &UiFont, size: f32) -> TextFont {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum TextKey {
     GameTitle,
+    #[allow(dead_code)]
     CompassForest,
+    #[allow(dead_code)]
     CompassOutpost,
     StatusConnecting,
     StatusAwaitingRegion,
@@ -398,6 +400,7 @@ pub fn form_name(locale: Locale, index: usize) -> &'static str {
     tr(locale, key)
 }
 
+#[allow(dead_code)]
 pub fn compass_dirs(locale: Locale) -> [&'static str; 8] {
     match locale {
         Locale::PtBr => ["L", "SE", "S", "SO", "O", "NO", "N", "NE"],

@@ -58,7 +58,7 @@ function labelPrimaryCta(os, dict) {
 }
 
 function showVersion(tag) {
-  const version = /([0-9]+\.[0-9]+\.[0-9]+)/.exec(tag || "")?.[1];
+  const version = /([0-9]+\.[0-9]+\.[0-9]+(?:\.[0-9]+){0,2})/.exec(tag || "")?.[1];
   if (!version) {
     return;
   }
