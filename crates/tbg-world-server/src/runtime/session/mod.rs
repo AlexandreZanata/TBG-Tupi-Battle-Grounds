@@ -34,6 +34,9 @@ use super::{AdmissionGate, CredentialExpiry};
 pub(super) const MAX_PENDING: usize = 8;
 pub(super) const RELIABLE_CAPACITY: usize = 16;
 pub(super) const CONTROL_RESERVE: usize = 4;
+/// Credits held by unsolicited Chronicles views alone (ADR-0067), so a push can never take the
+/// control credit a request's answer needs.
+pub(super) const CHRONICLE_VIEWS: usize = 1;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum SubmitError {

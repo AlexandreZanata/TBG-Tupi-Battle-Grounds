@@ -20,8 +20,8 @@ use super::attires::MAX_ATTIRE_NOTICES;
 use super::ledger::NoticeLedger;
 use super::looks::MAX_APPEARANCE_NOTICES;
 use super::{
-    CONTROL_RESERVE, CloseReason, InputBinding, MAX_PENDING, Operation, QueuedInput,
-    RELIABLE_CAPACITY, Reliable, Request, Session, SessionInput, reserve,
+    CHRONICLE_VIEWS, CONTROL_RESERVE, CloseReason, InputBinding, MAX_PENDING, Operation,
+    QueuedInput, RELIABLE_CAPACITY, Reliable, Request, Session, SessionInput, reserve,
 };
 use crate::persistence::{VersionedIdentity, Wallet};
 
@@ -34,6 +34,7 @@ pub(crate) struct SessionState {
     closed: Arc<AtomicBool>,
     reliable: mpsc::Sender<Reliable>,
     controls: Arc<Semaphore>,
+    chronicle_views: Arc<Semaphore>,
     pub(super) snapshots: watch::Sender<Option<Arc<tbg_world_protocol::Snapshot>>>,
     climate: watch::Sender<Option<ClimateNotice>>,
     climate_revision: u64,
@@ -69,8 +70,9 @@ impl SessionState {
     ) -> (Self, Session) {
         let closed = Arc::new(AtomicBool::new(false));
         // Appearance and attire notices hold their own credits beside receipts and controls.
-        let (reliable, reliable_rx) =
-            mpsc::channel(RELIABLE_CAPACITY + MAX_APPEARANCE_NOTICES + MAX_ATTIRE_NOTICES);
+        let (reliable, reliable_rx) = mpsc::channel(
+            RELIABLE_CAPACITY + MAX_APPEARANCE_NOTICES + MAX_ATTIRE_NOTICES + CHRONICLE_VIEWS,
+        );
         let (snapshots, snapshots_rx) = watch::channel(None);
         let (climate, climate_rx) = watch::channel(None);
         let (revoked, revoked_rx) = watch::channel(None);
@@ -86,6 +88,7 @@ impl SessionState {
             closed: Arc::clone(&closed),
             reliable,
             controls: Arc::clone(&controls),
+            chronicle_views: Arc::new(Semaphore::new(CHRONICLE_VIEWS)),
             snapshots,
             climate,
             climate_revision: 0,
@@ -435,14 +438,10 @@ impl SessionState {
         reserve(&self.controls).ok()
     }
 
-    /// A slot for an unsolicited push (ADR-0067 Chronicles views), taken only while no other
-    /// control is queued or being paced, so pushes never starve the answers to requests.
-    pub fn reserve_idle_control(&self) -> Option<OwnedSemaphorePermit> {
-        if self.controls.available_permits() >= super::CONTROL_RESERVE {
-            self.reserve_control()
-        } else {
-            None
-        }
+    /// A credit for an unsolicited Chronicles view (ADR-0067). It is separate from the control
+    /// credits, so a push never leaves a request without the credit its answer needs.
+    pub fn reserve_chronicle_view(&self) -> Option<OwnedSemaphorePermit> {
+        reserve(&self.chronicle_views).ok()
     }
 
     pub fn farm_notice(

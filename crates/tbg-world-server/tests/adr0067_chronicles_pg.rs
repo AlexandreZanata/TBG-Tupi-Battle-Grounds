@@ -254,3 +254,111 @@ async fn adr0067_first_quest_flow_hostile_intents_and_reconnect() {
     drop((alice, bob));
     assert!(server.shutdown().await.unwrap().clean);
 }
+
+/// Two new explorers beside Aruan at once: journals, markers, coins and claims never mix, and
+/// each claim pays exactly once (C-R01, P-06).
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+#[ignore = "requires scripts/origins-db-fixture.sh"]
+async fn adr0067_two_new_explorers_progress_and_claim_independently() {
+    let catalog = load_catalog(content()).unwrap();
+    let fx = Fixture::open(&catalog).await;
+    let issuer = Database::open(&fx.runtime, &catalog).await.unwrap();
+    let (tok_a, tok_b) = (token(), token());
+    let a = number(
+        issuer
+            .issue_credential(&tok_a, LIFETIME)
+            .await
+            .unwrap()
+            .character,
+    );
+    let b = number(
+        issuer
+            .issue_credential(&tok_b, LIFETIME)
+            .await
+            .unwrap()
+            .character,
+    );
+    drop(issuer);
+    for who in [a, b] {
+        set_campaign(&fx, who, "pending").await;
+        fx.place_in(who, CITY, city_place(&catalog, "beginners-aruan"))
+            .await;
+    }
+    let (before_a, before_b) = (fx.wallet(a).await, fx.wallet(b).await);
+    let server = serve(&fx).await;
+    let mut alice = WireClient::enter(server.gameplay_addr, tok_a, &catalog).await;
+    let mut bruno = WireClient::enter(server.gameplay_addr, tok_b, &catalog).await;
+    for client in [&mut alice, &mut bruno] {
+        let first = client
+            .await_chronicles(|v| v.full && v.active.iter().any(|q| q.quest == FIRST))
+            .await
+            .expect("each new explorer gets the first quest");
+        assert_eq!(first.campaign, ChronicleCampaign::Pending);
+    }
+
+    // Only Alice talks to Aruan: Bruno's journal stays where it was.
+    let (_, talked) = alice
+        .chronicle(0, ChronicleAction::Talk { npc: ARUAN.into() })
+        .await;
+    assert_eq!(talked.unwrap().result, ChronicleResult::Applied);
+    assert!(
+        alice
+            .await_chronicles(|v| v
+                .active
+                .iter()
+                .any(|q| q.quest == FIRST && q.status == ChronicleStatus::Ready))
+            .await
+            .is_some()
+    );
+    let (_, early) = bruno
+        .chronicle(
+            bruno.chronicle_revision(),
+            ChronicleAction::Claim {
+                quest: FIRST.into(),
+            },
+        )
+        .await;
+    assert_eq!(
+        early.unwrap().result,
+        ChronicleResult::NotReady,
+        "Alice's progress is not Bruno's"
+    );
+
+    // Bruno talks later; both claim, each is paid once and only for their own quest.
+    let (_, talked) = bruno
+        .chronicle(0, ChronicleAction::Talk { npc: ARUAN.into() })
+        .await;
+    assert_eq!(talked.unwrap().result, ChronicleResult::Applied);
+    assert!(
+        bruno
+            .await_chronicles(|v| v
+                .active
+                .iter()
+                .any(|q| q.quest == FIRST && q.status == ChronicleStatus::Ready))
+            .await
+            .is_some()
+    );
+    let (ra, rb) = (alice.chronicle_revision(), bruno.chronicle_revision());
+    let claim = || ChronicleAction::Claim {
+        quest: FIRST.into(),
+    };
+    let ((_, paid_a), (_, paid_b)) =
+        tokio::join!(alice.chronicle(ra, claim()), bruno.chronicle(rb, claim()));
+    assert_eq!(paid_a.unwrap().result, ChronicleResult::Applied);
+    assert_eq!(paid_b.unwrap().result, ChronicleResult::Applied);
+    assert_eq!(fx.wallet(a).await, before_a + 5);
+    assert_eq!(fx.wallet(b).await, before_b + 5);
+    let claims: i64 = fx
+        .sql
+        .query_one(
+            "SELECT count(*) FROM tbg_origins.chronicle_claims
+             WHERE quest_id = $1 AND character_id = ANY($2)",
+            &[&FIRST, &vec![a, b]],
+        )
+        .await
+        .unwrap()
+        .get(0);
+    assert_eq!(claims, 2, "one durable claim per explorer");
+    drop((alice, bruno));
+    assert!(server.shutdown().await.unwrap().clean);
+}
