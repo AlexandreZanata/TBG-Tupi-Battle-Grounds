@@ -165,6 +165,8 @@ fn connected(service: &str, capability: &str) -> bool {
             // ADR-0057: Lawless Frontier clan hall and world event center counters.
             | ("clan_hall", "my_clan" | "invites" | "alliances")
             | ("world_event_center", "active" | "rewards")
+            // ADR-0067: any resident may host Chronicles quests; the quest engine serves them.
+            | (_, "quests")
     )
 }
 

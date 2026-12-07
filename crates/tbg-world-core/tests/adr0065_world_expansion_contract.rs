@@ -14,8 +14,9 @@ use tbg_world_core::{
 
 #[test]
 fn adr0065_c005_square_explorer_city_and_beginners_city_contract() {
-    let catalog = Catalog::shipped().expect("shipped rev 29 catalog");
-    assert_eq!(catalog.revision(), BANDIT_NPCS_REVISION);
+    let catalog = Catalog::shipped().expect("shipped catalog");
+    // Later revisions (ADR-0067 and on) keep this content; only the floor is pinned here.
+    assert!(catalog.revision() >= BANDIT_NPCS_REVISION);
     assert_eq!(catalog.regions().len(), 14);
 
     // 1. Explorer City: exact square, >2x old 12,877 m^2 area, 100% Green Safe Zone.
