@@ -224,7 +224,7 @@ fn previous(row: &Row) -> Result<Option<Hash>, StorageError> {
         .map(|value| value.try_into().map_err(|_| StorageError::Incompatible))
         .transpose()
 }
-async fn create_character(
+pub(in crate::persistence) async fn create_character(
     tx: &Transaction<'_>,
     binding: &CatalogBinding,
 ) -> Result<i64, StorageError> {
@@ -241,7 +241,13 @@ async fn create_character(
         .ok()
         .and_then(tbg_world_core::CharacterId::new)
         .ok_or(StorageError::Incompatible)?;
-    super::identity::initialize_character(tx, id, binding.capital_spawn_for(character)).await?;
+    // ADR-0067 C-E01: only accounts created from now on start in the beginners' city with the
+    // campaign pending; existing explorers are never moved or re-onboarded.
+    let (region, position) = binding
+        .beginners_spawn_for(character)
+        .unwrap_or((1, binding.capital_spawn_for(character)));
+    super::identity::initialize_character_in(tx, id, region, position).await?;
+    super::chronicles::open_campaign(tx, id).await?;
     onboarding::open(tx, binding, id).await?;
     Ok(id)
 }

@@ -68,6 +68,7 @@ impl Owner {
                 self.advance_ground(now, drain.running() && self.gate.accepting());
                 self.advance_lawless(now, drain.running() && self.gate.accepting());
                 self.advance_discovery(now, drain.running() && self.gate.accepting());
+                self.advance_chronicles(now, drain.running() && self.gate.accepting());
                 self.expire_combat_retention(now);
                 self.dispatch_respawns(now);
                 self.freeze_for_checkpoints(&mut drain, now);
@@ -87,7 +88,8 @@ impl Owner {
                         && !self.ground.busy()
                         && self.armories_settled()
                         && self.lives_settled()
-                        && self.discoveries_settled();
+                        && self.discoveries_settled()
+                        && self.chronicles_settled();
                     if let Some(clean) =
                         drain.outcome(now, confirmed, self.checkpoints_can_progress())
                     {

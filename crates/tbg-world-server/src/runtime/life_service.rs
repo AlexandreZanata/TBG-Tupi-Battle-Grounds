@@ -5,6 +5,9 @@
 use std::collections::BTreeMap;
 use std::time::Duration;
 
+use tbg_world_backend::content::QuestObjectiveKind;
+use tbg_world_backend::quests::ANY;
+
 use tbg_world_core::{
     CharacterId, EntityHandle, LifeEvent, RegionState, Reputation, WorldState,
     content::{Catalog, ContentId, DefinitionKind},
@@ -489,7 +492,7 @@ impl Owner {
         } else {
             None
         };
-        for resident in self.residents.values_mut() {
+        for (&character, resident) in &mut self.residents {
             if let Some(board) = resident.life.board.as_mut() {
                 match board.receiver.try_recv() {
                     Err(TryRecvError::Empty) => {}
@@ -537,6 +540,16 @@ impl Owner {
                 continue;
             };
             apply(&mut self.world, resident.handle, outcome.effect);
+            // ADR-0067: a committed heal or recovery feeds `use_consumable` / `recover_mount`.
+            let kind = match outcome.effect {
+                Effect::Heal { .. } => Some(QuestObjectiveKind::UseConsumable),
+                Effect::Recover { .. } => Some(QuestObjectiveKind::RecoverMount),
+                Effect::None => None,
+            };
+            if let Some(kind) = kind.filter(|_| outcome.result == LifeResult::Applied) {
+                let region = Some(resident.handle.region);
+                self.chronicles.emit_kind(character, kind, ANY, 1, region);
+            }
             resident.life.learn_outcome(now, &outcome);
             let Some((input, slot)) = pending.input else {
                 continue;

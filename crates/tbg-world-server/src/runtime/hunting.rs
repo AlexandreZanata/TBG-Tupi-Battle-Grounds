@@ -2,13 +2,13 @@
 use super::Owner;
 use crate::persistence::{
     StorageError,
-    ground::{Player, ResultView, Round, Spawn, rules::Hunting},
+    ground::{Player, Round, Settled, Spawn, rules::Hunting},
 };
 use std::{collections::BTreeMap, sync::Arc, time::Duration};
 use tbg_world_protocol::{ForageView, ServerMsg};
 use tokio::{sync::oneshot, time::Instant};
 
-type Completion = oneshot::Receiver<Result<ResultView, StorageError>>;
+type Completion = oneshot::Receiver<Result<Settled, StorageError>>;
 pub(super) struct GroundState {
     pub hunting: Arc<Hunting>,
     pub queued: Vec<Spawn>,
@@ -58,7 +58,24 @@ impl Owner {
                 return;
             };
             match completed {
-                Ok(views) => {
+                Ok(Settled { views, pickups }) => {
+                    // ADR-0067: every committed pickup counts for `collect_item` objectives.
+                    for (who, region, item, quantity) in pickups {
+                        if let Some(character) = u64::try_from(who)
+                            .ok()
+                            .and_then(tbg_world_core::CharacterId::new)
+                        {
+                            let region = u64::try_from(region)
+                                .ok()
+                                .and_then(tbg_world_core::RegionId::new);
+                            self.chronicles.emit_collect(
+                                character,
+                                &item,
+                                u32::from(quantity),
+                                region,
+                            );
+                        }
+                    }
                     for (p, inventory, drops) in views {
                         let Ok(id) = u64::try_from(p.id) else {
                             continue;

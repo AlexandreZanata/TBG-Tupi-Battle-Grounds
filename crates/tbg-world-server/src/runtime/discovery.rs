@@ -5,6 +5,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::time::Duration;
+use tbg_world_backend::content::QuestObjectiveKind;
 
 use tbg_world_core::{
     CharacterId, DISCOVERY_CELL_CM, DISCOVERY_RADIUS_CM, DiscoveryGrid, Position, RegionId,
@@ -78,6 +79,17 @@ impl ResidentDiscovery {
 
     pub(super) fn settled(&self) -> bool {
         self.flush_rx.is_none() && self.pending_buy.is_none() && self.dirty.is_empty()
+    }
+
+    /// ADR-0067: a quest claim unlocked this region's survey chart; the commit already holds it.
+    pub(super) fn grant_chart(&mut self, catalog: &Catalog, region_id: u16) {
+        self.ensure_grids(catalog);
+        if let Some(grid) = self.grids.get_mut(&region_id)
+            && !grid.charted()
+        {
+            grid.set_charted(true);
+            self.needs_push = true;
+        }
     }
 
     fn ensure_grids(&mut self, catalog: &Catalog) {
@@ -297,9 +309,29 @@ impl Owner {
                 && let (Some(pos), Ok(rid)) = (pos, u16::try_from(handle.region.get()))
             {
                 d.ensure_grids(&self.catalog);
+                let watch = self.chronicles.reacts_to(QuestObjectiveKind::DiscoverArea);
+                let before = watch
+                    .then(|| d.grids.get(&rid).map(|g| g.revealed_percent()))
+                    .flatten();
                 if let Some(grid) = d.grids.get_mut(&rid)
                     && grid.reveal_circle(pos, DISCOVERY_RADIUS_CM)
                 {
+                    // ADR-0067: one `discover_area` unit per newly revealed percent.
+                    if let Some(before) = before {
+                        let gained = grid.revealed_percent().saturating_sub(before);
+                        if gained > 0
+                            && let Some(key) = self.chronicles.region_key(handle.region)
+                        {
+                            let key = key.to_string();
+                            self.chronicles.emit_kind(
+                                character,
+                                QuestObjectiveKind::DiscoverArea,
+                                &key,
+                                u32::from(gained),
+                                Some(handle.region),
+                            );
+                        }
+                    }
                     d.dirty.insert(rid);
                     d.needs_push = true;
                     d.last_result = DiscoveryResult::Ready;

@@ -18,6 +18,8 @@ pub(super) struct Pending {
     input: QueuedInput,
     slot: OwnedSemaphorePermit,
     receiver: oneshot::Receiver<Result<VaultView, StorageError>>,
+    /// ADR-0067: the committed operation feeds bank objectives.
+    action: VaultAction,
 }
 impl Pending {
     pub(super) fn start(
@@ -66,6 +68,7 @@ impl Pending {
                 input,
                 slot,
                 receiver,
+                action,
             }),
             Err(_) => Err((input, ResultCode::Busy)),
         }
@@ -73,7 +76,7 @@ impl Pending {
 }
 impl Owner {
     pub(super) fn finish_vaults(&mut self, now: Instant) {
-        for resident in self.residents.values_mut() {
+        for (&character, resident) in &mut self.residents {
             let Some(pending) = resident.vault.as_mut() else {
                 continue;
             };
@@ -111,6 +114,13 @@ impl Owner {
                     balance: view.wallet,
                     revision: view.wallet_revision,
                 };
+            }
+            if view.result == VaultResult::Applied {
+                let region = Some(resident.handle.region);
+                for (kind, target, qty) in super::chronicles::vault_events(pending.action) {
+                    self.chronicles
+                        .emit_kind(character, kind, &target, qty, region);
+                }
             }
             let Some(session) = resident.session.as_mut() else {
                 continue;

@@ -14,6 +14,8 @@ pub(crate) struct Rules {
     rarity: BTreeMap<String, u8>,
     chance_percent: BTreeMap<String, u32>,
 }
+/// First part number of guaranteed quest drops; loot tables use the parts below it.
+const QUEST_DROP_PART: i16 = 64;
 pub(crate) struct Hunting {
     pub catalog: BackendCatalog,
     pub rules: Rules,
@@ -40,6 +42,34 @@ impl Hunting {
         }
         Some(Self { catalog, rules })
     }
+    /// ADR-0067 C-O05: one unit of a quest objective item left by `owner`'s kill, picked up by
+    /// that explorer only. Its part numbers sit above the loot table's, so a replayed round
+    /// never duplicates it.
+    pub fn quest_drop(
+        &self,
+        event: &DefeatEvent,
+        item: &str,
+        index: i16,
+        owner: i64,
+    ) -> Option<Spawn> {
+        if !self.catalog.items.contains_key(item) {
+            return None;
+        }
+        Some(Spawn {
+            born: std::time::SystemTime::now(),
+            run: crate::persistence::uuid_text(event.lifetime.region_run.get()),
+            ordinal: event.lifetime.ordinal.get() as i64,
+            part: QUEST_DROP_PART.saturating_add(index),
+            region: event.lease.entity().region.get() as i64,
+            x: event.position.x_cm,
+            z: event.position.z_cm,
+            item: item.to_string(),
+            quantity: 1,
+            rarity: i16::from(self.rules.rarity.get(item).copied().unwrap_or(0)),
+            reserved_for: Some(owner),
+        })
+    }
+
     pub fn roll(&self, event: &DefeatEvent) -> Vec<Spawn> {
         let id = event.species.replace('-', "_");
         let table = if id == "forest_creature" {
@@ -78,6 +108,7 @@ impl Hunting {
                 quantity: s.qty as i32,
                 rarity: i16::from(self.rules.rarity.get(&s.item_id).copied().unwrap_or(0)),
                 item: s.item_id,
+                reserved_for: None,
             })
             .collect()
     }

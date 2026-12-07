@@ -233,7 +233,7 @@ impl Owner {
     }
 
     pub(super) fn finish_gear(&mut self, now: Instant) {
-        for resident in self.residents.values_mut() {
+        for (&character, resident) in &mut self.residents {
             if let Some(receiver) = resident.gear.reload.as_mut() {
                 match receiver.try_recv() {
                     Err(TryRecvError::Empty) => {}
@@ -260,6 +260,17 @@ impl Owner {
                 detach(&mut self.world, resident, now, CloseReason::Detached);
                 continue;
             };
+            // ADR-0067: committed gear work counts toward wildcard `equip_item` objectives.
+            if outcome.result == GearResult::Applied {
+                let region = Some(resident.handle.region);
+                self.chronicles.emit_kind(
+                    character,
+                    tbg_world_backend::content::QuestObjectiveKind::EquipItem,
+                    tbg_world_backend::quests::ANY,
+                    1,
+                    region,
+                );
+            }
             let Some(session) = resident.session.as_mut() else {
                 continue;
             };

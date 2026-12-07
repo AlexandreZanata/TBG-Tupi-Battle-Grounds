@@ -264,3 +264,124 @@ fn a_catalog_cycle_is_reported() {
             .any(|p| p.contains("circular"))
     );
 }
+
+#[test]
+fn rewards_and_deliveries_name_stackable_items_only() {
+    // ADR-0067 C-R01: the claim fills bag stacks; instanced weapons never come from a quest,
+    // and deliveries take stack units (§4) instead of item instances.
+    let mut c = catalog();
+    let def = c.quests.get_mut("ch01_q04_capybara_pen").unwrap();
+    def.rewards.items.push(tbg_world_backend::content::ItemQty {
+        item_id: "besta_tupi".into(),
+        qty: 1,
+    });
+    let deliver = def
+        .steps
+        .iter_mut()
+        .flat_map(|s| s.objectives.iter_mut())
+        .find(|o| o.kind == K::DeliverItem)
+        .unwrap();
+    deliver.target = "*".into();
+    let problems = c.chronicle_problems().join("\n");
+    assert!(problems.contains("must be stackable"), "{problems}");
+    assert!(
+        problems.contains("delivery must name a stackable item"),
+        "{problems}"
+    );
+}
+
+fn open_capybara_pen(c: &BackendCatalog) -> CharacterQuests {
+    let mut q = CharacterQuests::new(CampaignState::Started);
+    for id in [
+        "ch01_q01_welcome",
+        "ch01_q02_gear_and_map",
+        "ch01_q03_mount_up",
+    ] {
+        q.done.insert((id.to_string(), 0));
+    }
+    q.accept(c, "ch01_q04_capybara_pen", periods(), &[], NOW)
+        .unwrap();
+    q
+}
+
+#[test]
+fn c_o05_guaranteed_drops_follow_the_remaining_count_of_the_current_step() {
+    let c = catalog();
+    let index = ChronicleIndex::build(&c);
+    let mut q = open_capybara_pen(&c);
+    // Ids from both namespaces name the same creature.
+    assert_eq!(
+        q.guaranteed_drops(&c, "capybara-juvenile"),
+        vec![("capybara_pelt".to_string(), 3)]
+    );
+    assert!(q.guaranteed_drops(&c, "terror_bird_alpha").is_empty());
+    q.apply(
+        &index,
+        &c,
+        &ChronicleEvent::new(K::CollectItem, "capybara_pelt", 2),
+        NOW,
+    );
+    assert_eq!(
+        q.guaranteed_drops(&c, "capybara_juvenile"),
+        vec![("capybara_pelt".to_string(), 1)]
+    );
+    q.apply(
+        &index,
+        &c,
+        &ChronicleEvent::new(K::CollectItem, "capybara_pelt", 1),
+        NOW,
+    );
+    assert!(q.guaranteed_drops(&c, "capybara_juvenile").is_empty());
+}
+
+#[test]
+fn deliveries_open_with_their_step_and_count_only_for_the_receiving_quest() {
+    let c = catalog();
+    let index = ChronicleIndex::build(&c);
+    let mut q = open_capybara_pen(&c);
+    assert!(
+        q.deliveries(&c, "resident-aruan").is_empty(),
+        "C-O02: step two waits"
+    );
+    for (kind, target) in [
+        (K::KillCreature, "capybara_juvenile"),
+        (K::CollectItem, "capybara_pelt"),
+    ] {
+        let event = ChronicleEvent::new(kind, target, 3).in_region("beginners-city");
+        q.apply(&index, &c, &event, NOW);
+    }
+    let open = q.deliveries(&c, "resident-aruan");
+    assert_eq!(open.len(), 1);
+    assert_eq!(
+        (open[0].item.as_str(), open[0].remaining),
+        ("capybara_pelt", 3)
+    );
+    assert!(q.deliveries(&c, "resident-explorer-bank").is_empty());
+    let deliver = ChronicleEvent::new(K::DeliverItem, "capybara_pelt", 3);
+    assert!(
+        q.apply_where(&index, &c, &deliver, NOW, |quest| quest == "other")
+            .is_empty()
+    );
+    q.apply_where(&index, &c, &deliver, NOW, |quest| {
+        quest == "ch01_q04_capybara_pen"
+    });
+    assert_eq!(q.active["ch01_q04_capybara_pen"].status, QuestStatus::Ready);
+}
+
+#[test]
+fn retroactive_objectives_and_notice_acks() {
+    let c = catalog();
+    let mut q = CharacterQuests::new(CampaignState::Started);
+    q.done.insert(("ch01_q01_welcome".into(), 0));
+    q.done.insert(("ch01_q02_gear_and_map".into(), 0));
+    q.accept(&c, "ch01_q03_mount_up", periods(), &[], NOW)
+        .unwrap();
+    assert_eq!(
+        q.retroactive(&c, "ch01_q03_mount_up"),
+        vec![(K::Mount, "*".to_string())]
+    );
+    let seq = q.notices.back().unwrap().seq;
+    assert!(q.ack(seq));
+    assert!(q.notices.is_empty());
+    assert!(!q.ack(seq));
+}

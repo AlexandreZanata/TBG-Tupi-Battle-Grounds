@@ -329,8 +329,11 @@ impl SessionState {
                     _revision: *revision,
                     action: action.clone(),
                 },
-                // ADR-0067: refused until the server work stream wires the Chronicles runtime.
-                IntentKind::Chronicles { .. } => Operation::Resolve(ResultCode::UnsupportedIntent),
+                // ADR-0067: validated against the resident journal by the owner.
+                IntentKind::Chronicles { revision, action } => Operation::Chronicles {
+                    revision: *revision,
+                    action: action.clone(),
+                },
                 IntentKind::Discovery { revision, action } => Operation::Discovery {
                     revision: *revision,
                     action: *action,
@@ -430,6 +433,16 @@ impl SessionState {
 
     pub fn reserve_control(&self) -> Option<OwnedSemaphorePermit> {
         reserve(&self.controls).ok()
+    }
+
+    /// A slot for an unsolicited push (ADR-0067 Chronicles views), taken only while no other
+    /// control is queued or being paced, so pushes never starve the answers to requests.
+    pub fn reserve_idle_control(&self) -> Option<OwnedSemaphorePermit> {
+        if self.controls.available_permits() >= super::CONTROL_RESERVE {
+            self.reserve_control()
+        } else {
+            None
+        }
     }
 
     pub fn farm_notice(

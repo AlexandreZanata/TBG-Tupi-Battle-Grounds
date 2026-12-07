@@ -20,6 +20,8 @@ pub(super) struct Pending {
     input: QueuedInput,
     slot: OwnedSemaphorePermit,
     receiver: oneshot::Receiver<Result<MarketView, StorageError>>,
+    /// ADR-0067: the committed receipt feeds trade objectives.
+    action: MarketAction,
 }
 
 /// The merchant bound to the counter in reach, and what that counter offers now.
@@ -84,6 +86,7 @@ impl Pending {
                 input,
                 slot,
                 receiver,
+                action,
             }),
             Err(_) => Err((input, ResultCode::Busy)),
         }
@@ -92,7 +95,7 @@ impl Pending {
 
 impl Owner {
     pub(super) fn finish_markets(&mut self, now: Instant) {
-        for resident in self.residents.values_mut() {
+        for (&character, resident) in &mut self.residents {
             let Some(pending) = resident.market.as_mut() else {
                 continue;
             };
@@ -115,6 +118,13 @@ impl Owner {
                     balance: view.wallet,
                     revision: view.wallet_revision,
                 };
+            }
+            if view.result == MarketResult::Applied {
+                let region = Some(resident.handle.region);
+                for (kind, target, qty) in super::chronicles::market_events(pending.action, &view) {
+                    self.chronicles
+                        .emit_kind(character, kind, &target, qty, region);
+                }
             }
             let Some(session) = resident.session.as_mut() else {
                 continue;

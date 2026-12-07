@@ -206,9 +206,11 @@ impl Owner {
                 outfit: Default::default(),
                 lawless: Default::default(),
                 discovery: Default::default(),
+                chronicles: Default::default(),
             });
         resident.lawless.on_session_reattach();
         resident.discovery.on_session_reattach();
+        resident.chronicles.on_session_reattach();
         for (mount_id, style) in restored_styles {
             if resident
                 .customization
@@ -693,6 +695,10 @@ impl Owner {
             }
         }
         self.health.creature_oldest_spawn_due_ticks = oldest_spawn_due_ticks;
+        // ADR-0067: kill objectives and the killer's guaranteed quest drop (C-O05).
+        for event in &defeats {
+            self.chronicle_defeat(event);
+        }
         self.collect_passages(passages);
         self.settle_life_events(life_events, Instant::now());
         reserved.retain(|job| defeats.contains(&job.event));
@@ -737,6 +743,9 @@ impl Owner {
                 Operation::Discovery { revision, action } => {
                     Operation::Resolve(self.start_discovery(character, revision, action, now))
                 }
+                Operation::Chronicles { revision, action } => {
+                    Operation::Resolve(self.start_chronicles(character, revision, action, now))
+                }
                 other => other,
             };
             let Some(resident) = self.residents.get_mut(&character) else {
@@ -770,12 +779,21 @@ impl Owner {
                 | Operation::Chat { .. }
                 | Operation::LootBag { .. }
                 | Operation::Party { .. }
-                | Operation::Discovery { .. } => None,
+                | Operation::Discovery { .. }
+                | Operation::Chronicles { .. } => None,
                 Operation::Resolve(result) => Some(result),
                 Operation::Resync(_) => Some(ResultCode::Accepted),
             };
             if result != Some(ResultCode::Accepted) {
                 self.health.rejected_commands = self.health.rejected_commands.saturating_add(1);
+            } else {
+                // ADR-0067: rides, loadouts and strikes the simulation applied.
+                let region = route.entity().region;
+                let events = super::chronicles::operation_events(&operation);
+                for (kind, target, qty) in events {
+                    self.chronicles
+                        .emit_kind(character, kind, &target, qty, Some(region));
+                }
             }
             if input.overloaded && result == Some(ResultCode::Busy) {
                 self.health.overload_rejections = self.health.overload_rejections.saturating_add(1);
@@ -928,6 +946,7 @@ impl Owner {
             let defeated = entity.life == EntityLife::Defeated;
             let expired = resident.vault.is_none()
                 && resident.customization_pending.is_none()
+                && resident.chronicles.settled()
                 && resident.retired_at.is_some_and(|deadline| now >= deadline)
                 && !region.retained_combat(resident.handle)
                 && resident.armory.settled(region, resident.handle);

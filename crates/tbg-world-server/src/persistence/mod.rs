@@ -4,6 +4,7 @@ pub(crate) mod accounts;
 pub(crate) mod armory;
 pub(crate) mod caravan;
 mod checkpoint;
+pub(crate) mod chronicles;
 pub(crate) mod clan;
 pub(crate) mod climate;
 mod config;
@@ -349,7 +350,7 @@ impl Database {
     pub(crate) fn try_ground(
         &self,
         request: ground::Round,
-    ) -> Result<Received<ground::ResultView>, StorageError> {
+    ) -> Result<Received<ground::Settled>, StorageError> {
         let (complete, result) = oneshot::channel();
         self.reserve_writer()?
             .dispatch(CheckpointRequest::Ground(request, complete))?;
@@ -719,6 +720,46 @@ impl Database {
     ) -> Result<Received<discovery::BuyChartOutcome>, StorageError> {
         let (complete, result) = oneshot::channel();
         self.submit_identity(IdentityRequest::BuyChart(request, complete))?;
+        Ok(result)
+    }
+
+    /// ADR-0067: hydrate one explorer's Chronicles on admission.
+    pub(crate) fn try_chronicles_load(
+        &self,
+        who: i64,
+    ) -> Result<Received<Option<chronicles::StoredChronicles>>, StorageError> {
+        let (complete, result) = oneshot::channel();
+        self.submit_identity(IdentityRequest::ChroniclesLoad(who, complete))?;
+        Ok(result)
+    }
+
+    /// ADR-0067: write the dirty non-economic quest counters behind the tick.
+    pub(crate) fn try_chronicles_flush(
+        &self,
+        batch: chronicles::FlushBatch,
+    ) -> Result<Received<()>, StorageError> {
+        let (complete, result) = oneshot::channel();
+        self.submit_identity(IdentityRequest::ChroniclesFlush(batch, complete))?;
+        Ok(result)
+    }
+
+    /// ADR-0067: settle one ready quest in a single durable transaction (`C-R01`).
+    pub(crate) fn try_chronicles_claim(
+        &self,
+        request: chronicles::ClaimRequest,
+    ) -> Result<Received<chronicles::ClaimOutcome>, StorageError> {
+        let (complete, result) = oneshot::channel();
+        self.submit_identity(IdentityRequest::ChroniclesClaim(request, complete))?;
+        Ok(result)
+    }
+
+    /// ADR-0067: hand the goods of open delivery objectives to an NPC, durably.
+    pub(crate) fn try_chronicles_deliver(
+        &self,
+        request: chronicles::DeliverRequest,
+    ) -> Result<Received<chronicles::DeliverOutcome>, StorageError> {
+        let (complete, result) = oneshot::channel();
+        self.submit_identity(IdentityRequest::ChroniclesDeliver(request, complete))?;
         Ok(result)
     }
 
