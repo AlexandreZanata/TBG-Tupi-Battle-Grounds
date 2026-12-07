@@ -41,11 +41,25 @@ pub(in crate::game) struct Departing {
     sounded: bool,
 }
 
+impl Departing {
+    #[cfg(not(target_arch = "wasm32"))]
+    pub(super) fn clock(&self) -> f32 {
+        self.clock
+    }
+}
+
 /// A remote traveller that just appeared beside an arrival pad: condensing out of light.
 #[derive(Component)]
 pub(in crate::game) struct Arriving {
     clock: f32,
     sounded: bool,
+}
+
+impl Arriving {
+    #[cfg(not(target_arch = "wasm32"))]
+    pub(super) fn clock(&self) -> f32 {
+        self.clock
+    }
 }
 
 /// How long the region now viewed has been shown, and where travellers are set down in it.

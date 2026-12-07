@@ -12,6 +12,8 @@
 //! nobody crosses pays for one comparison a frame (performance rule F2).
 
 mod apply;
+#[cfg(not(target_arch = "wasm32"))]
+mod capture;
 pub(crate) mod dissolve;
 mod drive;
 pub(crate) mod machine;
@@ -73,6 +75,8 @@ impl Plugin for TransitPlugin {
             )
                 .chain(),
         );
+        #[cfg(not(target_arch = "wasm32"))]
+        capture::install(app);
     }
 }
 

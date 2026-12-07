@@ -96,7 +96,7 @@ impl Machine {
         self.phase
     }
 
-    #[cfg(test)]
+    #[cfg(any(test, not(target_arch = "wasm32")))]
     pub(crate) fn kind(&self) -> Kind {
         self.kind
     }
