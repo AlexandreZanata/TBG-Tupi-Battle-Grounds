@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "id": "arena_barrier_quarter",
+  "template": "env_arena_kit_v1",
+  "seed": 7046,
+  "shape": {
+    "design": 6
+  },
+  "placeholder": false
+}

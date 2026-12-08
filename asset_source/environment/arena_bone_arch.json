@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "id": "arena_bone_arch",
+  "template": "env_arena_kit_v1",
+  "seed": 7068,
+  "shape": {
+    "design": 28
+  },
+  "placeholder": false
+}
