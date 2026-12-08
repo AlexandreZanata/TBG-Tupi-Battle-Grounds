@@ -115,8 +115,13 @@ pub fn run(options: LauncherOptions) -> AppExit {
                         ..default()
                     }),
                     ..default()
+                })
+                .set(bevy::log::LogPlugin {
+                    custom_layer: crate::client_log::launcher_layer,
+                    ..default()
                 }),
         )
+        .add_plugins(crate::gpu_quirks::Plugin)
         .add_plugins(crate::desktop_update::Plugin { in_game: false })
         .add_plugins(crate::menu_scene::MenuScenePlugin)
         .add_plugins(crate::game::launcher_audio::Plugin(
