@@ -220,6 +220,342 @@
       "min_z_cm": 4350,
       "max_x_cm": 1600,
       "max_z_cm": 4600
+    },
+    {
+      "min_x_cm": -4928,
+      "min_z_cm": -1320,
+      "max_x_cm": -4057,
+      "max_z_cm": -1040
+    },
+    {
+      "min_x_cm": -4362,
+      "min_z_cm": -2220,
+      "max_x_cm": -4012,
+      "max_z_cm": -1320
+    },
+    {
+      "min_x_cm": -4928,
+      "min_z_cm": -3960,
+      "max_x_cm": -4057,
+      "max_z_cm": -3680
+    },
+    {
+      "min_x_cm": -4362,
+      "min_z_cm": -3680,
+      "max_x_cm": -4012,
+      "max_z_cm": -2780
+    },
+    {
+      "min_x_cm": -4807,
+      "min_z_cm": -1765,
+      "max_x_cm": -4367,
+      "max_z_cm": -1325
+    },
+    {
+      "min_x_cm": -5272,
+      "min_z_cm": -2685,
+      "max_x_cm": -4902,
+      "max_z_cm": -2315
+    },
+    {
+      "min_x_cm": -5407,
+      "min_z_cm": -1790,
+      "max_x_cm": -4967,
+      "max_z_cm": -1350
+    },
+    {
+      "min_x_cm": -6007,
+      "min_z_cm": -1790,
+      "max_x_cm": -5567,
+      "max_z_cm": -1350
+    },
+    {
+      "min_x_cm": -6047,
+      "min_z_cm": -2360,
+      "max_x_cm": -5607,
+      "max_z_cm": -1920
+    },
+    {
+      "min_x_cm": -5172,
+      "min_z_cm": -3675,
+      "max_x_cm": -4542,
+      "max_z_cm": -3165
+    },
+    {
+      "min_x_cm": -5947,
+      "min_z_cm": -3670,
+      "max_x_cm": -5427,
+      "max_z_cm": -2790
+    },
+    {
+      "min_x_cm": -6367,
+      "min_z_cm": -2775,
+      "max_x_cm": -6087,
+      "max_z_cm": -2345
+    },
+    {
+      "min_x_cm": -4964,
+      "min_z_cm": 3680,
+      "max_x_cm": -4093,
+      "max_z_cm": 3960
+    },
+    {
+      "min_x_cm": -4398,
+      "min_z_cm": 2780,
+      "max_x_cm": -4048,
+      "max_z_cm": 3680
+    },
+    {
+      "min_x_cm": -4964,
+      "min_z_cm": 1040,
+      "max_x_cm": -4093,
+      "max_z_cm": 1320
+    },
+    {
+      "min_x_cm": -4398,
+      "min_z_cm": 1320,
+      "max_x_cm": -4048,
+      "max_z_cm": 2220
+    },
+    {
+      "min_x_cm": -4843,
+      "min_z_cm": 3235,
+      "max_x_cm": -4403,
+      "max_z_cm": 3675
+    },
+    {
+      "min_x_cm": -5308,
+      "min_z_cm": 2315,
+      "max_x_cm": -4938,
+      "max_z_cm": 2685
+    },
+    {
+      "min_x_cm": -5393,
+      "min_z_cm": 3180,
+      "max_x_cm": -5053,
+      "max_z_cm": 3680
+    },
+    {
+      "min_x_cm": -5993,
+      "min_z_cm": 3180,
+      "max_x_cm": -5653,
+      "max_z_cm": 3680
+    },
+    {
+      "min_x_cm": -6113,
+      "min_z_cm": 2690,
+      "max_x_cm": -5613,
+      "max_z_cm": 3030
+    },
+    {
+      "min_x_cm": -5208,
+      "min_z_cm": 1325,
+      "max_x_cm": -4578,
+      "max_z_cm": 1835
+    },
+    {
+      "min_x_cm": -5983,
+      "min_z_cm": 1330,
+      "max_x_cm": -5463,
+      "max_z_cm": 2210
+    },
+    {
+      "min_x_cm": -6413,
+      "min_z_cm": 2250,
+      "max_x_cm": -6113,
+      "max_z_cm": 2630
+    },
+    {
+      "min_x_cm": 4093,
+      "min_z_cm": -3960,
+      "max_x_cm": 4964,
+      "max_z_cm": -3680
+    },
+    {
+      "min_x_cm": 4048,
+      "min_z_cm": -3680,
+      "max_x_cm": 4398,
+      "max_z_cm": -2780
+    },
+    {
+      "min_x_cm": 4093,
+      "min_z_cm": -1320,
+      "max_x_cm": 4964,
+      "max_z_cm": -1040
+    },
+    {
+      "min_x_cm": 4048,
+      "min_z_cm": -2220,
+      "max_x_cm": 4398,
+      "max_z_cm": -1320
+    },
+    {
+      "min_x_cm": 4403,
+      "min_z_cm": -3675,
+      "max_x_cm": 4843,
+      "max_z_cm": -3235
+    },
+    {
+      "min_x_cm": 4938,
+      "min_z_cm": -2685,
+      "max_x_cm": 5308,
+      "max_z_cm": -2315
+    },
+    {
+      "min_x_cm": 5053,
+      "min_z_cm": -3680,
+      "max_x_cm": 5393,
+      "max_z_cm": -3180
+    },
+    {
+      "min_x_cm": 5653,
+      "min_z_cm": -3680,
+      "max_x_cm": 5993,
+      "max_z_cm": -3180
+    },
+    {
+      "min_x_cm": 5613,
+      "min_z_cm": -3030,
+      "max_x_cm": 6113,
+      "max_z_cm": -2690
+    },
+    {
+      "min_x_cm": 4578,
+      "min_z_cm": -1835,
+      "max_x_cm": 5208,
+      "max_z_cm": -1325
+    },
+    {
+      "min_x_cm": 5463,
+      "min_z_cm": -2210,
+      "max_x_cm": 5983,
+      "max_z_cm": -1330
+    },
+    {
+      "min_x_cm": 6113,
+      "min_z_cm": -2630,
+      "max_x_cm": 6413,
+      "max_z_cm": -2250
+    },
+    {
+      "min_x_cm": 4129,
+      "min_z_cm": 1040,
+      "max_x_cm": 5010,
+      "max_z_cm": 1300
+    },
+    {
+      "min_x_cm": 4084,
+      "min_z_cm": 1320,
+      "max_x_cm": 4434,
+      "max_z_cm": 2220
+    },
+    {
+      "min_x_cm": 4129,
+      "min_z_cm": 3700,
+      "max_x_cm": 5010,
+      "max_z_cm": 3960
+    },
+    {
+      "min_x_cm": 4084,
+      "min_z_cm": 2780,
+      "max_x_cm": 4434,
+      "max_z_cm": 3680
+    },
+    {
+      "min_x_cm": 4439,
+      "min_z_cm": 1325,
+      "max_x_cm": 4879,
+      "max_z_cm": 1765
+    },
+    {
+      "min_x_cm": 4974,
+      "min_z_cm": 2315,
+      "max_x_cm": 5344,
+      "max_z_cm": 2685
+    },
+    {
+      "min_x_cm": 5059,
+      "min_z_cm": 1370,
+      "max_x_cm": 5459,
+      "max_z_cm": 1775
+    },
+    {
+      "min_x_cm": 5659,
+      "min_z_cm": 1370,
+      "max_x_cm": 6059,
+      "max_z_cm": 1775
+    },
+    {
+      "min_x_cm": 5694,
+      "min_z_cm": 1940,
+      "max_x_cm": 6099,
+      "max_z_cm": 2340
+    },
+    {
+      "min_x_cm": 4614,
+      "min_z_cm": 3165,
+      "max_x_cm": 5244,
+      "max_z_cm": 3675
+    },
+    {
+      "min_x_cm": 5499,
+      "min_z_cm": 2790,
+      "max_x_cm": 6019,
+      "max_z_cm": 3670
+    },
+    {
+      "min_x_cm": 6249,
+      "min_z_cm": 2350,
+      "max_x_cm": 6349,
+      "max_z_cm": 2770
+    },
+    {
+      "min_x_cm": -1615,
+      "min_z_cm": 1435,
+      "max_x_cm": -985,
+      "max_z_cm": 1965
+    },
+    {
+      "min_x_cm": 985,
+      "min_z_cm": 1435,
+      "max_x_cm": 1615,
+      "max_z_cm": 1965
+    },
+    {
+      "min_x_cm": -1690,
+      "min_z_cm": -1960,
+      "max_x_cm": -990,
+      "max_z_cm": -1340
+    },
+    {
+      "min_x_cm": 1010,
+      "min_z_cm": -1960,
+      "max_x_cm": 1710,
+      "max_z_cm": -1340
+    },
+    {
+      "min_x_cm": -1380,
+      "min_z_cm": -3220,
+      "max_x_cm": -860,
+      "max_z_cm": -2860
+    },
+    {
+      "min_x_cm": 860,
+      "min_z_cm": 2860,
+      "max_x_cm": 1380,
+      "max_z_cm": 3220
+    },
+    {
+      "min_x_cm": -1665,
+      "min_z_cm": 2985,
+      "max_x_cm": -1135,
+      "max_z_cm": 3615
+    },
+    {
+      "min_x_cm": 890,
+      "min_z_cm": -3760,
+      "max_x_cm": 1590,
+      "max_z_cm": -3140
     }
   ],
   "water": [],
@@ -808,6 +1144,654 @@
       "x_cm": 1475,
       "z_cm": 4475,
       "yaw_deg": -15,
+      "scale_pct": 100
+    },
+    {
+      "id": "bc_ash_claw_w_gate_a",
+      "asset_id": "outlaw_gate",
+      "kind": "gate",
+      "x_cm": -4187,
+      "z_cm": -2050,
+      "yaw_deg": 90,
+      "scale_pct": 100
+    },
+    {
+      "id": "bc_ash_claw_w_gate_b",
+      "asset_id": "outlaw_gate_m",
+      "kind": "gate",
+      "x_cm": -4187,
+      "z_cm": -2950,
+      "yaw_deg": 90,
+      "scale_pct": 100
+    },
+    {
+      "id": "bc_ash_claw_w_wall_l",
+      "asset_id": "outlaw_wall",
+      "kind": "fence",
+      "x_cm": -4187,
+      "z_cm": -1600,
+      "yaw_deg": 90,
+      "scale_pct": 100
+    },
+    {
+      "id": "bc_ash_claw_w_wall_r",
+      "asset_id": "outlaw_wall",
+      "kind": "fence",
+      "x_cm": -4187,
+      "z_cm": -3400,
+      "yaw_deg": 90,
+      "scale_pct": 100
+    },
+    {
+      "id": "bc_ash_claw_w_corner_l",
+      "asset_id": "outlaw_wall_corner",
+      "kind": "fence",
+      "x_cm": -4187,
+      "z_cm": -1170,
+      "yaw_deg": 90,
+      "scale_pct": 100
+    },
+    {
+      "id": "bc_ash_claw_w_corner_r",
+      "asset_id": "outlaw_wall_corner",
+      "kind": "fence",
+      "x_cm": -4187,
+      "z_cm": -3830,
+      "yaw_deg": 90,
+      "scale_pct": 100
+    },
+    {
+      "id": "bc_ash_claw_w_side_l",
+      "asset_id": "outlaw_wall",
+      "kind": "fence",
+      "x_cm": -4623,
+      "z_cm": -1170,
+      "yaw_deg": 0,
+      "scale_pct": 100
+    },
+    {
+      "id": "bc_ash_claw_w_side_r",
+      "asset_id": "outlaw_wall",
+      "kind": "fence",
+      "x_cm": -4623,
+      "z_cm": -3830,
+      "yaw_deg": -180,
+      "scale_pct": 100
+    },
+    {
+      "id": "bc_ash_claw_w_tower",
+      "asset_id": "outlaw_watchtower",
+      "kind": "building",
+      "x_cm": -4587,
+      "z_cm": -1545,
+      "yaw_deg": 90,
+      "scale_pct": 100
+    },
+    {
+      "id": "bc_ash_claw_w_hearth",
+      "asset_id": "outlaw_hearth",
+      "kind": "prop",
+      "x_cm": -5087,
+      "z_cm": -2500,
+      "yaw_deg": 90,
+      "scale_pct": 100
+    },
+    {
+      "id": "bc_ash_claw_w_tent_1",
+      "asset_id": "outlaw_tent_ashclaw",
+      "kind": "building",
+      "x_cm": -5187,
+      "z_cm": -1570,
+      "yaw_deg": -180,
+      "scale_pct": 100
+    },
+    {
+      "id": "bc_ash_claw_w_tent_2",
+      "asset_id": "outlaw_tent_ashclaw",
+      "kind": "building",
+      "x_cm": -5787,
+      "z_cm": -1570,
+      "yaw_deg": -180,
+      "scale_pct": 100
+    },
+    {
+      "id": "bc_ash_claw_w_tent_3",
+      "asset_id": "outlaw_tent_ashclaw",
+      "kind": "building",
+      "x_cm": -5827,
+      "z_cm": -2140,
+      "yaw_deg": 90,
+      "scale_pct": 100
+    },
+    {
+      "id": "bc_ash_claw_w_depot",
+      "asset_id": "outlaw_depot",
+      "kind": "building",
+      "x_cm": -4857,
+      "z_cm": -3460,
+      "yaw_deg": 0,
+      "scale_pct": 100
+    },
+    {
+      "id": "bc_ash_claw_w_stable",
+      "asset_id": "outlaw_stable",
+      "kind": "building",
+      "x_cm": -5687,
+      "z_cm": -3230,
+      "yaw_deg": 90,
+      "scale_pct": 100
+    },
+    {
+      "id": "bc_ash_claw_w_org",
+      "asset_id": "outlaw_shelter",
+      "kind": "building",
+      "x_cm": -6227,
+      "z_cm": -2560,
+      "yaw_deg": 90,
+      "scale_pct": 100
+    },
+    {
+      "id": "bc_iron_fang_w_gate_a",
+      "asset_id": "outlaw_gate",
+      "kind": "gate",
+      "x_cm": -4223,
+      "z_cm": 2950,
+      "yaw_deg": 90,
+      "scale_pct": 100
+    },
+    {
+      "id": "bc_iron_fang_w_gate_b",
+      "asset_id": "outlaw_gate_m",
+      "kind": "gate",
+      "x_cm": -4223,
+      "z_cm": 2050,
+      "yaw_deg": 90,
+      "scale_pct": 100
+    },
+    {
+      "id": "bc_iron_fang_w_wall_l",
+      "asset_id": "outlaw_wall",
+      "kind": "fence",
+      "x_cm": -4223,
+      "z_cm": 3400,
+      "yaw_deg": 90,
+      "scale_pct": 100
+    },
+    {
+      "id": "bc_iron_fang_w_wall_r",
+      "asset_id": "outlaw_wall",
+      "kind": "fence",
+      "x_cm": -4223,
+      "z_cm": 1600,
+      "yaw_deg": 90,
+      "scale_pct": 100
+    },
+    {
+      "id": "bc_iron_fang_w_corner_l",
+      "asset_id": "outlaw_wall_corner",
+      "kind": "fence",
+      "x_cm": -4223,
+      "z_cm": 3830,
+      "yaw_deg": 90,
+      "scale_pct": 100
+    },
+    {
+      "id": "bc_iron_fang_w_corner_r",
+      "asset_id": "outlaw_wall_corner",
+      "kind": "fence",
+      "x_cm": -4223,
+      "z_cm": 1170,
+      "yaw_deg": 90,
+      "scale_pct": 100
+    },
+    {
+      "id": "bc_iron_fang_w_side_l",
+      "asset_id": "outlaw_wall",
+      "kind": "fence",
+      "x_cm": -4659,
+      "z_cm": 3830,
+      "yaw_deg": 0,
+      "scale_pct": 100
+    },
+    {
+      "id": "bc_iron_fang_w_side_r",
+      "asset_id": "outlaw_wall",
+      "kind": "fence",
+      "x_cm": -4659,
+      "z_cm": 1170,
+      "yaw_deg": -180,
+      "scale_pct": 100
+    },
+    {
+      "id": "bc_iron_fang_w_tower",
+      "asset_id": "outlaw_watchtower",
+      "kind": "building",
+      "x_cm": -4623,
+      "z_cm": 3455,
+      "yaw_deg": 90,
+      "scale_pct": 100
+    },
+    {
+      "id": "bc_iron_fang_w_hearth",
+      "asset_id": "outlaw_hearth",
+      "kind": "prop",
+      "x_cm": -5123,
+      "z_cm": 2500,
+      "yaw_deg": 90,
+      "scale_pct": 100
+    },
+    {
+      "id": "bc_iron_fang_w_tent_1",
+      "asset_id": "outlaw_tent_ironfang",
+      "kind": "building",
+      "x_cm": -5223,
+      "z_cm": 3430,
+      "yaw_deg": -180,
+      "scale_pct": 100
+    },
+    {
+      "id": "bc_iron_fang_w_tent_2",
+      "asset_id": "outlaw_tent_ironfang",
+      "kind": "building",
+      "x_cm": -5823,
+      "z_cm": 3430,
+      "yaw_deg": -180,
+      "scale_pct": 100
+    },
+    {
+      "id": "bc_iron_fang_w_tent_3",
+      "asset_id": "outlaw_tent_ironfang",
+      "kind": "building",
+      "x_cm": -5863,
+      "z_cm": 2860,
+      "yaw_deg": 90,
+      "scale_pct": 100
+    },
+    {
+      "id": "bc_iron_fang_w_depot",
+      "asset_id": "outlaw_depot",
+      "kind": "building",
+      "x_cm": -4893,
+      "z_cm": 1540,
+      "yaw_deg": 0,
+      "scale_pct": 100
+    },
+    {
+      "id": "bc_iron_fang_w_stable",
+      "asset_id": "outlaw_stable",
+      "kind": "building",
+      "x_cm": -5723,
+      "z_cm": 1770,
+      "yaw_deg": 90,
+      "scale_pct": 100
+    },
+    {
+      "id": "bc_iron_fang_w_org",
+      "asset_id": "outlaw_forge",
+      "kind": "prop",
+      "x_cm": -6263,
+      "z_cm": 2440,
+      "yaw_deg": 90,
+      "scale_pct": 100
+    },
+    {
+      "id": "bc_iron_fang_e_gate_a",
+      "asset_id": "outlaw_gate",
+      "kind": "gate",
+      "x_cm": 4223,
+      "z_cm": -2950,
+      "yaw_deg": -90,
+      "scale_pct": 100
+    },
+    {
+      "id": "bc_iron_fang_e_gate_b",
+      "asset_id": "outlaw_gate_m",
+      "kind": "gate",
+      "x_cm": 4223,
+      "z_cm": -2050,
+      "yaw_deg": -90,
+      "scale_pct": 100
+    },
+    {
+      "id": "bc_iron_fang_e_wall_l",
+      "asset_id": "outlaw_wall",
+      "kind": "fence",
+      "x_cm": 4223,
+      "z_cm": -3400,
+      "yaw_deg": -90,
+      "scale_pct": 100
+    },
+    {
+      "id": "bc_iron_fang_e_wall_r",
+      "asset_id": "outlaw_wall",
+      "kind": "fence",
+      "x_cm": 4223,
+      "z_cm": -1600,
+      "yaw_deg": -90,
+      "scale_pct": 100
+    },
+    {
+      "id": "bc_iron_fang_e_corner_l",
+      "asset_id": "outlaw_wall_corner",
+      "kind": "fence",
+      "x_cm": 4223,
+      "z_cm": -3830,
+      "yaw_deg": -90,
+      "scale_pct": 100
+    },
+    {
+      "id": "bc_iron_fang_e_corner_r",
+      "asset_id": "outlaw_wall_corner",
+      "kind": "fence",
+      "x_cm": 4223,
+      "z_cm": -1170,
+      "yaw_deg": -90,
+      "scale_pct": 100
+    },
+    {
+      "id": "bc_iron_fang_e_side_l",
+      "asset_id": "outlaw_wall",
+      "kind": "fence",
+      "x_cm": 4659,
+      "z_cm": -3830,
+      "yaw_deg": -180,
+      "scale_pct": 100
+    },
+    {
+      "id": "bc_iron_fang_e_side_r",
+      "asset_id": "outlaw_wall",
+      "kind": "fence",
+      "x_cm": 4659,
+      "z_cm": -1170,
+      "yaw_deg": 0,
+      "scale_pct": 100
+    },
+    {
+      "id": "bc_iron_fang_e_tower",
+      "asset_id": "outlaw_watchtower",
+      "kind": "building",
+      "x_cm": 4623,
+      "z_cm": -3455,
+      "yaw_deg": -90,
+      "scale_pct": 100
+    },
+    {
+      "id": "bc_iron_fang_e_hearth",
+      "asset_id": "outlaw_hearth",
+      "kind": "prop",
+      "x_cm": 5123,
+      "z_cm": -2500,
+      "yaw_deg": -90,
+      "scale_pct": 100
+    },
+    {
+      "id": "bc_iron_fang_e_tent_1",
+      "asset_id": "outlaw_tent_ironfang",
+      "kind": "building",
+      "x_cm": 5223,
+      "z_cm": -3430,
+      "yaw_deg": 0,
+      "scale_pct": 100
+    },
+    {
+      "id": "bc_iron_fang_e_tent_2",
+      "asset_id": "outlaw_tent_ironfang",
+      "kind": "building",
+      "x_cm": 5823,
+      "z_cm": -3430,
+      "yaw_deg": 0,
+      "scale_pct": 100
+    },
+    {
+      "id": "bc_iron_fang_e_tent_3",
+      "asset_id": "outlaw_tent_ironfang",
+      "kind": "building",
+      "x_cm": 5863,
+      "z_cm": -2860,
+      "yaw_deg": -90,
+      "scale_pct": 100
+    },
+    {
+      "id": "bc_iron_fang_e_depot",
+      "asset_id": "outlaw_depot",
+      "kind": "building",
+      "x_cm": 4893,
+      "z_cm": -1540,
+      "yaw_deg": -180,
+      "scale_pct": 100
+    },
+    {
+      "id": "bc_iron_fang_e_stable",
+      "asset_id": "outlaw_stable",
+      "kind": "building",
+      "x_cm": 5723,
+      "z_cm": -1770,
+      "yaw_deg": -90,
+      "scale_pct": 100
+    },
+    {
+      "id": "bc_iron_fang_e_org",
+      "asset_id": "outlaw_forge",
+      "kind": "prop",
+      "x_cm": 6263,
+      "z_cm": -2440,
+      "yaw_deg": -90,
+      "scale_pct": 100
+    },
+    {
+      "id": "bc_frost_crown_e_gate_a",
+      "asset_id": "outlaw_gate",
+      "kind": "gate",
+      "x_cm": 4259,
+      "z_cm": 2050,
+      "yaw_deg": -90,
+      "scale_pct": 100
+    },
+    {
+      "id": "bc_frost_crown_e_gate_b",
+      "asset_id": "outlaw_gate_m",
+      "kind": "gate",
+      "x_cm": 4259,
+      "z_cm": 2950,
+      "yaw_deg": -90,
+      "scale_pct": 100
+    },
+    {
+      "id": "bc_frost_crown_e_wall_l",
+      "asset_id": "outlaw_wall_stone",
+      "kind": "fence",
+      "x_cm": 4259,
+      "z_cm": 1600,
+      "yaw_deg": -90,
+      "scale_pct": 100
+    },
+    {
+      "id": "bc_frost_crown_e_wall_r",
+      "asset_id": "outlaw_wall_stone",
+      "kind": "fence",
+      "x_cm": 4259,
+      "z_cm": 3400,
+      "yaw_deg": -90,
+      "scale_pct": 100
+    },
+    {
+      "id": "bc_frost_crown_e_corner_l",
+      "asset_id": "outlaw_wall_corner",
+      "kind": "fence",
+      "x_cm": 4259,
+      "z_cm": 1170,
+      "yaw_deg": -90,
+      "scale_pct": 100
+    },
+    {
+      "id": "bc_frost_crown_e_corner_r",
+      "asset_id": "outlaw_wall_corner",
+      "kind": "fence",
+      "x_cm": 4259,
+      "z_cm": 3830,
+      "yaw_deg": -90,
+      "scale_pct": 100
+    },
+    {
+      "id": "bc_frost_crown_e_side_l",
+      "asset_id": "outlaw_wall_stone",
+      "kind": "fence",
+      "x_cm": 4695,
+      "z_cm": 1170,
+      "yaw_deg": -180,
+      "scale_pct": 100
+    },
+    {
+      "id": "bc_frost_crown_e_side_r",
+      "asset_id": "outlaw_wall_stone",
+      "kind": "fence",
+      "x_cm": 4695,
+      "z_cm": 3830,
+      "yaw_deg": 0,
+      "scale_pct": 100
+    },
+    {
+      "id": "bc_frost_crown_e_tower",
+      "asset_id": "outlaw_watchtower",
+      "kind": "building",
+      "x_cm": 4659,
+      "z_cm": 1545,
+      "yaw_deg": -90,
+      "scale_pct": 100
+    },
+    {
+      "id": "bc_frost_crown_e_hearth",
+      "asset_id": "outlaw_hearth",
+      "kind": "prop",
+      "x_cm": 5159,
+      "z_cm": 2500,
+      "yaw_deg": -90,
+      "scale_pct": 100
+    },
+    {
+      "id": "bc_frost_crown_e_tent_1",
+      "asset_id": "outlaw_tent_frostcrown",
+      "kind": "building",
+      "x_cm": 5259,
+      "z_cm": 1570,
+      "yaw_deg": 0,
+      "scale_pct": 100
+    },
+    {
+      "id": "bc_frost_crown_e_tent_2",
+      "asset_id": "outlaw_tent_frostcrown",
+      "kind": "building",
+      "x_cm": 5859,
+      "z_cm": 1570,
+      "yaw_deg": 0,
+      "scale_pct": 100
+    },
+    {
+      "id": "bc_frost_crown_e_tent_3",
+      "asset_id": "outlaw_tent_frostcrown",
+      "kind": "building",
+      "x_cm": 5899,
+      "z_cm": 2140,
+      "yaw_deg": -90,
+      "scale_pct": 100
+    },
+    {
+      "id": "bc_frost_crown_e_depot",
+      "asset_id": "outlaw_depot",
+      "kind": "building",
+      "x_cm": 4929,
+      "z_cm": 3460,
+      "yaw_deg": -180,
+      "scale_pct": 100
+    },
+    {
+      "id": "bc_frost_crown_e_stable",
+      "asset_id": "outlaw_stable",
+      "kind": "building",
+      "x_cm": 5759,
+      "z_cm": 3230,
+      "yaw_deg": -90,
+      "scale_pct": 100
+    },
+    {
+      "id": "bc_frost_crown_e_org",
+      "asset_id": "outlaw_barricade_frostcrown",
+      "kind": "fence",
+      "x_cm": 6299,
+      "z_cm": 2560,
+      "yaw_deg": -90,
+      "scale_pct": 100
+    },
+    {
+      "id": "bc_street_house_nw",
+      "asset_id": "outlaw_ruined_house",
+      "kind": "building",
+      "x_cm": -1300,
+      "z_cm": 1700,
+      "yaw_deg": 0,
+      "scale_pct": 100
+    },
+    {
+      "id": "bc_street_house_ne",
+      "asset_id": "outlaw_ruined_house",
+      "kind": "building",
+      "x_cm": 1300,
+      "z_cm": 1700,
+      "yaw_deg": 0,
+      "scale_pct": 100
+    },
+    {
+      "id": "bc_street_ruins_sw",
+      "asset_id": "outlaw_ruins",
+      "kind": "prop",
+      "x_cm": -1350,
+      "z_cm": -1700,
+      "yaw_deg": 180,
+      "scale_pct": 100
+    },
+    {
+      "id": "bc_street_ruins_se",
+      "asset_id": "outlaw_ruins",
+      "kind": "prop",
+      "x_cm": 1350,
+      "z_cm": -1700,
+      "yaw_deg": 180,
+      "scale_pct": 100
+    },
+    {
+      "id": "bc_street_cart_w",
+      "asset_id": "outlaw_cart",
+      "kind": "prop",
+      "x_cm": -1200,
+      "z_cm": -3000,
+      "yaw_deg": 0,
+      "scale_pct": 100
+    },
+    {
+      "id": "bc_street_cart_e",
+      "asset_id": "outlaw_cart",
+      "kind": "prop",
+      "x_cm": 1200,
+      "z_cm": 3000,
+      "yaw_deg": 180,
+      "scale_pct": 100
+    },
+    {
+      "id": "bc_street_house_n",
+      "asset_id": "outlaw_ruined_house",
+      "kind": "building",
+      "x_cm": -1400,
+      "z_cm": 3300,
+      "yaw_deg": 90,
+      "scale_pct": 100
+    },
+    {
+      "id": "bc_street_ruins_s",
+      "asset_id": "outlaw_ruins",
+      "kind": "prop",
+      "x_cm": 1250,
+      "z_cm": -3400,
+      "yaw_deg": 0,
       "scale_pct": 100
     }
   ]

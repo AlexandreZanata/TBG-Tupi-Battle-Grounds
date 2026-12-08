@@ -320,11 +320,30 @@ def residents():
     return services
 
 
+def forecourt_sizes():
+    """Kit footprints (width along local x, depth along local z) by asset, when Stream A's
+    helper is present; FORECOURT keeps region-frame fallbacks for the provisional build."""
+    try:
+        import arena_kit_layout  # noqa: PLC0415
+    except ImportError:
+        return {}
+    return {asset: (w, d) for asset, w, d in arena_kit_layout.forecourt_pieces()}
+
+
+def rotated_extent(w, d, yaw):
+    """Axis-aligned extent of a w x d rectangle turned by `yaw` degrees."""
+    c, s = abs(math.cos(math.radians(yaw))), abs(math.sin(math.radians(yaw)))
+    return math.ceil(w * c + d * s), math.ceil(w * s + d * c)
+
+
 def build_arena_region():
     kit, source = coliseum()
     obstacles = list(kit["obstacles"])
     structures = list(kit["structures"])
+    sizes = forecourt_sizes()
     for sid, asset, kind, x, z, yaw, w, d in FORECOURT:
+        if asset in sizes:
+            w, d = rotated_extent(*sizes[asset], yaw)
         footprint = box(x, z, w, d)
         obstacles.append(footprint)
         structures.append(struct(sid, asset, kind, x, z, yaw, footprint=footprint if kind == "building" else None))
