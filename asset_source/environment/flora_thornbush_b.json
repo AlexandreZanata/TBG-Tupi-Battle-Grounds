@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "id": "flora_thornbush_b",
+  "template": "flora_thornbush_v1",
+  "seed": 8402,
+  "placeholder": false,
+  "shape": {
+    "height_m": 1.7,
+    "width_scale": 1.0,
+    "density": 0.8,
+    "curvature": 0.5,
+    "leaf_age": 0.45,
+    "tint_r": 1.0,
+    "tint_g": 1.0,
+    "tint_b": 1.0,
+    "dry": 0.8,
+    "snow": 0.0,
+    "char": 0.8
+  }
+}

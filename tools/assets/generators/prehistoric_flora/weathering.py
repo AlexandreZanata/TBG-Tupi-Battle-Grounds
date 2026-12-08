@@ -121,6 +121,7 @@ def pillow(mesh, points, widths, thicks, tile, bends, sides=8, flutter=0.0, sag=
     u0, v0, u1, v1 = tile.box if hasattr(tile, "box") else tile
     jit = mesh.jitter()
     rings = []
+    normals = {}
     for i, p in enumerate(pts):
         a, b = pts[max(i - 1, 0)], pts[min(i + 1, count - 1)]
         t = (b - a)
@@ -135,7 +136,10 @@ def pillow(mesh, points, widths, thicks, tile, bends, sides=8, flutter=0.0, sag=
             ang = tau * k / sides
             lift = sin(ang)
             lift = lift if lift > 0.0 else lift * sag
-            ring.append(mesh.vert(p + side * cos(ang) * widths[i] + up * lift * thicks[i] + jit))
+            vertex = mesh.vert(p + side * cos(ang) * widths[i] + up * lift * thicks[i] + jit)
+            normal = side * cos(ang) / max(widths[i], 1e-4) + up * sin(ang) / max(thicks[i] * (1 if lift > 0 else sag), 1e-4)
+            normals[vertex] = normal.normalized()
+            ring.append(vertex)
         rings.append(ring)
 
     def uv(i, k):
@@ -145,18 +149,20 @@ def pillow(mesh, points, widths, thicks, tile, bends, sides=8, flutter=0.0, sag=
         wa, wb = (bends[i], flutter), (bends[i + 1], flutter)
         for k in range(sides):
             kn = (k + 1) % sides
-            mesh.tri((rings[i][k], rings[i + 1][k], rings[i + 1][kn]), (uv(i, k), uv(i + 1, k), uv(i + 1, k + 1)),
-                     (wa, wb, wb))
-            mesh.tri((rings[i][k], rings[i + 1][kn], rings[i][kn]), (uv(i, k), uv(i + 1, k + 1), uv(i, k + 1)),
-                     (wa, wb, wa))
+            tri = (rings[i][k], rings[i + 1][k], rings[i + 1][kn])
+            mesh.tri(tri, (uv(i, k), uv(i + 1, k), uv(i + 1, k + 1)), (wa, wb, wb), [normals[v] for v in tri])
+            tri = (rings[i][k], rings[i + 1][kn], rings[i][kn])
+            mesh.tri(tri, (uv(i, k), uv(i + 1, k + 1), uv(i, k + 1)), (wa, wb, wa), [normals[v] for v in tri])
     centre = ((u0 + u1) * 0.5, (v0 + v1) * 0.5)
     for end, outward in ((0, (pts[0] - pts[1]).normalized()), (count - 1, (pts[-1] - pts[-2]).normalized())):
         tip = mesh.vert(pts[end] + outward * widths[end] * 0.6 + UP * thicks[end] * 0.2 + jit)
+        normals[tip] = (outward + UP * 0.3).normalized()
         wind = (bends[end], flutter)
         for k in range(sides):
             kn = (k + 1) % sides
             tri = (rings[end][k], rings[end][kn], tip) if end == 0 else (rings[end][kn], rings[end][k], tip)
-            mesh.tri(tri, (uv(end, k), uv(end, k + 1), centre), (wind, wind, wind))
+            uvs = (uv(end, k), uv(end, k + 1), centre) if end == 0 else (uv(end, k + 1), uv(end, k), centre)
+            mesh.tri(tri, uvs, (wind, wind, wind), [(normals[v] + outward * 0.6).normalized() for v in tri])
 
 
 def dome(mesh, centre, radius, height, tile, bend=0.0, sides=9, rings=3, squash=(1.0, 1.0), sink=0.04, wobble=0.12,
@@ -180,6 +186,13 @@ def dome(mesh, centre, radius, height, tile, bend=0.0, sides=9, rings=3, squash=
     top = mesh.vert(c + Vector((0.0, 0.0, height)) + jit)
     bottom = mesh.vert(c + Vector((0.0, 0.0, -sink * 1.5)) + jit)
 
+    span = Vector((radius * squash[0], radius * squash[1], max(height, 1e-4)))
+
+    def normal(vertex):
+        rel = vertex.co - c
+        n = Vector((rel.x / span.x ** 2, rel.y / span.y ** 2, max(rel.z, 0.0) / span.z ** 2))
+        return n.normalized() if n.length > 1e-9 else UP.copy()
+
     def uv(ang, f):
         r = 0.46 * (1.0 - f)
         return ((u0 + u1) * 0.5 + (u1 - u0) * r * cos(ang), (v0 + v1) * 0.5 + (v1 - v0) * r * sin(ang))
@@ -191,11 +204,14 @@ def dome(mesh, centre, radius, height, tile, bend=0.0, sides=9, rings=3, squash=
             kn = (k + 1) % sides
             a0, a1 = tau * k / sides, tau * (k + 1) / sides
             if j == rings - 1:
-                mesh.tri((loops[j][k], loops[j][kn], top), (uv(a0, f0), uv(a1, f0), uv(0.0, 1.0)), (wind,) * 3)
+                tri = (loops[j][k], loops[j][kn], top)
+                mesh.tri(tri, (uv(a0, f0), uv(a1, f0), uv(0.0, 1.0)), (wind,) * 3, [normal(v) for v in tri])
                 continue
-            mesh.tri((loops[j][k], loops[j][kn], loops[j + 1][kn]), (uv(a0, f0), uv(a1, f0), uv(a1, f1)), (wind,) * 3)
-            mesh.tri((loops[j][k], loops[j + 1][kn], loops[j + 1][k]), (uv(a0, f0), uv(a1, f1), uv(a0, f1)), (wind,) * 3)
+            tri = (loops[j][k], loops[j][kn], loops[j + 1][kn])
+            mesh.tri(tri, (uv(a0, f0), uv(a1, f0), uv(a1, f1)), (wind,) * 3, [normal(v) for v in tri])
+            tri = (loops[j][k], loops[j + 1][kn], loops[j + 1][k])
+            mesh.tri(tri, (uv(a0, f0), uv(a1, f1), uv(a0, f1)), (wind,) * 3, [normal(v) for v in tri])
     for k in range(sides):
         kn = (k + 1) % sides
         mesh.tri((loops[0][kn], loops[0][k], bottom), (uv(tau * (k + 1) / sides, 0.0), uv(tau * k / sides, 0.0),
-                                                       uv(0.0, 1.0)), (wind,) * 3)
+                                                       uv(0.0, 1.0)), (wind,) * 3, [-UP, -UP, -UP])

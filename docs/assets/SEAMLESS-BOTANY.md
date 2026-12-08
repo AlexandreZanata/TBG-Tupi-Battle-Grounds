@@ -26,18 +26,24 @@ placement table needs. All numbers are proposed until measured in the world (C02
 | Asset | Biomes | Micro-habitat | Height at scale 1 | Footprint radius | Min spacing | Materials (alpha, `tbg_parts`, `tbg_wind`) | Triangles per LOD | Bytes | Layer |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `flora_tussock_a` | Sand Desert, Bandit City, Highlands (dry slopes) | dune lee, gravel flats, canyon floor, roadside verges | 0.64 m (scale 0.8–1.3) | 0.60 m | 0.9 m | mask `foliage` wind `grass` | 720/272 | 0.6 MiB | near |
+| `flora_snag_a` | Sand Desert, Bandit City, Highlands | dry washes, canyon floor, eroded banks, oasis margins (dead), roadside | 6.34 m (scale 0.7–1.4) | 2.58 m | 4.5 m | mask `twigs` wind `rigid`; opaque `roots,main_trunk,structural_branches` wind `rigid` trunk 0.191/2.2 m | 3824/1584/528 | 3.1 MiB | near+mid |
+| `flora_ephedra_a` | Sand Desert, Bandit City | gravel flats, dune lee, canyon floor, rocky slopes | 1.14 m (scale 0.7–1.4) | 0.76 m | 1.6 m | mask `twigs,foliage` wind `shrub`; opaque `roots,main_trunk,structural_branches` wind `shrub` | 3408/1936/536 | 1.3 MiB | near |
 
 ### Frozen Desert
 
 | Asset | Biomes | Micro-habitat | Height at scale 1 | Footprint radius | Min spacing | Materials (alpha, `tbg_parts`, `tbg_wind`) | Triangles per LOD | Bytes | Layer |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `flora_tussock_b` | Frozen Desert | tundra flats, snow-slope margins, frozen lake shores | 0.53 m (scale 0.8–1.3) | 0.49 m | 0.9 m | mask `foliage` wind `grass` | 844/324 | 0.7 MiB | near |
+| `flora_frostheath_a` | Frozen Desert | tundra flats, wind-scoured snow slopes, rock lee, frozen lake shores | 0.47 m (scale 0.8–1.5) | 0.65 m | 1.4 m | mask `twigs,foliage` wind `shrub`; opaque `roots,main_trunk,structural_branches` wind `shrub` | 4744/2508 | 1.3 MiB | near |
 
 ### Scorched Lands and Bandit City
 
 | Asset | Biomes | Micro-habitat | Height at scale 1 | Footprint radius | Min spacing | Materials (alpha, `tbg_parts`, `tbg_wind`) | Triangles per LOD | Bytes | Layer |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `flora_tussock_c` | Scorched Lands, Bandit City | burnt clearings, ash flats, path verges | 0.61 m (scale 0.8–1.3) | 0.45 m | 0.9 m | mask `foliage` wind `grass` | 704/280 | 0.6 MiB | near |
+| `flora_snag_b` | Scorched Lands | burnt clearings, ash flats, lava-field edges, dead-forest stands | 7.98 m (scale 0.7–1.4) | 4.32 m | 4.5 m | mask `twigs` wind `rigid`; opaque `roots,main_trunk,structural_branches` wind `rigid` trunk 0.273/3.0 m | 3096/1302/516 | 3.0 MiB | near+mid |
+| `flora_thornbush_a` | Bandit City, Sand Desert margins, Highlands (dry) | arid hills, dry woods understorey, wash banks, fortification approaches | 2.27 m (scale 0.7–1.3) | 2.47 m | 3.5 m | mask `twigs,foliage` wind `shrub`; opaque `roots,main_trunk,structural_branches` wind `shrub` trunk 0.0/0.0 m | 4052/2346/696 | 1.7 MiB | near |
+| `flora_thornbush_b` | Scorched Lands, Bandit City (burnt edges) | burnt clearings, ash slopes, rocky ground | 1.91 m (scale 0.7–1.3) | 2.00 m | 3.0 m | mask `twigs,foliage` wind `shrub`; opaque `roots,main_trunk,structural_branches` wind `shrub` | 5296/2976/848 | 2.2 MiB | near |
 
 ## Integration notes
 

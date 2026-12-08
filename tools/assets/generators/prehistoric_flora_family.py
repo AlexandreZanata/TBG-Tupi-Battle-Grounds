@@ -18,11 +18,15 @@ HEIGHTS = {
     "archaefructus": (0.3, 0.9, 0.55),
     # Seamless Frontier stage 2: biome flora for the desert, frozen, scorched and forest edges.
     "tussock": (0.25, 1.1, 0.6),
+    "snag": (3.0, 9.0, 6.0),
+    "ephedra": (0.5, 1.6, 1.0),
+    "thornbush": (1.0, 3.0, 2.0),
+    "frostheath": (0.2, 0.7, 0.4),
 }
 FAMILIES = tuple(HEIGHTS)
 # Seamless Frontier families also take climate weathering amounts (0 = temperate forest).
 WEATHERING = {"dry": (0.0, 1.0, 0.0), "snow": (0.0, 1.0, 0.0), "char": (0.0, 1.0, 0.0)}
-WEATHERED = ("tussock",)
+WEATHERED = ("tussock", "snag", "ephedra", "thornbush", "frostheath")
 
 
 def template_name(family):

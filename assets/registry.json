@@ -3618,6 +3618,40 @@
       "type": "environment",
       "visual_review": "pending"
     },
+    "flora_ephedra_a": {
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 882988,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_ephedra_a/lod0.glb",
+          "sha256": "bb2433f40c92b2fd5468ff805fa277f82a7e78903119ca0310e71447f48c466e",
+          "triangles": 3408
+        },
+        "lod1": {
+          "bytes": 382832,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_ephedra_a/lod1.glb",
+          "sha256": "9038248cc37f0be758d8ea6531abb65e9505139ba47ee1f3e6f718cbf6c200a5",
+          "triangles": 1936
+        },
+        "lod2": {
+          "bytes": 129640,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_ephedra_a/lod2.glb",
+          "sha256": "48a89f2c40b20f96fcfcffafd6988f2c90a9e940f51fdef3fcbec9e197cb3d2e",
+          "triangles": 536
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "environment/flora_ephedra_a/provenance.json",
+        "sha256": "45962c9ff9cd148618683c46a825e25e326acc45e4bc2bbf81d209e94abed291"
+      },
+      "type": "environment",
+      "visual_review": "pending"
+    },
     "flora_equisetites_a": {
       "definitions": [],
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
@@ -3716,6 +3750,33 @@
       "provenance": {
         "path": "environment/flora_equisetites_c/provenance.json",
         "sha256": "c9a50f7c3fec0b1dd9c5069d7a0eb00d767cefdfdeec87913bcec6e1337e3729"
+      },
+      "type": "environment",
+      "visual_review": "pending"
+    },
+    "flora_frostheath_a": {
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 946840,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_frostheath_a/lod0.glb",
+          "sha256": "483ffbf2e94fff6c2b1f64feb404fdf909bb94c57df5d52c9b9b3d124b6e7ee5",
+          "triangles": 4744
+        },
+        "lod1": {
+          "bytes": 402316,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_frostheath_a/lod1.glb",
+          "sha256": "0621c8d935c2267d6d40a876b4d2f1137eb0dcbcc4250b92862f1540c5342245",
+          "triangles": 2508
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "environment/flora_frostheath_a/provenance.json",
+        "sha256": "27e2b8cb78bb0a655001d30017694ca71a4b42bc764e70df3e940c70afbf2023"
       },
       "type": "environment",
       "visual_review": "pending"
@@ -4005,6 +4066,74 @@
       "type": "environment",
       "visual_review": "pending"
     },
+    "flora_snag_a": {
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 2160872,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_snag_a/lod0.glb",
+          "sha256": "3f6fef12e9eaf668db7f5ca6e8e12b1c4f226c88e0afc385b7cf2daf86b814e9",
+          "triangles": 3824
+        },
+        "lod1": {
+          "bytes": 819468,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_snag_a/lod1.glb",
+          "sha256": "4d1e2c4fea3438fd370b1c216527745e6b4889eac47391c43f6512aac86ae437",
+          "triangles": 1584
+        },
+        "lod2": {
+          "bytes": 289548,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_snag_a/lod2.glb",
+          "sha256": "d4bee6a6388c161b6db54096eb0ac6d9d2b9f1fe10488ab091671a492b851327",
+          "triangles": 528
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "environment/flora_snag_a/provenance.json",
+        "sha256": "5cba3b0c8fa9f7ed83fdb3198412822244ffdbbb9e516640f65f65385f087400"
+      },
+      "type": "environment",
+      "visual_review": "pending"
+    },
+    "flora_snag_b": {
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 2056252,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_snag_b/lod0.glb",
+          "sha256": "4c8a680bd1969d2c2d8df210ed22a38dacd7260ddfeab2d8a5b8113e62373333",
+          "triangles": 3096
+        },
+        "lod1": {
+          "bytes": 792084,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_snag_b/lod1.glb",
+          "sha256": "eeebc466e39f8f05583b0469f20f56448833b412e4e955a885374691963c0742",
+          "triangles": 1302
+        },
+        "lod2": {
+          "bytes": 292224,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_snag_b/lod2.glb",
+          "sha256": "911b3e502a694428f239f81dfcaec8bc425dad33e0dacd34370b75fa0b51cd13",
+          "triangles": 516
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "environment/flora_snag_b/provenance.json",
+        "sha256": "b63cc1eb9a180bfba942d9f3ba34889751f49a64e485473db4bd4a71ea16579a"
+      },
+      "type": "environment",
+      "visual_review": "pending"
+    },
     "flora_tempskya_a": {
       "definitions": [],
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
@@ -4107,6 +4236,74 @@
       "type": "environment",
       "visual_review": "pending"
     },
+    "flora_thornbush_a": {
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 1174876,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_thornbush_a/lod0.glb",
+          "sha256": "ef453f50408d7ec6067ba8b6fa06150e3e7c4c2d5d49a04ac7ddae8b517d5fde",
+          "triangles": 4052
+        },
+        "lod1": {
+          "bytes": 489964,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_thornbush_a/lod1.glb",
+          "sha256": "93ec6e3d0d4153e7abdff50a18d52a6e77bd41a772940e2550f50a68af2c31b7",
+          "triangles": 2346
+        },
+        "lod2": {
+          "bytes": 164276,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_thornbush_a/lod2.glb",
+          "sha256": "88655db88f49ae0e959b12b1a13d1ad2668a0ea9f1cc7668c878865a39d979ff",
+          "triangles": 696
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "environment/flora_thornbush_a/provenance.json",
+        "sha256": "7927b0c522861eb301d4381d027a03606d21f3e42e8907bfed07c76c6b54b410"
+      },
+      "type": "environment",
+      "visual_review": "pending"
+    },
+    "flora_thornbush_b": {
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 1470864,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_thornbush_b/lod0.glb",
+          "sha256": "366473701c534d293192185b736e6dd1a1bc283e13167f477bcdbe1771c510f1",
+          "triangles": 5296
+        },
+        "lod1": {
+          "bytes": 613824,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_thornbush_b/lod1.glb",
+          "sha256": "1639476a815b56b0ea37d25690df6ab40675481c2f937dfa51f9bd37fb34c5b0",
+          "triangles": 2976
+        },
+        "lod2": {
+          "bytes": 204760,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_thornbush_b/lod2.glb",
+          "sha256": "adb8f4ec479d8bb90f712044bc46ae488038a27a6e2af9d1b45ede77d360a485",
+          "triangles": 848
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "environment/flora_thornbush_b/provenance.json",
+        "sha256": "bfe18b963393fa86d35bcdce3355c45fe25068e6185e528611eaeff53fc2adf1"
+      },
+      "type": "environment",
+      "visual_review": "pending"
+    },
     "flora_tussock_a": {
       "definitions": [],
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
@@ -4142,21 +4339,21 @@
           "bytes": 539660,
           "media_type": "model/gltf-binary",
           "path": "environment/flora_tussock_b/lod0.glb",
-          "sha256": "e02077708aeb94db3c6ca3f069b67a7f4f5dbc2b9b4c07ee31edfd1cf2aa38c3",
+          "sha256": "d6eeeaf22d27e73c163c5bf3b0161f99ae92c014111c1b3f67eb8b644d475f3b",
           "triangles": 844
         },
         "lod1": {
           "bytes": 194988,
           "media_type": "model/gltf-binary",
           "path": "environment/flora_tussock_b/lod1.glb",
-          "sha256": "1c6cb30987d02e8c61bb25f7d92c122d42d7d694e5b3e43903239d1a48057af1",
+          "sha256": "ee2ac5b5be8da852d9f5a12b20f99d498ca6269fdae0493686a08e1f7c202c27",
           "triangles": 324
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "environment/flora_tussock_b/provenance.json",
-        "sha256": "0091e2ff7ea23d0f517fb6b398b364e7301c965a60c1350dae794e9099ec784b"
+        "sha256": "d6afbcbc55623f526d6417ea3857a0ed034ffa6e766cc2e9b325d7807c6a06ce"
       },
       "type": "environment",
       "visual_review": "pending"
@@ -9174,6 +9371,6 @@
     }
   },
   "retired": [],
-  "revision": 889,
+  "revision": 907,
   "schema_version": 1
 }
