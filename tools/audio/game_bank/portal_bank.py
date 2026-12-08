@@ -1,6 +1,8 @@
-"""Stage, verify and install the ADR-0061 ancestral gateway cue family.
+"""Stage, verify and install appended procedural cue families.
 
-The family is a set of new cues appended to the schema-2 manifest. A build renders every cue
+Two families use this framework: the ADR-0061 ancestral gateway cues (``portal``) and the
+far-biome ambient fauna voices (``fauna``). A family is a set of new cues appended to the
+schema-2 manifest. A build renders every cue
 into `<out>/<family>/` with its receipt and manifest row; verification re-reads the staged
 files and checks that every other shipped cue still matches its manifest hash; installation
 replaces only the rows, receipts and files of the family.
@@ -19,7 +21,7 @@ from factory import catalog
 from factory.paths import ASSETS, RATE, REGISTRY, SOURCES, TOOLS
 from processing import dsp, encode
 from procedural import quality, specs, store
-from . import ancestral_portal, catalogue, loop_synth, rendering
+from . import ambient_fauna, ancestral_portal, catalogue, loop_synth, rendering
 
 VERSION = 1
 MUTABLE = catalogue.MUTABLE
@@ -52,12 +54,14 @@ class Family:
 
 
 PORTAL = Family("portal", "ancestral-portal", "sfx/portal/", ("game_bank/ancestral_portal.py",))
-FAMILIES = {family.name: family for family in (PORTAL,)}
+FAUNA = Family("fauna", "ambient-fauna", "sfx/fauna/", ("game_bank/ambient_fauna.py",))
+FAMILIES = {family.name: family for family in (PORTAL, FAUNA)}
 
 
-def _row(family: Family, identifier: str, seconds: float, channels: int, **routing) -> dict:
+def _row(family: Family, identifier: str, seconds: float, channels: int, stem: str = "",
+         **routing) -> dict:
     """A manifest row in the field order of the existing rows of the same category."""
-    row = {"id": identifier, "path": f"{family.prefix}{identifier}.ogg",
+    row = {"id": identifier, "path": f"{family.prefix}{stem or identifier}.ogg",
            "category": routing.pop("category")}
     if "class" in routing:
         row["class"] = routing.pop("class")
@@ -69,6 +73,13 @@ def _row(family: Family, identifier: str, seconds: float, channels: int, **routi
 
 
 def cues(family: Family) -> list[Cue]:
+    if family is FAUNA:
+        # Ambient fauna follow the legacy `sfx_<stem>` ids of the forest ambient cues.
+        return [Cue(_row(family, f"sfx_{stem}", seconds, 1, stem, category="sfx",
+                         **{"class": "creature"}, entity_key=entity, event=event, region_key="",
+                         max_distance_m=distance, priority=priority),
+                    synth, False, lufs, quality.PEAK_LIMIT)
+                for stem, entity, event, synth, seconds, lufs, distance, priority in ambient_fauna.CUES]
     return [Cue(_row(family, identifier, seconds, 1, category="sfx", **{"class": "creature"},
                      entity_key="ancestral-portal", event=event, region_key=region,
                      max_distance_m=distance, priority=priority),
@@ -243,7 +254,7 @@ def install(family: Family, out: Path) -> tuple[int, int]:
             (ASSETS / row["path"]).unlink(missing_ok=True)
     for row in rows:
         shutil.copyfile(root / "audio" / row["path"], ASSETS / row["path"])
-    with TemporaryDirectory(prefix=".portal-install-", dir=REGISTRY.parent) as temporary:
+    with TemporaryDirectory(prefix=f".{family.name}-install-", dir=REGISTRY.parent) as temporary:
         next_manifest, next_registry = Path(temporary) / "manifest.json", Path(temporary) / "registry.json"
         catalogue.write(next_manifest, manifest)
         catalogue.write(next_registry, registry)
