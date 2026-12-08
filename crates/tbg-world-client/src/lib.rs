@@ -4,11 +4,14 @@ pub mod appearance;
 pub mod asset_lab;
 pub mod assets;
 #[cfg(not(target_arch = "wasm32"))]
+pub mod client_log;
+#[cfg(not(target_arch = "wasm32"))]
 pub(crate) mod desktop_update;
 pub(crate) mod diagnostics;
 pub mod display;
 pub(crate) mod frontier_ui;
 pub mod game;
+pub mod gpu_quirks;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod io_pool;
 #[cfg(not(target_arch = "wasm32"))]
