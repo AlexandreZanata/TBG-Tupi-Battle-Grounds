@@ -40,8 +40,16 @@ fn rect_distance(area: Rect, at: Vec2) -> f32 {
 /// A place the floor keeps level at the base height.
 #[derive(Clone, Copy, Debug)]
 pub(in crate::game) enum Flat {
-    Disc { center: Vec2, radius: f32 },
+    Disc {
+        center: Vec2,
+        radius: f32,
+    },
     Area(Rect),
+    /// An axis-aligned ellipse (an arena's coliseum, ADR-0070).
+    Ellipse {
+        center: Vec2,
+        radii: Vec2,
+    },
 }
 
 impl Flat {
@@ -49,6 +57,12 @@ impl Flat {
         match *self {
             Self::Disc { center, radius } => (at.distance(center) - radius).max(0.0),
             Self::Area(area) => rect_distance(area, at),
+            Self::Ellipse { center, radii } => {
+                // Along the ray from the centre: exact on the axes, close elsewhere.
+                let offset = at - center;
+                let reach = (offset / radii.max(Vec2::splat(0.01))).length();
+                (offset.length() * (1.0 - 1.0 / reach.max(1.0))).max(0.0)
+            }
         }
     }
 }
@@ -113,11 +127,12 @@ impl Relief {
         let mut floor = Lattice::covering(site.bounds, |at| {
             let here = level(at);
             match segments.nearest(at, PATH_LEVEL_M + PATH_BLEND_M) {
-                // A flattened feature wins over the path that passes it.
+                // A flattened feature wins over the path that passes it; on a feature's
+                // bank the tread still levels, so it stays level across beside a camp.
                 Some((distance, point)) => {
                     let across =
                         1.0 - smoothstep(PATH_LEVEL_M, PATH_LEVEL_M + PATH_BLEND_M, distance);
-                    here + (level(point) - here) * across * (1.0 - shape.hold(at))
+                    here + (level(point) - here) * across * (1.0 - shape.hold(at).powi(2))
                 }
                 None => here,
             }

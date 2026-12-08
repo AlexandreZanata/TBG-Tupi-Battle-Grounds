@@ -1,5 +1,6 @@
 //! Deterministic region dressing, settlement props, and geometry queries façade (`ADR-0024`, `ADR-0029`).
 
+mod arena_floor;
 mod biome_cover;
 mod border;
 mod flora;
@@ -28,6 +29,7 @@ use geometry::{meters, paths};
 use shores::shores;
 use terrain_features::{obstacles, structures};
 
+pub(in crate::game) use arena_floor::ArenaFloor;
 pub(in crate::game) use geometry::{
     pond_rim_offset, pond_signed_distance, rect, rect_distance, smoothstep,
 };
@@ -53,6 +55,8 @@ pub(super) struct Layout {
     /// Themed plant communities (ENV10), read by ambient wildlife and spot ambience.
     pub micro: Vec<MicroHabitat>,
     pub plaza: Option<(Vec2, f32)>,
+    /// An arena region's coliseum floor: packed sand and a plant-free footprint (ADR-0070).
+    pub arena: Option<ArenaFloor>,
     pub pads: Vec<Rect>,
 }
 
@@ -134,13 +138,16 @@ pub(super) fn build(region: &RegionDefinition, catalog: &Catalog) -> Layout {
         });
     let routes = paths(region, catalog);
     let pads = geometry::pads(region);
+    let arena = ArenaFloor::of(region);
+    let mut flats = relief::flats(region, &water, plaza, &expansion_plots);
+    flats.extend(arena.as_ref().map(ArenaFloor::flat));
     let relief = crate::game::landscape::Relief::build(&crate::game::landscape::Site {
         key: region.key(),
         bounds,
         relief: landscape.relief,
         skirt: landscape.skirt,
         paths: &routes,
-        flats: relief::flats(region, &water, plaza, &expansion_plots),
+        flats,
         passages: &pads,
     });
     let mut builder = Builder {
@@ -164,6 +171,7 @@ pub(super) fn build(region: &RegionDefinition, catalog: &Catalog) -> Layout {
             ),
             micro: Vec::new(),
             plaza,
+            arena,
             pads,
         },
         random: Random(SimulationRng::new(seed)),
@@ -173,6 +181,8 @@ pub(super) fn build(region: &RegionDefinition, catalog: &Catalog) -> Layout {
     };
     structures(&mut builder);
     ranch::plaques(&mut builder);
+    // Everything placed from here on is natural ground dressing.
+    let built = builder.layout.placements.len();
     habitats::landmarks(&mut builder);
     obstacles(&mut builder);
     shores(&mut builder);
@@ -182,5 +192,6 @@ pub(super) fn build(region: &RegionDefinition, catalog: &Catalog) -> Layout {
         rims::dress(&mut builder);
         microhabitats::dress(&mut builder);
     }
+    arena_floor::clear(&mut builder.layout, built);
     builder.layout
 }

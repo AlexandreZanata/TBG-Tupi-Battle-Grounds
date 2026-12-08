@@ -138,14 +138,25 @@ fn splat(layout: &Layout, at: Vec2, biome: (f32, f32, f32), contact: f32) -> [f3
         .max(patch)
         .max(plaza * 0.35)
         .max(den * 0.84);
-    let path = path.max(plaza * 0.88).max(roost * 0.82);
-    let grass = (1.0_f32 - soil.max(path).max(wet)).max(0.0) + 0.05;
+    // An arena's packed sand: pure path ground, worn only faintly along the duel lanes.
+    let (sand, wear) = layout
+        .arena
+        .as_ref()
+        .map_or((0.0, route_distance), |arena| {
+            (
+                arena.sand(at, ragged),
+                route_distance.min(arena.lane_wear(at)),
+            )
+        });
+    let (soil, wet) = (soil * (1.0 - sand), wet * (1.0 - sand));
+    let path = path.max(plaza * 0.88).max(roost * 0.82).max(sand);
+    let grass = ((1.0_f32 - soil.max(path).max(wet)).max(0.0) + 0.05) * (1.0 - sand);
     let total = grass + soil + path + wet;
     [
         grass / total,
         soil / total,
         path / total,
-        (route_distance / 3.0).min(1.0),
+        (wear / 3.0).min(1.0),
     ]
 }
 
@@ -248,6 +259,15 @@ fn paint(layout: &Layout, palette: &Palette, at: Vec2) -> [f32; 4] {
     if let Some((center, radius)) = layout.plaza {
         let trampled = ease((radius - at.distance(center) - ragged) / 2.0) * 0.9;
         color = color.lerp(palette.packed.lerp(palette.soil, patches), trampled);
+    }
+    if let Some(arena) = &layout.arena {
+        // Warm ochre sand, a shade lighter than the plaza's dirt; darker along the lanes.
+        let sand = palette.packed.lerp(palette.dry, 0.35 + 0.2 * detail) * 1.08;
+        let lane = 1.0 - smoothstep(0.6, 2.0, arena.lane_wear(at));
+        color = color.lerp(
+            sand.lerp(palette.packed, lane * 0.45),
+            arena.sand(at, ragged),
+        );
     }
     [color.x, color.y, color.z, 1.0]
 }

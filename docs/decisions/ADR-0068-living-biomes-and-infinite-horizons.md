@@ -39,7 +39,13 @@ range.
 
 Every catalog region has its own entry, and `ancestral-arena` is ready before its region lands:
 river-and-highland horizon with a valley gap toward the River Basin road, river-lowland skirt and
-a level coliseum floor (relief only in the last 12 m before the bounds).
+a level coliseum floor (relief only in the last 12 m before the bounds). When a region declares
+an arena (ADR-0070), `world_layout/arena_floor.rs` reads its field: the field ellipse grown by the
+kit's 4 m walkway is packed sand (the path layer without soil or turf, a shade lighter than the
+plaza, with a faint tread along each duel lane; `Dirt` footsteps), and the whole coliseum, grown
+by a further 9.5 m of stands, podium walk and gate passages to the outer wall, is one level flat
+from which every natural placement (plants, tufts, landmarks, boulders) and micro-habitat is
+lifted. Only the kit's architecture stands inside; the forecourt plaza is unchanged.
 
 ### 2. Three layers
 
@@ -149,12 +155,13 @@ and weather apply on top, and region blending mixes the silhouettes too.
 - **LB-03** One height function: every consumer listed in §5 reads `Relief` through
   `Layout::height` or `Dressing`.
 - **LB-04** The walkable floor stays within the profile's amplitude (≤ 1.2 m) and slope (≤ 8°).
-- **LB-05** Water, pads, structures, plaza, passages and plots are level; path treads are level
-  across.
+- **LB-05** Water, pads, structures, plaza, passages, plots and an arena's coliseum are level;
+  path treads are level across.
 - **LB-06** The skirt meets the floor without a step; heights are deterministic per region.
 - **LB-07** Every passage keeps an open valley beyond the bounds; walls, far clusters and points
   of interest stay out of it.
-- **LB-08** Shadow-casting props stand on obstacles, water footprints or outside the bounds;
+- **LB-08** Shadow-casting props stand on obstacles, water footprints or outside the bounds; no
+  natural placement stands inside an arena's coliseum;
   walk-through cover keeps off paths, pads, the plaza and plots.
 - **LB-09** MID and FAR layers cast no shadows and carry no wind, physics or AI.
 - **LB-10** The authority never reads a height.
