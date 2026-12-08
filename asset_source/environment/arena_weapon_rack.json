@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "id": "arena_weapon_rack",
+  "template": "env_arena_kit_v1",
+  "seed": 7066,
+  "shape": {
+    "design": 26
+  },
+  "placeholder": false
+}

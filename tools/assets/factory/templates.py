@@ -910,6 +910,17 @@ TEMPLATES["env_explorer_city_v1"] = _environment({
 for _outpost_kind in ("lodge", "stable", "fence", "gate_post", "crates", "signpost", "vault"):
     TEMPLATES[f"env_outpost_{_outpost_kind}_v1"] = _environment(dict(_OUTPOST_PALETTE))
 
+# Seamless Frontier stage 2 architecture: the Ancestral Arena coliseum kit selects a design
+# by index; every piece shares one stone, bone and fire trim atlas.
+from generators.ancestral_arena.catalog import DESIGNS as ARENA_DESIGNS, TEMPLATE as ARENA_TEMPLATE
+
+TEMPLATES[ARENA_TEMPLATE] = _environment({"design": (0, len(ARENA_DESIGNS) - 1, 0)})
+
+# Outlaw organization kits (Bandit City): forts, camps and ruins; org variants are designs.
+from generators.outlaw_kit.catalog import DESIGNS as OUTLAW_DESIGNS, TEMPLATE as OUTLAW_TEMPLATE
+
+TEMPLATES[OUTLAW_TEMPLATE] = _environment({"design": (0, len(OUTLAW_DESIGNS) - 1, 0)})
+
 
 def _portable_light(template, socket=None, rigs=()):
     props = _environment(dict(_OUTPOST_PALETTE))

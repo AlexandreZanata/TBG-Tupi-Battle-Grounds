@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "id": "arena_statue_horned",
+  "template": "env_arena_kit_v1",
+  "seed": 7061,
+  "shape": {
+    "design": 21
+  },
+  "placeholder": false
+}

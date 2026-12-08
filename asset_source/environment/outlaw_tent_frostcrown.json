@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "id": "outlaw_tent_frostcrown",
+  "template": "env_outlaw_kit_v1",
+  "seed": 7152,
+  "shape": {
+    "design": 12
+  },
+  "placeholder": false
+}

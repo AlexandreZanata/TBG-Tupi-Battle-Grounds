@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "id": "arena_banner_standard",
+  "template": "env_arena_kit_v1",
+  "seed": 7062,
+  "shape": {
+    "design": 22
+  },
+  "placeholder": false
+}

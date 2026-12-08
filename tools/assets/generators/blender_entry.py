@@ -20,6 +20,7 @@ from generators import (ankylosaurus, ankylosaurus_family, blockout, capybara, c
                         outpost_kit, probes, sauropod_colossal_family, terror_bird, terror_bird_family,
                         theropod, theropod_colossal_family, theropod_sr, toxodon, toxodon_family)
 from generators import ancestral_gateway  # noqa: E402
+from generators import ancestral_arena, outlaw_kit  # noqa: E402
 from generators import ambient_fauna, paleo, prehistoric_flora  # noqa: E402
 from generators import parasaurolophus, parasaurolophus_family, triceratops, triceratops_family  # noqa: E402
 from generators import identity_family  # noqa: E402
@@ -138,6 +139,10 @@ BUILDERS[wear_catalog.TEMPLATE] = wear_module.build
 # ENV03/ENV09 forest vegetation exports its own LOD chain with woody/canopy metadata.
 SELF_EXPORTING |= set(forest_kit.LOD_BUILDERS)
 BUILDERS.update(forest_kit.LOD_BUILDERS)
+# Seamless Frontier stage 2 architecture kits export their own LOD chains.
+SELF_EXPORTING |= set(ancestral_arena.BUILDERS) | set(outlaw_kit.BUILDERS)
+BUILDERS.update(ancestral_arena.BUILDERS)
+BUILDERS.update(outlaw_kit.BUILDERS)
 
 EXPORT_OVERRIDES[humanoid_family.TEMPLATE].update(export_morph=True, export_apply=False,
                                                export_morph_normal=False, export_morph_tangent=False)
