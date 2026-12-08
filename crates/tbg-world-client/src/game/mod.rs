@@ -288,6 +288,8 @@ pub(super) struct GameFrame {
     pub chat_seq: u64,
     /// ADR-0064: authoritative map discovery grids and Explorer City regional chart offers.
     pub discovery: Option<std::sync::Arc<tbg_world_protocol::DiscoveryView>>,
+    /// ADR-0070: the latest private Ancestral Arena view; `None` outside arena regions.
+    pub arena: Option<std::sync::Arc<tbg_world_protocol::ArenaView>>,
 }
 
 impl GameFrame {

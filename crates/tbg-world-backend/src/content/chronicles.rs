@@ -70,11 +70,15 @@ pub enum QuestObjectiveKind {
     // Events and interface acknowledgements.
     WorldEvent,
     UiAction,
+    // ADR-0070 Ancestral Arena: target `duel`, `group` or `*`.
+    ArenaEnter,
+    ArenaBout,
+    ArenaWin,
 }
 
 impl QuestObjectiveKind {
     /// Every kind, in declaration order.
-    pub const ALL: [Self; 32] = [
+    pub const ALL: [Self; 35] = [
         Self::KillCreature,
         Self::CollectItem,
         Self::DeliverItem,
@@ -107,6 +111,9 @@ impl QuestObjectiveKind {
         Self::EvolveMount,
         Self::WorldEvent,
         Self::UiAction,
+        Self::ArenaEnter,
+        Self::ArenaBout,
+        Self::ArenaWin,
     ];
 
     /// Whether the live server emits events for this kind. A kind that is not emitted may only

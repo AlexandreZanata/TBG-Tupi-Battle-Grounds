@@ -1,6 +1,7 @@
 //! The Tokio owner for both authoritative regions and their bounded ingress.
 
 mod appearance;
+mod arena;
 mod armory;
 mod checkpoint;
 mod chronicles;
@@ -248,6 +249,7 @@ impl WorldHandle {
             life_settlement: Default::default(),
             ranch: Default::default(),
             lawless: Default::default(),
+            arena: Default::default(),
             gate: Arc::clone(&gate),
             admissions: admission_rx,
             identities: identity_rx,
@@ -444,6 +446,8 @@ pub(super) struct Resident {
     pub(super) discovery: discovery::ResidentDiscovery,
     /// ADR-0067: the explorer's Chronicles journal, its flush and the claim in flight.
     pub(super) chronicles: chronicles::ResidentChronicles,
+    /// ADR-0070: the explorer's arena record, its load and the last arena view sent.
+    pub(super) arena: arena::ResidentArena,
 }
 
 impl Resident {
@@ -482,6 +486,8 @@ pub(super) struct Owner {
     ranch: ranch::BoardState,
     /// ADR-0057: Lawless Frontier disputable world events and physical PvP loot bags.
     lawless: lawless::LawlessRuntime,
+    /// ADR-0070: arena events to settle and finished bouts being written.
+    arena: arena::ArenaRuntime,
     pub(super) gate: Arc<AdmissionGate>,
     pub(super) admissions: mpsc::Receiver<Admission>,
     identities: mpsc::Receiver<(CharacterId, VersionedIdentity)>,

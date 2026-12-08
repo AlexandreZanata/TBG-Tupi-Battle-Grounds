@@ -303,6 +303,11 @@ impl RegionState {
         self.tick
     }
 
+    /// This region's run identity (unique per activation of the region).
+    pub const fn run(&self) -> RegionRunId {
+        self.run
+    }
+
     pub const fn rng_state(&self) -> u64 {
         self.rng.state()
     }

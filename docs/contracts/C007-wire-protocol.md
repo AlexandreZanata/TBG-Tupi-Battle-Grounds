@@ -516,3 +516,25 @@ Adds the Chronicles of the Frontier quest journal on top of 1.32:
 Every inherited layout matches 1.32 with the minor version byte set to 33 (`0x21`).
 [Canonical 1.33 fixtures](../../crates/tbg-world-protocol/tests/fixtures/v1_33.hex)
 pin the inherited frames and the ADR-0067 Chronicles frames.
+
+### Version 1.34 (ADR-0070)
+
+Adds the Ancestral Arena on top of 1.33:
+
+- Client intent kind `0x1f Arena`: `(action: ArenaAction)` where the action is `Inspect`, `Enter`, `Leave`,
+  `Invite { character_id, group }`, `Accept { invite }`, `Dismiss { invite }` or `SetInvites { accepting }`.
+  `character_id` is `1..=i64::MAX`; invitation ids are nonzero. The client never reports a hit, a knockout or a
+  result: the region authority decides every one.
+- Server opcode `0xa6 Arena`: `ArenaView` carrying `epoch` (nonzero), `result`, `region_id` (nonzero), the
+  viewer's `entrant` flag and `bout: Option<(id, side < 2)>` (present only for an entrant), rejoin and clearance
+  seconds, the challenge switch, the free-field fighter count, the viewer's `ArenaRecord` (wins, losses, draws,
+  knockouts) and bounded rows: `<= 8` incoming and `<= 8` outgoing challenges, `<= 8` bouts with `1..=8`
+  fighters a side, and `<= 63` challengeable explorers. Names are display names of `<= 48` bytes without control
+  characters.
+- `Snapshot` (`0x83`), `SnapshotDelta` (`0x94`) and `EntityRow` are unchanged: fighters' health travels in the
+  ordinary entity rows. The `0xa6` frame may exceed `MAX_CONTROL_FRAME` and is bounded by `MAX_SERVER_FRAME`.
+
+Every inherited layout matches 1.33 with the minor version byte set to 34 (`0x22`).
+[Canonical 1.34 fixtures](../../crates/tbg-world-protocol/tests/fixtures/v1_34.hex)
+pin the inherited frames and the ADR-0070 arena frames (`arena_intent_invite`, `arena_intent_enter`,
+`arena_view`).

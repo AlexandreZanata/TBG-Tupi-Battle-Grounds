@@ -367,6 +367,7 @@ impl Owner {
                 lawless: Default::default(),
                 discovery: Default::default(),
                 chronicles: Default::default(),
+                arena: Default::default(),
             };
             if residents.insert(row.character, r).is_some() {
                 return None;

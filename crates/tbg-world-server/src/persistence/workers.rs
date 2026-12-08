@@ -118,6 +118,9 @@ pub(super) enum IdentityRequest {
         super::discovery::BuyChartRequest,
         Completion<super::discovery::BuyChartOutcome>,
     ),
+    /// ADR-0070: an explorer's arena record and one finished bout.
+    ArenaLoad(i64, Completion<Option<tbg_world_protocol::ArenaRecord>>),
+    ArenaSettle(super::arena::BoutSettle, Completion<bool>),
     /// ADR-0067: hydrate, flush, claim and deliver for the Chronicles of the Frontier.
     ChroniclesLoad(i64, Completion<Option<super::chronicles::StoredChronicles>>),
     ChroniclesFlush(super::chronicles::FlushBatch, Completion<()>),
@@ -162,6 +165,8 @@ impl IdentityRequest {
             | Self::DiscoveryLoad(..)
             | Self::DiscoveryFlush(..)
             | Self::BuyChart(..)
+            | Self::ArenaLoad(..)
+            | Self::ArenaSettle(..)
             | Self::ChroniclesLoad(..)
             | Self::ChroniclesFlush(..)
             | Self::ChroniclesClaim(..)
@@ -516,6 +521,24 @@ pub(super) async fn identity_worker(
                         completion,
                         StorageError::UnknownOutcome,
                         super::discovery::buy_chart(&mut client, request),
+                    )
+                    .await
+            }
+            IdentityRequest::ArenaLoad(who, completion) => {
+                attempt
+                    .finish(
+                        completion,
+                        StorageError::Unavailable,
+                        super::arena::load(&client, who),
+                    )
+                    .await
+            }
+            IdentityRequest::ArenaSettle(bout, completion) => {
+                attempt
+                    .finish(
+                        completion,
+                        StorageError::UnknownOutcome,
+                        super::arena::settle(&mut client, bout),
                     )
                     .await
             }

@@ -243,6 +243,10 @@ pub(crate) enum Operation {
         revision: u64,
         action: tbg_world_protocol::ChronicleAction,
     },
+    /// ADR-0070: an Ancestral Arena request, applied by the region authority after the tick.
+    Arena {
+        action: tbg_world_protocol::ArenaAction,
+    },
     Appearance(u8),
     Farm {
         farmer: u8,

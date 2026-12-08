@@ -207,6 +207,7 @@ impl Owner {
                 lawless: Default::default(),
                 discovery: Default::default(),
                 chronicles: Default::default(),
+                arena: Default::default(),
             });
         resident.lawless.on_session_reattach();
         resident.discovery.on_session_reattach();
@@ -666,6 +667,7 @@ impl Owner {
             }
             defeats.extend(step.defeats);
             life_events.extend(step.life_events);
+            self.arena.collect(region, step.arena_events);
             self.health.ticks = self.health.ticks.saturating_add(1);
             for item in step.movement_results {
                 let result = if item.resolution.is_ok() {
@@ -746,6 +748,9 @@ impl Owner {
                 Operation::Chronicles { revision, action } => {
                     Operation::Resolve(self.start_chronicles(character, revision, action, now))
                 }
+                Operation::Arena { action } => {
+                    Operation::Resolve(self.start_arena(character, route, action, now))
+                }
                 other => other,
             };
             let Some(resident) = self.residents.get_mut(&character) else {
@@ -780,7 +785,8 @@ impl Owner {
                 | Operation::LootBag { .. }
                 | Operation::Party { .. }
                 | Operation::Discovery { .. }
-                | Operation::Chronicles { .. } => None,
+                | Operation::Chronicles { .. }
+                | Operation::Arena { .. } => None,
                 Operation::Resolve(result) => Some(result),
                 Operation::Resync(_) => Some(ResultCode::Accepted),
             };
