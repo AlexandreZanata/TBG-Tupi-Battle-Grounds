@@ -6,6 +6,7 @@ usage: origins-hud-shots.py OUT_DIR CLIENT ASSET_ROOT COORD_DIR LANG KEY_INDEX [
 COORD_DIR is the control directory of `origins-frontier-fixture.sh ... tunnel` (game_port, N.key).
 LANG is PtBr or EnUs. SHOT_SIZE selects 1920x1080 (default) or 1280x720.
 STEP is one of  shot:NAME  key:CH[:HOLD]  special:KEYSYM_HEX  click:X,Y[:BUTTON]  move:X,Y  wait:SECONDS
+                drag:X0,Y0:X1,Y1[:BUTTON]  wheel:NOTCHES (positive scrolls up, away from the user)
 """
 import asyncio, ctypes as C, hashlib, importlib.util, json, os, re, subprocess, sys, time
 from pathlib import Path
@@ -45,6 +46,7 @@ class Input:
         self.t.XTestFakeKeyEvent.argtypes = [ptr, C.c_uint, integer, ulong]
         self.t.XTestFakeMotionEvent.argtypes = [ptr, integer, integer, integer, ulong]
         self.t.XTestFakeButtonEvent.argtypes = [ptr, C.c_uint, integer, ulong]
+        self.t.XTestFakeRelativeMotionEvent.argtypes = [ptr, integer, integer, ulong]
         self.d = self.x.XOpenDisplay(display.encode())
         assert self.d
         self.x.XSetInputFocus(self.d, window, 1, 0)
@@ -72,6 +74,37 @@ class Input:
         self.t.XTestFakeButtonEvent(self.d, button, 0, 0)
         self.x.XSync(self.d, 0)
         await asyncio.sleep(0.2)
+
+    async def drag(self, start, end, button=1, steps=14):
+        """Press at `start`, walk to `end` in small motions the way a hand does, then release."""
+        await self.move(*start)
+        await asyncio.sleep(0.5)  # a slow frame must not see the way to the button as part of the drag
+        self.t.XTestFakeButtonEvent(self.d, button, 1, 0)
+        self.x.XSync(self.d, 0)
+        await asyncio.sleep(0.25)
+        # Relative motion: a game reading raw pointer deltas sees the hand's travel, not the
+        # absolute coordinates an XTest warp reports on a virtual display.
+        done = (0, 0)
+        for i in range(1, steps + 1):
+            x = round((end[0] - start[0]) * i / steps)
+            y = round((end[1] - start[1]) * i / steps)
+            self.t.XTestFakeRelativeMotionEvent(self.d, x - done[0], y - done[1], 0)
+            done = (x, y)
+            self.x.XSync(self.d, 0)
+            await asyncio.sleep(0.03)
+        await asyncio.sleep(0.12)
+        self.t.XTestFakeButtonEvent(self.d, button, 0, 0)
+        self.x.XSync(self.d, 0)
+        await asyncio.sleep(0.25)
+
+    async def wheel(self, notches):
+        button = 4 if notches > 0 else 5
+        for _ in range(abs(int(notches))):
+            self.t.XTestFakeButtonEvent(self.d, button, 1, 0)
+            self.t.XTestFakeButtonEvent(self.d, button, 0, 0)
+            self.x.XSync(self.d, 0)
+            await asyncio.sleep(0.08)
+        await asyncio.sleep(0.25)
 
 
 async def park(endpoint, key):
@@ -138,6 +171,15 @@ async def main():
                     point, _, button = value.partition(":")
                     x, y = (float(v) for v in point.split(","))
                     await pad.click(x, y, int(button or 1))
+                elif kind == "drag":
+                    start, end, *button = value.split(":")
+                    await pad.drag(
+                        tuple(float(v) for v in start.split(",")),
+                        tuple(float(v) for v in end.split(",")),
+                        int(button[0]) if button else 1,
+                    )
+                elif kind == "wheel":
+                    await pad.wheel(float(value))
                 elif kind == "move":
                     x, y = (float(v) for v in value.split(","))
                     await pad.move(x, y)

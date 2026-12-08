@@ -4,7 +4,7 @@ use std::f32::consts::FRAC_PI_2;
 
 use bevy::prelude::*;
 use tbg_world_core::content::DefinitionKind;
-use tbg_world_protocol::EntityLife;
+use tbg_world_protocol::{EntityLife, UNARMED_SLOT};
 
 use super::super::{
     GameCatalog, GameFrame,
@@ -124,7 +124,16 @@ pub(in crate::game) fn update(
                         * scale,
             )
         });
-        let aim_at = if entity.local && look.first && look.captured && !is_shooting {
+        // The claw slot: the explorer holds no weapon and fights through the dinosaur, so the
+        // rider keeps holding the saddle instead of raising a firing pose at the target.
+        let unarmed = entity.local
+            && frame
+                .arsenal
+                .as_deref()
+                .is_some_and(|belt| belt.armed == UNARMED_SLOT);
+        let aim_at = if unarmed {
+            None
+        } else if entity.local && look.first && look.captured && !is_shooting {
             Some(look.sight())
         } else {
             aim_at
@@ -161,7 +170,11 @@ pub(in crate::game) fn update(
             },
             on_foot,
             aim_at,
-            weapon_id: bandit.map_or(entity.weapon_id, |b| b.weapon_id),
+            weapon_id: if unarmed {
+                UNARMED_SLOT
+            } else {
+                bandit.map_or(entity.weapon_id, |b| b.weapon_id)
+            },
             action_seq: entity.action_seq,
             confirmed_shot: entity.confirmed_shot,
             appearance: bandit.map_or(entity.appearance, |b| match b.org {

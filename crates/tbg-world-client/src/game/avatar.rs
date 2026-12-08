@@ -386,6 +386,15 @@ pub(super) fn follow_transform(local: Vec3) -> Transform {
     Transform::from_translation(focus + CAMERA_OFFSET).looking_at(focus, Vec3::Y)
 }
 
+/// The chase camera at the player's own angle: `yaw` around the explorer (0 is the default view
+/// from the south), `pitch` above the horizon, `distance` from the focus, in radians and metres.
+pub(super) fn follow_transform_with(local: Vec3, yaw: f32, pitch: f32, distance: f32) -> Transform {
+    let focus = local + Vec3::Y * 0.65;
+    let offset =
+        Quat::from_rotation_y(yaw) * Vec3::new(0., distance * pitch.sin(), distance * pitch.cos());
+    Transform::from_translation(focus + offset).looking_at(focus, Vec3::Y)
+}
+
 fn wrap(angle: f32) -> f32 {
     (angle + PI).rem_euclid(TAU) - PI
 }

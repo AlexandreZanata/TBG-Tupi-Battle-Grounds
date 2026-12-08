@@ -59,8 +59,9 @@ impl RegionState {
         self.stash_body(source);
         let entity = self.entity(source)?;
         let actor = entity.character()?;
-        let returning_home = self.is_pvp_defeat(source)
-            && self.respawn_plan(source).is_some()
+        // A defeat whose respawn is due returns home across regions, PvE or PvP (C012-I06).
+        let pvp_defeat = self.is_pvp_defeat(source);
+        let returning_home = self.respawn_plan(source).is_some()
             && destination.definition.default_spawn_position() == position
             && destination.definition.is_safe_zone(position);
         if actor.id != reservation.character || !(actor.passage_fenced || returning_home) {
@@ -140,7 +141,9 @@ impl RegionState {
         );
         if returning_home {
             destination.remount(arrival);
-            destination.protect_pvp_respawn(arrival);
+            if pvp_defeat {
+                destination.protect_pvp_respawn(arrival);
+            }
         } else {
             // The arrival starts from a fresh character: armor, natural attack, walking step
             // and public level come back from the ridden individual or the outfit.

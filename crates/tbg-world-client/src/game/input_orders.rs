@@ -79,10 +79,9 @@ pub(super) fn mouse_orders(
     mut session: ResMut<Session>,
     mut orders: ResMut<orders::Orders>,
 ) {
-    let (left, right) = (
-        clicks.just_pressed(MouseButton::Left),
-        clicks.just_pressed(MouseButton::Right),
-    );
+    // A right press may begin a camera drag, so the move command is the click that stays put,
+    // given on release (`camera_mode::Orbit`).
+    let (left, right) = (clicks.just_pressed(MouseButton::Left), look.orbit.clicked());
     if look.first
         || !(left || right)
         || !window.focused

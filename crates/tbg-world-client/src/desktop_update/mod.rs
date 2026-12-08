@@ -1,5 +1,7 @@
 //! Shared native desktop update controls. Downloads stay off the render thread and activation requires a separate click.
 
+mod gate;
+
 use crate::frontier_ui as ui;
 use crate::game::{
     i18n::{Locale, UiFont, ui_text_font},
@@ -16,9 +18,13 @@ use std::{
 };
 use tbg_origins_updater::{Error, Installation, Prepared, Release, Version};
 
+pub(crate) use gate::Gate;
+
 #[derive(Component)]
 struct Control {
     game: bool,
+    /// The control of the update notice: the only live one while the notice is open.
+    gate: bool,
 }
 #[derive(Component)]
 struct Caption;
@@ -44,6 +50,8 @@ struct Updater {
     count: Arc<AtomicU64>,
     // Keep the kernel activation lock until the outgoing client has shut down.
     handoff: Option<File>,
+    /// The check was not the player's: a failure leaves no trace in the captions.
+    silent: bool,
 }
 enum Phase {
     Idle,
@@ -59,7 +67,10 @@ enum Message {
     Checked(Result<Release, Error>),
     Downloaded(Result<Prepared, Error>),
 }
-pub(crate) struct Plugin;
+pub(crate) struct Plugin {
+    /// The running game rather than the launcher: where the update notice restarts into.
+    pub in_game: bool,
+}
 impl bevy::app::Plugin for Plugin {
     fn build(&self, app: &mut App) {
         app.insert_resource(Updater {
@@ -68,19 +79,45 @@ impl bevy::app::Plugin for Plugin {
             incoming: None,
             count: Default::default(),
             handoff: None,
+            silent: false,
         })
         .add_message::<LauncherActivation>()
         .add_systems(Startup, tbg_origins_updater::ready)
         .add_systems(Update, update.in_set(Captions));
+        gate::install(app, self.in_game);
     }
 }
 pub(crate) fn widget(c: &mut Commands, parent: Entity, font: &UiFont, game: bool) {
+    control(c, parent, font, Control { game, gate: false }, false);
+}
+/// The main button of the update notice: full width and taller than the settings one.
+fn gate_widget(c: &mut Commands, parent: Entity, font: &UiFont) {
+    control(
+        c,
+        parent,
+        font,
+        Control {
+            game: true,
+            gate: true,
+        },
+        true,
+    );
+}
+fn control(c: &mut Commands, parent: Entity, font: &UiFont, control: Control, wide: bool) {
+    let game = control.game;
     let button = c
         .spawn((
-            Control { game },
+            control,
             RelativeCursorPosition::default(),
             Node {
-                min_height: px(if game { 40. } else { 30. }),
+                width: if wide { percent(100) } else { Val::Auto },
+                min_height: px(if wide {
+                    48.
+                } else if game {
+                    40.
+                } else {
+                    30.
+                }),
                 padding: UiRect::axes(px(10), px(3)),
                 border: UiRect::all(px(1)),
                 border_radius: if game {
@@ -195,6 +232,15 @@ fn text(s: &Phase, version: Option<(Version, bool)>, pt: bool, bytes: u64) -> St
         ),
     }
 }
+fn begin_check(state: &mut Updater, silent: bool) {
+    let (tx, rx) = mpsc::sync_channel(1);
+    state.incoming = Some(Mutex::new(rx));
+    state.state = Phase::Checking;
+    state.silent = silent;
+    std::thread::spawn(move || {
+        let _ = tx.send(Message::Checked(tbg_origins_updater::latest()));
+    });
+}
 fn update(
     mut state: ResMut<Updater>,
     settings: Res<SettingsState>,
@@ -207,6 +253,8 @@ fn update(
     )>,
     mut labels: Query<(&mut Text, Has<LauncherCaption>), With<Caption>>,
     mut activations: MessageReader<LauncherActivation>,
+    mut gate_keys: MessageReader<gate::GateActivation>,
+    mut gate: ResMut<Gate>,
     mut exit: MessageWriter<AppExit>,
     mut prev: Local<Option<(u64, Locale)>>,
 ) {
@@ -231,36 +279,41 @@ fn update(
                 Message::Downloaded(Ok(p)) => Phase::Ready(p),
                 Message::Checked(Err(e)) | Message::Downloaded(Err(e)) => Phase::Error(e),
             };
+            if std::mem::take(&mut state.silent) && matches!(state.state, Phase::Error(_)) {
+                state.state = Phase::Idle;
+            }
+            if matches!(state.state, Phase::Found(_)) {
+                gate.offer();
+            }
             *prev = None;
         }
     }
+    let open = gate.is_open();
     let pressed = mouse
         .just_pressed(MouseButton::Left)
         .then(|| {
             buttons.iter().find(|(button, cursor, node, visibility)| {
-                (!button.game || settings.updates_visible())
-                    && visibility.get()
+                (if open {
+                    button.gate
+                } else {
+                    !button.game || settings.updates_visible()
+                }) && visibility.get()
                     && !node.is_empty()
                     && cursor.cursor_over()
             })
         })
         .flatten();
+    let in_game = gate.in_game();
     let game = pressed
-        .map(|(btn, ..)| btn.game)
-        .or_else(|| activations.read().next().map(|_| false));
+        .map(|(btn, ..)| if btn.gate { in_game } else { btn.game })
+        .or_else(|| activations.read().next().map(|_| false))
+        .or_else(|| gate_keys.read().next().map(|_| in_game));
     if let Some(game) = game
         && let Some(install) = state.install.clone()
     {
         let phase = std::mem::replace(&mut state.state, Phase::Idle);
         match phase {
-            Phase::Idle | Phase::Latest | Phase::Error(_) => {
-                let (tx, rx) = mpsc::sync_channel(1);
-                state.incoming = Some(Mutex::new(rx));
-                state.state = Phase::Checking;
-                std::thread::spawn(move || {
-                    let _ = tx.send(Message::Checked(tbg_origins_updater::latest()));
-                });
-            }
+            Phase::Idle | Phase::Latest | Phase::Error(_) => begin_check(&mut state, false),
             Phase::Found(r) => {
                 let (tx, rx) = mpsc::sync_channel(1);
                 state.incoming = Some(Mutex::new(rx));
@@ -283,6 +336,17 @@ fn update(
             other => state.state = other,
         }
         *prev = None;
+    }
+    if gate.wants_check() {
+        gate.checked();
+        if state.install.is_some()
+            && matches!(state.state, Phase::Idle | Phase::Latest | Phase::Error(_))
+        {
+            // The launcher looks on its own; a refusal in the game looks for the fix. Only the
+            // second one may show its failure.
+            begin_check(&mut state, !gate.is_required());
+            *prev = None;
+        }
     }
     let n = state.count.load(Ordering::Relaxed);
     let locale = settings.active_locale();

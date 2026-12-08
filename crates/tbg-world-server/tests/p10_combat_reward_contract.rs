@@ -396,7 +396,10 @@ async fn c012_i06_player_defeat_waits_for_durable_respawn_and_a_new_epoch() {
     let fixture = Fixture::open().await;
     let catalog = catalog();
     let forest = catalog.region("outer-forest").unwrap();
-    let spawn = forest.default_spawn_position();
+    // C012-I06: a defeat in the forest returns the explorer to Explorer City, not the forest pad.
+    let capital = catalog.region("capital").unwrap();
+    let capital_id = u64::from(catalog.region_id("capital").unwrap().get());
+    let spawn = capital.default_spawn_position();
     let home = forest
         .spawn_pad_position(catalog.creature().home_pad_key())
         .unwrap();
@@ -450,8 +453,14 @@ async fn c012_i06_player_defeat_waits_for_durable_respawn_and_a_new_epoch() {
     })
     .await
     .expect("durably confirmed respawn starts a new view");
-    assert_eq!(renewed.region_id, old.region_id);
-    assert_eq!(renewed.region_epoch, old.region_epoch + 1);
+    assert_ne!(
+        renewed.region_id, old.region_id,
+        "the explorer left the forest"
+    );
+    assert_eq!(
+        renewed.region_id, capital_id,
+        "and woke up in Explorer City"
+    );
     assert_ne!(
         (renewed.self_entity_id, renewed.self_entity_generation),
         (old.self_entity_id, old.self_entity_generation),

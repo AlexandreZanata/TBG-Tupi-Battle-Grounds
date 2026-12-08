@@ -32,6 +32,11 @@ pub struct CameraPreferences {
     pub secondary_motion: f32,
     pub stabilization: f32,
     pub transition_ms: f32,
+    /// The third-person view the player left: turned away from straight behind the explorer,
+    /// above the horizon, away from it.
+    pub third_yaw_deg: f32,
+    pub third_pitch_deg: f32,
+    pub third_distance_m: f32,
 }
 impl Default for CameraPreferences {
     fn default() -> Self {
@@ -45,6 +50,9 @@ impl Default for CameraPreferences {
             secondary_motion: 0.18,
             stabilization: 0.78,
             transition_ms: 240.,
+            third_yaw_deg: 0.,
+            third_pitch_deg: super::orbit::DEFAULT_PITCH_DEG,
+            third_distance_m: super::orbit::DEFAULT_DISTANCE_M,
         }
     }
 }
@@ -81,6 +89,19 @@ impl CameraPreferences {
             ),
             (&mut self.stabilization, defaults.stabilization, 0., 1.),
             (&mut self.transition_ms, defaults.transition_ms, 0., 650.),
+            (&mut self.third_yaw_deg, defaults.third_yaw_deg, -180., 180.),
+            (
+                &mut self.third_pitch_deg,
+                defaults.third_pitch_deg,
+                super::orbit::PITCH_DEG.0,
+                super::orbit::PITCH_DEG.1,
+            ),
+            (
+                &mut self.third_distance_m,
+                defaults.third_distance_m,
+                super::orbit::DISTANCE_M.0,
+                super::orbit::DISTANCE_M.1,
+            ),
         ] {
             *field = if field.is_finite() {
                 field.clamp(min, max)

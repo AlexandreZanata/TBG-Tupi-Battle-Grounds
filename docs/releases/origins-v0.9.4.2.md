@@ -1,0 +1,15 @@
+# TBG Origins 0.9.4.2 — Câmera atrás do explorador, aviso de atualização e retorno à cidade
+
+**0.9.4.2 é um hotfix de qualidade de vida sobre as [Crônicas da Fronteira](origins-v0.9.4.1.md).** O protocolo continua em **1.33**, o catálogo na revisão **30** e as migrações em **1021**. Uma regra do servidor muda (o retorno após a derrota), então cliente e servidor são implantados juntos.
+
+- **Câmera de terceira pessoa atrás do explorador.** O padrão agora é a vista de quem corre: a câmera fica atrás do explorador e do dino e olha para a frente, não para o lado. Ao andar ou virar, ela acompanha a direção do corpo; parado, ela fica onde está. Segurar o **botão direito e arrastar** gira a câmera em volta e ajusta a inclinação; a **roda** aproxima e afasta; **Home** volta ao padrão. Um clique curto com o botão direito continua dando a ordem de mover ou caçar (a ordem acontece ao soltar, sem arrasto). A vista escolhida é salva nas preferências e restaurada na próxima sessão. Andar de lado (A ou D) não faz a câmera girar em círculos.
+- **Montaria sem arma segura a sela.** Com apenas o dino, sem arma na mão, o explorador não faz mais a pose de "atirar" com os braços: as mãos ficam na sela, também durante o ataque da montaria.
+- **Derrota sempre volta à Cidade dos Exploradores.** Antes, uma derrota para criatura reaparecia perto de onde aconteceu. Agora toda derrota, contra criatura ou contra jogador, leva o explorador de volta à Cidade dos Exploradores, com uma nova vida. Só a derrota contra jogador mantém a proteção de chegada.
+- **Aviso de atualização.** Quando o servidor roda um protocolo mais novo que o do cliente, o jogo deixa de mostrar só uma faixa vermelha ("Versão do cliente/servidor incompatível"). Abre um aviso em tela cheia, no jogo e no lobby, com o fundo da fronteira em tons de entardecer no lugar do azul liso, o texto "Atualização necessária" e um único botão que baixa a nova versão, mostra o progresso e reinicia o jogo já na versão nova. Enter ativa o botão; "Sair do jogo" fecha o cliente. No lobby, uma versão nova disponível aparece como "Nova versão disponível" com "Agora não".
+- **Mapa tático.** O texto do setor (nome e animais) quebra em linhas dentro do painel em vez de vazar para fora dele.
+
+The third-person camera now stands behind the rider and looks ahead (Dino Storm style), follows the heading while moving, and can be orbited with a right-button drag (scroll to zoom, Home to reset, saved in the preferences). An unarmed rider holds the saddle instead of miming a shot. Every defeat, against a creature or a player, returns the explorer to Explorer City. An update-required notice replaces the red banner when the client and server protocols differ, in the game and in the lobby, and the map sector line wraps inside its panel. The protocol stays 1.33; the respawn rule is a server change, so the client and the server ship together.
+
+Evidence and limits: [validation evidence](../evidence/ORIGINS-0.9.4.2-HOTFIX-2026-12-07.md).
+
+[Game and downloads](https://tupibg.com/)

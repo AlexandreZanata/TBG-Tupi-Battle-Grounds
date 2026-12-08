@@ -190,8 +190,16 @@ fn sector_controls(commands: &mut Commands, parent: Entity) {
         .id();
     let text = label(commands, preference, "", 13., GOLD_BRIGHT);
     commands.entity(text).insert(Readout(Caption::RouteButton));
+    // The fauna list of a sector is long: it wraps inside the side panel instead of running past it.
     let info = label(commands, parent, "", 13., SECONDARY);
-    commands.entity(info).insert(Readout(Caption::SectorInfo));
+    commands.entity(info).insert((
+        Readout(Caption::SectorInfo),
+        TextLayout::default(),
+        Node {
+            width: percent(100),
+            ..default()
+        },
+    ));
 }
 
 #[cfg(test)]
@@ -251,6 +259,15 @@ mod tests {
                 .iter(&world)
                 .any(|(_, text)| text.0 == "Zona Segura (Cidade / Santuário)")
         );
+
+        // The sector line names every species of the sector: it must wrap, never run off the panel.
+        let mut info = world.query::<(&Readout, &TextLayout, &Node)>();
+        let (_, layout, node) = info
+            .iter(&world)
+            .find(|(readout, ..)| matches!(readout.0, Caption::SectorInfo))
+            .expect("the sector line is in the atlas");
+        assert_ne!(layout.linebreak, LineBreak::NoWrap);
+        assert_eq!(node.width, percent(100));
 
         world.resource_mut::<TacticalMap>().open = false;
         world.run_system_once(sync).unwrap();

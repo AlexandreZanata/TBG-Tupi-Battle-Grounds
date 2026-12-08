@@ -38,7 +38,7 @@ Only a committed C016 receipt confirms an economic result.
 | `C012-I03` | A strike is immediate in its valid combat phase and consumes the actor's cooldown only when it applies damage. Set `nextReadyTick = appliedTick + cooldownTicks` with checked arithmetic and accept on equality. Clamp remaining HP at zero. Invalid, stale, blocked, cooling-down or capacity-rejected candidates change neither HP nor cooldown. |
 | `C012-I04` | A first eligible hit that takes a live creature from positive HP to zero produces one authoritative `DefeatEvent` containing C013's stable `DefeatEventId`, the final hitter's admitted `CharacterId`, and the pinned catalog reward operation. Earlier hits, environmental removals and repeated inputs confer no additional reward. |
 | `C012-I05` | Reserve bounded settlement request and completion capacity before applying a reward-bearing lethal hit. On reservation failure reject that hit as `Busy` without committing damage or cooldown. Once the event is emitted, only C016 can acknowledge the result as durable. |
-| `C012-I06` | Player defeat disables movement, attack and passage. Respawn returns the same durable character to an authored safe pad in the same region with a new runtime lifetime and view epoch. Complete the C015 location fence before activating that life. |
+| `C012-I06` | Player defeat disables movement, attack and passage. Respawn returns the same durable character to Explorer City (the first region with a protected arrival pad), PvE or PvP, or to its own pad when the defeat happened there, with a new runtime lifetime and view epoch (owner decision 2026-12-07, recorded in `docs/evidence/ORIGINS-0.9.4.2-HOTFIX-2026-12-07.md`). Only a PvP defeat is shielded on arrival. Complete the C015 location fence before activating that life. |
 | `C012-I07` | Preserve accepted combat at authoritative tick boundaries. Detach blocks the player's new activity and fresh hostile acquisition against the detached character. Previously committed encounter activity may resolve during bounded retention. Reject passage while defeated, respawn pending or combat-locked. |
 
 ## Limits and open decisions
@@ -131,7 +131,7 @@ recipient, one event, and no strike from an actor defeated earlier in the
 combat phase. Exercise a full settlement queue before a lethal transition
 and show unchanged damage or cooldown until a slot is available. Verify
 detached control rejection, bounded retained hostile effects, combat-lock
-passage rejection, a durable same-region respawn and stale checkpoint or
+passage rejection, a durable respawn in Explorer City and stale checkpoint or
 view rejection. P05 supplies design evidence. PostgreSQL race and retry
 proof belongs to C016 and P10.
 

@@ -4,6 +4,8 @@ mod checkpoint;
 mod lifecycle;
 #[cfg(test)]
 mod mount_experience_tests;
+#[cfg(test)]
+mod respawn_home_tests;
 mod simulation;
 
 use std::collections::{BTreeMap, BTreeSet};
