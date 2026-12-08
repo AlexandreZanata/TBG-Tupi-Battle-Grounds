@@ -11,6 +11,14 @@ fossil proportions (see the fauna REPORT):
   with a long tail and sprawling limbs; total length about 30 cm.
 - Callobatrachus sanyanensis (Yixian Fm.): an early crown frog with a
   snout-vent length near 95 mm, robust hind limbs, no tail.
+- Gobekko cretacicus (Djadokhta Fm., Gobi, Late Cretaceous): one of the
+  oldest known geckos, a small gekkotan with a broad, flat head, large eyes
+  and a thick tail. Authored at a 0.30 m reference (the motion library of
+  Yabeinosaurus is tuned there) and shipped smaller; the game size is
+  slightly enlarged so the animal reads at play distance.
+- Dicrostonyx torquatus (Pleistocene collared lemming, still living): a round,
+  stocky arctic rodent with short legs, ears hidden in the fur, a stub tail
+  and, in winter, enlarged forked claws on the third and fourth fingers.
 
 Limb chains: `front` = shoulder joint, elbow, wrist, tip of the middle
 finger; `hind` = hip joint, knee, ankle, (ball,) tip of the middle toe.
@@ -134,4 +142,82 @@ CALLOBATRACHUS = {
     "fps": 60,
 }
 
-SPECIES = {"eomaia": EOMAIA, "yabeinosaurus": YABEINOSAURUS, "callobatrachus": CALLOBATRACHUS}
+GOBEKKO = {
+    "label": "Gobekko",
+    "length_m": 0.30,
+    "midline": {
+        "hip": (0.0, 0.034, 0.020),
+        "mid": (0.0, -0.002, 0.0215),
+        "shoulder": (0.0, -0.040, 0.0215),
+        "skull_base": (0.0, -0.054, 0.024),
+        "snout_tip": (0.0, -0.096, 0.0165),
+    },
+    "neck": True,
+    "tail": [(0.0, 0.040, 0.019), (0.0, 0.066, 0.0172), (0.0, 0.093, 0.015), (0.0, 0.120, 0.0124),
+             (0.0, 0.146, 0.0096), (0.0, 0.171, 0.0068), (0.0, 0.195, 0.0042)],
+    "front": [(0.010, -0.036, 0.0175), (0.024, -0.031, 0.015), (0.026, -0.041, 0.003), (0.030, -0.052, 0.0008)],
+    "hind": [(0.011, 0.030, 0.017), (0.032, 0.025, 0.0155), (0.034, 0.034, 0.003), (0.041, 0.016, 0.0008)],
+    "masses": {
+        "torso": ((0.0, -0.003, 0.0195), (0.0170, 0.040, 0.0100)),
+        "chest": ((0.0, -0.028, 0.0195), (0.0138, 0.016, 0.0095)),
+        "hips": ((0.0, 0.028, 0.019), (0.0128, 0.013, 0.0090)),
+        "neck": ((0.0, -0.040, 0.021), (0.0, -0.054, 0.0235), 0.0110, 0.0105),
+        "head": ((0.0, -0.066, 0.0235), (0.0140, 0.0180, 0.0088)),
+        "snout": ((0.0, -0.078, 0.0215), 0.0100, 0.0030, (0.55, 1.05)),
+        "ears": None,
+        "eyes": ((0.0108, -0.0705, 0.0282), (0.0050, 0.0058, 0.0046)),
+        "tail_radius": (0.0092, 0.0084, 0.0070, 0.0055, 0.0040, 0.0026, 0.0012),
+        "front": ((0.0040, 0.0031), (0.0030, 0.0021), (0.0023, 0.0021)),
+        "hind": ((0.0054, 0.0037), (0.0035, 0.0024), (0.0025, 0.0022)),
+    },
+    "digits": {
+        "front": {"spread": (-52.0, -26.0, 0.0, 24.0, 48.0), "length": (0.0050, 0.0068, 0.0076, 0.0072, 0.0056),
+                  "radius": 0.0009},
+        "hind": {"spread": (-50.0, -26.0, -6.0, 16.0, 40.0), "length": (0.0052, 0.0074, 0.0090, 0.0098, 0.0068),
+                 "radius": 0.0009},
+    },
+    "voxel": 0.0007,
+    "body_triangles": (1150, 460),
+    "fps": 60,
+}
+
+DICROSTONYX = {
+    "label": "Dicrostonyx",
+    "length_m": 0.20,
+    "midline": {
+        "hip": (0.0, 0.030, 0.033),
+        "mid": (0.0, -0.002, 0.040),
+        "shoulder": (0.0, -0.034, 0.036),
+        "skull_base": (0.0, -0.048, 0.038),
+        "snout_tip": (0.0, -0.082, 0.029),
+    },
+    "neck": True,
+    "tail": [(0.0, 0.050, 0.032), (0.0, 0.072, 0.028)],
+    "front": [(0.014, -0.030, 0.026), (0.018, -0.024, 0.014), (0.017, -0.034, 0.0050), (0.018, -0.045, 0.0008)],
+    "hind": [(0.017, 0.024, 0.026), (0.021, 0.010, 0.016), (0.019, 0.032, 0.0058), (0.020, 0.014, 0.0008)],
+    "masses": {
+        "torso": ((0.0, -0.002, 0.036), (0.0275, 0.050, 0.0255)),
+        "chest": ((0.0, -0.028, 0.034), (0.0230, 0.020, 0.0215)),
+        "hips": ((0.0, 0.026, 0.034), (0.0260, 0.022, 0.0240)),
+        "neck": ((0.0, -0.034, 0.036), (0.0, -0.048, 0.038), 0.0200, 0.0180),
+        "head": ((0.0, -0.057, 0.037), (0.0180, 0.0200, 0.0160)),
+        "snout": ((0.0, -0.068, 0.032), 0.0110, 0.0042, (0.85, 1.0)),
+        "ears": ((0.0120, -0.048, 0.0505), (0.0042, 0.0018, 0.0036)),
+        "eyes": None,
+        "tail_radius": (0.0055, 0.0035),
+        "front": ((0.0062, 0.0046), (0.0040, 0.0028), (0.0028, 0.0024)),
+        "hind": ((0.0088, 0.0062), (0.0048, 0.0032), (0.0032, 0.0026)),
+    },
+    "digits": {
+        # Winter coat: the third and fourth front claws grow long and forked for digging in snow.
+        "front": {"spread": (-30.0, -10.0, 8.0, 26.0), "length": (0.0045, 0.0062, 0.0066, 0.0052), "radius": 0.0010},
+        "hind": {"spread": (-28.0, -12.0, 0.0, 12.0, 26.0), "length": (0.0045, 0.0066, 0.0076, 0.0070, 0.0052),
+                 "radius": 0.0010},
+    },
+    "voxel": 0.0006,
+    "body_triangles": (1300, 520),
+    "fps": 60,
+}
+
+SPECIES = {"eomaia": EOMAIA, "yabeinosaurus": YABEINOSAURUS, "callobatrachus": CALLOBATRACHUS,
+           "gobekko": GOBEKKO, "dicrostonyx": DICROSTONYX}

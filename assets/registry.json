@@ -2958,6 +2958,47 @@
       "type": "character",
       "visual_review": "pending"
     },
+    "fauna_argentavis_a": {
+      "animations": {
+        "fly_flap": "FlyFlap",
+        "fly_glide": "FlyGlide",
+        "hop": "Hop",
+        "idle": "Idle",
+        "land": "Land",
+        "look_around": "LookAround",
+        "perch": "Perch",
+        "takeoff": "Takeoff"
+      },
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "locomotion_mm_per_s": {
+        "hop": 700
+      },
+      "lods": {
+        "lod0": {
+          "bytes": 1045876,
+          "media_type": "model/gltf-binary",
+          "path": "creatures/fauna_argentavis_a/lod0.glb",
+          "sha256": "a92a3ac1a5435f0cd952a0655c450d6270de5623a2806852a7fafcbb5f44202e",
+          "triangles": 3296
+        },
+        "lod1": {
+          "bytes": 644600,
+          "media_type": "model/gltf-binary",
+          "path": "creatures/fauna_argentavis_a/lod1.glb",
+          "sha256": "daa11f31a5d1f42883725e2d17a5af03b0ff1ef330148e313c93383f14c36449",
+          "triangles": 1356
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "creatures/fauna_argentavis_a/provenance.json",
+        "sha256": "b3d9a054f705c4e794cd901736d7c18c887e3c52cb2455f51da9d6efb9588173"
+      },
+      "rig": "fauna_argentavis_v1",
+      "type": "creature",
+      "visual_review": "pending"
+    },
     "fauna_callobatrachus_a": {
       "animations": {
         "hop": "Hop",
@@ -3040,6 +3081,47 @@
       "type": "creature",
       "visual_review": "pending"
     },
+    "fauna_dicrostonyx_a": {
+      "animations": {
+        "hop": "Hop",
+        "idle": "Idle",
+        "look": "Look",
+        "run": "Run",
+        "sniff": "Sniff",
+        "walk": "Walk"
+      },
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "locomotion_mm_per_s": {
+        "hop": 300,
+        "run": 500,
+        "walk": 180
+      },
+      "lods": {
+        "lod0": {
+          "bytes": 496024,
+          "media_type": "model/gltf-binary",
+          "path": "creatures/fauna_dicrostonyx_a/lod0.glb",
+          "sha256": "551f6128b937fe23f59ab4953e42d2e898bf01a30a0e90ab0df366a36706d448",
+          "triangles": 1550
+        },
+        "lod1": {
+          "bytes": 307956,
+          "media_type": "model/gltf-binary",
+          "path": "creatures/fauna_dicrostonyx_a/lod1.glb",
+          "sha256": "ad3991fff55af902807752569a2dde794a635fb4711a4773c26b91ae1ebb3e3d",
+          "triangles": 618
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "creatures/fauna_dicrostonyx_a/provenance.json",
+        "sha256": "284ccb8ba6001c8f03d4c96f606607f2c5175a149f1e1a7859c5d5f6a9450f7f"
+      },
+      "rig": "fauna_dicrostonyx_v1",
+      "type": "creature",
+      "visual_review": "pending"
+    },
     "fauna_eoenantiornis_a": {
       "animations": {
         "fly_flap": "FlyFlap",
@@ -3119,6 +3201,47 @@
         "sha256": "8902d980b45b893ba020dbd51eaa0b795d81475ae661561e0c721fa3306f55f0"
       },
       "rig": "fauna_eomaia_v1",
+      "type": "creature",
+      "visual_review": "pending"
+    },
+    "fauna_gobekko_a": {
+      "animations": {
+        "hop": "Hop",
+        "idle": "Idle",
+        "look": "Look",
+        "run": "Run",
+        "sniff": "Sniff",
+        "walk": "Walk"
+      },
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "locomotion_mm_per_s": {
+        "hop": 300,
+        "run": 700,
+        "walk": 250
+      },
+      "lods": {
+        "lod0": {
+          "bytes": 578040,
+          "media_type": "model/gltf-binary",
+          "path": "creatures/fauna_gobekko_a/lod0.glb",
+          "sha256": "a251f87834a5f28847ad9c0dca68e4c69c6e069ecc672d31defc023c691e4df8",
+          "triangles": 1428
+        },
+        "lod1": {
+          "bytes": 399832,
+          "media_type": "model/gltf-binary",
+          "path": "creatures/fauna_gobekko_a/lod1.glb",
+          "sha256": "b58007fabdb54cfcccae2a3c7568e631e621760b6c2b12c1320ea085101e6f04",
+          "triangles": 580
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "creatures/fauna_gobekko_a/provenance.json",
+        "sha256": "bdb5c7ea9d5eae5a194afd42db99eccfce73556aadcdaf148b3554163afd4df7"
+      },
+      "rig": "fauna_gobekko_v1",
       "type": "creature",
       "visual_review": "pending"
     },
@@ -9093,6 +9216,6 @@
     }
   },
   "retired": [],
-  "revision": 883,
+  "revision": 886,
   "schema_version": 1
 }

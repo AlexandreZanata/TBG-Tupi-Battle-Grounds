@@ -2,7 +2,8 @@
 //! slot, so a flock costs one route evaluation per member and never compares birds with each
 //! other (no boids). A flock flies its loop, glides down to a perch (a crown top or open
 //! ground), rests there with idle, look-around and hop clips, and takes off again on a timer
-//! or as soon as the player comes too close.
+//! or as soon as the player comes too close. Soaring giants (Argentavis) glide the whole loop
+//! banked into the turn, land only now and then, and take their time doing it.
 
 use std::f32::consts::PI;
 
@@ -12,6 +13,12 @@ use super::{Dice, Step, species::Species};
 
 const LAND_S: f32 = 2.6;
 const RISE_S: f32 = 1.5;
+/// A soaring bird's landing glide and climb take this many times longer.
+const SOAR_SLOW: f32 = 3.0;
+/// Chance that a soaring bird lands when its circling time is up; otherwise it keeps soaring.
+const SOAR_LANDS: f32 = 0.35;
+/// Bank angle of a soaring bird into its turn, radians.
+const SOAR_BANK: f32 = 0.28;
 /// Spacing of members along the loop, metres.
 const GAP_M: f32 = 1.7;
 
@@ -48,6 +55,8 @@ pub(super) struct Flock {
     since: f32,
     until: f32,
     next_call: f32,
+    land_s: f32,
+    rise_s: f32,
 }
 
 impl Flock {
@@ -75,6 +84,16 @@ impl Flock {
             since: now,
             until: now + dice.range(14.0, 30.0),
             next_call: now + dice.range(2.0, 7.0),
+            land_s: if kind.soars {
+                LAND_S * SOAR_SLOW
+            } else {
+                LAND_S
+            },
+            rise_s: if kind.soars {
+                RISE_S * SOAR_SLOW
+            } else {
+                RISE_S
+            },
         }
     }
 
@@ -142,18 +161,21 @@ impl Flock {
             .iter()
             .any(|m| m.at.xz().distance(step.player.xz()) < kind.flee_m);
         match self.mode {
+            Mode::Flying if now > self.until && kind.soars && step.dice.unit() > SOAR_LANDS => {
+                self.until = now + step.dice.range(20.0, 40.0);
+            }
             Mode::Flying if now > self.until => match perch() {
                 Some(spot) => self.begin_landing(spot, step.dice, now),
                 None => self.until = now + step.dice.range(10.0, 20.0),
             },
             Mode::Landing if near => self.take_off(kind, step, true),
-            Mode::Landing if now - self.since >= LAND_S => {
+            Mode::Landing if now - self.since >= self.land_s => {
                 self.mode = Mode::Perched;
                 self.since = now;
                 self.until = now + step.dice.range(12.0, 28.0);
             }
             Mode::Perched if near || now > self.until => self.take_off(kind, step, near),
-            Mode::TakingOff if now - self.since >= RISE_S => {
+            Mode::TakingOff if now - self.since >= self.rise_s => {
                 self.mode = Mode::Flying;
                 self.since = now;
                 self.until = now + step.dice.range(18.0, 40.0);
@@ -192,6 +214,11 @@ impl Flock {
 
     fn move_members(&mut self, kind: &Species, step: &mut Step<'_>) {
         let (now, mode, since) = (step.now, self.mode, self.since);
+        let bank = if kind.soars && mode == Mode::Flying {
+            self.turn * SOAR_BANK
+        } else {
+            0.0
+        };
         let positions: Vec<Vec3> = (0..self.members.len())
             .map(|i| self.flight(i, self.members[i].slot, now))
             .collect();
@@ -200,12 +227,12 @@ impl Flock {
             let t = (now - since).max(0.0);
             let (at, clip, looped) = match mode {
                 Mode::Flying => {
-                    let glide = (self.phase * 1.3 + index as f32).sin() > 0.55;
+                    let glide = kind.soars || (self.phase * 1.3 + index as f32).sin() > 0.55;
                     let clip = if glide { "fly_glide" } else { "fly_flap" };
                     (positions[index], clip, true)
                 }
                 Mode::Landing => {
-                    let k = (t / LAND_S).min(1.0);
+                    let k = (t / self.land_s).min(1.0);
                     let eased = k * k * (3.0 - 2.0 * k);
                     let arc = Vec3::Y * (k * PI).sin() * 1.2;
                     let at = member.from.lerp(member.rest, eased) + arc;
@@ -216,7 +243,7 @@ impl Flock {
                     }
                 }
                 Mode::TakingOff => {
-                    let k = (t / RISE_S).min(1.0);
+                    let k = (t / self.rise_s).min(1.0);
                     let at = member.from.lerp(positions[index], k * k);
                     if k < 0.55 {
                         (at, "takeoff", false)
@@ -246,7 +273,7 @@ impl Flock {
                     EulerRot::YXZ,
                     member.yaw,
                     pitch,
-                    0.0,
+                    bank,
                 )),
             );
         }
