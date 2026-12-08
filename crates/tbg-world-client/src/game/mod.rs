@@ -5,6 +5,7 @@ mod attack_style;
 mod audio;
 #[cfg(not(target_arch = "wasm32"))]
 pub(crate) use audio::launcher_audio;
+mod arena;
 mod autofarm;
 mod avatar;
 mod bodies;
@@ -556,6 +557,7 @@ pub fn run(
         .add_plugins(lawless_world::LawlessWorldPlugin)
         .add_plugins(lawless_ui::LawlessUiPlugin)
         .add_plugins(discovery_ui::DiscoveryUiPlugin)
+        .add_plugins(arena::ArenaUiPlugin)
         .add_plugins(chronicles::ChroniclesPlugin)
         .add_plugins(camera_mode::CameraModePlugin)
         .add_plugins(map::RadarPlugin)

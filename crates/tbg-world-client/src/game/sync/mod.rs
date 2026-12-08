@@ -846,10 +846,9 @@ impl ClientSync {
             chat_log: self.chat_log.iter().cloned().collect(),
             chat_seq: self.chat_seq,
             discovery: self.discovery.clone(),
-            arena: self
-                .arena
-                .clone()
-                .filter(|view| region.is_some_and(|begin| begin.region_id == u64::from(view.region_id))),
+            arena: self.arena.clone().filter(|view| {
+                region.is_some_and(|begin| begin.region_id == u64::from(view.region_id))
+            }),
         }
     }
 

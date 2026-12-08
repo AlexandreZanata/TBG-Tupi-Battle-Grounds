@@ -95,11 +95,22 @@ pub(super) fn obstacles(b: &mut Builder<'_>) {
         .iter()
         .map(|structure| meters(structure.position()))
         .collect();
+    // ADR-0070: a structure spanning several blocking boxes (coliseum stands, barriers)
+    // declares a footprint; every box under it is architecture, never boulders.
+    let footprints: Vec<Rect> = b
+        .region
+        .structures()
+        .iter()
+        .filter_map(|structure| structure.footprint().map(rect))
+        .collect();
     for obstacle in b.layout.solids.clone() {
-        if structure_points
+        let built = structure_points
             .iter()
             .any(|&point| inset(obstacle, -0.01).contains(point))
-        {
+            || footprints
+                .iter()
+                .any(|footprint| !footprint.intersect(inset(obstacle, 0.01)).is_empty());
+        if built {
             continue;
         }
         let nearest = b
