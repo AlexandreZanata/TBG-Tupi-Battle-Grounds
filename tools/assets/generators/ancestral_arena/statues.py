@@ -90,10 +90,11 @@ def statue_titan(lod):
     top = 1.8
     plinth(m, 0.0, 0.0, 9.4, 3.6, top, 0.0, lod)
     s = _sides(lod, 12)
+    # The neck leaves the shoulders in a smooth S: shoulder, base, mid and throat stations.
     body = [(-6.8, top + 0.35, 1.0), (-6.0, top + 0.9, 0.7), (-4.6, top + 1.9, 0.3), (-2.8, top + 3.0, 0.0),
-            (-1.2, top + 3.4, 0.0), (1.2, top + 3.7, 0.0), (2.6, top + 4.5, 0.0), (3.3, top + 6.1, 0.2),
-            (3.7, top + 7.7, 0.35), (3.9, top + 8.7, 0.45)]
-    radii = [0.08, 0.25, 0.55, 1.05, 1.6, 1.7, 0.9, 0.62, 0.46, 0.4]
+            (-1.2, top + 3.4, 0.0), (1.0, top + 3.7, 0.0), (2.1, top + 4.15, 0.0), (2.8, top + 4.95, 0.05),
+            (3.25, top + 6.0, 0.2), (3.6, top + 7.3, 0.33), (3.85, top + 8.4, 0.42), (3.95, top + 8.85, 0.45)]
+    radii = [0.08, 0.25, 0.55, 1.05, 1.6, 1.65, 1.2, 0.8, 0.62, 0.5, 0.43, 0.38]
     if lod >= 2:
         body, radii = body[1:], radii[1:]
     m.tube(body, radii, STONE, s, squash=1.15)
