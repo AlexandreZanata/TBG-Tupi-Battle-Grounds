@@ -49,7 +49,8 @@ pub(super) fn build(kind: ClusterKind, dice: &mut Dice) -> Shape {
             let needles = move |_: Vec3, n: Vec3| {
                 let green = rgb(0.018, 0.04, 0.03) * (0.7 + 0.45 * n.y.max(0.0));
                 if snow && n.y > 0.35 {
-                    rgb(0.62, 0.68, 0.74)
+                    // Snow-laden boughs over dark needles, frosted rather than white cones.
+                    green.lerp(rgb(0.62, 0.68, 0.74), 0.42)
                 } else {
                     green
                 }
@@ -100,28 +101,53 @@ pub(super) fn build(kind: ClusterKind, dice: &mut Dice) -> Shape {
             shape.lump(Vec3::Y * 1.2, dice.range(2.0, 3.4), 1.3, dice, ice);
         }
         ClusterKind::Spire => {
+            // A hoodoo: a talus skirt, a leaning, pinched column and a wider caprock.
             let height = dice.range(9.0, 18.0);
+            let r = dice.range(1.8, 2.8);
             let rock = banded(rgb(0.32, 0.17, 0.08), rgb(0.42, 0.27, 0.13), 2.3);
-            shape.prism(
-                Vec3::ZERO,
-                (dice.range(2.4, 3.4), dice.range(1.0, 1.6)),
-                height,
-                6,
-                rock,
-            );
+            let rings = [
+                (0.0, r * 2.1),
+                (height * 0.14, r * 1.25),
+                (height * 0.5, r * 0.78),
+                (height * 0.82, r * 0.62),
+                (height * 0.9, r * 0.95),
+                (height, r * 0.7),
+            ];
+            shape.crag(&rings, 7, dice, rock);
         }
         ClusterKind::Butte => {
+            // A mesa remnant: a broad talus apron below sheer, banded cliffs and a flat top.
             let height = dice.range(11.0, 22.0);
             let radius = dice.range(9.0, 16.0);
             let rock = banded(rgb(0.30, 0.16, 0.08), rgb(0.44, 0.28, 0.14), 3.1);
-            shape.prism(Vec3::ZERO, (radius * 1.12, radius), height, 9, rock);
+            let rings = [
+                (0.0, radius * 1.55),
+                (height * 0.3, radius * 1.08),
+                (height * 0.38, radius),
+                (height * 0.94, radius * 0.92),
+                (height, radius * 0.84),
+            ];
+            shape.crag(&rings, 11, dice, rock);
         }
         ClusterKind::Basalt => {
+            // A lava outcrop: a broad, broken dome of dark rock with a few stubby jointed
+            // columns breaking its crown; wider than tall, so it never reads as masonry.
             let rock = banded(rgb(0.025, 0.024, 0.026), rgb(0.05, 0.045, 0.045), 1.7);
-            for column in 0..6 {
-                let angle = column as f32 / 6.0 * TAU + dice.range(0.0, 0.5);
-                let at = Vec3::new(angle.cos(), 0.0, angle.sin()) * dice.range(0.0, 2.4);
-                shape.prism(at, (0.9, 0.9), dice.range(4.0, 11.0), 6, rock);
+            let reach = dice.range(4.5, 7.0);
+            let crown = dice.range(2.4, 3.6);
+            let mound = [
+                (0.0, reach * 1.3),
+                (crown * 0.45, reach * 0.95),
+                (crown * 0.85, reach * 0.6),
+                (crown, reach * 0.3),
+            ];
+            shape.crag(&mound, 8, dice, rock);
+            for column in 0..4 {
+                let angle = column as f32 / 4.0 * TAU + dice.range(0.0, 0.9);
+                let out = dice.range(0.1, 0.55);
+                let at = Vec3::new(angle.cos(), 0.0, angle.sin()) * reach * out;
+                let height = crown + (1.0 - out) * dice.range(1.0, 2.6);
+                shape.prism(at, (0.75, 0.7), height, 6, rock);
             }
         }
         ClusterKind::Ruin => {

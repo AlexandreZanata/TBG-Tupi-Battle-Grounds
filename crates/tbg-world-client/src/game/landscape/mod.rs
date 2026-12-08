@@ -24,4 +24,3 @@ mod tests;
 
 pub(in crate::game) use profile::{Preset, resolve};
 pub(in crate::game) use relief::{Flat, Relief, Site};
-pub(in crate::game) use validation::{MAX_RELIEF_M, MAX_SLOPE_DEG};

@@ -64,8 +64,8 @@ const BADLAND: Community = Community {
         (Kind::AshTussock, 0.25, (0.8, 1.2)),
         (Kind::Ephedra, 0.30, (0.7, 1.2)),
     ],
-    density: 0.14,
-    drift: 0.6,
+    density: 0.16,
+    drift: 0.54,
     sheltered: &[Kind::Thornbush, Kind::Snag],
 };
 

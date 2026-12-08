@@ -108,7 +108,7 @@ fn ring(flat: vec2<f32>, radius: f32) -> Ring {
 }
 
 fn salt(cell: f32, tag: u32) -> f32 {
-    var h = u32(cell) * 0x9e3779b1u ^ tag * 0x85ebca77u ^ u32(sky[16].w) * 0xc2b2ae3du;
+    var h = (u32(cell) * 0x9e3779b1u) ^ (tag * 0x85ebca77u) ^ (u32(sky[16].w) * 0xc2b2ae3du);
     h = (h ^ (h >> 15u)) * 0x2c1b3c6du;
     h = (h ^ (h >> 12u)) * 0x297a2d39u;
     h = h ^ (h >> 15u);

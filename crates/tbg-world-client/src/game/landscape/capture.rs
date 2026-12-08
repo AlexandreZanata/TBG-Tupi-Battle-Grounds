@@ -22,6 +22,8 @@ const SETTLE_S: f32 = 7.0;
 /// Seconds each view holds before its still, so temporal anti-aliasing converges.
 const HOLD_S: f32 = 1.2;
 const EYE_M: f32 = 1.62;
+/// The horizon views stand this far ahead of the avatar, clear of its own mount.
+const AHEAD_M: f32 = 4.5;
 
 #[derive(Clone, Copy, Debug)]
 enum View {
@@ -83,7 +85,11 @@ fn camera_for(view: View, at: Vec2, ground: &Dressing) -> Option<Transform> {
     let eye = |p: Vec2| p.extend(height(p) + EYE_M).xzy();
     Some(match view {
         View::Third => return None,
-        View::Horizon(deg) => looking(eye(at), deg, -1.5),
+        View::Horizon(deg) => {
+            let r = deg.to_radians();
+            let ahead = at + Vec2::new(r.sin(), r.cos()) * AHEAD_M;
+            looking(eye(ahead), deg, -1.5)
+        }
         View::Edge => {
             // The nearest bound, three metres inside it, looking straight out.
             let sides = [
@@ -126,7 +132,7 @@ pub(in crate::game) fn run(
     ground: Res<Dressing>,
     mut camera: ResMut<CameraOverride>,
     mut cap: ResMut<LandscapeCapture>,
-    mut ui: Query<&mut Visibility, (With<Node>, Without<ChildOf>)>,
+    mut photo: ResMut<crate::photo::PhotoMode>,
     mut exit: MessageWriter<AppExit>,
 ) {
     let now = time.elapsed_secs();
@@ -155,9 +161,7 @@ pub(in crate::game) fn run(
         return;
     };
     if cap.view_since == 0.0 {
-        for mut visibility in &mut ui {
-            visibility.set_if_neq(Visibility::Hidden);
-        }
+        photo.engage(&mut commands);
         camera.0 = camera_for(view, at, &ground);
         cap.view_since = now;
         cap.shot = false;

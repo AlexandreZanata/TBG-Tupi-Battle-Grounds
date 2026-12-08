@@ -149,7 +149,10 @@ fn apply(
     time: Res<Time>,
     sky: Option<Res<SkyMaterial>>,
     mut skies: ResMut<Assets<Sky>>,
-    mut camera: Query<(&mut DistanceFog, &mut EnvironmentMapLight, &Transform), With<WorldCamera>>,
+    mut camera: Query<
+        (&mut DistanceFog, &mut EnvironmentMapLight, &Transform),
+        (With<WorldCamera>, Without<Sun>),
+    >,
     mut sun: Query<(&mut DirectionalLight, &mut Transform), With<Sun>>,
     mut ambient: ResMut<GlobalAmbientLight>,
     mut clear: ResMut<ClearColor>,

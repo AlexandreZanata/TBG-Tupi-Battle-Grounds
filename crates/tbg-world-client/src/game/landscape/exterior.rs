@@ -242,6 +242,7 @@ mod tests {
         }
     }
 
+    /// LB-07.
     #[test]
     fn a_passage_keeps_a_low_valley_that_continues_outward() {
         let e = exterior(SkirtStyle::Glacial);

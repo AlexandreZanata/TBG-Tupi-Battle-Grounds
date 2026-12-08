@@ -143,6 +143,7 @@ mod tests {
         Ray3d::new(origin, Dir3::new(toward - origin).unwrap())
     }
 
+    /// LB-03: cursor and reticle rays land on the relief.
     #[test]
     fn a_flat_field_matches_the_plane_and_a_rise_stops_the_ray_earlier() {
         let view = ray(Vec3::new(0.0, 9.0, -12.0), Vec3::new(3.0, 0.0, 6.0));

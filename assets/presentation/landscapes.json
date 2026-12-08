@@ -61,7 +61,7 @@
           {
             "kind": "broadleaf",
             "density": 0.55,
-            "from_m": 8,
+            "from_m": 18,
             "to_m": 120,
             "scale": [
               0.9,
@@ -81,7 +81,7 @@
           {
             "kind": "tree_fern",
             "density": 0.3,
-            "from_m": 4,
+            "from_m": 12,
             "to_m": 40,
             "scale": [
               0.8,
@@ -160,7 +160,7 @@
           {
             "kind": "broadleaf",
             "density": 0.8,
-            "from_m": 6,
+            "from_m": 18,
             "to_m": 125,
             "scale": [
               0.9,
@@ -170,7 +170,7 @@
           {
             "kind": "conifer",
             "density": 0.4,
-            "from_m": 16,
+            "from_m": 20,
             "to_m": 125,
             "scale": [
               1.0,
@@ -180,7 +180,7 @@
           {
             "kind": "tree_fern",
             "density": 0.4,
-            "from_m": 4,
+            "from_m": 12,
             "to_m": 50,
             "scale": [
               0.8,
@@ -259,7 +259,7 @@
           {
             "kind": "broadleaf",
             "density": 0.7,
-            "from_m": 6,
+            "from_m": 18,
             "to_m": 115,
             "scale": [
               0.9,
@@ -269,7 +269,7 @@
           {
             "kind": "conifer",
             "density": 0.35,
-            "from_m": 18,
+            "from_m": 20,
             "to_m": 118,
             "scale": [
               1.0,
@@ -279,7 +279,7 @@
           {
             "kind": "tree_fern",
             "density": 0.35,
-            "from_m": 4,
+            "from_m": 12,
             "to_m": 45,
             "scale": [
               0.8,
@@ -370,7 +370,7 @@
           {
             "kind": "broadleaf",
             "density": 0.6,
-            "from_m": 8,
+            "from_m": 18,
             "to_m": 125,
             "scale": [
               0.9,
@@ -380,7 +380,7 @@
           {
             "kind": "tree_fern",
             "density": 0.45,
-            "from_m": 4,
+            "from_m": 12,
             "to_m": 60,
             "scale": [
               0.8,
@@ -469,7 +469,7 @@
           {
             "kind": "conifer",
             "density": 0.4,
-            "from_m": 8,
+            "from_m": 20,
             "to_m": 125,
             "scale": [
               0.9,
@@ -499,7 +499,7 @@
           {
             "kind": "shrub",
             "density": 0.12,
-            "from_m": 4,
+            "from_m": 8,
             "to_m": 50,
             "scale": [
               0.8,
@@ -568,7 +568,7 @@
           {
             "kind": "broadleaf",
             "density": 0.5,
-            "from_m": 8,
+            "from_m": 18,
             "to_m": 115,
             "scale": [
               0.9,
@@ -578,7 +578,7 @@
           {
             "kind": "tree_fern",
             "density": 0.3,
-            "from_m": 4,
+            "from_m": 12,
             "to_m": 40,
             "scale": [
               0.8,
@@ -588,7 +588,7 @@
           {
             "kind": "shrub",
             "density": 0.2,
-            "from_m": 4,
+            "from_m": 8,
             "to_m": 30,
             "scale": [
               0.8,
@@ -698,7 +698,7 @@
           {
             "kind": "shrub",
             "density": 0.06,
-            "from_m": 4,
+            "from_m": 8,
             "to_m": 60,
             "scale": [
               0.7,
@@ -776,7 +776,7 @@
           {
             "kind": "snow_conifer",
             "density": 0.25,
-            "from_m": 10,
+            "from_m": 16,
             "to_m": 125,
             "scale": [
               0.9,
@@ -864,12 +864,12 @@
         "clusters": [
           {
             "kind": "basalt",
-            "density": 0.08,
+            "density": 0.1,
             "from_m": 6,
-            "to_m": 120,
+            "to_m": 125,
             "scale": [
               0.8,
-              1.6
+              1.4
             ]
           },
           {
@@ -890,16 +890,6 @@
             "scale": [
               0.6,
               1.6
-            ]
-          },
-          {
-            "kind": "spire",
-            "density": 0.02,
-            "from_m": 30,
-            "to_m": 125,
-            "scale": [
-              0.8,
-              1.4
             ]
           }
         ]
@@ -1015,7 +1005,7 @@
           {
             "kind": "shrub",
             "density": 0.06,
-            "from_m": 4,
+            "from_m": 8,
             "to_m": 70,
             "scale": [
               0.7,
@@ -1101,7 +1091,7 @@
           {
             "kind": "broadleaf",
             "density": 0.4,
-            "from_m": 8,
+            "from_m": 18,
             "to_m": 120,
             "scale": [
               0.9,
@@ -1172,7 +1162,7 @@
           {
             "kind": "broadleaf",
             "density": 0.55,
-            "from_m": 6,
+            "from_m": 18,
             "to_m": 115,
             "scale": [
               0.9,
@@ -1182,7 +1172,7 @@
           {
             "kind": "conifer",
             "density": 0.3,
-            "from_m": 18,
+            "from_m": 20,
             "to_m": 118,
             "scale": [
               1.0,

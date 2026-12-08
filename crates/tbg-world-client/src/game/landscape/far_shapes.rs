@@ -45,6 +45,15 @@ impl Shape {
         }
     }
 
+    /// A face with per-corner normals, for rounded masses that should not read as facets.
+    fn smooth(&mut self, corners: [(Vec3, Vec3); 3], color: impl Fn(Vec3, Vec3) -> Vec3) {
+        for (p, normal) in corners {
+            self.positions.push(p);
+            self.normals.push(normal);
+            self.colors.push(color(p, normal).extend(1.0).to_array());
+        }
+    }
+
     /// A tapered prism with `sides` faces from `base` up `height`, open at the bottom.
     pub(super) fn prism(
         &mut self,
@@ -124,14 +133,58 @@ impl Shape {
             [8, 6, 7],
             [9, 8, 1],
         ];
+        // Normals of the unjittered ellipsoid: crowns and stones shade as soft masses.
+        let normal =
+            |p: Vec3| ((p - center) * Vec3::new(squash, 1.0, squash)).normalize_or(Vec3::Y);
         for [a, b, c] in FACES {
             let (a, b, c) = (points[a], points[b], points[c]);
-            // Jitter can tip a face; keep every normal pointing away from the centre.
-            if (b - a).cross(c - a).dot((a + b + c) / 3.0 - center) < 0.0 {
-                self.face(a, c, b, color);
+            // Jitter can tip a face; keep every winding facing away from the centre.
+            let corners = if (b - a).cross(c - a).dot((a + b + c) / 3.0 - center) < 0.0 {
+                [a, c, b]
             } else {
-                self.face(a, b, c, color);
+                [a, b, c]
+            };
+            self.smooth(corners.map(|p| (p, normal(p))), color);
+        }
+    }
+
+    /// Stacked rings of jittered radius (`rings` holds height and radius pairs from the foot
+    /// up), closed by a jittered cap: a weathered rock mass instead of a machined prism.
+    pub(super) fn crag(
+        &mut self,
+        rings: &[(f32, f32)],
+        sides: usize,
+        dice: &mut Dice,
+        color: impl Fn(Vec3, Vec3) -> Vec3 + Copy,
+    ) {
+        let lobes: Vec<f32> = (0..sides).map(|_| dice.range(0.82, 1.16)).collect();
+        let point = |(y, radius): (f32, f32), i: usize, wobble: f32| {
+            let angle = (i % sides) as f32 / sides as f32 * TAU;
+            let r = radius * lobes[i % sides] * wobble;
+            Vec3::new(angle.cos() * r, y, angle.sin() * r)
+        };
+        let wobbles: Vec<f32> = rings.iter().map(|_| dice.range(0.92, 1.08)).collect();
+        for (k, pair) in rings.windows(2).enumerate() {
+            for i in 0..sides {
+                let (a, b) = (
+                    point(pair[0], i, wobbles[k]),
+                    point(pair[0], i + 1, wobbles[k]),
+                );
+                let (c, d) = (
+                    point(pair[1], i, wobbles[k + 1]),
+                    point(pair[1], i + 1, wobbles[k + 1]),
+                );
+                self.face(a, c, b, color);
+                self.face(b, c, d, color);
             }
+        }
+        let Some(&last) = rings.last() else {
+            return;
+        };
+        let top = Vec3::Y * (last.0 + last.1 * dice.range(0.02, 0.12));
+        let rim = wobbles[rings.len() - 1];
+        for i in 0..sides {
+            self.face(point(last, i, rim), top, point(last, i + 1, rim), color);
         }
     }
 

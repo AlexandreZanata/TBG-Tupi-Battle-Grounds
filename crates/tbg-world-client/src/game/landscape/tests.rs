@@ -7,15 +7,15 @@ use bevy::prelude::*;
 use tbg_world_core::content::RegionBiome;
 
 use super::{
-    MAX_RELIEF_M, MAX_SLOPE_DEG,
     profile::{self, ClusterKind},
-    validation,
+    validation::{self, MAX_RELIEF_M, MAX_SLOPE_DEG},
 };
 use crate::game::world_layout;
 
 /// Slope tolerance for the lattice's diagonal steps and float rounding.
 const SLOPE_SLACK: f32 = 1.002;
 
+/// LB-01.
 #[test]
 fn every_catalog_region_and_the_arena_have_their_own_profile() {
     let catalog = crate::game::catalog::load().unwrap();
@@ -39,6 +39,7 @@ fn every_catalog_region_and_the_arena_have_their_own_profile() {
     );
 }
 
+/// LB-01: each biome reads as itself on the horizon.
 #[test]
 fn biome_identities_hold_on_the_horizon() {
     let sand = profile::resolve("sand-desert", RegionBiome::SandDesert);
@@ -64,6 +65,7 @@ fn biome_identities_hold_on_the_horizon() {
     assert!(!river.horizon.gaps.is_empty(), "the river leaves the basin");
 }
 
+/// LB-02.
 #[test]
 fn validation_rejects_relief_beyond_the_reviewed_bounds() {
     let file: profile::File = serde_json::from_str(include_str!(
@@ -86,6 +88,7 @@ fn validation_rejects_relief_beyond_the_reviewed_bounds() {
     assert!(validation::check(&wild).is_err());
 }
 
+/// LB-04.
 #[test]
 fn walkable_relief_stays_within_amplitude_and_slope_in_every_region() {
     let catalog = crate::game::catalog::load().unwrap();
@@ -110,6 +113,7 @@ fn walkable_relief_stays_within_amplitude_and_slope_in_every_region() {
     }
 }
 
+/// LB-05.
 #[test]
 fn water_pads_structures_and_paths_stay_level() {
     let catalog = crate::game::catalog::load().unwrap();
@@ -155,6 +159,7 @@ fn water_pads_structures_and_paths_stay_level() {
     }
 }
 
+/// LB-06.
 #[test]
 fn the_skirt_meets_the_floor_and_the_height_is_deterministic() {
     let catalog = crate::game::catalog::load().unwrap();
@@ -178,6 +183,22 @@ fn the_skirt_meets_the_floor_and_the_height_is_deterministic() {
                     again.height(at + out * 400.0)
                 );
             }
+        }
+    }
+}
+
+/// LB-07: the far clusters leave every passage's outward valley open.
+#[test]
+fn far_clusters_leave_every_passage_valley_open() {
+    let catalog = crate::game::catalog::load().unwrap();
+    for region in catalog.regions() {
+        let layout = world_layout::build(region, &catalog);
+        let placed =
+            super::far::place(region.key(), &layout.relief, &layout.landscape.far.clusters);
+        assert!(placed.len() > 40, "{} has a far layer", region.key());
+        for object in &placed {
+            assert!(layout.relief.valley(object.at) <= 0.05, "{}", region.key());
+            assert!(!layout.bounds.contains(object.at), "{}", region.key());
         }
     }
 }

@@ -2,6 +2,7 @@
 
 use super::*;
 
+/// LB-08 (ADR-0068) and ADR-0024.
 #[test]
 fn solid_props_never_stand_where_characters_walk() {
     let catalog = crate::game::catalog::load().unwrap();

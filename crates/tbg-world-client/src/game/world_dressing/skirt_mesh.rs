@@ -39,12 +39,14 @@ pub(super) fn pieces(
     )
 }
 
-/// Steep decorative slopes expose bedrock (positive) or dark basalt (negative).
+/// How far steep decorative slopes expose bedrock (positive) or dark basalt (negative): the
+/// Frontier's wooded hills keep their turf and only grey at the steepest banks.
 pub(super) fn rock_sign(biome: tbg_world_core::content::RegionBiome) -> f32 {
-    if biome == tbg_world_core::content::RegionBiome::Scorched {
-        -1.0
-    } else {
-        1.0
+    use tbg_world_core::content::RegionBiome;
+    match biome {
+        RegionBiome::Scorched => -1.0,
+        RegionBiome::Frontier => 0.4,
+        _ => 1.0,
     }
 }
 
