@@ -184,23 +184,24 @@ def coliseum(center=CENTER, mode="open", footprints="box"):
 def forecourt_pieces():
     """(asset_id, footprint_w_cm, footprint_d_cm) of the free-standing pieces at yaw 0.
 
-    Width runs along local x, depth along local z; both are the solid base centred on the
-    pivot (roofs, banners and tails may overhang above head height). Fronts face +z.
+    Width runs along local x, depth along local z, both centred on the pivot and wide enough
+    for everything below 3 m (sculpture tails included; only roofs and banner cloth overhang
+    higher). Fronts face +z.
     """
     return [
-        ("arena_master_booth", 660, 640),
+        ("arena_master_booth", 690, 680),
         ("arena_prep_pavilion", 860, 660),
-        ("arena_statue_rex", 690, 370),
-        ("arena_statue_titan", 990, 410),
-        ("arena_statue_horned", 730, 370),
+        ("arena_statue_rex", 890, 370),
+        ("arena_statue_titan", 1370, 410),
+        ("arena_statue_horned", 920, 380),
         ("arena_brazier_great", 340, 340),
         ("arena_banner_standard", 120, 120),
-        ("arena_weapon_rack", 240, 120),
+        ("arena_weapon_rack", 300, 170),
         ("arena_mount_post", 260, 240),
-        ("arena_column", 220, 220),
-        ("arena_brazier", 100, 100),
-        ("arena_skull_trophy", 150, 150),
-        ("arena_bone_arch", 140, 140),  # each half: one footing; halves stand 800 cm apart
+        ("arena_column", 230, 230),
+        ("arena_brazier", 110, 110),
+        ("arena_skull_trophy", 210, 190),
+        ("arena_bone_arch", 140, 140),  # each half: one footing; the halves' pivots stand 800 cm apart
     ]
 
 
