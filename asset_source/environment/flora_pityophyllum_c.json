@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "id": "flora_pityophyllum_c",
+  "template": "flora_pityophyllum_v1",
+  "seed": 8603,
+  "placeholder": false,
+  "shape": {
+    "height_m": 11.0,
+    "width_scale": 1.0,
+    "density": 1.1,
+    "curvature": 0.4,
+    "leaf_age": 0.45,
+    "tint_r": 1.0,
+    "tint_g": 1.0,
+    "tint_b": 1.0,
+    "dry": 0.0,
+    "snow": 0.0,
+    "char": 0.0
+  }
+}
