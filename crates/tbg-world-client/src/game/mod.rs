@@ -40,6 +40,7 @@ pub(crate) mod lab_motion;
 pub(crate) mod lab_mount;
 pub(crate) mod lab_timeline;
 pub(crate) mod lab_volumes;
+mod landscape;
 #[cfg(not(target_arch = "wasm32"))]
 mod lawless_capture;
 mod lawless_ui;
@@ -586,10 +587,11 @@ pub fn run(
                     mounting::input.run_if(map::world_input_enabled),
                     auto_strike,
                     publish.run_if(still::live),
+                    // ADR-0068: the region is dressed before its avatars sample the ground.
+                    world_dressing::update,
                     scene::update,
                     riders::equip,
                     riders::customize,
-                    world_dressing::update,
                     effects::prepare_shots,
                     avatar::present,
                     living::drive,
@@ -684,6 +686,17 @@ pub fn run(
     if let Some(cap) = mp_capture::LiveMpCapture::from_env() {
         app.insert_resource(cap)
             .add_systems(Update, mp_capture::run.after(publish).before(hud::update));
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    if let Some(cap) = landscape::capture::LandscapeCapture::from_env() {
+        app.init_resource::<avatar::CameraOverride>()
+            .insert_resource(cap)
+            .add_systems(
+                Update,
+                landscape::capture::run
+                    .after(publish)
+                    .before(avatar::present),
+            );
     }
     #[cfg(not(target_arch = "wasm32"))]
     if let Some(cap) = lawless_capture::LawlessCapture::from_env() {

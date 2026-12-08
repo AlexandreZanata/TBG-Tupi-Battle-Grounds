@@ -1,6 +1,9 @@
 //! Chunked painted terrain mesh and splat-weight builders for dressed regions.
 
-use bevy::{asset::RenderAssetUsages, mesh::Indices, mesh::PrimitiveTopology, prelude::*};
+use bevy::{
+    asset::RenderAssetUsages, light::NotShadowCaster, mesh::Indices, mesh::PrimitiveTopology,
+    prelude::*,
+};
 
 use super::super::{
     terrain::{Terrain, TerrainMaterial},
@@ -51,22 +54,47 @@ pub(super) fn spawn_ground(
     let last = (max / CHUNK_M).ceil().as_ivec2();
     let layered = matches!(ground, Ground::Layered(_));
     let mut chunks = Vec::new();
+    let mut attach = |commands: &mut Commands, mesh: Handle<Mesh>, name: String, shadow: bool| {
+        let mut chunk = commands.spawn((
+            Name::new(name),
+            Mesh3d(mesh),
+            Transform::IDENTITY,
+            ChildOf(root),
+        ));
+        match ground {
+            Ground::Painted(material) => chunk.insert(MeshMaterial3d(material.clone())),
+            Ground::Layered(material) => chunk.insert(MeshMaterial3d(material.clone())),
+        };
+        if !shadow {
+            chunk.insert(NotShadowCaster);
+        }
+        chunks.push(chunk.id());
+    };
     for z in first.y..last.y {
         for x in first.x..last.x {
             let origin = Vec2::new(x as f32, z as f32) * CHUNK_M;
-            let mesh = meshes.add(chunk_mesh(layout, &palette, origin, layered));
-            let mut chunk = commands.spawn((
-                Name::new(format!("Ground chunk {x} {z}")),
-                Mesh3d(mesh),
-                Transform::IDENTITY,
-                ChildOf(root),
+            let mesh = meshes.add(chunk_mesh(
+                layout,
+                &palette,
+                origin,
+                layered,
+                super::skirt_mesh::rock_sign(biome),
             ));
-            match ground {
-                Ground::Painted(material) => chunk.insert(MeshMaterial3d(material.clone())),
-                Ground::Layered(material) => chunk.insert(MeshMaterial3d(material.clone())),
-            };
-            chunks.push(chunk.id());
+            attach(commands, mesh, format!("Ground chunk {x} {z}"), true);
         }
+    }
+    // ADR-0068 MID layer: the skirt continues the same ground out to the fog.
+    let inner = Rect::from_corners(first.as_vec2() * CHUNK_M, last.as_vec2() * CHUNK_M);
+    let pieces = super::skirt_mesh::pieces(layout, inner, layered, palette.rock, biome, |at| {
+        paint(layout, &palette, at)
+    });
+    for (index, piece) in pieces.into_iter().enumerate() {
+        attach(
+            commands,
+            meshes.add(piece),
+            format!("Ground skirt {index}"),
+            false,
+        );
     }
     chunks
 }
@@ -225,13 +253,16 @@ fn paint(layout: &Layout, palette: &Palette, at: Vec2) -> [f32; 4] {
 }
 
 fn normal_at(layout: &Layout, at: Vec2) -> Vec3 {
-    let e = 0.5;
-    let dx = layout.height(at + Vec2::X * e) - layout.height(at - Vec2::X * e);
-    let dz = layout.height(at + Vec2::Y * e) - layout.height(at - Vec2::Y * e);
-    Vec3::new(-dx, 2.0 * e, -dz).normalize()
+    layout.relief.normal(at)
 }
 
-fn chunk_mesh(layout: &Layout, palette: &Palette, origin: Vec2, layered: bool) -> Mesh {
+fn chunk_mesh(
+    layout: &Layout,
+    palette: &Palette,
+    origin: Vec2,
+    layered: bool,
+    rock_sign: f32,
+) -> Mesh {
     let cells = (CHUNK_M / STEP_M).round() as u32;
     let side = cells + 1;
     let count = (side * side) as usize;
@@ -254,7 +285,10 @@ fn chunk_mesh(layout: &Layout, palette: &Palette, origin: Vec2, layered: bool) -
                 .map(|area| 1.0 - smoothstep(0.0, 1.85, rect_distance(*area, at)))
                 .fold(0.0_f32, f32::max);
             // UV0 carries sediment/basalt exposure and the contact shadow across chunk seams.
-            fabric.push([biome.0 - biome.2, contact]);
+            fabric.push([
+                biome.0 - biome.2 + rock_sign * super::skirt_mesh::slope_rock(layout, at),
+                contact,
+            ]);
             variation.push([fractal(at * 0.052 + 11.7), fractal(at * 0.172 + 53.2)]);
             colors.push(if layered {
                 splat(layout, at, biome, contact)

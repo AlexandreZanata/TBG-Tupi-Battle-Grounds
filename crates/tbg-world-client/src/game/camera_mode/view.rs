@@ -31,6 +31,9 @@ pub(super) struct Follow {
     /// Chase distance allowed by trunks between the camera and the rider (ENV02 pull-in).
     reach: Option<f32>,
 }
+/// Least height of the chase camera over the ground beneath it.
+const CAMERA_CLEARANCE_M: f32 = 0.6;
+
 fn vertical_fov(horizontal_deg: f32, aspect: f32) -> f32 {
     2. * ((horizontal_deg.to_radians() * 0.5).tan() / aspect.max(0.1)).atan()
 }
@@ -60,7 +63,10 @@ pub(super) fn place(
     settings: Res<SettingsState>,
     window: Single<&Window, With<PrimaryWindow>>,
     mut look: ResMut<Look>,
-    ground_impact: Option<Res<crate::game::effects::GroundImpact>>,
+    (ground_impact, ground): (
+        Option<Res<crate::game::effects::GroundImpact>>,
+        Res<crate::game::world_dressing::Dressing>,
+    ),
     custom: Option<Res<CameraOverride>>,
     local: Query<
         (
@@ -169,6 +175,10 @@ pub(super) fn place(
         snap,
         dt,
     );
+    // ADR-0068: a low orbit over a rise or beside the bounds' bank stays above the ground.
+    if let Some(floor) = ground.height_at(third.translation.xz()) {
+        third.translation.y = third.translation.y.max(floor + CAMERA_CLEARANCE_M);
+    }
     let human = if actor.on_foot {
         Some(id)
     } else {

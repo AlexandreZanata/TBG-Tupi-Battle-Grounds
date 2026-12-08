@@ -6,6 +6,7 @@ use tbg_world_protocol::EntityLife;
 use super::super::{
     GameCatalog, GameFrame,
     orders::{Order, Orders},
+    world_dressing::Dressing,
 };
 use super::{FollowMarker, TargetMarker, lifetime, position};
 
@@ -13,6 +14,7 @@ pub(in crate::game) fn highlight(
     frame: Res<GameFrame>,
     orders: Res<Orders>,
     catalog: Res<GameCatalog>,
+    ground: Res<Dressing>,
     marker: Single<(&mut Transform, &mut Visibility), (With<TargetMarker>, Without<FollowMarker>)>,
     follow_marker: Single<
         (&mut Transform, &mut Visibility),
@@ -26,7 +28,9 @@ pub(in crate::game) fn highlight(
         .find(|entity| frame.target == Some(lifetime(entity)))
     {
         Some(target) => {
-            transform.translation = position(target) + Vec3::Y * 0.02;
+            let root = ground.lift(position(target));
+            let slope = Quat::from_rotation_arc(Vec3::Y, ground.normal_at(root.xz()));
+            transform.translation = root + slope * Vec3::Y * 0.02;
             let torso = catalog
                 .0
                 .definition_id(target.content_ref)
@@ -39,7 +43,8 @@ pub(in crate::game) fn highlight(
                     1.0,
                 )
             });
-            transform.rotation = Quat::from_rotation_y(target.facing_radians)
+            transform.rotation = slope
+                * Quat::from_rotation_y(target.facing_radians)
                 * Quat::from_rotation_x(-std::f32::consts::FRAC_PI_2);
             visibility.set_if_neq(Visibility::Visible);
         }
@@ -57,7 +62,7 @@ pub(in crate::game) fn highlight(
     };
     match follow_target {
         Some(peer) => {
-            follow_tf.translation = position(peer) + Vec3::Y * 0.025;
+            follow_tf.translation = ground.lift(position(peer)) + Vec3::Y * 0.025;
             follow_vis.set_if_neq(Visibility::Visible);
         }
         None => {

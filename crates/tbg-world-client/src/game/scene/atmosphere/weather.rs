@@ -108,7 +108,10 @@ mod tests {
 
     #[test]
     fn extreme_visibility_keeps_fog_limits_ordered() {
-        let air = super::super::profiles::region("ancient-highlands");
+        let air = super::super::profiles::region(
+            "ancient-highlands",
+            tbg_world_core::content::RegionBiome::Frontier,
+        );
         let shown = shade(air, WeatherState::default());
         assert!(shown.fog.y - shown.fog.x >= 2.0);
     }

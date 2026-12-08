@@ -118,7 +118,7 @@ pub(in crate::game) struct Seen {
 #[allow(clippy::too_many_arguments, clippy::type_complexity)]
 pub(super) fn update(
     mut commands: Commands,
-    time: Res<Time>,
+    (time, ground): (Res<Time>, Res<super::world_dressing::Dressing>),
     assets: Res<EffectAssets>,
     pool: Res<pool::EffectPool>,
     orders: Res<Orders>,
@@ -268,7 +268,14 @@ pub(super) fn update(
         }
     }
 
-    update_telegraphs(&mut commands, &avatars, &mut telegraphs, &mut seen, now);
+    update_telegraphs(
+        &mut commands,
+        &avatars,
+        &mut telegraphs,
+        &mut seen,
+        &ground,
+        now,
+    );
     update_projectiles(
         &mut commands,
         &pool,

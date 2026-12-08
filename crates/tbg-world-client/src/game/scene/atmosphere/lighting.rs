@@ -115,7 +115,10 @@ mod tests {
 
     #[test]
     fn c029_i06_shadow_key_follows_the_visible_moon() {
-        let air = profiles::region("outer-forest");
+        let air = profiles::region(
+            "outer-forest",
+            tbg_world_core::content::RegionBiome::Frontier,
+        );
         let tuning = LunarTuning::default();
         let full = Celestial::at(WorldTime::at(0), 32_768, 0.31, None);
         let light = CelestialLight::sample(full, air.sun_lux, &air, tuning);
@@ -128,7 +131,10 @@ mod tests {
 
     #[test]
     fn c029_i06_no_moonlight_or_shadow_exists_below_the_horizon_or_under_the_threshold() {
-        let air = profiles::region("outer-forest");
+        let air = profiles::region(
+            "outer-forest",
+            tbg_world_core::content::RegionBiome::Frontier,
+        );
         let tuning = LunarTuning::default();
         let (mut below, mut above, mut threshold_cases) = (0, 0, 0);
         for offset in [0u16, 8_192, 16_384, 32_768, 49_152] {

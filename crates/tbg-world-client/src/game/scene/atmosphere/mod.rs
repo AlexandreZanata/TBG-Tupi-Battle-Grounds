@@ -4,6 +4,8 @@ mod celestial;
 mod lighting;
 mod preview;
 mod profiles;
+mod regional;
+mod uniform;
 mod weather;
 
 use bevy::{
@@ -14,6 +16,7 @@ use bevy::{
 use tbg_world_core::{
     RegionId,
     climate::{WeatherState, WorldTime},
+    content::RegionBiome,
 };
 
 use super::{WorldCamera, sky::Sky};
@@ -146,7 +149,7 @@ fn apply(
     time: Res<Time>,
     sky: Option<Res<SkyMaterial>>,
     mut skies: ResMut<Assets<Sky>>,
-    mut camera: Query<(&mut DistanceFog, &mut EnvironmentMapLight), With<WorldCamera>>,
+    mut camera: Query<(&mut DistanceFog, &mut EnvironmentMapLight, &Transform), With<WorldCamera>>,
     mut sun: Query<(&mut DirectionalLight, &mut Transform), With<Sun>>,
     mut ambient: ResMut<GlobalAmbientLight>,
     mut clear: ResMut<ClearColor>,
@@ -186,13 +189,21 @@ fn apply(
     };
     presentation.until_update = UPDATE_S;
     presentation.last_tier = Some(tier);
-    let key = frame
-        .region_id
-        .and_then(|id| catalog.0.region_by_id(id))
-        .map_or("outer-forest", |region| region.key());
+    let region = frame.region_id.and_then(|id| catalog.0.region_by_id(id));
+    let (key, biome, centre) = region.map_or(
+        ("outer-forest", RegionBiome::Frontier, Vec2::ZERO),
+        |region| {
+            let bounds = region.bounds();
+            let centre = Vec2::new(
+                (bounds.min().x_cm + bounds.max().x_cm) as f32,
+                (bounds.min().z_cm + bounds.max().z_cm) as f32,
+            ) * 0.005;
+            (region.key(), region.biome(), centre)
+        },
+    );
     let (base, weather) = presentation.blend.sample(
         frame.region_id,
-        profiles::region(key),
+        profiles::region(key, biome),
         sample.weather,
         blend_dt,
     );
@@ -212,7 +223,13 @@ fn apply(
     if *celestial_light != transmitted {
         *celestial_light = transmitted;
     }
-    let params = sky_parameters(&air, celestial, tier, presentation.clouds.packed());
+    // The distant tiers shift with the eye (parallax); a quarter metre is far below a pixel.
+    let eye = camera
+        .iter()
+        .next()
+        .map_or(Vec3::ZERO, |(_, _, transform)| transform.translation);
+    let eye = ((eye - Vec3::new(centre.x, 0.0, centre.y)) * 4.0).round() * 0.25;
+    let params = uniform::pack(&air, celestial, tier, presentation.clouds.packed(), eye);
     if skies
         .get(&sky.0)
         .is_some_and(|material| material.extension.params != params)
@@ -220,7 +237,7 @@ fn apply(
     {
         material.extension.params = params;
     }
-    for (mut fog, mut skylight) in &mut camera {
+    for (mut fog, mut skylight, _) in &mut camera {
         fog.color = srgb(air.haze);
         fog.directional_light_color = key_light.fog_color;
         fog.falloff = FogFalloff::Linear {
@@ -244,29 +261,9 @@ fn srgb(c: Vec3) -> Color {
     Color::srgb(c.x, c.y, c.z)
 }
 
-fn linear(c: Vec3) -> Vec3 {
-    let l = srgb(c).to_linear();
-    Vec3::new(l.red, l.green, l.blue)
-}
-
-/// Pack one shared atmosphere into the dome's uniform layout.
-fn sky_parameters(a: &Atmosphere, celestial: Celestial, tier: u8, cloud: [Vec4; 2]) -> [Vec4; 14] {
-    [
-        linear(a.zenith).extend(a.brightness),
-        linear(a.horizon).extend(a.warmth * celestial.daybreak),
-        linear(a.haze).extend(a.mist),
-        linear(a.cloud_lit).extend(a.cover),
-        linear(a.cloud_shade).extend(a.softness),
-        Vec4::new(0.0, a.cirrus, f32::from(tier), 1.0),
-        a.ridges.extend(a.roughness),
-        linear(a.ridge_tint).extend(a.ridge_mist),
-        celestial.sun.extend(celestial.daybreak),
-        celestial.moon.extend(celestial.moon_visibility),
-        cloud[0],
-        cloud[1],
-        linear(a.sun).extend(celestial.sun_strength),
-        celestial.moon_right.extend(celestial.illuminated_fraction),
-    ]
+/// Whether a landscape profile's atmosphere name has a table (ADR-0068).
+pub(in crate::game) fn known(name: &str) -> bool {
+    profiles::preset(name).is_some()
 }
 
 #[cfg(test)]
@@ -276,8 +273,8 @@ mod tests {
     #[test]
     fn changing_weather_does_not_restart_the_regional_blend() {
         let mut blend = RegionBlend::default();
-        let city = profiles::region("capital");
-        let basin = profiles::region("river-basin");
+        let city = profiles::region("capital", RegionBiome::Frontier);
+        let basin = profiles::region("river-basin", RegionBiome::Frontier);
         blend.sample(RegionId::new(1), city, Some(WeatherState::default()), 0.0);
         for rain in [180, 250, 300, 550] {
             blend.sample(
@@ -299,8 +296,8 @@ mod tests {
     #[test]
     fn a_forecast_that_arrives_after_the_regional_blend_eases_in_instead_of_popping() {
         let mut blend = RegionBlend::default();
-        let city = profiles::region("capital");
-        let basin = profiles::region("river-basin");
+        let city = profiles::region("capital", RegionBiome::Frontier);
+        let basin = profiles::region("river-basin", RegionBiome::Frontier);
         let clear = WeatherState::default();
         blend.sample(RegionId::new(1), city, Some(clear), 0.0);
         // The new region's forecast is late: the geometry blend finishes without it.

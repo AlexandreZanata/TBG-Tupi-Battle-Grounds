@@ -1,11 +1,16 @@
 //! Deterministic region dressing, settlement props, and geometry queries façade (`ADR-0024`, `ADR-0029`).
 
+mod biome_cover;
+mod border;
 mod flora;
 mod geometry;
 mod habitats;
 mod microhabitats;
+mod outskirts;
 mod ranch;
+mod relief;
 mod rims;
+mod shores;
 mod terrain_features;
 
 #[cfg(test)]
@@ -20,7 +25,8 @@ use tbg_world_core::{
 use crate::scenery::statics::Placement;
 use flora::cover_and_wall;
 use geometry::{meters, paths};
-use terrain_features::{obstacles, shores, structures};
+use shores::shores;
+use terrain_features::{obstacles, structures};
 
 pub(in crate::game) use geometry::{
     pond_rim_offset, pond_signed_distance, rect, rect_distance, smoothstep,
@@ -29,6 +35,10 @@ pub(in crate::game) use microhabitats::{MicroHabitat, Theme};
 
 pub(super) struct Layout {
     pub placements: Vec<Placement>,
+    /// The region's landscape profile (ADR-0068): relief, skirt, far clusters, near dressing.
+    pub landscape: crate::game::landscape::Preset,
+    /// The one ground height function (ADR-0068).
+    pub relief: crate::game::landscape::Relief,
     pub bounds: Rect,
     pub water: Vec<Rect>,
     pub solids: Vec<Rect>,
@@ -55,23 +65,10 @@ impl Layout {
             .fold(f32::MAX, f32::min)
     }
 
-    /// Shallow cosmetic relief within the walkable plane, with raised hills outside it.
+    /// The ground height at `at`: the walkable floor inside the bounds, the decorative skirt
+    /// beyond them (ADR-0068).
     pub fn height(&self, at: Vec2) -> f32 {
-        let outside = rect_distance(self.bounds, at);
-        if outside <= 0.0 {
-            use crate::scenery::ground::fractal;
-            let mound = (fractal(at * 0.43) - 0.5) * 0.05;
-            // Taper into the boundary so the outer bank starts at the same height.
-            let interior = (self.bounds.max - at)
-                .min(at - self.bounds.min)
-                .min_element();
-            return mound * smoothstep(0.0, 1.0, interior);
-        }
-        // Broad foothills meet the baked distant ranges beyond the traversable boundary.
-        let rise = smoothstep(2.0, 20.0, outside);
-        let spurs = crate::scenery::ground::fractal(at * 0.045 + 13.3);
-        let bumps = (crate::scenery::ground::noise(at * 0.19) - 0.5) * 0.67;
-        rise * (1.10 + 3.25 * spurs) + bumps * smoothstep(1.0, 8.0, outside)
+        self.relief.height(at)
     }
 }
 
@@ -117,6 +114,7 @@ pub(super) fn build(region: &RegionDefinition, catalog: &Catalog) -> Layout {
         })
         .collect();
     let water: Vec<Rect> = region.water().iter().map(|area| rect(*area)).collect();
+    let landscape = crate::game::landscape::resolve(region.key(), region.biome());
     let solids: Vec<Rect> = region.obstacles().iter().map(|area| rect(*area)).collect();
     let expansion_plots: Vec<Rect> = region
         .expansion_plots()
@@ -134,9 +132,22 @@ pub(super) fn build(region: &RegionDefinition, catalog: &Catalog) -> Layout {
         .or_else(|| {
             (region.key() == "capital").then(|| (meters(region.default_spawn_position()), 7.0))
         });
+    let routes = paths(region, catalog);
+    let pads = geometry::pads(region);
+    let relief = crate::game::landscape::Relief::build(&crate::game::landscape::Site {
+        key: region.key(),
+        bounds,
+        relief: landscape.relief,
+        skirt: landscape.skirt,
+        paths: &routes,
+        flats: relief::flats(region, &water, plaza, &expansion_plots),
+        passages: &pads,
+    });
     let mut builder = Builder {
         layout: Layout {
             placements: Vec::new(),
+            landscape,
+            relief,
             bounds,
             water,
             solids,
@@ -144,7 +155,7 @@ pub(super) fn build(region: &RegionDefinition, catalog: &Catalog) -> Layout {
             fences: Vec::new(),
             enclosures: Vec::new(),
             expansion_plots,
-            paths: paths(region, catalog),
+            paths: routes,
             meadows,
             habitats: habitats::collect(
                 region,
@@ -153,7 +164,7 @@ pub(super) fn build(region: &RegionDefinition, catalog: &Catalog) -> Layout {
             ),
             micro: Vec::new(),
             plaza,
-            pads: geometry::pads(region),
+            pads,
         },
         random: Random(SimulationRng::new(seed)),
         region,

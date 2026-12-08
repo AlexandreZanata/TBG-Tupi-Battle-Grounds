@@ -1,7 +1,10 @@
 //! Builds and replaces the dressed online region (ADR-0024).
 //! Rebuilds ground chunks, water planes, passage pads, and shared static props.
 
+mod far_mesh;
 mod ground_mesh;
+mod ground_query;
+mod skirt_mesh;
 mod water_mesh;
 
 use bevy::prelude::*;
@@ -9,12 +12,12 @@ use tbg_world_core::RegionId;
 
 use super::{
     GameCatalog, GameFrame,
-    cues::Surface,
     terrain::Terrain,
     water::WaterMaterials,
     world_layout::{self, Layout},
 };
 use crate::scenery::statics::{Placement, StaticProps};
+use far_mesh::spawn_far;
 use ground_mesh::{Ground, spawn_ground};
 use water_mesh::spawn_water;
 
@@ -33,67 +36,6 @@ pub(super) struct Dressing {
     pristine: Vec<Placement>,
     /// Parent of the static props alone: a preset change replaces it and leaves the rest.
     props_root: Option<Entity>,
-}
-
-/// Half-weight distances of the painted wet margin, worn route and plaza edge (ground splat).
-const WET_MARGIN_M: f32 = 0.7;
-const WORN_PATH_M: f32 = 1.0;
-const PLAZA_EDGE_M: f32 = 1.0;
-
-impl Dressing {
-    pub(in crate::game) fn height_at(&self, at: Vec2) -> Option<f32> {
-        self.layout.as_ref().map(|layout| layout.height(at))
-    }
-
-    /// Footprints of the dressed region's buildings, in meters.
-    pub(in crate::game) fn buildings(&self) -> &[Rect] {
-        self.layout
-            .as_ref()
-            .map_or(&[], |layout| layout.buildings.as_slice())
-    }
-
-    /// Micro-habitats of the dressed region (ENV10), for ambient wildlife and spot ambience.
-    pub(in crate::game) fn micro(&self) -> &[world_layout::MicroHabitat] {
-        self.layout.as_ref().map_or(&[], |layout| &layout.micro)
-    }
-
-    /// Pond areas of the dressed region.
-    pub(in crate::game) fn ponds(&self) -> &[Rect] {
-        self.layout.as_ref().map_or(&[], |layout| &layout.water)
-    }
-
-    /// Signed distance to the nearest pond shore (negative inside the water).
-    pub(in crate::game) fn pond_distance(&self, at: Vec2) -> f32 {
-        self.ponds()
-            .iter()
-            .map(|water| world_layout::pond_signed_distance(*water, at))
-            .fold(f32::MAX, f32::min)
-    }
-
-    /// The ground a foot meets at `at`, from the same layout that paints the terrain.
-    pub(in crate::game) fn surface_at(&self, at: Vec2) -> Surface {
-        let Some(layout) = self.layout.as_ref() else {
-            return Surface::Grass;
-        };
-        let shore = layout
-            .water
-            .iter()
-            .map(|water| world_layout::pond_signed_distance(*water, at))
-            .fold(f32::MAX, f32::min);
-        if shore <= 0.0 {
-            return Surface::Water;
-        }
-        if shore <= WET_MARGIN_M {
-            return Surface::Mud;
-        }
-        let plaza = layout
-            .plaza
-            .is_some_and(|(center, radius)| at.distance(center) < radius - PLAZA_EDGE_M);
-        if plaza || layout.path_distance(at) < WORN_PATH_M {
-            return Surface::Dirt;
-        }
-        Surface::Grass
-    }
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -172,6 +114,14 @@ pub(super) fn update(
     dressing.ground = spawn_ground(&mut commands, &mut meshes, &ground, biome, &layout, root);
     dressing.ground_generation = terrain.material.as_ref().map(|_| terrain.generation);
     spawn_water(&mut commands, &mut meshes, &water_materials, &layout, root);
+    spawn_far(
+        &mut commands,
+        &mut meshes,
+        &mut materials,
+        region.key(),
+        &layout,
+        root,
+    );
     let passage = materials.add(StandardMaterial {
         base_color: Color::srgba(0.25, 0.81, 0.90, 0.55),
         alpha_mode: AlphaMode::Blend,

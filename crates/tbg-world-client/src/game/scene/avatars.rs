@@ -31,6 +31,7 @@ pub(in crate::game) fn update(
     stable: Res<crate::game::stable::StableUiState>,
     session: Option<Res<crate::game::Session>>,
     crossings: crate::game::transit::Crossings,
+    ground: Res<crate::game::world_dressing::Dressing>,
     mut scene: ResMut<RegionScene>,
     mut targets: Query<&mut AvatarTarget>,
     mut mount_styles: Query<&mut crate::game::riders::MountStyleTarget>,
@@ -115,7 +116,7 @@ pub(in crate::game) fn update(
             })?;
             let scale = catalog::presentation_scale(&game_catalog.0, other.content_ref);
             Some(
-                position(other)
+                ground.lift(position(other))
                     + Vec3::Y
                         * super::super::titans::Titan::aim_height(
                             &game_catalog.0,
@@ -140,7 +141,7 @@ pub(in crate::game) fn update(
         };
         let target = AvatarTarget {
             key,
-            position: position(entity),
+            position: ground.lift(position(entity)),
             travel: entity.travel,
             server_yaw: entity.facing_radians,
             scale: catalog::presentation_scale(&game_catalog.0, entity.content_ref),
