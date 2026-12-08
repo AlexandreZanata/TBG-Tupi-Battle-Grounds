@@ -328,15 +328,6 @@ impl RegionState {
         }
         self.scratch_handles = handles;
     }
-
-    /// A stored location on the field is not a safe place to wake up: an explorer who logs
-    /// in there starts at the nearest preparation point instead.
-    pub(crate) fn arena_safe_arrival(&self, position: Position) -> Position {
-        match self.definition.arena() {
-            Some(arena) if arena.field().contains(position) => arena.nearest_preparation(position),
-            _ => position,
-        }
-    }
 }
 
 pub(super) fn later(tick: Tick, ticks: u32) -> Tick {

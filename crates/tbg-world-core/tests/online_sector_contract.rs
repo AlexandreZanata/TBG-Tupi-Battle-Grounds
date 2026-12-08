@@ -41,6 +41,7 @@ fn every_portal_has_a_reachable_return_for_the_largest_mount() {
         "sand-desert",
         "frozen-desert",
         "bandit-city",
+        "ancestral-arena",
     ]) {
         let id = RegionId::new(number).unwrap();
         let region = catalog.region_by_id(id).unwrap();
@@ -80,8 +81,9 @@ fn every_portal_has_a_reachable_return_for_the_largest_mount() {
             edges += 1;
         }
     }
-    assert_eq!(edges, 28);
-    assert!(catalog.region_by_id(RegionId::new(15).unwrap()).is_none());
+    // ADR-0070: the River Basin road to the Ancestral Arena adds one edge each way.
+    assert_eq!(edges, 30);
+    assert!(catalog.region_by_id(RegionId::new(16).unwrap()).is_none());
 }
 
 #[test]

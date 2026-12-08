@@ -48,11 +48,14 @@ fights.
    (its side's point in a bout, else the nearest) and waits `rejoin_ticks` before entering
    again. Walking off the field releases the entrant where it stands; losing control or
    being fenced sends it to a preparation point. Inside a bout any departure counts as that
-   fighter's defeat.
+   fighter's defeat. The field's guardians walk anyone who is not an entrant off the sand
+   to the nearest preparation point, so spectators can neither body-block a bout nor stand
+   inside a fight they cannot answer.
 6. **Bouts.** A duel or group bout starts from an accepted challenge (`Invite` →
    `Accept`); there is no global matchmaking. Duels take a free lane; one group bout runs at
-   a time with sides of up to `max_group_side`, built by the server from the two leaders'
-   parties (inviter first on side 0, invitee first on side 1). A bout runs `Countdown` →
+   a time with sides of up to `max_group_side`, built by the server from the two
+   challengers' parties (each challenger need not lead its party; the challenger stands first
+   on its side: inviter on side 0, invitee on side 1). A bout runs `Countdown` →
    `Live` → result: a side with nobody standing loses; at `bout_limit_ticks` the side with
    more fighters standing wins, otherwise a draw. Starting a bout clears the fighters'
    pending challenges.
@@ -81,13 +84,15 @@ fights.
 - `ARENA-I05` Fugitives and fighters in combat cannot enter, challenge or be challenged.
 - `ARENA-I06` A duel runs challenge → accept → countdown (no blow lands) → live → result,
   and every fighter returns to its side's preparation point with its held health.
-- `ARENA-I07` Group bouts require rosters led by the two leaders and end when one side has
-  nobody standing.
+- `ARENA-I07` Group bouts require rosters headed by the two challengers and end when one
+  side has nobody standing.
 - `ARENA-I08` Losing control or leaving the field in a bout forfeits that fighter.
 - `ARENA-I09` Arena state survives a checkpoint image; an idle arena adds nothing.
 - `ARENA-I10` Nobody wakes up on the field.
 - `ARENA-I11` Challenges can be refused, renew instead of piling up, expire, and are bounded.
 - `ARENA-I12` Walking off the free field releases the explorer where it stands.
+- `ARENA-I13` Only entrants stand on the field: anyone else on the sand (never cleared, or
+  cleared but unable to fight) is walked back to the nearest preparation point.
 
 ## Proposed values
 
@@ -100,6 +105,20 @@ fights.
 | `clearance_ticks` | 400 (20 s) | time to step on after asking at the edge |
 | `entry_margin_cm` | 600 | how near the field `Enter` may be asked |
 | `max_group_side` | 5 | group bout side size |
+
+Content (revision 31): region `ancestral-arena` (online id 15, bounds ±70 m, Green), field
+centre `(0, 400)` with semi-axes 44 × 36 m, preparation points `(±5200, 400)` in the east
+and west hall cuts, four duel lanes 14 m long and team marks 28 m apart. The region is
+reached only by the `river-basin/arena-road` road, which leaves over the head of the
+river because the west bank is Riparian Woods raptor ground (habitat plus charge reach)
+and the arrival pad keeps clear of the Caiman Oxbow. The Arena Master (`arena_master`) and
+the Duel Organizer (`arena_duels`) serve an `arena` counter capability that opens the
+arena panel; the Combat Instructor hosts quests. The coliseum's walkable model is a
+staircase of axis-aligned rectangles: the field barrier covers its ring fully (it may reach
+up to 1.2 m into the 3.2 m walkway at the diagonals), the stands keep flush with the
+walkway and leave shallow notches into their first tier instead. To fit both rings,
+`MAX_OBSTACLES` rises from 128 to 192, the same as `MAX_STRUCTURES` (ADR-0065); sweeps stay
+linear in the obstacle count and other regions are unchanged.
 
 ## Consequences
 

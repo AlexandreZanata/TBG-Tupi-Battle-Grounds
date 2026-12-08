@@ -4,7 +4,7 @@ use std::collections::BTreeSet;
 
 use tbg_world_core::{
     Position, Reputation,
-    content::{CHRONICLES_REVISION, Catalog, ServiceAvailability},
+    content::{ANCESTRAL_ARENA_REVISION, CHRONICLES_REVISION, Catalog, ServiceAvailability},
     navigation::NavGrid,
 };
 
@@ -19,7 +19,9 @@ const REPUTATIONS: [Reputation; 5] = [
 #[test]
 fn adr0067_c_e01_aruan_stands_at_the_apprentice_lodge_and_hosts_quests() {
     let catalog = Catalog::shipped().expect("shipped catalog");
-    assert_eq!(catalog.revision(), CHRONICLES_REVISION);
+    // Later revisions keep the lodge; ADR-0070 (revision 31) adds the arena residents.
+    assert!(catalog.revision() >= CHRONICLES_REVISION);
+    assert_eq!(catalog.revision(), ANCESTRAL_ARENA_REVISION);
     let city = catalog.region("beginners-city").expect("beginners-city");
     let services = city.settlement_services();
     assert_eq!(
@@ -98,7 +100,7 @@ fn adr0067_quests_capability_never_narrows_who_a_counter_serves() {
             }
         }
     }
-    // Aruan, twenty Explorer City residents (all but the future player market) and the three
-    // regional establishments.
-    assert_eq!(hosts, 24);
+    // Aruan, twenty Explorer City residents (all but the future player market), the three
+    // regional establishments and the three Ancestral Arena residents (ADR-0070).
+    assert_eq!(hosts, 27);
 }

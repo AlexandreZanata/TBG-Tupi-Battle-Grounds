@@ -7,6 +7,7 @@
 mod bouts;
 mod engage;
 mod entry;
+mod guard;
 mod invites;
 mod view;
 
@@ -196,6 +197,7 @@ impl RegionState {
         self.expire_arena_timers(tick);
         self.admit_cleared(tick);
         self.release_departed_entrants(tick);
+        self.escort_trespassers(tick);
         self.advance_bouts(tick);
     }
 

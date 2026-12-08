@@ -96,9 +96,11 @@ fn c007_c014_catalog_loads_with_exact_digest_and_public_ordinals() {
     // Revision 29 adds Bandit City and mounted Bandit NPC packs at ordinals 45..=50 (ADR-0066).
     // Revision 30 adds Aruan's Apprentice Lodge in Beginners' City and the `quests` capability
     // on the quest-hosting residents, without changing any public ordinal (ADR-0067).
+    // Revision 31 adds the Ancestral Arena region and its road, without changing any public
+    // ordinal (ADR-0070).
     assert_eq!(
         catalog.revision(),
-        tbg_world_core::content::CHRONICLES_REVISION
+        tbg_world_core::content::ANCESTRAL_ARENA_REVISION
     );
     assert!(
         catalog
@@ -134,7 +136,8 @@ fn c007_c014_catalog_loads_with_exact_digest_and_public_ordinals() {
             "scorched-lands",
             "sand-desert",
             "frozen-desert",
-            "bandit-city"
+            "bandit-city",
+            "ancestral-arena"
         ]
     );
 
@@ -295,7 +298,9 @@ fn c005_i01_i02_i06_static_geometry_and_the_return_route_are_walkable() {
         let b = trigger.max();
         let portal = Position::new((a.x_cm + b.x_cm) / 2, (a.z_cm + b.z_cm) / 2);
         let arrival = region.default_spawn_position();
-        assert_eq!(arrival.z_cm, portal.z_cm);
+        // Arrival and first passage share one axis: a row (most regions) or, for the
+        // Ancestral Arena's south road, a column (ADR-0070).
+        assert!(arrival.z_cm == portal.z_cm || arrival.x_cm == portal.x_cm);
         assert!(region.sweep_axis(arrival, portal, extent));
 
         let destination = catalog.region(passage.destination_region()).unwrap();
@@ -457,7 +462,7 @@ fn c014_i03_c013_i01_reject_invalid_references_blocked_pads_and_habitat() {
             json!({
                 "min_x_cm": -10, "min_z_cm": 300, "max_x_cm": 10, "max_z_cm": 310,
             });
-            129
+            193
         ]);
     });
     assert_eq!(

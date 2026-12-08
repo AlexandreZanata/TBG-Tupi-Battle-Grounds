@@ -118,6 +118,8 @@ pub const BANDIT_NPCS_REVISION: u32 = 29;
 /// ADR-0067: Aruan's Apprentice Lodge in Beginners' City and the `quests` capability on every
 /// quest-hosting resident (Chronicles of the Frontier).
 pub const CHRONICLES_REVISION: u32 = 30;
+/// ADR-0070: the Ancestral Arena region (15), its River Basin road and arena residents.
+pub const ANCESTRAL_ARENA_REVISION: u32 = 31;
 
 const SCHEMA_VERSION: u16 = 1;
 pub const MAX_MANIFEST_ENTRIES: usize = 64;

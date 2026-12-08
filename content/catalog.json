@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 30,
+  "revision": 31,
   "entries": [
     {
       "path": "appearance/catalog.json",
@@ -18,7 +18,7 @@
       "path": "climate/world.json",
       "kind": "climate",
       "id": "world-climate",
-      "sha256": "cdd8323c5be7de2b2e6d7bc8f99bafe5b1b7d1f59e5561449ad1e0881d8e812e"
+      "sha256": "db27b24279af3830507f052cf83aedf128c4de9825a05584f0806c5ec5b64192"
     },
     {
       "path": "creatures/forest-creature.json",
@@ -55,6 +55,12 @@
       "kind": "physics",
       "id": "bodies",
       "sha256": "ec8753f9d7c39df68a95362ddd5e890213400a3cf80755cd6cc53960ca479a30"
+    },
+    {
+      "path": "regions/ancestral-arena.json",
+      "kind": "region",
+      "id": "ancestral-arena",
+      "sha256": "422602361b31709ae20d1bc9dd32a4b6b64fbb10813b50dd3cc3397389319f53"
     },
     {
       "path": "regions/ancient-highlands.json",
@@ -96,7 +102,7 @@
       "path": "regions/river-basin.json",
       "kind": "region",
       "id": "river-basin",
-      "sha256": "c25af82773507079e94e732ee4dd7e30163141462a54a44274dd15d9294b6ace"
+      "sha256": "43c3943f5f754fa666ec592697ad39957010cae836be23a5d7b10201a792b766"
     },
     {
       "path": "regions/sand-desert.json",

@@ -17,7 +17,8 @@ fn adr0065_c005_square_explorer_city_and_beginners_city_contract() {
     let catalog = Catalog::shipped().expect("shipped catalog");
     // Later revisions (ADR-0067 and on) keep this content; only the floor is pinned here.
     assert!(catalog.revision() >= BANDIT_NPCS_REVISION);
-    assert_eq!(catalog.regions().len(), 14);
+    // ADR-0070 adds the Ancestral Arena as region 15.
+    assert_eq!(catalog.regions().len(), 15);
 
     // 1. Explorer City: exact square, >2x old 12,877 m^2 area, 100% Green Safe Zone.
     let city = catalog.region("capital").expect("capital");

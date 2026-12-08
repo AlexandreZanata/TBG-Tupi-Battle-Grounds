@@ -7,7 +7,8 @@ use super::super::geometry::{Area, Bounds};
 use super::super::limited_vec;
 use crate::{CharacterId, Position};
 
-pub(in crate::content) const MAX_OBSTACLES: usize = 128;
+/// ADR-0070 raised 128 to 192 for the coliseum's staircase rings (proposed).
+pub(in crate::content) const MAX_OBSTACLES: usize = 192;
 pub(in crate::content) const MAX_SPAWN_PADS: usize = 24;
 pub(in crate::content) const MAX_PASSAGES: usize = 8;
 pub(in crate::content) const MAX_WATER: usize = 16;

@@ -1,4 +1,4 @@
-//! ADR-0070 arena invariants (`ARENA-I01`..`ARENA-I12`) on Explorer City with a test arena
+//! ADR-0070 arena invariants (`ARENA-I01`..`ARENA-I13`) on Explorer City with a test arena
 //! laid over its plaza, so every rule is checked inside a Green sanctuary.
 
 use std::collections::BTreeMap;
@@ -683,4 +683,35 @@ fn arena_i12_walking_off_the_free_field_keeps_the_explorer_where_it_stands() {
     arena
         .ask(a, ArenaRequest::Enter)
         .expect_err("the rejoin wait applies");
+}
+
+#[test]
+fn arena_i13_guardians_walk_spectators_off_the_sand() {
+    let mut arena = Arena::new(0x0070_0013);
+    let spectator = arena.admit(1, offset(arena.center, -1700, 0));
+    let fighter = arena.admit(2, offset(arena.center, 1700, 0));
+    arena.walk_on(fighter, offset(arena.center, 300, 0));
+    // Never cleared: stepping onto the sand is not entering the arena.
+    arena
+        .world
+        .region_mut_for_test(CAPITAL)
+        .place_at(spectator.entity(), offset(arena.center, -300, 0));
+    arena.idle(1);
+    assert!(!arena.entrant(spectator.entity()));
+    assert_eq!(arena.position(spectator.entity()), arena.preparation()[0]);
+    assert!(arena.entrant(fighter.entity()), "fighters keep the field");
+    // A cleared explorer that cannot fight (still on its rejoin wait) is walked off too.
+    arena.ask(fighter, ArenaRequest::Leave).unwrap();
+    arena.idle(1);
+    assert_eq!(
+        arena.ask(fighter, ArenaRequest::Enter),
+        Err(ArenaRefusal::Cooldown)
+    );
+    arena
+        .world
+        .region_mut_for_test(CAPITAL)
+        .place_at(fighter.entity(), offset(arena.center, 300, 0));
+    arena.idle(1);
+    assert!(!arena.entrant(fighter.entity()));
+    assert_eq!(arena.position(fighter.entity()), arena.preparation()[1]);
 }
