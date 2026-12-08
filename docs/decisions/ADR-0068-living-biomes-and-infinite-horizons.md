@@ -44,8 +44,8 @@ an arena (ADR-0070), `world_layout/arena_floor.rs` reads its field: the field el
 kit's 4 m walkway is packed sand (the path layer without soil or turf, a shade lighter than the
 plaza, with a faint tread along each duel lane; `Dirt` footsteps), and the whole coliseum, grown
 by a further 9.5 m of stands, podium walk and gate passages to the outer wall, is one level flat
-from which every natural placement (plants, tufts, landmarks, boulders) and micro-habitat is
-lifted. Only the kit's architecture stands inside; the forecourt plaza is unchanged.
+of trodden earth from which every natural placement (plants, tufts, landmarks, boulders) and
+micro-habitat is lifted. Only the kit's architecture stands inside; the forecourt plaza is unchanged.
 
 ### 2. Three layers
 
@@ -161,8 +161,8 @@ and weather apply on top, and region blending mixes the silhouettes too.
 - **LB-07** Every passage keeps an open valley beyond the bounds; walls, far clusters and points
   of interest stay out of it.
 - **LB-08** Shadow-casting props stand on obstacles, water footprints or outside the bounds; no
-  natural placement stands inside an arena's coliseum;
-  walk-through cover keeps off paths, pads, the plaza and plots.
+  natural placement stands inside an arena's coliseum; walk-through cover keeps off paths, pads,
+  the plaza and plots.
 - **LB-09** MID and FAR layers cast no shadows and carry no wind, physics or AI.
 - **LB-10** The authority never reads a height.
 

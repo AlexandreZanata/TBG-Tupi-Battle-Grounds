@@ -1,7 +1,8 @@
 //! The coliseum floor of an arena region (ADR-0068 §7, ADR-0070): packed sand over the combat
-//! field and its walkway, a faint tread along the duel lanes, and a plant-free footprint over the
-//! whole coliseum (stands, podium walk and gate passages). The ground splat, the painted
-//! fallback, footstep surfaces, the relief and every planting pass read it; the authority does not.
+//! field and its walkway, a faint tread along the duel lanes, trodden earth under the stands, and
+//! a plant-free footprint over the whole coliseum (stands, podium walk and gate passages). The
+//! ground splat, the painted fallback, footstep surfaces, the relief and every planting pass read
+//! it; the authority does not.
 
 use bevy::prelude::*;
 use tbg_world_core::content::RegionDefinition;
@@ -72,6 +73,18 @@ impl ArenaFloor {
     /// Whether `at` treads the sand (footsteps, the painted fallback).
     pub(in crate::game) fn on_sand(&self, at: Vec2) -> bool {
         self.outside(at, WALKWAY_M) < -SAND_EDGE_M * 0.5
+    }
+
+    /// Trodden earth under the stands, podium walk and gate passages: 1 between the sand and
+    /// the outer wall, fading just inside the wall; no turf grows inside a coliseum.
+    pub(in crate::game) fn ring(&self, at: Vec2, ragged: f32) -> f32 {
+        let inside = 1.0
+            - smoothstep(
+                -SAND_EDGE_M,
+                0.0,
+                self.outside(at, WALKWAY_M + RING_DEPTH_M) + ragged * 0.5,
+            );
+        inside * (1.0 - self.sand(at, ragged))
     }
 
     /// Whether `at` lies inside the coliseum's outer wall, grown by `margin`.
@@ -147,6 +160,17 @@ mod tests {
         assert!(arena.within(Vec2::new(57.0, 4.0), 0.0));
         assert!(!arena.within(Vec2::new(58.0, 4.0), 0.0));
         assert!(!arena.within(Vec2::new(0.0, 4.0 + 50.0), 0.0));
+        assert_eq!(
+            arena.ring(Vec2::new(-52.0, 4.0), 0.0),
+            1.0,
+            "earth under the stands"
+        );
+        assert_eq!(arena.ring(Vec2::new(0.0, 4.0), 0.0), 0.0, "sand, not earth");
+        assert_eq!(
+            arena.ring(Vec2::new(-58.5, 4.0), 0.0),
+            0.0,
+            "turf past the wall"
+        );
         let Flat::Ellipse { radii, .. } = arena.flat() else {
             panic!("the coliseum floor is an ellipse");
         };

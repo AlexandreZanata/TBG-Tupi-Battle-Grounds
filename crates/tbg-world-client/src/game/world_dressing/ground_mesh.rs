@@ -138,19 +138,24 @@ fn splat(layout: &Layout, at: Vec2, biome: (f32, f32, f32), contact: f32) -> [f3
         .max(patch)
         .max(plaza * 0.35)
         .max(den * 0.84);
-    // An arena's packed sand: pure path ground, worn only faintly along the duel lanes.
-    let (sand, wear) = layout
-        .arena
-        .as_ref()
-        .map_or((0.0, route_distance), |arena| {
-            (
-                arena.sand(at, ragged),
-                route_distance.min(arena.lane_wear(at)),
-            )
-        });
-    let (soil, wet) = (soil * (1.0 - sand), wet * (1.0 - sand));
-    let path = path.max(plaza * 0.88).max(roost * 0.82).max(sand);
-    let grass = ((1.0_f32 - soil.max(path).max(wet)).max(0.0) + 0.05) * (1.0 - sand);
+    // An arena's packed sand (pure path ground, worn faintly along the duel lanes) and the
+    // trodden earth under its stands: no turf inside a coliseum.
+    let (sand, ring, wear) = match &layout.arena {
+        Some(arena) => (
+            arena.sand(at, ragged),
+            arena.ring(at, ragged),
+            route_distance.min(arena.lane_wear(at)),
+        ),
+        None => (0.0, 0.0, route_distance),
+    };
+    let (soil, wet) = (soil.max(ring * 0.6) * (1.0 - sand), wet * (1.0 - sand));
+    let path = path
+        .max(plaza * 0.88)
+        .max(roost * 0.82)
+        .max(sand)
+        .max(ring * 0.45);
+    let open = (1.0 - sand) * (1.0 - ring);
+    let grass = ((1.0_f32 - soil.max(path).max(wet)).max(0.0) + 0.05) * open;
     let total = grass + soil + path + wet;
     [
         grass / total,
@@ -268,6 +273,8 @@ fn paint(layout: &Layout, palette: &Palette, at: Vec2) -> [f32; 4] {
             sand.lerp(palette.packed, lane * 0.45),
             arena.sand(at, ragged),
         );
+        let earth = palette.packed.lerp(palette.soil, 0.5 + 0.3 * patches);
+        color = color.lerp(earth, arena.ring(at, ragged));
     }
     [color.x, color.y, color.z, 1.0]
 }

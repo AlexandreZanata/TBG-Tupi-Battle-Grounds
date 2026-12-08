@@ -79,7 +79,10 @@ impl Dressing {
         let plaza = layout
             .plaza
             .is_some_and(|(center, radius)| at.distance(center) < radius - PLAZA_EDGE_M);
-        let sand = layout.arena.as_ref().is_some_and(|arena| arena.on_sand(at));
+        let sand = layout
+            .arena
+            .as_ref()
+            .is_some_and(|arena| arena.on_sand(at) || arena.ring(at, 0.0) > 0.5);
         if plaza || sand || layout.path_distance(at) < WORN_PATH_M {
             return Surface::Dirt;
         }
