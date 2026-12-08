@@ -53,7 +53,8 @@ fn adr0066_c005_c007_bandit_organizations_alphas_levels_and_bandit_city() {
 
     let mut orgs = BTreeSet::new();
     let mut min_levels = Vec::new();
-    for sp in bc.species() {
+    // ADR-0069 adds non-bandit outskirt wildlife (megalania) to Bandit City.
+    for sp in bc.species().iter().filter(|sp| sp.bandit().is_some()) {
         let profile = sp
             .bandit()
             .expect("bandit-city species have bandit profile");

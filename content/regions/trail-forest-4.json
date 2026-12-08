@@ -127,6 +127,20 @@
         96,
         72
       ]
+    },
+    {
+      "id": "tf4-roadside-ferns",
+      "icon": "meadow",
+      "pt_br": "Samambaial da Trilha",
+      "en_us": "Trailside Ferns",
+      "x_cm": -2900,
+      "z_cm": -2400,
+      "radius_cm": 700,
+      "ink": [
+        214,
+        196,
+        128
+      ]
     }
   ],
   "default_spawn_pad": "west-arrival",
@@ -213,6 +227,16 @@
         "min_z_cm": 2020,
         "max_x_cm": 1980,
         "max_z_cm": 2380
+      }
+    },
+    {
+      "id": "tf4-roadside-pad",
+      "role": "herd_home",
+      "bounds": {
+        "min_x_cm": -3080,
+        "min_z_cm": -2580,
+        "max_x_cm": -2720,
+        "max_z_cm": -2220
       }
     }
   ],
@@ -609,6 +633,21 @@
       "residents": [
         {
           "species": "bandit-pillager",
+          "count": 3,
+          "respawn_ticks": 360
+        }
+      ]
+    },
+    {
+      "id": "tf4-roadside-ferns",
+      "home_pad": "tf4-roadside-pad",
+      "habitat_half_extent_cm": 650,
+      "spread_cm": 420,
+      "spawn_interval_ticks": 55,
+      "exclusive": true,
+      "residents": [
+        {
+          "species": "secernosaurus",
           "count": 3,
           "respawn_ticks": 360
         }

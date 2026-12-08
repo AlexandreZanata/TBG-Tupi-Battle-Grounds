@@ -107,6 +107,34 @@
         96,
         72
       ]
+    },
+    {
+      "id": "sand-dune-flats",
+      "icon": "meadow",
+      "pt_br": "Planície das Dunas",
+      "en_us": "Dune Flats",
+      "x_cm": -3600,
+      "z_cm": 2300,
+      "radius_cm": 700,
+      "ink": [
+        214,
+        196,
+        128
+      ]
+    },
+    {
+      "id": "sand-oviraptor-nests",
+      "icon": "roost",
+      "pt_br": "Ninhal do Oásis",
+      "en_us": "Oasis Nesting Ground",
+      "x_cm": -1750,
+      "z_cm": -350,
+      "radius_cm": 650,
+      "ink": [
+        232,
+        188,
+        112
+      ]
     }
   ],
   "default_spawn_pad": "desert-arrival",
@@ -183,6 +211,26 @@
         "min_z_cm": -2480,
         "max_x_cm": -1220,
         "max_z_cm": -2120
+      }
+    },
+    {
+      "id": "sd-dune-flats-pad",
+      "role": "herd_home",
+      "bounds": {
+        "min_x_cm": -3780,
+        "min_z_cm": 2120,
+        "max_x_cm": -3420,
+        "max_z_cm": 2480
+      }
+    },
+    {
+      "id": "sd-nest-pad",
+      "role": "herd_home",
+      "bounds": {
+        "min_x_cm": -1930,
+        "min_z_cm": -530,
+        "max_x_cm": -1570,
+        "max_z_cm": -170
       }
     }
   ],
@@ -528,6 +576,78 @@
         }
       },
       "elite_every_spawns": 3
+    },
+    {
+      "id": "protoceratops",
+      "temperament": "defensive",
+      "step_cm": 5,
+      "run_step_cm": 13,
+      "footprint_half_extent_cm": 50,
+      "body_half_length_cm": 100,
+      "body_half_width_cm": 34,
+      "max_hp": 420,
+      "experience": 190,
+      "attack": {
+        "range_cm": 55,
+        "damage_hp": 28,
+        "cooldown_ticks": 38
+      },
+      "tuning": {
+        "leash_margin_cm": 600,
+        "flee_distance_cm": 700,
+        "threat_memory_ticks": 45,
+        "home_recovery_ticks": 60,
+        "herd": {
+          "flee_together": false,
+          "alert_together": true,
+          "defend_kin": true,
+          "assist_companions": false
+        },
+        "graze_ticks": 110,
+        "wander_ticks": 60,
+        "flee_ticks": 0,
+        "alarm_cm": 900,
+        "pursue_ticks": 90,
+        "aggro_cm": 0,
+        "corpse_ticks": 90
+      },
+      "companions": []
+    },
+    {
+      "id": "oviraptor",
+      "temperament": "defensive",
+      "step_cm": 7,
+      "run_step_cm": 19,
+      "footprint_half_extent_cm": 34,
+      "body_half_length_cm": 90,
+      "body_half_width_cm": 24,
+      "max_hp": 260,
+      "experience": 165,
+      "attack": {
+        "range_cm": 45,
+        "damage_hp": 24,
+        "cooldown_ticks": 26
+      },
+      "tuning": {
+        "leash_margin_cm": 300,
+        "flee_distance_cm": 700,
+        "threat_memory_ticks": 40,
+        "home_recovery_ticks": 50,
+        "herd": {
+          "flee_together": false,
+          "alert_together": true,
+          "defend_kin": true,
+          "assist_companions": false
+        },
+        "graze_ticks": 80,
+        "wander_ticks": 50,
+        "flee_ticks": 0,
+        "alarm_cm": 800,
+        "pursue_ticks": 50,
+        "aggro_cm": 0,
+        "corpse_ticks": 80
+      },
+      "companions": []
     }
   ],
   "territories": [
@@ -583,6 +703,36 @@
           "species": "bandit-pillager",
           "count": 3,
           "respawn_ticks": 360
+        }
+      ]
+    },
+    {
+      "id": "sand-dune-flats",
+      "home_pad": "sd-dune-flats-pad",
+      "habitat_half_extent_cm": 650,
+      "spread_cm": 420,
+      "spawn_interval_ticks": 55,
+      "exclusive": true,
+      "residents": [
+        {
+          "species": "protoceratops",
+          "count": 4,
+          "respawn_ticks": 360
+        }
+      ]
+    },
+    {
+      "id": "sand-oviraptor-nests",
+      "home_pad": "sd-nest-pad",
+      "habitat_half_extent_cm": 600,
+      "spread_cm": 380,
+      "spawn_interval_ticks": 55,
+      "exclusive": true,
+      "residents": [
+        {
+          "species": "oviraptor",
+          "count": 3,
+          "respawn_ticks": 400
         }
       ]
     }

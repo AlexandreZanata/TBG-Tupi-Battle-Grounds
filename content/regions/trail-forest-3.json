@@ -113,6 +113,20 @@
         174,
         118
       ]
+    },
+    {
+      "id": "tf3-roadside-scrub",
+      "icon": "meadow",
+      "pt_br": "Cerrado da Trilha",
+      "en_us": "Trailside Scrub",
+      "x_cm": -2900,
+      "z_cm": 2350,
+      "radius_cm": 650,
+      "ink": [
+        214,
+        196,
+        128
+      ]
     }
   ],
   "default_spawn_pad": "west-arrival",
@@ -189,6 +203,16 @@
         "min_z_cm": 1920,
         "max_x_cm": 1980,
         "max_z_cm": 2280
+      }
+    },
+    {
+      "id": "tf3-roadside-pad",
+      "role": "herd_home",
+      "bounds": {
+        "min_x_cm": -3080,
+        "min_z_cm": 2170,
+        "max_x_cm": -2720,
+        "max_z_cm": 2530
       }
     }
   ],
@@ -418,6 +442,21 @@
       "residents": [
         {
           "species": "terror-bird",
+          "count": 3,
+          "respawn_ticks": 360
+        }
+      ]
+    },
+    {
+      "id": "tf3-roadside-scrub",
+      "home_pad": "tf3-roadside-pad",
+      "habitat_half_extent_cm": 600,
+      "spread_cm": 380,
+      "spawn_interval_ticks": 55,
+      "exclusive": true,
+      "residents": [
+        {
+          "species": "stegouros",
           "count": 3,
           "respawn_ticks": 360
         }

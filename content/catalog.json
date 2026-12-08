@@ -30,7 +30,7 @@
       "path": "genetics/genetics.json",
       "kind": "genetics",
       "id": "genetics",
-      "sha256": "2faa623f424b337e4f6651e8109313bbdbf1cd132ecfc28715252e7bb87b0175"
+      "sha256": "2bec44d9e5e257dbe5fa32b85e2f5ea616340ddbe0b696d00267edcbcef97d25"
     },
     {
       "path": "lawless/config.json",
@@ -54,7 +54,7 @@
       "path": "physics/bodies.json",
       "kind": "physics",
       "id": "bodies",
-      "sha256": "ec8753f9d7c39df68a95362ddd5e890213400a3cf80755cd6cc53960ca479a30"
+      "sha256": "bc2f58442d80defefb6956aaf16bcfe1b63b6b5635abb4aed3f625a55bae08ab"
     },
     {
       "path": "regions/ancient-highlands.json",
@@ -66,7 +66,7 @@
       "path": "regions/bandit-city.json",
       "kind": "region",
       "id": "bandit-city",
-      "sha256": "ad621f9b781091bbd66b744a09e4304992c0afcd473f214a589f2921e44e5760"
+      "sha256": "5f28a8c02f89d94721dcbf88575fe5c91427f6839c5789002fd3abcf6ac81a8d"
     },
     {
       "path": "regions/beginners-city.json",
@@ -84,7 +84,7 @@
       "path": "regions/frozen-desert.json",
       "kind": "region",
       "id": "frozen-desert",
-      "sha256": "4d7fe4dfbd2baee8720996e3e8923504665a27c51264f8c512c6e816a300529e"
+      "sha256": "f6f026164505a4b99456dbf0b2bef4f902a9c8e6401506bdaa812b2e883fa0fd"
     },
     {
       "path": "regions/outer-forest.json",
@@ -102,43 +102,43 @@
       "path": "regions/sand-desert.json",
       "kind": "region",
       "id": "sand-desert",
-      "sha256": "81c16f0d0d3f664a1a0597a9e085f9c8a8be40d414e8fb68f2762f1df99dac01"
+      "sha256": "787ab0ad340389ab756b39648289feac5cc878bda1167171f11eee8b5b5ba76d"
     },
     {
       "path": "regions/scorched-lands.json",
       "kind": "region",
       "id": "scorched-lands",
-      "sha256": "d04c6df9cb6fec7dd5a890c49b633b33d890d457501d24ec29779f575082d5f0"
+      "sha256": "391c691f65cc6a5b39a427ffa858509bc6a1407792a8f4f26ff5e2c7fbfc4ad4"
     },
     {
       "path": "regions/trail-forest-1.json",
       "kind": "region",
       "id": "trail-forest-1",
-      "sha256": "525f17982fc844c087b0f815aca1c3f87e77cd9d7637ec238c182a3e0f09e35e"
+      "sha256": "5847e1bfdb7ee7cdba288e9579d83bc5819703288d4e2558c910fe659412939d"
     },
     {
       "path": "regions/trail-forest-2.json",
       "kind": "region",
       "id": "trail-forest-2",
-      "sha256": "0a00830a2df8343a8dc5d8059d49a954a7d505b227da5a421deee05ea74bfa5b"
+      "sha256": "2912f7482a4bdb59b80856c21c4de7ddf1df2dcf0e14394307cc7e9ad1459f8b"
     },
     {
       "path": "regions/trail-forest-3.json",
       "kind": "region",
       "id": "trail-forest-3",
-      "sha256": "b6e65c0775ea1a7ac75104ea20b1a76fd9ea7f83c972a532f4ba110c5b3b6421"
+      "sha256": "f91ef59c8107d826478013afbf5666b70091a4aa37dcd66304dbc1fd40671ab3"
     },
     {
       "path": "regions/trail-forest-4.json",
       "kind": "region",
       "id": "trail-forest-4",
-      "sha256": "77a966386922b4b3922e2f592175448991ee376fe31fe4e445a867c48f0e7781"
+      "sha256": "e5fc2367d43290f1c75c26ff8ce2afcb945e20c024fe31369dd451426877d78c"
     },
     {
       "path": "regions/trail-forest-5.json",
       "kind": "region",
       "id": "trail-forest-5",
-      "sha256": "cea1f4f9e86d31570eead9d8ee6160d17aad48eb0092d995984175e2f314dbbc"
+      "sha256": "80092f1440c18587e923538ae85038a606b35fcbe86c72feebd1a025e8690a10"
     },
     {
       "path": "rewards/forest-encounter-reward.json",

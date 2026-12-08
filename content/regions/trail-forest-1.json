@@ -106,6 +106,20 @@
         174,
         118
       ]
+    },
+    {
+      "id": "tf1-roadside-meadow",
+      "icon": "meadow",
+      "pt_br": "Campina da Trilha",
+      "en_us": "Trailside Meadow",
+      "x_cm": -2800,
+      "z_cm": 2350,
+      "radius_cm": 700,
+      "ink": [
+        214,
+        196,
+        128
+      ]
     }
   ],
   "default_spawn_pad": "west-arrival",
@@ -182,6 +196,16 @@
         "min_z_cm": 1920,
         "max_x_cm": 1780,
         "max_z_cm": 2280
+      }
+    },
+    {
+      "id": "tf1-roadside-pad",
+      "role": "herd_home",
+      "bounds": {
+        "min_x_cm": -2980,
+        "min_z_cm": 2170,
+        "max_x_cm": -2620,
+        "max_z_cm": 2530
       }
     }
   ],
@@ -354,6 +378,21 @@
         {
           "species": "buitreraptor",
           "count": 3,
+          "respawn_ticks": 360
+        }
+      ]
+    },
+    {
+      "id": "tf1-roadside-meadow",
+      "home_pad": "tf1-roadside-pad",
+      "habitat_half_extent_cm": 650,
+      "spread_cm": 420,
+      "spawn_interval_ticks": 55,
+      "exclusive": true,
+      "residents": [
+        {
+          "species": "gasparinisaura",
+          "count": 4,
           "respawn_ticks": 360
         }
       ]

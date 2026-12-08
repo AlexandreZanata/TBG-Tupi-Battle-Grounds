@@ -141,8 +141,9 @@ fn c007_c014_catalog_loads_with_exact_digest_and_public_ordinals() {
     // C007 public rows reference the creature and the mount first, then
     // (ADR-0024/0025) Evolution forms and Outer Forest species, then
     // (ADR-0027) the rider on foot, then (ADR-0029) Explorer Outpost species,
-    // then (ADR-0030) Casa da Montaria stable mounts so earlier ordinals never move.
-    assert_eq!(catalog.public_definition_count(), 52);
+    // then (ADR-0030) Casa da Montaria stable mounts so earlier ordinals never move;
+    // ADR-0069 Frontier Fauna Library forms append after the bandits at 53..=59.
+    assert_eq!(catalog.public_definition_count(), 59);
     for (kind, key, ordinal) in [
         (DefinitionKind::Creature, "forest-creature", 1),
         (DefinitionKind::Mount, "starter-mount", 2),
@@ -196,6 +197,13 @@ fn c007_c014_catalog_loads_with_exact_digest_and_public_ordinals() {
         (DefinitionKind::Creature, "bandit-pillager-alpha", 50),
         (DefinitionKind::Creature, "bandit-marauder", 51),
         (DefinitionKind::Creature, "bandit-marauder-alpha", 52),
+        (DefinitionKind::Creature, "protoceratops", 53),
+        (DefinitionKind::Creature, "oviraptor", 54),
+        (DefinitionKind::Creature, "woolly-mammoth", 55),
+        (DefinitionKind::Creature, "woolly-mammoth-alpha", 56),
+        (DefinitionKind::Creature, "woolly-rhino", 57),
+        (DefinitionKind::Creature, "dire-wolf", 58),
+        (DefinitionKind::Creature, "megalania", 59),
     ] {
         let id = ContentId { kind, key };
         assert_eq!(catalog.content_ref(id), Some(ordinal));
@@ -212,7 +220,7 @@ fn c007_c014_catalog_loads_with_exact_digest_and_public_ordinals() {
         assert_eq!(catalog.content_ref(ContentId { kind, key }), None);
     }
     assert_eq!(catalog.definition_id(0), None);
-    assert_eq!(catalog.definition_id(53), None);
+    assert_eq!(catalog.definition_id(60), None);
     assert_eq!(catalog.definition_id(u16::MAX), None);
     assert_eq!(catalog.mount().step_cm(), 15);
     assert_eq!(catalog.attack().tuning().cooldown_ticks, 20);

@@ -44,6 +44,13 @@
     "bandit_pillager": 65,
     "bandit_pillager_alpha": 90,
     "bandit_marauder": 75,
-    "bandit_marauder_alpha": 95
+    "bandit_marauder_alpha": 95,
+    "protoceratops": 40,
+    "oviraptor": 40,
+    "woolly_mammoth": 50,
+    "woolly_mammoth_alpha": 85,
+    "woolly_rhino": 55,
+    "dire_wolf": 45,
+    "megalania": 55
   }
 }

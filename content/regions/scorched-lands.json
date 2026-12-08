@@ -100,6 +100,20 @@
         92,
         68
       ]
+    },
+    {
+      "id": "scorched-basalt-ledges",
+      "icon": "den",
+      "pt_br": "Lajes de Basalto",
+      "en_us": "Basalt Ledges",
+      "x_cm": -1300,
+      "z_cm": -4350,
+      "radius_cm": 650,
+      "ink": [
+        222,
+        104,
+        72
+      ]
     }
   ],
   "default_spawn_pad": "west-arrival",
@@ -176,6 +190,16 @@
         "min_z_cm": -200,
         "max_x_cm": 4550,
         "max_z_cm": 200
+      }
+    },
+    {
+      "id": "sc-ledges-pad",
+      "role": "herd_home",
+      "bounds": {
+        "min_x_cm": -1480,
+        "min_z_cm": -4530,
+        "max_x_cm": -1120,
+        "max_z_cm": -4170
       }
     }
   ],
@@ -453,6 +477,51 @@
       "companions": [
         "aucasaurus"
       ]
+    },
+    {
+      "id": "megalania",
+      "temperament": "territorial",
+      "step_cm": 5,
+      "run_step_cm": 15,
+      "footprint_half_extent_cm": 90,
+      "body_half_length_cm": 260,
+      "body_half_width_cm": 55,
+      "max_hp": 760,
+      "experience": 320,
+      "attack": {
+        "range_cm": 70,
+        "damage_hp": 50,
+        "cooldown_ticks": 34
+      },
+      "charge": {
+        "windup_ticks": 12,
+        "charge_ticks": 10,
+        "step_cm": 28,
+        "damage_hp": 72,
+        "cooldown_ticks": 110,
+        "min_cm": 220,
+        "max_cm": 560
+      },
+      "tuning": {
+        "leash_margin_cm": 350,
+        "flee_distance_cm": 700,
+        "threat_memory_ticks": 45,
+        "home_recovery_ticks": 70,
+        "herd": {
+          "flee_together": false,
+          "alert_together": false,
+          "defend_kin": false,
+          "assist_companions": false
+        },
+        "graze_ticks": 120,
+        "wander_ticks": 40,
+        "flee_ticks": 0,
+        "alarm_cm": 0,
+        "pursue_ticks": 90,
+        "aggro_cm": 800,
+        "corpse_ticks": 110
+      },
+      "companions": []
     }
   ],
   "territories": [
@@ -493,6 +562,21 @@
           "species": "aucasaurus",
           "count": 2,
           "respawn_ticks": 360
+        }
+      ]
+    },
+    {
+      "id": "scorched-basalt-ledges",
+      "home_pad": "sc-ledges-pad",
+      "habitat_half_extent_cm": 600,
+      "spread_cm": 360,
+      "spawn_interval_ticks": 55,
+      "exclusive": true,
+      "residents": [
+        {
+          "species": "megalania",
+          "count": 2,
+          "respawn_ticks": 600
         }
       ]
     }

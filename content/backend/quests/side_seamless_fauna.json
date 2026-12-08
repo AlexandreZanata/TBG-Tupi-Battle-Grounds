@@ -1,0 +1,929 @@
+{
+  "quests": [
+    {
+      "id": "side_fauna_dune_flats",
+      "category": "regional",
+      "title": {
+        "pt_br": "Rebanhos das Dunas",
+        "en_us": "Herds of the Dunes"
+      },
+      "summary": {
+        "pt_br": "Viajantes contam de protocerátops pastando à beira da estrada do deserto e de um ninhal de oviraptores perto do oásis. Celina quer os dois no mapa.",
+        "en_us": "Travellers tell of protoceratops grazing beside the desert road and of an oviraptor nesting ground near the oasis. Celina wants both on the map."
+      },
+      "giver": "resident-expedition-center",
+      "turn_in": "resident-expedition-center",
+      "region": "sand-desert",
+      "difficulty": "normal",
+      "recommended_level": 8,
+      "risk": "wild",
+      "requires": [
+        "ch05_q25_sand_desert"
+      ],
+      "repeat": "once",
+      "abandonable": true,
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Percorra o deserto",
+            "en_us": "Survey the desert"
+          },
+          "objectives": [
+            {
+              "id": "o_flats",
+              "kind": "reach_location",
+              "target": "sand-dune-flats",
+              "count": 1,
+              "text": {
+                "pt_br": "Chegue à Planície das Dunas, à beira da estrada",
+                "en_us": "Reach the Dune Flats beside the road"
+              },
+              "region": "sand-desert",
+              "waypoint": {
+                "region": "sand-desert",
+                "at": {
+                  "place": "sand-dune-flats"
+                }
+              }
+            },
+            {
+              "id": "o_nests",
+              "kind": "reach_location",
+              "target": "sand-oviraptor-nests",
+              "count": 1,
+              "text": {
+                "pt_br": "Encontre o Ninhal do Oásis",
+                "en_us": "Find the Oasis Nesting Ground"
+              },
+              "region": "sand-desert",
+              "waypoint": {
+                "region": "sand-desert",
+                "at": {
+                  "place": "sand-oviraptor-nests"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Dizem que o deserto tem rebanhos. Quero ver isso no mapa antes de acreditar.",
+          "en_us": "They say the desert has herds. I want to see it on the map before I believe it."
+        },
+        "active": {
+          "pt_br": "A planície fica perto da estrada. O ninhal, mais para dentro, junto ao oásis.",
+          "en_us": "The flats lie near the road. The nests sit further in, by the oasis."
+        },
+        "ready": {
+          "pt_br": "Rebanhos de verdade, então. Vou marcar as duas áreas.",
+          "en_us": "Real herds, then. I will mark both areas."
+        },
+        "done": {
+          "pt_br": "Os oviraptores defendem os ninhos. Passe longe quando puder.",
+          "en_us": "The oviraptors defend their nests. Keep your distance when you can."
+        }
+      },
+      "rewards": {
+        "coins": 80,
+        "trust": [
+          {
+            "npc": "resident-expedition-center",
+            "points": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": "side_fauna_desert_hunt",
+      "category": "regional",
+      "title": {
+        "pt_br": "Caça nas Dunas",
+        "en_us": "Hunting the Dunes"
+      },
+      "summary": {
+        "pt_br": "Joana recebeu pedidos de couro e penas do deserto. Cace protocerátops na planície e oviraptores no ninhal.",
+        "en_us": "Joana has orders for desert hides and feathers. Hunt protoceratops on the flats and oviraptors at the nests."
+      },
+      "giver": "resident-explorer-lodge",
+      "turn_in": "resident-explorer-lodge",
+      "region": "sand-desert",
+      "difficulty": "hard",
+      "recommended_level": 9,
+      "risk": "wild",
+      "requires": [
+        "side_fauna_dune_flats"
+      ],
+      "repeat": "once",
+      "abandonable": true,
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Cace no deserto",
+            "en_us": "Hunt in the desert"
+          },
+          "objectives": [
+            {
+              "id": "o_proto",
+              "kind": "kill_creature",
+              "target": "protoceratops",
+              "count": 3,
+              "text": {
+                "pt_br": "Derrote três protocerátops na Planície das Dunas",
+                "en_us": "Defeat three protoceratops on the Dune Flats"
+              },
+              "region": "sand-desert",
+              "waypoint": {
+                "region": "sand-desert",
+                "at": {
+                  "territory": "sand-dune-flats"
+                }
+              }
+            },
+            {
+              "id": "o_ovi",
+              "kind": "kill_creature",
+              "target": "oviraptor",
+              "count": 2,
+              "text": {
+                "pt_br": "Derrote dois oviraptores no Ninhal do Oásis",
+                "en_us": "Defeat two oviraptors at the Oasis Nesting Ground"
+              },
+              "region": "sand-desert",
+              "waypoint": {
+                "region": "sand-desert",
+                "at": {
+                  "territory": "sand-oviraptor-nests"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "O quadro está cheio de pedidos de couro e penas do deserto. Você topa?",
+          "en_us": "The board is full of orders for desert hides and feathers. Are you in?"
+        },
+        "active": {
+          "pt_br": "O rebanho se defende junto. Não ataque no meio do grupo.",
+          "en_us": "The herd defends itself together. Do not strike in the middle of the group."
+        },
+        "ready": {
+          "pt_br": "Bom trabalho. Os pedidos já podem sair.",
+          "en_us": "Good work. The orders can go out now."
+        },
+        "done": {
+          "pt_br": "Volte quando quiser. O deserto sempre tem pedidos.",
+          "en_us": "Come back any time. The desert always has orders."
+        }
+      },
+      "rewards": {
+        "coins": 160,
+        "trust": [
+          {
+            "npc": "resident-explorer-lodge",
+            "points": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": "side_fauna_mammoth_steppe",
+      "category": "regional",
+      "title": {
+        "pt_br": "A Estepe dos Mamutes",
+        "en_us": "The Mammoth Steppe"
+      },
+      "summary": {
+        "pt_br": "Mamutes-lanosos pastam junto à estrada gelada. Mais longe, rinocerontes-lanosos e lobos-terríveis. Celina quer a estepe inteira no mapa.",
+        "en_us": "Woolly mammoths graze beside the frozen road. Further out roam woolly rhinos and dire wolves. Celina wants the whole steppe on the map."
+      },
+      "giver": "resident-expedition-center",
+      "turn_in": "resident-expedition-center",
+      "region": "frozen-desert",
+      "difficulty": "hard",
+      "recommended_level": 11,
+      "risk": "lawless",
+      "requires": [
+        "ch05_q28_frozen_desert"
+      ],
+      "repeat": "once",
+      "abandonable": true,
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Reconheça a estepe",
+            "en_us": "Scout the steppe"
+          },
+          "objectives": [
+            {
+              "id": "o_steppe",
+              "kind": "reach_location",
+              "target": "frozen-mammoth-steppe",
+              "count": 1,
+              "text": {
+                "pt_br": "Chegue à Estepe dos Mamutes, ao lado da estrada",
+                "en_us": "Reach the Mammoth Steppe beside the road"
+              },
+              "region": "frozen-desert",
+              "waypoint": {
+                "region": "frozen-desert",
+                "at": {
+                  "place": "frozen-mammoth-steppe"
+                }
+              }
+            },
+            {
+              "id": "o_moraine",
+              "kind": "reach_location",
+              "target": "frozen-frost-moraine",
+              "count": 1,
+              "text": {
+                "pt_br": "Reconheça a Morena Gelada, longe da estrada",
+                "en_us": "Scout the Frost Moraine, away from the road"
+              },
+              "region": "frozen-desert",
+              "waypoint": {
+                "region": "frozen-desert",
+                "at": {
+                  "place": "frozen-frost-moraine"
+                }
+              }
+            },
+            {
+              "id": "o_hollow",
+              "kind": "reach_location",
+              "target": "frozen-wolf-hollow",
+              "count": 1,
+              "text": {
+                "pt_br": "Reconheça a Baixada dos Lobos",
+                "en_us": "Scout the Wolf Hollow"
+              },
+              "region": "frozen-desert",
+              "waypoint": {
+                "region": "frozen-desert",
+                "at": {
+                  "place": "frozen-wolf-hollow"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "O deserto gelado tem gigantes de lã. Preciso saber onde pastam e onde caçam os predadores.",
+          "en_us": "The frozen desert has woolly giants. I need to know where they graze and where the predators hunt."
+        },
+        "active": {
+          "pt_br": "A estepe é tranquila. A morena e a baixada não. Ali qualquer um pode saquear você.",
+          "en_us": "The steppe is calm. The moraine and the hollow are not. Anyone can loot you out there."
+        },
+        "ready": {
+          "pt_br": "Agora sabemos onde fica cada coisa. Isso salva expedições.",
+          "en_us": "Now we know where everything is. That saves expeditions."
+        },
+        "done": {
+          "pt_br": "Os lobos andam em matilha. Nunca entre na baixada sozinho.",
+          "en_us": "The wolves run in packs. Never enter the hollow alone."
+        }
+      },
+      "rewards": {
+        "coins": 180,
+        "trust": [
+          {
+            "npc": "resident-expedition-center",
+            "points": 10
+          }
+        ]
+      }
+    },
+    {
+      "id": "side_fauna_mammoth_hunt",
+      "category": "regional",
+      "title": {
+        "pt_br": "Lã de Mamute",
+        "en_us": "Mammoth Wool"
+      },
+      "summary": {
+        "pt_br": "Inês quer couros grossos para o inverno da fronteira. Os mamutes-lanosos da estepe têm os melhores.",
+        "en_us": "Inês wants thick hides for the frontier winter. The woolly mammoths of the steppe have the best."
+      },
+      "giver": "resident-frontier-tannery",
+      "turn_in": "resident-frontier-tannery",
+      "region": "frozen-desert",
+      "difficulty": "hard",
+      "recommended_level": 12,
+      "risk": "lawless",
+      "requires": [
+        "side_fauna_mammoth_steppe"
+      ],
+      "repeat": "once",
+      "abandonable": true,
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Cace mamutes",
+            "en_us": "Hunt mammoths"
+          },
+          "objectives": [
+            {
+              "id": "o_mammoth",
+              "kind": "kill_creature",
+              "target": "woolly_mammoth",
+              "count": 3,
+              "text": {
+                "pt_br": "Derrote três mamutes-lanosos na Estepe dos Mamutes",
+                "en_us": "Defeat three woolly mammoths on the Mammoth Steppe"
+              },
+              "region": "frozen-desert",
+              "waypoint": {
+                "region": "frozen-desert",
+                "at": {
+                  "territory": "frozen-mammoth-steppe"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Couro de mamute aguenta qualquer nevasca. Traga a caça e eu cuido do resto.",
+          "en_us": "Mammoth hide stands up to any blizzard. Bring the hunt and I will handle the rest."
+        },
+        "active": {
+          "pt_br": "Eles são lentos, mas um golpe de presa derruba montaria.",
+          "en_us": "They are slow, but one tusk blow can knock down a mount."
+        },
+        "ready": {
+          "pt_br": "Lã densa, couro firme. Ótimo trabalho.",
+          "en_us": "Dense wool, firm hide. Great work."
+        },
+        "done": {
+          "pt_br": "Volte com mais quando o frio apertar.",
+          "en_us": "Come back with more when the cold bites."
+        }
+      },
+      "rewards": {
+        "coins": 180,
+        "trust": [
+          {
+            "npc": "resident-frontier-tannery",
+            "points": 10
+          }
+        ]
+      }
+    },
+    {
+      "id": "side_fauna_mammoth_alpha",
+      "category": "regional",
+      "title": {
+        "pt_br": "O Touro da Estepe",
+        "en_us": "The Bull of the Steppe"
+      },
+      "summary": {
+        "pt_br": "Luzia quer estudar o mamute-lanoso alfa, o touro que só aparece quando o rebanho se renova. Derrote-o, de preferência com um grupo.",
+        "en_us": "Luzia wants to study the alpha woolly mammoth, the bull that only appears once the herd has renewed. Defeat it, ideally with a party."
+      },
+      "giver": "resident-ancestral-museum",
+      "turn_in": "resident-ancestral-museum",
+      "region": "frozen-desert",
+      "difficulty": "elite",
+      "recommended_level": 13,
+      "risk": "lawless",
+      "requires": [
+        "side_fauna_mammoth_hunt"
+      ],
+      "repeat": "once",
+      "abandonable": true,
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Derrote o touro",
+            "en_us": "Defeat the bull"
+          },
+          "objectives": [
+            {
+              "id": "o_alpha",
+              "kind": "kill_alpha",
+              "target": "woolly_mammoth_alpha",
+              "count": 1,
+              "text": {
+                "pt_br": "Derrote o mamute-lanoso alfa",
+                "en_us": "Defeat the alpha woolly mammoth"
+              },
+              "region": "frozen-desert",
+              "waypoint": {
+                "region": "frozen-desert",
+                "at": {
+                  "territory": "frozen-mammoth-steppe"
+                }
+              },
+              "group": "any"
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Há um touro maior que todos na estepe. Ele só surge quando o rebanho se renova.",
+          "en_us": "There is a bull larger than any other on the steppe. It only shows itself once the herd renews."
+        },
+        "active": {
+          "pt_br": "Cace o rebanho até o touro aparecer. E leve companhia: a carga dele derruba qualquer um.",
+          "en_us": "Hunt the herd until the bull appears. And bring company: its charge knocks anyone down."
+        },
+        "ready": {
+          "pt_br": "O touro caiu? Então o museu terá o maior marfim da fronteira.",
+          "en_us": "The bull fell? Then the museum will have the largest ivory on the frontier."
+        },
+        "done": {
+          "pt_br": "Este fóssil é seu. Você mereceu.",
+          "en_us": "This fossil is yours. You earned it."
+        }
+      },
+      "rewards": {
+        "coins": 340,
+        "items": [
+          {
+            "item_id": "rare_fossil",
+            "qty": 1
+          }
+        ],
+        "trust": [
+          {
+            "npc": "resident-ancestral-museum",
+            "points": 10
+          }
+        ]
+      }
+    },
+    {
+      "id": "side_fauna_frost_predators",
+      "category": "regional",
+      "title": {
+        "pt_br": "Predadores do Gelo",
+        "en_us": "Predators of the Ice"
+      },
+      "summary": {
+        "pt_br": "Rinocerontes-lanosos investem contra caravanas e lobos-terríveis rondam a baixada. Joana tem contratos para os dois.",
+        "en_us": "Woolly rhinos charge at caravans and dire wolves prowl the hollow. Joana has contracts for both."
+      },
+      "giver": "resident-explorer-lodge",
+      "turn_in": "resident-explorer-lodge",
+      "region": "frozen-desert",
+      "difficulty": "hard",
+      "recommended_level": 12,
+      "risk": "lawless",
+      "requires": [
+        "side_fauna_mammoth_steppe"
+      ],
+      "repeat": "once",
+      "abandonable": true,
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Cace os predadores",
+            "en_us": "Hunt the predators"
+          },
+          "objectives": [
+            {
+              "id": "o_rhino",
+              "kind": "kill_creature",
+              "target": "woolly_rhino",
+              "count": 1,
+              "text": {
+                "pt_br": "Derrote um rinoceronte-lanoso na Morena Gelada",
+                "en_us": "Defeat a woolly rhino at the Frost Moraine"
+              },
+              "region": "frozen-desert",
+              "waypoint": {
+                "region": "frozen-desert",
+                "at": {
+                  "territory": "frozen-frost-moraine"
+                }
+              }
+            },
+            {
+              "id": "o_wolves",
+              "kind": "kill_creature",
+              "target": "dire_wolf",
+              "count": 3,
+              "text": {
+                "pt_br": "Derrote três lobos-terríveis na Baixada dos Lobos",
+                "en_us": "Defeat three dire wolves in the Wolf Hollow"
+              },
+              "region": "frozen-desert",
+              "waypoint": {
+                "region": "frozen-desert",
+                "at": {
+                  "territory": "frozen-wolf-hollow"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Dois contratos no gelo: um rinoceronte e uma matilha. Quem paga é a guilda das caravanas.",
+          "en_us": "Two contracts on the ice: a rhino and a pack. The caravan guild pays."
+        },
+        "active": {
+          "pt_br": "O rinoceronte avisa antes de investir. Saia da linha dele.",
+          "en_us": "The rhino warns before it charges. Get out of its line."
+        },
+        "ready": {
+          "pt_br": "As caravanas vão passar mais tranquilas.",
+          "en_us": "The caravans will travel easier now."
+        },
+        "done": {
+          "pt_br": "Contratos cumpridos. Seu nome subiu no quadro.",
+          "en_us": "Contracts fulfilled. Your name rose on the board."
+        }
+      },
+      "rewards": {
+        "coins": 190,
+        "trust": [
+          {
+            "npc": "resident-explorer-lodge",
+            "points": 10
+          }
+        ]
+      }
+    },
+    {
+      "id": "side_fauna_basalt_ledges",
+      "category": "regional",
+      "title": {
+        "pt_br": "As Lajes de Basalto",
+        "en_us": "The Basalt Ledges"
+      },
+      "summary": {
+        "pt_br": "Megalânias tomam sol nas lajes de basalto das Terras Queimadas. Celina quer saber quantas são e se ameaçam as rotas.",
+        "en_us": "Megalania bask on the basalt ledges of the Scorched Lands. Celina wants to know how many there are and whether they threaten the routes."
+      },
+      "giver": "resident-expedition-center",
+      "turn_in": "resident-expedition-center",
+      "region": "scorched-lands",
+      "difficulty": "hard",
+      "recommended_level": 12,
+      "risk": "lawless",
+      "requires": [
+        "ch05_q22_scorched"
+      ],
+      "repeat": "once",
+      "abandonable": true,
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Encontre as lajes",
+            "en_us": "Find the ledges"
+          },
+          "objectives": [
+            {
+              "id": "o_ledges",
+              "kind": "reach_location",
+              "target": "scorched-basalt-ledges",
+              "count": 1,
+              "text": {
+                "pt_br": "Encontre as Lajes de Basalto, longe da estrada",
+                "en_us": "Find the Basalt Ledges, away from the road"
+              },
+              "region": "scorched-lands",
+              "waypoint": {
+                "region": "scorched-lands",
+                "at": {
+                  "place": "scorched-basalt-ledges"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "s2",
+          "mode": "all",
+          "title": {
+            "pt_br": "Afaste as megalânias",
+            "en_us": "Drive off the megalania"
+          },
+          "objectives": [
+            {
+              "id": "o_lizards",
+              "kind": "kill_creature",
+              "target": "megalania",
+              "count": 2,
+              "text": {
+                "pt_br": "Derrote duas megalânias nas Lajes de Basalto",
+                "en_us": "Defeat two megalania on the Basalt Ledges"
+              },
+              "region": "scorched-lands",
+              "waypoint": {
+                "region": "scorched-lands",
+                "at": {
+                  "territory": "scorched-basalt-ledges"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Um lagarto do tamanho de uma montaria. Preciso ver para acreditar.",
+          "en_us": "A lizard the size of a mount. I need to see it to believe it."
+        },
+        "active": {
+          "pt_br": "Elas ficam paradas ao sol e atacam de repente. Não chegue perto sem querer briga.",
+          "en_us": "They lie still in the sun and strike suddenly. Do not get close unless you want a fight."
+        },
+        "ready": {
+          "pt_br": "Longe das rotas, como eu esperava. Ótimo.",
+          "en_us": "Far from the routes, as I hoped. Good."
+        },
+        "done": {
+          "pt_br": "As caravanas podem seguir sem medo.",
+          "en_us": "The caravans can travel without fear."
+        }
+      },
+      "rewards": {
+        "coins": 190,
+        "trust": [
+          {
+            "npc": "resident-expedition-center",
+            "points": 10
+          }
+        ]
+      }
+    },
+    {
+      "id": "side_fauna_outskirt_rocks",
+      "category": "regional",
+      "title": {
+        "pt_br": "Os Rochedos do Arrabalde",
+        "en_us": "The Outskirt Rocks"
+      },
+      "summary": {
+        "pt_br": "Megalânias se aninham nos rochedos do arrabalde da Cidade dos Bandidos, longe dos acampamentos. Joana quer o ninho mapeado e afastado.",
+        "en_us": "Megalania nest in the outskirt rocks of Bandit City, away from the camps. Joana wants the nest mapped and thinned."
+      },
+      "giver": "resident-explorer-lodge",
+      "turn_in": "resident-explorer-lodge",
+      "region": "bandit-city",
+      "difficulty": "hard",
+      "recommended_level": 13,
+      "risk": "lawless",
+      "requires": [
+        "ch05_q24_bandit_city"
+      ],
+      "repeat": "once",
+      "abandonable": true,
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Chegue aos rochedos",
+            "en_us": "Reach the rocks"
+          },
+          "objectives": [
+            {
+              "id": "o_rocks",
+              "kind": "reach_location",
+              "target": "bandit-outskirt-rocks",
+              "count": 1,
+              "text": {
+                "pt_br": "Chegue aos Rochedos do Arrabalde",
+                "en_us": "Reach the Outskirt Rocks"
+              },
+              "region": "bandit-city",
+              "waypoint": {
+                "region": "bandit-city",
+                "at": {
+                  "place": "bandit-outskirt-rocks"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "s2",
+          "mode": "all",
+          "title": {
+            "pt_br": "Afaste as megalânias",
+            "en_us": "Thin the megalania"
+          },
+          "objectives": [
+            {
+              "id": "o_lizards",
+              "kind": "kill_creature",
+              "target": "megalania",
+              "count": 2,
+              "text": {
+                "pt_br": "Derrote duas megalânias nos Rochedos do Arrabalde",
+                "en_us": "Defeat two megalania at the Outskirt Rocks"
+              },
+              "region": "bandit-city",
+              "waypoint": {
+                "region": "bandit-city",
+                "at": {
+                  "territory": "bandit-outskirt-rocks"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Até os bandidos evitam aqueles rochedos. Isso diz muito.",
+          "en_us": "Even the bandits avoid those rocks. That says a lot."
+        },
+        "active": {
+          "pt_br": "Os rochedos ficam no canto, longe dos acampamentos. Mesmo assim, olhe para trás.",
+          "en_us": "The rocks sit in the corner, far from the camps. Still, watch your back."
+        },
+        "ready": {
+          "pt_br": "Rochedos mapeados e mais calmos. Bom trabalho.",
+          "en_us": "Rocks mapped and calmer. Good work."
+        },
+        "done": {
+          "pt_br": "Na Cidade dos Bandidos, quem volta inteiro já ganhou.",
+          "en_us": "In Bandit City, coming back in one piece is already a win."
+        }
+      },
+      "rewards": {
+        "coins": 200,
+        "trust": [
+          {
+            "npc": "resident-explorer-lodge",
+            "points": 10
+          }
+        ]
+      }
+    },
+    {
+      "id": "side_fauna_roadside_herds",
+      "category": "regional",
+      "title": {
+        "pt_br": "Rebanhos da Beira da Trilha",
+        "en_us": "Trailside Herds"
+      },
+      "summary": {
+        "pt_br": "As cinco trilhas da mata agora têm rebanhos pastando perto da estrada. Celina quer cada pastagem no mapa para guiar os novatos.",
+        "en_us": "The five forest trails now have herds grazing near the road. Celina wants every pasture on the map to guide newcomers."
+      },
+      "giver": "resident-expedition-center",
+      "turn_in": "resident-expedition-center",
+      "region": "trail-forest-5",
+      "difficulty": "hard",
+      "recommended_level": 10,
+      "risk": "lawless",
+      "requires": [
+        "ch05_q20_primeval"
+      ],
+      "repeat": "once",
+      "abandonable": true,
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Percorra as trilhas",
+            "en_us": "Ride the trails"
+          },
+          "objectives": [
+            {
+              "id": "o_tf1",
+              "kind": "reach_location",
+              "target": "tf1-roadside-meadow",
+              "count": 1,
+              "text": {
+                "pt_br": "Chegue à Campina da Trilha, na Trilha dos Brotos",
+                "en_us": "Reach the Trailside Meadow on the first trail"
+              },
+              "region": "trail-forest-1",
+              "waypoint": {
+                "region": "trail-forest-1",
+                "at": {
+                  "place": "tf1-roadside-meadow"
+                }
+              }
+            },
+            {
+              "id": "o_tf2",
+              "kind": "reach_location",
+              "target": "tf2-roadside-browse",
+              "count": 1,
+              "text": {
+                "pt_br": "Chegue à Pastagem da Trilha, na segunda trilha",
+                "en_us": "Reach the Trailside Browse on the second trail"
+              },
+              "region": "trail-forest-2",
+              "waypoint": {
+                "region": "trail-forest-2",
+                "at": {
+                  "place": "tf2-roadside-browse"
+                }
+              }
+            },
+            {
+              "id": "o_tf3",
+              "kind": "reach_location",
+              "target": "tf3-roadside-scrub",
+              "count": 1,
+              "text": {
+                "pt_br": "Chegue ao Cerrado da Trilha, na terceira trilha",
+                "en_us": "Reach the Trailside Scrub on the third trail"
+              },
+              "region": "trail-forest-3",
+              "waypoint": {
+                "region": "trail-forest-3",
+                "at": {
+                  "place": "tf3-roadside-scrub"
+                }
+              }
+            },
+            {
+              "id": "o_tf4",
+              "kind": "reach_location",
+              "target": "tf4-roadside-ferns",
+              "count": 1,
+              "text": {
+                "pt_br": "Chegue ao Samambaial da Trilha, na quarta trilha",
+                "en_us": "Reach the Trailside Ferns on the fourth trail"
+              },
+              "region": "trail-forest-4",
+              "waypoint": {
+                "region": "trail-forest-4",
+                "at": {
+                  "place": "tf4-roadside-ferns"
+                }
+              }
+            },
+            {
+              "id": "o_tf5",
+              "kind": "reach_location",
+              "target": "tf5-roadside-grove",
+              "count": 1,
+              "text": {
+                "pt_br": "Chegue ao Bosque da Trilha, na quinta trilha",
+                "en_us": "Reach the Trailside Grove on the fifth trail"
+              },
+              "region": "trail-forest-5",
+              "waypoint": {
+                "region": "trail-forest-5",
+                "at": {
+                  "place": "tf5-roadside-grove"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Os rebanhos voltaram para a beira das trilhas. Os novatos precisam saber onde ficam.",
+          "en_us": "The herds have returned to the trail sides. Newcomers need to know where they are."
+        },
+        "active": {
+          "pt_br": "Cada trilha tem uma pastagem perto da estrada. A quinta é zona vermelha: cuidado.",
+          "en_us": "Every trail has a pasture near the road. The fifth is a red zone: take care."
+        },
+        "ready": {
+          "pt_br": "Cinco pastagens, cinco marcas no mapa. Perfeito.",
+          "en_us": "Five pastures, five marks on the map. Perfect."
+        },
+        "done": {
+          "pt_br": "Os novatos vão agradecer, mesmo sem saber o seu nome.",
+          "en_us": "The newcomers will thank you, even without knowing your name."
+        }
+      },
+      "rewards": {
+        "coins": 150,
+        "trust": [
+          {
+            "npc": "resident-expedition-center",
+            "points": 10
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1046,6 +1046,146 @@
           "to_cm": 285
         }
       ]
+    },
+    {
+      "key": "protoceratops",
+      "mass_kg": 180,
+      "mobility_permille": 950,
+      "resistance_permille": 350,
+      "friction_permille": 300,
+      "max_push_cm_per_tick": 6,
+      "body": [
+        {
+          "radius_cm": 34,
+          "from_cm": -40,
+          "to_cm": 30
+        },
+        {
+          "radius_cm": 20,
+          "from_cm": 30,
+          "to_cm": 98
+        }
+      ]
+    },
+    {
+      "key": "oviraptor",
+      "mass_kg": 35,
+      "mobility_permille": 1000,
+      "resistance_permille": 150,
+      "friction_permille": 220,
+      "max_push_cm_per_tick": 8,
+      "body": [
+        {
+          "radius_cm": 22,
+          "from_cm": -10,
+          "to_cm": 20
+        },
+        {
+          "radius_cm": 9,
+          "from_cm": 20,
+          "to_cm": 86
+        }
+      ]
+    },
+    {
+      "key": "woolly-mammoth",
+      "mass_kg": 6000,
+      "mobility_permille": 600,
+      "resistance_permille": 650,
+      "friction_permille": 380,
+      "max_push_cm_per_tick": 3,
+      "body": [
+        {
+          "radius_cm": 110,
+          "from_cm": -120,
+          "to_cm": 80
+        },
+        {
+          "radius_cm": 55,
+          "from_cm": 80,
+          "to_cm": 250
+        }
+      ]
+    },
+    {
+      "key": "woolly-mammoth-alpha",
+      "mass_kg": 8000,
+      "mobility_permille": 550,
+      "resistance_permille": 700,
+      "friction_permille": 400,
+      "max_push_cm_per_tick": 3,
+      "body": [
+        {
+          "radius_cm": 125,
+          "from_cm": -135,
+          "to_cm": 90
+        },
+        {
+          "radius_cm": 62,
+          "from_cm": 90,
+          "to_cm": 290
+        }
+      ]
+    },
+    {
+      "key": "woolly-rhino",
+      "mass_kg": 2600,
+      "mobility_permille": 800,
+      "resistance_permille": 550,
+      "friction_permille": 320,
+      "max_push_cm_per_tick": 4,
+      "body": [
+        {
+          "radius_cm": 70,
+          "from_cm": -90,
+          "to_cm": 60
+        },
+        {
+          "radius_cm": 38,
+          "from_cm": 60,
+          "to_cm": 180
+        }
+      ]
+    },
+    {
+      "key": "dire-wolf",
+      "mass_kg": 70,
+      "mobility_permille": 1000,
+      "resistance_permille": 200,
+      "friction_permille": 250,
+      "max_push_cm_per_tick": 7,
+      "body": [
+        {
+          "radius_cm": 24,
+          "from_cm": -45,
+          "to_cm": 30
+        },
+        {
+          "radius_cm": 13,
+          "from_cm": 30,
+          "to_cm": 82
+        }
+      ]
+    },
+    {
+      "key": "megalania",
+      "mass_kg": 1200,
+      "mobility_permille": 850,
+      "resistance_permille": 450,
+      "friction_permille": 320,
+      "max_push_cm_per_tick": 5,
+      "body": [
+        {
+          "radius_cm": 50,
+          "from_cm": -60,
+          "to_cm": 80
+        },
+        {
+          "radius_cm": 24,
+          "from_cm": 80,
+          "to_cm": 200
+        }
+      ]
     }
   ]
 }

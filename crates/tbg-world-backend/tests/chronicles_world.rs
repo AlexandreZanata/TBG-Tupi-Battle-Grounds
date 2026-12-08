@@ -83,10 +83,11 @@ fn the_catalog_has_the_planned_shape() {
     let side = live(&c)
         .filter(|q| q.category != QuestCategory::Main && !q.is_contract())
         .count();
-    assert!((30..=50).contains(&side), "side quests: {side}");
+    // ADR-0069 adds nine Frontier Fauna side quests (side_seamless_fauna.json).
+    assert!((30..=60).contains(&side), "side quests: {side}");
     assert!((20..=30).contains(&contracts), "contracts: {contracts}");
     assert!(
-        (145..=175).contains(&c.quests.len()),
+        (145..=185).contains(&c.quests.len()),
         "total: {}",
         c.quests.len()
     );

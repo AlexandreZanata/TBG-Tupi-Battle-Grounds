@@ -106,6 +106,20 @@
         174,
         118
       ]
+    },
+    {
+      "id": "tf5-roadside-grove",
+      "icon": "meadow",
+      "pt_br": "Bosque da Trilha",
+      "en_us": "Trailside Grove",
+      "x_cm": -2950,
+      "z_cm": 2650,
+      "radius_cm": 600,
+      "ink": [
+        214,
+        196,
+        128
+      ]
     }
   ],
   "default_spawn_pad": "west-arrival",
@@ -182,6 +196,16 @@
         "min_z_cm": 2020,
         "max_x_cm": 1780,
         "max_z_cm": 2380
+      }
+    },
+    {
+      "id": "tf5-roadside-pad",
+      "role": "herd_home",
+      "bounds": {
+        "min_x_cm": -3130,
+        "min_z_cm": 2470,
+        "max_x_cm": -2770,
+        "max_z_cm": 2830
       }
     }
   ],
@@ -490,6 +514,21 @@
         {
           "species": "tyrannosaurus-rex",
           "count": 1,
+          "respawn_ticks": 360
+        }
+      ]
+    },
+    {
+      "id": "tf5-roadside-grove",
+      "home_pad": "tf5-roadside-pad",
+      "habitat_half_extent_cm": 550,
+      "spread_cm": 360,
+      "spawn_interval_ticks": 55,
+      "exclusive": true,
+      "residents": [
+        {
+          "species": "megatherium",
+          "count": 3,
           "respawn_ticks": 360
         }
       ]
