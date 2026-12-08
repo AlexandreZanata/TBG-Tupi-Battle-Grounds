@@ -160,7 +160,7 @@ fn bandit_org_line(
             ("Coroa de Geada", Color::srgb(0.88, 0.36, 0.62))
         }
         (i18n::Locale::EnUs, BanditOrg::FrostCrown) => {
-            ("Frostfang Cartel", Color::srgb(0.88, 0.36, 0.62))
+            ("Frost Crown Cartel", Color::srgb(0.88, 0.36, 0.62))
         }
     };
     let lvl_tag = match locale {

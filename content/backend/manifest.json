@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 16,
+  "revision": 17,
   "files": [
     {
       "path": "items/items.json",
@@ -114,8 +114,8 @@
     },
     {
       "path": "quests/meta.json",
-      "bytes": 5887,
-      "sha256": "dcc4b5cce90fafbe8cb7f4d519260cd496df614557fd9c5db0511c7f8e25548c"
+      "bytes": 6036,
+      "sha256": "4e153afca66b6c91fa5a4511bbcb03cb28a8b6a8c48cf46941c74795cb195b48"
     },
     {
       "path": "quests/ch02_explorer_city.json",
@@ -166,6 +166,11 @@
       "path": "quests/side_frontier.json",
       "bytes": 47148,
       "sha256": "9632e4297bcadd6a7e15bd672b7fd2bd516b9e31dad1938f1faea8843b67371f"
+    },
+    {
+      "path": "quests/side_arena.json",
+      "bytes": 15972,
+      "sha256": "0f27d00b323e72119ec8d6647518ab691c7dcc10bde78631dddca83fb7497234"
     }
   ]
 }

@@ -416,50 +416,26 @@
     },
     {
       "min_x_cm": -3386,
-      "min_z_cm": -2120,
-      "max_x_cm": -3142,
+      "min_z_cm": -2146,
+      "max_x_cm": -3111,
       "max_z_cm": -2010
     },
     {
       "min_x_cm": -3386,
       "min_z_cm": 2810,
-      "max_x_cm": -3142,
-      "max_z_cm": 2920
+      "max_x_cm": -3111,
+      "max_z_cm": 2946
     },
     {
-      "min_x_cm": 3142,
-      "min_z_cm": -2120,
+      "min_x_cm": 3111,
+      "min_z_cm": -2146,
       "max_x_cm": 3386,
       "max_z_cm": -2010
     },
     {
-      "min_x_cm": 3142,
+      "min_x_cm": 3111,
       "min_z_cm": 2810,
       "max_x_cm": 3386,
-      "max_z_cm": 2920
-    },
-    {
-      "min_x_cm": -3265,
-      "min_z_cm": -2146,
-      "max_x_cm": -3111,
-      "max_z_cm": -2120
-    },
-    {
-      "min_x_cm": -3265,
-      "min_z_cm": 2920,
-      "max_x_cm": -3111,
-      "max_z_cm": 2946
-    },
-    {
-      "min_x_cm": 3111,
-      "min_z_cm": -2146,
-      "max_x_cm": 3265,
-      "max_z_cm": -2120
-    },
-    {
-      "min_x_cm": 3111,
-      "min_z_cm": 2920,
-      "max_x_cm": 3265,
       "max_z_cm": 2946
     },
     {
@@ -655,13 +631,13 @@
       "max_z_cm": 3212
     },
     {
-      "min_x_cm": -3210,
+      "min_x_cm": -3236,
       "min_z_cm": -2288,
       "max_x_cm": -3060,
       "max_z_cm": -2145
     },
     {
-      "min_x_cm": -3210,
+      "min_x_cm": -3236,
       "min_z_cm": 2945,
       "max_x_cm": -3060,
       "max_z_cm": 3088
@@ -669,38 +645,14 @@
     {
       "min_x_cm": 3060,
       "min_z_cm": -2288,
-      "max_x_cm": 3210,
+      "max_x_cm": 3236,
       "max_z_cm": -2145
     },
     {
       "min_x_cm": 3060,
       "min_z_cm": 2945,
-      "max_x_cm": 3210,
+      "max_x_cm": 3236,
       "max_z_cm": 3088
-    },
-    {
-      "min_x_cm": -3236,
-      "min_z_cm": -2168,
-      "max_x_cm": -3210,
-      "max_z_cm": -2145
-    },
-    {
-      "min_x_cm": -3236,
-      "min_z_cm": 2945,
-      "max_x_cm": -3210,
-      "max_z_cm": 2968
-    },
-    {
-      "min_x_cm": 3210,
-      "min_z_cm": -2168,
-      "max_x_cm": 3236,
-      "max_z_cm": -2145
-    },
-    {
-      "min_x_cm": 3210,
-      "min_z_cm": 2945,
-      "max_x_cm": 3236,
-      "max_z_cm": 2968
     },
     {
       "min_x_cm": -5708,
@@ -824,50 +776,26 @@
     },
     {
       "min_x_cm": -4879,
-      "min_z_cm": -2420,
-      "max_x_cm": -3627,
-      "max_z_cm": -2220
-    },
-    {
-      "min_x_cm": -4879,
-      "min_z_cm": 3020,
-      "max_x_cm": -3627,
-      "max_z_cm": 3220
-    },
-    {
-      "min_x_cm": 3627,
-      "min_z_cm": -2420,
-      "max_x_cm": 4879,
-      "max_z_cm": -2220
-    },
-    {
-      "min_x_cm": 3627,
-      "min_z_cm": 3020,
-      "max_x_cm": 4879,
-      "max_z_cm": 3220
-    },
-    {
-      "min_x_cm": -4726,
       "min_z_cm": -2429,
-      "max_x_cm": -3404,
-      "max_z_cm": -2420
+      "max_x_cm": -3627,
+      "max_z_cm": -2220
     },
     {
-      "min_x_cm": -4726,
-      "min_z_cm": 3220,
-      "max_x_cm": -3404,
+      "min_x_cm": -4879,
+      "min_z_cm": 3020,
+      "max_x_cm": -3627,
       "max_z_cm": 3229
     },
     {
-      "min_x_cm": 3404,
+      "min_x_cm": 3627,
       "min_z_cm": -2429,
-      "max_x_cm": 4726,
-      "max_z_cm": -2420
+      "max_x_cm": 4879,
+      "max_z_cm": -2220
     },
     {
-      "min_x_cm": 3404,
-      "min_z_cm": 3220,
-      "max_x_cm": 4726,
+      "min_x_cm": 3627,
+      "min_z_cm": 3020,
+      "max_x_cm": 4879,
       "max_z_cm": 3229
     },
     {

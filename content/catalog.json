@@ -60,7 +60,7 @@
       "path": "regions/ancestral-arena.json",
       "kind": "region",
       "id": "ancestral-arena",
-      "sha256": "422602361b31709ae20d1bc9dd32a4b6b64fbb10813b50dd3cc3397389319f53"
+      "sha256": "054a2104652568155b33d1e9bc683f0e10e0e3aac4d9f7e6984b439eaa89c5d5"
     },
     {
       "path": "regions/ancient-highlands.json",
@@ -72,7 +72,7 @@
       "path": "regions/bandit-city.json",
       "kind": "region",
       "id": "bandit-city",
-      "sha256": "ad621f9b781091bbd66b744a09e4304992c0afcd473f214a589f2921e44e5760"
+      "sha256": "94a37b56fceb7bfc0d43425bbe5407a08e43c9048b4032afbdf054500be05199"
     },
     {
       "path": "regions/beginners-city.json",
@@ -90,7 +90,7 @@
       "path": "regions/frozen-desert.json",
       "kind": "region",
       "id": "frozen-desert",
-      "sha256": "4d7fe4dfbd2baee8720996e3e8923504665a27c51264f8c512c6e816a300529e"
+      "sha256": "c26c4bcf7c520e9bb5edbae1bdef02a2a86b381c22a8108c099c07479afcaea0"
     },
     {
       "path": "regions/outer-forest.json",

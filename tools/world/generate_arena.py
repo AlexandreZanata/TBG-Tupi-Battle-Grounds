@@ -107,8 +107,12 @@ def _z_at(a, b, x):
     return b * math.sqrt(max(0.0, 1.0 - (x / a) ** 2))
 
 
+MIN_SLICE = 60
+
+
 def _slices(lo, hi, value, tolerance):
-    """Split [lo, hi] so `value` changes by at most `tolerance` across each slice."""
+    """Split [lo, hi] so `value` changes by at most `tolerance` across each slice. A last slice
+    thinner than MIN_SLICE joins the one before it (no sliver obstacles)."""
     cuts = [lo]
     start = at = lo
     while at < hi:
@@ -116,6 +120,8 @@ def _slices(lo, hi, value, tolerance):
         if abs(value(start) - value(at)) > tolerance or at == hi:
             cuts.append(at)
             start = at
+    if len(cuts) > 2 and cuts[-1] - cuts[-2] < MIN_SLICE:
+        del cuts[-2]
     return list(zip(cuts, cuts[1:]))
 
 
@@ -462,10 +468,373 @@ def update_climate_and_catalog():
     print("Updated climate and catalog entries")
 
 
+# ---------------------------------------------------------------------------
+# Arena Chronicles: an optional chain; PvP is never required by the main campaign.
+# Rewards are paid once per explorer (`repeat: once`); the server counts a bout only after
+# a real live exchange and against fresh rivals (ADR-0070), so arranged fights pay nothing.
+# ---------------------------------------------------------------------------
+
+MASTER = "resident-arena-master"
+INSTRUCTOR = "resident-arena-instructor"
+ORGANIZER = "resident-arena-duels"
+
+
+def objective(oid, kind, target, pt, en, region=REGION, at=None, count=1, group=None):
+    out = {"id": oid, "kind": kind, "target": target, "count": count, "text": label(pt, en), "region": region}
+    if at is not None:
+        out["waypoint"] = {"region": region, "at": at}
+    if group is not None:
+        out["group"] = group
+    return out
+
+
+def step(sid, pt, en, objectives):
+    return {"id": sid, "mode": "all", "title": label(pt, en), "objectives": objectives}
+
+
+def quest(qid, title, summary, giver, turn_in, requires, steps, dialogue, rewards, level, category="side",
+          risk="safe", region=REGION):
+    return {
+        "id": qid,
+        "category": category,
+        "title": label(*title),
+        "summary": label(*summary),
+        "giver": giver,
+        "turn_in": turn_in,
+        "region": region,
+        "difficulty": "normal",
+        "recommended_level": level,
+        "risk": risk,
+        "requires": requires,
+        "abandonable": True,
+        "steps": steps,
+        "dialogue": {k: label(*v) for k, v in dialogue.items()},
+        "rewards": rewards,
+    }
+
+
+def arena_quests():
+    q1 = quest(
+        "side_arena_q1_call",
+        ("O Chamado da Arena", "The Call of the Arena"),
+        (
+            "Bruna ouviu os tambores do coliseu ao norte do rio. O Mestre da Arena procura novos combatentes.",
+            "Bruna heard the coliseum drums north of the river. The Arena Master is looking for new fighters.",
+        ),
+        "resident-basalt-quarry",
+        MASTER,
+        ["ch05_q05_basalt_ford"],
+        [
+            step(
+                "s1",
+                "Siga a estrada da arena",
+                "Follow the arena road",
+                [
+                    objective(
+                        "o_road",
+                        "use_passage",
+                        "arena-road",
+                        "Siga a estrada ao norte da cabeceira do rio",
+                        "Take the road north of the river's head",
+                        region="river-basin",
+                        at={"passage": "arena-road"},
+                    )
+                ],
+            ),
+            step(
+                "s2",
+                "Apresente-se ao Mestre da Arena",
+                "Report to the Arena Master",
+                [
+                    objective(
+                        "o_master",
+                        "interact_with_npc",
+                        MASTER,
+                        "Fale com Ubiratã no átrio do coliseu",
+                        "Speak with Ubiratã in the coliseum forecourt",
+                        at={"npc": MASTER},
+                    )
+                ],
+            ),
+        ],
+        {
+            "offer": (
+                "Escute: tambores ao norte. Dizem que Ubiratã reabriu a Arena dos Ancestrais.",
+                "Listen: drums to the north. They say Ubiratã has reopened the Ancestral Arena.",
+            ),
+            "active": (
+                "A estrada sai acima da cabeceira do rio. Não tem erro.",
+                "The road leaves above the head of the river. You can't miss it.",
+            ),
+            "ready": (
+                "Bem-vindo à Arena dos Ancestrais. Aqui se luta por honra, não por saque.",
+                "Welcome to the Ancestral Arena. Here we fight for honour, not for loot.",
+            ),
+            "done": (
+                "Na arena ninguém perde bens, moedas nem montaria. Só o orgulho.",
+                "In the arena nobody loses goods, coins or mounts. Only pride.",
+            ),
+        },
+        {"coins": 30, "trust": [{"npc": MASTER, "points": 5}]},
+        5,
+        region="river-basin",
+    )
+    q2 = quest(
+        "side_arena_q2_coliseum",
+        ("Conhecendo o Coliseu", "Knowing the Coliseum"),
+        (
+            "Ubiratã quer que você conheça os salões de preparação e as pessoas que cuidam dos combates.",
+            "Ubiratã wants you to know the preparation halls and the people who look after the fights.",
+        ),
+        MASTER,
+        MASTER,
+        ["side_arena_q1_call"],
+        [
+            step(
+                "s1",
+                "Percorra o coliseu",
+                "Walk the coliseum",
+                [
+                    objective(
+                        "o_west",
+                        "reach_location",
+                        "west-hall",
+                        "Visite o Salão de Preparação Oeste",
+                        "Visit the West Preparation Hall",
+                        at={"place": "west-hall"},
+                    ),
+                    objective(
+                        "o_east",
+                        "reach_location",
+                        "east-hall",
+                        "Visite o Salão de Preparação Leste",
+                        "Visit the East Preparation Hall",
+                        at={"place": "east-hall"},
+                    ),
+                    objective(
+                        "o_instructor",
+                        "interact_with_npc",
+                        INSTRUCTOR,
+                        "Conheça Jacira, a Instrutora de Combate",
+                        "Meet Jacira, the Combat Instructor",
+                        at={"npc": INSTRUCTOR},
+                    ),
+                    objective(
+                        "o_organizer",
+                        "interact_with_npc",
+                        ORGANIZER,
+                        "Conheça Caiubi, o Organizador de Duelos",
+                        "Meet Caiubi, the Duel Organizer",
+                        at={"npc": ORGANIZER},
+                    ),
+                ],
+            )
+        ],
+        {
+            "offer": (
+                "Antes de lutar, conheça a casa. Os salões ficam a leste e a oeste do campo.",
+                "Before you fight, know the house. The halls lie east and west of the field.",
+            ),
+            "active": (
+                "Jacira treina no salão oeste; Caiubi anota desafios no leste.",
+                "Jacira trains in the west hall; Caiubi records challenges in the east.",
+            ),
+            "ready": (
+                "Agora você conhece o coliseu. Os guardiões tiram da areia quem não luta.",
+                "Now you know the coliseum. The guardians walk anyone who is not fighting off the sand.",
+            ),
+            "done": (
+                "Quando estiver pronto, Jacira vai lhe ensinar o primeiro duelo.",
+                "When you are ready, Jacira will teach you your first duel.",
+            ),
+        },
+        {"coins": 40, "trust": [{"npc": MASTER, "points": 5}]},
+        5,
+    )
+    q3 = quest(
+        "side_arena_q3_first_duel",
+        ("Seu Primeiro Duelo", "Your First Duel"),
+        (
+            "Jacira explica o ritual: desafio, aceite, preparação, contagem e combate. Lute um duelo até o fim.",
+            "Jacira explains the ritual: challenge, acceptance, preparation, countdown and fight. Fight one duel to the end.",
+        ),
+        INSTRUCTOR,
+        INSTRUCTOR,
+        ["side_arena_q2_coliseum"],
+        [
+            step(
+                "s1",
+                "Entre no campo",
+                "Step onto the field",
+                [
+                    objective(
+                        "o_enter",
+                        "arena_enter",
+                        "field",
+                        "Peça para entrar e pise na areia do campo",
+                        "Ask to enter and step onto the sand",
+                        at={"place": "arena-field"},
+                    )
+                ],
+            ),
+            step(
+                "s2",
+                "Lute um duelo",
+                "Fight a duel",
+                [
+                    objective(
+                        "o_duel",
+                        "arena_bout",
+                        "duel",
+                        "Desafie outro explorador e lute um duelo até o fim",
+                        "Challenge another explorer and fight a duel to the end",
+                        at={"place": "arena-field"},
+                    )
+                ],
+            ),
+        ],
+        {
+            "offer": (
+                "Um duelo começa com respeito. Desafie, espere o aceite e só ataque depois do gongo.",
+                "A duel begins with respect. Challenge, wait for the acceptance and only strike after the gong.",
+            ),
+            "active": (
+                "Vencer não importa hoje. Lute até o fim, com honra.",
+                "Winning does not matter today. Fight to the end, with honour.",
+            ),
+            "ready": (
+                "Você lutou de verdade. É assim que se aprende.",
+                "You fought for real. That is how one learns.",
+            ),
+            "done": (
+                "Volte sempre que quiser treinar. A areia não guarda rancor.",
+                "Come back whenever you want to train. The sand holds no grudge.",
+            ),
+        },
+        {"coins": 60, "trust": [{"npc": INSTRUCTOR, "points": 5}]},
+        6,
+        category="competitive",
+        risk="competitive",
+    )
+    q4 = quest(
+        "side_arena_q4_honor",
+        ("Honra na Batalha", "Honour in Battle"),
+        (
+            "Ubiratã quer ver você vencer um combate justo na arena.",
+            "Ubiratã wants to see you win a fair fight in the arena.",
+        ),
+        MASTER,
+        MASTER,
+        ["side_arena_q3_first_duel"],
+        [
+            step(
+                "s1",
+                "Vença um combate",
+                "Win a bout",
+                [
+                    objective(
+                        "o_win",
+                        "arena_win",
+                        "*",
+                        "Vença um duelo ou um combate em grupo",
+                        "Win a duel or a group bout",
+                        at={"place": "arena-field"},
+                    )
+                ],
+            )
+        ],
+        {
+            "offer": (
+                "Vitórias combinadas não contam aqui. Quero ver uma luta de verdade.",
+                "Arranged victories do not count here. I want to see a real fight.",
+            ),
+            "active": (
+                "Escolha um adversário à altura e vença com honra.",
+                "Choose a worthy opponent and win with honour.",
+            ),
+            "ready": (
+                "Uma vitória honesta. O coliseu reconhece você.",
+                "An honest victory. The coliseum recognises you.",
+            ),
+            "done": (
+                "Que os ancestrais testemunhem suas próximas lutas.",
+                "May the ancestors witness your next fights.",
+            ),
+        },
+        {"coins": 80, "titles": ["title_arena_contender"], "trust": [{"npc": MASTER, "points": 10}]},
+        7,
+        category="competitive",
+        risk="competitive",
+    )
+    q5 = quest(
+        "side_arena_q5_companions",
+        ("Companheiros de Combate", "Companions in Combat"),
+        (
+            "Caiubi organiza combates em grupo. Forme um grupo e lute ao lado dos seus companheiros.",
+            "Caiubi organises group fights. Form a party and fight beside your companions.",
+        ),
+        ORGANIZER,
+        ORGANIZER,
+        ["side_arena_q3_first_duel"],
+        [
+            step(
+                "s1",
+                "Lute em grupo",
+                "Fight as a group",
+                [
+                    objective(
+                        "o_group",
+                        "arena_bout",
+                        "group",
+                        "Lute um combate em grupo até o fim",
+                        "Fight a group bout to the end",
+                        at={"place": "arena-field"},
+                    )
+                ],
+            )
+        ],
+        {
+            "offer": (
+                "Um grupo luta como um só corpo. Reúna o seu e desafie outro grupo.",
+                "A party fights as one body. Gather yours and challenge another party.",
+            ),
+            "active": (
+                "Os dois líderes se desafiam; cada lado traz até cinco combatentes.",
+                "The two challengers face off; each side brings up to five fighters.",
+            ),
+            "ready": (
+                "Vocês lutaram juntos até o fim. Isso vale mais que a vitória.",
+                "You fought together to the end. That is worth more than victory.",
+            ),
+            "done": (
+                "Quando quiserem outro desafio, me procurem no salão leste.",
+                "Whenever you want another challenge, find me in the east hall.",
+            ),
+        },
+        {"coins": 80, "trust": [{"npc": ORGANIZER, "points": 10}]},
+        7,
+        category="competitive",
+        risk="competitive",
+    )
+    return [q1, q2, q3, q4, q5]
+
+
+def write_arena_quests():
+    backend = ROOT / "content" / "backend" / "quests"
+    save_json(backend / "side_arena.json", {"quests": arena_quests()})
+    meta_path = backend / "meta.json"
+    meta = load_json(meta_path)
+    title = {"id": "title_arena_contender", "name": label("Combatente da Arena", "Arena Contender")}
+    meta["titles"] = [t for t in meta["titles"] if t["id"] != title["id"]] + [title]
+    save_json(meta_path, meta)
+    print("Wrote 5 arena quests and the Arena Contender title")
+
+
 def main():
     build_arena_region()
     connect_river_basin()
     update_climate_and_catalog()
+    write_arena_quests()
 
 
 if __name__ == "__main__":
