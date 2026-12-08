@@ -4107,6 +4107,87 @@
       "type": "environment",
       "visual_review": "pending"
     },
+    "flora_tussock_a": {
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 499320,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_tussock_a/lod0.glb",
+          "sha256": "73c0e8d62eecfc29ea97e87bdf70d5e4ef4f571551cf83edcb4f024366f669bc",
+          "triangles": 720
+        },
+        "lod1": {
+          "bytes": 180864,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_tussock_a/lod1.glb",
+          "sha256": "70f3b6d106f6c0cadee486d9d44554508b3d8441e605edd226b0542ded2ae716",
+          "triangles": 272
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "environment/flora_tussock_a/provenance.json",
+        "sha256": "5577a89288c4059f3142bf146621c443a9ae4809d0231de6d015c47efee0fdad"
+      },
+      "type": "environment",
+      "visual_review": "pending"
+    },
+    "flora_tussock_b": {
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 539660,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_tussock_b/lod0.glb",
+          "sha256": "e02077708aeb94db3c6ca3f069b67a7f4f5dbc2b9b4c07ee31edfd1cf2aa38c3",
+          "triangles": 844
+        },
+        "lod1": {
+          "bytes": 194988,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_tussock_b/lod1.glb",
+          "sha256": "1c6cb30987d02e8c61bb25f7d92c122d42d7d694e5b3e43903239d1a48057af1",
+          "triangles": 324
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "environment/flora_tussock_b/provenance.json",
+        "sha256": "0091e2ff7ea23d0f517fb6b398b364e7301c965a60c1350dae794e9099ec784b"
+      },
+      "type": "environment",
+      "visual_review": "pending"
+    },
+    "flora_tussock_c": {
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 450116,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_tussock_c/lod0.glb",
+          "sha256": "a767b10583c34506a043d35b0640b747df3848f979c4cfce77c39baf2cfe1570",
+          "triangles": 704
+        },
+        "lod1": {
+          "bytes": 165912,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_tussock_c/lod1.glb",
+          "sha256": "66aeb72845d752682a09d0081e6ce60d42b232782b9ce345c9e9dd5cda9b90dd",
+          "triangles": 280
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "environment/flora_tussock_c/provenance.json",
+        "sha256": "7536f6d1b46e8abef6f8ef1c9f5f0c44b0a9eef80560292ff12b059c9338fcc6"
+      },
+      "type": "environment",
+      "visual_review": "pending"
+    },
     "flora_weichselia_a": {
       "definitions": [],
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
@@ -9093,6 +9174,6 @@
     }
   },
   "retired": [],
-  "revision": 883,
+  "revision": 889,
   "schema_version": 1
 }

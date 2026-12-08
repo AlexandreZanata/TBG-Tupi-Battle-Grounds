@@ -16,8 +16,13 @@ HEIGHTS = {
     "cladophlebis": (0.4, 1.4, 0.85),
     "lycopodites": (0.08, 0.4, 0.2),
     "archaefructus": (0.3, 0.9, 0.55),
+    # Seamless Frontier stage 2: biome flora for the desert, frozen, scorched and forest edges.
+    "tussock": (0.25, 1.1, 0.6),
 }
 FAMILIES = tuple(HEIGHTS)
+# Seamless Frontier families also take climate weathering amounts (0 = temperate forest).
+WEATHERING = {"dry": (0.0, 1.0, 0.0), "snow": (0.0, 1.0, 0.0), "char": (0.0, 1.0, 0.0)}
+WEATHERED = ("tussock",)
 
 
 def template_name(family):
@@ -35,6 +40,8 @@ def _template(family):
         "tint_g": (0.8, 1.2, 1.0),
         "tint_b": (0.8, 1.2, 1.0),
     }
+    if family in WEATHERED:
+        shape.update(WEATHERING)
     return {"type": "environment", "rig": None, "sections": {"shape": shape}, "bones": [], "animations": {},
             "loops": [], "sockets": {}, "markers": {}, "aabb": None}
 
