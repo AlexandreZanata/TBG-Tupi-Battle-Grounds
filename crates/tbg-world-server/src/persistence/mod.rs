@@ -1,6 +1,7 @@
 //! Bounded asynchronous PostgreSQL storage for the Origins authority.
 
 pub(crate) mod accounts;
+pub(crate) mod arena;
 pub(crate) mod armory;
 pub(crate) mod caravan;
 mod checkpoint;
@@ -690,6 +691,26 @@ impl Database {
     ) -> Result<Received<social::ChatModOutcome>, StorageError> {
         let (complete, result) = oneshot::channel();
         self.submit_identity(IdentityRequest::ChatMod(request, complete))?;
+        Ok(result)
+    }
+
+    /// ADR-0070: load an explorer's arena record (`None` without migration 1022).
+    pub(crate) fn try_arena_load(
+        &self,
+        who: i64,
+    ) -> Result<Received<Option<tbg_world_protocol::ArenaRecord>>, StorageError> {
+        let (complete, result) = oneshot::channel();
+        self.submit_identity(IdentityRequest::ArenaLoad(who, complete))?;
+        Ok(result)
+    }
+
+    /// ADR-0070: write one finished bout and its fighters' records, once.
+    pub(crate) fn try_arena_settle(
+        &self,
+        bout: arena::BoutSettle,
+    ) -> Result<Received<bool>, StorageError> {
+        let (complete, result) = oneshot::channel();
+        self.submit_identity(IdentityRequest::ArenaSettle(bout, complete))?;
         Ok(result)
     }
 

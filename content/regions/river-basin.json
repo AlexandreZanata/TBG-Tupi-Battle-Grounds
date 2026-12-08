@@ -16,7 +16,8 @@
   ],
   "arrival_sanctuaries": [
     {"min_x_cm": -4600, "min_z_cm": -450, "max_x_cm": -3550, "max_z_cm": 450},
-    {"min_x_cm": 3500, "min_z_cm": -450, "max_x_cm": 4600, "max_z_cm": 450}
+    {"min_x_cm": 3500, "min_z_cm": -450, "max_x_cm": 4600, "max_z_cm": 450},
+    {"min_x_cm": -1450, "min_z_cm": 3500, "max_x_cm": 150, "max_z_cm": 4600}
   ],
   "red_zones": [
     {"min_x_cm": 150, "min_z_cm": 1100, "max_x_cm": 3100, "max_z_cm": 4100},
@@ -156,6 +157,20 @@
         186,
         196
       ]
+    },
+    {
+      "id": "arena-road",
+      "icon": "passage",
+      "pt_br": "Estrada da Arena dos Ancestrais",
+      "en_us": "Ancestral Arena Road",
+      "x_cm": -1000,
+      "z_cm": 4375,
+      "radius_cm": 220,
+      "ink": [
+        226,
+        184,
+        112
+      ]
     }
   ],
   "default_spawn_pad": "forest-arrival",
@@ -263,6 +278,16 @@
         "max_x_cm": -2850,
         "max_z_cm": 3350
       }
+    },
+    {
+      "id": "arena-arrival",
+      "role": "arrival",
+      "bounds": {
+        "min_x_cm": -500,
+        "min_z_cm": 3750,
+        "max_x_cm": -100,
+        "max_z_cm": 4150
+      }
     }
   ],
   "passages": [
@@ -286,6 +311,19 @@
         "max_z_cm": 160
       },
       "destination_region": "ancient-highlands",
+      "destination_pad": "basin-arrival"
+    },
+    {
+      "id": "arena-road",
+      "kind": "road",
+      "preserve_arrival_lane": true,
+      "trigger": {
+        "min_x_cm": -1350,
+        "min_z_cm": 4250,
+        "max_x_cm": -650,
+        "max_z_cm": 4500
+      },
+      "destination_region": "ancestral-arena",
       "destination_pad": "basin-arrival"
     }
   ],

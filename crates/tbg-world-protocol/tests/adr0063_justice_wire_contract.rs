@@ -12,7 +12,7 @@ use tbg_world_core::Reputation;
 use tbg_world_protocol::*;
 
 fn fixture(name: &str) -> Vec<u8> {
-    fixtures::section(include_str!("fixtures/v1_33.hex"), name)
+    fixtures::section(include_str!("fixtures/v1_34.hex"), name)
 }
 
 #[test]

@@ -67,6 +67,16 @@ permitted participation and outcome. Private reports and credentials are
 handled by [C028](C028-privacy-and-monetization.md) and
 [C023](C023-security-and-administration.md).
 
+## ADR-0070 amendment (Ancestral Arena)
+
+The arena is consensual combat inside a Green region: entering is an explicit request near
+the field, a bout starts only from an accepted challenge, and there is no global
+matchmaking. Arena fights never create Forasteiro, Fugitivo or Bandido status, never pay a
+justice reward and never drop loot; prior crimes stay as they were and a fugitive may not
+enter, so the arena cannot launder reputation or shelter a fight already under way.
+Defeat costs no item, coin, mount, experience or genetics. Statistics are kept for a
+future ranking; there are no bets.
+
 ## Acceptance and evidence
 
 Future fixtures must test safe-region protection, race at the participant

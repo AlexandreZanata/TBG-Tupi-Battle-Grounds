@@ -5,7 +5,7 @@ Authors:
 - 6 mounted aggressive Bandit NPC species (3 organizations + Alpha leaders):
   - Ashclaw Raiders (`ash_claw` / Garra de Cinza): `bandit-raider` & `bandit-raider-alpha`
   - Ironfang Syndicate (`iron_fang` / Dente de Ferro): `bandit-pillager` & `bandit-pillager-alpha`
-  - Frostfang Cartel (`frost_crown` / Coroa de Geada): `bandit-marauder` & `bandit-marauder-alpha`
+  - Frost Crown Cartel (`frost_crown` / Coroa de Geada): `bandit-marauder` & `bandit-marauder-alpha`
 - New 14th region `bandit-city.json` (Cidade dos Bandidos / Bandit City, fortified Red-zone stronghold)
   connected to both `scorched-lands` and `ancient-highlands`.
 - Roaming mounted bandit packs placed in `trail-forest-2`, `trail-forest-4`, `sand-desert`, `frozen-desert`.
@@ -356,7 +356,7 @@ def build_bandit_city(bandits):
             place("bandit-gate-patrol", "den", "Patrulha Garra de Cinza", "Ashclaw Gate Patrol", -2900, -2500, 820, [226, 112, 74]),
             place("bandit-forge-ring", "den", "Bando Dente de Ferro (Oeste)", "Ironfang West Pack", -2900, 2500, 820, [218, 92, 68]),
             place("bandit-east-camp", "den", "Bando Dente de Ferro (Leste)", "Ironfang East Pack", 2900, -2500, 820, [218, 92, 68]),
-            place("bandit-citadel-crown", "den", "Cidadela Coroa de Geada", "Frostfang Citadel", 2900, 2500, 880, [196, 76, 126]),
+            place("bandit-citadel-crown", "den", "Cidadela Coroa de Geada", "Frost Crown Citadel", 2900, 2500, 880, [196, 76, 126]),
         ],
         "default_spawn_pad": "scorched-arrival",
         "plaza": {"x_cm": 0, "z_cm": 0, "radius_cm": 900},
@@ -489,7 +489,7 @@ def add_bandit_portals_and_roamers(bandits):
         ("trail-forest-2", "bandit-raider", "tf2-ashclaw-ambush", "tf2-ashclaw-pad", -1400, -2300, "Emboscada Garra de Cinza", "Ashclaw Ambush", 3),
         ("trail-forest-4", "bandit-pillager", "tf4-ironfang-camp", "tf4-ironfang-pad", 1800, 2200, "Acampamento Dente de Ferro", "Ironfang Camp", 3),
         ("sand-desert", "bandit-pillager", "sand-ironfang-raiders", "sd-ironfang-pad", -1400, -2300, "Saqueadores das Dunas", "Dune Ironfang Raiders", 3),
-        ("frozen-desert", "bandit-marauder", "frozen-frostcrown-pack", "fd-frostcrown-pad", 2100, -2300, "Bando Coroa de Geada", "Frostfang Warband", 3),
+        ("frozen-desert", "bandit-marauder", "frozen-frostcrown-pack", "fd-frostcrown-pad", 2100, -2300, "Bando Coroa de Geada", "Frost Crown Warband", 3),
     ]
     for rkey, sp_id, tid, pid, x, z, pt, en, count in roamers:
         rp = REGIONS / f"{rkey}.json"

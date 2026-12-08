@@ -321,7 +321,7 @@ impl RegionState {
         plan: PlannedStrike,
         tick: Tick,
     ) {
-        self.apply_attacker_plan(hitter, target, plan, tick);
+        self.apply_attacker_plan(hitter, target, plan, tick, true);
         self.apply_target_damage(target, plan.damage, plan.lock, plan.respawn, Some(hitter));
     }
 
@@ -331,6 +331,7 @@ impl RegionState {
         target: EntityHandle,
         plan: PlannedStrike,
         tick: Tick,
+        wear: bool,
     ) {
         if let Ok(entity) = self.entity_mut(hitter) {
             if let Some(next_melee) = plan.next_melee {
@@ -347,7 +348,10 @@ impl RegionState {
                 c.aim_target = Some(target);
                 if plan.next_attack.is_some() {
                     c.shot = Some((target, c.weapon_id));
-                    c.wear_armed();
+                    // ADR-0070: arena bouts never wear a weapon.
+                    if wear {
+                        c.wear_armed();
+                    }
                 }
             }
             if let Some(reload_until) = plan.reload_until {
@@ -365,6 +369,12 @@ impl RegionState {
         respawn: Tick,
         hitter: Option<EntityHandle>,
     ) {
+        // ADR-0070: an arena entrant fights on temporary pools; whatever strikes it, the blow
+        // never wears, incapacitates or kills.
+        if self.arena_entrant(target) {
+            self.apply_arena_damage(target, damage, lock, hitter);
+            return;
+        }
         // ECO05: a landed hit wears the gear of the dinosaur the target rides; ADR-0056: on
         // foot, the explorer's own outfit.
         if damage > 0 {

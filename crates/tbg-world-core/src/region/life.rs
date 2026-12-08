@@ -82,6 +82,10 @@ impl RegionState {
     ) -> Result<(HumanVitals, BTreeMap<u64, MountHealth>), WorldError> {
         let entity = self.entity(handle)?;
         let actor = entity.character()?;
+        // ADR-0070: an arena fighter's live pools are temporary; its durable health is held.
+        if let Some(entrant) = actor.arena.as_ref() {
+            return Ok((entrant.held_human, entrant.held_mounts.clone()));
+        }
         let mut human = actor.human;
         let mut mounts = actor.mount_health.clone();
         match actor.riding {
@@ -228,7 +232,7 @@ impl RegionState {
 
     /// Put the explorer on foot without a dinosaur to climb on, at a clear spot nearby
     /// (`landing`), showing their own health.
-    fn throw_clear(&mut self, handle: EntityHandle, landing: bool) {
+    pub(super) fn throw_clear(&mut self, handle: EntityHandle, landing: bool) {
         let Some(rules) = self.rider.clone() else {
             return;
         };

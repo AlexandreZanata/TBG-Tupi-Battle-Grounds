@@ -261,7 +261,8 @@ impl LivePlayer {
             | ServerMsg::LootBagDetail(_)
             | ServerMsg::Party(_)
             | ServerMsg::Discovery(_)
-            | ServerMsg::Chronicles(_) => {}
+            | ServerMsg::Chronicles(_)
+            | ServerMsg::Arena(_) => {}
             ServerMsg::Vault(view) => self.vault = Some(view),
             ServerMsg::RewardNotice(notice) => {
                 if let RewardPhase::Committed(commit) = notice.phase {

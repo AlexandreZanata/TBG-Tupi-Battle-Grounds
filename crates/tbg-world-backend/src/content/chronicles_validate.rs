@@ -408,6 +408,9 @@ impl BackendCatalog {
             K::SupplyOrder => wildcard || self.shops.contains_key(target),
             K::WorldEvent => wildcard || WORLD_EVENT_KINDS.contains(&target),
             K::UiAction => UI_ACTIONS.contains(&target),
+            // ADR-0070: the arena field, or a bout kind.
+            K::ArenaEnter => wildcard || target == "field",
+            K::ArenaBout | K::ArenaWin => wildcard || target == "duel" || target == "group",
             K::Mount
             | K::Dismount
             | K::NaturalAttack

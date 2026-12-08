@@ -5,6 +5,7 @@ mod attack_style;
 mod audio;
 #[cfg(not(target_arch = "wasm32"))]
 pub(crate) use audio::launcher_audio;
+mod arena;
 mod autofarm;
 mod avatar;
 mod bodies;
@@ -289,6 +290,8 @@ pub(super) struct GameFrame {
     pub chat_seq: u64,
     /// ADR-0064: authoritative map discovery grids and Explorer City regional chart offers.
     pub discovery: Option<std::sync::Arc<tbg_world_protocol::DiscoveryView>>,
+    /// ADR-0070: the latest private Ancestral Arena view; `None` outside arena regions.
+    pub arena: Option<std::sync::Arc<tbg_world_protocol::ArenaView>>,
 }
 
 impl GameFrame {
@@ -555,6 +558,7 @@ pub fn run(
         .add_plugins(lawless_world::LawlessWorldPlugin)
         .add_plugins(lawless_ui::LawlessUiPlugin)
         .add_plugins(discovery_ui::DiscoveryUiPlugin)
+        .add_plugins(arena::ArenaUiPlugin)
         .add_plugins(chronicles::ChroniclesPlugin)
         .add_plugins(camera_mode::CameraModePlugin)
         .add_plugins(map::RadarPlugin)

@@ -60,6 +60,10 @@ pub use region::{
     INITIATOR_TAG_TICKS, OUTSIDER_TICKS, Reputation, Standing, VIGILANTE_TICKS,
 };
 pub use region::{
+    ArenaEntrant, ArenaEvent, ArenaInvite, ArenaRefusal, ArenaStatus, BoutKind, BoutPhase,
+    BoutRecord, BoutView, FighterView, Knockout, MAX_BOUTS, MAX_INCOMING_INVITES, MAX_INVITES,
+};
+pub use region::{
     ArmedWeapon, CharacterReservation, EncounterEvent, LoadoutCommand, MAX_ARMED,
     MAX_CHARACTERS_PER_REGION, MAX_ENTITIES_PER_REGION, MountGrowth, MountIndividual, MountPreview,
     MovementResult, OwnedMountView, PassageEntry, RegionState, RideCommand, RosterEntry,
@@ -81,4 +85,4 @@ pub use rider_aim::mounted_shot_in_arc;
 pub use rng::SimulationRng;
 pub use spatial::{CELL_SIDE_CM, Cell, ENTER_RADIUS_CM, EXIT_RADIUS_CM};
 pub use stamina::{MAX_STAMINA, Pace, RunRules, Runner, RunnerRules, Stamina};
-pub use world::{PassageDestination, RegionActivation, WorldError, WorldState};
+pub use world::{ArenaRequest, PassageDestination, RegionActivation, WorldError, WorldState};

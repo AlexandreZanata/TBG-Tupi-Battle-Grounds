@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "id": "arena_stands_axis",
+  "template": "env_arena_kit_v1",
+  "seed": 7044,
+  "shape": {
+    "design": 4
+  },
+  "placeholder": false
+}

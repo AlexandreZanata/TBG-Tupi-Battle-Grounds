@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "id": "outlaw_shelter",
+  "template": "env_outlaw_kit_v1",
+  "seed": 7149,
+  "shape": {
+    "design": 9
+  },
+  "placeholder": false
+}

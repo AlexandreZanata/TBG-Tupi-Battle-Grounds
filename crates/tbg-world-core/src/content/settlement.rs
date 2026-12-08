@@ -167,6 +167,8 @@ fn connected(service: &str, capability: &str) -> bool {
             | ("world_event_center", "active" | "rewards")
             // ADR-0067: any resident may host Chronicles quests; the quest engine serves them.
             | (_, "quests")
+            // ADR-0070: the Arena Master and the Duel Organizer open the arena panel.
+            | ("arena_master" | "arena_duels", "arena")
     )
 }
 

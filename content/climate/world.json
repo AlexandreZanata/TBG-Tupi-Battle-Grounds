@@ -297,6 +297,26 @@
         8,
         4
       ]
+    },
+    {
+      "region": "ancestral-arena",
+      "position": [
+        660,
+        260
+      ],
+      "temperature_deci_celsius": 235,
+      "diurnal_swing_deci_celsius": 85,
+      "humidity_permille": 520,
+      "morning_mist_permille": 240,
+      "wind_speed_cm_s": 320,
+      "prevailing_wind_turns": 16384,
+      "weights": [
+        30,
+        30,
+        20,
+        15,
+        5
+      ]
     }
   ]
 }

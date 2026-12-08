@@ -15,7 +15,8 @@ fn adr0066_c005_c007_bandit_organizations_alphas_levels_and_bandit_city() {
     let catalog = Catalog::shipped().expect("shipped catalog");
     // Later revisions (ADR-0067 and on) keep this content; only the floor is pinned here.
     assert!(catalog.revision() >= BANDIT_NPCS_REVISION);
-    assert_eq!(catalog.regions().len(), 14);
+    // ADR-0070 adds the Ancestral Arena as region 15.
+    assert_eq!(catalog.regions().len(), 15);
 
     // Verify stable wire ordinals 47..=52 for all 6 mounted bandit forms
     // (following colossal mounts tyrannosaurus-mount=45 and brontosaurus-mount=46).

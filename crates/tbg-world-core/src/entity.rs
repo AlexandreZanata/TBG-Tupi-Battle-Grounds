@@ -272,6 +272,9 @@ pub(crate) struct Character {
     pub(crate) explorer_stamina: crate::Stamina,
     #[serde(default)]
     pub(crate) mount_stamina: crate::Stamina,
+    /// ADR-0070: while fighting on the arena field, the durable health held aside.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) arena: Option<crate::region::ArenaEntrant>,
 }
 
 fn every_weapon() -> u16 {
@@ -322,6 +325,7 @@ impl Character {
             weapon_id: 0,
             carried_weapons: 3,
             mount_key: "starter-mount".to_owned(),
+            arena: None,
         }
     }
 

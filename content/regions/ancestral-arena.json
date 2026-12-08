@@ -1,0 +1,2263 @@
+{
+  "schema_version": 1,
+  "id": "ancestral-arena",
+  "online_id": 15,
+  "biome": "frontier",
+  "pt_br": "Arena dos Ancestrais",
+  "en_us": "Ancestral Arena",
+  "bounds": {
+    "min_x_cm": -7000,
+    "min_z_cm": -7000,
+    "max_x_cm": 7000,
+    "max_z_cm": 7000
+  },
+  "default_risk": "green",
+  "safe_zones": [
+    {
+      "min_x_cm": -3000,
+      "min_z_cm": -6500,
+      "max_x_cm": -1100,
+      "max_z_cm": -4700
+    },
+    {
+      "min_x_cm": -6950,
+      "min_z_cm": -2400,
+      "max_x_cm": -5450,
+      "max_z_cm": -500
+    },
+    {
+      "min_x_cm": 5450,
+      "min_z_cm": -2400,
+      "max_x_cm": 6950,
+      "max_z_cm": -500
+    }
+  ],
+  "arrival_sanctuaries": [
+    {
+      "min_x_cm": -800,
+      "min_z_cm": -6800,
+      "max_x_cm": 800,
+      "max_z_cm": -5300
+    }
+  ],
+  "red_zones": [],
+  "map_palette": {
+    "safe": [
+      118,
+      178,
+      140
+    ],
+    "pvp": [
+      214,
+      148,
+      72
+    ],
+    "frontier": [
+      208,
+      162,
+      74
+    ],
+    "lawless": [
+      176,
+      56,
+      54
+    ]
+  },
+  "map_places": [
+    {
+      "id": "basin-road",
+      "icon": "passage",
+      "pt_br": "Estrada da Bacia Ribeirinha",
+      "en_us": "River Basin Road",
+      "x_cm": 0,
+      "z_cm": -6500,
+      "radius_cm": 260,
+      "ink": [
+        120,
+        218,
+        233
+      ]
+    },
+    {
+      "id": "arena-field",
+      "icon": "training_ground",
+      "pt_br": "Campo dos Ancestrais",
+      "en_us": "Field of the Ancestors",
+      "x_cm": 0,
+      "z_cm": 400,
+      "radius_cm": 2000,
+      "ink": [
+        226,
+        184,
+        112
+      ]
+    },
+    {
+      "id": "west-hall",
+      "icon": "training_ground",
+      "pt_br": "Salão de Preparação Oeste",
+      "en_us": "West Preparation Hall",
+      "x_cm": -5200,
+      "z_cm": 400,
+      "radius_cm": 420,
+      "ink": [
+        226,
+        184,
+        112
+      ]
+    },
+    {
+      "id": "east-hall",
+      "icon": "training_ground",
+      "pt_br": "Salão de Preparação Leste",
+      "en_us": "East Preparation Hall",
+      "x_cm": 5200,
+      "z_cm": 400,
+      "radius_cm": 420,
+      "ink": [
+        226,
+        184,
+        112
+      ]
+    },
+    {
+      "id": "great-gate",
+      "icon": "passage",
+      "pt_br": "Grande Portão",
+      "en_us": "Great Gate",
+      "x_cm": 0,
+      "z_cm": -4300,
+      "radius_cm": 300,
+      "ink": [
+        226,
+        184,
+        112
+      ]
+    },
+    {
+      "id": "arena-stables",
+      "icon": "mount_stable",
+      "pt_br": "Tratadores de Montarias",
+      "en_us": "Mount Handlers",
+      "x_cm": 3000,
+      "z_cm": -5400,
+      "radius_cm": 420,
+      "ink": [
+        226,
+        184,
+        112
+      ]
+    },
+    {
+      "id": "arena-master",
+      "icon": "lodge",
+      "pt_br": "Mestre da Arena",
+      "en_us": "Arena Master",
+      "x_cm": -1500,
+      "z_cm": -5600,
+      "radius_cm": 320,
+      "ink": [
+        226,
+        184,
+        112
+      ]
+    },
+    {
+      "id": "arena-instructor",
+      "icon": "lodge",
+      "pt_br": "Instrutora de Combate",
+      "en_us": "Combat Instructor",
+      "x_cm": -5800,
+      "z_cm": -1500,
+      "radius_cm": 320,
+      "ink": [
+        226,
+        184,
+        112
+      ]
+    },
+    {
+      "id": "arena-duels",
+      "icon": "lodge",
+      "pt_br": "Organizador de Duelos",
+      "en_us": "Duel Organizer",
+      "x_cm": 5800,
+      "z_cm": -1500,
+      "radius_cm": 320,
+      "ink": [
+        226,
+        184,
+        112
+      ]
+    }
+  ],
+  "default_spawn_pad": "basin-arrival",
+  "plaza": {
+    "x_cm": 0,
+    "z_cm": -5600,
+    "radius_cm": 700
+  },
+  "obstacles": [
+    {
+      "min_x_cm": 4795,
+      "min_z_cm": 1060,
+      "max_x_cm": 5850,
+      "max_z_cm": 1420
+    },
+    {
+      "min_x_cm": 4772,
+      "min_z_cm": 1261,
+      "max_x_cm": 5532,
+      "max_z_cm": 1905
+    },
+    {
+      "min_x_cm": 4624,
+      "min_z_cm": 1709,
+      "max_x_cm": 5372,
+      "max_z_cm": 2287
+    },
+    {
+      "min_x_cm": 4470,
+      "min_z_cm": 2041,
+      "max_x_cm": 5205,
+      "max_z_cm": 2607
+    },
+    {
+      "min_x_cm": 4309,
+      "min_z_cm": 2319,
+      "max_x_cm": 5032,
+      "max_z_cm": 2888
+    },
+    {
+      "min_x_cm": 4141,
+      "min_z_cm": 2563,
+      "max_x_cm": 4851,
+      "max_z_cm": 3142
+    },
+    {
+      "min_x_cm": 3964,
+      "min_z_cm": 2785,
+      "max_x_cm": 4661,
+      "max_z_cm": 3376
+    },
+    {
+      "min_x_cm": 3776,
+      "min_z_cm": 2989,
+      "max_x_cm": 4462,
+      "max_z_cm": 3595
+    },
+    {
+      "min_x_cm": 3578,
+      "min_z_cm": 3179,
+      "max_x_cm": 4251,
+      "max_z_cm": 3802
+    },
+    {
+      "min_x_cm": 3366,
+      "min_z_cm": 3359,
+      "max_x_cm": 4028,
+      "max_z_cm": 3999
+    },
+    {
+      "min_x_cm": 3137,
+      "min_z_cm": 3530,
+      "max_x_cm": 3789,
+      "max_z_cm": 4186
+    },
+    {
+      "min_x_cm": 2888,
+      "min_z_cm": 3694,
+      "max_x_cm": 3532,
+      "max_z_cm": 4367
+    },
+    {
+      "min_x_cm": 2614,
+      "min_z_cm": 3851,
+      "max_x_cm": 3252,
+      "max_z_cm": 4541
+    },
+    {
+      "min_x_cm": 2304,
+      "min_z_cm": 4002,
+      "max_x_cm": 2943,
+      "max_z_cm": 4709
+    },
+    {
+      "min_x_cm": 1942,
+      "min_z_cm": 4149,
+      "max_x_cm": 2594,
+      "max_z_cm": 4873
+    },
+    {
+      "min_x_cm": 1490,
+      "min_z_cm": 4291,
+      "max_x_cm": 2186,
+      "max_z_cm": 5032
+    },
+    {
+      "min_x_cm": 1004,
+      "min_z_cm": 4429,
+      "max_x_cm": 1678,
+      "max_z_cm": 5153
+    },
+    {
+      "min_x_cm": 460,
+      "min_z_cm": 4441,
+      "max_x_cm": 1160,
+      "max_z_cm": 5400
+    },
+    {
+      "min_x_cm": 4302,
+      "min_z_cm": 760,
+      "max_x_cm": 4434,
+      "max_z_cm": 900
+    },
+    {
+      "min_x_cm": 3038,
+      "min_z_cm": 2929,
+      "max_x_cm": 3108,
+      "max_z_cm": 2999
+    },
+    {
+      "min_x_cm": 360,
+      "min_z_cm": 3912,
+      "max_x_cm": 500,
+      "max_z_cm": 4052
+    },
+    {
+      "min_x_cm": 3694,
+      "min_z_cm": 3528,
+      "max_x_cm": 4367,
+      "max_z_cm": 4201
+    },
+    {
+      "min_x_cm": -5850,
+      "min_z_cm": 1060,
+      "max_x_cm": -4795,
+      "max_z_cm": 1420
+    },
+    {
+      "min_x_cm": -5532,
+      "min_z_cm": 1261,
+      "max_x_cm": -4772,
+      "max_z_cm": 1905
+    },
+    {
+      "min_x_cm": -5372,
+      "min_z_cm": 1709,
+      "max_x_cm": -4624,
+      "max_z_cm": 2287
+    },
+    {
+      "min_x_cm": -5205,
+      "min_z_cm": 2041,
+      "max_x_cm": -4470,
+      "max_z_cm": 2607
+    },
+    {
+      "min_x_cm": -5032,
+      "min_z_cm": 2319,
+      "max_x_cm": -4309,
+      "max_z_cm": 2888
+    },
+    {
+      "min_x_cm": -4851,
+      "min_z_cm": 2563,
+      "max_x_cm": -4141,
+      "max_z_cm": 3142
+    },
+    {
+      "min_x_cm": -4661,
+      "min_z_cm": 2785,
+      "max_x_cm": -3964,
+      "max_z_cm": 3376
+    },
+    {
+      "min_x_cm": -4462,
+      "min_z_cm": 2989,
+      "max_x_cm": -3776,
+      "max_z_cm": 3595
+    },
+    {
+      "min_x_cm": -4251,
+      "min_z_cm": 3179,
+      "max_x_cm": -3578,
+      "max_z_cm": 3802
+    },
+    {
+      "min_x_cm": -4028,
+      "min_z_cm": 3359,
+      "max_x_cm": -3366,
+      "max_z_cm": 3999
+    },
+    {
+      "min_x_cm": -3789,
+      "min_z_cm": 3530,
+      "max_x_cm": -3137,
+      "max_z_cm": 4186
+    },
+    {
+      "min_x_cm": -3532,
+      "min_z_cm": 3694,
+      "max_x_cm": -2888,
+      "max_z_cm": 4367
+    },
+    {
+      "min_x_cm": -3252,
+      "min_z_cm": 3851,
+      "max_x_cm": -2614,
+      "max_z_cm": 4541
+    },
+    {
+      "min_x_cm": -2943,
+      "min_z_cm": 4002,
+      "max_x_cm": -2304,
+      "max_z_cm": 4709
+    },
+    {
+      "min_x_cm": -2594,
+      "min_z_cm": 4149,
+      "max_x_cm": -1942,
+      "max_z_cm": 4873
+    },
+    {
+      "min_x_cm": -2186,
+      "min_z_cm": 4291,
+      "max_x_cm": -1490,
+      "max_z_cm": 5032
+    },
+    {
+      "min_x_cm": -1678,
+      "min_z_cm": 4429,
+      "max_x_cm": -1004,
+      "max_z_cm": 5153
+    },
+    {
+      "min_x_cm": -1160,
+      "min_z_cm": 4441,
+      "max_x_cm": -460,
+      "max_z_cm": 5400
+    },
+    {
+      "min_x_cm": -4434,
+      "min_z_cm": 760,
+      "max_x_cm": -4302,
+      "max_z_cm": 900
+    },
+    {
+      "min_x_cm": -3108,
+      "min_z_cm": 2929,
+      "max_x_cm": -3038,
+      "max_z_cm": 2999
+    },
+    {
+      "min_x_cm": -500,
+      "min_z_cm": 3912,
+      "max_x_cm": -360,
+      "max_z_cm": 4052
+    },
+    {
+      "min_x_cm": -4367,
+      "min_z_cm": 3528,
+      "max_x_cm": -3694,
+      "max_z_cm": 4201
+    },
+    {
+      "min_x_cm": -5850,
+      "min_z_cm": -620,
+      "max_x_cm": -4795,
+      "max_z_cm": -260
+    },
+    {
+      "min_x_cm": -5532,
+      "min_z_cm": -1105,
+      "max_x_cm": -4772,
+      "max_z_cm": -461
+    },
+    {
+      "min_x_cm": -5372,
+      "min_z_cm": -1487,
+      "max_x_cm": -4624,
+      "max_z_cm": -909
+    },
+    {
+      "min_x_cm": -5205,
+      "min_z_cm": -1807,
+      "max_x_cm": -4470,
+      "max_z_cm": -1241
+    },
+    {
+      "min_x_cm": -5032,
+      "min_z_cm": -2088,
+      "max_x_cm": -4309,
+      "max_z_cm": -1519
+    },
+    {
+      "min_x_cm": -4851,
+      "min_z_cm": -2342,
+      "max_x_cm": -4141,
+      "max_z_cm": -1763
+    },
+    {
+      "min_x_cm": -4661,
+      "min_z_cm": -2576,
+      "max_x_cm": -3964,
+      "max_z_cm": -1985
+    },
+    {
+      "min_x_cm": -4462,
+      "min_z_cm": -2795,
+      "max_x_cm": -3776,
+      "max_z_cm": -2189
+    },
+    {
+      "min_x_cm": -4251,
+      "min_z_cm": -3002,
+      "max_x_cm": -3578,
+      "max_z_cm": -2379
+    },
+    {
+      "min_x_cm": -4028,
+      "min_z_cm": -3199,
+      "max_x_cm": -3366,
+      "max_z_cm": -2559
+    },
+    {
+      "min_x_cm": -3789,
+      "min_z_cm": -3386,
+      "max_x_cm": -3137,
+      "max_z_cm": -2730
+    },
+    {
+      "min_x_cm": -3532,
+      "min_z_cm": -3567,
+      "max_x_cm": -2888,
+      "max_z_cm": -2894
+    },
+    {
+      "min_x_cm": -3252,
+      "min_z_cm": -3741,
+      "max_x_cm": -2614,
+      "max_z_cm": -3051
+    },
+    {
+      "min_x_cm": -2943,
+      "min_z_cm": -3909,
+      "max_x_cm": -2304,
+      "max_z_cm": -3202
+    },
+    {
+      "min_x_cm": -2594,
+      "min_z_cm": -4073,
+      "max_x_cm": -1942,
+      "max_z_cm": -3349
+    },
+    {
+      "min_x_cm": -2186,
+      "min_z_cm": -4232,
+      "max_x_cm": -1490,
+      "max_z_cm": -3491
+    },
+    {
+      "min_x_cm": -1678,
+      "min_z_cm": -4353,
+      "max_x_cm": -1004,
+      "max_z_cm": -3629
+    },
+    {
+      "min_x_cm": -1160,
+      "min_z_cm": -4600,
+      "max_x_cm": -460,
+      "max_z_cm": -3641
+    },
+    {
+      "min_x_cm": -4434,
+      "min_z_cm": -100,
+      "max_x_cm": -4302,
+      "max_z_cm": 40
+    },
+    {
+      "min_x_cm": -3108,
+      "min_z_cm": -2199,
+      "max_x_cm": -3038,
+      "max_z_cm": -2129
+    },
+    {
+      "min_x_cm": -500,
+      "min_z_cm": -3252,
+      "max_x_cm": -360,
+      "max_z_cm": -3112
+    },
+    {
+      "min_x_cm": -4367,
+      "min_z_cm": -3401,
+      "max_x_cm": -3694,
+      "max_z_cm": -2728
+    },
+    {
+      "min_x_cm": 4795,
+      "min_z_cm": -620,
+      "max_x_cm": 5850,
+      "max_z_cm": -260
+    },
+    {
+      "min_x_cm": 4772,
+      "min_z_cm": -1105,
+      "max_x_cm": 5532,
+      "max_z_cm": -461
+    },
+    {
+      "min_x_cm": 4624,
+      "min_z_cm": -1487,
+      "max_x_cm": 5372,
+      "max_z_cm": -909
+    },
+    {
+      "min_x_cm": 4470,
+      "min_z_cm": -1807,
+      "max_x_cm": 5205,
+      "max_z_cm": -1241
+    },
+    {
+      "min_x_cm": 4309,
+      "min_z_cm": -2088,
+      "max_x_cm": 5032,
+      "max_z_cm": -1519
+    },
+    {
+      "min_x_cm": 4141,
+      "min_z_cm": -2342,
+      "max_x_cm": 4851,
+      "max_z_cm": -1763
+    },
+    {
+      "min_x_cm": 3964,
+      "min_z_cm": -2576,
+      "max_x_cm": 4661,
+      "max_z_cm": -1985
+    },
+    {
+      "min_x_cm": 3776,
+      "min_z_cm": -2795,
+      "max_x_cm": 4462,
+      "max_z_cm": -2189
+    },
+    {
+      "min_x_cm": 3578,
+      "min_z_cm": -3002,
+      "max_x_cm": 4251,
+      "max_z_cm": -2379
+    },
+    {
+      "min_x_cm": 3366,
+      "min_z_cm": -3199,
+      "max_x_cm": 4028,
+      "max_z_cm": -2559
+    },
+    {
+      "min_x_cm": 3137,
+      "min_z_cm": -3386,
+      "max_x_cm": 3789,
+      "max_z_cm": -2730
+    },
+    {
+      "min_x_cm": 2888,
+      "min_z_cm": -3567,
+      "max_x_cm": 3532,
+      "max_z_cm": -2894
+    },
+    {
+      "min_x_cm": 2614,
+      "min_z_cm": -3741,
+      "max_x_cm": 3252,
+      "max_z_cm": -3051
+    },
+    {
+      "min_x_cm": 2304,
+      "min_z_cm": -3909,
+      "max_x_cm": 2943,
+      "max_z_cm": -3202
+    },
+    {
+      "min_x_cm": 1942,
+      "min_z_cm": -4073,
+      "max_x_cm": 2594,
+      "max_z_cm": -3349
+    },
+    {
+      "min_x_cm": 1490,
+      "min_z_cm": -4232,
+      "max_x_cm": 2186,
+      "max_z_cm": -3491
+    },
+    {
+      "min_x_cm": 1004,
+      "min_z_cm": -4353,
+      "max_x_cm": 1678,
+      "max_z_cm": -3629
+    },
+    {
+      "min_x_cm": 460,
+      "min_z_cm": -4600,
+      "max_x_cm": 1160,
+      "max_z_cm": -3641
+    },
+    {
+      "min_x_cm": 4302,
+      "min_z_cm": -100,
+      "max_x_cm": 4434,
+      "max_z_cm": 40
+    },
+    {
+      "min_x_cm": 3038,
+      "min_z_cm": -2199,
+      "max_x_cm": 3108,
+      "max_z_cm": -2129
+    },
+    {
+      "min_x_cm": 360,
+      "min_z_cm": -3252,
+      "max_x_cm": 500,
+      "max_z_cm": -3112
+    },
+    {
+      "min_x_cm": 3694,
+      "min_z_cm": -3401,
+      "max_x_cm": 4367,
+      "max_z_cm": -2728
+    },
+    {
+      "min_x_cm": -2340,
+      "min_z_cm": -5945,
+      "max_x_cm": -1660,
+      "max_z_cm": -5255
+    },
+    {
+      "min_x_cm": -6630,
+      "min_z_cm": -1930,
+      "max_x_cm": -5970,
+      "max_z_cm": -1070
+    },
+    {
+      "min_x_cm": 5970,
+      "min_z_cm": -1930,
+      "max_x_cm": 6630,
+      "max_z_cm": -1070
+    },
+    {
+      "min_x_cm": -6385,
+      "min_z_cm": 2150,
+      "max_x_cm": -6215,
+      "max_z_cm": 2450
+    },
+    {
+      "min_x_cm": 6215,
+      "min_z_cm": 2150,
+      "max_x_cm": 6385,
+      "max_z_cm": 2450
+    },
+    {
+      "min_x_cm": 2170,
+      "min_z_cm": -5820,
+      "max_x_cm": 2430,
+      "max_z_cm": -5580
+    },
+    {
+      "min_x_cm": 2870,
+      "min_z_cm": -5820,
+      "max_x_cm": 3130,
+      "max_z_cm": -5580
+    },
+    {
+      "min_x_cm": 3570,
+      "min_z_cm": -5820,
+      "max_x_cm": 3830,
+      "max_z_cm": -5580
+    },
+    {
+      "min_x_cm": -1978,
+      "min_z_cm": -6783,
+      "max_x_cm": -1022,
+      "max_z_cm": -6017
+    },
+    {
+      "min_x_cm": 1007,
+      "min_z_cm": -6795,
+      "max_x_cm": 1993,
+      "max_z_cm": -6005
+    },
+    {
+      "min_x_cm": -4829,
+      "min_z_cm": -6629,
+      "max_x_cm": -3571,
+      "max_z_cm": -5371
+    },
+    {
+      "min_x_cm": -1120,
+      "min_z_cm": -5220,
+      "max_x_cm": -780,
+      "max_z_cm": -4880
+    },
+    {
+      "min_x_cm": 780,
+      "min_z_cm": -5220,
+      "max_x_cm": 1120,
+      "max_z_cm": -4880
+    },
+    {
+      "min_x_cm": -810,
+      "min_z_cm": -6060,
+      "max_x_cm": -690,
+      "max_z_cm": -5940
+    },
+    {
+      "min_x_cm": 690,
+      "min_z_cm": -6060,
+      "max_x_cm": 810,
+      "max_z_cm": -5940
+    },
+    {
+      "min_x_cm": -1760,
+      "min_z_cm": -5060,
+      "max_x_cm": -1640,
+      "max_z_cm": -4940
+    },
+    {
+      "min_x_cm": 1640,
+      "min_z_cm": -5060,
+      "max_x_cm": 1760,
+      "max_z_cm": -4940
+    }
+  ],
+  "water": [],
+  "spawn_pads": [
+    {
+      "id": "basin-arrival",
+      "role": "arrival",
+      "bounds": {
+        "min_x_cm": -200,
+        "min_z_cm": -6050,
+        "max_x_cm": 200,
+        "max_z_cm": -5650
+      }
+    }
+  ],
+  "passages": [
+    {
+      "id": "basin-road",
+      "kind": "road",
+      "preserve_arrival_lane": true,
+      "trigger": {
+        "min_x_cm": -350,
+        "min_z_cm": -6650,
+        "max_x_cm": 350,
+        "max_z_cm": -6350
+      },
+      "destination_region": "river-basin",
+      "destination_pad": "arena-arrival"
+    }
+  ],
+  "species": [],
+  "territories": [],
+  "structures": [
+    {
+      "id": "arena_ne_stands_flank",
+      "asset_id": "arena_stands_flank",
+      "kind": "building",
+      "x_cm": 4980,
+      "z_cm": 1875,
+      "yaw_deg": 0,
+      "scale_pct": 100,
+      "footprint": {
+        "min_x_cm": 4772,
+        "min_z_cm": 1261,
+        "max_x_cm": 5532,
+        "max_z_cm": 1905
+      }
+    },
+    {
+      "id": "arena_ne_stands_curve",
+      "asset_id": "arena_stands_curve",
+      "kind": "building",
+      "x_cm": 3730,
+      "z_cm": 3564,
+      "yaw_deg": 0,
+      "scale_pct": 100,
+      "footprint": {
+        "min_x_cm": 3578,
+        "min_z_cm": 3179,
+        "max_x_cm": 4251,
+        "max_z_cm": 3802
+      }
+    },
+    {
+      "id": "arena_ne_stands_axis",
+      "asset_id": "arena_stands_axis",
+      "kind": "building",
+      "x_cm": 1586,
+      "z_cm": 4668,
+      "yaw_deg": 0,
+      "scale_pct": 100,
+      "footprint": {
+        "min_x_cm": 1490,
+        "min_z_cm": 4291,
+        "max_x_cm": 2186,
+        "max_z_cm": 5032
+      }
+    },
+    {
+      "id": "arena_ne_barrier",
+      "asset_id": "arena_barrier_quarter",
+      "kind": "fence",
+      "x_cm": 3073,
+      "z_cm": 2964,
+      "yaw_deg": 0,
+      "scale_pct": 100,
+      "footprint": {
+        "min_x_cm": 3038,
+        "min_z_cm": 2929,
+        "max_x_cm": 3108,
+        "max_z_cm": 2999
+      }
+    },
+    {
+      "id": "arena_ne_tower",
+      "asset_id": "arena_tower",
+      "kind": "building",
+      "x_cm": 4031,
+      "z_cm": 3865,
+      "yaw_deg": 41,
+      "scale_pct": 100,
+      "footprint": {
+        "min_x_cm": 3694,
+        "min_z_cm": 3528,
+        "max_x_cm": 4367,
+        "max_z_cm": 4201
+      }
+    },
+    {
+      "id": "arena_nw_stands_flank",
+      "asset_id": "arena_stands_flank_m",
+      "kind": "building",
+      "x_cm": -4980,
+      "z_cm": 1875,
+      "yaw_deg": 0,
+      "scale_pct": 100,
+      "footprint": {
+        "min_x_cm": -5532,
+        "min_z_cm": 1261,
+        "max_x_cm": -4772,
+        "max_z_cm": 1905
+      }
+    },
+    {
+      "id": "arena_nw_stands_curve",
+      "asset_id": "arena_stands_curve_m",
+      "kind": "building",
+      "x_cm": -3730,
+      "z_cm": 3564,
+      "yaw_deg": 0,
+      "scale_pct": 100,
+      "footprint": {
+        "min_x_cm": -4251,
+        "min_z_cm": 3179,
+        "max_x_cm": -3578,
+        "max_z_cm": 3802
+      }
+    },
+    {
+      "id": "arena_nw_stands_axis",
+      "asset_id": "arena_stands_axis_m",
+      "kind": "building",
+      "x_cm": -1586,
+      "z_cm": 4668,
+      "yaw_deg": 0,
+      "scale_pct": 100,
+      "footprint": {
+        "min_x_cm": -2186,
+        "min_z_cm": 4291,
+        "max_x_cm": -1490,
+        "max_z_cm": 5032
+      }
+    },
+    {
+      "id": "arena_nw_barrier",
+      "asset_id": "arena_barrier_quarter_m",
+      "kind": "fence",
+      "x_cm": -3073,
+      "z_cm": 2964,
+      "yaw_deg": 0,
+      "scale_pct": 100,
+      "footprint": {
+        "min_x_cm": -3108,
+        "min_z_cm": 2929,
+        "max_x_cm": -3038,
+        "max_z_cm": 2999
+      }
+    },
+    {
+      "id": "arena_nw_tower",
+      "asset_id": "arena_tower",
+      "kind": "building",
+      "x_cm": -4031,
+      "z_cm": 3865,
+      "yaw_deg": -41,
+      "scale_pct": 100,
+      "footprint": {
+        "min_x_cm": -4367,
+        "min_z_cm": 3528,
+        "max_x_cm": -3694,
+        "max_z_cm": 4201
+      }
+    },
+    {
+      "id": "arena_sw_stands_flank",
+      "asset_id": "arena_stands_flank",
+      "kind": "building",
+      "x_cm": -4980,
+      "z_cm": -1075,
+      "yaw_deg": -180,
+      "scale_pct": 100,
+      "footprint": {
+        "min_x_cm": -5532,
+        "min_z_cm": -1105,
+        "max_x_cm": -4772,
+        "max_z_cm": -461
+      }
+    },
+    {
+      "id": "arena_sw_stands_curve",
+      "asset_id": "arena_stands_curve",
+      "kind": "building",
+      "x_cm": -3730,
+      "z_cm": -2764,
+      "yaw_deg": -180,
+      "scale_pct": 100,
+      "footprint": {
+        "min_x_cm": -4251,
+        "min_z_cm": -3002,
+        "max_x_cm": -3578,
+        "max_z_cm": -2379
+      }
+    },
+    {
+      "id": "arena_sw_stands_axis",
+      "asset_id": "arena_stands_axis",
+      "kind": "building",
+      "x_cm": -1586,
+      "z_cm": -3868,
+      "yaw_deg": -180,
+      "scale_pct": 100,
+      "footprint": {
+        "min_x_cm": -2186,
+        "min_z_cm": -4232,
+        "max_x_cm": -1490,
+        "max_z_cm": -3491
+      }
+    },
+    {
+      "id": "arena_sw_barrier",
+      "asset_id": "arena_barrier_quarter",
+      "kind": "fence",
+      "x_cm": -3073,
+      "z_cm": -2164,
+      "yaw_deg": -180,
+      "scale_pct": 100,
+      "footprint": {
+        "min_x_cm": -3108,
+        "min_z_cm": -2199,
+        "max_x_cm": -3038,
+        "max_z_cm": -2129
+      }
+    },
+    {
+      "id": "arena_sw_tower",
+      "asset_id": "arena_tower",
+      "kind": "building",
+      "x_cm": -4031,
+      "z_cm": -3065,
+      "yaw_deg": -139,
+      "scale_pct": 100,
+      "footprint": {
+        "min_x_cm": -4367,
+        "min_z_cm": -3401,
+        "max_x_cm": -3694,
+        "max_z_cm": -2728
+      }
+    },
+    {
+      "id": "arena_se_stands_flank",
+      "asset_id": "arena_stands_flank_m",
+      "kind": "building",
+      "x_cm": 4980,
+      "z_cm": -1075,
+      "yaw_deg": -180,
+      "scale_pct": 100,
+      "footprint": {
+        "min_x_cm": 4772,
+        "min_z_cm": -1105,
+        "max_x_cm": 5532,
+        "max_z_cm": -461
+      }
+    },
+    {
+      "id": "arena_se_stands_curve",
+      "asset_id": "arena_stands_curve_m",
+      "kind": "building",
+      "x_cm": 3730,
+      "z_cm": -2764,
+      "yaw_deg": -180,
+      "scale_pct": 100,
+      "footprint": {
+        "min_x_cm": 3578,
+        "min_z_cm": -3002,
+        "max_x_cm": 4251,
+        "max_z_cm": -2379
+      }
+    },
+    {
+      "id": "arena_se_stands_axis",
+      "asset_id": "arena_stands_axis_m",
+      "kind": "building",
+      "x_cm": 1586,
+      "z_cm": -3868,
+      "yaw_deg": -180,
+      "scale_pct": 100,
+      "footprint": {
+        "min_x_cm": 1490,
+        "min_z_cm": -4232,
+        "max_x_cm": 2186,
+        "max_z_cm": -3491
+      }
+    },
+    {
+      "id": "arena_se_barrier",
+      "asset_id": "arena_barrier_quarter_m",
+      "kind": "fence",
+      "x_cm": 3073,
+      "z_cm": -2164,
+      "yaw_deg": -180,
+      "scale_pct": 100,
+      "footprint": {
+        "min_x_cm": 3038,
+        "min_z_cm": -2199,
+        "max_x_cm": 3108,
+        "max_z_cm": -2129
+      }
+    },
+    {
+      "id": "arena_se_tower",
+      "asset_id": "arena_tower",
+      "kind": "building",
+      "x_cm": 4031,
+      "z_cm": -3065,
+      "yaw_deg": 139,
+      "scale_pct": 100,
+      "footprint": {
+        "min_x_cm": 3694,
+        "min_z_cm": -3401,
+        "max_x_cm": 4367,
+        "max_z_cm": -2728
+      }
+    },
+    {
+      "id": "arena_n_great_gate_a",
+      "asset_id": "arena_great_gate",
+      "kind": "building",
+      "x_cm": -810,
+      "z_cm": 5000,
+      "yaw_deg": 0,
+      "scale_pct": 100,
+      "footprint": {
+        "min_x_cm": -1160,
+        "min_z_cm": 4441,
+        "max_x_cm": -460,
+        "max_z_cm": 5400
+      }
+    },
+    {
+      "id": "arena_n_great_gate_b",
+      "asset_id": "arena_great_gate_m",
+      "kind": "building",
+      "x_cm": 810,
+      "z_cm": 5000,
+      "yaw_deg": 0,
+      "scale_pct": 100,
+      "footprint": {
+        "min_x_cm": 460,
+        "min_z_cm": 4441,
+        "max_x_cm": 1160,
+        "max_z_cm": 5400
+      }
+    },
+    {
+      "id": "arena_s_great_gate_a",
+      "asset_id": "arena_great_gate",
+      "kind": "building",
+      "x_cm": 810,
+      "z_cm": -4200,
+      "yaw_deg": -180,
+      "scale_pct": 100,
+      "footprint": {
+        "min_x_cm": 460,
+        "min_z_cm": -4600,
+        "max_x_cm": 1160,
+        "max_z_cm": -3641
+      }
+    },
+    {
+      "id": "arena_s_great_gate_b",
+      "asset_id": "arena_great_gate_m",
+      "kind": "building",
+      "x_cm": -810,
+      "z_cm": -4200,
+      "yaw_deg": -180,
+      "scale_pct": 100,
+      "footprint": {
+        "min_x_cm": -1160,
+        "min_z_cm": -4600,
+        "max_x_cm": -460,
+        "max_z_cm": -3641
+      }
+    },
+    {
+      "id": "arena_e_hall_gate_a",
+      "asset_id": "arena_hall_gate",
+      "kind": "building",
+      "x_cm": 5575,
+      "z_cm": 1240,
+      "yaw_deg": 90,
+      "scale_pct": 100,
+      "footprint": {
+        "min_x_cm": 4795,
+        "min_z_cm": 1060,
+        "max_x_cm": 5850,
+        "max_z_cm": 1420
+      }
+    },
+    {
+      "id": "arena_e_hall_gate_b",
+      "asset_id": "arena_hall_gate_m",
+      "kind": "building",
+      "x_cm": 5575,
+      "z_cm": -440,
+      "yaw_deg": 90,
+      "scale_pct": 100,
+      "footprint": {
+        "min_x_cm": 4795,
+        "min_z_cm": -620,
+        "max_x_cm": 5850,
+        "max_z_cm": -260
+      }
+    },
+    {
+      "id": "arena_w_hall_gate_a",
+      "asset_id": "arena_hall_gate",
+      "kind": "building",
+      "x_cm": -5575,
+      "z_cm": -440,
+      "yaw_deg": -90,
+      "scale_pct": 100,
+      "footprint": {
+        "min_x_cm": -5850,
+        "min_z_cm": -620,
+        "max_x_cm": -4795,
+        "max_z_cm": -260
+      }
+    },
+    {
+      "id": "arena_w_hall_gate_b",
+      "asset_id": "arena_hall_gate_m",
+      "kind": "building",
+      "x_cm": -5575,
+      "z_cm": 1240,
+      "yaw_deg": -90,
+      "scale_pct": 100,
+      "footprint": {
+        "min_x_cm": -5850,
+        "min_z_cm": 1060,
+        "max_x_cm": -4795,
+        "max_z_cm": 1420
+      }
+    },
+    {
+      "id": "arena_n_field_gate_a",
+      "asset_id": "arena_field_gate",
+      "kind": "gate",
+      "x_cm": -430,
+      "z_cm": 3983,
+      "yaw_deg": 0,
+      "scale_pct": 100
+    },
+    {
+      "id": "arena_n_field_gate_b",
+      "asset_id": "arena_field_gate_m",
+      "kind": "gate",
+      "x_cm": 430,
+      "z_cm": 3983,
+      "yaw_deg": 0,
+      "scale_pct": 100
+    },
+    {
+      "id": "arena_s_field_gate_a",
+      "asset_id": "arena_field_gate",
+      "kind": "gate",
+      "x_cm": 430,
+      "z_cm": -3183,
+      "yaw_deg": -180,
+      "scale_pct": 100
+    },
+    {
+      "id": "arena_s_field_gate_b",
+      "asset_id": "arena_field_gate_m",
+      "kind": "gate",
+      "x_cm": -430,
+      "z_cm": -3183,
+      "yaw_deg": -180,
+      "scale_pct": 100
+    },
+    {
+      "id": "arena_e_field_gate_a",
+      "asset_id": "arena_field_gate",
+      "kind": "gate",
+      "x_cm": 4368,
+      "z_cm": 830,
+      "yaw_deg": 90,
+      "scale_pct": 100
+    },
+    {
+      "id": "arena_e_field_gate_b",
+      "asset_id": "arena_field_gate_m",
+      "kind": "gate",
+      "x_cm": 4368,
+      "z_cm": -30,
+      "yaw_deg": 90,
+      "scale_pct": 100
+    },
+    {
+      "id": "arena_w_field_gate_a",
+      "asset_id": "arena_field_gate",
+      "kind": "gate",
+      "x_cm": -4368,
+      "z_cm": -30,
+      "yaw_deg": -90,
+      "scale_pct": 100
+    },
+    {
+      "id": "arena_w_field_gate_b",
+      "asset_id": "arena_field_gate_m",
+      "kind": "gate",
+      "x_cm": -4368,
+      "z_cm": 830,
+      "yaw_deg": -90,
+      "scale_pct": 100
+    },
+    {
+      "id": "arena_ne_ring_01",
+      "asset_id": "arena_wall_standard",
+      "kind": "building",
+      "x_cm": 5111,
+      "z_cm": 2426,
+      "yaw_deg": 62,
+      "scale_pct": 100,
+      "footprint": {
+        "min_x_cm": 4470,
+        "min_z_cm": 2041,
+        "max_x_cm": 5205,
+        "max_z_cm": 2607
+      }
+    },
+    {
+      "id": "arena_ne_ring_02",
+      "asset_id": "arena_wall_brazier",
+      "kind": "building",
+      "x_cm": 4931,
+      "z_cm": 2731,
+      "yaw_deg": 57,
+      "scale_pct": 100,
+      "footprint": {
+        "min_x_cm": 4309,
+        "min_z_cm": 2319,
+        "max_x_cm": 5032,
+        "max_z_cm": 2888
+      }
+    },
+    {
+      "id": "arena_ne_ring_03",
+      "asset_id": "arena_wall_standard",
+      "kind": "building",
+      "x_cm": 4746,
+      "z_cm": 2999,
+      "yaw_deg": 53,
+      "scale_pct": 100,
+      "footprint": {
+        "min_x_cm": 4141,
+        "min_z_cm": 2563,
+        "max_x_cm": 4851,
+        "max_z_cm": 3142
+      }
+    },
+    {
+      "id": "arena_ne_ring_04",
+      "asset_id": "arena_wall_brazier",
+      "kind": "building",
+      "x_cm": 4549,
+      "z_cm": 3246,
+      "yaw_deg": 50,
+      "scale_pct": 100,
+      "footprint": {
+        "min_x_cm": 3964,
+        "min_z_cm": 2785,
+        "max_x_cm": 4661,
+        "max_z_cm": 3376
+      }
+    },
+    {
+      "id": "arena_ne_ring_05",
+      "asset_id": "arena_wall_standard",
+      "kind": "building",
+      "x_cm": 4344,
+      "z_cm": 3472,
+      "yaw_deg": 46,
+      "scale_pct": 100,
+      "footprint": {
+        "min_x_cm": 3776,
+        "min_z_cm": 2989,
+        "max_x_cm": 4462,
+        "max_z_cm": 3595
+      }
+    },
+    {
+      "id": "arena_ne_ring_06",
+      "asset_id": "arena_wall_brazier",
+      "kind": "building",
+      "x_cm": 3373,
+      "z_cm": 4268,
+      "yaw_deg": 33,
+      "scale_pct": 100,
+      "footprint": {
+        "min_x_cm": 2888,
+        "min_z_cm": 3694,
+        "max_x_cm": 3532,
+        "max_z_cm": 4367
+      }
+    },
+    {
+      "id": "arena_ne_ring_07",
+      "asset_id": "arena_wall_standard",
+      "kind": "building",
+      "x_cm": 3075,
+      "z_cm": 4446,
+      "yaw_deg": 29,
+      "scale_pct": 100,
+      "footprint": {
+        "min_x_cm": 2614,
+        "min_z_cm": 3851,
+        "max_x_cm": 3252,
+        "max_z_cm": 4541
+      }
+    },
+    {
+      "id": "arena_ne_ring_08",
+      "asset_id": "arena_wall_brazier",
+      "kind": "building",
+      "x_cm": 2747,
+      "z_cm": 4616,
+      "yaw_deg": 26,
+      "scale_pct": 100,
+      "footprint": {
+        "min_x_cm": 2304,
+        "min_z_cm": 4002,
+        "max_x_cm": 2943,
+        "max_z_cm": 4709
+      }
+    },
+    {
+      "id": "arena_ne_ring_09",
+      "asset_id": "arena_wall_standard",
+      "kind": "building",
+      "x_cm": 2362,
+      "z_cm": 4785,
+      "yaw_deg": 22,
+      "scale_pct": 100,
+      "footprint": {
+        "min_x_cm": 1942,
+        "min_z_cm": 4149,
+        "max_x_cm": 2594,
+        "max_z_cm": 4873
+      }
+    },
+    {
+      "id": "arena_nw_ring_10",
+      "asset_id": "arena_wall_brazier",
+      "kind": "building",
+      "x_cm": -5111,
+      "z_cm": 2426,
+      "yaw_deg": -62,
+      "scale_pct": 100,
+      "footprint": {
+        "min_x_cm": -5205,
+        "min_z_cm": 2041,
+        "max_x_cm": -4470,
+        "max_z_cm": 2607
+      }
+    },
+    {
+      "id": "arena_nw_ring_11",
+      "asset_id": "arena_wall_standard",
+      "kind": "building",
+      "x_cm": -4931,
+      "z_cm": 2731,
+      "yaw_deg": -57,
+      "scale_pct": 100,
+      "footprint": {
+        "min_x_cm": -5032,
+        "min_z_cm": 2319,
+        "max_x_cm": -4309,
+        "max_z_cm": 2888
+      }
+    },
+    {
+      "id": "arena_nw_ring_12",
+      "asset_id": "arena_wall_brazier",
+      "kind": "building",
+      "x_cm": -4746,
+      "z_cm": 2999,
+      "yaw_deg": -53,
+      "scale_pct": 100,
+      "footprint": {
+        "min_x_cm": -4851,
+        "min_z_cm": 2563,
+        "max_x_cm": -4141,
+        "max_z_cm": 3142
+      }
+    },
+    {
+      "id": "arena_nw_ring_13",
+      "asset_id": "arena_wall_standard",
+      "kind": "building",
+      "x_cm": -4549,
+      "z_cm": 3246,
+      "yaw_deg": -50,
+      "scale_pct": 100,
+      "footprint": {
+        "min_x_cm": -4661,
+        "min_z_cm": 2785,
+        "max_x_cm": -3964,
+        "max_z_cm": 3376
+      }
+    },
+    {
+      "id": "arena_nw_ring_14",
+      "asset_id": "arena_wall_brazier",
+      "kind": "building",
+      "x_cm": -4344,
+      "z_cm": 3472,
+      "yaw_deg": -46,
+      "scale_pct": 100,
+      "footprint": {
+        "min_x_cm": -4462,
+        "min_z_cm": 2989,
+        "max_x_cm": -3776,
+        "max_z_cm": 3595
+      }
+    },
+    {
+      "id": "arena_nw_ring_15",
+      "asset_id": "arena_wall_standard",
+      "kind": "building",
+      "x_cm": -3373,
+      "z_cm": 4268,
+      "yaw_deg": -33,
+      "scale_pct": 100,
+      "footprint": {
+        "min_x_cm": -3532,
+        "min_z_cm": 3694,
+        "max_x_cm": -2888,
+        "max_z_cm": 4367
+      }
+    },
+    {
+      "id": "arena_nw_ring_16",
+      "asset_id": "arena_wall_brazier",
+      "kind": "building",
+      "x_cm": -3075,
+      "z_cm": 4446,
+      "yaw_deg": -29,
+      "scale_pct": 100,
+      "footprint": {
+        "min_x_cm": -3252,
+        "min_z_cm": 3851,
+        "max_x_cm": -2614,
+        "max_z_cm": 4541
+      }
+    },
+    {
+      "id": "arena_nw_ring_17",
+      "asset_id": "arena_wall_standard",
+      "kind": "building",
+      "x_cm": -2747,
+      "z_cm": 4616,
+      "yaw_deg": -26,
+      "scale_pct": 100,
+      "footprint": {
+        "min_x_cm": -2943,
+        "min_z_cm": 4002,
+        "max_x_cm": -2304,
+        "max_z_cm": 4709
+      }
+    },
+    {
+      "id": "arena_nw_ring_18",
+      "asset_id": "arena_wall_brazier",
+      "kind": "building",
+      "x_cm": -2362,
+      "z_cm": 4785,
+      "yaw_deg": -22,
+      "scale_pct": 100,
+      "footprint": {
+        "min_x_cm": -2594,
+        "min_z_cm": 4149,
+        "max_x_cm": -1942,
+        "max_z_cm": 4873
+      }
+    },
+    {
+      "id": "arena_sw_ring_19",
+      "asset_id": "arena_wall_standard",
+      "kind": "building",
+      "x_cm": -5111,
+      "z_cm": -1626,
+      "yaw_deg": -118,
+      "scale_pct": 100,
+      "footprint": {
+        "min_x_cm": -5205,
+        "min_z_cm": -1807,
+        "max_x_cm": -4470,
+        "max_z_cm": -1241
+      }
+    },
+    {
+      "id": "arena_sw_ring_20",
+      "asset_id": "arena_wall_brazier",
+      "kind": "building",
+      "x_cm": -4931,
+      "z_cm": -1931,
+      "yaw_deg": -123,
+      "scale_pct": 100,
+      "footprint": {
+        "min_x_cm": -5032,
+        "min_z_cm": -2088,
+        "max_x_cm": -4309,
+        "max_z_cm": -1519
+      }
+    },
+    {
+      "id": "arena_sw_ring_21",
+      "asset_id": "arena_wall_standard",
+      "kind": "building",
+      "x_cm": -4746,
+      "z_cm": -2199,
+      "yaw_deg": -127,
+      "scale_pct": 100,
+      "footprint": {
+        "min_x_cm": -4851,
+        "min_z_cm": -2342,
+        "max_x_cm": -4141,
+        "max_z_cm": -1763
+      }
+    },
+    {
+      "id": "arena_sw_ring_22",
+      "asset_id": "arena_wall_brazier",
+      "kind": "building",
+      "x_cm": -4549,
+      "z_cm": -2446,
+      "yaw_deg": -130,
+      "scale_pct": 100,
+      "footprint": {
+        "min_x_cm": -4661,
+        "min_z_cm": -2576,
+        "max_x_cm": -3964,
+        "max_z_cm": -1985
+      }
+    },
+    {
+      "id": "arena_sw_ring_23",
+      "asset_id": "arena_wall_standard",
+      "kind": "building",
+      "x_cm": -4344,
+      "z_cm": -2672,
+      "yaw_deg": -134,
+      "scale_pct": 100,
+      "footprint": {
+        "min_x_cm": -4462,
+        "min_z_cm": -2795,
+        "max_x_cm": -3776,
+        "max_z_cm": -2189
+      }
+    },
+    {
+      "id": "arena_sw_ring_24",
+      "asset_id": "arena_wall_brazier",
+      "kind": "building",
+      "x_cm": -3373,
+      "z_cm": -3468,
+      "yaw_deg": -147,
+      "scale_pct": 100,
+      "footprint": {
+        "min_x_cm": -3532,
+        "min_z_cm": -3567,
+        "max_x_cm": -2888,
+        "max_z_cm": -2894
+      }
+    },
+    {
+      "id": "arena_sw_ring_25",
+      "asset_id": "arena_wall_standard",
+      "kind": "building",
+      "x_cm": -3075,
+      "z_cm": -3646,
+      "yaw_deg": -151,
+      "scale_pct": 100,
+      "footprint": {
+        "min_x_cm": -3252,
+        "min_z_cm": -3741,
+        "max_x_cm": -2614,
+        "max_z_cm": -3051
+      }
+    },
+    {
+      "id": "arena_sw_ring_26",
+      "asset_id": "arena_wall_brazier",
+      "kind": "building",
+      "x_cm": -2747,
+      "z_cm": -3816,
+      "yaw_deg": -154,
+      "scale_pct": 100,
+      "footprint": {
+        "min_x_cm": -2943,
+        "min_z_cm": -3909,
+        "max_x_cm": -2304,
+        "max_z_cm": -3202
+      }
+    },
+    {
+      "id": "arena_sw_ring_27",
+      "asset_id": "arena_wall_standard",
+      "kind": "building",
+      "x_cm": -2362,
+      "z_cm": -3985,
+      "yaw_deg": -158,
+      "scale_pct": 100,
+      "footprint": {
+        "min_x_cm": -2594,
+        "min_z_cm": -4073,
+        "max_x_cm": -1942,
+        "max_z_cm": -3349
+      }
+    },
+    {
+      "id": "arena_se_ring_28",
+      "asset_id": "arena_wall_brazier",
+      "kind": "building",
+      "x_cm": 5111,
+      "z_cm": -1626,
+      "yaw_deg": 118,
+      "scale_pct": 100,
+      "footprint": {
+        "min_x_cm": 4470,
+        "min_z_cm": -1807,
+        "max_x_cm": 5205,
+        "max_z_cm": -1241
+      }
+    },
+    {
+      "id": "arena_se_ring_29",
+      "asset_id": "arena_wall_standard",
+      "kind": "building",
+      "x_cm": 4931,
+      "z_cm": -1931,
+      "yaw_deg": 123,
+      "scale_pct": 100,
+      "footprint": {
+        "min_x_cm": 4309,
+        "min_z_cm": -2088,
+        "max_x_cm": 5032,
+        "max_z_cm": -1519
+      }
+    },
+    {
+      "id": "arena_se_ring_30",
+      "asset_id": "arena_wall_brazier",
+      "kind": "building",
+      "x_cm": 4746,
+      "z_cm": -2199,
+      "yaw_deg": 127,
+      "scale_pct": 100,
+      "footprint": {
+        "min_x_cm": 4141,
+        "min_z_cm": -2342,
+        "max_x_cm": 4851,
+        "max_z_cm": -1763
+      }
+    },
+    {
+      "id": "arena_se_ring_31",
+      "asset_id": "arena_wall_standard",
+      "kind": "building",
+      "x_cm": 4549,
+      "z_cm": -2446,
+      "yaw_deg": 130,
+      "scale_pct": 100,
+      "footprint": {
+        "min_x_cm": 3964,
+        "min_z_cm": -2576,
+        "max_x_cm": 4661,
+        "max_z_cm": -1985
+      }
+    },
+    {
+      "id": "arena_se_ring_32",
+      "asset_id": "arena_wall_brazier",
+      "kind": "building",
+      "x_cm": 4344,
+      "z_cm": -2672,
+      "yaw_deg": 134,
+      "scale_pct": 100,
+      "footprint": {
+        "min_x_cm": 3776,
+        "min_z_cm": -2795,
+        "max_x_cm": 4462,
+        "max_z_cm": -2189
+      }
+    },
+    {
+      "id": "arena_se_ring_33",
+      "asset_id": "arena_wall_standard",
+      "kind": "building",
+      "x_cm": 3373,
+      "z_cm": -3468,
+      "yaw_deg": 147,
+      "scale_pct": 100,
+      "footprint": {
+        "min_x_cm": 2888,
+        "min_z_cm": -3567,
+        "max_x_cm": 3532,
+        "max_z_cm": -2894
+      }
+    },
+    {
+      "id": "arena_se_ring_34",
+      "asset_id": "arena_wall_brazier",
+      "kind": "building",
+      "x_cm": 3075,
+      "z_cm": -3646,
+      "yaw_deg": 151,
+      "scale_pct": 100,
+      "footprint": {
+        "min_x_cm": 2614,
+        "min_z_cm": -3741,
+        "max_x_cm": 3252,
+        "max_z_cm": -3051
+      }
+    },
+    {
+      "id": "arena_se_ring_35",
+      "asset_id": "arena_wall_standard",
+      "kind": "building",
+      "x_cm": 2747,
+      "z_cm": -3816,
+      "yaw_deg": 154,
+      "scale_pct": 100,
+      "footprint": {
+        "min_x_cm": 2304,
+        "min_z_cm": -3909,
+        "max_x_cm": 2943,
+        "max_z_cm": -3202
+      }
+    },
+    {
+      "id": "arena_se_ring_36",
+      "asset_id": "arena_wall_brazier",
+      "kind": "building",
+      "x_cm": 2362,
+      "z_cm": -3985,
+      "yaw_deg": 158,
+      "scale_pct": 100,
+      "footprint": {
+        "min_x_cm": 1942,
+        "min_z_cm": -4073,
+        "max_x_cm": 2594,
+        "max_z_cm": -3349
+      }
+    },
+    {
+      "id": "arena_master_booth",
+      "asset_id": "arena_master_booth",
+      "kind": "building",
+      "x_cm": -2000,
+      "z_cm": -5600,
+      "yaw_deg": 90,
+      "scale_pct": 100,
+      "footprint": {
+        "min_x_cm": -2340,
+        "min_z_cm": -5945,
+        "max_x_cm": -1660,
+        "max_z_cm": -5255
+      }
+    },
+    {
+      "id": "arena_west_pavilion",
+      "asset_id": "arena_prep_pavilion",
+      "kind": "building",
+      "x_cm": -6300,
+      "z_cm": -1500,
+      "yaw_deg": 90,
+      "scale_pct": 100,
+      "footprint": {
+        "min_x_cm": -6630,
+        "min_z_cm": -1930,
+        "max_x_cm": -5970,
+        "max_z_cm": -1070
+      }
+    },
+    {
+      "id": "arena_east_pavilion",
+      "asset_id": "arena_prep_pavilion",
+      "kind": "building",
+      "x_cm": 6300,
+      "z_cm": -1500,
+      "yaw_deg": -90,
+      "scale_pct": 100,
+      "footprint": {
+        "min_x_cm": 5970,
+        "min_z_cm": -1930,
+        "max_x_cm": 6630,
+        "max_z_cm": -1070
+      }
+    },
+    {
+      "id": "arena_west_rack",
+      "asset_id": "arena_weapon_rack",
+      "kind": "prop",
+      "x_cm": -6300,
+      "z_cm": 2300,
+      "yaw_deg": 90,
+      "scale_pct": 100
+    },
+    {
+      "id": "arena_east_rack",
+      "asset_id": "arena_weapon_rack",
+      "kind": "prop",
+      "x_cm": 6300,
+      "z_cm": 2300,
+      "yaw_deg": -90,
+      "scale_pct": 100
+    },
+    {
+      "id": "arena_post_a",
+      "asset_id": "arena_mount_post",
+      "kind": "prop",
+      "x_cm": 2300,
+      "z_cm": -5700,
+      "yaw_deg": 0,
+      "scale_pct": 100
+    },
+    {
+      "id": "arena_post_b",
+      "asset_id": "arena_mount_post",
+      "kind": "prop",
+      "x_cm": 3000,
+      "z_cm": -5700,
+      "yaw_deg": 0,
+      "scale_pct": 100
+    },
+    {
+      "id": "arena_post_c",
+      "asset_id": "arena_mount_post",
+      "kind": "prop",
+      "x_cm": 3700,
+      "z_cm": -5700,
+      "yaw_deg": 0,
+      "scale_pct": 100
+    },
+    {
+      "id": "arena_statue_rex_court",
+      "asset_id": "arena_statue_rex",
+      "kind": "prop",
+      "x_cm": -1500,
+      "z_cm": -6400,
+      "yaw_deg": 30,
+      "scale_pct": 100
+    },
+    {
+      "id": "arena_statue_horned_court",
+      "asset_id": "arena_statue_horned",
+      "kind": "prop",
+      "x_cm": 1500,
+      "z_cm": -6400,
+      "yaw_deg": -30,
+      "scale_pct": 100
+    },
+    {
+      "id": "arena_statue_titan_court",
+      "asset_id": "arena_statue_titan",
+      "kind": "prop",
+      "x_cm": -4200,
+      "z_cm": -6000,
+      "yaw_deg": 45,
+      "scale_pct": 100
+    },
+    {
+      "id": "arena_brazier_great_sw",
+      "asset_id": "arena_brazier_great",
+      "kind": "prop",
+      "x_cm": -950,
+      "z_cm": -5050,
+      "yaw_deg": 0,
+      "scale_pct": 100
+    },
+    {
+      "id": "arena_brazier_great_se",
+      "asset_id": "arena_brazier_great",
+      "kind": "prop",
+      "x_cm": 950,
+      "z_cm": -5050,
+      "yaw_deg": 0,
+      "scale_pct": 100
+    },
+    {
+      "id": "arena_banner_road_w",
+      "asset_id": "arena_banner_standard",
+      "kind": "prop",
+      "x_cm": -750,
+      "z_cm": -6000,
+      "yaw_deg": 0,
+      "scale_pct": 100
+    },
+    {
+      "id": "arena_banner_road_e",
+      "asset_id": "arena_banner_standard",
+      "kind": "prop",
+      "x_cm": 750,
+      "z_cm": -6000,
+      "yaw_deg": 0,
+      "scale_pct": 100
+    },
+    {
+      "id": "arena_banner_court_w",
+      "asset_id": "arena_banner_standard",
+      "kind": "prop",
+      "x_cm": -1700,
+      "z_cm": -5000,
+      "yaw_deg": 0,
+      "scale_pct": 100
+    },
+    {
+      "id": "arena_banner_court_e",
+      "asset_id": "arena_banner_standard",
+      "kind": "prop",
+      "x_cm": 1700,
+      "z_cm": -5000,
+      "yaw_deg": 0,
+      "scale_pct": 100
+    }
+  ],
+  "settlement_services": [
+    {
+      "id": "arena_master",
+      "structure_id": "arena_master_booth",
+      "marker_id": "arena-master",
+      "sector": "arena",
+      "description": {
+        "pt_br": "Ubiratã guarda as regras da arena: duelos de honra, sem perda de bens e sem crime.",
+        "en_us": "Ubiratã keeps the arena's rules: honour duels, no lost goods and no crime."
+      },
+      "npc": {
+        "id": "resident-arena-master",
+        "name": "Ubiratã",
+        "role": {
+          "pt_br": "Mestre da Arena",
+          "en_us": "Arena Master"
+        },
+        "model": "frontier_soldier",
+        "animation": "idle",
+        "x_cm": -1550,
+        "z_cm": -5600,
+        "yaw_deg": 90
+      },
+      "capabilities": [
+        {
+          "id": "arena",
+          "label": {
+            "pt_br": "Arena",
+            "en_us": "Arena"
+          },
+          "availability": "available"
+        },
+        {
+          "id": "quests",
+          "label": {
+            "pt_br": "Missões",
+            "en_us": "Quests"
+          },
+          "availability": "available"
+        }
+      ]
+    },
+    {
+      "id": "arena_instructor",
+      "structure_id": "arena_west_pavilion",
+      "marker_id": "arena-instructor",
+      "sector": "arena",
+      "description": {
+        "pt_br": "Jacira prepara os combatentes no salão oeste: postura, alcance e respeito ao adversário.",
+        "en_us": "Jacira readies fighters in the west hall: stance, reach and respect for the opponent."
+      },
+      "npc": {
+        "id": "resident-arena-instructor",
+        "name": "Jacira",
+        "role": {
+          "pt_br": "Instrutora de Combate",
+          "en_us": "Combat Instructor"
+        },
+        "model": "frontier_soldier",
+        "animation": "idle",
+        "x_cm": -5850,
+        "z_cm": -1500,
+        "yaw_deg": 90
+      },
+      "capabilities": [
+        {
+          "id": "quests",
+          "label": {
+            "pt_br": "Missões",
+            "en_us": "Quests"
+          },
+          "availability": "available"
+        }
+      ]
+    },
+    {
+      "id": "arena_duels",
+      "structure_id": "arena_east_pavilion",
+      "marker_id": "arena-duels",
+      "sector": "arena",
+      "description": {
+        "pt_br": "Caiubi registra desafios e anuncia os duelos e combates em grupo no salão leste.",
+        "en_us": "Caiubi records challenges and announces duels and group fights in the east hall."
+      },
+      "npc": {
+        "id": "resident-arena-duels",
+        "name": "Caiubi",
+        "role": {
+          "pt_br": "Organizador de Duelos",
+          "en_us": "Duel Organizer"
+        },
+        "model": "frontier_soldier",
+        "animation": "idle",
+        "x_cm": 5850,
+        "z_cm": -1500,
+        "yaw_deg": -90
+      },
+      "capabilities": [
+        {
+          "id": "arena",
+          "label": {
+            "pt_br": "Arena",
+            "en_us": "Arena"
+          },
+          "availability": "available"
+        },
+        {
+          "id": "quests",
+          "label": {
+            "pt_br": "Missões",
+            "en_us": "Quests"
+          },
+          "availability": "available"
+        }
+      ]
+    }
+  ],
+  "arena": {
+    "field": {
+      "center_x_cm": 0,
+      "center_z_cm": 400,
+      "radius_x_cm": 4400,
+      "radius_z_cm": 3600
+    },
+    "preparation": [
+      {
+        "x_cm": -5200,
+        "z_cm": 400
+      },
+      {
+        "x_cm": 5200,
+        "z_cm": 400
+      }
+    ],
+    "duel_marks": [
+      {
+        "a": {
+          "x_cm": -2900,
+          "z_cm": 2000
+        },
+        "b": {
+          "x_cm": -1500,
+          "z_cm": 2000
+        }
+      },
+      {
+        "a": {
+          "x_cm": 1500,
+          "z_cm": 2000
+        },
+        "b": {
+          "x_cm": 2900,
+          "z_cm": 2000
+        }
+      },
+      {
+        "a": {
+          "x_cm": -2900,
+          "z_cm": -1200
+        },
+        "b": {
+          "x_cm": -1500,
+          "z_cm": -1200
+        }
+      },
+      {
+        "a": {
+          "x_cm": 1500,
+          "z_cm": -1200
+        },
+        "b": {
+          "x_cm": 2900,
+          "z_cm": -1200
+        }
+      }
+    ],
+    "team_marks": [
+      {
+        "x_cm": -1400,
+        "z_cm": 400
+      },
+      {
+        "x_cm": 1400,
+        "z_cm": 400
+      }
+    ],
+    "tuning": {
+      "countdown_ticks": 100,
+      "bout_limit_ticks": 3600,
+      "rejoin_ticks": 200,
+      "invite_ticks": 600,
+      "clearance_ticks": 400,
+      "entry_margin_cm": 600,
+      "max_group_side": 5
+    }
+  }
+}

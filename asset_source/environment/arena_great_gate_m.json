@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "id": "arena_great_gate_m",
+  "template": "env_arena_kit_v1",
+  "seed": 7051,
+  "shape": {
+    "design": 11
+  },
+  "placeholder": false
+}

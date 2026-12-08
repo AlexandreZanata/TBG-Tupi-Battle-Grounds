@@ -51,6 +51,10 @@ pub use customization::{
 };
 
 pub use definition::{
+    ArenaDefinition, ArenaField, ArenaPoint, ArenaTuning, DuelMarks, MAX_DUEL_MARKS,
+    PREPARATION_POINTS,
+};
+pub use definition::{
     AttackDefinition, AttackTuning, CreatureDefinition, CreatureTuning, EvolutionStage,
     MAX_MAP_PLACES, MapPalette, MapPlace, MountDefinition, PassageDefinition, PassageKind,
     PlazaDefinition, RegionBiome, RegionDefinition, RewardDefinition, RiderDefinition,
@@ -114,6 +118,8 @@ pub const BANDIT_NPCS_REVISION: u32 = 29;
 /// ADR-0067: Aruan's Apprentice Lodge in Beginners' City and the `quests` capability on every
 /// quest-hosting resident (Chronicles of the Frontier).
 pub const CHRONICLES_REVISION: u32 = 30;
+/// ADR-0070: the Ancestral Arena region (15), its River Basin road and arena residents.
+pub const ANCESTRAL_ARENA_REVISION: u32 = 31;
 
 const SCHEMA_VERSION: u16 = 1;
 pub const MAX_MANIFEST_ENTRIES: usize = 64;
@@ -505,6 +511,15 @@ impl Catalog {
     }
     pub fn region(&self, key: &str) -> Option<&RegionDefinition> {
         self.regions.iter().find(|region| region.key() == key)
+    }
+
+    /// Test-only: give an authored region an arena without a content revision.
+    #[cfg(test)]
+    pub(crate) fn with_test_arena(mut self, key: &str, arena: ArenaDefinition) -> Self {
+        if let Some(region) = self.regions.iter_mut().find(|r| r.key() == key) {
+            region.source.arena = Some(arena);
+        }
+        self
     }
     pub fn mount(&self) -> &MountDefinition {
         &self.mount

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 30,
+  "revision": 31,
   "entries": [
     {
       "path": "appearance/catalog.json",
@@ -18,7 +18,7 @@
       "path": "climate/world.json",
       "kind": "climate",
       "id": "world-climate",
-      "sha256": "cdd8323c5be7de2b2e6d7bc8f99bafe5b1b7d1f59e5561449ad1e0881d8e812e"
+      "sha256": "db27b24279af3830507f052cf83aedf128c4de9825a05584f0806c5ec5b64192"
     },
     {
       "path": "creatures/forest-creature.json",
@@ -57,6 +57,12 @@
       "sha256": "ec8753f9d7c39df68a95362ddd5e890213400a3cf80755cd6cc53960ca479a30"
     },
     {
+      "path": "regions/ancestral-arena.json",
+      "kind": "region",
+      "id": "ancestral-arena",
+      "sha256": "b24c41a76ee4a367c1b80178aaa62f05fd8a9341c37f23ac236bfeda468db727"
+    },
+    {
       "path": "regions/ancient-highlands.json",
       "kind": "region",
       "id": "ancient-highlands",
@@ -66,7 +72,7 @@
       "path": "regions/bandit-city.json",
       "kind": "region",
       "id": "bandit-city",
-      "sha256": "ad621f9b781091bbd66b744a09e4304992c0afcd473f214a589f2921e44e5760"
+      "sha256": "3a0a6e1fe23f9ca56a30c51d25ef4935db935b95dc36a82b8087b019901f2190"
     },
     {
       "path": "regions/beginners-city.json",
@@ -84,7 +90,7 @@
       "path": "regions/frozen-desert.json",
       "kind": "region",
       "id": "frozen-desert",
-      "sha256": "4d7fe4dfbd2baee8720996e3e8923504665a27c51264f8c512c6e816a300529e"
+      "sha256": "c26c4bcf7c520e9bb5edbae1bdef02a2a86b381c22a8108c099c07479afcaea0"
     },
     {
       "path": "regions/outer-forest.json",
@@ -96,7 +102,7 @@
       "path": "regions/river-basin.json",
       "kind": "region",
       "id": "river-basin",
-      "sha256": "c25af82773507079e94e732ee4dd7e30163141462a54a44274dd15d9294b6ace"
+      "sha256": "43c3943f5f754fa666ec592697ad39957010cae836be23a5d7b10201a792b766"
     },
     {
       "path": "regions/sand-desert.json",

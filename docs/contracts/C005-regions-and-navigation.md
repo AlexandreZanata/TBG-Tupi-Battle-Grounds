@@ -81,6 +81,16 @@ With `contact.mode: dynamic`, the server resolves contact between all living bod
 - Walked legs (`C005-N2`) check static geometry and rigid bodies only.
 - Local prediction resolves simple contacts with the shared solver, so held keys against a body neither jitter nor snap back (`C005-N8`).
 
+## ADR-0070 amendment (Ancestral Arena)
+
+Region 15 `ancestral-arena` is reached only by the `river-basin/arena-road` road (no
+portal). Its arena field, preparation points and duel marks are validated content: the
+field and its entry margin stay inside the bounds, preparation points stay off the field
+and walkable for the largest mount, and every mark lies on the walkable field. Nobody wakes
+up on the field (a stored position there resolves to the nearest preparation point), and
+only entrants stand on it (`ARENA-I10`, `ARENA-I13`). `MAX_OBSTACLES` is 192 so the
+coliseum rings fit as axis-aligned rectangles.
+
 ## Acceptance and evidence
 
 P06 fixtures load capital and outer forest, reject invalid references and

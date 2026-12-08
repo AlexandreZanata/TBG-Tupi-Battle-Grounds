@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "id": "outlaw_gate",
+  "template": "env_outlaw_kit_v1",
+  "seed": 7144,
+  "shape": {
+    "design": 4
+  },
+  "placeholder": false
+}

@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "id": "arena_statue_titan",
+  "template": "env_arena_kit_v1",
+  "seed": 7060,
+  "shape": {
+    "design": 20
+  },
+  "placeholder": false
+}

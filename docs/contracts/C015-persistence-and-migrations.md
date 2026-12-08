@@ -197,6 +197,22 @@ the migration the Chronicles are unavailable and nothing else changes.
 Loads read at most 64 open occurrences and the claims of one-time quests
 plus the contract claims of the last 8 days.
 
+## Migration 1022 (ADR-0070)
+
+Backend series migration `1022-ancestral-arena.sql`, additive only:
+
+- `arena_bouts` — one immutable row per finished bout, keyed by `(world_id, bout_key)`
+  where `bout_key` is derived from the region, its run, the bout id and its start tick, so a retry
+  writes nothing twice: region, kind, both sides, the winning side (or a draw), knockouts,
+  live duration and the end time. Runtime: `SELECT`, `INSERT`.
+- `arena_records` — wins, losses, draws and knockouts per `(world_id, character_id)`,
+  credited only by the transaction that first inserts the bout. Runtime: `SELECT`,
+  `INSERT`, `UPDATE`.
+
+Neither table holds coins, items or experience: the arena never pays or charges. The
+server checks `to_regclass('tbg_origins.arena_records')`; without the migration bouts still
+run and statistics are simply not kept.
+
 ## Acceptance and evidence
 
 The prerequisite fixture upgrades an actual v1 database, rejects a migration gap and verifies that a denied statement leaves other storage work available. See [the repair evidence](../evidence/P08-PREDECESSOR-REPAIRS.md).

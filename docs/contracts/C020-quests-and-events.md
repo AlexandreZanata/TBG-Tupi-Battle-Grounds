@@ -113,6 +113,15 @@ Migration 1021 adds `chronicle_state`, `chronicle_progress` and
 `chronicle_claims` and `ground_drops.reserved_for`; `quest_progress` (1005)
 is untouched. Details in [C015](C015-persistence-and-migrations.md).
 
+## ADR-0070 amendment (arena objectives)
+
+Objective kinds `arena_enter` (target `field` or `*`), `arena_bout` and `arena_win`
+(target `duel`, `group` or `*`) are emitted by the server. A finished bout counts only if
+it stayed live for at least 100 ticks past its countdown and its rival set differs from the
+explorer's recent bouts, so arranged fights and alternate characters cannot farm progress;
+every arena quest pays once (`repeat: once`). The optional chain `side_arena_q1_call` ..
+`side_arena_q5_companions` is never required by the main campaign.
+
 ## Acceptance and evidence
 
 - Engine: `cargo test -p tbg-world-backend --test chronicles_engine`.

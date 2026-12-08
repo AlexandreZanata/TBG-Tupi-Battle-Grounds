@@ -383,6 +383,20 @@ impl ClientSync {
         }))
     }
 
+    /// ADR-0070: an Ancestral Arena request; the authority answers with a fresh view.
+    pub(in crate::game) fn prepare_arena(
+        &self,
+        action: tbg_world_protocol::ArenaAction,
+        now: Duration,
+    ) -> Option<ClientMsg> {
+        self.can_intend(now).then_some(())?;
+        Some(ClientMsg::Intent(Intent {
+            client_seq: self.sequence.next_expected(),
+            region_epoch: self.view.region()?.region_epoch,
+            kind: IntentKind::Arena { action },
+        }))
+    }
+
     /// ADR-0067: a Chronicles intention; the server alone decides progress and rewards.
     pub(in crate::game) fn prepare_chronicles(
         &self,

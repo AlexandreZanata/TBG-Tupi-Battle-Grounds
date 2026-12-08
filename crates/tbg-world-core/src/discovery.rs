@@ -96,6 +96,12 @@ pub fn chart_cost_for(region: &RegionDefinition) -> ChartCost {
             wood_cost: 60,
             fiber_cost: 45,
         },
+        // ADR-0070: the arena is reached by road from River Basin; intermediate progression.
+        "ancestral-arena" => ChartCost {
+            tc_cost: 70,
+            wood_cost: 25,
+            fiber_cost: 20,
+        },
         _ => match region.default_risk() {
             RiskTier::Green => ChartCost {
                 tc_cost: 25,

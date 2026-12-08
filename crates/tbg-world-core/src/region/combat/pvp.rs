@@ -1,6 +1,7 @@
 //! Evaluate live player exchanges on the authoritative regional tick.
 
 use super::{PlannedStrike, RegionState};
+use crate::region::arena::Engagement;
 use crate::{AttackOutcome, CombatAction, EntityHandle, Tick, combat::after};
 
 pub(crate) const COMBAT_TAG_TICKS: u16 = 60;
@@ -10,6 +11,8 @@ pub(super) struct PlayerHit {
     hitter: EntityHandle,
     target: EntityHandle,
     plan: PlannedStrike,
+    /// ADR-0070: an arena blow, judged by no law and never fatal.
+    arena: bool,
 }
 
 impl RegionState {
@@ -43,20 +46,28 @@ impl RegionState {
         shooter
             .verify(candidate.lease)
             .map_err(|_| AttackOutcome::RuleRejected)?;
+        // ADR-0070: the arena field has its own law; a blow across its boundary never lands.
+        let arena = match self.arena_engagement(hitter, candidate.target, tick) {
+            Engagement::Refused => return Err(AttackOutcome::RuleRejected),
+            Engagement::Allowed => true,
+            Engagement::Outside => false,
+        };
         if shooter.passage_fenced
             || victim.passage_fenced
             // ECO06 combat logging: a fighter who leaves mid-fight stays a target until the
-            // fight's lock (the initiator's 30 s) ends.
-            || (victim.lease.is_none() && !self.retained_combat(candidate.target))
+            // fight's lock (the initiator's 30 s) ends. An arena fighter who leaves is gone.
+            || (victim.lease.is_none() && (arena || !self.retained_combat(candidate.target)))
             || actor.vitals.hp == 0
             || target.vitals.hp == 0
             || tick < actor.vitals.spawn_shield_until
             || tick < target.vitals.spawn_shield_until
             // ADR-0057: never attack from inside any Green sanctuary or arrival corridor,
             // and never strike into a protected zone unless the target is a combat-tagged fugitive.
-            || self.definition.is_protected_zone(actor.pose.position)
-            || (self.definition.is_protected_zone(target.pose.position)
-                && tick >= target.vitals.pvp_tag_until)
+            // The arena field is the one sanctioned exception (ADR-0070).
+            || (!arena
+                && (self.definition.is_protected_zone(actor.pose.position)
+                    || (self.definition.is_protected_zone(target.pose.position)
+                        && tick >= target.vitals.pvp_tag_until)))
         {
             return Err(AttackOutcome::RuleRejected);
         }
@@ -68,10 +79,20 @@ impl RegionState {
             shooter.riding,
             self.armed_rules(shooter),
         )?;
+        if arena {
+            // ADR-0070: no crime, no combat tag, no wear on the field.
+            self.apply_attacker_plan(hitter, candidate.target, plan, tick, false);
+            return Ok(PlayerHit {
+                hitter,
+                target: candidate.target,
+                plan,
+                arena,
+            });
+        }
         // ECO06: the law weighs the blow; an initiator stays in combat longer.
         let tag_ticks = self.judge_hit(hitter, candidate.target, tick);
         let tag = after(tick, tag_ticks).ok_or(AttackOutcome::RuleRejected)?;
-        self.apply_attacker_plan(hitter, candidate.target, plan, tick);
+        self.apply_attacker_plan(hitter, candidate.target, plan, tick, true);
         if let Ok(entity) = self.entity_mut(hitter) {
             entity.vitals.pvp_tag_until = tag;
             entity.vitals.locked_until = entity.vitals.locked_until.max(tag);
@@ -80,10 +101,23 @@ impl RegionState {
             hitter,
             target: candidate.target,
             plan,
+            arena,
         })
     }
 
     pub(super) fn commit_player_hit(&mut self, hit: PlayerHit) {
+        if hit.arena {
+            // The target may have been knocked out by a blow landing on the same tick.
+            if self.arena_entrant(hit.target) {
+                self.apply_arena_damage(
+                    hit.target,
+                    hit.plan.damage,
+                    hit.plan.lock,
+                    Some(hit.hitter),
+                );
+            }
+            return;
+        }
         self.apply_target_damage(
             hit.target,
             hit.plan.damage,
