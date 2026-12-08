@@ -53,8 +53,8 @@ pub(super) fn dress(b: &mut Builder<'_>) {
         match cover {
             Cover::Badland => camp(b, at, facing),
             Cover::Oasis => dig(b, at),
-            Cover::Tundra => stand(b, at, Kind::SnowConifer, 6),
-            Cover::Ashland => stand(b, at, Kind::BurntSnag, 5),
+            Cover::Tundra => stand(b, at, Kind::SnowConifer, 4),
+            Cover::Ashland => stand(b, at, Kind::BurntSnag, 4),
             Cover::Frontier => {}
         }
     }

@@ -20,35 +20,35 @@ type Member = (f32, Kind, f32, (f32, f32));
 
 /// Arid dune margin: sandstone strata and boulders, dead snags in the washes, thorn scrub.
 const DUNES: &[Member] = &[
-    (0.28, Kind::Strata, 1.65, (1.25, 0.95)),
-    (0.30, Kind::Rock, 1.10, (0.95, 0.85)),
-    (0.10, Kind::Snag, 1.6, (0.75, 0.5)),
-    (0.14, Kind::Thornbush, 1.4, (0.8, 0.45)),
-    (0.10, Kind::Cycad, 1.0, (0.85, 0.35)),
-    (0.08, Kind::Fossil, 1.40, (1.0, 0.45)),
+    (0.33, Kind::Strata, 1.65, (1.25, 0.95)),
+    (0.37, Kind::Rock, 1.10, (0.95, 0.85)),
+    (0.06, Kind::Snag, 1.6, (0.75, 0.5)),
+    (0.08, Kind::Thornbush, 1.4, (0.8, 0.45)),
+    (0.07, Kind::Cycad, 1.0, (0.85, 0.35)),
+    (0.09, Kind::Fossil, 1.40, (1.0, 0.45)),
 ];
 /// Cold margin: snow-laden conifer stands between frost-split rock.
 const GLACIER: &[Member] = &[
-    (0.38, Kind::SnowConifer, 1.5, (0.8, 0.55)),
-    (0.26, Kind::Rock, 1.15, (1.05, 0.90)),
-    (0.26, Kind::Strata, 1.60, (1.30, 0.95)),
+    (0.26, Kind::SnowConifer, 1.5, (0.8, 0.55)),
+    (0.34, Kind::Rock, 1.15, (1.05, 0.90)),
+    (0.30, Kind::Strata, 1.60, (1.30, 0.95)),
     (0.10, Kind::Fossil, 1.35, (0.95, 0.40)),
 ];
 /// Volcanic margin: dark strata, burnt snags and thorn scrub on ash.
 const BASALT: &[Member] = &[
-    (0.34, Kind::Strata, 1.50, (1.20, 0.90)),
-    (0.24, Kind::Rock, 1.05, (1.05, 0.95)),
-    (0.18, Kind::BurntSnag, 1.8, (0.75, 0.55)),
-    (0.10, Kind::BurntThornbush, 1.3, (0.8, 0.4)),
+    (0.38, Kind::Strata, 1.50, (1.20, 0.90)),
+    (0.30, Kind::Rock, 1.05, (1.05, 0.95)),
+    (0.12, Kind::BurntSnag, 1.8, (0.75, 0.55)),
+    (0.06, Kind::BurntThornbush, 1.3, (0.8, 0.4)),
     (0.07, Kind::Log, 0.95, (0.95, 0.40)),
     (0.07, Kind::Fossil, 1.35, (0.95, 0.45)),
 ];
 /// Outlaw badlands: broken rock, thorn thickets and dead wood around old diggings.
 const RUINS: &[Member] = &[
-    (0.30, Kind::Rock, 1.10, (1.0, 0.85)),
-    (0.24, Kind::Strata, 1.55, (1.2, 0.9)),
-    (0.18, Kind::Thornbush, 1.4, (0.8, 0.45)),
-    (0.10, Kind::Snag, 1.6, (0.75, 0.5)),
+    (0.36, Kind::Rock, 1.10, (1.0, 0.85)),
+    (0.28, Kind::Strata, 1.55, (1.2, 0.9)),
+    (0.11, Kind::Thornbush, 1.4, (0.8, 0.45)),
+    (0.07, Kind::Snag, 1.6, (0.75, 0.5)),
     (0.08, Kind::Log, 0.95, (0.95, 0.40)),
     (0.10, Kind::Fossil, 1.35, (0.95, 0.45)),
 ];

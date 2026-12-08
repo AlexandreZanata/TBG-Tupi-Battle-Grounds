@@ -15,7 +15,9 @@ use super::{
 };
 use crate::{game::landscape::profile::Cover, scenery::ground::fractal};
 
-/// A walk-through member: kind, share of the patch and scale range.
+/// A walk-through member: kind, share of the patch and scale range. Single-level tussocks
+/// carry the drifts; the multi-level, two-material plants (ephedra, heath, horsetails) are
+/// accents, since each of their placements costs six mesh entities every frame.
 type Member = (Kind, f32, (f32, f32));
 
 struct Community {
@@ -30,9 +32,9 @@ struct Community {
 
 const OASIS: Community = Community {
     plants: &[
-        (Kind::DryTussock, 0.62, (0.8, 1.3)),
-        (Kind::Ephedra, 0.24, (0.7, 1.2)),
-        (Kind::ClubMoss, 0.14, (0.8, 1.2)),
+        (Kind::DryTussock, 0.80, (0.8, 1.3)),
+        (Kind::Ephedra, 0.10, (0.7, 1.2)),
+        (Kind::ClubMoss, 0.10, (0.8, 1.2)),
     ],
     density: 0.16,
     drift: 0.6,
@@ -40,9 +42,9 @@ const OASIS: Community = Community {
 };
 const TUNDRA: Community = Community {
     plants: &[
-        (Kind::FrostTussock, 0.55, (0.8, 1.3)),
-        (Kind::Frostheath, 0.30, (0.8, 1.4)),
-        (Kind::ClubMoss, 0.15, (0.8, 1.2)),
+        (Kind::FrostTussock, 0.76, (0.8, 1.3)),
+        (Kind::Frostheath, 0.14, (0.8, 1.4)),
+        (Kind::ClubMoss, 0.10, (0.8, 1.2)),
     ],
     density: 0.2,
     drift: 0.55,
@@ -50,9 +52,9 @@ const TUNDRA: Community = Community {
 };
 const ASHLAND: Community = Community {
     plants: &[
-        (Kind::AshTussock, 0.6, (0.8, 1.3)),
-        (Kind::Horsetail, 0.25, (0.8, 1.2)),
-        (Kind::ClubMoss, 0.15, (0.8, 1.1)),
+        (Kind::AshTussock, 0.76, (0.8, 1.3)),
+        (Kind::Horsetail, 0.14, (0.8, 1.2)),
+        (Kind::ClubMoss, 0.10, (0.8, 1.1)),
     ],
     density: 0.14,
     drift: 0.6,
@@ -60,12 +62,12 @@ const ASHLAND: Community = Community {
 };
 const BADLAND: Community = Community {
     plants: &[
-        (Kind::DryTussock, 0.45, (0.8, 1.3)),
-        (Kind::AshTussock, 0.25, (0.8, 1.2)),
-        (Kind::Ephedra, 0.30, (0.7, 1.2)),
+        (Kind::DryTussock, 0.56, (0.8, 1.3)),
+        (Kind::AshTussock, 0.34, (0.8, 1.2)),
+        (Kind::Ephedra, 0.10, (0.7, 1.2)),
     ],
-    density: 0.16,
-    drift: 0.54,
+    density: 0.15,
+    drift: 0.57,
     sheltered: &[Kind::Thornbush, Kind::Snag],
 };
 
@@ -174,7 +176,7 @@ fn may_grow(b: &Builder<'_>, at: Vec2) -> bool {
             .any(|other| other.distance_squared(at) < 0.36)
 }
 
-/// One or two taller plants on each rock outcrop, clear of the rocks already there.
+/// One taller plant on each rock outcrop, clear of the rocks already there.
 fn shelter(b: &mut Builder<'_>, community: &Community) {
     if community.sheltered.is_empty() {
         return;
@@ -189,7 +191,7 @@ fn shelter(b: &mut Builder<'_>, community: &Community) {
         }
         let mut planted = 0;
         for _ in 0..8 {
-            if planted == 2 {
+            if planted == 1 {
                 break;
             }
             let at = b.random.within(core);
