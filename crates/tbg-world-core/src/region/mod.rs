@@ -1,6 +1,7 @@
 //! The single mutation stream for a fixed-step region and its committed AOI.
 
 mod admission;
+mod arena;
 mod arsenal;
 mod checkpoint;
 mod combat;
@@ -31,6 +32,10 @@ mod stamina;
 mod vault;
 mod view;
 
+pub use arena::{
+    ArenaEntrant, ArenaEvent, ArenaInvite, ArenaRefusal, ArenaStatus, BoutKind, BoutPhase,
+    BoutRecord, BoutView, FighterView, Knockout, MAX_BOUTS, MAX_INCOMING_INVITES, MAX_INVITES,
+};
 pub(crate) use arsenal::Arsenal;
 pub use arsenal::{ArmedWeapon, MAX_ARMED, UNARMED, WeaponProfile, upgraded_damage};
 pub(crate) use combat::WeaponRules;
@@ -104,6 +109,8 @@ pub struct StepResult {
     pub oldest_spawn_due_ticks: u64,
     /// ECO06: dinosaurs incapacitated and explorers defeated this tick.
     pub life_events: Vec<LifeEvent>,
+    /// ADR-0070: arena entries, knockouts and finished bouts since the previous tick.
+    pub arena_events: Vec<ArenaEvent>,
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, serde::Serialize, serde::Deserialize)]
@@ -171,6 +178,8 @@ pub struct RegionState {
     pub(super) scratch_handles: Vec<EntityHandle>,
     /// ADR-0057: dynamic feature flag gating Red Zone lawless rules (falls back to Yellow if false).
     pub(super) red_zones_enabled: bool,
+    /// ADR-0070: the arena's bouts, challenges and timers; idle where there is no arena.
+    pub(super) arena: arena::ArenaState,
 }
 
 impl RegionState {
@@ -225,6 +234,7 @@ impl RegionState {
             contact_scratch: contact::ContactScratch::default(),
             scratch_handles: Vec::with_capacity(MAX_CHARACTERS_PER_REGION),
             red_zones_enabled: true,
+            arena: arena::ArenaState::default(),
         }
     }
 
@@ -360,6 +370,7 @@ impl RegionState {
         self.advance_justice(tick);
         self.evolve_characters();
         self.tick = tick;
+        self.advance_arena(tick);
         self.clear_fallen();
         Ok(StepResult {
             tick,
@@ -370,6 +381,7 @@ impl RegionState {
             encounter_event,
             oldest_spawn_due_ticks: 0,
             life_events: self.take_life_events(),
+            arena_events: self.take_arena_events(),
         })
     }
 

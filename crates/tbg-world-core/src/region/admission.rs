@@ -86,6 +86,8 @@ impl RegionState {
         let mut actor = Character::new(character, revision);
         actor.carried_weapons &= self.catalog_weapon_mask();
         actor.experience = experience;
+        // ADR-0070: nobody wakes up on the arena field.
+        let position = self.arena_safe_arrival(position);
         let handle = self.spawn(
             EntityKind::Character(actor),
             position,

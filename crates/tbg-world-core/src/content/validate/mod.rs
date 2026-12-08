@@ -1,5 +1,6 @@
 //! Semantic validation of gameplay bounds, references, and portal geometry.
 
+mod arena;
 mod entity;
 mod map;
 mod region;

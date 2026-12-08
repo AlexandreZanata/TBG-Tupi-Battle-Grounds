@@ -51,6 +51,10 @@ pub use customization::{
 };
 
 pub use definition::{
+    ArenaDefinition, ArenaField, ArenaPoint, ArenaTuning, DuelMarks, MAX_DUEL_MARKS,
+    PREPARATION_POINTS,
+};
+pub use definition::{
     AttackDefinition, AttackTuning, CreatureDefinition, CreatureTuning, EvolutionStage,
     MAX_MAP_PLACES, MapPalette, MapPlace, MountDefinition, PassageDefinition, PassageKind,
     PlazaDefinition, RegionBiome, RegionDefinition, RewardDefinition, RiderDefinition,
@@ -505,6 +509,15 @@ impl Catalog {
     }
     pub fn region(&self, key: &str) -> Option<&RegionDefinition> {
         self.regions.iter().find(|region| region.key() == key)
+    }
+
+    /// Test-only: give an authored region an arena without a content revision.
+    #[cfg(test)]
+    pub(crate) fn with_test_arena(mut self, key: &str, arena: ArenaDefinition) -> Self {
+        if let Some(region) = self.regions.iter_mut().find(|r| r.key() == key) {
+            region.source.arena = Some(arena);
+        }
+        self
     }
     pub fn mount(&self) -> &MountDefinition {
         &self.mount

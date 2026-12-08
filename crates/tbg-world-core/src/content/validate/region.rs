@@ -53,6 +53,7 @@ pub(super) fn validate_region(
     validate_passages(&region, mount_extent_cm)?;
     validate_structures(&region)?;
     validate_plaza_and_plots(&region)?;
+    super::arena::validate(&region, mount_extent_cm)?;
     let default_pad = region
         .spawn_pad(&region.default_spawn_pad)
         .filter(|pad| pad.role == PadRole::Arrival)

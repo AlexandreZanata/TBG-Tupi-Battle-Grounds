@@ -35,6 +35,9 @@ pub(crate) struct RegionImage {
     encounter: Option<EncounterImage>,
     corpse: Option<(Entity, Tick)>,
     territories: Vec<TerritoryImage>,
+    /// ADR-0070: bouts, challenges and timers of an arena region; absent when idle.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    arena: Option<super::arena::ArenaState>,
 }
 
 impl RegionState {
@@ -73,6 +76,7 @@ impl RegionState {
             encounter: self.encounter.map(|e| e.checkpoint()),
             corpse: self.encounter_corpse.clone(),
             territories: self.territories.iter().map(|t| t.checkpoint()).collect(),
+            arena: self.arena_image(),
         }
     }
 
@@ -201,6 +205,7 @@ impl RegionState {
         self.threats = image.threats.into_iter().collect();
         self.pending = image.pending;
         self.encounter_corpse = image.corpse;
+        self.restore_arena(image.arena);
         if let Some((encounter, state)) = self.encounter.as_mut().zip(image.encounter) {
             encounter.restore(state);
         }

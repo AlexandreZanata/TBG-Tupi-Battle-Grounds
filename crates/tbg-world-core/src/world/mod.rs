@@ -1,5 +1,6 @@
 //! Assembly and ownership routing for the content-driven multi-region Origins world.
 
+mod arena;
 mod checkpoint;
 mod lifecycle;
 #[cfg(test)]
@@ -7,6 +8,8 @@ mod mount_experience_tests;
 #[cfg(test)]
 mod respawn_home_tests;
 mod simulation;
+
+pub use arena::ArenaRequest;
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -215,6 +218,12 @@ impl WorldState {
 
     pub fn region(&self, region: RegionId) -> Option<&RegionState> {
         self.regions.get(&region)
+    }
+
+    /// Test-only: reach into one region's authority.
+    #[cfg(test)]
+    pub(crate) fn region_mut_for_test(&mut self, region: RegionId) -> &mut RegionState {
+        self.regions.get_mut(&region).unwrap()
     }
 
     pub fn regions(&self) -> impl Iterator<Item = &RegionState> {
