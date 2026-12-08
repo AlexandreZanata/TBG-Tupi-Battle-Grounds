@@ -113,12 +113,20 @@ reached only by the `river-basin/arena-road` road, which leaves over the head of
 river because the west bank is Riparian Woods raptor ground (habitat plus charge reach)
 and the arrival pad keeps clear of the Caiman Oxbow. The Arena Master (`arena_master`) and
 the Duel Organizer (`arena_duels`) serve an `arena` counter capability that opens the
-arena panel; the Combat Instructor hosts quests. The coliseum's walkable model is a
-staircase of axis-aligned rectangles: the field barrier covers its ring fully (it may reach
-up to 1.2 m into the 3.2 m walkway at the diagonals), the stands keep flush with the
-walkway and leave shallow notches into their first tier instead. To fit both rings,
-`MAX_OBSTACLES` rises from 128 to 192, the same as `MAX_STRUCTURES` (ADR-0065); sweeps stay
-linear in the obstacle count and other regions are unchanged.
+arena panel; the Combat Instructor hosts quests. The coliseum comes from the `arena_*` kit
+through `tools/world/arena_kit_layout.py` in its open mode: the stands ring is a staircase of
+axis-aligned rectangles whose notches reach the podium walk but never the tiers, the field
+barrier is visual and only its gate posts block, so the field and the walkway stay clear
+and ARENA-I13 is what walks non-entrants off the sand. Every obstacle box holds the pivot
+of the piece drawn on it, so the client never dresses an arena box with rocks; pieces that
+span several boxes also declare a footprint. The region uses 105 obstacles (88 coliseum,
+17 forecourt). `MAX_OBSTACLES` rises from 128 to 192, the same as `MAX_STRUCTURES`
+(ADR-0065), for this region and the Bandit City quarters; sweeps stay linear in the
+obstacle count and other regions are unchanged.
+
+The client seats a non-authoritative crowd on the kit's plinth terrace and treads, with a
+guardian beside each field gate and handlers at the hitching posts (6, 12, 18 or 24
+spectators by graphics profile); none of it collides or reaches the server.
 
 ## Consequences
 
