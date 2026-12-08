@@ -7,7 +7,7 @@ levels) into `out_dir` and returns the export settings it applied.
 from generators.prehistoric_flora_family import template_name
 
 from . import archaefructus, brachyphyllum, cladophlebis, equisetites, ginkgoites, lycopodites, nilssonia, tempskya, weichselia, williamsonia
-from . import ephedra, frostheath, snag, thornbush, tussock
+from . import ephedra, frostheath, pityophyllum, snag, thornbush, tussock
 from .build import builder
 
 FAMILY_MODULES = {"brachyphyllum": brachyphyllum, "ginkgoites": ginkgoites, "nilssonia": nilssonia,
@@ -16,5 +16,5 @@ FAMILY_MODULES = {"brachyphyllum": brachyphyllum, "ginkgoites": ginkgoites, "nil
                   "cladophlebis": cladophlebis, "lycopodites": lycopodites, "archaefructus": archaefructus,
                   # Seamless Frontier stage 2 biome flora.
                   "tussock": tussock, "snag": snag, "ephedra": ephedra, "thornbush": thornbush,
-                  "frostheath": frostheath}
+                  "frostheath": frostheath, "pityophyllum": pityophyllum}
 BUILDERS = {template_name(name): builder(module) for name, module in FAMILY_MODULES.items()}

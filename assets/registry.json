@@ -4066,6 +4066,108 @@
       "type": "environment",
       "visual_review": "pending"
     },
+    "flora_pityophyllum_a": {
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 3709680,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_pityophyllum_a/lod0.glb",
+          "sha256": "2c872f5ab1549a9752fce1f64fe86659c15f2c6244be595f0f21191260a91b24",
+          "triangles": 8192
+        },
+        "lod1": {
+          "bytes": 1294412,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_pityophyllum_a/lod1.glb",
+          "sha256": "6deed01025737f3e7db90d720ce03427302940bc8269a2f36e1b80b92c5b89f9",
+          "triangles": 3552
+        },
+        "lod2": {
+          "bytes": 404084,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_pityophyllum_a/lod2.glb",
+          "sha256": "5164bf3f68e1c6f0c36d31ee9d0af0df9a1cc354aa5725361e6ce2da6d1085d6",
+          "triangles": 972
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "environment/flora_pityophyllum_a/provenance.json",
+        "sha256": "00130bf78c0d810403679dc3ab3cd12a76be5a89d7e0c0c54ea0851fcbc3a029"
+      },
+      "type": "environment",
+      "visual_review": "pending"
+    },
+    "flora_pityophyllum_b": {
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 3416552,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_pityophyllum_b/lod0.glb",
+          "sha256": "8202c79a871a64279c995b2e2221c86a65559348d37825c279a99613048f2862",
+          "triangles": 3932
+        },
+        "lod1": {
+          "bytes": 1168492,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_pityophyllum_b/lod1.glb",
+          "sha256": "3e1cc5240f0b4cd1819b55e36d02efbc98a2226026cb967588d0180276dc9609",
+          "triangles": 1638
+        },
+        "lod2": {
+          "bytes": 360728,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_pityophyllum_b/lod2.glb",
+          "sha256": "8edbf0eea61ced3bfe21188b8cd78436ff24be4c2d71d88b43ff148b3964da4c",
+          "triangles": 468
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "environment/flora_pityophyllum_b/provenance.json",
+        "sha256": "143abc391dd8922c15bc4413c39be3ba90fc1a47833067e6398e36fc5493d5e4"
+      },
+      "type": "environment",
+      "visual_review": "pending"
+    },
+    "flora_pityophyllum_c": {
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 3374904,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_pityophyllum_c/lod0.glb",
+          "sha256": "47eef3593e609fc29803473a787a68b7058d8300ef60ae655e12ff3af73c55f0",
+          "triangles": 5144
+        },
+        "lod1": {
+          "bytes": 1148956,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_pityophyllum_c/lod1.glb",
+          "sha256": "f2f759efd67e0fb9e0a8edddab8eae946b5833dafe51b822e457e434fe4daa78",
+          "triangles": 1616
+        },
+        "lod2": {
+          "bytes": 345540,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_pityophyllum_c/lod2.glb",
+          "sha256": "05c628ae65ddef31bff43a6ede4a76363d4dd6fadf8aca5ba05f460f78a4725d",
+          "triangles": 384
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "environment/flora_pityophyllum_c/provenance.json",
+        "sha256": "a51192789f01125d1c27eeb4e71ef6882ccfca050f3f4da0df6cea2dde7e61a2"
+      },
+      "type": "environment",
+      "visual_review": "pending"
+    },
     "flora_snag_a": {
       "definitions": [],
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
@@ -9371,6 +9473,6 @@
     }
   },
   "retired": [],
-  "revision": 907,
+  "revision": 915,
   "schema_version": 1
 }

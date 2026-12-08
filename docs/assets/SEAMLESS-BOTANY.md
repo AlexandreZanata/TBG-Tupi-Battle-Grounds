@@ -21,6 +21,12 @@ placement table needs. All numbers are proposed until measured in the world (C02
   `near+mid` = its last LOD reads as a silhouette to ~250 m; `far` = HLOD cluster for the
   mid/far horizon band.
 
+### Forest
+
+| Asset | Biomes | Micro-habitat | Height at scale 1 | Footprint radius | Min spacing | Materials (alpha, `tbg_parts`, `tbg_wind`) | Triangles per LOD | Bytes | Layer |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `flora_pityophyllum_c` | Highlands (altitude forest), Forest (conifer pockets), Frozen Desert margins (thaw) | upper slopes, valley sides, cool ravines | 11.00 m (scale 0.7–1.3) | 3.04 m | 4.0 m (stands 3 m) | mask `secondary_branches,twigs,foliage` wind `conifer`; opaque `roots,main_trunk,structural_branches` wind `conifer` trunk 0.266/0.94 m | 5144/1616/384 | 4.6 MiB | near+mid |
+
 ### Sand Desert
 
 | Asset | Biomes | Micro-habitat | Height at scale 1 | Footprint radius | Min spacing | Materials (alpha, `tbg_parts`, `tbg_wind`) | Triangles per LOD | Bytes | Layer |
@@ -35,6 +41,8 @@ placement table needs. All numbers are proposed until measured in the world (C02
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `flora_tussock_b` | Frozen Desert | tundra flats, snow-slope margins, frozen lake shores | 0.53 m (scale 0.8–1.3) | 0.49 m | 0.9 m | mask `foliage` wind `grass` | 844/324 | 0.7 MiB | near |
 | `flora_frostheath_a` | Frozen Desert | tundra flats, wind-scoured snow slopes, rock lee, frozen lake shores | 0.47 m (scale 0.8–1.5) | 0.65 m | 1.4 m | mask `twigs,foliage` wind `shrub`; opaque `roots,main_trunk,structural_branches` wind `shrub` | 4744/2508 | 1.3 MiB | near |
+| `flora_pityophyllum_a` | Frozen Desert | snowy slopes, conifer stands, glacier-valley floors, frozen lake shores | 8.50 m (scale 0.7–1.4) | 2.40 m | 3.5 m (stands 2.5 m) | mask `secondary_branches,twigs,foliage` wind `conifer`; opaque `roots,main_trunk,structural_branches` wind `conifer` trunk 0.2/0.855 m | 8192/3552/972 | 5.2 MiB | near+mid |
+| `flora_pityophyllum_b` | Frozen Desert, Highlands summits | tree line, wind-exposed ridges, rock lee, stand margins | 3.60 m (scale 0.7–1.3) | 1.22 m | 2.2 m | mask `secondary_branches,twigs,foliage` wind `conifer`; opaque `roots,main_trunk,structural_branches` wind `conifer` trunk 0.075/0.516 m | 3932/1638/468 | 4.7 MiB | near |
 
 ### Scorched Lands and Bandit City
 
