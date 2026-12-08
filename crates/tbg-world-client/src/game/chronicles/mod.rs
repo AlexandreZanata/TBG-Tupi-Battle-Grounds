@@ -3,6 +3,7 @@
 //! panel, the HUD tracker and toasts, NPC markers and the Ancestral Trail. The client displays
 //! the authority's state and sends intentions; it never computes progress or rewards.
 
+mod arena_looks;
 pub(in crate::game) mod catalog;
 mod clock;
 mod demo;

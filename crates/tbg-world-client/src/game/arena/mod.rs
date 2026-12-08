@@ -2,6 +2,8 @@
 //! the Duel Organizer, and a compact status chip while the explorer is in an arena region.
 //! Both only send intentions; the authority answers every request with a fresh view.
 
+mod crowd;
+mod figures;
 mod hud;
 mod panel;
 mod text;
@@ -76,7 +78,7 @@ impl Plugin for ArenaUiPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<ArenaUi>()
             .add_systems(Startup, setup)
-            .add_systems(Update, update);
+            .add_systems(Update, (update, crowd::update));
     }
 }
 

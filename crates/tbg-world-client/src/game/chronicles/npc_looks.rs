@@ -96,7 +96,7 @@ fn aruan(c: &AppearanceCatalog) -> NpcLook {
 pub(in crate::game) fn look(npc: &str) -> Option<NpcLook> {
     match npc {
         "resident-aruan" => Some(aruan(catalog())),
-        _ => None,
+        _ => super::arena_looks::look(catalog(), npc),
     }
 }
 
