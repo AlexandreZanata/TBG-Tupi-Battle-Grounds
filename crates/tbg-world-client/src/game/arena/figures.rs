@@ -16,6 +16,11 @@ const ROWS: [(f32, f32); 3] = [(1.15, 0.45), (3.31, 4.14), (5.53, 6.46)];
 /// Openings left clear: the great gates (|x|) and the hall gates (|z|), in metres.
 const GREAT_GATE_CLEAR_M: f32 = 12.5;
 const HALL_GATE_CLEAR_M: f32 = 11.0;
+/// Parametric angles (degrees) of the spectator blocks, two flanking each great gate.
+const BLOCKS: [f32; 4] = [68.0, 112.0, 248.0, 292.0];
+/// Seats per block side along a row, and the shoulder-to-shoulder spacing.
+const BLOCK_HALF_SEATS: usize = 6;
+const SEAT_M: f32 = 1.05;
 /// The four ring towers reach into the upper treads around 45 degrees.
 const TOWER_S_M: f32 = 9.0;
 const TOWER_CLEAR_M: f32 = 5.6;
@@ -59,36 +64,48 @@ pub(super) fn figures(region: &RegionDefinition, spectators: usize) -> Vec<Figur
             center + Vec2::new((a + TOWER_S_M) * t.cos(), (b + TOWER_S_M) * t.sin())
         })
         .collect();
-    let mut seats = Vec::new();
-    let steps = 96;
-    for (row, &(s, lift)) in ROWS.iter().enumerate() {
-        for i in 0..steps {
-            // Rows are staggered half a step so the crowd does not line up radially.
-            let t = std::f32::consts::TAU * (i as f32 + 0.5 * row as f32) / steps as f32;
-            let local = Vec2::new((a + s) * t.cos(), (b + s) * t.sin());
-            let at = center + local;
-            let gate = local.x.abs() < GREAT_GATE_CLEAR_M || local.y.abs() < HALL_GATE_CLEAR_M;
-            let tower = towers.iter().any(|t| t.distance(at) < TOWER_CLEAR_M);
-            if !gate && !tower {
-                seats.push((at, lift));
+    // A small crowd reads as an audience only when it sits together: blocks flank both great
+    // gates, facing the duel lanes, and each grows from its centre outward over every row.
+    let mut blocks: Vec<Vec<(Vec2, f32)>> = Vec::with_capacity(BLOCKS.len());
+    for &centre in &BLOCKS {
+        let mut block = Vec::new();
+        for k in 0..BLOCK_HALF_SEATS {
+            for side in [1.0f32, -1.0] {
+                if k == 0 && side < 0.0 {
+                    continue;
+                }
+                for (row, &(s, lift)) in ROWS.iter().enumerate() {
+                    // Rows are staggered half a seat so the crowd does not line up radially.
+                    let offset = side * (k as f32 + 0.5 * (row % 2) as f32) * SEAT_M;
+                    let t = (centre.to_radians()) + offset / (a + s).min(b + s);
+                    let local = Vec2::new((a + s) * t.cos(), (b + s) * t.sin());
+                    let at = center + local;
+                    let gate =
+                        local.x.abs() < GREAT_GATE_CLEAR_M || local.y.abs() < HALL_GATE_CLEAR_M;
+                    let tower = towers.iter().any(|t| t.distance(at) < TOWER_CLEAR_M);
+                    if !gate && !tower {
+                        block.push((at, lift));
+                    }
+                }
             }
         }
+        blocks.push(block);
     }
     let mut out = Vec::new();
-    if spectators > 0 && !seats.is_empty() {
-        let stride = (seats.len() as f32 / spectators.min(seats.len()) as f32).max(1.0);
-        for k in 0..spectators.min(seats.len()) {
-            // Seats are row-major, so an even stride spreads the crowd over every row.
-            let i = ((k as f32 * stride) as usize).min(seats.len() - 1);
-            let (at, lift) = seats[i];
-            out.push(Figure {
-                role: Role::Spectator,
-                at,
-                lift,
-                yaw: facing(at, center),
-                seed: 0x5eed_0000 + k as u32,
-            });
-        }
+    let mut taken = vec![0usize; blocks.len()];
+    for k in 0..spectators {
+        let b = k % blocks.len();
+        let Some(&(at, lift)) = blocks[b].get(taken[b]) else {
+            continue;
+        };
+        taken[b] += 1;
+        out.push(Figure {
+            role: Role::Spectator,
+            at,
+            lift,
+            yaw: facing(at, center),
+            seed: 0x5eed_0000 + k as u32,
+        });
     }
     let (fa, fb) = (a - WALKWAY_M, b - WALKWAY_M);
     for (k, local) in [
@@ -229,6 +246,19 @@ mod tests {
             rows.len() >= 2,
             "spectators fill more than one row: {rows:?}"
         );
+        // The audience sits together: every spectator has a neighbour within arm's reach.
+        let seated: Vec<Vec2> = crowd
+            .iter()
+            .filter(|f| f.role == Role::Spectator)
+            .map(|f| f.at)
+            .collect();
+        for (i, at) in seated.iter().enumerate() {
+            let near = seated
+                .iter()
+                .enumerate()
+                .any(|(j, other)| i != j && at.distance(*other) < 3.5);
+            assert!(near, "spectator {i} at {at} sits alone");
+        }
         assert!(figures(catalog.region("capital").unwrap(), 24).is_empty());
         let c = crate::appearance::catalog::catalog();
         let limits = c.limits();
