@@ -2730,6 +2730,26 @@
       "type": "equipment",
       "visual_review": "pending"
     },
+    "cluster_rock_outcrop_a": {
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 821644,
+          "media_type": "model/gltf-binary",
+          "path": "environment/cluster_rock_outcrop_a/lod0.glb",
+          "sha256": "e3e326ae6608ea93312fb8d6b318fc9d21c607cce1ddea0e3e95dc339540d70a",
+          "triangles": 896
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "environment/cluster_rock_outcrop_a/provenance.json",
+        "sha256": "a7a2840ee1fed39a286afc8490dd25da2c8b39f40ce2b239ca3ab5ab9d8dab7e"
+      },
+      "type": "environment",
+      "visual_review": "pending"
+    },
     "explorer_torch": {
       "attach": {
         "mode": "socket",
@@ -9766,6 +9786,6 @@
     }
   },
   "retired": [],
-  "revision": 918,
+  "revision": 919,
   "schema_version": 1
 }

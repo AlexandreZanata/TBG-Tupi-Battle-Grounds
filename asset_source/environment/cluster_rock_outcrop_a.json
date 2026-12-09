@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "id": "cluster_rock_outcrop_a",
+  "template": "geology_outcrop_v1",
+  "seed": 8831,
+  "shape": {
+    "size_m": 22.0,
+    "height_ratio": 0.3,
+    "cover": 0.5,
+    "stone_r": 0.72,
+    "stone_g": 0.5,
+    "stone_b": 0.34
+  },
+  "placeholder": false
+}
