@@ -144,6 +144,50 @@ Selected full stills:
     shadow on wall members beyond 6 m. The final stills were taken with it; the deserts keep
     their drifts, oases and walls.
 
+## Botany species placement (2026-12-09)
+
+The twelve Seamless Botany assets that were published but unused now dress their biomes by
+substitution (ADR-0068 §7, `wall_accents.rs`, outcrop crowns, oasis corners and points of
+interest). A wall accent keeps the member's spot and rotation and is chosen by a hash of the spot,
+so no random draw moves and every later placement is identical; mesas, hoodoos and basalt
+outcrops take the boulders buried in their base with them. Points of interest more than 6 m out
+lose their sun shadow like the wall around them, and sheltered plants no longer stand on Bandit
+City's buildings (they were placed on every blocking box, architecture included).
+
+Dressing census (`census_tmp`, every placement of `world_layout::build`; mesh entities estimated
+with `qa/census_entities.py`: LOD0 primitives × LOD levels shown). Baseline is `dfca367c`, whose
+`world_layout` equals the lean pass `2dec5f77`:
+
+| Region | Placements | Mesh entities | Shadow-casting entities | New species |
+|---|---|---|---|---|
+| sand-desert | 777 → 776 | 1,270 → 1,263 (−7) | 247 → 224 | 16 hoodoos, 2 mesas, 6 fan palms, 6 cycadeoids |
+| frozen-desert | 966 → 966 | 1,433 → 1,430 (−3) | 270 → 242 | 16 snow-capped boulders, 3 frozen deadfall |
+| scorched-lands | 701 → 695 | 1,151 → 1,150 (−1) | 266 → 242 | 7 basalt outcrops, 17 cinder, 3 charred deadfall |
+| bandit-city | 1,173 → 1,121 | 1,850 → 1,580 (−270) | 672 → 309 | 8 hoodoos, 2 mesas, 4 basalt, 14 cinder, 3 charred deadfall, 2 fan palms, 2 cycadeoids |
+| Frontier regions and the arena (11) | unchanged | unchanged (±0) | unchanged | 12–30 conifers (`pityophyllum_c`) and 2–13 deadfall per region |
+
+The four `cluster_*` HLODs stay unplaced: statics have `visible_until` but no near fade, so a
+cluster would also draw, with its LOD chain, inside the bounds; it needs a `visible_from` in
+`scenery/statics.rs`, outside this stream. Frame times were not re-measured; the mesh-entity
+and shadow-caster counts, which tracked the Ultra cost in run 2, are flat or lower in every
+region.
+Real-client stills (Ultra, afternoon, private GPU display, release client of this change against
+a loopback world) from stands chosen to face the new species with the work directory's
+`qa/accent_stand.py` (sand (2, 30) m, frozen (−54, 34), scorched (12, 42), Bandit (−37, −61),
+outer forest (46, 64), trail forest 1 (−54, −14)); one sheet per region:
+[sand-desert](../../evidence/media/origins-seamless-environment/botany-sand-desert-sheet.jpg) ·
+[frozen-desert](../../evidence/media/origins-seamless-environment/botany-frozen-desert-sheet.jpg) ·
+[scorched-lands](../../evidence/media/origins-seamless-environment/botany-scorched-lands-sheet.jpg) ·
+[bandit-city](../../evidence/media/origins-seamless-environment/botany-bandit-city-sheet.jpg) ·
+[outer-forest](../../evidence/media/origins-seamless-environment/botany-outer-forest-sheet.jpg) ·
+[trail-forest-1](../../evidence/media/origins-seamless-environment/botany-trail-forest-1-sheet.jpg)
+
+![Sand desert: hoodoos and a mesa beyond the bounds, looking north](../../evidence/media/origins-seamless-environment/botany-sand-desert-02-first-north.jpg)
+![Frozen desert: snow-capped boulders, a conifer and frozen deadfall, looking north](../../evidence/media/origins-seamless-environment/botany-frozen-desert-02-first-north.jpg)
+![Scorched lands: a basalt outcrop crowning an outcrop, looking east](../../evidence/media/origins-seamless-environment/botany-scorched-lands-03-first-east.jpg)
+![Bandit City: fan palm and hoodoo at the edge](../../evidence/media/origins-seamless-environment/botany-bandit-city-06-edge.jpg)
+![Trail forest: a conifer and deadfall on the forest edge](../../evidence/media/origins-seamless-environment/botany-trail-forest-1-06-edge.jpg)
+
 ## Limits
 
 - **Desktop in use.** Run 1 (`b7b20ab9`, all six regions, 2026-12-08 afternoon) ran while other

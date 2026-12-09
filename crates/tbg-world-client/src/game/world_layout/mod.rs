@@ -13,6 +13,7 @@ mod relief;
 mod rims;
 mod shores;
 mod terrain_features;
+mod wall_accents;
 
 #[cfg(test)]
 mod tests;

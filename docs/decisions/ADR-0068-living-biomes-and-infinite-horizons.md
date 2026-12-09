@@ -136,22 +136,38 @@ and weather apply on top, and region blending mixes the silhouettes too.
   sandstone, boulders, snags, thorn scrub and cycads; glacier margins of snow-laden conifers and
   frost-split rock; basalt margins with burnt snags; outlaw badlands of broken rock, thorn and
   dead wood. Gate gaps are kept.
+- **Biome accents** (`wall_accents.rs`, 2026-12-09): once the wall is laid, a share of its
+  members turn into the Seamless Botany biome species where the wider footprint is clear,
+  wholly outside the bounds and off the passage gaps: hoodoos, mesas, fan palms and
+  cycadeoids on the dunes; snow-capped boulders and frozen deadfall on the glacier; basalt
+  outcrops, cinder and charred deadfall on the ash; all of these among the outlaw badlands; the
+  odd conifer and deadfall on the Frontier forest edge. A swap keeps the member's spot and
+  rotation and is chosen by a hash of the spot, not by the layout's random sequence, so every
+  later placement is unchanged; a mesa, hoodoo or basalt outcrop takes the boulders buried in
+  its base with it. Non-Frontier rock outcrops are crowned by the biome rock (hoodoo,
+  snow-capped boulder or basalt) instead of a sandstone ledge.
 - **Shores** (`shores.rs`): Frontier marsh unchanged; desert oasis with horsetails, tussocks, arid
-  ferns, aquatic archaefructus and cycads on the dry corners of the water footprint; frozen tarns
-  with frost tussocks, heath and club moss; ash pools with horsetail pioneers and burnt snags.
+  ferns, aquatic archaefructus and fan palms and cycads in turn on the dry corners of the water
+  footprint; frozen tarns with frost tussocks, heath and club moss; ash pools with horsetail
+  pioneers and burnt snags.
 - **Cover** (`biome_cover.rs`): non-Frontier regions gain walk-through communities by
   micro-habitat — noise drifts on open ground, the lee of rock outcrops and the foot of the
   border — using the Seamless Botany tussocks, ephedra and frost heath, plus sheltered snags,
-  thornbushes and conifers on the outcrops.
+  thornbushes and conifers on the natural outcrops (never on buildings or other architecture).
 - **Points of interest** (`outskirts.rs`) stand 7–12 m beyond the bounds, 22 m from every
-  passage: outlaw camps around Bandit City, fossil digs at the dune margin, conifer stands in the
-  cold and dead groves on the ash.
+  passage: outlaw camps with a firewood trunk around Bandit City, fossil digs under a hoodoo at
+  the dune margin, conifer stands with frozen deadfall and a snow-capped boulder in the cold, and
+  dead groves with charred deadfall and cinder on the ash.
 - **Cost rule.** Every placement of a multi-level, two-material plant is six mesh entities whose
   per-frame CPU cost grows with each pass that draws them (prepass, sun shadow, main pass).
   Drifts are carried by single-level tussocks; ephedra, frost heath and horsetails are at most
   7 % of a drift; snags, thorn scrub, cycads and conifers at most 14 % of a non-Frontier wall;
-  one sheltered plant per outcrop; wall members more than 6 m outside the bounds cast no sun
-  shadow.
+  one sheltered plant per outcrop; wall members and points of interest more than 6 m outside
+  the bounds cast no sun shadow. New species enter by substitution, never addition: the dressing
+  mesh-entity census of every region stays flat or lower (measured per region in the evidence
+  document), and mesas, hoodoos, basalt outcrops and snow-capped boulders stand only on natural
+  outcrops or outside the bounds. The far `cluster_*` HLODs stay unplaced: statics have no
+  near fade (`visible_from`), so they would draw at every distance.
 
 ### Invariants
 

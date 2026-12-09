@@ -1,6 +1,7 @@
 //! The natural wall that closes a region's walkable bounds (ADR-0068 NEAR layer): its
 //! composition follows the landscape profile's border, never crosses a passage's gap, and
-//! always stands outside the bounds, where the decorative skirt begins to rise.
+//! always stands outside the bounds, where the decorative skirt begins to rise. Once laid, a
+//! share of its members turn into the biome's accents (`wall_accents`).
 
 use bevy::prelude::*;
 
@@ -8,6 +9,7 @@ use super::{
     Builder,
     flora::{Kind, place},
     geometry::{gates, rect_distance},
+    wall_accents::{Laid, accents},
 };
 use crate::game::landscape::profile::Border;
 
@@ -17,7 +19,7 @@ const GATE_GAP_M: f32 = 7.0;
 /// Rock, snag and scrub wall members farther out than this cast no sun shadow: every caster is
 /// culled and queued again for each shadow cascade, and out on the bank contact shading and
 /// ambient occlusion already seat them. Frontier forest edges keep their tree shadows.
-const WALL_SHADOW_M: f32 = 6.0;
+pub(super) const WALL_SHADOW_M: f32 = 6.0;
 
 /// One member of a wall community: its share of the rolls, trunk radius and scale range.
 type Member = (f32, Kind, f32, (f32, f32));
@@ -68,6 +70,7 @@ pub(super) fn wall(b: &mut Builder<'_>) {
     let forested = matches!(border, Border::Forest | Border::Escarpment);
     let density = if forested { 2.2 } else { 4.6 };
     let attempts = (perimeter * (WALL_FAR_M - WALL_NEAR_M) / density) as usize;
+    let mut laid = Vec::new();
     for _ in 0..attempts {
         let at = b.random.within(outer);
         let outside = rect_distance(b.layout.bounds, at);
@@ -92,7 +95,16 @@ pub(super) fn wall(b: &mut Builder<'_>) {
             .all(|(point, other)| point.distance(at) >= radius + other)
         {
             b.solid_points.push((at, radius));
+            let index = b.layout.placements.len();
             place(b, kind, at, scale);
+            if b.layout.placements.len() > index {
+                laid.push(Laid {
+                    index,
+                    kind,
+                    at,
+                    outside,
+                });
+            }
             if !forested
                 && outside > WALL_SHADOW_M
                 && let Some(placed) = b.layout.placements.last_mut()
@@ -101,6 +113,12 @@ pub(super) fn wall(b: &mut Builder<'_>) {
             }
         }
     }
+    accents(b, border, &laid, |at, outside| {
+        gates
+            .iter()
+            .map(|gate| gate.distance(at) - GATE_GAP_M - outside * 0.5)
+            .fold(f32::INFINITY, f32::min)
+    });
 }
 
 fn member(b: &mut Builder<'_>, community: &[Member], roll: f32) -> (Kind, f32, f32) {

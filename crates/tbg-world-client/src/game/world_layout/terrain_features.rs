@@ -8,6 +8,7 @@ use super::geometry::{inset, meters, rect};
 use super::{Builder, habitats::HabitatKind};
 use crate::{
     assets::AssetId,
+    game::landscape::profile::Cover,
     scenery::statics::{Placement, PropPresentation},
 };
 
@@ -85,8 +86,8 @@ pub(super) fn structures(b: &mut Builder<'_>) {
     b.layout.fences = fence_rects;
 }
 
-/// Fill each natural blocking footprint: trees inside, rocks over it, shrubs at its rim.
-pub(super) fn obstacles(b: &mut Builder<'_>) {
+/// The blocking footprints that are natural ground (rock outcrops, thickets), not architecture.
+pub(super) fn natural_obstacles(b: &Builder<'_>) -> Vec<Rect> {
     let structure_points: Vec<Vec2> = b
         .region
         .structures()
@@ -101,16 +102,34 @@ pub(super) fn obstacles(b: &mut Builder<'_>) {
         .iter()
         .filter_map(|structure| structure.footprint().map(rect))
         .collect();
-    for obstacle in b.layout.solids.clone() {
-        let built = structure_points
-            .iter()
-            .any(|&point| inset(obstacle, -0.01).contains(point))
-            || footprints
+    b.layout
+        .solids
+        .iter()
+        .copied()
+        .filter(|&obstacle| {
+            !(structure_points
                 .iter()
-                .any(|footprint| !footprint.intersect(inset(obstacle, 0.01)).is_empty());
-        if built {
-            continue;
-        }
+                .any(|&point| inset(obstacle, -0.01).contains(point))
+                || footprints
+                    .iter()
+                    .any(|footprint| !footprint.intersect(inset(obstacle, 0.01)).is_empty()))
+        })
+        .collect()
+}
+
+/// The landmark rock crowning a non-Frontier outcrop (Seamless Botany biome rocks).
+fn crown(cover: Cover) -> (Kind, (f32, f32)) {
+    match cover {
+        Cover::Oasis | Cover::Badland => (Kind::Hoodoo, (0.85, 0.3)),
+        Cover::Tundra => (Kind::Snowcap, (1.3, 0.4)),
+        Cover::Ashland => (Kind::BasaltRock, (0.7, 0.2)),
+        Cover::Frontier => (Kind::Strata, (1.55, 0.45)),
+    }
+}
+
+/// Fill each natural blocking footprint: trees inside, rocks over it, shrubs at its rim.
+pub(super) fn obstacles(b: &mut Builder<'_>) {
+    for obstacle in natural_obstacles(b) {
         let nearest = b
             .layout
             .habitats
@@ -125,6 +144,7 @@ pub(super) fn obstacles(b: &mut Builder<'_>) {
         let inner = inset(obstacle, 0.15);
         let area = inner.width() * inner.height();
         let trunks = inset(obstacle, 0.9);
+        let mut crowned = None;
         if trunks.width() > 0.0 && trunks.height() > 0.0 {
             let wanted = (area / 14.0).ceil().max(1.0) as usize;
             let mut placed = 0;
@@ -138,7 +158,9 @@ pub(super) fn obstacles(b: &mut Builder<'_>) {
                     let (kind, scale) =
                         if b.region.biome() != tbg_world_core::content::RegionBiome::Frontier {
                             if placed == 0 {
-                                (Kind::Strata, 1.55 + b.random.unit() * 0.45)
+                                let (kind, (base, spread)) = crown(b.layout.landscape.near.cover);
+                                crowned = Some((at, super::wall_accents::buries(kind)));
+                                (kind, base + b.random.unit() * spread)
                             } else {
                                 (Kind::Rock, 1.15 + b.random.unit() * 0.55)
                             }
@@ -163,6 +185,7 @@ pub(super) fn obstacles(b: &mut Builder<'_>) {
                 }
             }
         }
+        let boulders = b.layout.placements.len();
         let spacing = 1.4;
         let columns = (inner.width() / spacing).ceil().max(1.0) as usize;
         let rows = (inner.height() / spacing).ceil().max(1.0) as usize;
@@ -177,6 +200,17 @@ pub(super) fn obstacles(b: &mut Builder<'_>) {
                     place(b, Kind::Rock, at, scale);
                 }
             }
+        }
+        // The crown's base swallows the boulders laid inside it (after the fact, so the random
+        // sequence and every later placement stay as they were).
+        if let Some((at, bury)) = crowned
+            && bury > 0.0
+        {
+            let mut index = 0;
+            b.layout.placements.retain(|placed| {
+                index += 1;
+                index <= boulders || placed.transform.translation.xz().distance(at) >= bury
+            });
         }
         if b.region.biome() == tbg_world_core::content::RegionBiome::Frontier {
             rim(b, inner, Kind::Shrub, 2.4, 0.35, (0.8, 0.4));

@@ -164,3 +164,80 @@ fn the_arena_coliseum_is_level_sand_without_plants() {
         }
     }
 }
+
+/// ADR-0068 §7 (Seamless Botany): the biome species dress their biomes by substitution, and
+/// the large rocks stand only beyond the walkable bounds or on a natural outcrop (LB-08).
+#[test]
+fn seamless_botany_species_dress_their_biomes() {
+    let catalog = crate::game::catalog::load().unwrap();
+    let biomes: &[(&str, &[&str])] = &[
+        (
+            "sand-desert",
+            &[
+                "flora_cycadeoidea_a",
+                "flora_cycadeoidea_b",
+                "flora_sabalites_a",
+                "rock_desert_mesa_a",
+                "rock_desert_hoodoo_a",
+            ],
+        ),
+        (
+            "frozen-desert",
+            &["flora_deadfall_b", "rock_frozen_snowcap_a"],
+        ),
+        (
+            "scorched-lands",
+            &[
+                "flora_deadfall_c",
+                "rock_scorched_basalt_a",
+                "rock_scorched_cinder_a",
+            ],
+        ),
+        (
+            "bandit-city",
+            &[
+                "flora_deadfall_c",
+                "flora_sabalites_a",
+                "rock_desert_mesa_a",
+                "rock_desert_hoodoo_a",
+                "rock_scorched_basalt_a",
+                "rock_scorched_cinder_a",
+            ],
+        ),
+        (
+            "outer-forest",
+            &["flora_pityophyllum_c", "flora_deadfall_a"],
+        ),
+    ];
+    let large = [
+        "rock_desert_mesa_a",
+        "rock_desert_hoodoo_a",
+        "rock_scorched_basalt_a",
+        "rock_frozen_snowcap_a",
+    ];
+    for region in catalog.regions() {
+        let layout = build(region, &catalog);
+        if let Some((_, species)) = biomes.iter().find(|(key, _)| *key == region.key()) {
+            for id in *species {
+                assert!(
+                    layout.placements.iter().any(|p| p.id.as_str() == *id),
+                    "{} has {id}",
+                    region.key()
+                );
+            }
+        }
+        for placement in &layout.placements {
+            if !large.contains(&placement.id.as_str()) {
+                continue;
+            }
+            let at = placement.transform.translation.xz();
+            let outcrop = layout.solids.iter().any(|area| area.contains(at));
+            assert!(
+                outcrop || rect_distance(layout.bounds, at) > 0.0,
+                "{} {} at {at} stands in walkable ground",
+                region.key(),
+                placement.id.as_str()
+            );
+        }
+    }
+}
