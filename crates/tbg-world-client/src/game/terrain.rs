@@ -14,11 +14,13 @@ use bevy::{
         ImageAddressMode, ImageFilterMode, ImageLoaderSettings, ImageSampler,
         ImageSamplerDescriptor,
     },
-    pbr::{ExtendedMaterial, MaterialExtension},
+    mesh::MeshVertexBufferLayoutRef,
+    pbr::{ExtendedMaterial, MaterialExtension, MaterialExtensionKey, MaterialExtensionPipeline},
     prelude::*,
     render::render_resource::{
-        AsBindGroup, Extent3d, ShaderType, TextureDataOrder, TextureDimension, TextureFormat,
-        TextureViewDescriptor, TextureViewDimension,
+        AsBindGroup, Extent3d, RenderPipelineDescriptor, ShaderType, SpecializedMeshPipelineError,
+        TextureDataOrder, TextureDimension, TextureFormat, TextureViewDescriptor,
+        TextureViewDimension,
     },
     shader::ShaderRef,
 };
@@ -26,6 +28,8 @@ use bevy::{
 pub(super) type TerrainMaterial = ExtendedMaterial<StandardMaterial, TerrainLayers>;
 
 const SHADER: &str = "shaders/terrain.wesl";
+/// Shader define that compiles the ADR-0065 biome tint into a terrain pipeline.
+const BIOME_TINT_DEF: &str = "TERRAIN_BIOME_TINT";
 const LAYERS: u32 = 6;
 // GLES selects TEXTURE_CUBE_MAP for six square layers before seeing the D2Array view.
 // A spare layer keeps all six authored mip chains bit-identical across renderers.
@@ -49,6 +53,7 @@ pub(super) struct TerrainParams {
 }
 
 #[derive(Asset, AsBindGroup, Reflect, Debug, Clone)]
+#[bind_group_data(TerrainKey)]
 pub(super) struct TerrainLayers {
     #[texture(100, dimension = "2d_array")]
     #[sampler(101)]
@@ -63,9 +68,52 @@ pub(super) struct TerrainLayers {
     params: TerrainParams,
 }
 
+/// Pipeline key of a terrain material: whether it carries a biome tint.
+///
+/// Only tinted materials compile the tint block, so untinted ground (the Frontier, Explorer
+/// City) runs the same fragment as Origins 0.9.3. The runtime tint branch of 0.9.4 changed the
+/// compiled shader, and an Intel Gen12 laptop whose GPU hung on 0.9.4.2 had drawn 0.9.3; on this
+/// project's Intel iGPU, other small reorderings of this fragment hang the GPU with the same
+/// i915 error code (C022-I01, docs/evidence/ORIGINS-INTEL-IGPU-CRASH-2026-12-08.md).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub(super) struct TerrainKey {
+    biome_tint: bool,
+}
+
+impl From<&TerrainLayers> for TerrainKey {
+    fn from(layers: &TerrainLayers) -> Self {
+        Self {
+            biome_tint: layers.params.biome_tint.w > 0.0,
+        }
+    }
+}
+
 impl MaterialExtension for TerrainLayers {
     fn fragment_shader() -> ShaderRef {
         SHADER.into()
+    }
+
+    fn specialize(
+        _: &MaterialExtensionPipeline,
+        descriptor: &mut RenderPipelineDescriptor,
+        _: &MeshVertexBufferLayoutRef,
+        key: MaterialExtensionKey<Self>,
+    ) -> Result<(), SpecializedMeshPipelineError> {
+        if let Some(fragment) = descriptor.fragment.as_mut() {
+            fragment
+                .shader_defs
+                .extend(shader_defs(key.bind_group_data));
+        }
+        Ok(())
+    }
+}
+
+/// The terrain's own fragment shader defines for a material key.
+fn shader_defs(key: TerrainKey) -> Vec<bevy::shader::ShaderDefVal> {
+    if key.biome_tint {
+        vec![BIOME_TINT_DEF.into()]
+    } else {
+        Vec::new()
     }
 }
 
@@ -403,6 +451,43 @@ fn linear_to_srgb(value: f32) -> f32 {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use bevy::shader::ShaderDefVal;
+
+    fn layers_tinted(blend: f32) -> TerrainLayers {
+        TerrainLayers {
+            albedo: Handle::default(),
+            normal: Handle::default(),
+            orm: Handle::default(),
+            params: TerrainParams {
+                tiling: TILING_M,
+                settings: SETTINGS,
+                means: [Vec4::ZERO; 4],
+                biome_tint: Vec4::new(0.56, 0.38, 0.14, blend),
+            },
+        }
+    }
+
+    #[test]
+    fn c022_i01_only_tinted_ground_compiles_the_biome_tint() {
+        // The Frontier and Explorer City keep the Origins 0.9.3 fragment: no tint define.
+        assert!(shader_defs(TerrainKey::from(&layers_tinted(0.0))).is_empty());
+        assert_eq!(
+            shader_defs(TerrainKey::from(&layers_tinted(0.92))),
+            vec![ShaderDefVal::from(BIOME_TINT_DEF)]
+        );
+    }
+
+    #[test]
+    fn c022_i01_the_tint_code_lives_only_under_its_define() {
+        let source = include_str!("../../../../assets/shaders/terrain.wesl");
+        let open = format!("@if({BIOME_TINT_DEF}) {{\n");
+        let start = source.find(&open).expect("tint block") + open.len();
+        let block = &source[start..start + source[start..].find("\n}\n").expect("block end")];
+        // Outside the block the shader only declares the uniform field, which compiles to no code.
+        let uses = |text: &str| text.matches("terrain.biome_tint").count();
+        assert_eq!(uses(source), uses(block));
+        assert!(uses(block) > 0);
+    }
 
     #[test]
     fn stacked_layers_become_an_array_with_a_full_mip_chain() {

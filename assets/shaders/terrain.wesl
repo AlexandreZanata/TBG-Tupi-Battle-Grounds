@@ -245,12 +245,17 @@ fn fragment(
     let base_rough = clamp(surface.g - (pixel_height - 0.5) * 0.06 - wetness * 0.22, 0.18, 0.97);
     let micro_rough = mix(base_rough, 0.08, puddle);
 
-    if terrain.biome_tint.w > 0.001 {
-        let luma = clamp(dot(color, vec3<f32>(0.299, 0.587, 0.114)) * 2.35, 0.28, 1.45);
-        let path_pull = mix(vec3<f32>(1.0), vec3<f32>(0.82, 0.79, 0.76), blend.z * 0.55);
-        let remapped = terrain.biome_tint.rgb * luma * path_pull * (0.86 + 0.28 * macro_patch);
-        color = mix(color, remapped, terrain.biome_tint.w);
-    }
+    // ADR-0065 biome tint, compiled only into tinted biome materials (`TERRAIN_BIOME_TINT`,
+    // set by `terrain.rs` when the tint's blend factor is above zero). Untinted ground (the
+    // Frontier, Explorer City) therefore compiles the same fragment as Origins 0.9.3: the
+    // runtime branch this block replaced changed the compiled shape, and an Intel Gen12 laptop
+    // whose GPU hung on 0.9.4.2 had drawn 0.9.3 (C022-I01, ORIGINS-INTEL-IGPU-CRASH evidence).
+@if(TERRAIN_BIOME_TINT) {
+    let luma = clamp(dot(color, vec3<f32>(0.299, 0.587, 0.114)) * 2.35, 0.28, 1.45);
+    let path_pull = mix(vec3<f32>(1.0), vec3<f32>(0.82, 0.79, 0.76), blend.z * 0.55);
+    let remapped = terrain.biome_tint.rgb * luma * path_pull * (0.86 + 0.28 * macro_patch);
+    color = mix(color, remapped, terrain.biome_tint.w);
+}
 
     pbr_input.material.base_color = vec4<f32>(color, 1.0);
     pbr_input.material.perceptual_roughness = micro_rough;
