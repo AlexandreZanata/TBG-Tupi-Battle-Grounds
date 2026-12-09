@@ -8298,6 +8298,40 @@
       "type": "environment",
       "visual_review": "pending"
     },
+    "rock_scorched_cinder_a": {
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 1867152,
+          "media_type": "model/gltf-binary",
+          "path": "environment/rock_scorched_cinder_a/lod0.glb",
+          "sha256": "e59b5fce60e7400493223ae10d7feb2df575cedf5ae684c0bc41d069c18c0553",
+          "triangles": 2200
+        },
+        "lod1": {
+          "bytes": 572492,
+          "media_type": "model/gltf-binary",
+          "path": "environment/rock_scorched_cinder_a/lod1.glb",
+          "sha256": "6d61b84cde778a50442c86660864369ba597e5ff480089220df7815b54c85f23",
+          "triangles": 1000
+        },
+        "lod2": {
+          "bytes": 179928,
+          "media_type": "model/gltf-binary",
+          "path": "environment/rock_scorched_cinder_a/lod2.glb",
+          "sha256": "6b678278e0663f06a8cec7781449d8d20bdc94c067d2c753512f6001eb450308",
+          "triangles": 440
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "environment/rock_scorched_cinder_a/provenance.json",
+        "sha256": "8cc797374e354941ddd2389ba6e6bad5bb12152af7c858f161f7cebebd48a4c1"
+      },
+      "type": "environment",
+      "visual_review": "pending"
+    },
     "saddle_lantern": {
       "attach": {
         "mode": "socket",
@@ -9732,6 +9766,6 @@
     }
   },
   "retired": [],
-  "revision": 917,
+  "revision": 918,
   "schema_version": 1
 }
