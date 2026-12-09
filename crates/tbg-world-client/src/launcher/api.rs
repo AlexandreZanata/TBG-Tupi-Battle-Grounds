@@ -17,6 +17,8 @@ pub(super) enum Problem {
     Timeout,
     Offline,
     Storage,
+    /// The launcher could not start the game process (often an antivirus blocking it).
+    Launch,
     Key,
     Proof,
     Email,
