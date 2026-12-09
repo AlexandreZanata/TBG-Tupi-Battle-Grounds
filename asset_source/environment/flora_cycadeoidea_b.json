@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "id": "flora_cycadeoidea_b",
+  "template": "flora_cycadeoidea_v1",
+  "seed": 9002,
+  "placeholder": false,
+  "shape": {
+    "height_m": 0.8,
+    "width_scale": 1.1,
+    "density": 1.1,
+    "curvature": 0.4,
+    "leaf_age": 0.45,
+    "tint_r": 1.0,
+    "tint_g": 1.0,
+    "tint_b": 1.0,
+    "dry": 0.2,
+    "snow": 0.0,
+    "char": 0.0
+  }
+}

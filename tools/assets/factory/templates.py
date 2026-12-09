@@ -11,6 +11,7 @@ from generators import (ankylosaurus_family, capybara_family, carnotaurus_family
                         terror_bird_family, theropod_colossal_family, toxodon_family)
 from generators import ambient_fauna_family, identity_family, lightgear_spec, paleo_family
 from generators import parasaurolophus_family, prehistoric_flora_family, triceratops_family
+from generators import frontier_geology_family
 from generators.identity.wear import catalog as wear_catalog
 
 # Parameter specs are (minimum, maximum, default) in the unit named by the key.
@@ -1125,6 +1126,8 @@ TEMPLATES["equipment_brontosaurus_saddle_v1"] = {
 
 # ENV08 prehistoric plant families and ENV11-12 ambient fauna declare their own templates.
 TEMPLATES.update(prehistoric_flora_family.TEMPLATES)
+# Seamless Frontier stage 2 biome rocks (sculpted, baked, lod0-lod3).
+TEMPLATES.update(frontier_geology_family.TEMPLATES)
 TEMPLATES.update(ambient_fauna_family.TEMPLATES)
 # ADR-0042 Prehistoric Wildlife: ten species and the Alpha Aucasaurus, one template each.
 TEMPLATES.update(paleo_family.TEMPLATES)

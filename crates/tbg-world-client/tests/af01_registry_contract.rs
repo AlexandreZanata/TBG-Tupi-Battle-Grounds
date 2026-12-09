@@ -1,7 +1,9 @@
 //! AF01 registry contract: the client validates the same schema the factory writes (ART-011).
 
 use tbg_world_client::assets::AssetId;
-use tbg_world_client::assets::registry::{AssetType, AttachError, Registry, is_safe_relative_path};
+use tbg_world_client::assets::registry::{
+    AssetType, AttachError, MAX_REGISTRY_BYTES, Registry, is_safe_relative_path,
+};
 
 const VECTORS: &str = include_str!(concat!(
     env!("CARGO_MANIFEST_DIR"),
@@ -70,7 +72,7 @@ fn art011_i08_published_registry_loads_and_lists_only_safe_paths() {
 
 #[test]
 fn art011_i08_oversized_and_non_ascii_registries_are_rejected_before_parsing() {
-    let oversized = vec![b' '; 384 * 1024 + 1];
+    let oversized = vec![b' '; MAX_REGISTRY_BYTES + 1];
     assert_eq!(
         Registry::parse(&oversized).unwrap_err().class,
         "json.too_large"

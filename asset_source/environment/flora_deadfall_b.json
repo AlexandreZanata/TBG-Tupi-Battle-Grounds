@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "id": "flora_deadfall_b",
+  "template": "flora_deadfall_v1",
+  "seed": 8902,
+  "placeholder": false,
+  "shape": {
+    "height_m": 6.0,
+    "width_scale": 0.9,
+    "density": 1.0,
+    "curvature": 0.3,
+    "leaf_age": 0.45,
+    "tint_r": 1.0,
+    "tint_g": 1.0,
+    "tint_b": 1.0,
+    "dry": 0.0,
+    "snow": 0.8,
+    "char": 0.0
+  }
+}

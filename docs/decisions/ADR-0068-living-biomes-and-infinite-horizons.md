@@ -173,6 +173,16 @@ and weather apply on top, and region blending mixes the silhouettes too.
 - **LB-09** MID and FAR layers cast no shadows and carry no wind, physics or AI.
 - **LB-10** The authority never reads a height.
 
+### Asset registry size (Proposed)
+
+The stage adds 28 plants, rocks and far clusters, 55 coliseum and outlaw kit pieces and three
+ambient animals. The canonical registry (sorted keys, two-space indent) grows to about 404 KB,
+past the 384 KiB set by ADR-0056. The limit rises to 1 MiB in the factory (`registry_bytes`), the
+client (`MAX_REGISTRY_BYTES`) and ART-011; the 1,024-asset limit is unchanged. At the current
+mean of about 1.24 KB per entry the byte limit still binds before the asset count does, and it
+stays a bound checked before parsing. The updater only checks that the file exists, so installs
+of earlier releases update unchanged. Sharding or compacting the registry is the path past it.
+
 ## Validation
 
 Measured in

@@ -166,9 +166,13 @@ def pillow(mesh, points, widths, thicks, tile, bends, sides=8, flutter=0.0, sag=
 
 
 def dome(mesh, centre, radius, height, tile, bend=0.0, sides=9, rings=3, squash=(1.0, 1.0), sink=0.04, wobble=0.12,
-         phase=0.0):
-    """A closed, slightly irregular mound (snow cap, moss cushion) standing on `centre`."""
+         phase=0.0, yaw=0.0):
+    """A closed, slightly irregular mound (snow cap, moss cushion) standing on `centre`.
+
+    `squash` stretches the footprint along its local x/y axes, turned by `yaw` about Z.
+    """
     c = Vector(centre)
+    cy, sy = cos(yaw), sin(yaw)
     u0, v0, u1, v1 = tile.box if hasattr(tile, "box") else tile
     jit = mesh.jitter()
     loops = []
@@ -180,8 +184,8 @@ def dome(mesh, centre, radius, height, tile, bend=0.0, sides=9, rings=3, squash=
         for k in range(sides):
             ang = tau * k / sides
             irregular = 1.0 + wobble * sin(ang * 3.0 + phase) * (1.0 - f) + 0.5 * wobble * cos(ang * 5.0 + phase * 2)
-            ring.append(mesh.vert(c + Vector((cos(ang) * r * squash[0] * irregular, sin(ang) * r * squash[1] * irregular,
-                                              z)) + jit))
+            lx, ly = cos(ang) * r * squash[0] * irregular, sin(ang) * r * squash[1] * irregular
+            ring.append(mesh.vert(c + Vector((lx * cy - ly * sy, lx * sy + ly * cy, z)) + jit))
         loops.append(ring)
     top = mesh.vert(c + Vector((0.0, 0.0, height)) + jit)
     bottom = mesh.vert(c + Vector((0.0, 0.0, -sink * 1.5)) + jit)
@@ -190,7 +194,9 @@ def dome(mesh, centre, radius, height, tile, bend=0.0, sides=9, rings=3, squash=
 
     def normal(vertex):
         rel = vertex.co - c
-        n = Vector((rel.x / span.x ** 2, rel.y / span.y ** 2, max(rel.z, 0.0) / span.z ** 2))
+        lx, ly = rel.x * cy + rel.y * sy, -rel.x * sy + rel.y * cy
+        nx, ny = lx / span.x ** 2, ly / span.y ** 2
+        n = Vector((nx * cy - ny * sy, nx * sy + ny * cy, max(rel.z, 0.0) / span.z ** 2))
         return n.normalized() if n.length > 1e-9 else UP.copy()
 
     def uv(ang, f):
