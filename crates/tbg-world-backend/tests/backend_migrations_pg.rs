@@ -67,10 +67,22 @@ fn build_three_region_catalog(content_root: &Path) -> PathBuf {
     copy_dir_recursive(content_root, &dir);
     let manifest_raw = fs::read(dir.join("catalog.json")).unwrap();
     let mut manifest: Value = serde_json::from_slice(&manifest_raw).unwrap();
+    // The synthetic region takes the next free online id, so shipping a new region (ADR-0070
+    // added `ancestral-arena` as 15) never collides with it.
+    let next_online_id = fs::read_dir(dir.join("regions"))
+        .unwrap()
+        .map(|entry| {
+            let region: Value =
+                serde_json::from_slice(&fs::read(entry.unwrap().path()).unwrap()).unwrap();
+            region["online_id"].as_u64().unwrap()
+        })
+        .max()
+        .unwrap()
+        + 1;
     let extra_region = json!({
         "schema_version": 1,
         "id": "serra-verde",
-        "online_id": 15,
+        "online_id": next_online_id,
         "bounds": { "min_x_cm": -3000, "min_z_cm": -3000, "max_x_cm": 3000, "max_z_cm": 3000 },
         "default_spawn_pad": "serra-arrival",
         "obstacles": [],
