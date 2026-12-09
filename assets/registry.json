@@ -8039,6 +8039,163 @@
       "type": "equipment",
       "visual_review": "pending"
     },
+    "rock_desert_hoodoo_a": {
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 3010280,
+          "media_type": "model/gltf-binary",
+          "path": "environment/rock_desert_hoodoo_a/lod0.glb",
+          "sha256": "fe84a8b60de081eb8972a710c7fe52397c22faf2846373fe768218407bce25ef",
+          "triangles": 4400
+        },
+        "lod1": {
+          "bytes": 945652,
+          "media_type": "model/gltf-binary",
+          "path": "environment/rock_desert_hoodoo_a/lod1.glb",
+          "sha256": "f7059a43cfa5fe0286d6f1e026842e491c437e587da3257e195a0f622c7e09ad",
+          "triangles": 2000
+        },
+        "lod2": {
+          "bytes": 309300,
+          "media_type": "model/gltf-binary",
+          "path": "environment/rock_desert_hoodoo_a/lod2.glb",
+          "sha256": "d4568f2ef776bca55da001218df8a8c270fb5859037ca29fbd9d9d0d8216993b",
+          "triangles": 900
+        },
+        "lod3": {
+          "bytes": 102748,
+          "media_type": "model/gltf-binary",
+          "path": "environment/rock_desert_hoodoo_a/lod3.glb",
+          "sha256": "c4473238f14241366acce7017c42bd64586c7a17a637fe7fe827b139e3bd9f1a",
+          "triangles": 358
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "environment/rock_desert_hoodoo_a/provenance.json",
+        "sha256": "0a13ca102cbb29fa99e8b2b35d5b6227af4e88f7324618318e6fe32cbf919d72"
+      },
+      "type": "environment",
+      "visual_review": "pending"
+    },
+    "rock_desert_mesa_a": {
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 2793296,
+          "media_type": "model/gltf-binary",
+          "path": "environment/rock_desert_mesa_a/lod0.glb",
+          "sha256": "21db46b559b36b6035aedf8092fe140c4d3edaf75ff13bce6c78e94e29d164d8",
+          "triangles": 5592
+        },
+        "lod1": {
+          "bytes": 1024744,
+          "media_type": "model/gltf-binary",
+          "path": "environment/rock_desert_mesa_a/lod1.glb",
+          "sha256": "7fa2d40380ef04265663dda0ea7730a35a4c0d1fc9497242d02ca7f473447741",
+          "triangles": 2594
+        },
+        "lod2": {
+          "bytes": 361696,
+          "media_type": "model/gltf-binary",
+          "path": "environment/rock_desert_mesa_a/lod2.glb",
+          "sha256": "6fc74e51d007902e95b8f1a56f1959acb884562d84b13556edd0974bfe5bdeca",
+          "triangles": 1094
+        },
+        "lod3": {
+          "bytes": 117444,
+          "media_type": "model/gltf-binary",
+          "path": "environment/rock_desert_mesa_a/lod3.glb",
+          "sha256": "7c5931f9d845321102642f193c7973a9620ea24ad5c8766e8a1354686b171021",
+          "triangles": 408
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "environment/rock_desert_mesa_a/provenance.json",
+        "sha256": "73b3363539ce63f7bc4e76798e3156077f3c52860d96911731b3b90595207484"
+      },
+      "type": "environment",
+      "visual_review": "pending"
+    },
+    "rock_frozen_snowcap_a": {
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 1625808,
+          "media_type": "model/gltf-binary",
+          "path": "environment/rock_frozen_snowcap_a/lod0.glb",
+          "sha256": "1d5f97202239ccd4846f6e673bda842654f99f9ff536ee1ead2a05999cba19ae",
+          "triangles": 2600
+        },
+        "lod1": {
+          "bytes": 513440,
+          "media_type": "model/gltf-binary",
+          "path": "environment/rock_frozen_snowcap_a/lod1.glb",
+          "sha256": "3bb05d1e2b09fd37d57bb51eb32d877974b50fbfb8e96394b3797e3b03248429",
+          "triangles": 1200
+        },
+        "lod2": {
+          "bytes": 166076,
+          "media_type": "model/gltf-binary",
+          "path": "environment/rock_frozen_snowcap_a/lod2.glb",
+          "sha256": "74621ea9496ec95fc7581f69d5313fba0d0d7f8e0b61c6eb0526a85ef4f42058",
+          "triangles": 520
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "environment/rock_frozen_snowcap_a/provenance.json",
+        "sha256": "75172187bd766c4677c3112b2e292c575b321c8c5f6de2b6b9bf1ce3f2c7ef59"
+      },
+      "type": "environment",
+      "visual_review": "pending"
+    },
+    "rock_scorched_basalt_a": {
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 2819088,
+          "media_type": "model/gltf-binary",
+          "path": "environment/rock_scorched_basalt_a/lod0.glb",
+          "sha256": "44a08137e3f108fc5939c26743cf6f698486a8c3cb0c8e7872d753210720682c",
+          "triangles": 5998
+        },
+        "lod1": {
+          "bytes": 969500,
+          "media_type": "model/gltf-binary",
+          "path": "environment/rock_scorched_basalt_a/lod1.glb",
+          "sha256": "ef0ae7f9f1f2f2def965b6b95175b231f9258e2abaf1f353ab3bb94d2c568db7",
+          "triangles": 2800
+        },
+        "lod2": {
+          "bytes": 326540,
+          "media_type": "model/gltf-binary",
+          "path": "environment/rock_scorched_basalt_a/lod2.glb",
+          "sha256": "101cb5c09ef4435ee7d9c05c270832918957b5e5609d7d3fcb836611afc33758",
+          "triangles": 1200
+        },
+        "lod3": {
+          "bytes": 115372,
+          "media_type": "model/gltf-binary",
+          "path": "environment/rock_scorched_basalt_a/lod3.glb",
+          "sha256": "2c1ce84db9d2bee4523e009e176e8bba750ecc14b620aaa7b1d9c0ba79cae4c4",
+          "triangles": 478
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "environment/rock_scorched_basalt_a/provenance.json",
+        "sha256": "2f648e3d1c5c471e5095c634458f1a3d6ded45709d9fb90fd6805ea934495154"
+      },
+      "type": "environment",
+      "visual_review": "pending"
+    },
     "saddle_lantern": {
       "attach": {
         "mode": "socket",
@@ -9473,6 +9630,6 @@
     }
   },
   "retired": [],
-  "revision": 915,
+  "revision": 916,
   "schema_version": 1
 }

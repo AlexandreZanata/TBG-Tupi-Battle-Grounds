@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "id": "rock_scorched_basalt_a",
+  "template": "geology_basalt_v1",
+  "seed": 8721,
+  "shape": {
+    "size_m": 4.5,
+    "height_ratio": 0.9,
+    "cover": 0.35,
+    "stone_r": 0.21,
+    "stone_g": 0.2,
+    "stone_b": 0.2
+  },
+  "placeholder": false
+}

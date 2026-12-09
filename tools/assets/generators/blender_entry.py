@@ -21,6 +21,7 @@ from generators import (ankylosaurus, ankylosaurus_family, blockout, capybara, c
                         theropod, theropod_colossal_family, theropod_sr, toxodon, toxodon_family)
 from generators import ancestral_gateway  # noqa: E402
 from generators import ambient_fauna, paleo, prehistoric_flora  # noqa: E402
+from generators import frontier_geology  # noqa: E402
 from generators import parasaurolophus, parasaurolophus_family, triceratops, triceratops_family  # noqa: E402
 from generators import identity_family  # noqa: E402
 from generators.identity import modules as identity_modules, publish as identity_publish  # noqa: E402
@@ -114,6 +115,9 @@ EXPORT_OVERRIDES = {template: {"export_tangents": True}
 SELF_EXPORTING = {*prehistoric_flora.BUILDERS, *ambient_fauna.BUILDERS}
 BUILDERS.update(prehistoric_flora.BUILDERS)
 BUILDERS.update(ambient_fauna.BUILDERS)
+# Seamless Frontier stage 2 biome rocks sculpt, bake and export their own LOD chain.
+SELF_EXPORTING |= set(frontier_geology.BUILDERS)
+BUILDERS.update(frontier_geology.BUILDERS)
 # ADR-0042 Prehistoric Wildlife exports lod0-lod2 and its paint variants itself.
 SELF_EXPORTING |= set(paleo.BUILDERS)
 BUILDERS.update(paleo.BUILDERS)
