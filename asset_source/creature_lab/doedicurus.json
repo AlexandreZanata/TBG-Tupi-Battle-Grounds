@@ -1,0 +1,35 @@
+{
+  "anatomy": {
+    "length_m": 3.2
+  },
+  "appearance": {
+    "accent_b": 0.28,
+    "accent_g": 0.5,
+    "accent_r": 0.66,
+    "belly_b": 0.56,
+    "belly_g": 0.72,
+    "belly_r": 0.8,
+    "dorsal_b": 0.21,
+    "dorsal_g": 0.3,
+    "dorsal_r": 0.36,
+    "flank_b": 0.29,
+    "flank_g": 0.41,
+    "flank_r": 0.48,
+    "pattern_b": 0.12,
+    "pattern_g": 0.15,
+    "pattern_r": 0.17,
+    "pattern_strength": 0.7,
+    "scale_relief": 0.9,
+    "scale_size_mm": 10.0
+  },
+  "id": "doedicurus",
+  "lab": {
+    "catalog": "creature_lab",
+    "lot": 3,
+    "note": "Experimental recipe; not part of the production catalogue.",
+    "status": "experimental"
+  },
+  "schema_version": 1,
+  "seed": 3619,
+  "template": "paleo_doedicurus_v1"
+}

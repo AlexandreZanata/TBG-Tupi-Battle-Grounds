@@ -1,0 +1,35 @@
+{
+  "anatomy": {
+    "length_m": 1.85
+  },
+  "appearance": {
+    "accent_b": 0.24,
+    "accent_g": 0.46,
+    "accent_r": 0.72,
+    "belly_b": 0.58,
+    "belly_g": 0.75,
+    "belly_r": 0.84,
+    "dorsal_b": 0.18,
+    "dorsal_g": 0.28,
+    "dorsal_r": 0.36,
+    "flank_b": 0.27,
+    "flank_g": 0.42,
+    "flank_r": 0.54,
+    "pattern_b": 0.1,
+    "pattern_g": 0.13,
+    "pattern_r": 0.18,
+    "pattern_strength": 0.7,
+    "scale_relief": 0.9,
+    "scale_size_mm": 10.0
+  },
+  "id": "noasaurus",
+  "lab": {
+    "catalog": "creature_lab",
+    "lot": 1,
+    "note": "Experimental recipe; not part of the production catalogue.",
+    "status": "experimental"
+  },
+  "schema_version": 1,
+  "seed": 1838,
+  "template": "paleo_noasaurus_v1"
+}

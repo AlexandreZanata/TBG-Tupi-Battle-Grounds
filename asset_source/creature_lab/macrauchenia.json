@@ -1,0 +1,35 @@
+{
+  "anatomy": {
+    "length_m": 2.55
+  },
+  "appearance": {
+    "accent_b": 0.36,
+    "accent_g": 0.6,
+    "accent_r": 0.78,
+    "belly_b": 0.68,
+    "belly_g": 0.81,
+    "belly_r": 0.88,
+    "dorsal_b": 0.28,
+    "dorsal_g": 0.4,
+    "dorsal_r": 0.5,
+    "flank_b": 0.4,
+    "flank_g": 0.56,
+    "flank_r": 0.68,
+    "pattern_b": 0.15,
+    "pattern_g": 0.21,
+    "pattern_r": 0.28,
+    "pattern_strength": 0.7,
+    "scale_relief": 0.35,
+    "scale_size_mm": 3.0
+  },
+  "id": "macrauchenia",
+  "lab": {
+    "catalog": "creature_lab",
+    "lot": 3,
+    "note": "Experimental recipe; not part of the production catalogue.",
+    "status": "experimental"
+  },
+  "schema_version": 1,
+  "seed": 3345,
+  "template": "paleo_macrauchenia_v1"
+}

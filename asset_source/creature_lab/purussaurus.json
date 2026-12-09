@@ -1,0 +1,35 @@
+{
+  "anatomy": {
+    "length_m": 10.0
+  },
+  "appearance": {
+    "accent_b": 0.3,
+    "accent_g": 0.54,
+    "accent_r": 0.66,
+    "belly_b": 0.58,
+    "belly_g": 0.76,
+    "belly_r": 0.8,
+    "dorsal_b": 0.18,
+    "dorsal_g": 0.28,
+    "dorsal_r": 0.28,
+    "flank_b": 0.28,
+    "flank_g": 0.43,
+    "flank_r": 0.44,
+    "pattern_b": 0.1,
+    "pattern_g": 0.13,
+    "pattern_r": 0.13,
+    "pattern_strength": 0.7,
+    "scale_relief": 0.9,
+    "scale_size_mm": 10.0
+  },
+  "id": "purussaurus",
+  "lab": {
+    "catalog": "creature_lab",
+    "lot": 4,
+    "note": "Experimental recipe; not part of the production catalogue.",
+    "status": "experimental"
+  },
+  "schema_version": 1,
+  "seed": 3756,
+  "template": "paleo_purussaurus_v1"
+}

@@ -1,0 +1,35 @@
+{
+  "anatomy": {
+    "length_m": 1.0
+  },
+  "appearance": {
+    "accent_b": 0.22,
+    "accent_g": 0.5,
+    "accent_r": 0.8,
+    "belly_b": 0.66,
+    "belly_g": 0.8,
+    "belly_r": 0.88,
+    "dorsal_b": 0.16,
+    "dorsal_g": 0.24,
+    "dorsal_r": 0.36,
+    "flank_b": 0.24,
+    "flank_g": 0.38,
+    "flank_r": 0.56,
+    "pattern_b": 0.08,
+    "pattern_g": 0.1,
+    "pattern_r": 0.14,
+    "pattern_strength": 0.7,
+    "scale_relief": 0.9,
+    "scale_size_mm": 10.0
+  },
+  "id": "ubirajara",
+  "lab": {
+    "catalog": "creature_lab",
+    "lot": 6,
+    "note": "Experimental recipe; not part of the production catalogue.",
+    "status": "experimental"
+  },
+  "schema_version": 1,
+  "seed": 5126,
+  "template": "paleo_ubirajara_v1"
+}

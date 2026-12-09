@@ -1,0 +1,35 @@
+{
+  "anatomy": {
+    "length_m": 3.3
+  },
+  "appearance": {
+    "accent_b": 0.3,
+    "accent_g": 0.52,
+    "accent_r": 0.64,
+    "belly_b": 0.58,
+    "belly_g": 0.77,
+    "belly_r": 0.82,
+    "dorsal_b": 0.2,
+    "dorsal_g": 0.32,
+    "dorsal_r": 0.3,
+    "flank_b": 0.3,
+    "flank_g": 0.47,
+    "flank_r": 0.46,
+    "pattern_b": 0.12,
+    "pattern_g": 0.17,
+    "pattern_r": 0.15,
+    "pattern_strength": 0.7,
+    "scale_relief": 0.9,
+    "scale_size_mm": 10.0
+  },
+  "id": "stupendemys",
+  "lab": {
+    "catalog": "creature_lab",
+    "lot": 4,
+    "note": "Experimental recipe; not part of the production catalogue.",
+    "status": "experimental"
+  },
+  "schema_version": 1,
+  "seed": 3893,
+  "template": "paleo_stupendemys_v1"
+}

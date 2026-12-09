@@ -1,0 +1,35 @@
+{
+  "anatomy": {
+    "length_m": 5.6
+  },
+  "appearance": {
+    "accent_b": 0.34,
+    "accent_g": 0.56,
+    "accent_r": 0.58,
+    "belly_b": 0.6,
+    "belly_g": 0.78,
+    "belly_r": 0.8,
+    "dorsal_b": 0.2,
+    "dorsal_g": 0.27,
+    "dorsal_r": 0.22,
+    "flank_b": 0.28,
+    "flank_g": 0.42,
+    "flank_r": 0.36,
+    "pattern_b": 0.1,
+    "pattern_g": 0.14,
+    "pattern_r": 0.11,
+    "pattern_strength": 0.7,
+    "scale_relief": 0.35,
+    "scale_size_mm": 3.0
+  },
+  "id": "prionosuchus",
+  "lab": {
+    "catalog": "creature_lab",
+    "lot": 6,
+    "note": "Experimental recipe; not part of the production catalogue.",
+    "status": "experimental"
+  },
+  "schema_version": 1,
+  "seed": 5537,
+  "template": "paleo_prionosuchus_v1"
+}

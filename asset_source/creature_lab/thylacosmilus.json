@@ -1,0 +1,35 @@
+{
+  "anatomy": {
+    "length_m": 1.55
+  },
+  "appearance": {
+    "accent_b": 0.38,
+    "accent_g": 0.6,
+    "accent_r": 0.76,
+    "belly_b": 0.66,
+    "belly_g": 0.8,
+    "belly_r": 0.88,
+    "dorsal_b": 0.26,
+    "dorsal_g": 0.38,
+    "dorsal_r": 0.48,
+    "flank_b": 0.38,
+    "flank_g": 0.54,
+    "flank_r": 0.66,
+    "pattern_b": 0.14,
+    "pattern_g": 0.2,
+    "pattern_r": 0.26,
+    "pattern_strength": 0.7,
+    "scale_relief": 0.35,
+    "scale_size_mm": 3.0
+  },
+  "id": "thylacosmilus",
+  "lab": {
+    "catalog": "creature_lab",
+    "lot": 3,
+    "note": "Experimental recipe; not part of the production catalogue.",
+    "status": "experimental"
+  },
+  "schema_version": 1,
+  "seed": 3208,
+  "template": "paleo_thylacosmilus_v1"
+}

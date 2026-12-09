@@ -1,0 +1,35 @@
+{
+  "anatomy": {
+    "length_m": 2.5
+  },
+  "appearance": {
+    "accent_b": 0.32,
+    "accent_g": 0.52,
+    "accent_r": 0.62,
+    "belly_b": 0.7,
+    "belly_g": 0.83,
+    "belly_r": 0.88,
+    "dorsal_b": 0.26,
+    "dorsal_g": 0.36,
+    "dorsal_r": 0.34,
+    "flank_b": 0.38,
+    "flank_g": 0.52,
+    "flank_r": 0.54,
+    "pattern_b": 0.15,
+    "pattern_g": 0.19,
+    "pattern_r": 0.18,
+    "pattern_strength": 0.7,
+    "scale_relief": 0.9,
+    "scale_size_mm": 10.0
+  },
+  "id": "unenlagia",
+  "lab": {
+    "catalog": "creature_lab",
+    "lot": 1,
+    "note": "Experimental recipe; not part of the production catalogue.",
+    "status": "experimental"
+  },
+  "schema_version": 1,
+  "seed": 1701,
+  "template": "paleo_unenlagia_v1"
+}

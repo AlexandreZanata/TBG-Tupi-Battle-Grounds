@@ -1,0 +1,35 @@
+{
+  "anatomy": {
+    "length_m": 1.8
+  },
+  "appearance": {
+    "accent_b": 0.36,
+    "accent_g": 0.5,
+    "accent_r": 0.62,
+    "belly_b": 0.58,
+    "belly_g": 0.7,
+    "belly_r": 0.78,
+    "dorsal_b": 0.26,
+    "dorsal_g": 0.33,
+    "dorsal_r": 0.4,
+    "flank_b": 0.36,
+    "flank_g": 0.46,
+    "flank_r": 0.54,
+    "pattern_b": 0.14,
+    "pattern_g": 0.18,
+    "pattern_r": 0.22,
+    "pattern_strength": 0.7,
+    "scale_relief": 0.35,
+    "scale_size_mm": 3.0
+  },
+  "id": "dinodontosaurus",
+  "lab": {
+    "catalog": "creature_lab",
+    "lot": 6,
+    "note": "Experimental recipe; not part of the production catalogue.",
+    "status": "experimental"
+  },
+  "schema_version": 1,
+  "seed": 5400,
+  "template": "paleo_dinodontosaurus_v1"
+}

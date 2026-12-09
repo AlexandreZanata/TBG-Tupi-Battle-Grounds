@@ -1,0 +1,35 @@
+{
+  "anatomy": {
+    "length_m": 2.3
+  },
+  "appearance": {
+    "accent_b": 0.17,
+    "accent_g": 0.23,
+    "accent_r": 0.3,
+    "belly_b": 0.66,
+    "belly_g": 0.79,
+    "belly_r": 0.86,
+    "dorsal_b": 0.27,
+    "dorsal_g": 0.4,
+    "dorsal_r": 0.5,
+    "flank_b": 0.37,
+    "flank_g": 0.53,
+    "flank_r": 0.64,
+    "pattern_b": 0.13,
+    "pattern_g": 0.17,
+    "pattern_r": 0.22,
+    "pattern_strength": 0.7,
+    "scale_relief": 0.35,
+    "scale_size_mm": 3.0
+  },
+  "id": "hippidion",
+  "lab": {
+    "catalog": "creature_lab",
+    "lot": 5,
+    "note": "Experimental recipe; not part of the production catalogue.",
+    "status": "experimental"
+  },
+  "schema_version": 1,
+  "seed": 4715,
+  "template": "paleo_hippidion_v1"
+}

@@ -1,0 +1,35 @@
+{
+  "anatomy": {
+    "length_m": 9.8
+  },
+  "appearance": {
+    "accent_b": 0.3,
+    "accent_g": 0.54,
+    "accent_r": 0.7,
+    "belly_b": 0.66,
+    "belly_g": 0.82,
+    "belly_r": 0.88,
+    "dorsal_b": 0.28,
+    "dorsal_g": 0.38,
+    "dorsal_r": 0.4,
+    "flank_b": 0.42,
+    "flank_g": 0.56,
+    "flank_r": 0.6,
+    "pattern_b": 0.16,
+    "pattern_g": 0.22,
+    "pattern_r": 0.24,
+    "pattern_strength": 0.7,
+    "scale_relief": 0.9,
+    "scale_size_mm": 10.0
+  },
+  "id": "amargasaurus",
+  "lab": {
+    "catalog": "creature_lab",
+    "lot": 2,
+    "note": "Experimental recipe; not part of the production catalogue.",
+    "status": "experimental"
+  },
+  "schema_version": 1,
+  "seed": 2660,
+  "template": "paleo_amargasaurus_v1"
+}

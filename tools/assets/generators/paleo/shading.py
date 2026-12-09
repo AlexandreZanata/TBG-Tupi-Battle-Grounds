@@ -168,6 +168,12 @@ def _mouth(n, y, z, nx, ny, landmarks):
     return gums, teeth
 
 
+def _lab(spec, layer, n, ctx, value):
+    """Creature Lab hide layer (`generators.creature_lab.hide`); no production spec carries a `hide`."""
+    hide = spec.get("hide")
+    return value if hide is None else hide.layer(layer, n, ctx, value)
+
+
 def skin_material(appearance, landmarks, spec, seed):
     """The baked hide graph for one species."""
     material = bpy.data.materials.new(f"{spec['label']} sculpt hide")
@@ -194,9 +200,14 @@ def skin_material(appearance, landmarks, spec, seed):
     base = n.mix(n.math("MULTIPLY", n.ramp(blotch.outputs["Fac"], 0.40, 0.75), 0.35), base,
                  _color(appearance, "dorsal"))
     base = n.mix(belly, base, _color(appearance, "belly"))
-    marks = n.math("MULTIPLY", _pattern(n, unit, spec["pattern"]),
+    ctx = {"appearance": appearance, "landmarks": landmarks, "spec": spec, "coords": coords, "unit": unit,
+           "xyz": (x, y, z), "normal": (nx, ny, nz), "cover": (feather, keratin, shell, scute),
+           "detail": (vane, plastron, claw), "length": length, "shift": shift, "base": base}
+    pattern = _lab(spec, "pattern", n, ctx, None)
+    marks = n.math("MULTIPLY", _pattern(n, unit, spec["pattern"]) if pattern is None else pattern,
                    n.math("MULTIPLY", appearance["pattern_strength"], n.ramp(nz, -0.35, 0.30)))
     base = n.mix(marks, base, _color(appearance, "pattern"))
+    ctx["base"] = base
 
     # Scales: cells sized in millimeters, darker grooves and a tonal jitter per scale.
     scale_mm = appearance["scale_size_mm"]
@@ -215,7 +226,7 @@ def skin_material(appearance, landmarks, spec, seed):
     for socket in value.inputs[:3]:
         n.link(jitter, socket)
     n.link(value.outputs[0], shade.inputs[7])
-    color = shade.outputs[2]
+    color = _lab(spec, "skin", n, ctx, shade.outputs[2])
 
     # Plumage: fine filaments along the body, barred vanes tipped with the accent color.
     filaments = _wave(n, _scaled(n, coords, 1.0), 1000.0 / (scale_mm * 1.6), 9.0, "Y", 4.0)
@@ -233,7 +244,7 @@ def skin_material(appearance, landmarks, spec, seed):
     carapace = n.mix(n.math("MULTIPLY", n.math("SUBTRACT", 1.0, seam), 0.7), base, _color(appearance, "belly"))
     carapace = n.mix(n.math("MULTIPLY_ADD", growth, 0.06, 0.06), carapace, _color(appearance, "pattern"))
     carapace = n.mix(plastron, carapace, _color(appearance, "belly"))
-    color = n.mix(shell, color, carapace)
+    color = n.mix(shell, color, _lab(spec, "shell", n, ctx, carapace))
 
     # Osteoderms and feature scales: pale, rugose bone under thin horn.
     rugose = _noise(n, _scaled(n, coords, 1.0), 1000.0 / (scale_mm * 0.8), 6.0)
@@ -255,8 +266,10 @@ def skin_material(appearance, landmarks, spec, seed):
         scars = n.math("MULTIPLY", n.ramp(scar_lines, 0.94, 0.99), scar_zone)
         color = n.mix(n.math("MULTIPLY", scars, 0.75), color, tuple(_linear(v) for v in (0.70, 0.58, 0.50)) + (1.0,))
 
+    color = _lab(spec, "overlay", n, ctx, color)
     eyes = _eyes(n, coords, landmarks, spec["pupil"] == "slit")
     gums, teeth = _mouth(n, y, z, nx, ny, landmarks)
+    ctx["eyes"] = eyes
     color = n.mix(n.math("MULTIPLY", eyes["socket"], 0.35), color, (0.035, 0.03, 0.025, 1.0))
     color = n.mix(gums, color, tuple(_linear(v) for v in (0.52, 0.24, 0.22)) + (1.0,))
     if spec["pupil"] == "slit":
@@ -268,12 +281,13 @@ def skin_material(appearance, landmarks, spec, seed):
     color = n.mix(eyes["glint"], color, (0.92, 0.90, 0.85, 1.0))
     n.link(color, shader.inputs["Base Color"])
 
-    skin_height = n.math("POWER", groove, 0.6)
+    skin_height = _lab(spec, "skin_height", n, ctx, n.math("POWER", groove, 0.6))
     feather_height = n.math("MULTIPLY", filaments, 0.6)
-    shell_height = n.math("ADD", seam, n.math("MULTIPLY", growth, 0.08))
+    shell_height = _lab(spec, "shell_height", n, ctx, n.math("ADD", seam, n.math("MULTIPLY", growth, 0.08)))
     height = n.mix(feather, skin_height, feather_height)
     height = n.mix(shell, height, shell_height)
     height = n.mix(n.math("MAXIMUM", scute, keratin), height, rugose.outputs["Fac"])
+    height = _lab(spec, "height", n, ctx, height)
     height = n.math("MULTIPLY", height, n.math("SUBTRACT", 1.0, eyes["eye"]))
     bump = n.new("ShaderNodeBump")
     bump.inputs["Strength"].default_value = appearance["scale_relief"] * 0.6
@@ -287,6 +301,6 @@ def skin_material(appearance, landmarks, spec, seed):
     rough = n.math("MULTIPLY_ADD", shell, -0.14, rough)
     rough = n.math("MULTIPLY_ADD", gums, -0.30, rough)
     rough = n.math("MULTIPLY_ADD", eyes["eye"], -0.80, rough, clamp=True)
-    n.link(rough, shader.inputs["Roughness"])
+    n.link(_lab(spec, "roughness", n, ctx, rough), shader.inputs["Roughness"])
     shader.inputs["Metallic"].default_value = 0.0
     return material

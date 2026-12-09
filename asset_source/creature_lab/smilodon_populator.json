@@ -1,0 +1,35 @@
+{
+  "anatomy": {
+    "length_m": 2.0
+  },
+  "appearance": {
+    "accent_b": 0.4,
+    "accent_g": 0.64,
+    "accent_r": 0.8,
+    "belly_b": 0.68,
+    "belly_g": 0.82,
+    "belly_r": 0.9,
+    "dorsal_b": 0.26,
+    "dorsal_g": 0.4,
+    "dorsal_r": 0.52,
+    "flank_b": 0.36,
+    "flank_g": 0.54,
+    "flank_r": 0.68,
+    "pattern_b": 0.14,
+    "pattern_g": 0.22,
+    "pattern_r": 0.3,
+    "pattern_strength": 0.7,
+    "scale_relief": 0.35,
+    "scale_size_mm": 3.0
+  },
+  "id": "smilodon_populator",
+  "lab": {
+    "catalog": "creature_lab",
+    "lot": 3,
+    "note": "Experimental recipe; not part of the production catalogue.",
+    "status": "experimental"
+  },
+  "schema_version": 1,
+  "seed": 3071,
+  "template": "paleo_smilodon_populator_v1"
+}

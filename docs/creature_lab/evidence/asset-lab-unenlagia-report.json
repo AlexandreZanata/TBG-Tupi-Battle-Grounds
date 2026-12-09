@@ -1,0 +1,74 @@
+{
+  "animation": {
+    "current": "walk",
+    "states": [
+      "alert",
+      "attack",
+      "attack_low",
+      "death",
+      "feed",
+      "hit",
+      "idle",
+      "look_around",
+      "rest",
+      "run",
+      "walk"
+    ]
+  },
+  "asset_id": "unenlagia",
+  "nodes": {
+    "asset_root": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  "observed": {
+    "cached_models": 1,
+    "entities": 35,
+    "fps": 72.98136280772222,
+    "frame_ms": 13.873142697313796,
+    "frame_ms_p50": 15.07270622253418,
+    "frame_ms_p95": 20.451160430908203,
+    "frame_ms_p99": 32.28602600097656,
+    "frame_samples": 234,
+    "frame_window": {
+      "frame_ms_max": 334.8999938964844,
+      "frame_ms_p50": 15.069999694824219,
+      "frame_ms_p95": 20.450000762939453,
+      "frame_ms_p99": 32.290000915527344,
+      "frames": 234,
+      "frames_over_16_7_ms": 51,
+      "frames_over_33_3_ms": 1,
+      "frames_over_50_ms": 1,
+      "mean_fps": 58.34000015258789,
+      "one_percent_low_fps": 5.440000057220459,
+      "seconds": 4.010000228881836
+    },
+    "instances": 1,
+    "joints": 28,
+    "materials": 1,
+    "mesh_primitives": 1,
+    "selection_ready_ms": 514.679215,
+    "static_wireframe": false,
+    "triangles": 6974,
+    "vertices": 4852
+  },
+  "pose": {
+    "facing": 0,
+    "position_cm": [
+      0,
+      0
+    ]
+  },
+  "registry": {
+    "lod": 0,
+    "revision": 1,
+    "triangles_estimate": 6974
+  },
+  "sockets": {
+    "missing": [],
+    "resolved": []
+  },
+  "state": "Ready"
+}

@@ -1,0 +1,35 @@
+{
+  "anatomy": {
+    "length_m": 2.6
+  },
+  "appearance": {
+    "accent_b": 0.36,
+    "accent_g": 0.5,
+    "accent_r": 0.62,
+    "belly_b": 0.28,
+    "belly_g": 0.39,
+    "belly_r": 0.5,
+    "dorsal_b": 0.12,
+    "dorsal_g": 0.17,
+    "dorsal_r": 0.24,
+    "flank_b": 0.17,
+    "flank_g": 0.25,
+    "flank_r": 0.34,
+    "pattern_b": 0.08,
+    "pattern_g": 0.1,
+    "pattern_r": 0.14,
+    "pattern_strength": 0.7,
+    "scale_relief": 0.35,
+    "scale_size_mm": 3.0
+  },
+  "id": "arctotherium",
+  "lab": {
+    "catalog": "creature_lab",
+    "lot": 5,
+    "note": "Experimental recipe; not part of the production catalogue.",
+    "status": "experimental"
+  },
+  "schema_version": 1,
+  "seed": 4578,
+  "template": "paleo_arctotherium_v1"
+}

@@ -1,0 +1,35 @@
+{
+  "anatomy": {
+    "length_m": 9.5
+  },
+  "appearance": {
+    "accent_b": 0.4,
+    "accent_g": 0.52,
+    "accent_r": 0.58,
+    "belly_b": 0.7,
+    "belly_g": 0.8,
+    "belly_r": 0.84,
+    "dorsal_b": 0.24,
+    "dorsal_g": 0.29,
+    "dorsal_r": 0.3,
+    "flank_b": 0.4,
+    "flank_g": 0.48,
+    "flank_r": 0.5,
+    "pattern_b": 0.12,
+    "pattern_g": 0.14,
+    "pattern_r": 0.15,
+    "pattern_strength": 0.7,
+    "scale_relief": 0.9,
+    "scale_size_mm": 10.0
+  },
+  "id": "maip",
+  "lab": {
+    "catalog": "creature_lab",
+    "lot": 2,
+    "note": "Experimental recipe; not part of the production catalogue.",
+    "status": "experimental"
+  },
+  "schema_version": 1,
+  "seed": 2523,
+  "template": "paleo_maip_v1"
+}

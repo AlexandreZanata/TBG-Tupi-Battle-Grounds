@@ -1,0 +1,35 @@
+{
+  "anatomy": {
+    "length_m": 3.1
+  },
+  "appearance": {
+    "accent_b": 0.26,
+    "accent_g": 0.44,
+    "accent_r": 0.7,
+    "belly_b": 0.6,
+    "belly_g": 0.74,
+    "belly_r": 0.82,
+    "dorsal_b": 0.2,
+    "dorsal_g": 0.28,
+    "dorsal_r": 0.38,
+    "flank_b": 0.3,
+    "flank_g": 0.43,
+    "flank_r": 0.56,
+    "pattern_b": 0.09,
+    "pattern_g": 0.12,
+    "pattern_r": 0.17,
+    "pattern_strength": 0.7,
+    "scale_relief": 0.35,
+    "scale_size_mm": 3.0
+  },
+  "id": "pampaphoneus",
+  "lab": {
+    "catalog": "creature_lab",
+    "lot": 6,
+    "note": "Experimental recipe; not part of the production catalogue.",
+    "status": "experimental"
+  },
+  "schema_version": 1,
+  "seed": 5674,
+  "template": "paleo_pampaphoneus_v1"
+}

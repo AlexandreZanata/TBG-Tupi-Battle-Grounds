@@ -1,0 +1,35 @@
+{
+  "anatomy": {
+    "length_m": 0.8
+  },
+  "appearance": {
+    "accent_b": 0.38,
+    "accent_g": 0.6,
+    "accent_r": 0.76,
+    "belly_b": 0.72,
+    "belly_g": 0.84,
+    "belly_r": 0.9,
+    "dorsal_b": 0.32,
+    "dorsal_g": 0.44,
+    "dorsal_r": 0.54,
+    "flank_b": 0.46,
+    "flank_g": 0.6,
+    "flank_r": 0.7,
+    "pattern_b": 0.2,
+    "pattern_g": 0.26,
+    "pattern_r": 0.32,
+    "pattern_strength": 0.7,
+    "scale_relief": 0.35,
+    "scale_size_mm": 3.0
+  },
+  "id": "protypotherium",
+  "lab": {
+    "catalog": "creature_lab",
+    "lot": 4,
+    "note": "Experimental recipe; not part of the production catalogue.",
+    "status": "experimental"
+  },
+  "schema_version": 1,
+  "seed": 4167,
+  "template": "paleo_protypotherium_v1"
+}

@@ -1,0 +1,35 @@
+{
+  "anatomy": {
+    "length_m": 3.3
+  },
+  "appearance": {
+    "accent_b": 0.29,
+    "accent_g": 0.52,
+    "accent_r": 0.68,
+    "belly_b": 0.62,
+    "belly_g": 0.79,
+    "belly_r": 0.85,
+    "dorsal_b": 0.24,
+    "dorsal_g": 0.37,
+    "dorsal_r": 0.34,
+    "flank_b": 0.35,
+    "flank_g": 0.51,
+    "flank_r": 0.52,
+    "pattern_b": 0.13,
+    "pattern_g": 0.21,
+    "pattern_r": 0.19,
+    "pattern_strength": 0.7,
+    "scale_relief": 0.9,
+    "scale_size_mm": 10.0
+  },
+  "id": "chilesaurus",
+  "lab": {
+    "catalog": "creature_lab",
+    "lot": 1,
+    "note": "Experimental recipe; not part of the production catalogue.",
+    "status": "experimental"
+  },
+  "schema_version": 1,
+  "seed": 2112,
+  "template": "paleo_chilesaurus_v1"
+}

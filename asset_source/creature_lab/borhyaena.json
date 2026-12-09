@@ -1,0 +1,35 @@
+{
+  "anatomy": {
+    "length_m": 1.65
+  },
+  "appearance": {
+    "accent_b": 0.28,
+    "accent_g": 0.52,
+    "accent_r": 0.72,
+    "belly_b": 0.6,
+    "belly_g": 0.77,
+    "belly_r": 0.85,
+    "dorsal_b": 0.22,
+    "dorsal_g": 0.32,
+    "dorsal_r": 0.4,
+    "flank_b": 0.32,
+    "flank_g": 0.47,
+    "flank_r": 0.58,
+    "pattern_b": 0.12,
+    "pattern_g": 0.16,
+    "pattern_r": 0.2,
+    "pattern_strength": 0.7,
+    "scale_relief": 0.35,
+    "scale_size_mm": 3.0
+  },
+  "id": "borhyaena",
+  "lab": {
+    "catalog": "creature_lab",
+    "lot": 4,
+    "note": "Experimental recipe; not part of the production catalogue.",
+    "status": "experimental"
+  },
+  "schema_version": 1,
+  "seed": 4304,
+  "template": "paleo_borhyaena_v1"
+}

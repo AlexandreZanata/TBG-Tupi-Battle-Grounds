@@ -18,6 +18,7 @@ usage: tbg-world-client --asset-lab [options]
 
   --asset-root DIR         directory holding registry.json (default: ./assets)
   --asset ID               asset selected at start
+  --creature-lab           Creature Lab: experimental species from creature_lab/registry.json
   --animation STATE        animation state selected at start
   --instances N            1, 10, 25, 50, 100, 200, 300 or 500
   --profile-grip           measure the gameplay solver on each attached weapon
@@ -81,6 +82,7 @@ fn parse(mut args: impl Iterator<Item = String>) -> Result<Launch, String> {
             "--sockets" => options.show_sockets = true,
             "--wireframe" => options.show_wireframe = true,
             "--no-panel" => options.hide_panel = true,
+            "--creature-lab" => options.creature_lab = true,
             "--spacing" => options.spacing_m = number(&value()?, "--spacing")?,
             "--camera-distance" => {
                 options.camera_distance = number(&value()?, "--camera-distance")?
@@ -222,6 +224,18 @@ fn run_asset_lab(args: impl Iterator<Item = String>) -> ExitCode {
             eprintln!("{message}");
             return ExitCode::from(3);
         }
+    };
+    // Creature Lab: the same Asset Lab over the isolated experimental root,
+    // whose registry mirrors the production schema but lists only lab species.
+    let root = if launch.options.creature_lab {
+        let lab_root = root.join("creature_lab");
+        if !lab_root.join(REGISTRY_PATH).is_file() {
+            eprintln!("no Creature Lab registry at {}", lab_root.display());
+            return ExitCode::from(3);
+        }
+        lab_root
+    } else {
+        root
     };
     App::new()
         .add_plugins(

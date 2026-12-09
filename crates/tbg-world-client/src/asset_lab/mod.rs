@@ -45,6 +45,9 @@ pub struct LabOptions {
     pub capture_after_seconds: f32,
     /// Hide the text panel so a capture shows the whole model.
     pub hide_panel: bool,
+    /// Creature Lab (Expansion 01): point the lab at the isolated experimental
+    /// registry under `creature_lab/` instead of the production catalogue.
+    pub creature_lab: bool,
     pub camera_distance: f32,
     /// Grid spacing between instances: small for a concentrated crowd,
     /// large for a distributed one (SR09).
@@ -99,6 +102,7 @@ impl Default for LabOptions {
             report: None,
             capture_after_seconds: 1.5,
             hide_panel: false,
+            creature_lab: false,
             camera_distance: 5.5,
             spacing_m: 2.5,
             camera_target: None,

@@ -1,0 +1,35 @@
+{
+  "anatomy": {
+    "length_m": 12.4
+  },
+  "appearance": {
+    "accent_b": 0.2,
+    "accent_g": 0.4,
+    "accent_r": 0.74,
+    "belly_b": 0.58,
+    "belly_g": 0.76,
+    "belly_r": 0.84,
+    "dorsal_b": 0.18,
+    "dorsal_g": 0.27,
+    "dorsal_r": 0.34,
+    "flank_b": 0.28,
+    "flank_g": 0.42,
+    "flank_r": 0.52,
+    "pattern_b": 0.08,
+    "pattern_g": 0.11,
+    "pattern_r": 0.15,
+    "pattern_strength": 0.7,
+    "scale_relief": 0.9,
+    "scale_size_mm": 10.0
+  },
+  "id": "giganotosaurus",
+  "lab": {
+    "catalog": "creature_lab",
+    "lot": 5,
+    "note": "Experimental recipe; not part of the production catalogue.",
+    "status": "experimental"
+  },
+  "schema_version": 1,
+  "seed": 4989,
+  "template": "paleo_giganotosaurus_v1"
+}
