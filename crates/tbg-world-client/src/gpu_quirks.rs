@@ -6,8 +6,9 @@
 //! indirectly when the adapter supports GPU culling, and it quits on a lost device, so on those
 //! laptops the game froze and then closed. On Linux a 0.9.4.2 player report on an Iris Xe (Tiger
 //! Lake, Mesa) hangs about nine seconds after entering the world at every graphics profile
-//! (i915 error code `12:1:85dffdfb`), and this workstation's Intel iGPU recorded the same i915
-//! context resets in December 2026.
+//! (i915 error code `12:1:85dffdfb`). That class of hang reproduces on this project's Intel iGPU
+//! from the terrain fragment alone, with or without this path (`game/terrain.rs` handles it).
+//! This path covers the indirect-draw fault and keeps GPU light clustering off the same drivers.
 //!
 //! On an Intel integrated GPU, every camera therefore draws its mesh batches directly (mesh data
 //! is still built on the GPU and culling stays on the CPU) and lights are clustered by the CPU,
