@@ -212,9 +212,12 @@ seção "Final integration 27bb8228".
 - **Capital:** no Low, a atualização da CPU subiu de 2,45–2,53 ms para 2,79–2,87 ms (+0,3 ms) e
   a mediana do quadro +0,6 a 0,8 ms, com 50 a 90 entidades a mais. A vegetação da capital quase
   não mudou.
-  - A causa não foi isolada. O log de sessão do #198 escreve só 66 linhas por sessão, e a
-    plateia e o painel da arena não fazem nada fora da arena.
-  - Fica como investigação de desempenho separada, que precisa de uma janela quieta.
+  - **Revisto em 2026-12-09: não é regressão.** Cada mundo de teste sorteia o próprio clima e a
+    própria hora. Nesta comparação, o mundo da 0.9.5 rodava cerca de 2,7 horas de jogo atrás e,
+    na capital, nublado com neblina, enquanto o da 0.9.4.2 estava de céu limpo. Com o mesmo clima
+    nos dois lados, 4 pares em janela quieta deram +0,02 ms na atualização da CPU (desvio de
+    0,09 ms), e a medição por sistema não mostrou nenhum sistema mais lento. A mediana do quadro
+    ficou em +0,18 ms, dentro do ruído, mas quatro pares não bastam para fechar o lado da GPU.
   - No Ultra a capital ficou ilegível por causa do ruído.
 - **Multidão:** a capital com 25 robôs fica igual nas duas versões, dentro do ruído (mediana de
   7,6 a 8,9 ms).
@@ -224,6 +227,13 @@ seção "Final integration 27bb8228".
 
 Conclusão: ainda há uma regressão pequena no Ultra (+0,2 ms no p95 dos desertos). Ela fica
 dentro da meta, mas não é "sem regressão".
+
+**Ressalva (2026-12-09).** Todas as comparações acima tiveram o mesmo problema da capital: em
+sete dos nove casos, o mundo da 0.9.5 tinha o tempo mais pesado, e em quatro casos do Ultra
+chovia só desse lado. Os números de desertos, da Cidade dos Bandidos e da arena precisam ser
+medidos de novo com o clima igualado (`match-climate.sh`) antes de serem lidos como custo da
+0.9.5. Detalhes na seção "Capital Low main-world update" de
+[`SEAMLESS-ENVIRONMENT-2026-12-08.md`](../perf/evidence/SEAMLESS-ENVIRONMENT-2026-12-08.md).
 
 ## Capturas
 
