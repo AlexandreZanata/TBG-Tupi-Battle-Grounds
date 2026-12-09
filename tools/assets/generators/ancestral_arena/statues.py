@@ -18,6 +18,24 @@ def _sides(lod, near=10):
     return {0: near, 1: max(6, near - 3)}.get(lod, 5)
 
 
+def _spline(points, radii, lod):
+    """Catmull-Rom resampling of a body path so bends and tapers stay below the crease angle."""
+    steps = {0: 4, 1: 2}.get(lod, 1)
+    if steps == 1:
+        return points, radii
+    n = len(points)
+    out_p, out_r = [], []
+    for i in range(n - 1):
+        p0, p1, p2, p3 = points[max(0, i - 1)], points[i], points[i + 1], points[min(n - 1, i + 2)]
+        for k in range(steps):
+            t = k / steps
+            t2, t3 = t * t, t * t * t
+            out_p.append(tuple(0.5 * (2 * b + (-a + c) * t + (2 * a - 5 * b + 4 * c - d) * t2 + (-a + 3 * b - 3 * c + d) * t3)
+                               for a, b, c, d in zip(p0, p1, p2, p3)))
+            out_r.append(radii[i] + (radii[i + 1] - radii[i]) * (3 * t2 - 2 * t3))
+    return out_p + [points[-1]], out_r + [radii[-1]]
+
+
 def _limb(m, points, radii, lod):
     m.tube(points, radii, STONE, _sides(lod, 10))
 
@@ -70,7 +88,7 @@ def statue_rex(lod):
     radii = [0.08, 0.38, 0.75, 1.0, 1.05, 0.78, 0.6]
     if lod >= 2:
         body, radii = body[1:], radii[1:]
-    m.tube(body, radii, STONE, s, squash=1.25)
+    m.tube(*_spline(body, radii, lod), STONE, s, squash=1.25)
     # Tail rest: carved stump carrying the tail like the sculptors' own support.
     m.box((-3.0, top + 1.2, 0.2), (0.7, 2.4, 0.7), "basalt", taper=0.7)
     for side in (-1, 1):
@@ -97,7 +115,7 @@ def statue_titan(lod):
     radii = [0.08, 0.25, 0.55, 1.05, 1.6, 1.65, 1.2, 0.8, 0.62, 0.5, 0.43, 0.38]
     if lod >= 2:
         body, radii = body[1:], radii[1:]
-    m.tube(body, radii, STONE, s, squash=1.15)
+    m.tube(*_spline(body, radii, lod), STONE, s, squash=1.15)
     for x in (-1.3, 1.3):
         for side in (-1, 1):
             z = side * 0.85
@@ -114,7 +132,7 @@ def statue_horned(lod):
     body = [(-3.7, top + 1.3, 0.3), (-2.5, top + 1.75, 0.1), (-0.9, top + 2.2, 0.0), (0.7, top + 2.15, 0.0),
             (1.7, top + 1.85, 0.0)]
     radii = [0.1, 0.5, 1.2, 1.25, 0.95]
-    m.tube(body, radii, STONE, s, squash=1.05)
+    m.tube(*_spline(body, radii, lod), STONE, s, squash=1.05)
     for x in (-1.2, 1.0):
         for side in (-1, 1):
             z = side * 0.8
