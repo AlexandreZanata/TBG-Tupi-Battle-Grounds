@@ -258,7 +258,9 @@ Reading:
   median on Low although its dressing is unchanged (+55 mesh entities): its main-world update
   p50 rises from 2.53 to 2.79 ms and it gains 85 entities and six unique materials, which points
   at other work merged since 0.9.4.2 (ambient fauna, arena, kits) rather than this stream. It
-  needs a quiet confirmation before it is called a regression.
+  needs a quiet confirmation before it is called a regression. The follow-up below found none:
+  the two worlds of this block ran under different climates, and with the climate matched the
+  capital's update is level with 0.9.4.2.
 - **Crowds:** capital with 25 bots is equal on both builds within the noise (median 7.6–8.9 ms).
   The arena with its 24 spectators and 25 bots, after only, runs at 6.2–7.3 ms median and
   7.7–9.9 ms p95 under load 5.9–7.7, with 6,293 mesh entities: about at the 8.33 ms p95 target
@@ -266,6 +268,101 @@ Reading:
 
 Runs, logs and rig (`qa/perf2.sh`, `qa/final2.sh`, `qa/table2.py`) are kept in the work
 directory under `perf/final2`.
+
+## Capital Low main-world update: no regression once the climates match (2026-12-09)
+
+The final integration block above read the capital on Low as +0.6–0.8 ms frame median and
++0.3 ms main-world update (`main_world_update` p50 2.53 / 2.45 → 2.79 / 2.87 ms) although its
+dressing barely changed. A follow-up looked for the system that grew. None did: the two sides
+ran under different weather and hours of the day, and with the climate matched the capital is
+level with 0.9.4.2.
+
+**The two worlds did not share a climate.** Each loopback world draws its own private climate
+seed and clock epoch when it migrates (`tbg_origins.world_climate`). `TBG_CLIMATE_PREVIEW=1`
+pins the sky the client draws, not the server's climate, which still reaches the client (the
+city lights read its hour, fog, rain and wind in `game/lighting/`). The camera traces of that
+block (`view.ndjson` records the climate per frame) put the after world about 2.7 virtual hours
+behind the before world in every case. In seven of the nine before/after cases the after world
+also had the heavier weather (overcast and fog, and in four of them rain); in Bandit City Low
+the before world had it, and the frozen desert was alike on both sides. The arena, measured
+after only, ran in full rain.
+
+| Case | Detail | Before: hour, cloud / fog / rain ‰ | After: hour, cloud / fog / rain ‰ |
+|---|---|---|---|
+| capital | Low | 22.6–23.1 h, 70 / 0 / 0 | 19.9–20.1 h, 1000 / 300 / 0 |
+| bandit-city | Low | 22.0–22.5 h, 950–970 / 240–260 / 0 | 19.3–19.5 h, 850–870 / 150–170 / 0 |
+| capital | Ultra | 15.4–16.0 h, 120–170 / 0 / 0 | 12.7–12.9 h, 1000 / 330 / 440–520 |
+| capital, crowd 25 | Ultra | 23.3–0.1 h, 70 / 0 / 0 | 20.7–21.0 h, 1000 / 290–300 / 0 |
+| bandit-city | Ultra | 14.3–14.8 h, 70 / 0 / 0 | 11.6–11.8 h, 1000 / 330 / 1000 |
+| scorched-lands | Ultra | 13.5–13.9 h, 70 / 0 / 0 | 10.7–10.9 h, 1000 / 330 / 1000 |
+| outer-forest | Ultra | 21.4–21.9 h, 110 / 0 / 0 | 18.7–18.9 h, 1000 / 330 / 1000 |
+| sand-desert | Ultra | 20.2–20.7 h, 70 / 0 / 0 | 17.5–17.6 h, 970–980 / 270–280 / 0 |
+| frozen-desert | Ultra | 20.8–21.3 h, 70–170 / 0 / 0 | 18.1–18.2 h, 90–160 / 0 / 0 |
+
+Every before/after difference of that block therefore mixes the code change with the hour and
+the weather, the Ultra rows with rain on one side above all.
+
+**Method of the follow-up.** Release clients `bin/before` (`4384108b`, 0.9.4.2) and
+`bin/final2` (`27bb8228`). After `27bb8228`, `26d9f8e6` changed documents only, and main
+`8701378c` adds the terrain shader's tint define (GPU-side; the capital's untinted ground
+compiles the tint block out) and the GPU-safe mode of Intel integrated GPUs: neither adds
+main-world work on this machine. Each client ran against its own loopback world as before (wire
+1.33 and 1.34), the explorer at the capital spawn, 25 s `--profile-walk` on Low, private GPU
+display, GPU lock per run. The after world was given the before world's climate seed and clock
+epochs (one SQL update of `tbg_origins.world_climate` through the rig's `next.sql`), so both
+sides show the same hour and weather; each run's climate was checked in its camera trace. Pairs
+alternate before–after and after–before, and each pair starts only in a quiet window
+(one-minute load under 3, no compiler, Blender or linker running; the client itself then
+raises the load).
+
+**Release, matched climate, quiet windows** (4 pairs at night, 12:31–12:39 on 2026-12-09,
+loads 2.79–2.98 at each pair's start; two more pairs waited from 12:39 to 13:52 without a quiet
+window and were dropped):
+
+| Pair | Order | Hour | Cloud ‰ | Update p50 before → after | Δ | Frame p50 before → after | Δ |
+|---|---|---|---:|---|---:|---|---:|
+| 1 | before, after | 20.3–20.5 | 70 | 2.42 → 2.32 | −0.10 | 5.35 → 5.03 | −0.32 |
+| 2 | after, before | 21.0–21.2 | 70 | 1.97 → 2.03 | +0.06 | 4.24 → 4.39 | +0.15 |
+| 3 | before, after | 21.3–21.5 | 70 | 2.48 → 2.49 | +0.01 | 4.97 → 5.55 | +0.58 |
+| 4 | after, before | 21.9–22.1 | 70 | 2.64 → 2.75 | +0.11 | 5.80 → 6.11 | +0.31 |
+
+Main-world update p50: +0.02 ms mean (standard deviation 0.09 ms over the pairs), against
++0.3 ms in the final integration block. Frame p50: +0.18 ms mean (standard deviation 0.38 ms),
+within noise but not resolved by four pairs. The after side carries 46 more entities
+(10,025 against 9,979), 54 more mesh entities (7,615 against 7,561) and three more unique
+mesh materials (122 against 119), all of it what stage 2 adds to the capital.
+
+**Under load, for reference.** Twelve release runs with the climates not yet matched (after
+clear, before overcast with 30 % fog, the final integration block's weather swapped, load
+4.3–7.3): update p50 before 2.51 ms, after 2.47 ms (pairs −0.26 to +0.15). Twelve with the
+climate matched but load 5.1–11.2: 3.06 and 2.97 ms, a pair spread of −0.99 to +0.54 ms that
+says nothing either way.
+
+**Per system.** Both sides built with `--features system-trace` from one worktree and target
+dir, 8 interleaved runs, climate not yet matched, load 5.8–8.5 (trace builds compare only with
+each other): `schedule:Main` 4.589 ms before and 4.558 ms after, `Update` 1.014 / 1.016,
+`PostUpdate` 2.721 / 2.745, `PreUpdate` 0.446 / 0.402 ms. No game or engine system grew by more
+than 0.03 ms a frame. The systems that gained per-frame work in stage 2 cost the same on both
+sides: the relief lookups in `scene::avatars::update` (0.010 / 0.009 ms), `nameplates::update`
+(0.004 / 0.004), `scene::markers::highlight` (0.002 / 0.002) and the chase camera's ground
+clearance in `camera_mode::view::place` (0.013 / 0.014), the ambient life step (0.007 / 0.007)
+and the sky dome's material extraction, which now follows the eye (0.003 / 0.003 ms).
+
+**Reading.** The capital's main-world update on Low is within noise of 0.9.4.2, so there is
+nothing to fix under F2 or F3: no system of stage 2 runs idle work in the capital. The +0.3 ms
+of the final integration block was a property of that measurement, not of the code: its two
+worlds differed in hour and weather, and it ran at loads of 6.5–7.5, where pairs of this
+follow-up under identical climates spread from −0.99 to +0.54 ms. Which of the two moved it
+was not separated (a same-build, two-climate block was set up but found no quiet window). The
+block's other before/after rows carry the same mismatch and should be measured again with
+matched climates before any of them is read as a cost; the capital's frame median needs more
+quiet pairs before a render-side cost of stage 2 can be stated.
+
+**Rig.** `match-climate.sh FROM_STAGE TO_STAGE` copies one staged world's climate to another
+(work directory `/data/tbg-origins-capital-perf-work`, with `run.sh`, `quiet-pairs.sh` and the
+summaries `tools/pairs.py`, `tools/climate.py` and `tools/tracediff.py`; runs under `runs/`).
+A before/after block runs it once after both worlds are up and checks the climate column of
+`tools/pairs.py` for every run.
 
 ## Limits
 
