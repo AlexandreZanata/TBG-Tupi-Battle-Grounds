@@ -32,8 +32,8 @@ struct Community {
 
 const OASIS: Community = Community {
     plants: &[
-        (Kind::DryTussock, 0.80, (0.8, 1.3)),
-        (Kind::Ephedra, 0.10, (0.7, 1.2)),
+        (Kind::DryTussock, 0.85, (0.8, 1.3)),
+        (Kind::Ephedra, 0.05, (0.8, 1.3)),
         (Kind::ClubMoss, 0.10, (0.8, 1.2)),
     ],
     density: 0.16,
@@ -42,18 +42,18 @@ const OASIS: Community = Community {
 };
 const TUNDRA: Community = Community {
     plants: &[
-        (Kind::FrostTussock, 0.76, (0.8, 1.3)),
-        (Kind::Frostheath, 0.14, (0.8, 1.4)),
+        (Kind::FrostTussock, 0.83, (0.85, 1.4)),
+        (Kind::Frostheath, 0.07, (0.9, 1.5)),
         (Kind::ClubMoss, 0.10, (0.8, 1.2)),
     ],
-    density: 0.2,
+    density: 0.17,
     drift: 0.55,
     sheltered: &[Kind::SnowConifer],
 };
 const ASHLAND: Community = Community {
     plants: &[
-        (Kind::AshTussock, 0.76, (0.8, 1.3)),
-        (Kind::Horsetail, 0.14, (0.8, 1.2)),
+        (Kind::AshTussock, 0.83, (0.8, 1.3)),
+        (Kind::Horsetail, 0.07, (0.9, 1.3)),
         (Kind::ClubMoss, 0.10, (0.8, 1.1)),
     ],
     density: 0.14,
@@ -62,11 +62,11 @@ const ASHLAND: Community = Community {
 };
 const BADLAND: Community = Community {
     plants: &[
-        (Kind::DryTussock, 0.56, (0.8, 1.3)),
-        (Kind::AshTussock, 0.34, (0.8, 1.2)),
-        (Kind::Ephedra, 0.10, (0.7, 1.2)),
+        (Kind::DryTussock, 0.60, (0.85, 1.35)),
+        (Kind::AshTussock, 0.35, (0.85, 1.25)),
+        (Kind::Ephedra, 0.05, (0.8, 1.3)),
     ],
-    density: 0.15,
+    density: 0.13,
     drift: 0.57,
     sheltered: &[Kind::Thornbush, Kind::Snag],
 };
