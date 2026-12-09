@@ -1,6 +1,6 @@
 # TBG Origins
 
-**[Play TBG Origins](https://tupibg.com/) · [Download for Linux or Windows](https://github.com/AlexandreZanata/TBG-Tupi-Battle-Grounds/releases/latest) · [Release notes](docs/releases/origins-v0.9.4.2.md)**
+**[Play TBG Origins](https://tupibg.com/) · [Download for Linux or Windows](https://github.com/AlexandreZanata/TBG-Tupi-Battle-Grounds/releases/latest) · [Release notes](docs/releases/origins-v0.9.5.md)**
 
 A prehistoric frontier MMORPG. Ride out from Explorer City into living forests, raise dinosaurs with genes of their own, craft your gear and make your name on a frontier where every choice leaves a mark.
 
@@ -29,7 +29,7 @@ The Bevy client connects to the authoritative Rust server at `wss://api.tupibg.c
 
 ## Project guides
 
-- [Release notes 0.9.4.2](docs/releases/origins-v0.9.4.2.md) and [earlier releases](docs/releases/)
+- [Release notes 0.9.5](docs/releases/origins-v0.9.5.md) and [earlier releases](docs/releases/)
 - [Life and death](docs/gameplay/LIFE-AND-DEATH.md), [criminality and justice](docs/gameplay/CRIMINALITY-AND-JUSTICE.md) and [genetics and mount identity](docs/gameplay/GENETICS-AND-MOUNT-IDENTITY.md)
 - [Equipment and crafting](docs/economy/EQUIPMENT.md), [Tupi Coins](docs/economy/TUPI-COINS.md) and [the city services](docs/city/CURRENT-STATUS.md)
 - [Environment overhaul evidence](docs/evidence/ORIGINS-ENVIRONMENT-OVERHAUL.md) and [visual contract](docs/ui/DESKTOP-UI-CONTRACT.md)
