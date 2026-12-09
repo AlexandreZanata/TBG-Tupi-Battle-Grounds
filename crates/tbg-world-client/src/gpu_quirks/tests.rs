@@ -1,6 +1,8 @@
-//! The driver workaround list and the camera marker it leads to (C022-I01).
+//! The driver workaround list, the camera marker and the clustering fallback it leads to
+//! (C022-I01).
 
 use super::*;
+use bevy::light::cluster::GlobalClusterGpuSettings;
 
 const NVIDIA: u32 = 0x10de;
 const AMD: u32 = 0x1002;
@@ -10,28 +12,25 @@ fn adapter(vendor: u32, integrated: bool) -> Adapter {
 }
 
 #[test]
-fn c022_i01_intel_integrated_graphics_on_windows_draw_directly() {
+fn c022_i01_intel_integrated_graphics_use_the_safe_path() {
     assert_eq!(
-        indirect_draws(adapter(INTEL, true), true, None),
-        IndirectDraws::Off(Reason::IntelIntegratedOnWindows)
+        gpu_safe_mode(adapter(INTEL, true), None),
+        GpuSafeMode::Safe(Reason::IntelIntegrated)
     );
 }
 
 #[test]
-fn c022_i01_other_adapters_and_linux_keep_indirect_draws() {
-    let kept = [
-        // The Linux driver (Mesa) is a different implementation: measured there with them on.
-        (adapter(INTEL, true), false),
-        // Intel Arc cards are not in the article.
-        (adapter(INTEL, false), true),
-        (adapter(AMD, true), true),
-        (adapter(NVIDIA, false), true),
-    ];
-    for (adapter, windows) in kept {
+fn c022_i01_other_adapters_keep_the_fast_path() {
+    for adapter in [
+        // Intel Arc cards are discrete and not in the article.
+        adapter(INTEL, false),
+        adapter(AMD, true),
+        adapter(NVIDIA, false),
+    ] {
         assert_eq!(
-            indirect_draws(adapter, windows, None),
-            IndirectDraws::Kept,
-            "{adapter:?} windows={windows}"
+            gpu_safe_mode(adapter, None),
+            GpuSafeMode::Kept,
+            "{adapter:?}"
         );
     }
 }
@@ -39,24 +38,55 @@ fn c022_i01_other_adapters_and_linux_keep_indirect_draws() {
 #[test]
 fn c022_i01_the_override_decides_first_and_unknown_values_are_ignored() {
     assert_eq!(
-        indirect_draws(adapter(NVIDIA, false), false, Some(" OFF ")),
-        IndirectDraws::Off(Reason::Requested)
+        gpu_safe_mode(adapter(NVIDIA, false), Some(" ON ")),
+        GpuSafeMode::Safe(Reason::Requested)
     );
     assert_eq!(
-        indirect_draws(adapter(INTEL, true), true, Some("on")),
-        IndirectDraws::Kept
+        gpu_safe_mode(adapter(INTEL, true), Some("off")),
+        GpuSafeMode::Kept
     );
     assert_eq!(
-        indirect_draws(adapter(INTEL, true), true, Some("maybe")),
-        IndirectDraws::Off(Reason::IntelIntegratedOnWindows)
+        gpu_safe_mode(adapter(INTEL, true), Some("maybe")),
+        GpuSafeMode::Safe(Reason::IntelIntegrated)
     );
     assert_eq!(
-        indirect_draws(adapter(NVIDIA, false), false, Some("")),
-        IndirectDraws::Kept
+        gpu_safe_mode(adapter(NVIDIA, false), Some("")),
+        GpuSafeMode::Kept
     );
 }
 
-fn app(choice: Option<IndirectDraws>) -> App {
+fn cluster_settings(gpu_clustering: Option<GlobalClusterGpuSettings>) -> GlobalClusterSettings {
+    GlobalClusterSettings {
+        supports_storage_buffers: true,
+        clustered_decals_are_usable: true,
+        gpu_clustering,
+        max_uniform_buffer_clusterable_objects: 3,
+        view_cluster_bindings_max_indices: 4,
+    }
+}
+
+#[test]
+fn c022_i01_safe_mode_clusters_lights_on_the_cpu_and_keeps_the_other_settings() {
+    let gpu = GlobalClusterGpuSettings {
+        initial_z_slice_list_capacity: 1,
+        initial_index_list_capacity: 2,
+    };
+    let mut world = World::new();
+    world.insert_resource(cluster_settings(Some(gpu)));
+    disable_gpu_clustering(&mut world);
+    let settings = world.resource::<GlobalClusterSettings>();
+    assert!(settings.gpu_clustering.is_none());
+    assert!(settings.supports_storage_buffers);
+    assert!(settings.clustered_decals_are_usable);
+    assert_eq!(settings.max_uniform_buffer_clusterable_objects, 3);
+    assert_eq!(settings.view_cluster_bindings_max_indices, 4);
+
+    // No renderer or no cluster settings (headless tools): nothing to change, no panic.
+    let mut bare = World::new();
+    disable_gpu_clustering(&mut bare);
+}
+
+fn app(choice: Option<GpuSafeMode>) -> App {
     let mut app = App::new();
     // Spawned before the plugin: only the PreStartup pass can mark it.
     let early = app.world_mut().spawn(Camera::default()).id();
@@ -84,13 +114,13 @@ fn marked(app: &mut App) -> (bool, bool) {
 
 #[test]
 fn c022_i01_every_camera_draws_directly_when_the_workaround_applies() {
-    let mut app = app(Some(IndirectDraws::Off(Reason::IntelIntegratedOnWindows)));
+    let mut app = app(Some(GpuSafeMode::Safe(Reason::IntelIntegrated)));
     assert_eq!(marked(&mut app), (true, true));
 }
 
 #[test]
 fn c022_i01_cameras_are_untouched_otherwise() {
-    assert_eq!(marked(&mut app(Some(IndirectDraws::Kept))), (false, false));
+    assert_eq!(marked(&mut app(Some(GpuSafeMode::Kept))), (false, false));
     // No renderer (headless tools): nothing is decided, nothing is marked.
     assert_eq!(marked(&mut app(None)), (false, false));
 }
