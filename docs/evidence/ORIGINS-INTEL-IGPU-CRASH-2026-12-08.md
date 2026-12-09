@@ -13,7 +13,7 @@ commit). Contract: [C022](../contracts/C022-rendering-and-presentation.md), inva
   (`52291138`) and `0.9.3.1.01` (`fd44ed03`). Windows zip 1.30 GB; `0.9.3` was 0.99 GB.
 - **Rule for the numbers below:** a result is listed only if the command next to it produced it.
 
-## 1. What did not reproduce
+## 1. What did not reproduce (this host, 2026-12-08)
 
 All runs used the installed Linux release `0.9.4.2` (`~/.local/share/tbg-origins/versions/29c9ad9`)
 on this host's Intel iGPU (Raptor Lake-P, Mesa 26.1.6 ANV), selected with
@@ -21,6 +21,9 @@ on this host's Intel iGPU (Raptor Lake-P, Mesa 26.1.6 ANV), selected with
 `MESA_VK_WSI_DEBUG=sw` (Xvfb has no DRI3, so ANV presents through the software path), a fresh
 `XDG_CONFIG_HOME` and a local server: `scripts/origins-frontier-fixture.sh ... tunnel` with the
 debug server built from `38e0ccab` (the same source as the release).
+
+The 2026-12-09 report in section 8 comes from a different machine (Iris Xe, Tiger Lake), so these
+negative results do not cover it.
 
 | Case | Result |
 | --- | --- |
@@ -79,12 +82,13 @@ program, so that console, the only place the error was printed, closes with it. 
 ## 4. The fix
 
 - `crates/tbg-world-client/src/gpu_quirks.rs`: once the renderer has picked its adapter, an Intel
-  (`0x8086`) integrated GPU under Windows gets `NoIndirectDrawing` on every camera, from an observer
+  (`0x8086`) integrated GPU gets `NoIndirectDrawing` on every camera, from an observer
   and a `PreStartup` pass for cameras spawned earlier. Shadow views follow their camera
   (`third_party/bevy_pbr/src/render/light.rs`, `gpu_preprocessing_mode`). Mesh data is still built
-  on the GPU; culling stays on the CPU; the picture does not change (`C022-I01`).
-  `TBG_ORIGINS_INDIRECT_DRAWS=off` forces the direct path anywhere (QA, support) and `on` keeps
-  indirect draws. Installed in the launcher, the game, the offline practice and the Asset Lab.
+  on the GPU; culling stays on the CPU; the picture does not change (`C022-I01`). The same choice
+  sets `GlobalClusterSettings::gpu_clustering` to `None`, the documented switch for CPU light
+  clustering. `TBG_ORIGINS_GPU_SAFE=on` forces the safe path anywhere (QA, support) and `off`
+  forces the fast one. Installed in the launcher, the game, the offline practice and the Asset Lab.
 - `crates/tbg-world-client/src/client_log/`: the launcher and the game write `launcher.log` and
   `game.log`, keeping the previous session as `*.previous.log`, in `%APPDATA%\tbg-origins\logs` on
   Windows (beside `settings.json`) and `$XDG_STATE_HOME/tbg-origins/logs` or
@@ -101,24 +105,34 @@ Host: this workstation, Linux, Intel Raptor Lake-P iGPU through Mesa ANV. Every 
 | --- | --- |
 | `cargo fmt --all -- --check` | Clean. |
 | `python3 scripts/check-frame-rules.py` | Exit 0. |
-| `cargo test --release -j 2 --locked -p tbg-world-client --lib -- gpu_quirks client_log` | 10 passed, 0 failed (433 filtered out). The only warnings are the existing `game/catalog.rs` `line_forms` dead code and the vendored `wgpu-core` lint. |
+| `cargo test --release -j 2 --locked -p tbg-world-client --lib -- gpu_quirks` | 6 passed, 0 failed (438 filtered out). The only warnings are the existing `game/catalog.rs` `line_forms` dead code and the vendored `wgpu-core` lint. |
 | `cargo build --release -j 2 --locked -p tbg-world-client` | Built. |
 
-Real client from this branch against the local server (same rig as section 1, Low profile,
-`TBG_ORIGINS_LOG_DIR` pointing at a scratch folder):
+Real client from the earlier branch against the local server (same rig as section 1, Low profile,
+`TBG_ORIGINS_LOG_DIR` pointing at a scratch folder; recorded 2026-12-08 with the then-current
+names):
 
 | Run | Result |
 | --- | --- |
-| Default, 90 s | No `gpu_quirks` line (Linux keeps indirect draws). `game.log` holds the same 12 lines as the console. |
-| `TBG_ORIGINS_INDIRECT_DRAWS=off`, 90 s | `Indirect draws off (Requested): each camera draws its mesh batches directly`. World, HUD, rider, mount and sun shadow drawn as in the default run; the remaining pixel difference follows the in-game clock (15:55 against 16:19) and animation. No warning or error. |
+| Default, 90 s | No `gpu_quirks` line (Linux kept indirect draws at the time). `game.log` holds the same 12 lines as the console. |
+| `TBG_ORIGINS_INDIRECT_DRAWS=off` (now `TBG_ORIGINS_GPU_SAFE=on`), 90 s | `Indirect draws off (Requested): each camera draws its mesh batches directly`. World, HUD, rider, mount and sun shadow drawn as in the default run; the remaining pixel difference follows the in-game clock (15:55 against 16:19) and animation. No warning or error. |
 | Xvfb without `MESA_VK_WSI_DEBUG=sw` (a real panic: no present mode) | `game.log` ends with `PANIC in thread 'Render thread': panicked at .../bevy_render-0.20.1/src/view/window/mod.rs:503:13` and the message, then a symbolized backtrace. The process still exited with status 0. |
 | Launcher twice, 15 s each | `launcher.log` and `launcher.previous.log`, one per run. |
+
+Launcher under Xvfb on this Intel iGPU (Mesa ANV, `MESA_VK_WSI_DEBUG=sw`, 25 s, 2026-12-09):
+
+| Run | Result |
+| --- | --- |
+| Default | `GPU safe mode (IntelIntegrated): direct mesh draws and CPU light clustering`, after bevy_pbr's capability line `GPU clustering is supported on this device`. Window created, asset registry loaded (revision 883, 244 assets), no warning or error. |
+| `TBG_ORIGINS_GPU_SAFE=off` | No `gpu_quirks` line; the capability line and the rest of the run are unchanged, so the override keeps the fast path. |
 
 ## 6. Follow-ups for the owner
 
 - Ship this client-only change in a release (no server or wire change) and ask the player to run it
-  and send `%APPDATA%\tbg-origins\logs`.
-- Decide whether an Iris Xe should start on Low instead of Medium (section 3, item 2).
+  and send the log directory (`%APPDATA%\tbg-origins\logs` or
+  `~/.local/state/tbg-origins/logs`).
+- Compare `TBG_ORIGINS_GPU_SAFE=on` against `off` on the affected machine to learn which path
+  hangs (section 8); the profile does not change the result (Low crashed too).
 - A render-thread panic exits with status 0 (section 5), so anything that checks the exit status
   reads it as a clean exit. Not changed here.
 
@@ -132,3 +146,30 @@ Real client from this branch against the local server (same rig as section 1, Lo
   `Caught DeviceLost error` or `Quitting the application due to ... RenderError` in `game.log`.
 - Frame rate with direct draws on an Intel iGPU under Windows. On Linux the direct path was only
   checked for correctness under Xvfb, where timings are not valid.
+
+## 8. Addendum, 2026-12-09: a Linux report, GPU clustering also disabled
+
+- **New report (owner, 2026-12-09):** an Ubuntu 26.04.1 machine, Intel Core i5-1135G7 with an
+  Intel Iris Xe (Tiger Lake GT2), 32 GiB, GNOME 50, Wayland. The 0.9.4.2 client **crashed 6 of 6
+  times**, about nine seconds after entering the world, with i915 `ecode 12:1:85dffdfb`. The Low
+  profile was used in the last runs (the logs show FXAA instead of TAA, render scale 0.6 instead
+  of 0.85, shadow map 1024 instead of 2048) and it crashed the same way. The owner's conclusion:
+  not a graphics configuration problem.
+- **Corroborating local evidence:** `journalctl` on this workstation (Raptor Lake-P iGPU, Linux)
+  records 12 `context reset due to GPU hang` lines for `tbg-world-client` on 2026-12-04/05. The
+  full i915 hang line with an ecode was not kept by this kernel log.
+- **What the ecode is:** `ecode` is the i915 engine error code from a real GPU hang, not a
+  wgpu validation error. The GPU stopped making progress, the kernel reset it, and the client
+  then got a lost device (which Bevy's default `RenderErrorHandler` turns into an app exit).
+- **Suspects, unchanged in confidence:** GPU light clustering (it uses GPU-generated indirect
+  draws and grows its cluster lists with the larger city) and the shaders of the new 0.9.4
+  assets. A scan of all 559 shipped GLBs found no non-finite or absurd POSITION bounds, no index
+  beyond its vertex count and no joint beyond its skin (loose script, not committed), so the
+  asset data itself showed nothing.
+- **The change:** `gpu_quirks` now applies to Intel integrated GPUs on every OS, not only Windows,
+  and it also sets `GlobalClusterSettings::gpu_clustering` to `None` (the documented way to
+  disable GPU light clustering) so the CPU clusters the lights. `TBG_ORIGINS_GPU_SAFE=on|off`
+  overrides the choice.
+- **Still not verified:** which of the two paths hangs, and the frame cost of the safe path.
+  `TBG_ORIGINS_GPU_SAFE=on` against `off` on the affected machine, with `game.log`, is the
+  experiment that answers both.
