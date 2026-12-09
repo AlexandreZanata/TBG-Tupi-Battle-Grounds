@@ -83,7 +83,8 @@ fn the_catalog_has_the_planned_shape() {
     let side = live(&c)
         .filter(|q| q.category != QuestCategory::Main && !q.is_contract())
         .count();
-    // ADR-0069/ADR-0070: the Seamless Frontier adds optional arena and wildlife side chains.
+    // ADR-0069/ADR-0070: the Seamless Frontier adds optional arena and wildlife side chains; up to
+    // eight more wildlife quests arrive as held species are released with their models.
     assert!((30..=80).contains(&side), "side quests: {side}");
     assert!((20..=30).contains(&contracts), "contracts: {contracts}");
     assert!(

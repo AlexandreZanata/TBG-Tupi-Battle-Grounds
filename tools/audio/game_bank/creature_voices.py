@@ -134,6 +134,24 @@ def _ratite(phrase: Phrase) -> np.ndarray:
     return 0.91 * dsp.unit_rms(call) + 0.27 * phrase.air
 
 
+def _canid(phrase: Phrase) -> np.ndarray:
+    # A long muzzle: an open jaw sings a near-pure howl, a closed one growls through the teeth.
+    howl = _harmonics(phrase, 6, 1.7)
+    growl = np.tanh(2.6 * np.sin(phrase.phase * 0.5 + 1.1 * phrase.air))
+    jaw = phrase.opening**1.5
+    mixed = jaw * howl + (1.0 - jaw) * growl + 0.28 * phrase.air
+    muzzle = phrase.modal(mixed, (1.45, 3.4, 7.4), 0.2)
+    return 0.8 * dsp.unit_rms(muzzle) + 0.32 * jaw * howl
+
+
+def _monitor(phrase: Phrase) -> np.ndarray:
+    # A giant monitor hisses through an open glottis over a gular rumble.
+    exhale = phrase.air * (0.85 + 0.4 * phrase.opening)
+    hiss = phrase.modal(exhale, (1.9, 4.4, 9.1), 0.14)
+    rumble = np.tanh(1.7 * np.sin(phrase.phase * 0.5)) * (1.0 - 0.6 * phrase.opening)
+    return 0.74 * dsp.unit_rms(hiss) + 0.3 * rumble + 0.3 * exhale
+
+
 _FAMILIES = {
     "raptor": _raptor,
     "large_predator": _large_predator,
@@ -145,6 +163,8 @@ _FAMILIES = {
     "small_mammal": _small_mammal,
     "large_mammal": _large_mammal,
     "ratite": _ratite,
+    "canid": _canid,
+    "monitor": _monitor,
 }
 
 

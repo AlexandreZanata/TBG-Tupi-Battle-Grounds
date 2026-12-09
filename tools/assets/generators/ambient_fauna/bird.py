@@ -112,6 +112,13 @@ def body_prims(sp):
     if m.get("crest"):
         start, end, r1, r2 = m["crest"]
         prims.append(prim("cone", start, end, r1=r1, r2=r2, aspect=(1.0, 0.5), k=0.12 * scale, bones=("head",)))
+    if m.get("hook"):
+        start, end, r1, r2 = m["hook"]
+        prims.append(prim("cone", start, end, r1=r1, r2=r2, aspect=(1.0, 0.6), k=0.04 * scale, bones=("head",)))
+    if m.get("ruff"):
+        center, radii = m["ruff"]
+        prims.append(prim("ellipsoid", center, radii=radii, axis=tuple((p["neck_mid"] - p["shoulder"]).normalized()),
+                          k=0.25 * scale, bones=("spine_02", "neck_01")))
     for side, sign in (("l", 1.0), ("r", -1.0)):
         center, radii = m["thigh"]
         knee, ankle = p[f"knee_{side}"], p[f"ankle_{side}"]

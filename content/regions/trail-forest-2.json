@@ -120,6 +120,20 @@
         96,
         72
       ]
+    },
+    {
+      "id": "tf2-roadside-browse",
+      "icon": "meadow",
+      "pt_br": "Pastagem da Trilha",
+      "en_us": "Trailside Browse",
+      "x_cm": 2900,
+      "z_cm": 2350,
+      "radius_cm": 700,
+      "ink": [
+        214,
+        196,
+        128
+      ]
     }
   ],
   "default_spawn_pad": "west-arrival",
@@ -206,6 +220,16 @@
         "min_z_cm": -2480,
         "max_x_cm": -1220,
         "max_z_cm": -2120
+      }
+    },
+    {
+      "id": "tf2-roadside-pad",
+      "role": "herd_home",
+      "bounds": {
+        "min_x_cm": 2720,
+        "min_z_cm": 2170,
+        "max_x_cm": 3080,
+        "max_z_cm": 2530
       }
     }
   ],
@@ -503,6 +527,42 @@
         }
       },
       "elite_every_spawns": 3
+    },
+    {
+      "id": "mussaurus",
+      "temperament": "defensive",
+      "step_cm": 5,
+      "run_step_cm": 12,
+      "footprint_half_extent_cm": 85,
+      "body_half_length_cm": 175,
+      "body_half_width_cm": 48,
+      "max_hp": 156,
+      "experience": 72,
+      "attack": {
+        "range_cm": 55,
+        "damage_hp": 13,
+        "cooldown_ticks": 34
+      },
+      "tuning": {
+        "leash_margin_cm": 600,
+        "flee_distance_cm": 700,
+        "threat_memory_ticks": 45,
+        "home_recovery_ticks": 60,
+        "herd": {
+          "flee_together": false,
+          "alert_together": true,
+          "defend_kin": true,
+          "assist_companions": false
+        },
+        "graze_ticks": 120,
+        "wander_ticks": 70,
+        "flee_ticks": 0,
+        "alarm_cm": 1100,
+        "pursue_ticks": 90,
+        "aggro_cm": 0,
+        "corpse_ticks": 90
+      },
+      "companions": []
     }
   ],
   "territories": [
@@ -551,6 +611,21 @@
       "residents": [
         {
           "species": "bandit-raider",
+          "count": 3,
+          "respawn_ticks": 360
+        }
+      ]
+    },
+    {
+      "id": "tf2-roadside-browse",
+      "home_pad": "tf2-roadside-pad",
+      "habitat_half_extent_cm": 650,
+      "spread_cm": 420,
+      "spawn_interval_ticks": 55,
+      "exclusive": true,
+      "residents": [
+        {
+          "species": "mussaurus",
           "count": 3,
           "respawn_ticks": 360
         }

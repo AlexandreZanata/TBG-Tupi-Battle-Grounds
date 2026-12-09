@@ -1,6 +1,7 @@
 """Template declarations for `generators/ambient_fauna` (pure Python, imported outside Blender).
 
-ENV11-ENV12 ambient wildlife: registry type `creature`, no gameplay binding
+ENV11-ENV12 ambient wildlife and the Seamless Frontier far-biome animals (Gobekko,
+Dicrostonyx, Argentavis): registry type `creature`, no gameplay binding
 (`definitions: []`), light rigs within the creature budget. Animation state
 names follow the ENV contract; clips are in place (the client moves the root).
 """
@@ -51,6 +52,7 @@ CONFUCIUSORNIS_PARENTS = bird_parents((
 ))
 ICHTHYORNIS_PARENTS = bird_parents((("rectrices_l", "tail_02"), ("rectrices_r", "tail_02")))
 EOENANTIORNIS_PARENTS = bird_parents()
+ARGENTAVIS_PARENTS = bird_parents()
 
 
 def tetrapod_parents(neck=True, tail=0, tarsus=False):
@@ -76,6 +78,8 @@ def tetrapod_parents(neck=True, tail=0, tarsus=False):
 EOMAIA_PARENTS = tetrapod_parents(neck=True, tail=4)
 YABEINOSAURUS_PARENTS = tetrapod_parents(neck=True, tail=6)
 CALLOBATRACHUS_PARENTS = tetrapod_parents(neck=False, tail=0, tarsus=True)
+GOBEKKO_PARENTS = tetrapod_parents(neck=True, tail=6)
+DICROSTONYX_PARENTS = tetrapod_parents(neck=True, tail=1)
 # Dragonfly: one joint per wing (fore and hind beat with a phase offset), three abdomen joints and one
 # joint per leg pair (gripping when perched, folded under the thorax in flight).
 SINAESCHNIDIA_PARENTS = {
@@ -104,13 +108,16 @@ def _template(rig, parents, clips, loops, anatomy, locomotion=None):
 
 
 # Hop speeds: one in-place hop per loop; the client advances the root by the hop distance per cycle.
-BIRD_HOP_MM_PER_S = {"confuciusornis": 300, "ichthyornis": 260, "eoenantiornis": 240}
+BIRD_HOP_MM_PER_S = {"confuciusornis": 300, "ichthyornis": 260, "eoenantiornis": 240, "argentavis": 700}
 
 # Ground speeds per state (walk and run stride-matched, hop = one hop per loop at this mean speed).
 GROUND_MM_PER_S = {
     "eomaia": {"walk": 100, "run": 550, "hop": 250},
     "yabeinosaurus": {"walk": 70, "run": 500, "hop": 250},
     "callobatrachus": {"walk": 30, "run": 450, "hop": 300},
+    # The client walks these two at the walk speed and flees at 2.8 times it (ambient_life).
+    "gobekko": {"walk": 250, "run": 700, "hop": 300},
+    "dicrostonyx": {"walk": 180, "run": 500, "hop": 300},
 }
 
 TEMPLATES = {
@@ -132,6 +139,15 @@ TEMPLATES = {
     "fauna_callobatrachus_v1": _template(
         "fauna_callobatrachus_v1", CALLOBATRACHUS_PARENTS, GROUND_CLIPS, GROUND_LOOPS,
         {"length_m": (0.08, 0.10, 0.095)}, GROUND_MM_PER_S["callobatrachus"]),
+    "fauna_gobekko_v1": _template(
+        "fauna_gobekko_v1", GOBEKKO_PARENTS, GROUND_CLIPS, GROUND_LOOPS,
+        {"length_m": (0.12, 0.20, 0.16)}, GROUND_MM_PER_S["gobekko"]),
+    "fauna_dicrostonyx_v1": _template(
+        "fauna_dicrostonyx_v1", DICROSTONYX_PARENTS, GROUND_CLIPS, GROUND_LOOPS,
+        {"length_m": (0.12, 0.18, 0.15)}, GROUND_MM_PER_S["dicrostonyx"]),
+    "fauna_argentavis_v1": _template(
+        "fauna_argentavis_v1", ARGENTAVIS_PARENTS, BIRD_CLIPS, BIRD_LOOPS,
+        {"wingspan_m": (5.0, 6.5, 6.0)}, {"hop": BIRD_HOP_MM_PER_S["argentavis"]}),
     "fauna_sinaeschnidia_v1": _template(
         "fauna_sinaeschnidia_v1", SINAESCHNIDIA_PARENTS, INSECT_CLIPS, INSECT_LOOPS,
         {"wingspan_m": (0.10, 0.13, 0.12)}),

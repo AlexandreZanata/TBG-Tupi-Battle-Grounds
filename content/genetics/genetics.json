@@ -711,6 +711,41 @@
         "minimum": 26,
         "maximum": 30
       }
+    },
+    "tf1-roadside-meadow": {
+      "gasparinisaura": {
+        "kind": "uniform",
+        "minimum": 3,
+        "maximum": 5
+      }
+    },
+    "tf2-roadside-browse": {
+      "mussaurus": {
+        "kind": "uniform",
+        "minimum": 6,
+        "maximum": 8
+      }
+    },
+    "tf3-roadside-scrub": {
+      "stegouros": {
+        "kind": "uniform",
+        "minimum": 9,
+        "maximum": 11
+      }
+    },
+    "tf4-roadside-ferns": {
+      "secernosaurus": {
+        "kind": "uniform",
+        "minimum": 13,
+        "maximum": 15
+      }
+    },
+    "tf5-roadside-grove": {
+      "megatherium": {
+        "kind": "uniform",
+        "minimum": 17,
+        "maximum": 19
+      }
     }
   }
 }

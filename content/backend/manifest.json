@@ -171,6 +171,11 @@
       "path": "quests/side_arena.json",
       "bytes": 15972,
       "sha256": "0f27d00b323e72119ec8d6647518ab691c7dcc10bde78631dddca83fb7497234"
+    },
+    {
+      "path": "quests/side_seamless_fauna.json",
+      "bytes": 5034,
+      "sha256": "f2f692851508b8956931d4bff2099bf7d661fe1194d92b30445e4e31f6a197d5"
     }
   ]
 }

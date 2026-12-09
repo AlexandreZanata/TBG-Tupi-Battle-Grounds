@@ -1,5 +1,5 @@
 //! Population census of the ambient wildlife (ENV13): release what the player left behind
-//! and spawn new groups out of view, within each group's cap.
+//! and spawn new groups out of view, within each group's cap, at the sites `habitat.rs` offers.
 
 use bevy::prelude::*;
 
@@ -7,7 +7,9 @@ use super::{
     AmbientCalls, Dice, Population, Step, View,
     flock::Flock,
     ground::{Critter, Darter},
-    species::{self, Group, SPECIES, Species},
+    habitat::Habitat,
+    species::{self, Group, SPECIES},
+    step::VIEW_FAR_SOARING_M,
 };
 use crate::{
     assets::{AssetCatalog, AssetId},
@@ -45,7 +47,7 @@ pub(super) fn census(
         let room = caps[group.index()] - counts[group.index()];
         let turn = population.rotation[group.index()];
         population.rotation[group.index()] = turn.wrapping_add(1);
-        for index in species::rotation(group, turn) {
+        for index in species::rotation(group, population.habitat.biome(), turn) {
             let kind = &SPECIES[index];
             if !AssetId::parse(kind.id).is_some_and(|id| registry.get(&id).is_some()) {
                 continue;
@@ -64,7 +66,8 @@ fn release_far(population: &mut Population, commands: &mut Commands, view: &View
     let far = |at: Vec3| at.xz().distance(player.xz()) > RELEASE_M;
     let mut released = Vec::new();
     population.flocks.retain(|flock| {
-        let keep = !far(flock.anchor()) || flock.members.iter().any(|m| view.sees(m.at));
+        let seen = |at: Vec3| sees(view, flock.species, at);
+        let keep = !far(flock.anchor()) || flock.members.iter().any(|m| seen(m.at));
         if !keep {
             released.extend(flock.members.iter().map(|m| (flock.species, m.entity)));
         }
@@ -90,24 +93,13 @@ fn release_far(population: &mut Population, commands: &mut Commands, view: &View
     }
 }
 
-/// Habitat sites of one species in the current region: micro-habitats of its themes and,
-/// for water lovers, every pond.
-fn sites(kind: &Species, dressing: &Dressing) -> Vec<(Vec2, f32)> {
-    let mut sites: Vec<(Vec2, f32)> = dressing
-        .micro()
-        .iter()
-        .filter(|micro| kind.themes.contains(&micro.theme))
-        .map(|micro| (micro.center, micro.radius))
-        .collect();
-    if kind.water {
-        sites.extend(
-            dressing
-                .ponds()
-                .iter()
-                .map(|pond| (pond.center(), pond.half_size().max_element() + 2.0)),
-        );
+/// Whether the player could see an animal of `species` at `at`; soaring giants from farther.
+fn sees(view: &View, species: usize, at: Vec3) -> bool {
+    if SPECIES[species].soars {
+        view.sees_within(at, VIEW_FAR_SOARING_M)
+    } else {
+        view.sees(at)
     }
-    sites
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -123,16 +115,17 @@ fn spawn(
 ) -> bool {
     let kind = &SPECIES[index];
     let dice = &mut population.dice;
-    let mut candidates: Vec<(Vec2, f32)> = sites(kind, dressing)
+    let mut candidates: Vec<(Vec2, f32)> = population
+        .habitat
+        .sites(kind, dressing)
         .into_iter()
         .filter(|(center, radius)| {
             let distance = center.distance(player.xz());
             distance - radius < SPAWN_FAR_M && distance + radius > SPAWN_NEAR_M
         })
         .collect();
-    if kind.roams {
-        let heading = Vec2::from_angle(dice.unit() * std::f32::consts::TAU);
-        candidates.push((player.xz() + heading * dice.range(26.0, 40.0), 14.0));
+    if let Some(site) = population.habitat.roaming(kind, player.xz(), dice) {
+        candidates.push(site);
     }
     if candidates.is_empty() {
         return false;
@@ -178,7 +171,7 @@ fn spawn_flock(
     let Some(ground) = dressing.height_at(center) else {
         return false;
     };
-    let loop_radius = (radius * 0.8).clamp(8.0, 20.0);
+    let loop_radius = (radius * 0.8).clamp(kind.circle_m.0, kind.circle_m.1);
     // Enter the loop where the player cannot see the flock appear.
     let start = population.dice.unit() * std::f32::consts::TAU;
     let mut flock = None;
@@ -195,7 +188,7 @@ fn spawn_flock(
             now,
         );
         let entry = center + Vec2::from_angle(phase) * loop_radius;
-        if !view.sees(entry.extend(ground + kind.altitude.1).xzy()) {
+        if !sees(view, index, entry.extend(ground + kind.altitude.1).xzy()) {
             flock = Some(candidate);
             break;
         }
@@ -236,6 +229,7 @@ fn spawn_critters(
         let Some(at) = ground_spot(
             &mut population.dice,
             dressing,
+            kind.ground.map(|_| &population.habitat),
             view,
             player,
             center,
@@ -287,6 +281,7 @@ fn spawn_darters(
         let Some(at) = ground_spot(
             &mut population.dice,
             dressing,
+            kind.ground.map(|_| &population.habitat),
             view,
             player,
             center,
@@ -322,11 +317,13 @@ fn spawn_darters(
     spawned
 }
 
-/// A point inside a site, on dry ground (or along a shore for water lovers), out of view.
+/// A point inside a site, on dry ground (or along a shore for water lovers), out of view;
+/// far-biome animals also keep to open ground (`habitat`).
 #[allow(clippy::too_many_arguments)]
 fn ground_spot(
     dice: &mut Dice,
     dressing: &Dressing,
+    habitat: Option<&Habitat>,
     view: &View,
     player: Vec3,
     center: Vec2,
@@ -345,6 +342,8 @@ fn ground_spot(
             pond > 0.8
         };
         let hidden = !view.sees(at.extend(height).xzy());
-        (ground_ok && hidden && (SPAWN_NEAR_M..SPAWN_FAR_M).contains(&distance)).then_some(at)
+        let open = habitat.is_none_or(|habitat| habitat.open(at));
+        (ground_ok && open && hidden && (SPAWN_NEAR_M..SPAWN_FAR_M).contains(&distance))
+            .then_some(at)
     })
 }
