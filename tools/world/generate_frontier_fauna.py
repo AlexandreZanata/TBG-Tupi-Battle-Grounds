@@ -243,6 +243,28 @@ CREATURES = [
     ("megalania", "Megalania", "scorched-lands", "scorched-basalt-ledges", "megalania_spoils", False, "megalania"),
 ]
 
+# Backend `visual_asset_id` must name a registered asset (BE001-I02). Until a species' Creature
+# Realism asset is published (ADR-0069 "Deferred"), the row names the closest registered
+# stand-in, as the bandit rows do; replaying after publication binds the species' own asset.
+# The client renders by the registry's definition bindings, not by this field.
+STAND_INS = {
+    "protoceratops": "triceratops_young",
+    "oviraptor": "buitreraptor",
+    "woolly_mammoth": "megatherium",
+    "woolly_mammoth_alpha": "megatherium_alpha",
+    "woolly_rhino": "toxodon",
+    "dire_wolf": "raptor_agile",
+    "megalania": "campinasuchus",
+}
+
+
+def registered_assets():
+    return set(load(ROOT / "assets" / "registry.json")["assets"])
+
+
+def visual_for(asset_id, registered):
+    return asset_id if asset_id in registered else STAND_INS[asset_id]
+
 
 def entry(item, weight, low, high, min_level=None):
     out = {"item_id": item, "weight": weight, "min_qty": low, "max_qty": high}
@@ -447,6 +469,7 @@ def apply_backend(creatures_doc, loot_doc, docs):
     flat = {f["id"]: f for sp in defs.values() for f in forms(sp)}
     respawn = {p[3]: p[5] for p in PLACEMENTS}
     rows = []
+    registered = registered_assets()
     for cid, name, rid, group, table, boss, visual in CREATURES:
         form = flat[cid.replace("_", "-")]
         base = cid.replace("_alpha", "").replace("_", "-")
@@ -455,7 +478,7 @@ def apply_backend(creatures_doc, loot_doc, docs):
             "max_hp": form["max_hp"], "attack": form["attack"]["damage_hp"],
             "defense": GENETICS[form["id"]][3], "xp_reward": form["experience"], "token_reward": 0,
             "loot_table_id": table, "is_mini_boss": boss,
-            "respawn_seconds": respawn[base] // 20, "visual_asset_id": visual,
+            "respawn_seconds": respawn[base] // 20, "visual_asset_id": visual_for(visual, registered),
         })
     ids = {row["id"] for row in rows}
     creatures_doc["creatures"] = [c for c in creatures_doc["creatures"] if c["id"] not in ids] + rows

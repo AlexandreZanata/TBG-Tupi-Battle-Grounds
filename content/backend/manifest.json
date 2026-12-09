@@ -14,8 +14,8 @@
     },
     {
       "path": "creatures/creatures.json",
-      "bytes": 15143,
-      "sha256": "e8869e0419b67790374ff96791621a62d7e60bdc292899589654c4769e693dd8"
+      "bytes": 15146,
+      "sha256": "4cdf5d659589ff2f971f766be87bfd52c089787107cd3bc40d5b538c53b70a53"
     },
     {
       "path": "loot_tables/loot_tables.json",

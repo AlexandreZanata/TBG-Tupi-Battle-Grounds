@@ -463,7 +463,7 @@
       "loot_table_id": "protoceratops_common",
       "is_mini_boss": false,
       "respawn_seconds": 18,
-      "visual_asset_id": "protoceratops"
+      "visual_asset_id": "triceratops_young"
     },
     {
       "id": "oviraptor",
@@ -478,7 +478,7 @@
       "loot_table_id": "oviraptor_common",
       "is_mini_boss": false,
       "respawn_seconds": 20,
-      "visual_asset_id": "oviraptor"
+      "visual_asset_id": "buitreraptor"
     },
     {
       "id": "woolly_mammoth",
@@ -493,7 +493,7 @@
       "loot_table_id": "woolly_mammoth_spoils",
       "is_mini_boss": false,
       "respawn_seconds": 24,
-      "visual_asset_id": "woolly_mammoth"
+      "visual_asset_id": "megatherium"
     },
     {
       "id": "woolly_mammoth_alpha",
@@ -508,7 +508,7 @@
       "loot_table_id": "woolly_mammoth_alpha_spoils",
       "is_mini_boss": true,
       "respawn_seconds": 24,
-      "visual_asset_id": "woolly_mammoth_alpha"
+      "visual_asset_id": "megatherium_alpha"
     },
     {
       "id": "woolly_rhino",
@@ -523,7 +523,7 @@
       "loot_table_id": "woolly_rhino_spoils",
       "is_mini_boss": false,
       "respawn_seconds": 30,
-      "visual_asset_id": "woolly_rhino"
+      "visual_asset_id": "toxodon"
     },
     {
       "id": "dire_wolf",
@@ -538,7 +538,7 @@
       "loot_table_id": "dire_wolf_common",
       "is_mini_boss": false,
       "respawn_seconds": 24,
-      "visual_asset_id": "dire_wolf"
+      "visual_asset_id": "raptor_agile"
     },
     {
       "id": "megalania",
@@ -553,7 +553,7 @@
       "loot_table_id": "megalania_spoils",
       "is_mini_boss": false,
       "respawn_seconds": 30,
-      "visual_asset_id": "megalania"
+      "visual_asset_id": "campinasuchus"
     }
   ]
 }
