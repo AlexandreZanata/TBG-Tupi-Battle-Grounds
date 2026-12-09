@@ -97,12 +97,30 @@ All species also carry `Idle`, `Walk`, `Run`, `LookAround`, `Alert`, `Feed`,
   proboscideans, rhinos, canids, monitor lizards and feathered bipeds. Rigs and
   clips reuse the Prehistoric Wildlife rig contract (`paleo_family.parents`) and
   its planted-foot clip library (`paleo/motion.py`).
-- Recipes: `asset_source/creatures/<asset id>.json`; family table
-  `tools/assets/generators/frontier_fauna_family.py`.
+- Recipes: `asset_source/creatures/<asset id>.json`, written from
+  `frontier_fauna_family.parked_recipe(key)` once a species passes review; family
+  table `tools/assets/generators/frontier_fauna_family.py`.
 - Content: `tools/world/generate_frontier_fauna.py` is the only writer of the new
   species, territories, fauna spawn pads and map places in region files. It is
   idempotent; replay it after merges.
 
 ## Deferred
 
-Filled in at handoff.
+Status and reasons are recorded in [ADR-0069](../decisions/ADR-0069-frontier-fauna-library.md#status-at-handoff-2026-12-09).
+
+- **Creature Realism assets of the seven authoritative species.** The generator is
+  committed as work in progress; none is published. The first full protoceratops
+  build was rejected on review (frill, beak, limb roots, stretch gate, accessory
+  UVs). Until a species is published, its backend row names a registered stand-in
+  (`STAND_INS` in the content generator), and the client draws the built-in
+  placeholder. **Release gate:** before the species ship, the owner must hold
+  their spawn pads and quests, approve client stand-ins, or wait for the assets.
+- **Client presentation per published species:** `wildlife_size()` in
+  `game/roster/mesh_lod.rs`, the rig family in `assets/presentation/living.json`,
+  the Auto-Farm radar name and icon (`game/autofarm/radar.rs`,
+  `tools/assets/previews/render_icons.py`), and 16-view evidence sheets.
+- **Body capsules and footprints** (`TODO(p06 ...)` in the content generator):
+  refit with `tools/assets/previews/fit_body_capsules.py` once each asset is
+  registered.
+- **Next species:** `psittacosaurus`, `noasaurus`, `smilodon`.
+- **Balance:** a measured playtest at levels 18–28 (HP, damage, XP, cadence, loot).
