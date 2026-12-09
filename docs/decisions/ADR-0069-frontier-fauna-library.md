@@ -4,7 +4,7 @@
 - **Date:** 2026-12-09
 - **Stage:** Seamless Frontier stage 2, stream C
 - **Catalog revision:** set at integration (`31`); the stream branch keeps `30`
-- **Wire protocol:** unchanged; seven public ordinals append after the bandits at `53..=59`
+- **Wire protocol:** unchanged; released forms append after the bandits from ordinal `53` (none while all are held)
 - **Contracts:** `C005` (content catalog), `C007` (stable wire ordinals), `C012` (authoritative combat and aggression), asset contracts in `docs/assets/CONTRACTS.md`
 - **Plan:** [SEAMLESS-FAUNA.md](../fauna/SEAMLESS-FAUNA.md)
 
@@ -32,7 +32,8 @@ hunting quests for the new biomes.
 
    The public ordinal order is fixed in `FRONTIER_FAUNA_ORDER`
    (`crates/tbg-world-core/src/content/mod.rs`) and asserted by
-   `crates/tbg-world-core/tests/adr0069_frontier_fauna_contract.rs`.
+   `crates/tbg-world-core/tests/adr0069_frontier_fauna_contract.rs`. Each species
+   ships only with its model (decision 8).
 
 2. **Roadside placement.** Grazing herds sit 18–30 m beside the client worn
    trails with alarm radii below that offset, so passing riders see them without
@@ -49,8 +50,9 @@ hunting quests for the new biomes.
    `shell_fragment`, `megatherium_hide`, `rare_fossil`, `predator_tooth` and
    `capybara_pelt`. Ground-loot chances: 40, 40, 50, 85, 55, 45 and 55 percent.
 
-4. **Nine once-only Chronicles side quests**
-   (`content/backend/quests/side_seamless_fauna.json`) cover discovery,
+4. **Nine once-only Chronicles side quests** (source
+   `tools/world/frontier_fauna_quests.json`, written to
+   `content/backend/quests/side_seamless_fauna.json`) cover discovery,
    reconnaissance and hunting in the new habitats and the roadside herds.
 
 5. **Three client-only ambient animals** (`fauna_gobekko_a`,
@@ -73,11 +75,34 @@ hunting quests for the new biomes.
    reuse the Prehistoric Wildlife rig contract (`paleo_family.parents`) and its
    planted-foot clip library.
 
+8. **Hold until the model ships (coordinator decision, 2026-12-09).** A species
+   ships only when every one of its forms has a published model in
+   `assets/registry.json` that binds its content id. No stand-in visuals and no
+   placeholder boxes. Until then the species is *held*, and
+   `generate_frontier_fauna.py` writes none of its content: no species row,
+   territory, spawn pad, map place, genetics, body, ground-loot chance, backend
+   creature row or loot table. It also leaves out the side quests that need the
+   species, or that need a held quest. The release units are `RELEASE_UNITS`;
+   the woolly mammoth ships together with its alpha. Everything stays parked in
+   the generator, in `tools/world/frontier_fauna_quests.json` and in
+   `frontier_fauna_family.PARKED_RECIPES`. The core contract test reads the
+   registry and asserts that held forms appear nowhere and that released forms
+   take ordinals from 53.
+
 ## Status at handoff (2026-12-09)
 
-Delivered and verified on `seamless/fauna`: content, genetics, backend
-creatures, loot and ground loot, body capsules, quests, i18n, ambient animals
-with assets and evidence, and the audio banks.
+**Shipping now:** the three ambient animals, the roadside herds of existing
+species in trail forests 1–5 (with their genetics levels), and one side quest,
+`side_fauna_roadside_herds`. That quest uses no new loot table or item. Audio
+banks and i18n names for the held species are harmless and ship too.
+
+**Held:** all six release units (protoceratops, oviraptor, woolly mammoth with
+its alpha, woolly rhino, dire wolf, megalania), because none has a published
+model. Eight side quests are held with them. On a replay that holds every unit,
+the four far-biome region files and the bodies, ground-loot, backend-creature
+and loot-table files are byte-identical to the pre-ADR-0069 base. A simulated
+replay with every model published reproduces the full content of `51840651`
+byte for byte.
 
 **Creature Realism assets: set aside (not published).** The generic generator,
 the family table and the factory registration are committed as work in progress;
@@ -103,22 +128,29 @@ The other six species never completed a build. Their recipe parameters (seeds
 `cli.py build --changed` from publishing an unreviewed species.
 
 **Backend binding.** `content/backend/creatures/creatures.json` must name
-registered assets (BE001-I02). Until a species is published,
-`generate_frontier_fauna.py` binds its backend row to the closest registered
-stand-in (`STAND_INS`: triceratops_young, buitreraptor, megatherium,
-megatherium_alpha, toxodon, raptor_agile, campinasuchus), as the bandit rows do.
-Replaying the generator after publication binds the species' own asset. The
-client does not read this field.
+registered assets (BE001-I02). Because held species have no backend row, every
+shipped row names the species' own published model.
 
-**Release gate.** The client draws a definition from the registry's bindings.
-Without a published asset, each of the seven species is drawn as the built-in
-magenta placeholder box. The owner must choose one of three options before the
-species ship: hold their spawn pads and the hunting quests, approve client
-stand-in visuals, or wait for the Creature Realism assets.
+**Releasing a species.** For each unit:
+
+1. Build its models until they pass the Stage 10 gates and visual review.
+2. Write `asset_source/creatures/<id>.json` from `parked_recipe(key)` and
+   publish with `cli.py build <id>`. The alpha mammoth needs its own model.
+3. Replay `python3 tools/world/generate_frontier_fauna.py`. Then refresh the
+   catalog and backend manifest hashes and regenerate the Chronicles catalog
+   report (`scripts/chronicles-catalog-report.py`).
+4. Bump the catalog revision for the release that ships it.
+5. Wire the client presentation (see "Deferred").
+
+Release units in `FRONTIER_FAUNA_ORDER` order. A unit released out of order
+takes the next ordinal, and a later, earlier-listed unit would then move it.
+Once a form has shipped, reorder `FRONTIER_FAUNA_ORDER` so that its ordinal
+never moves (C007). Released quests stay within the Chronicles bounds
+(+8 side quests at most).
 
 ## Deferred
 
-- **Creature Realism assets for the seven species.** See "Status at handoff".
+- **Creature Realism models and release of the six held units.** See "Status at handoff".
   Next steps: frill as a sloped shield, beak proportions, limb-root blending,
   weight audit (`wildlife/verify.py` stretch gate), accessory unwrap. Then build,
   audit and review species by species, write each recipe from
@@ -138,9 +170,10 @@ stand-in visuals, or wait for the Creature Realism assets.
 
 ## Consequences
 
-- The far biomes gain level 18–28 hunting content, and the roads gain visible
-  but non-hostile herds.
+- The roads of trail forests 1–5 gain visible but non-hostile herds now. The far
+  biomes gain level 18–28 hunting content as each held unit is released.
 - `content/regions/*.json`, `content/catalog.json` and
   `content/backend/manifest.json` are conflict-prone at integration; replay the
   generator and refresh hashes instead of hand-merging.
-- The public definition count grows from 52 to 59 without a wire version change.
+- The public definition count stays at 52 while every unit is held. It grows to
+  at most 59 as units are released, without a wire version change.

@@ -101,20 +101,55 @@ All species also carry `Idle`, `Walk`, `Run`, `LookAround`, `Alert`, `Feed`,
   `frontier_fauna_family.parked_recipe(key)` once a species passes review; family
   table `tools/assets/generators/frontier_fauna_family.py`.
 - Content: `tools/world/generate_frontier_fauna.py` is the only writer of the new
-  species, territories, fauna spawn pads and map places in region files. It is
-  idempotent; replay it after merges.
+  species, territories, fauna spawn pads and map places in region files, and of
+  `side_seamless_fauna.json` (source `tools/world/frontier_fauna_quests.json`).
+  It is idempotent; replay it after merges.
+
+## Hold: no species ships without its model
+
+Coordinator decision of 2026-12-09, recorded as decision 8 of ADR-0069: no
+stand-ins and no placeholder boxes. A release unit ships only when every one of
+its forms has a published model in `assets/registry.json`. The generator reads
+the registry on each replay.
+
+| Release unit | Forms (model asset) | State | Side quests held with it |
+|---|---|---|---|
+| protoceratops | `protoceratops` | held: model rejected on review | `side_fauna_dune_flats`, `side_fauna_desert_hunt` |
+| oviraptor | `oviraptor` | held: no model built | the same Dune Flats chain |
+| woolly mammoth | `woolly_mammoth`, `woolly_mammoth_alpha` | held: no model built | `side_fauna_mammoth_steppe`, `side_fauna_mammoth_hunt`, `side_fauna_mammoth_alpha` |
+| woolly rhino | `woolly_rhino` | held: no model built | `side_fauna_mammoth_steppe`, `side_fauna_frost_predators` |
+| dire wolf | `dire_wolf` | held: no model built | `side_fauna_mammoth_steppe`, `side_fauna_frost_predators` |
+| megalania | `megalania` | held: no model built | `side_fauna_basalt_ledges`, `side_fauna_outskirt_rocks` |
+
+A quest is held while any of its objectives or waypoints names a held id, or
+while one of its prerequisites is held. The Mammoth Steppe survey names all
+three Frozen Desert habitats, so the whole Frozen Desert chain needs the mammoth,
+the rhino and the wolf. The Dune Flats chain needs both desert species. The two
+megalania quests need only megalania.
+
+**Shipping now:** the three ambient animals, the five trail-forest roadside herds
+of existing species, and `side_fauna_roadside_herds`.
+
+**To release a unit:**
+
+1. Publish its models: write `asset_source/creatures/<id>.json` from
+   `frontier_fauna_family.parked_recipe(key)`, then run `cli.py build <id>`.
+2. Replay `python3 tools/world/generate_frontier_fauna.py`.
+3. Run `scripts/refresh-content-catalog.py`, `scripts/refresh-backend-manifest.py`
+   and `scripts/chronicles-catalog-report.py`.
+4. Bump the revisions for the release.
+
+Release units in `FRONTIER_FAUNA_ORDER` order, so that shipped ordinals never
+move (C007).
 
 ## Deferred
 
 Status and reasons are recorded in [ADR-0069](../decisions/ADR-0069-frontier-fauna-library.md#status-at-handoff-2026-12-09).
 
-- **Creature Realism assets of the seven authoritative species.** The generator is
-  committed as work in progress; none is published. The first full protoceratops
-  build was rejected on review (frill, beak, limb roots, stretch gate, accessory
-  UVs). Until a species is published, its backend row names a registered stand-in
-  (`STAND_INS` in the content generator), and the client draws the built-in
-  placeholder. **Release gate:** before the species ship, the owner must hold
-  their spawn pads and quests, approve client stand-ins, or wait for the assets.
+- **Creature Realism models of the seven authoritative forms**, which keep the six
+  units held (see "Hold"). The generator is committed as work in progress; none
+  is published. The first full protoceratops build was rejected on review
+  (frill, beak, limb roots, stretch gate, accessory UVs).
 - **Client presentation per published species:** `wildlife_size()` in
   `game/roster/mesh_lod.rs`, the rig family in `assets/presentation/living.json`,
   the Auto-Farm radar name and icon (`game/autofarm/radar.rs`,
