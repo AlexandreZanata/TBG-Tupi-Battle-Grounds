@@ -249,6 +249,7 @@ fn run_asset_lab(args: impl Iterator<Item = String>) -> ExitCode {
                 }),
         )
         .add_plugins((
+            tbg_world_client::gpu_quirks::Plugin,
             AssetRegistryPlugin,
             AssetLabPlugin {
                 options: launch.options,

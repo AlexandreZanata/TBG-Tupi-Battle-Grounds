@@ -60,7 +60,11 @@ pub fn run(
                 ..default()
             }),
     )
-    .add_plugins((AssetRegistryPlugin, FrameTimeDiagnosticsPlugin::default()))
+    .add_plugins((
+        crate::gpu_quirks::Plugin,
+        AssetRegistryPlugin,
+        FrameTimeDiagnosticsPlugin::default(),
+    ))
     .insert_resource(Time::<Fixed>::from_hz(f64::from(TICKS_PER_SECOND)))
     .insert_resource(Training::new(catalog.attack().tuning()))
     .insert_resource(forest)
