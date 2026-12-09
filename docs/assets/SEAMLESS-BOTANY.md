@@ -23,36 +23,157 @@ placement table needs. All numbers are proposed until measured in the world (C02
 
 ### Forest
 
-| Asset | Biomes | Micro-habitat | Height at scale 1 | Footprint radius | Min spacing | Materials (alpha, `tbg_parts`, `tbg_wind`) | Triangles per LOD | Bytes | Layer |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `flora_pityophyllum_c` | Highlands (altitude forest), Forest (conifer pockets), Frozen Desert margins (thaw) | upper slopes, valley sides, cool ravines | 11.00 m (scale 0.7–1.3) | 3.04 m | 4.0 m (stands 3 m) | mask `secondary_branches,twigs,foliage` wind `conifer`; opaque `roots,main_trunk,structural_branches` wind `conifer` trunk 0.266/0.94 m | 5144/1616/384 | 4.6 MiB | near+mid |
+| Asset | Biomes | Micro-habitat | Height at scale 1 | Scale range | Footprint radius | Min spacing | Materials (alpha, `tbg_parts`, `tbg_wind`) | Triangles per LOD | Bytes | Layer |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `flora_pityophyllum_c` | Highlands (altitude forest), Forest (conifer pockets), Frozen Desert margins (thaw) | upper slopes, valley sides, cool ravines | 11.00 m | 0.7–1.3 | 3.04 m | 4.0 m (stands 3 m) | mask `secondary_branches,twigs,foliage` wind `conifer`; opaque `roots,main_trunk,structural_branches` wind `conifer` trunk 0.266/0.94 m | 5144/1616/384 | 4.6 MiB | near+mid |
+| `flora_deadfall_a` | Forest, Highlands (altitude forest) | forest floor, windthrow gaps, ravine bottoms, stream banks (nurse log with moss and ferns) | 1.42 m | 0.8–1.3, uniform | 4.75 m | 6 m | mask `main_trunk,foliage` wind `groundcover`; opaque `roots,main_trunk,structural_branches` wind `rigid` | 3924/1410/524 | 3.0 MiB | near+mid |
 
 ### Sand Desert
 
-| Asset | Biomes | Micro-habitat | Height at scale 1 | Footprint radius | Min spacing | Materials (alpha, `tbg_parts`, `tbg_wind`) | Triangles per LOD | Bytes | Layer |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `flora_tussock_a` | Sand Desert, Bandit City, Highlands (dry slopes) | dune lee, gravel flats, canyon floor, roadside verges | 0.64 m (scale 0.8–1.3) | 0.60 m | 0.9 m | mask `foliage` wind `grass` | 720/272 | 0.6 MiB | near |
-| `flora_snag_a` | Sand Desert, Bandit City, Highlands | dry washes, canyon floor, eroded banks, oasis margins (dead), roadside | 6.34 m (scale 0.7–1.4) | 2.58 m | 4.5 m | mask `twigs` wind `rigid`; opaque `roots,main_trunk,structural_branches` wind `rigid` trunk 0.191/2.2 m | 3824/1584/528 | 3.1 MiB | near+mid |
-| `flora_ephedra_a` | Sand Desert, Bandit City | gravel flats, dune lee, canyon floor, rocky slopes | 1.14 m (scale 0.7–1.4) | 0.76 m | 1.6 m | mask `twigs,foliage` wind `shrub`; opaque `roots,main_trunk,structural_branches` wind `shrub` | 3408/1936/536 | 1.3 MiB | near |
+| Asset | Biomes | Micro-habitat | Height at scale 1 | Scale range | Footprint radius | Min spacing | Materials (alpha, `tbg_parts`, `tbg_wind`) | Triangles per LOD | Bytes | Layer |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `flora_tussock_a` | Sand Desert, Bandit City, Highlands (dry slopes) | dune lee, gravel flats, canyon floor, roadside verges | 0.64 m | 0.8–1.3 | 0.60 m | 0.9 m | mask `foliage` wind `grass` | 720/272 | 0.6 MiB | near |
+| `flora_snag_a` | Sand Desert, Bandit City, Highlands | dry washes, canyon floor, eroded banks, oasis margins (dead), roadside | 6.34 m | 0.7–1.4 | 2.58 m | 4.5 m | mask `twigs` wind `rigid`; opaque `roots,main_trunk,structural_branches` wind `rigid` trunk 0.191/2.2 m | 3824/1584/528 | 3.1 MiB | near+mid |
+| `flora_ephedra_a` | Sand Desert, Bandit City | gravel flats, dune lee, canyon floor, rocky slopes | 1.14 m | 0.7–1.4 | 0.76 m | 1.6 m | mask `twigs,foliage` wind `shrub`; opaque `roots,main_trunk,structural_branches` wind `shrub` | 3408/1936/536 | 1.3 MiB | near |
+| `flora_cycadeoidea_a` | Sand Desert, Bandit City | gravel flats, dune lee, rocky slopes, wash margins | 1.10 m | 0.7–1.4 | 1.19 m | 2.0 m | mask `foliage` wind `cycad`; opaque `roots,main_trunk` wind `cycad` | 2832/1136/412 | 4.8 MiB | near |
+| `flora_cycadeoidea_b` | Sand Desert (oasis margins), Highlands (dry) | oasis edge, spring lines, shaded canyon floor | 0.75 m | 0.7–1.4 | 0.69 m | 1.6 m | mask `foliage` wind `cycad`; opaque `roots,main_trunk` wind `cycad` | 1692/676/254 | 4.6 MiB | near |
+| `flora_sabalites_a` | Sand Desert (oasis), Bandit City (wells, gardens) | oasis pools, spring lines, river banks, wells; groves of 3–9 | 7.80 m | 0.75–1.35 | 3.25 m | 3.5 m (groves 2.5 m) | mask `foliage` wind `palm`; opaque `roots,main_trunk` wind `palm` trunk 0.209/4.914 m | 1728/768/248 | 2.8 MiB | near+mid |
 
 ### Frozen Desert
 
-| Asset | Biomes | Micro-habitat | Height at scale 1 | Footprint radius | Min spacing | Materials (alpha, `tbg_parts`, `tbg_wind`) | Triangles per LOD | Bytes | Layer |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `flora_tussock_b` | Frozen Desert | tundra flats, snow-slope margins, frozen lake shores | 0.53 m (scale 0.8–1.3) | 0.49 m | 0.9 m | mask `foliage` wind `grass` | 844/324 | 0.7 MiB | near |
-| `flora_frostheath_a` | Frozen Desert | tundra flats, wind-scoured snow slopes, rock lee, frozen lake shores | 0.47 m (scale 0.8–1.5) | 0.65 m | 1.4 m | mask `twigs,foliage` wind `shrub`; opaque `roots,main_trunk,structural_branches` wind `shrub` | 4744/2508 | 1.3 MiB | near |
-| `flora_pityophyllum_a` | Frozen Desert | snowy slopes, conifer stands, glacier-valley floors, frozen lake shores | 8.50 m (scale 0.7–1.4) | 2.40 m | 3.5 m (stands 2.5 m) | mask `secondary_branches,twigs,foliage` wind `conifer`; opaque `roots,main_trunk,structural_branches` wind `conifer` trunk 0.2/0.855 m | 8192/3552/972 | 5.2 MiB | near+mid |
-| `flora_pityophyllum_b` | Frozen Desert, Highlands summits | tree line, wind-exposed ridges, rock lee, stand margins | 3.60 m (scale 0.7–1.3) | 1.22 m | 2.2 m | mask `secondary_branches,twigs,foliage` wind `conifer`; opaque `roots,main_trunk,structural_branches` wind `conifer` trunk 0.075/0.516 m | 3932/1638/468 | 4.7 MiB | near |
+| Asset | Biomes | Micro-habitat | Height at scale 1 | Scale range | Footprint radius | Min spacing | Materials (alpha, `tbg_parts`, `tbg_wind`) | Triangles per LOD | Bytes | Layer |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `flora_tussock_b` | Frozen Desert | tundra flats, snow-slope margins, frozen lake shores | 0.53 m | 0.8–1.3 | 0.49 m | 0.9 m | mask `foliage` wind `grass` | 844/324 | 0.7 MiB | near |
+| `flora_frostheath_a` | Frozen Desert | tundra flats, wind-scoured snow slopes, rock lee, frozen lake shores | 0.47 m | 0.8–1.5 | 0.65 m | 1.4 m | mask `twigs,foliage` wind `shrub`; opaque `roots,main_trunk,structural_branches` wind `shrub` | 4744/2508 | 1.3 MiB | near |
+| `flora_pityophyllum_a` | Frozen Desert | snowy slopes, conifer stands, glacier-valley floors, frozen lake shores | 8.50 m | 0.7–1.4 | 2.40 m | 3.5 m (stands 2.5 m) | mask `secondary_branches,twigs,foliage` wind `conifer`; opaque `roots,main_trunk,structural_branches` wind `conifer` trunk 0.2/0.855 m | 8192/3552/972 | 5.2 MiB | near+mid |
+| `flora_pityophyllum_b` | Frozen Desert, Highlands summits | tree line, wind-exposed ridges, rock lee, stand margins | 3.60 m | 0.7–1.3 | 1.22 m | 2.2 m | mask `secondary_branches,twigs,foliage` wind `conifer`; opaque `roots,main_trunk,structural_branches` wind `conifer` trunk 0.075/0.516 m | 3932/1638/468 | 4.7 MiB | near |
+| `flora_deadfall_b` | Frozen Desert, Highlands summits | conifer-stand floor, snow slopes, frozen lake shores | 1.36 m | 0.8–1.3, uniform | 4.01 m | 6 m | mask `main_trunk,foliage` wind `groundcover`; opaque `roots,main_trunk,structural_branches` wind `rigid` | 2972/1286/516 | 2.9 MiB | near+mid |
 
 ### Scorched Lands and Bandit City
 
-| Asset | Biomes | Micro-habitat | Height at scale 1 | Footprint radius | Min spacing | Materials (alpha, `tbg_parts`, `tbg_wind`) | Triangles per LOD | Bytes | Layer |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `flora_tussock_c` | Scorched Lands, Bandit City | burnt clearings, ash flats, path verges | 0.61 m (scale 0.8–1.3) | 0.45 m | 0.9 m | mask `foliage` wind `grass` | 704/280 | 0.6 MiB | near |
-| `flora_snag_b` | Scorched Lands | burnt clearings, ash flats, lava-field edges, dead-forest stands | 7.98 m (scale 0.7–1.4) | 4.32 m | 4.5 m | mask `twigs` wind `rigid`; opaque `roots,main_trunk,structural_branches` wind `rigid` trunk 0.273/3.0 m | 3096/1302/516 | 3.0 MiB | near+mid |
-| `flora_thornbush_a` | Bandit City, Sand Desert margins, Highlands (dry) | arid hills, dry woods understorey, wash banks, fortification approaches | 2.27 m (scale 0.7–1.3) | 2.47 m | 3.5 m | mask `twigs,foliage` wind `shrub`; opaque `roots,main_trunk,structural_branches` wind `shrub` trunk 0.0/0.0 m | 4052/2346/696 | 1.7 MiB | near |
-| `flora_thornbush_b` | Scorched Lands, Bandit City (burnt edges) | burnt clearings, ash slopes, rocky ground | 1.91 m (scale 0.7–1.3) | 2.00 m | 3.0 m | mask `twigs,foliage` wind `shrub`; opaque `roots,main_trunk,structural_branches` wind `shrub` | 5296/2976/848 | 2.2 MiB | near |
+| Asset | Biomes | Micro-habitat | Height at scale 1 | Scale range | Footprint radius | Min spacing | Materials (alpha, `tbg_parts`, `tbg_wind`) | Triangles per LOD | Bytes | Layer |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `flora_tussock_c` | Scorched Lands, Bandit City | burnt clearings, ash flats, path verges | 0.61 m | 0.8–1.3 | 0.45 m | 0.9 m | mask `foliage` wind `grass` | 704/280 | 0.6 MiB | near |
+| `flora_snag_b` | Scorched Lands | burnt clearings, ash flats, lava-field edges, dead-forest stands | 7.98 m | 0.7–1.4 | 4.32 m | 4.5 m | mask `twigs` wind `rigid`; opaque `roots,main_trunk,structural_branches` wind `rigid` trunk 0.273/3.0 m | 3096/1302/516 | 3.0 MiB | near+mid |
+| `flora_thornbush_a` | Bandit City, Sand Desert margins, Highlands (dry) | arid hills, dry woods understorey, wash banks, fortification approaches | 2.27 m | 0.7–1.3 | 2.47 m | 3.5 m | mask `twigs,foliage` wind `shrub`; opaque `roots,main_trunk,structural_branches` wind `shrub` trunk 0.0/0.0 m | 4052/2346/696 | 1.7 MiB | near |
+| `flora_thornbush_b` | Scorched Lands, Bandit City (burnt edges) | burnt clearings, ash slopes, rocky ground | 1.91 m | 0.7–1.3 | 2.00 m | 3.0 m | mask `twigs,foliage` wind `shrub`; opaque `roots,main_trunk,structural_branches` wind `shrub` | 5296/2976/848 | 2.2 MiB | near |
+| `flora_deadfall_c` | Scorched Lands | burnt forest floor, ash flats, lava-field edges | 2.29 m | 0.8–1.3, uniform | 3.99 m | 6 m | mask `main_trunk,foliage` wind `groundcover`; opaque `roots,main_trunk,structural_branches` wind `rigid` | 2370/1046/424 | 3.4 MiB | near+mid |
+
+### Biome rocks and formations
+
+| Asset | Biomes | Micro-habitat | Height at scale 1 | Scale range | Footprint radius | Min spacing | Materials (alpha, `tbg_parts`, `tbg_wind`) | Triangles per LOD | Bytes | Layer |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `rock_desert_mesa_a` | Sand Desert, Bandit City (outskirts) | desert plains, canyon rims, dune fields (as landmark) | 5.01 m | 0.6–2.5, uniform | 5.71 m | 25 m | opaque `-` wind `-` | 5592/2594/1094/408 | 4.1 MiB | near+mid+far |
+| `rock_desert_hoodoo_a` | Sand Desert, Bandit City | badland slopes, canyon floors, mesa feet (groups of 2–4) | 4.63 m | 0.6–2.0 | 2.43 m | 8 m | opaque `-` wind `-` | 4400/2000/900/358 | 4.2 MiB | near+mid |
+| `rock_scorched_basalt_a` | Scorched Lands, Bandit City (quarries) | lava fields, cliff feet, ash plains, fissure lines | 3.60 m | 0.6–2.2 | 3.44 m | 9 m | opaque `-` wind `-` | 5998/2800/1200/478 | 4.0 MiB | near+mid |
+| `rock_frozen_snowcap_a` | Frozen Desert, Highlands summits | tundra flats, moraine, snow slopes, lake shores | 1.36 m | 0.5–2.0 | 1.50 m | 4 m | opaque `-` wind `-` | 2600/1200/520 | 2.2 MiB | near+mid |
+| `rock_scorched_cinder_a` | Scorched Lands, Bandit City | ash flats, lava-field rubble, path edges, rocky ground with pioneer plants | 0.83 m | 0.5–2.0 | 0.81 m | 3 m | opaque `-` wind `-` | 2200/1000/440 | 2.5 MiB | near |
+
+### Far clusters
+
+| Asset | Biomes | Micro-habitat | Height at scale 1 | Scale range | Footprint radius | Min spacing | Materials (alpha, `tbg_parts`, `tbg_wind`) | Triangles per LOD | Bytes | Layer |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `cluster_broadleaf_canopy_a` | Forest, Highlands (valleys) | forest interior and edges beyond plant chains | 15.04 m | 0.7–1.4 | 15.40 m | 18 m (or on forest density cells) | mask `main_trunk,foliage` wind `rigid` | 656 | 1.8 MiB | far |
+| `cluster_conifer_stand_a` | Highlands (altitude forest), Forest (conifer pockets), Frozen Desert margins | upper slopes, ridges | 14.51 m | 0.7–1.4 | 10.15 m | 14 m | mask `main_trunk,foliage` wind `rigid` | 768 | 1.8 MiB | far |
+| `cluster_conifer_stand_b` | Frozen Desert | snowy slopes, glacier valleys | 12.14 m | 0.7–1.4 | 7.82 m | 14 m | mask `main_trunk,foliage` wind `rigid` | 768 | 1.8 MiB | far |
+| `cluster_deadwood_stand_a` | Scorched Lands, Sand Desert (dead washes) | burnt forest, dead stands | 10.01 m | 0.7–1.4 | 10.02 m | 14 m | mask `main_trunk,foliage` wind `rigid` | 592 | 1.8 MiB | far |
+| `cluster_rock_outcrop_a` | Sand Desert, Bandit City, Highlands (dry) | plains and ridge lines beyond rock chains | 3.70 m | 0.5–2.0 | 12.38 m | 40 m | opaque `-` wind `-` | 896 | 0.8 MiB | far |
+
+## Generators and shared materials
+
+- `prehistoric_flora` families (one template `flora_<family>_v1` each, variants by seed and
+  presentation parameters): `tussock`, `snag`, `ephedra`, `thornbush`, `frostheath`,
+  `pityophyllum`, `deadfall`, `cycadeoidea`, `sabalites`, and the far stands
+  `standbroadleaf`, `standconifer`, `standdeadwood` (`stands.py`). Seamless families take
+  three climate parameters, `dry`, `snow` and `char` (0–1); snow, frost and char are painted
+  into the family atlas and bark, and snow pillows/drifts are canopy geometry sharing the
+  canopy material, so a snowy variant costs no extra material or draw call.
+- `frontier_geology` (templates `geology_<form>_v1`): sculpted distance fields (rounded
+  boxes, hexagonal prisms, ellipsoids, cutting planes), strata and fBm erosion, an optional
+  snow/sand `Drape` blanket, polygonised with OpenVDB, unwrapped and Cycles-baked to base
+  colour + normal + ORM at 1024 px (512 for the outcrop). Every level is a decimated copy of
+  the LOD0 surface checked with the validator's welded-shell rule; far levels box-filter the
+  baked maps (LOD1 512, LOD2 256, LOD3 128 px).
+- One material per primitive, at most two primitives (wood + canopy) per model. The far
+  stands paint one shared 1024 px atlas with a fixed seed and no tint, so the three stand
+  families publish byte-identical PNGs (dedupe by hash if the client gains a texture cache).
 
 ## Integration notes
 
-Pending.
+What Stream E (Rust placement) needs to learn; Stream B did not edit Rust.
+
+1. **Placement tables.** Add the ids above to the per-biome dressing tables with the
+   micro-habitats, scale ranges and spacing listed. All plants stand on their origin;
+   rocks are sunk 8 % of their size below grade and tolerate slopes up to ~20°; logs
+   (`flora_deadfall_*`) lie along their own random yaw and need ground within ±0.3 m along
+   their length (place on gentle slopes, any yaw).
+2. **Wind classes.** Only existing classes are used (`grass`, `groundcover`, `shrub`,
+   `conifer`, `cycad`, `palm`, `rigid`). No `Wind::parse` change is needed.
+3. **Fading.** Canopy materials labelled with a structural part (`main_trunk,foliage`) are
+   "mixed" and never fade near the camera (`botany.rs`): used for the deadfall's moss,
+   snow and nurse-log ferns, and for the far stands. Snags (`twigs` canopy), conifers,
+   palms and shrubs fade their canopy as usual.
+4. **LOD chains.** Geology rocks publish lod0–lod3 (like the biome gateways); plants publish
+   2–3 levels. Grass tufts (`flora_tussock_*`) are under 1000 LOD0 triangles and draw LOD0
+   only (`SINGLE_LEVEL_TRIANGLES`). Every other chain uses the default 28 m steps ending at
+   134 m unless the placement sets `visible_until`; for mesas and basalt clusters a
+   `visible_until` of 300–600 m is recommended (their LOD3 is 420–480 triangles).
+5. **Far clusters need a near cut-off.** `cluster_*` models are a single level under 1000
+   triangles, so `lod_range` returns no range and they would draw at every distance,
+   including inside the plant chains. They need a presentation field Stream E does not have
+   yet: a *start* distance (`visible_from`, e.g. 110–134 m with a 15 m crossfade against
+   the plant chains' end margin) plus `visible_until` (500–900 m). Suggested cell use: one
+   stand per 20–30 m forest/stand density cell beyond 120 m, `cluster_rock_outcrop_a` along
+   ridge lines. Their materials are rigid (no wind vertex work).
+6. **Shadows.** Recommend `shadows: false` for `cluster_*` and for tussocks/frostheath
+   (sub-metre ground cover); keep shadows for trees, palms, logs and rocks.
+7. **Budgets.** Every asset is within the factory limits (≤ 10 000 / 5 000 / 2 000 / 600
+   triangles, 2 materials, 2 primitives, ≤ 2048 px). Largest: `flora_pityophyllum_a`
+   (8 192 LOD0 triangles), the mesa (5 600). Asset sizes are 0.3–4 MiB.
+
+## Verification and open items
+
+- Checked on 2026-12-09: `cli.py validate` passes for all 28 ids (budget, glb, materials,
+  mesh, orientation, recipe, registry, license); `cli.py registry --check` reports no
+  findings. Every asset was built from the committed generators and captured in the
+  Asset Lab of the installed 0.9.4.2 client; the contact sheets are in
+  `docs/evidence/media/origins-seamless-botany/`. `visual_review` stays `pending` until the
+  owner reviews the assets in the world.
+- Deferred (not started, no files): lianas and epiphytes for the Forest, a standing tree
+  with exposed buttress roots, moss and lichen cushions as separate ground cover, and
+  dedicated Highlands rocks (the snowcap and outcrop stand in for now).
+- Known look limits for a follow-up pass: the deadfall root plate reads as a dark disc with
+  root spikes at close range, the far broadleaf stand crowns are dark from below, and the
+  mesa shows a few ragged shelf edges where the erosion cut through a stratum.
+- Needs Stream E (Rust): a `visible_from` near cut-off for single-level `cluster_*` models
+  (note 5) before the stands are placed.
+
+## ADR-0068 draft section — Living Biomes: botany and geology (Stream B)
+
+*Draft for the coordinator to merge into ADR-0068 "Living Biomes and Infinite Horizons".*
+
+**Context.** The Seamless Frontier biomes (Forest, Sand Desert, Frozen Desert, Scorched
+Lands and Bandit City) shared the ENV08 temperate flora; arid, frozen and burnt ground had
+no plants, rocks or distant vegetation of their own, and the horizon bands had nothing
+cheap to draw beyond the 134 m plant chains.
+
+**Decision.**
+
+- B-01 Biome flora is generated by the Asset Factory from recipes; new families extend
+  `prehistoric_flora` and keep its contracts: closed shells, one wood and one canopy
+  material, ENV03 `tbg_parts`/`tbg_wind` extras, existing wind classes only.
+- B-02 Climate is a recipe parameter, not a new asset kind: `dry`, `snow` and `char` repaint
+  the family atlas/bark and add snow pillows/drifts as canopy geometry. Snowy, cured and
+  burnt variants therefore cost the same materials and draw calls as the temperate ones.
+- B-03 Biome rocks come from `frontier_geology`: sculpted SDF landforms (mesa, hoodoo,
+  basalt colonnade, snow-capped granite, vesicular cinder, far outcrop), baked to PBR maps,
+  with LOD levels collapsed from one LOD0 surface and verified against the validator's shell
+  rule before export.
+- B-04 Far vegetation is drawn by HLOD-like stand models (`cluster_*`): crossed whole-tree
+  sprites on one shared atlas, rigid, under 1000 triangles, never fading. They replace whole
+  groups of plants beyond the plant chains; they are not placed inside them.
+- B-05 Values (scales, spacing, ranges, budgets) are proposed until measured in the world.
+
+**Consequences.** Placement (Stream E) needs a near cut-off for single-level far models and
+per-biome tables for 28 new ids. The factory build gains two template families and one
+self-exporting builder package. No wire, migration or server change.
