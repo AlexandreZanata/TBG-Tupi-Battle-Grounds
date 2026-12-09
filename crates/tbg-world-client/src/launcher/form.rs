@@ -220,6 +220,24 @@ pub(super) enum Notice {
     /// The account service refused the onboarding choices or the session.
     Refused,
     Failure(Problem),
+    /// A file or process step failed; the operating system's reason is shown with the problem.
+    System(Problem, SystemError),
+}
+
+/// The operating system's reason for a failed file or process step, small enough to travel in a
+/// `Notice`, so a player's screenshot names it. It never holds a path or a session value.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) struct SystemError {
+    pub(super) kind: std::io::ErrorKind,
+    pub(super) code: Option<i32>,
+}
+impl From<&std::io::Error> for SystemError {
+    fn from(error: &std::io::Error) -> Self {
+        Self {
+            kind: error.kind(),
+            code: error.raw_os_error(),
+        }
+    }
 }
 #[derive(Resource)]
 pub(crate) struct Form {

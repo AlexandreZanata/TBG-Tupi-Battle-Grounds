@@ -249,14 +249,18 @@ fn request_status(
     font: &UiFont,
 ) {
     let msg = if busy {
-        w(l, "Contacting the server…", "Acessando o servidor…")
+        w(l, "Contacting the server…", "Acessando o servidor…").to_owned()
+    } else if let Notice::System(_, error) = form.notice {
+        let reason = labels::system_reason(error, l);
+        format!("{}\n{reason}", labels::notice(form.notice, l))
     } else {
-        labels::notice(form.notice, l)
+        labels::notice(form.notice, l).to_owned()
     };
     if !msg.is_empty() {
         let color = match form.notice {
             _ if busy => GOLD,
             Notice::Failure(_)
+            | Notice::System(..)
             | Notice::ConfirmFirst
             | Notice::Expired
             | Notice::BadImport
@@ -268,7 +272,7 @@ fn request_status(
             | Notice::Imported => SUCCESS,
             _ => GOLD,
         };
-        notice(c, panel, msg, color, font);
+        notice(c, panel, &msg, color, font);
     }
     if busy {
         let track = c
