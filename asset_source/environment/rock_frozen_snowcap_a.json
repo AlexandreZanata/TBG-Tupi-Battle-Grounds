@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "id": "rock_frozen_snowcap_a",
+  "template": "geology_snowcap_v1",
+  "seed": 8731,
+  "shape": {
+    "size_m": 2.4,
+    "height_ratio": 0.6,
+    "cover": 0.7,
+    "stone_r": 0.47,
+    "stone_g": 0.47,
+    "stone_b": 0.48
+  },
+  "placeholder": false
+}

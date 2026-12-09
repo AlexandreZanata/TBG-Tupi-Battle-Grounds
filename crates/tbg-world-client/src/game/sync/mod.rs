@@ -171,6 +171,8 @@ pub(super) struct ClientSync {
     chat_seq: u64,
     /// ADR-0064: authoritative map discovery state and regional chart offers.
     discovery: Option<std::sync::Arc<tbg_world_protocol::DiscoveryView>>,
+    /// ADR-0070: the latest arena view.
+    arena: Option<std::sync::Arc<tbg_world_protocol::ArenaView>>,
     /// ADR-0067: Chronicles views in arrival order, drained once per frame by the journal.
     chronicles: Vec<tbg_world_protocol::ChroniclesView>,
 }
@@ -269,6 +271,7 @@ impl ClientSync {
             chat_log: VecDeque::new(),
             chat_seq: 0,
             discovery: None,
+            arena: None,
             chronicles: Vec::new(),
         }
     }
@@ -516,6 +519,7 @@ impl ClientSync {
                 }
                 self.chronicles.push(view);
             }
+            ServerMsg::Arena(view) => self.arena = Some(std::sync::Arc::new(view)),
             ServerMsg::LootBags(view) => self.loot_bags = Some(std::sync::Arc::new(view)),
             ServerMsg::LootBagDetail(detail) => {
                 self.loot_bag_detail = Some(std::sync::Arc::new(detail));
@@ -842,6 +846,9 @@ impl ClientSync {
             chat_log: self.chat_log.iter().cloned().collect(),
             chat_seq: self.chat_seq,
             discovery: self.discovery.clone(),
+            arena: self.arena.clone().filter(|view| {
+                region.is_some_and(|begin| begin.region_id == u64::from(view.region_id))
+            }),
         }
     }
 

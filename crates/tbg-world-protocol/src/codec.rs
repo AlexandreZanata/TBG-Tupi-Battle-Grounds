@@ -48,7 +48,9 @@ pub const VERSION_MAJOR: u8 = 1;
 /// with per-region walked-cell bitsets and Explorer City regional survey charts (ADR-0064).
 /// 1.33 adds the Chronicles of the Frontier quest journal (`0x1e Chronicles` intent,
 /// `0xa5 Chronicles` view) with NPC markers, trust, titles and one-shot notices (ADR-0067).
-pub const VERSION_MINOR: u8 = 33;
+/// 1.34 adds the Ancestral Arena (`0x1f Arena` intent, `0xa6 Arena` view): field entry,
+/// challenges, bouts and records without crime, loss or wear (ADR-0070).
+pub const VERSION_MINOR: u8 = 34;
 pub const HEADER_LEN: usize = 8;
 pub const MAX_CLIENT_FRAME: usize = 512;
 pub const MAX_CONTROL_FRAME: usize = 1024;
@@ -194,6 +196,7 @@ pub(crate) fn envelope(bytes: &[u8], direction: Direction) -> Result<(u8, Reader
                 | crate::server::PARTY
                 | crate::server::DISCOVERY
                 | crate::server::CHRONICLES
+                | crate::server::ARENA
         )
         && bytes.len() > MAX_CONTROL_FRAME
     {
@@ -210,9 +213,9 @@ pub(crate) fn envelope(bytes: &[u8], direction: Direction) -> Result<(u8, Reader
 fn validate_opcode(opcode: u8, direction: Direction) -> Result<(), WireError> {
     match (direction, opcode) {
         (Direction::Client, crate::client::HELLO..=crate::client::PONG)
-        | (Direction::Server, crate::server::WELCOME..=crate::server::CHRONICLES) => Ok(()),
+        | (Direction::Server, crate::server::WELCOME..=crate::server::ARENA) => Ok(()),
         (_, crate::client::HELLO..=crate::client::PONG)
-        | (_, crate::server::WELCOME..=crate::server::CHRONICLES) => Err(WireError::WrongDirection),
+        | (_, crate::server::WELCOME..=crate::server::ARENA) => Err(WireError::WrongDirection),
         _ => Err(WireError::UnknownOpcode),
     }
 }

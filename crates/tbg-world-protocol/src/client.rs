@@ -60,6 +60,8 @@ const SPRINT: u8 = 0x1c;
 const DISCOVERY: u8 = 0x1d;
 /// ADR-0067 wire 1.33: Chronicles of the Frontier quest journal actions.
 const CHRONICLES: u8 = 0x1e;
+/// ADR-0070 wire 1.34: Ancestral Arena requests (enter, leave, challenge, accept, refuse).
+const ARENA: u8 = 0x1f;
 /// Largest weapon slot ID admitted on the wire before checking catalog membership.
 pub const MAX_WEAPON_ID: u8 = 15;
 /// The largest analog steering component (ADR-0024).
@@ -238,6 +240,10 @@ pub enum IntentKind {
         revision: u64,
         action: crate::ChronicleAction,
     },
+    /// ADR-0070: enter or leave the arena field, challenge, accept or refuse a bout.
+    Arena {
+        action: crate::ArenaAction,
+    },
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
@@ -324,6 +330,7 @@ impl Intent {
             IntentKind::Party { revision, action } => action.validate(*revision),
             IntentKind::Discovery { revision, action } => action.validate(*revision),
             IntentKind::Chronicles { revision, action } => action.validate(*revision),
+            IntentKind::Arena { action } => action.validate(),
             IntentKind::Market {
                 revision,
                 prices,
@@ -594,6 +601,9 @@ fn encode_intent(writer: &mut Writer, intent: &Intent) -> Result<(), WireError> 
             ))?;
             action.encode(writer)
         }
+        IntentKind::Arena { action } => {
+            writer.append(&(intent.client_seq, intent.region_epoch, ARENA, *action))
+        }
     }
 }
 
@@ -726,6 +736,9 @@ fn decode_intent(reader: &mut Reader<'_>) -> Result<Intent, WireError> {
             let action = crate::ChronicleAction::decode(reader)?;
             IntentKind::Chronicles { revision, action }
         }
+        ARENA => IntentKind::Arena {
+            action: reader.take()?,
+        },
         _ => return Err(WireError::UnknownOpcode),
     };
     Ok(Intent {

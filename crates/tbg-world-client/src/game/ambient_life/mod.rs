@@ -4,16 +4,20 @@
 //! None of these animals exists on the server: no HP, loot, experience, coins, persistence or
 //! snapshots, and the server pays nothing for them. A population manager keeps each group
 //! (birds, ground animals, insects) under the graphics profile's cap, spawns only out of the
-//! player's view near micro-habitats and ponds of the current region, releases what falls far
-//! behind into a hidden pool, and clears everything on a region change. Decorative randomness
+//! player's view near micro-habitats and ponds of the current region (or, in the far biomes,
+//! near rock outcrops and on open ground), releases what falls far behind into a hidden pool,
+//! and clears everything on a region change. Decorative randomness
 //! comes from a local generator, never from the authoritative simulation's streams. Calls are
 //! queued with the animal's real position for the spatial audio mixer (ENV15).
 
 mod census;
 mod flock;
 mod ground;
+mod habitat;
+mod roster;
 mod species;
 mod spots;
+mod step;
 
 use std::collections::HashMap;
 
@@ -23,7 +27,7 @@ use tbg_world_core::RegionId;
 use crate::{
     assets::{AnimationRequest, AssetCatalog, AssetId, spawn_asset},
     game::{
-        GameFrame,
+        GameCatalog, GameFrame,
         avatar::{AvatarState, AvatarTarget},
         scene::{Pooled, WorldCamera},
         settings::SettingsState,
@@ -33,13 +37,12 @@ use crate::{
 };
 use flock::Flock;
 use ground::{Critter, Darter};
+use habitat::Habitat;
 use species::{Perch, SPECIES, Species};
+use step::{Dice, Step, View};
 
 /// Census cadence; the simulation itself runs every frame.
 const CENSUS_S: f32 = 0.5;
-/// Cosine of the half-angle treated as "in view" (wider than the real frustum).
-const VIEW_COS: f32 = 0.66;
-const VIEW_FAR_M: f32 = 70.0;
 const MAX_QUEUED_CALLS: usize = 8;
 
 pub(in crate::game) struct AmbientLifePlugin;
@@ -106,73 +109,11 @@ impl AmbientCalls {
 #[derive(Component)]
 struct AmbientAnimal;
 
-/// xorshift64*: decorative randomness kept apart from every authoritative stream.
-pub(super) struct Dice(u64);
-
-impl Default for Dice {
-    fn default() -> Self {
-        Self(0x9e37_79b9_7f4a_7c15)
-    }
-}
-
-impl Dice {
-    pub(super) fn unit(&mut self) -> f32 {
-        self.0 ^= self.0 >> 12;
-        self.0 ^= self.0 << 25;
-        self.0 ^= self.0 >> 27;
-        (self.0.wrapping_mul(0x2545_f491_4f6c_dd1d) >> 40) as f32 / (1_u64 << 24) as f32
-    }
-
-    pub(super) fn range(&mut self, low: f32, high: f32) -> f32 {
-        low + (high - low) * self.unit()
-    }
-}
-
-/// What one simulation frame may read and emit.
-pub(super) struct Step<'a> {
-    pub(super) now: f32,
-    pub(super) dt: f32,
-    pub(super) player: Vec3,
-    pub(super) dice: &'a mut Dice,
-    dressing: &'a Dressing,
-    calls: &'a mut AmbientCalls,
-    placed: &'a mut Vec<(Entity, Transform)>,
-    clips: &'a mut Vec<(Entity, &'static str, bool)>,
-}
-
-impl Step<'_> {
-    pub(super) fn ground(&self, at: Vec2) -> f32 {
-        self.dressing.height_at(at).unwrap_or(0.0)
-    }
-
-    pub(super) fn call(&mut self, key: &'static str, events: &[&'static str], at: Vec2, gain: f32) {
-        if self.calls.0.len() >= MAX_QUEUED_CALLS || events.is_empty() {
-            return;
-        }
-        let mut list = [""; 3];
-        let count = events.len().min(3);
-        list[..count].copy_from_slice(&events[..count]);
-        self.calls.0.push(AmbientCall {
-            key,
-            events: list,
-            count,
-            at,
-            gain,
-        });
-    }
-
-    pub(super) fn animate(&mut self, entity: Entity, clip: &'static str, looped: bool) {
-        self.clips.push((entity, clip, looped));
-    }
-
-    pub(super) fn place(&mut self, entity: Entity, transform: Transform) {
-        self.placed.push((entity, transform));
-    }
-}
-
 #[derive(Resource, Default)]
 struct Population {
     region: Option<RegionId>,
+    /// Where the current region's animals may live.
+    habitat: Habitat,
     flocks: Vec<Flock>,
     critters: Vec<Critter>,
     darters: Vec<Darter>,
@@ -239,25 +180,12 @@ impl Population {
     }
 }
 
-/// The player's camera, for "never spawn in view".
-struct View {
-    eye: Vec3,
-    forward: Vec3,
-}
-
-impl View {
-    fn sees(&self, at: Vec3) -> bool {
-        let to = at - self.eye;
-        let distance = to.length();
-        distance < VIEW_FAR_M && to.dot(self.forward) > VIEW_COS * distance
-    }
-}
-
 #[allow(clippy::too_many_arguments)]
 fn live(
     mut commands: Commands,
     time: Res<Time>,
     frame: Res<GameFrame>,
+    catalog: Res<GameCatalog>,
     settings: Res<SettingsState>,
     dressing: Res<Dressing>,
     assets: Res<AssetCatalog>,
@@ -271,6 +199,11 @@ fn live(
     let population = &mut *population;
     if population.region != frame.region_id {
         population.region = frame.region_id;
+        population.habitat = frame
+            .region_id
+            .and_then(|id| catalog.0.region_by_id(id))
+            .map(Habitat::new)
+            .unwrap_or_default();
         population.release_all(&mut commands);
     }
     let Some(player) = avatars.iter().find(|(a, _)| a.local).map(|(_, s)| s.shown) else {

@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "id": "arena_mount_post",
+  "template": "env_arena_kit_v1",
+  "seed": 7071,
+  "shape": {
+    "design": 31
+  },
+  "placeholder": false
+}

@@ -8,6 +8,7 @@ use crate::assets::{AnimationBinding, AssetInstance};
 use crate::game::{
     avatar::{AvatarState, AvatarTarget},
     scene::Pooled,
+    world_dressing::Dressing,
 };
 
 #[derive(Clone, Copy, Debug)]
@@ -34,7 +35,15 @@ impl Warning {
         }
     }
 
-    fn transform(self, at: Vec3, yaw: f32, fill: bool, age: f32) -> Transform {
+    /// How far the warning reaches from its owner, for fitting it to the ground.
+    fn reach(self) -> f32 {
+        match self {
+            Self::Lane { length, .. } => length,
+            Self::Contact { radius, .. } => radius,
+        }
+    }
+
+    fn transform(self, at: Vec3, yaw: f32, tilt: Quat, fill: bool, age: f32) -> Transform {
         let progress = |seconds: f32| {
             if fill {
                 (age / seconds).clamp(0.02, 1.0)
@@ -42,14 +51,14 @@ impl Warning {
                 1.0
             }
         };
-        let at = at + Vec3::Y * if fill { 0.052 } else { 0.04 };
+        let at = at + tilt * Vec3::Y * if fill { 0.052 } else { 0.04 };
         match self {
             Self::Lane {
                 length,
                 width,
                 seconds,
             } => {
-                let rotation = Quat::from_rotation_y(yaw);
+                let rotation = tilt * Quat::from_rotation_y(yaw);
                 Transform::from_translation(at + rotation * Vec3::Z * (width * 0.3))
                     .with_rotation(rotation)
                     .with_scale(Vec3::new(width, 1.0, length * progress(seconds)))
@@ -66,7 +75,7 @@ impl Warning {
                         0.0
                     };
                 Transform::from_translation(at)
-                    .with_rotation(Quat::from_rotation_y(heading))
+                    .with_rotation(tilt * Quat::from_rotation_y(heading))
                     .with_scale(Vec3::splat(radius * progress(seconds)))
             }
         }
@@ -113,6 +122,7 @@ pub(super) fn update_telegraphs(
     >,
     telegraphs: &mut Query<(Entity, &Telegraph, &mut Transform), (Without<Fading>, Without<Bolt>)>,
     seen: &mut Seen,
+    ground: &Dressing,
     now: f32,
 ) {
     for (entity, telegraph, mut transform) in telegraphs.iter_mut() {
@@ -126,11 +136,25 @@ pub(super) fn update_telegraphs(
             seen.warned.retain(|owner| *owner != telegraph.owner);
             continue;
         };
+        let tilt = ground_tilt(ground, state.shown, target.server_yaw, warning.reach());
         *transform = warning.transform(
             state.shown,
             target.server_yaw,
+            tilt,
             telegraph.fill,
             now - telegraph.born,
         );
     }
+}
+
+/// The ground's tilt under a warning (ADR-0068): the plane through its anchor, the ground
+/// `reach` ahead and the ground `reach` to its side, so a long lane neither floats nor sinks.
+fn ground_tilt(ground: &Dressing, at: Vec3, yaw: f32, reach: f32) -> Quat {
+    let reach = reach.max(1.0);
+    let turn = Quat::from_rotation_y(yaw);
+    let on_ground = |offset: Vec3| ground.lift(at + offset);
+    let base = on_ground(Vec3::ZERO);
+    let ahead = on_ground(turn * Vec3::Z * reach) - base;
+    let beside = on_ground(turn * Vec3::X * reach) - base;
+    Quat::from_rotation_arc(Vec3::Y, ahead.cross(beside).normalize_or(Vec3::Y))
 }

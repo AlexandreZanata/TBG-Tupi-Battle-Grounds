@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "id": "fauna_dicrostonyx_a",
+  "template": "fauna_dicrostonyx_v1",
+  "seed": 1327,
+  "definitions": [],
+  "anatomy": {
+    "length_m": 0.15
+  }
+}

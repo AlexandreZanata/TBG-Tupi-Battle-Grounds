@@ -1,7 +1,13 @@
-//! Declarative ambient fauna table (ENV11–ENV13): who lives where, in what numbers, and how
-//! each kind moves and sounds. Purely decorative: none of these animals exists on the server.
+//! Ambient fauna kinds (ENV11–ENV13, Seamless Frontier stage 2): how a species is described,
+//! how many animals each graphics profile allows, the census turn order and spot ambience.
+//! The species themselves are listed in `roster.rs`. Purely decorative: none of these animals
+//! exists on the server.
+
+use tbg_world_core::content::RegionBiome;
 
 use crate::game::{settings::quality::Detail, world_layout::Theme};
+
+pub(super) use super::roster::SPECIES;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum Group {
@@ -27,12 +33,25 @@ pub(super) enum Perch {
     Ground,
 }
 
+/// Where a far-biome species finds its sites when no forest micro-habitat exists.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum Ground {
+    /// Around natural rock outcrops, and on open ground near the player.
+    Rocks,
+    /// Open ground near the player, clear of rocks, buildings and water.
+    Open,
+}
+
 pub(super) struct Species {
     pub(super) id: &'static str,
     pub(super) group: Group,
     /// Audio Factory entity key of its calls.
     pub(super) sound: &'static str,
+    /// Region biomes it lives in; the forest species keep to the forest (Frontier) biome.
+    pub(super) biomes: &'static [RegionBiome],
     pub(super) themes: &'static [Theme],
+    /// Far-biome sites, for species that do not live in forest micro-habitats.
+    pub(super) ground: Option<Ground>,
     /// Also lives at any pond of the region.
     pub(super) water: bool,
     /// Birds that also roam over any forest of the region.
@@ -47,119 +66,13 @@ pub(super) struct Species {
     pub(super) hops: bool,
     /// Flight height range above the ground.
     pub(super) altitude: (f32, f32),
+    /// Radius range of a flock's circling loop, metres.
+    pub(super) circle_m: (f32, f32),
+    /// Soars on fixed wings: glides while circling, banks into the turn, lands rarely and slowly.
+    pub(super) soars: bool,
     /// Unprompted vocal events, first preferred.
     pub(super) calls: &'static [&'static str],
 }
-
-use Theme::*;
-
-pub(super) const SPECIES: &[Species] = &[
-    Species {
-        id: "fauna_confuciusornis_a",
-        group: Group::Bird,
-        sound: "ambient-confuciusornis",
-        themes: &[GiantFernGrove, ConiferVale, FanTreeGrove, DinosaurClearing],
-        water: false,
-        roams: true,
-        size: (2, 4),
-        speed: 6.0,
-        flee_m: 9.0,
-        perch: Perch::Crown,
-        hops: false,
-        altitude: (7.0, 12.0),
-        calls: &["call", "chirp"],
-    },
-    Species {
-        id: "fauna_ichthyornis_a",
-        group: Group::Bird,
-        sound: "ambient-ichthyornis",
-        themes: &[PrimordialMarsh],
-        water: true,
-        roams: false,
-        size: (2, 4),
-        speed: 7.5,
-        flee_m: 10.0,
-        perch: Perch::Ground,
-        hops: false,
-        altitude: (4.0, 8.0),
-        calls: &["call", "chirp"],
-    },
-    Species {
-        id: "fauna_eoenantiornis_a",
-        group: Group::Bird,
-        sound: "ambient-eoenantiornis",
-        themes: &[DenseCorridor, FanTreeGrove, DinosaurClearing, FossilSlope],
-        water: false,
-        roams: false,
-        size: (3, 5),
-        speed: 5.0,
-        flee_m: 7.0,
-        perch: Perch::Ground,
-        hops: true,
-        altitude: (3.5, 7.0),
-        calls: &["chirp", "call"],
-    },
-    Species {
-        id: "fauna_eomaia_a",
-        group: Group::Ground,
-        sound: "ambient-mammaliaform",
-        themes: &[GiantFernGrove, DenseCorridor, DinosaurClearing],
-        water: false,
-        roams: false,
-        size: (1, 2),
-        speed: 0.9,
-        flee_m: 5.0,
-        perch: Perch::Ground,
-        hops: false,
-        altitude: (0.0, 0.0),
-        calls: &["squeak", "rustle"],
-    },
-    Species {
-        id: "fauna_yabeinosaurus_a",
-        group: Group::Ground,
-        sound: "ambient-lizard",
-        themes: &[FossilSlope, DinosaurClearing, ConiferVale],
-        water: false,
-        roams: false,
-        size: (1, 1),
-        speed: 1.2,
-        flee_m: 5.5,
-        perch: Perch::Ground,
-        hops: false,
-        altitude: (0.0, 0.0),
-        calls: &["rustle"],
-    },
-    Species {
-        id: "fauna_callobatrachus_a",
-        group: Group::Ground,
-        sound: "ambient-frog",
-        themes: &[PrimordialMarsh],
-        water: true,
-        roams: false,
-        size: (1, 2),
-        speed: 0.8,
-        flee_m: 3.5,
-        perch: Perch::Ground,
-        hops: true,
-        altitude: (0.0, 0.0),
-        calls: &["croak"],
-    },
-    Species {
-        id: "fauna_sinaeschnidia_a",
-        group: Group::Insect,
-        sound: "ambient-dragonfly",
-        themes: &[PrimordialMarsh, DinosaurClearing, GiantFernGrove],
-        water: true,
-        roams: false,
-        size: (1, 3),
-        speed: 4.5,
-        flee_m: 2.5,
-        perch: Perch::Ground,
-        hops: false,
-        altitude: (0.6, 1.8),
-        calls: &["buzz"],
-    },
-];
 
 /// Most animals alive at once per group (birds, ground animals, insects). High is the main
 /// target (ENV13); every profile keeps the same species and behaviour.
@@ -172,11 +85,12 @@ pub(super) const fn caps(detail: Detail) -> [usize; 3] {
     }
 }
 
-/// Species of `group` in census order for `turn`. Each species of the group leads in turn, so a
-/// roaming species, which always has a fallback site, cannot crowd out the others.
-pub(super) fn rotation(group: Group, turn: usize) -> Vec<usize> {
+/// Species of `group` living in `biome`, in census order for `turn`. Each of them leads in
+/// turn, so a roaming species, which always has a fallback site, cannot crowd out the others,
+/// and species of other biomes never take a turn.
+pub(super) fn rotation(group: Group, biome: RegionBiome, turn: usize) -> Vec<usize> {
     let mut members: Vec<usize> = (0..SPECIES.len())
-        .filter(|&index| SPECIES[index].group == group)
+        .filter(|&index| SPECIES[index].group == group && SPECIES[index].biomes.contains(&biome))
         .collect();
     if !members.is_empty() {
         let lead = turn % members.len();
@@ -187,6 +101,7 @@ pub(super) fn rotation(group: Group, turn: usize) -> Vec<usize> {
 
 /// Spot ambience one-shots of a micro-habitat: entity key and events (ENV15).
 pub(super) const fn spot(theme: Theme) -> Option<(&'static str, &'static [&'static str])> {
+    use Theme::*;
     Some(match theme {
         PrimordialMarsh => ("ambient-marsh", &["frogs", "insects"]),
         GiantFernGrove | DenseCorridor => ("ambient-fern-grove", &["insects", "drip"]),
@@ -200,18 +115,47 @@ pub(super) const fn spot(theme: Theme) -> Option<(&'static str, &'static [&'stat
 mod tests {
     use super::*;
 
+    const BIOMES: [RegionBiome; 4] = [
+        RegionBiome::Frontier,
+        RegionBiome::Scorched,
+        RegionBiome::SandDesert,
+        RegionBiome::FrozenDesert,
+    ];
+
     #[test]
     fn every_species_of_a_group_leads_the_census_in_turn() {
-        for group in Group::ALL {
-            let members = SPECIES.iter().filter(|kind| kind.group == group).count();
-            let leads: std::collections::BTreeSet<usize> =
-                (0..members).map(|turn| rotation(group, turn)[0]).collect();
-            assert_eq!(leads.len(), members, "{group:?}");
-            assert!(
-                rotation(group, 0)
+        for biome in BIOMES {
+            for group in Group::ALL {
+                let members = SPECIES
                     .iter()
-                    .all(|&index| SPECIES[index].group == group)
-            );
+                    .filter(|kind| kind.group == group && kind.biomes.contains(&biome))
+                    .count();
+                let leads: std::collections::BTreeSet<usize> = (0..members)
+                    .map(|turn| rotation(group, biome, turn)[0])
+                    .collect();
+                assert_eq!(leads.len(), members, "{group:?} in {biome:?}");
+                assert!(rotation(group, biome, 0).iter().all(|&index| {
+                    SPECIES[index].group == group && SPECIES[index].biomes.contains(&biome)
+                }));
+            }
         }
+    }
+
+    #[test]
+    fn the_forest_census_turns_are_the_forest_species_alone() {
+        let forest: Vec<&str> = rotation(Group::Bird, RegionBiome::Frontier, 0)
+            .into_iter()
+            .map(|index| SPECIES[index].id)
+            .collect();
+        assert_eq!(
+            forest,
+            [
+                "fauna_confuciusornis_a",
+                "fauna_ichthyornis_a",
+                "fauna_eoenantiornis_a"
+            ]
+        );
+        let ground = rotation(Group::Ground, RegionBiome::Frontier, 0);
+        assert!(ground.iter().all(|&index| SPECIES[index].ground.is_none()));
     }
 }

@@ -293,6 +293,12 @@ def main() -> int:
     cmd.add_argument("--out", type=Path, required=True, help="staging directory outside shipped assets")
     cmd.add_argument("--jobs", type=int, choices=range(1, 5), default=2)
     cmd.set_defaults(run=portal_bank, family="portal")
+    cmd = commands.add_parser("fauna-bank",
+                              help="render, verify and install the far-biome ambient fauna cues")
+    cmd.add_argument("action", choices=("build", "verify", "install"))
+    cmd.add_argument("--out", type=Path, required=True, help="staging directory outside shipped assets")
+    cmd.add_argument("--jobs", type=int, choices=range(1, 5), default=2)
+    cmd.set_defaults(run=portal_bank, family="fauna")
     args = parser.parse_args()
     try:
         return args.run(args)

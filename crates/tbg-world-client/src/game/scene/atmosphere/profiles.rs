@@ -4,6 +4,7 @@ use bevy::prelude::*;
 use tbg_world_core::climate::WorldTime;
 
 use super::celestial::{hour, smooth};
+use crate::game::landscape::horizon::Horizon;
 
 /// Everything the sky dome, fog, sun, ambient and skylight take from the environment.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -30,10 +31,9 @@ pub(crate) struct Atmosphere {
     pub(crate) cover: f32,
     pub(crate) softness: f32,
     pub(crate) cirrus: f32,
-    /// Far, middle and near ridge heights (radians above the horizon).
-    pub(crate) ridges: Vec3,
-    pub(crate) roughness: f32,
-    pub(crate) ridge_tint: Vec3,
+    /// The region's distant silhouettes (ADR-0068), from its landscape profile.
+    pub(crate) silhouettes: Horizon,
+    /// Extra haze over the distant silhouettes; weather raises it.
     pub(crate) ridge_mist: f32,
     pub(crate) brightness: f32,
 }
@@ -57,9 +57,7 @@ const CAPITAL: Atmosphere = Atmosphere {
     cover: 0.40,
     softness: 0.16,
     cirrus: 0.45,
-    ridges: Vec3::new(0.105, 0.072, 0.034),
-    roughness: 1.0,
-    ridge_tint: Vec3::new(0.42, 0.50, 0.40),
+    silhouettes: Horizon::NONE,
     ridge_mist: 0.6,
     brightness: 1.25,
 };
@@ -83,9 +81,7 @@ const OUTER_FOREST: Atmosphere = Atmosphere {
     cover: 0.50,
     softness: 0.14,
     cirrus: 0.25,
-    ridges: Vec3::new(0.085, 0.105, 0.058),
-    roughness: 1.6,
-    ridge_tint: Vec3::new(0.30, 0.45, 0.35),
+    silhouettes: Horizon::NONE,
     ridge_mist: 0.7,
     brightness: 1.25,
 };
@@ -109,9 +105,7 @@ const RIVER_BASIN: Atmosphere = Atmosphere {
     cover: 0.58,
     softness: 0.22,
     cirrus: 0.15,
-    ridges: Vec3::new(0.13, 0.08, 0.04),
-    roughness: 0.8,
-    ridge_tint: Vec3::new(0.34, 0.50, 0.50),
+    silhouettes: Horizon::NONE,
     ridge_mist: 0.9,
     brightness: 1.22,
 };
@@ -135,21 +129,30 @@ const HIGHLANDS: Atmosphere = Atmosphere {
     cover: 0.34,
     softness: 0.12,
     cirrus: 0.6,
-    ridges: Vec3::new(0.06, 0.04, 0.022),
-    roughness: 0.6,
-    ridge_tint: Vec3::new(0.42, 0.50, 0.52),
+    silhouettes: Horizon::NONE,
     ridge_mist: 0.5,
     brightness: 1.27,
 };
 
-/// The daytime profile of a region; unknown regions (and the lobby) use the forest's.
-pub(crate) fn region(key: &str) -> Atmosphere {
-    match key {
+/// The daytime profile of a region: the atmosphere its landscape profile names, with that
+/// profile's distant silhouettes (ADR-0068). Unknown names (and the lobby) use the forest's.
+pub(crate) fn region(key: &str, biome: tbg_world_core::content::RegionBiome) -> Atmosphere {
+    let landscape = crate::game::landscape::resolve(key, biome);
+    Atmosphere {
+        silhouettes: Horizon::from_profile(&landscape.horizon, key),
+        ..preset(&landscape.atmosphere).unwrap_or(OUTER_FOREST)
+    }
+}
+
+/// An atmosphere table by its landscape-profile name.
+pub(crate) fn preset(name: &str) -> Option<Atmosphere> {
+    Some(match name {
         "capital" => CAPITAL,
+        "outer-forest" => OUTER_FOREST,
         "river-basin" => RIVER_BASIN,
         "ancient-highlands" => HIGHLANDS,
-        _ => OUTER_FOREST,
-    }
+        _ => return super::regional::preset(name),
+    })
 }
 
 /// Artist-authored lighting and haze keys shared by all regions.
@@ -298,7 +301,8 @@ impl TimeOfDay {
         a.zenith = zenith;
         a.horizon = horizon;
         a.haze *= tint;
-        a.ridge_tint *= tint;
+        a.silhouettes.tint = (a.silhouettes.tint.truncate() * tint).extend(a.silhouettes.tint.w);
+        a.silhouettes.accent *= tint;
         a.fog_sun = sun.extend(a.fog_sun.w);
         // Keep nearby geometry readable in the new-moon and overcast cases.
         // The sky palette and directional light still establish the time of day.
@@ -335,9 +339,7 @@ impl Atmosphere {
             cover: f(self.cover, to.cover),
             softness: f(self.softness, to.softness),
             cirrus: f(self.cirrus, to.cirrus),
-            ridges: self.ridges.lerp(to.ridges, t),
-            roughness: f(self.roughness, to.roughness),
-            ridge_tint: mix_color(self.ridge_tint, to.ridge_tint, t),
+            silhouettes: self.silhouettes.mix(&to.silhouettes, t),
             ridge_mist: f(self.ridge_mist, to.ridge_mist),
             brightness: f(self.brightness, to.brightness),
         }
@@ -362,13 +364,10 @@ mod tests {
 
     #[test]
     fn every_region_keeps_fog_inside_the_sky_dome() {
-        for key in [
-            "capital",
-            "outer-forest",
-            "river-basin",
-            "ancient-highlands",
-        ] {
-            let day = region(key);
+        let catalog = crate::game::catalog::load().unwrap();
+        for definition in catalog.regions() {
+            let key = definition.key();
+            let day = region(key, definition.biome());
             // Geometry hidden by the dome must already be fully fogged.
             assert!(day.fog.y < super::super::super::sky::DOME_RADIUS_M, "{key}");
             assert_eq!(TimeOfDay::Day.apply(day), day);
@@ -377,7 +376,7 @@ mod tests {
 
     #[test]
     fn midnight_keeps_fill_and_palette_is_periodic() {
-        let base = region("capital");
+        let base = region("capital", tbg_world_core::content::RegionBiome::Frontier);
         let near_midnight = at_hour(base, WorldTime::at(86_399_999));
         let midnight = at_hour(base, WorldTime::at(86_400_000));
         assert_eq!(near_midnight, midnight);

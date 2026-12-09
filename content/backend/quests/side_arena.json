@@ -1,0 +1,502 @@
+{
+  "quests": [
+    {
+      "id": "side_arena_q1_call",
+      "category": "side",
+      "title": {
+        "pt_br": "O Chamado da Arena",
+        "en_us": "The Call of the Arena"
+      },
+      "summary": {
+        "pt_br": "Bruna ouviu os tambores do coliseu ao norte do rio. O Mestre da Arena procura novos combatentes.",
+        "en_us": "Bruna heard the coliseum drums north of the river. The Arena Master is looking for new fighters."
+      },
+      "giver": "resident-basalt-quarry",
+      "turn_in": "resident-arena-master",
+      "region": "river-basin",
+      "difficulty": "normal",
+      "recommended_level": 5,
+      "risk": "safe",
+      "requires": [
+        "ch05_q05_basalt_ford"
+      ],
+      "abandonable": true,
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Siga a estrada da arena",
+            "en_us": "Follow the arena road"
+          },
+          "objectives": [
+            {
+              "id": "o_road",
+              "kind": "use_passage",
+              "target": "arena-road",
+              "count": 1,
+              "text": {
+                "pt_br": "Siga a estrada ao norte da cabeceira do rio",
+                "en_us": "Take the road north of the river's head"
+              },
+              "region": "river-basin",
+              "waypoint": {
+                "region": "river-basin",
+                "at": {
+                  "passage": "arena-road"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "s2",
+          "mode": "all",
+          "title": {
+            "pt_br": "Apresente-se ao Mestre da Arena",
+            "en_us": "Report to the Arena Master"
+          },
+          "objectives": [
+            {
+              "id": "o_master",
+              "kind": "interact_with_npc",
+              "target": "resident-arena-master",
+              "count": 1,
+              "text": {
+                "pt_br": "Fale com Ubiratã no átrio do coliseu",
+                "en_us": "Speak with Ubiratã in the coliseum forecourt"
+              },
+              "region": "ancestral-arena",
+              "waypoint": {
+                "region": "ancestral-arena",
+                "at": {
+                  "npc": "resident-arena-master"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Escute: tambores ao norte. Dizem que Ubiratã reabriu a Arena dos Ancestrais.",
+          "en_us": "Listen: drums to the north. They say Ubiratã has reopened the Ancestral Arena."
+        },
+        "active": {
+          "pt_br": "A estrada sai acima da cabeceira do rio. Não tem erro.",
+          "en_us": "The road leaves above the head of the river. You can't miss it."
+        },
+        "ready": {
+          "pt_br": "Bem-vindo à Arena dos Ancestrais. Aqui se luta por honra, não por saque.",
+          "en_us": "Welcome to the Ancestral Arena. Here we fight for honour, not for loot."
+        },
+        "done": {
+          "pt_br": "Na arena ninguém perde bens, moedas nem montaria. Só o orgulho.",
+          "en_us": "In the arena nobody loses goods, coins or mounts. Only pride."
+        }
+      },
+      "rewards": {
+        "coins": 30,
+        "trust": [
+          {
+            "npc": "resident-arena-master",
+            "points": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": "side_arena_q2_coliseum",
+      "category": "side",
+      "title": {
+        "pt_br": "Conhecendo o Coliseu",
+        "en_us": "Knowing the Coliseum"
+      },
+      "summary": {
+        "pt_br": "Ubiratã quer que você conheça os salões de preparação e as pessoas que cuidam dos combates.",
+        "en_us": "Ubiratã wants you to know the preparation halls and the people who look after the fights."
+      },
+      "giver": "resident-arena-master",
+      "turn_in": "resident-arena-master",
+      "region": "ancestral-arena",
+      "difficulty": "normal",
+      "recommended_level": 5,
+      "risk": "safe",
+      "requires": [
+        "side_arena_q1_call"
+      ],
+      "abandonable": true,
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Percorra o coliseu",
+            "en_us": "Walk the coliseum"
+          },
+          "objectives": [
+            {
+              "id": "o_west",
+              "kind": "reach_location",
+              "target": "west-hall",
+              "count": 1,
+              "text": {
+                "pt_br": "Visite o Salão de Preparação Oeste",
+                "en_us": "Visit the West Preparation Hall"
+              },
+              "region": "ancestral-arena",
+              "waypoint": {
+                "region": "ancestral-arena",
+                "at": {
+                  "place": "west-hall"
+                }
+              }
+            },
+            {
+              "id": "o_east",
+              "kind": "reach_location",
+              "target": "east-hall",
+              "count": 1,
+              "text": {
+                "pt_br": "Visite o Salão de Preparação Leste",
+                "en_us": "Visit the East Preparation Hall"
+              },
+              "region": "ancestral-arena",
+              "waypoint": {
+                "region": "ancestral-arena",
+                "at": {
+                  "place": "east-hall"
+                }
+              }
+            },
+            {
+              "id": "o_instructor",
+              "kind": "interact_with_npc",
+              "target": "resident-arena-instructor",
+              "count": 1,
+              "text": {
+                "pt_br": "Conheça Jacira, a Instrutora de Combate",
+                "en_us": "Meet Jacira, the Combat Instructor"
+              },
+              "region": "ancestral-arena",
+              "waypoint": {
+                "region": "ancestral-arena",
+                "at": {
+                  "npc": "resident-arena-instructor"
+                }
+              }
+            },
+            {
+              "id": "o_organizer",
+              "kind": "interact_with_npc",
+              "target": "resident-arena-duels",
+              "count": 1,
+              "text": {
+                "pt_br": "Conheça Caiubi, o Organizador de Duelos",
+                "en_us": "Meet Caiubi, the Duel Organizer"
+              },
+              "region": "ancestral-arena",
+              "waypoint": {
+                "region": "ancestral-arena",
+                "at": {
+                  "npc": "resident-arena-duels"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Antes de lutar, conheça a casa. Os salões ficam a leste e a oeste do campo.",
+          "en_us": "Before you fight, know the house. The halls lie east and west of the field."
+        },
+        "active": {
+          "pt_br": "Jacira treina no salão oeste; Caiubi anota desafios no leste.",
+          "en_us": "Jacira trains in the west hall; Caiubi records challenges in the east."
+        },
+        "ready": {
+          "pt_br": "Agora você conhece o coliseu. Os guardiões tiram da areia quem não luta.",
+          "en_us": "Now you know the coliseum. The guardians walk anyone who is not fighting off the sand."
+        },
+        "done": {
+          "pt_br": "Quando estiver pronto, Jacira vai lhe ensinar o primeiro duelo.",
+          "en_us": "When you are ready, Jacira will teach you your first duel."
+        }
+      },
+      "rewards": {
+        "coins": 40,
+        "trust": [
+          {
+            "npc": "resident-arena-master",
+            "points": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": "side_arena_q3_first_duel",
+      "category": "competitive",
+      "title": {
+        "pt_br": "Seu Primeiro Duelo",
+        "en_us": "Your First Duel"
+      },
+      "summary": {
+        "pt_br": "Jacira explica o ritual: desafio, aceite, preparação, contagem e combate. Lute um duelo até o fim.",
+        "en_us": "Jacira explains the ritual: challenge, acceptance, preparation, countdown and fight. Fight one duel to the end."
+      },
+      "giver": "resident-arena-instructor",
+      "turn_in": "resident-arena-instructor",
+      "region": "ancestral-arena",
+      "difficulty": "normal",
+      "recommended_level": 6,
+      "risk": "competitive",
+      "requires": [
+        "side_arena_q2_coliseum"
+      ],
+      "abandonable": true,
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Entre no campo",
+            "en_us": "Step onto the field"
+          },
+          "objectives": [
+            {
+              "id": "o_enter",
+              "kind": "arena_enter",
+              "target": "field",
+              "count": 1,
+              "text": {
+                "pt_br": "Peça para entrar e pise na areia do campo",
+                "en_us": "Ask to enter and step onto the sand"
+              },
+              "region": "ancestral-arena",
+              "waypoint": {
+                "region": "ancestral-arena",
+                "at": {
+                  "place": "arena-field"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "s2",
+          "mode": "all",
+          "title": {
+            "pt_br": "Lute um duelo",
+            "en_us": "Fight a duel"
+          },
+          "objectives": [
+            {
+              "id": "o_duel",
+              "kind": "arena_bout",
+              "target": "duel",
+              "count": 1,
+              "text": {
+                "pt_br": "Desafie outro explorador e lute um duelo até o fim",
+                "en_us": "Challenge another explorer and fight a duel to the end"
+              },
+              "region": "ancestral-arena",
+              "waypoint": {
+                "region": "ancestral-arena",
+                "at": {
+                  "place": "arena-field"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Um duelo começa com respeito. Desafie, espere o aceite e só ataque depois do gongo.",
+          "en_us": "A duel begins with respect. Challenge, wait for the acceptance and only strike after the gong."
+        },
+        "active": {
+          "pt_br": "Vencer não importa hoje. Lute até o fim, com honra.",
+          "en_us": "Winning does not matter today. Fight to the end, with honour."
+        },
+        "ready": {
+          "pt_br": "Você lutou de verdade. É assim que se aprende.",
+          "en_us": "You fought for real. That is how one learns."
+        },
+        "done": {
+          "pt_br": "Volte sempre que quiser treinar. A areia não guarda rancor.",
+          "en_us": "Come back whenever you want to train. The sand holds no grudge."
+        }
+      },
+      "rewards": {
+        "coins": 60,
+        "trust": [
+          {
+            "npc": "resident-arena-instructor",
+            "points": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": "side_arena_q4_honor",
+      "category": "competitive",
+      "title": {
+        "pt_br": "Honra na Batalha",
+        "en_us": "Honour in Battle"
+      },
+      "summary": {
+        "pt_br": "Ubiratã quer ver você vencer um combate justo na arena.",
+        "en_us": "Ubiratã wants to see you win a fair fight in the arena."
+      },
+      "giver": "resident-arena-master",
+      "turn_in": "resident-arena-master",
+      "region": "ancestral-arena",
+      "difficulty": "normal",
+      "recommended_level": 7,
+      "risk": "competitive",
+      "requires": [
+        "side_arena_q3_first_duel"
+      ],
+      "abandonable": true,
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Vença um combate",
+            "en_us": "Win a bout"
+          },
+          "objectives": [
+            {
+              "id": "o_win",
+              "kind": "arena_win",
+              "target": "*",
+              "count": 1,
+              "text": {
+                "pt_br": "Vença um duelo ou um combate em grupo",
+                "en_us": "Win a duel or a group bout"
+              },
+              "region": "ancestral-arena",
+              "waypoint": {
+                "region": "ancestral-arena",
+                "at": {
+                  "place": "arena-field"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Vitórias combinadas não contam aqui. Quero ver uma luta de verdade.",
+          "en_us": "Arranged victories do not count here. I want to see a real fight."
+        },
+        "active": {
+          "pt_br": "Escolha um adversário à altura e vença com honra.",
+          "en_us": "Choose a worthy opponent and win with honour."
+        },
+        "ready": {
+          "pt_br": "Uma vitória honesta. O coliseu reconhece você.",
+          "en_us": "An honest victory. The coliseum recognises you."
+        },
+        "done": {
+          "pt_br": "Que os ancestrais testemunhem suas próximas lutas.",
+          "en_us": "May the ancestors witness your next fights."
+        }
+      },
+      "rewards": {
+        "coins": 80,
+        "titles": [
+          "title_arena_contender"
+        ],
+        "trust": [
+          {
+            "npc": "resident-arena-master",
+            "points": 10
+          }
+        ]
+      }
+    },
+    {
+      "id": "side_arena_q5_companions",
+      "category": "competitive",
+      "title": {
+        "pt_br": "Companheiros de Combate",
+        "en_us": "Companions in Combat"
+      },
+      "summary": {
+        "pt_br": "Caiubi organiza combates em grupo. Forme um grupo e lute ao lado dos seus companheiros.",
+        "en_us": "Caiubi organises group fights. Form a party and fight beside your companions."
+      },
+      "giver": "resident-arena-duels",
+      "turn_in": "resident-arena-duels",
+      "region": "ancestral-arena",
+      "difficulty": "normal",
+      "recommended_level": 7,
+      "risk": "competitive",
+      "requires": [
+        "side_arena_q3_first_duel"
+      ],
+      "abandonable": true,
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Lute em grupo",
+            "en_us": "Fight as a group"
+          },
+          "objectives": [
+            {
+              "id": "o_group",
+              "kind": "arena_bout",
+              "target": "group",
+              "count": 1,
+              "text": {
+                "pt_br": "Lute um combate em grupo até o fim",
+                "en_us": "Fight a group bout to the end"
+              },
+              "region": "ancestral-arena",
+              "waypoint": {
+                "region": "ancestral-arena",
+                "at": {
+                  "place": "arena-field"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Um grupo luta como um só corpo. Reúna o seu e desafie outro grupo.",
+          "en_us": "A party fights as one body. Gather yours and challenge another party."
+        },
+        "active": {
+          "pt_br": "Os dois líderes se desafiam; cada lado traz até cinco combatentes.",
+          "en_us": "The two challengers face off; each side brings up to five fighters."
+        },
+        "ready": {
+          "pt_br": "Vocês lutaram juntos até o fim. Isso vale mais que a vitória.",
+          "en_us": "You fought together to the end. That is worth more than victory."
+        },
+        "done": {
+          "pt_br": "Quando quiserem outro desafio, me procurem no salão leste.",
+          "en_us": "Whenever you want another challenge, find me in the east hall."
+        }
+      },
+      "rewards": {
+        "coins": 80,
+        "trust": [
+          {
+            "npc": "resident-arena-duels",
+            "points": 10
+          }
+        ]
+      }
+    }
+  ]
+}

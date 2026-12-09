@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "id": "flora_ephedra_a",
+  "template": "flora_ephedra_v1",
+  "seed": 8301,
+  "placeholder": false,
+  "shape": {
+    "height_m": 1.1,
+    "width_scale": 1.0,
+    "density": 1.0,
+    "curvature": 0.5,
+    "leaf_age": 0.45,
+    "tint_r": 1.0,
+    "tint_g": 1.0,
+    "tint_b": 1.0,
+    "dry": 1.0,
+    "snow": 0.0,
+    "char": 0.0
+  }
+}

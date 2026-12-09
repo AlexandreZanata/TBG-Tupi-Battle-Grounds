@@ -59,6 +59,8 @@ pub(crate) const PARTY: u8 = 0xa3;
 pub(crate) const DISCOVERY: u8 = 0xa4;
 /// ADR-0067 wire 1.33: the recipient's Chronicles journal, NPC markers and notices.
 pub(crate) const CHRONICLES: u8 = 0xa5;
+/// ADR-0070 wire 1.34: the recipient's Ancestral Arena view.
+pub(crate) const ARENA: u8 = 0xa6;
 pub(crate) const STABLE: u8 = 0x8b;
 const MIN_ROW_LEN: usize = 11;
 const MAX_HP: u16 = 10_000;
@@ -121,6 +123,8 @@ pub enum ServerMsg {
     Discovery(crate::DiscoveryView),
     /// The private Chronicles of the Frontier journal (1.33, ADR-0067).
     Chronicles(crate::ChroniclesView),
+    /// The private Ancestral Arena view (1.34, ADR-0070).
+    Arena(crate::ArenaView),
 }
 
 /// The recipe behind an `APPEARANCE_CUSTOM` row, for the entity its snapshot rows name.
@@ -439,6 +443,7 @@ pub fn encode_server(message: &ServerMsg) -> Result<Vec<u8>, WireError> {
         ServerMsg::Party(_) => (PARTY, crate::MAX_SERVER_FRAME),
         ServerMsg::Discovery(_) => (DISCOVERY, crate::MAX_SERVER_FRAME),
         ServerMsg::Chronicles(_) => (CHRONICLES, crate::MAX_SERVER_FRAME),
+        ServerMsg::Arena(_) => (ARENA, crate::MAX_SERVER_FRAME),
     };
     let mut writer = Writer::new(opcode, limit);
     match message {
@@ -484,6 +489,7 @@ pub fn encode_server(message: &ServerMsg) -> Result<Vec<u8>, WireError> {
         ServerMsg::Party(view) => view.encode(&mut writer)?,
         ServerMsg::Discovery(view) => view.encode(&mut writer)?,
         ServerMsg::Chronicles(view) => view.encode(&mut writer)?,
+        ServerMsg::Arena(view) => view.encode(&mut writer)?,
     }
     Ok(writer.finish())
 }
@@ -567,6 +573,7 @@ pub(crate) fn decode_frame(
         PARTY => ServerMsg::Party(crate::PartyView::decode(&mut reader)?),
         DISCOVERY => ServerMsg::Discovery(crate::DiscoveryView::decode(&mut reader)?),
         CHRONICLES => ServerMsg::Chronicles(crate::ChroniclesView::decode(&mut reader)?),
+        ARENA => ServerMsg::Arena(crate::ArenaView::decode(&mut reader)?),
         _ => return Err(WireError::UnknownOpcode),
     };
     reader.finish()?;
@@ -598,6 +605,7 @@ impl ServerMsg {
             Self::Party(view) => view.validate(),
             Self::Discovery(view) => view.validate(),
             Self::Chronicles(view) => view.validate(),
+            Self::Arena(view) => view.validate(),
             Self::Forage(view) => view.validate(),
             Self::Vault(view) => view.validate(),
             Self::Market(view) => view.validate(),

@@ -13,6 +13,10 @@ artistic interpretations of fossil proportions (see the fauna REPORT):
   short legs, fan tail.
 - Eoenantiornis buhleri (Yixian Fm., ~125 Ma): starling-sized enantiornithine,
   short toothed snout, rounded wings with two small wing claws, short tail.
+- Argentavis magnificens (Epecuén Fm., Argentina, ~6 Ma): the giant teratorn,
+  a soaring scavenger with a wingspan near 6 m, long broad wings with slotted
+  primaries, a deep hooked bill and strong legs for walking. Authored at full
+  size (scale 1); the dark plumage and pale ruff follow condor-like relatives.
 """
 
 CONFUCIUSORNIS = {
@@ -216,4 +220,74 @@ EOENANTIORNIS = {
     "body_triangles": (900, 270),
 }
 
-SPECIES = {"confuciusornis": CONFUCIUSORNIS, "ichthyornis": ICHTHYORNIS, "eoenantiornis": EOENANTIORNIS}
+ARGENTAVIS = {
+    "label": "Argentavis",
+    "wingspan_m": 6.0,
+    "midline": {
+        "hip": (0.0, 0.20, 0.80),
+        "chest": (0.0, -0.20, 0.94),
+        "shoulder": (0.0, -0.42, 1.06),
+        "neck_mid": (0.0, -0.56, 1.24),
+        "skull_base": (0.0, -0.64, 1.36),
+        "beak_tip": (0.0, -1.00, 1.27),
+        "tail_mid": (0.0, 0.54, 0.82),
+        "tail_tip": (0.0, 0.74, 0.82),
+    },
+    "leg": {
+        "hip_joint": (0.13, 0.14, 0.72),
+        "knee": (0.17, -0.10, 0.50),
+        "ankle": (0.15, 0.12, 0.27),
+        "ball": (0.13, 0.00, 0.05),
+        "toe_tip": (0.14, -0.24, 0.02),
+        "hallux_tip": (0.11, 0.12, 0.02),
+    },
+    "wing": {
+        "shoulder_joint": (0.14, -0.36, 1.06),
+        "elbow": (0.68, -0.34, 1.08),
+        "wrist": (1.30, -0.42, 1.10),
+        "hand_tip": (1.74, -0.36, 1.10),
+    },
+    "masses": {
+        "torso": ((0.0, -0.06, 0.92), (0.25, 0.50, 0.24)),
+        "breast": ((0.0, -0.30, 0.92), (0.23, 0.27, 0.25)),
+        "rump": ((0.0, 0.36, 0.86), (0.16, 0.22, 0.15)),
+        "neck": (0.12, 0.075),
+        "head": ((0.0, -0.70, 1.385), (0.085, 0.125, 0.090)),
+        "beak": (0.056, 0.014, 1.40, 0.62),
+        "beak_base": (0.0, -0.78, 1.345),
+        "crest": None,
+        # The hooked tip of the bill and the feather ruff around the base of the bare neck.
+        "hook": ((0.0, -0.965, 1.30), (0.0, -1.005, 1.225), 0.021, 0.005),
+        "ruff": ((0.0, -0.47, 1.14), (0.175, 0.10, 0.165)),
+        "thigh": ((0.15, 0.0, 0.62), (0.10, 0.17, 0.15)),
+        "drumstick": (0.055, 0.035),
+        "shoulder_mass": ((0.15, -0.36, 1.04), (0.10, 0.12, 0.08)),
+    },
+    "arm_radius": (0.060, 0.045, 0.034, 0.020),
+    "leg_radius": {"tarsus": (0.032, 0.026), "toe": 0.018, "shin": (0.045, 0.034)},
+    "primaries": {
+        "count": 10,
+        "angle_deg": (66.0, 2.0),
+        "length": (0.86, 0.95, 1.04, 1.13, 1.22, 1.30, 1.37, 1.42, 1.44, 1.34),
+        "width": (0.17, 0.12),
+    },
+    "secondaries": {"count": 18, "angle_deg": (100.0, 86.0), "length": (0.80, 0.86), "width": 0.11},
+    "coverts": {"depth": (0.55, 0.42, 0.34), "lead": 0.06},
+    "tail": {"count": 12, "length": 0.40, "width": 0.10, "spread_deg": 46.0},
+    "streamers": None,
+    "wing_claws": [],
+    "teeth": False,
+    "flap_hz": 1.1,
+    "flap_amplitude_deg": (44.0, -30.0),
+    "glide_dihedral_deg": 4.0,
+    "cruise_speed_m_s": 11.0,
+    "fps": 30,
+    "lift_step": 0.0039,
+    "slab_thickness": 0.006,
+    "body_voxel": 0.0095,
+    "body_triangles": (1800, 560),
+    "atlas": (1024, 512),
+}
+
+SPECIES = {"confuciusornis": CONFUCIUSORNIS, "ichthyornis": ICHTHYORNIS, "eoenantiornis": EOENANTIORNIS,
+           "argentavis": ARGENTAVIS}

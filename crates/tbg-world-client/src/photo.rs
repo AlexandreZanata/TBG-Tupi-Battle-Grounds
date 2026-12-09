@@ -10,6 +10,22 @@ use bevy::{prelude::*, ui::UiTargetCamera, window::PrimaryWindow};
 #[derive(Resource, Default)]
 pub struct PhotoMode(Option<Entity>);
 
+impl PhotoMode {
+    /// Turns photo mode on for automated stills; a no-op when it already is.
+    pub fn engage(&mut self, commands: &mut Commands) {
+        if self.0.is_none() {
+            self.0 = Some(commands.spawn((Camera2d, inactive())).id());
+        }
+    }
+}
+
+fn inactive() -> Camera {
+    Camera {
+        is_active: false,
+        ..default()
+    }
+}
+
 /// A root node photo mode retargeted (others may carry their own camera target).
 #[derive(Component)]
 pub struct Retargeted;
@@ -33,13 +49,7 @@ pub fn toggle(
                     .remove::<(UiTargetCamera, Retargeted)>();
             }
         }
-        None => {
-            let camera = Camera {
-                is_active: false,
-                ..default()
-            };
-            mode.0 = Some(commands.spawn((Camera2d, camera)).id());
-        }
+        None => mode.engage(&mut commands),
     }
 }
 

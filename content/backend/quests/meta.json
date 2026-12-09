@@ -259,6 +259,13 @@
         "pt_br": "Algoz do Tirano",
         "en_us": "Tyrant Slayer"
       }
+    },
+    {
+      "id": "title_arena_contender",
+      "name": {
+        "pt_br": "Combatente da Arena",
+        "en_us": "Arena Contender"
+      }
     }
   ]
 }

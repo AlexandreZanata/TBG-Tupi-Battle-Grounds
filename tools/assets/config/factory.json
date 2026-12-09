@@ -15,7 +15,7 @@
     "fixture": "fixtures"
   },
   "limits": {
-    "registry_bytes": 393216,
+    "registry_bytes": 1048576,
     "registry_assets": 1024,
     "recipe_bytes": 16384,
     "provenance_bytes": 16384,

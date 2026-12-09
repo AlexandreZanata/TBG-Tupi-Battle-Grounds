@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "id": "outlaw_barricade_frostcrown",
+  "template": "env_outlaw_kit_v1",
+  "seed": 7148,
+  "shape": {
+    "design": 8
+  },
+  "placeholder": false
+}

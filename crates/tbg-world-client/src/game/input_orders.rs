@@ -97,7 +97,7 @@ pub(super) fn mouse_orders(
     let (camera, transform) = camera.into_inner();
     let now = session.clock.elapsed();
     if right {
-        if let Some(point) = orders::ground_point(camera, transform, cursor) {
+        if let Some(point) = orders::ground_point(camera, transform, cursor, picker.ground()) {
             orders.give(orders::Order::MoveTo(point));
             orders.marker = Some((point, now));
         }

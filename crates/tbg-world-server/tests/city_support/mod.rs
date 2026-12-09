@@ -12,11 +12,11 @@ use tbg_world_backend::{
 };
 use tbg_world_core::{CharacterId, Position, content::Catalog};
 use tbg_world_protocol::{
-    ArsenalView, AttireNotice, ChronicleAction, ChronicleResult, ChroniclesView, ClientMsg,
-    CraftAction, CraftView, DiscoveryView, GearAction, GearView, Hello, Intent, IntentKind,
-    LifeAction, LifeView, MarketAction, MarketView, OutfitAction, OutfitView, RanchAction,
-    RanchBoard, RanchView, RegionBegin, ResultCode, ServerDecoder, ServerMsg, StableView,
-    VaultAction, VaultView, encode_client,
+    ArenaAction, ArenaView, ArsenalView, AttireNotice, ChronicleAction, ChronicleResult,
+    ChroniclesView, ClientMsg, CraftAction, CraftView, DiscoveryView, GearAction, GearView, Hello,
+    Intent, IntentKind, LifeAction, LifeView, MarketAction, MarketView, OutfitAction, OutfitView,
+    RanchAction, RanchBoard, RanchView, RegionBegin, ResultCode, ServerDecoder, ServerMsg,
+    StableView, VaultAction, VaultView, encode_client,
 };
 use tbg_world_server::{
     RunningServer, ServerConfig, load_catalog,
@@ -248,6 +248,8 @@ pub struct WireClient {
     pub discovery: Option<DiscoveryView>,
     /// ADR-0067: every Chronicles view the authority pushed, oldest first.
     pub chronicles: Vec<ChroniclesView>,
+    /// ADR-0070: the latest arena view the authority pushed.
+    pub arena: Option<ArenaView>,
 }
 
 impl WireClient {
@@ -280,6 +282,7 @@ impl WireClient {
             attires: Vec::new(),
             discovery: None,
             chronicles: Vec::new(),
+            arena: None,
         }
     }
 
@@ -287,6 +290,7 @@ impl WireClient {
         // Pushed outfit and discovery views answer only their matching requests.
         let outfit = matches!(kind, IntentKind::Outfit { .. });
         let discovery = matches!(kind, IntentKind::Discovery { .. });
+        let arena = matches!(kind, IntentKind::Arena { .. });
         self.seq += 1;
         let seq = self.seq;
         let intent = Intent {
@@ -327,6 +331,12 @@ impl WireClient {
                     }
                     ServerMsg::Attire(notice) => self.attires.push(notice),
                     ServerMsg::Chronicles(view) => self.chronicles.push(view),
+                    ServerMsg::Arena(view) => {
+                        self.arena = Some(view.clone());
+                        if arena {
+                            private = Some(ServerMsg::Arena(view));
+                        }
+                    }
                     ServerMsg::Discovery(view) => {
                         self.discovery = Some(view.clone());
                         if discovery {
@@ -399,6 +409,36 @@ impl WireClient {
         }
     }
 
+    /// ADR-0070: one arena intent; the code and the view answering it.
+    pub async fn arena_intent(&mut self, action: ArenaAction) -> (ResultCode, ArenaView) {
+        match self.arena_answer(action).await {
+            (code, Some(view)) => (code, view),
+            (code, None) => panic!("expected an arena view, got {code:?}"),
+        }
+    }
+
+    /// ADR-0070: one arena intent; the code and the view, if any (none outside an arena).
+    pub async fn arena_answer(&mut self, action: ArenaAction) -> (ResultCode, Option<ArenaView>) {
+        match self.request(IntentKind::Arena { action }).await {
+            (code, Some(ServerMsg::Arena(view))) => (code, Some(view)),
+            (code, _) => (code, None),
+        }
+    }
+
+    /// ADR-0070: read pushes until the latest arena view satisfies `want`.
+    pub async fn await_arena(&mut self, want: impl Fn(&ArenaView) -> bool) -> ArenaView {
+        timeout(Duration::from_secs(30), async {
+            loop {
+                if let Some(view) = self.arena.as_ref().filter(|v| want(v)) {
+                    return view.clone();
+                }
+                self.drain(Duration::from_millis(150)).await;
+            }
+        })
+        .await
+        .expect("the authority pushed a matching arena view")
+    }
+
     /// Read what the authority pushes for a moment, keeping the latest life view and region.
     pub async fn drain(&mut self, window: Duration) {
         let _ = timeout(window, async {
@@ -410,6 +450,7 @@ impl WireClient {
                     ServerMsg::Attire(notice) => self.attires.push(notice),
                     ServerMsg::Discovery(view) => self.discovery = Some(view),
                     ServerMsg::Chronicles(view) => self.chronicles.push(view),
+                    ServerMsg::Arena(view) => self.arena = Some(view),
                     ServerMsg::RegionBegin(begin) => self.begin = begin,
                     ServerMsg::Arsenal(belt) => self.arsenal = Some(belt),
                     ServerMsg::Stable(view) => self.stable = Some(view),

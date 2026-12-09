@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "id": "rock_desert_hoodoo_a",
+  "template": "geology_hoodoo_v1",
+  "seed": 8711,
+  "shape": {
+    "size_m": 4.0,
+    "height_ratio": 1.25,
+    "cover": 0.4,
+    "stone_r": 0.8,
+    "stone_g": 0.57,
+    "stone_b": 0.38
+  },
+  "placeholder": false
+}

@@ -337,6 +337,7 @@ impl SessionState {
                     revision: *revision,
                     action: action.clone(),
                 },
+                IntentKind::Arena { action } => Operation::Arena { action: *action },
                 IntentKind::Discovery { revision, action } => Operation::Discovery {
                     revision: *revision,
                     action: *action,

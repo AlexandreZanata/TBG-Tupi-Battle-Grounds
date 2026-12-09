@@ -347,7 +347,8 @@ mod tests {
             }
         }
         assert_eq!(portal_count, 26);
-        assert_eq!(road_count, 2);
+        // ADR-0070 adds the River Basin <-> Ancestral Arena road pair.
+        assert_eq!(road_count, 4);
         assert_eq!(catalog::placements().len(), portal_count);
         // The capital forest pilot keeps its authored pose relative to its trigger edge.
         let capital = catalog.region("capital").unwrap();

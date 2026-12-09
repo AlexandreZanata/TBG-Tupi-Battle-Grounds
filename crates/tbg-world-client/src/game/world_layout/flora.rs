@@ -1,19 +1,15 @@
-//! Region perimeter forest wall, meadow wildflower/grass ground cover, and prop selection.
+//! Meadow wildflower and grass ground cover of Frontier regions, and prop kind selection.
 
 use std::f32::consts::TAU;
 
 use bevy::prelude::*;
 
-use super::geometry::{PATH_HALF_WIDTH_M, gates, inset, rect_distance};
+use super::geometry::{PATH_HALF_WIDTH_M, inset};
 use super::{Builder, habitats::HabitatKind};
 use crate::{
     assets::AssetId,
     scenery::statics::{Placement, PropPresentation},
 };
-
-const WALL_NEAR_M: f32 = 1.2;
-const WALL_FAR_M: f32 = 15.5;
-const GATE_GAP_M: f32 = 7.0;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(super) enum Kind {
@@ -30,6 +26,33 @@ pub(super) enum Kind {
     Fossil,
     TreeFern,
     Strata,
+    // ADR-0068 biome communities beyond the Frontier (Seamless Botany, flora catalogue).
+    DryTussock,
+    FrostTussock,
+    AshTussock,
+    Ephedra,
+    Frostheath,
+    Horsetail,
+    AridFern,
+    ClubMoss,
+    WaterFlower,
+    Thornbush,
+    BurntThornbush,
+    Snag,
+    BurntSnag,
+    SnowConifer,
+    Cycad,
+    FanPalm,
+    // Seamless Botany biome rocks and deadfall (ADR-0068 §7): substitutes, never additions.
+    ForestConifer,
+    Deadfall,
+    FrozenDeadfall,
+    AshDeadfall,
+    Mesa,
+    Hoodoo,
+    Snowcap,
+    BasaltRock,
+    Cinder,
 }
 
 impl Kind {
@@ -55,6 +78,53 @@ impl Kind {
             Self::Reed => &["forest_reed_a"],
             Self::LilyPad => &["forest_lilypad_a"],
             Self::Log => &["forest_log_a"],
+            Self::DryTussock => &["flora_tussock_a"],
+            Self::FrostTussock => &["flora_tussock_b"],
+            Self::AshTussock => &["flora_tussock_c"],
+            Self::Ephedra => &["flora_ephedra_a"],
+            Self::Frostheath => &["flora_frostheath_a"],
+            Self::Horsetail => &[
+                "flora_equisetites_a",
+                "flora_equisetites_b",
+                "flora_equisetites_c",
+            ],
+            Self::AridFern => &[
+                "flora_weichselia_a",
+                "flora_weichselia_b",
+                "flora_weichselia_c",
+            ],
+            Self::ClubMoss => &[
+                "flora_lycopodites_a",
+                "flora_lycopodites_b",
+                "flora_lycopodites_c",
+            ],
+            Self::WaterFlower => &[
+                "flora_archaefructus_a",
+                "flora_archaefructus_b",
+                "flora_archaefructus_c",
+            ],
+            Self::Thornbush => &["flora_thornbush_a"],
+            Self::BurntThornbush => &["flora_thornbush_b"],
+            Self::Snag => &["flora_snag_a"],
+            Self::BurntSnag => &["flora_snag_b"],
+            Self::SnowConifer => &["flora_pityophyllum_a", "flora_pityophyllum_b"],
+            Self::Cycad => &[
+                "flora_williamsonia_a",
+                "flora_williamsonia_b",
+                "flora_williamsonia_c",
+                "flora_cycadeoidea_a",
+                "flora_cycadeoidea_b",
+            ],
+            Self::FanPalm => &["flora_sabalites_a"],
+            Self::ForestConifer => &["flora_pityophyllum_c"],
+            Self::Deadfall => &["flora_deadfall_a"],
+            Self::FrozenDeadfall => &["flora_deadfall_b"],
+            Self::AshDeadfall => &["flora_deadfall_c"],
+            Self::Mesa => &["rock_desert_mesa_a"],
+            Self::Hoodoo => &["rock_desert_hoodoo_a"],
+            Self::Snowcap => &["rock_frozen_snowcap_a"],
+            Self::BasaltRock => &["rock_scorched_basalt_a"],
+            Self::Cinder => &["rock_scorched_cinder_a"],
         };
         choices[(pick % choices.len() as u64) as usize]
     }
@@ -65,11 +135,30 @@ impl Kind {
                 shadows: false,
                 visible_until: Some(42.0),
             },
-            Self::Fern | Self::Reed | Self::LilyPad => PropPresentation {
+            Self::DryTussock
+            | Self::FrostTussock
+            | Self::AshTussock
+            | Self::ClubMoss
+            | Self::Frostheath => PropPresentation {
+                shadows: false,
+                visible_until: Some(44.0),
+            },
+            Self::Fern
+            | Self::Reed
+            | Self::LilyPad
+            | Self::Ephedra
+            | Self::Horsetail
+            | Self::AridFern
+            | Self::WaterFlower => PropPresentation {
                 shadows: false,
                 visible_until: Some(58.0),
             },
-            Self::Nest | Self::Fossil | Self::TreeFern | Self::Strata => PropPresentation {
+            Self::Nest
+            | Self::Fossil
+            | Self::TreeFern
+            | Self::Strata
+            | Self::Snowcap
+            | Self::Cinder => PropPresentation {
                 shadows: true,
                 visible_until: Some(72.0),
             },
@@ -85,10 +174,10 @@ pub(super) fn place(b: &mut Builder<'_>, kind: Kind, at: Vec2, scale: f32) {
     let Some(id) = AssetId::parse(kind.asset(b.random.pick())) else {
         return;
     };
-    let height = if kind == Kind::LilyPad {
-        0.044
-    } else {
-        b.layout.height(at) - 0.04
+    let height = match kind {
+        Kind::LilyPad => 0.044,
+        Kind::WaterFlower => 0.02,
+        _ => b.layout.height(at) - 0.04,
     };
     b.layout.placements.push(Placement {
         id,
@@ -99,102 +188,32 @@ pub(super) fn place(b: &mut Builder<'_>, kind: Kind, at: Vec2, scale: f32) {
     });
 }
 
-pub(super) fn cover_and_wall(b: &mut Builder<'_>) {
-    wall(b);
-    cover(b);
+/// Turn the placement at `index` into `kind` at `scale`, keeping its spot and rotation and
+/// drawing no random numbers; it casts a sun shadow only if the old one did and `kind` does.
+pub(super) fn swap(b: &mut Builder<'_>, index: usize, kind: Kind, scale: f32, pick: u64) {
+    let Some(id) = AssetId::parse(kind.asset(pick)) else {
+        return;
+    };
+    let presentation = kind.presentation();
+    let placed = &mut b.layout.placements[index];
+    placed.id = id;
+    placed.transform.scale = Vec3::splat(scale);
+    placed.presentation = PropPresentation {
+        shadows: placed.presentation.shadows && presentation.shadows,
+        ..presentation
+    };
 }
 
-fn wall(b: &mut Builder<'_>) {
-    use tbg_world_core::content::RegionBiome;
-    let biome = b.region.biome();
-    let gates = gates(b.region, b.layout.bounds);
-    let outer = Rect::from_corners(
-        b.layout.bounds.min - WALL_FAR_M,
-        b.layout.bounds.max + WALL_FAR_M,
-    );
-    let perimeter = 2.0 * (b.layout.bounds.width() + b.layout.bounds.height());
-    let density = if biome == RegionBiome::Frontier {
-        2.2
-    } else {
-        4.6
-    };
-    let attempts = (perimeter * (WALL_FAR_M - WALL_NEAR_M) / density) as usize;
-    for _ in 0..attempts {
-        let at = b.random.within(outer);
-        let outside = rect_distance(b.layout.bounds, at);
-        if !(WALL_NEAR_M..=WALL_FAR_M).contains(&outside)
-            || gates
-                .iter()
-                .any(|gate| gate.distance(at) < GATE_GAP_M + outside * 0.5)
-        {
-            continue;
-        }
-        let roll = b.random.unit();
-        let grove = crate::scenery::ground::fractal(at * 0.057);
-        let (kind, radius, scale) = match biome {
-            RegionBiome::Frontier => {
-                if outside > 8.5 {
-                    if roll < 0.72 {
-                        (
-                            Kind::Tree,
-                            1.75,
-                            0.85 + b.random.unit() * 0.65 + grove * 0.30,
-                        )
-                    } else {
-                        (Kind::Shrub, 0.80, 1.35 + b.random.unit() * 0.75)
-                    }
-                } else if roll < 0.34 + grove * 0.28 {
-                    (
-                        Kind::Tree,
-                        1.75,
-                        0.78 + b.random.unit() * 0.62 + grove * 0.30,
-                    )
-                } else if roll < 0.64 {
-                    (Kind::TreeFern, 0.78, 1.05 + b.random.unit() * 1.25)
-                } else if roll < 0.90 {
-                    (Kind::Shrub, 0.72, 1.10 + b.random.unit() * 0.65)
-                } else {
-                    (Kind::Rock, 0.85, 0.82 + b.random.unit() * 0.85)
-                }
-            }
-            RegionBiome::Scorched => {
-                if roll < 0.45 {
-                    (Kind::Strata, 1.50, 1.20 + b.random.unit() * 0.90)
-                } else if roll < 0.82 {
-                    (Kind::Rock, 1.05, 1.05 + b.random.unit() * 0.95)
-                } else if roll < 0.92 {
-                    (Kind::Fossil, 1.35, 0.95 + b.random.unit() * 0.45)
-                } else {
-                    (Kind::Log, 0.95, 0.95 + b.random.unit() * 0.40)
-                }
-            }
-            RegionBiome::SandDesert => {
-                if roll < 0.50 {
-                    (Kind::Strata, 1.65, 1.25 + b.random.unit() * 0.95)
-                } else if roll < 0.88 {
-                    (Kind::Rock, 1.10, 0.95 + b.random.unit() * 0.85)
-                } else {
-                    (Kind::Fossil, 1.40, 1.0 + b.random.unit() * 0.45)
-                }
-            }
-            RegionBiome::FrozenDesert => {
-                if roll < 0.45 {
-                    (Kind::Strata, 1.60, 1.30 + b.random.unit() * 0.95)
-                } else if roll < 0.85 {
-                    (Kind::Rock, 1.15, 1.05 + b.random.unit() * 0.90)
-                } else {
-                    (Kind::Fossil, 1.35, 0.95 + b.random.unit() * 0.40)
-                }
-            }
-        };
-        if b.solid_points
-            .iter()
-            .all(|(point, other)| point.distance(at) >= radius + other)
-        {
-            b.solid_points.push((at, radius));
-            place(b, kind, at, scale);
-        }
-    }
+/// `place` with a scale of `base` plus up to `spread`.
+pub(super) fn place_ranged(b: &mut Builder<'_>, kind: Kind, at: Vec2, (base, spread): (f32, f32)) {
+    let scale = base + b.random.unit() * spread;
+    place(b, kind, at, scale);
+}
+
+pub(super) fn cover_and_wall(b: &mut Builder<'_>) {
+    super::border::wall(b);
+    cover(b);
+    super::biome_cover::dress(b);
 }
 
 fn cover(b: &mut Builder<'_>) {

@@ -1,12 +1,17 @@
-"""Builders for the small ground fauna (ENV12): Eomaia, Yabeinosaurus and Callobatrachus."""
+"""Builders for the small ground fauna (ENV12): Eomaia, Yabeinosaurus and Callobatrachus, and the
+far-biome Gobekko and Dicrostonyx (Seamless Frontier)."""
 
 import bpy
 
-from generators.ambient_fauna_family import CALLOBATRACHUS_PARENTS, EOMAIA_PARENTS, YABEINOSAURUS_PARENTS
+from generators.ambient_fauna_family import (CALLOBATRACHUS_PARENTS, DICROSTONYX_PARENTS, EOMAIA_PARENTS,
+                                             GOBEKKO_PARENTS, YABEINOSAURUS_PARENTS)
 
 from . import assemble, rig, tetrapod, tetrapod_paint
+from .frontier_motion import GeckoClips, LemmingClips
 from .tetrapod_motion import LIBRARIES
 from .tetrapod_species import SPECIES
+
+CLIPS = {**LIBRARIES, "gobekko": GeckoClips, "dicrostonyx": LemmingClips}
 
 ATLAS_SIZES = (512, 256)
 
@@ -19,7 +24,7 @@ def _build(key, parents, recipe, out_dir):
     root = bpy.data.objects.new("asset_root", None)
     bpy.context.collection.objects.link(root)
     armature = rig.create(root, rest_scaled, parents, sp["label"])
-    library = LIBRARIES[key](sp, rest_scaled, scale, parents, key)
+    library = CLIPS[key](sp, rest_scaled, scale, parents, key)
     rig.bake(armature, rest_scaled, library.clips(), sp["fps"])
     levels = [assemble.Level(tetrapod.parts(sp, rest, lod), size, tetrapod_paint.layout(),
                              tetrapod_paint.painters(sp, recipe["seed"]), scale=scale)
@@ -37,3 +42,11 @@ def build_yabeinosaurus(recipe, out_dir=None):
 
 def build_callobatrachus(recipe, out_dir=None):
     return _build("callobatrachus", CALLOBATRACHUS_PARENTS, recipe, out_dir)
+
+
+def build_gobekko(recipe, out_dir=None):
+    return _build("gobekko", GOBEKKO_PARENTS, recipe, out_dir)
+
+
+def build_dicrostonyx(recipe, out_dir=None):
+    return _build("dicrostonyx", DICROSTONYX_PARENTS, recipe, out_dir)

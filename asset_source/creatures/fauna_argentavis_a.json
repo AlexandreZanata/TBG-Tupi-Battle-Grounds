@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "id": "fauna_argentavis_a",
+  "template": "fauna_argentavis_v1",
+  "seed": 1361,
+  "definitions": [],
+  "anatomy": {
+    "wingspan_m": 6.0
+  }
+}

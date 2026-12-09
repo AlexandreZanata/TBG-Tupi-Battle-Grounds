@@ -1,0 +1,38 @@
+"""Design key -> model callable(lod) -> Mason, for every Ancestral Arena piece."""
+
+from . import barrier, bones, camp, fire, gates, ring, statues, towers
+
+MODELS = {
+    "stands_flank": ring.stands("flank", False),
+    "stands_flank_m": ring.stands("flank", True),
+    "stands_curve": ring.stands("curve", False),
+    "stands_curve_m": ring.stands("curve", True),
+    "stands_axis": ring.stands("axis", False),
+    "stands_axis_m": ring.stands("axis", True),
+    "barrier_quarter": barrier.barrier_quarter(False),
+    "barrier_quarter_m": barrier.barrier_quarter(True),
+    "field_gate": barrier.field_gate(False),
+    "field_gate_m": barrier.field_gate(True),
+    "great_gate": gates.great_gate(False),
+    "great_gate_m": gates.great_gate(True),
+    "hall_gate": gates.hall_gate(False),
+    "hall_gate_m": gates.hall_gate(True),
+    "tower": towers.tower,
+    "wall_standard": towers.wall_standard,
+    "wall_brazier": towers.wall_brazier,
+    "barrier_totem": barrier.totem,
+    "column": towers.column,
+    "statue_rex": statues.statue_rex,
+    "statue_titan": statues.statue_titan,
+    "statue_horned": statues.statue_horned,
+    "banner_standard": towers.banner_standard,
+    "brazier": fire.brazier,
+    "brazier_great": fire.brazier_great,
+    "prep_pavilion": camp.prep_pavilion,
+    "weapon_rack": camp.weapon_rack,
+    "master_booth": camp.master_booth,
+    "bone_arch": bones.bone_arch(False),
+    "bone_arch_m": bones.bone_arch(True),
+    "skull_trophy": bones.skull_trophy,
+    "mount_post": camp.mount_post,
+}

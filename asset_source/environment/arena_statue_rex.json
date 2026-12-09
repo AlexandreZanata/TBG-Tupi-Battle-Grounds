@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "id": "arena_statue_rex",
+  "template": "env_arena_kit_v1",
+  "seed": 7059,
+  "shape": {
+    "design": 19
+  },
+  "placeholder": false
+}

@@ -2,7 +2,13 @@
 
 #![forbid(unsafe_code)]
 
+mod arena;
 mod armory;
+pub use arena::{
+    ArenaAction, ArenaBoutRow, ArenaDuelistRow, ArenaFighterRow, ArenaInviteRow, ArenaRecord,
+    ArenaResult, ArenaView, MAX_ARENA_BOUTS, MAX_ARENA_DUELISTS, MAX_ARENA_INVITES,
+    MAX_ARENA_NAME_BYTES, MAX_ARENA_SIDE,
+};
 mod chronicles;
 mod client;
 mod climate;

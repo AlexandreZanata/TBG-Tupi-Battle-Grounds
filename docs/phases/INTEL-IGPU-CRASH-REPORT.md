@@ -1,77 +1,70 @@
-# Notebook Intel sem placa de vídeo: o jogo trava e fecha — Relatório (2026-12-08)
+# Notebook Intel sem placa de vídeo: o jogo trava e fecha — Relatório (2026-12-09)
 
-**Branch** — `fix/origins-intel-igpu-indirect-draws`, sobre `29c9ad9d` (a versão 0.9.4.2). Commit
-local, sem push, sem release e sem implantação.
+**Branch:** `fix/origins-intel-igpu-compat` (PR #199), integrado à versão **0.9.5** junto com o
+Seamless Frontier (PR #200).
 
-**Estado** — A causa não pôde ser confirmada aqui: o problema não acontece no Linux com placa Intel
-integrada, e esta máquina não tem Windows. A causa mais provável é um defeito conhecido do driver
-Intel para Windows. A correção desvia desse defeito e passa a gravar um arquivo de log, para que a
-próxima falha mostre o motivo. Evidência, em inglês:
-[investigação e validação](../evidence/ORIGINS-INTEL-IGPU-CRASH-2026-12-08.md).
+**Estado:** o travamento do Linux foi reproduzido nesta estação, com o mesmo tipo de código do
+kernel. A causa está no shader do chão (terreno), não nos caminhos de desenho que o PR #199
+desligava. A 0.9.5 volta a compilar, no chão sem tingimento de bioma (Cidade dos Exploradores e
+Fronteira), exatamente o shader da 0.9.3, que rodava no notebook afetado. Isso não foi testado
+nesse notebook. A evidência, em inglês, está em
+[investigação e validação](../evidence/ORIGINS-INTEL-IGPU-CRASH-2026-12-08.md), seção 9.
 
-## O que aconteceu, provavelmente
+## O que aconteceu
 
-1. O notebook do seu amigo (Positivo, i5 de 12ª geração) usa o vídeo integrado Intel (Iris Xe ou
-   UHD). Considerei Windows 11, que é o sistema de fábrica da Positivo.
-2. A Intel tem um defeito aberto no driver de Windows para esses vídeos integrados: desenhar com
-   "chamadas indiretas" trava a placa, e o Windows a reinicia (artigo de suporte Intel 000102979,
-   sem correção publicada). O motor do jogo (Bevy) desenha tudo assim quando a placa diz que
-   aguenta.
-3. Quando a placa é reiniciada, o Bevy fecha o jogo. Para o jogador: a tela congela por uns
-   segundos e o jogo fecha. A janela preta do console, único lugar onde o erro aparecia, fecha
-   junto, então nada ficava salvo.
+1. **Windows (2026-12-08).** Notebook Positivo, i5 de 12ª geração, vídeo Intel integrado: a
+   0.9.4.2 abriu, congelou e fechou. A Intel tem um defeito aberto no driver de Windows para esses
+   vídeos: desenhar com "chamadas indiretas" trava a placa (artigo 000102979).
+2. **Ubuntu (2026-12-09).** Notebook i5-1135G7 com Iris Xe (Tiger Lake), Ubuntu 26.04, GNOME 50,
+   Wayland: **6 travamentos em 6 execuções**, sempre cerca de 9 segundos depois de entrar no mundo,
+   código do kernel `12:1:85dffdfb`, inclusive no perfil Baixo. A 0.9.3 rodava nesse notebook.
 
-O que isso ainda não explica: a mesma forma de desenhar já existia nas versões anteriores. Uma
-atualização do driver pelo Windows Update, ou mais coisas na tela (a cidade cresceu na 0.9.3.1 e a
-câmera nova da 0.9.4.2 mostra mais longe) explicariam. Nada disso está confirmado.
+## O que foi descoberto aqui
 
-## O que foi testado aqui
+- Nesta estação, o vídeo Intel (Raptor Lake-P, mesma família Gen12 do Iris Xe) roda a 0.9.4.2 sem
+  travar. Mas uma mudança pequena no shader do chão, que faz a mesma conta em outra ordem, trava a
+  GPU **em toda execução**. O código é `12:1:85dffffb`, a um dígito do relatado, e o travamento
+  vem quando o chão aparece, 9 a 11 segundos após abrir. É o mesmo tipo de travamento.
+- **O caminho seguro do PR #199 não impede esse travamento.** Desenho direto e agrupamento de luzes
+  na CPU travaram igual. Também não resolveram as chaves de depuração do driver Intel, a remoção
+  dos vetores indexados nem a troca do tipo de amostragem de textura. O defeito está no compilador
+  de shaders da Intel (Mesa): mudanças pequenas no shader do chão alternam entre funcionar e
+  travar.
+- As 12 reinicializações de GPU registradas aqui em 04–05/12 vieram de experimentos de shader de
+  outra sessão de desempenho, não de uma versão publicada. O relatório anterior as contava como
+  confirmação; isso foi corrigido.
+- Entre a 0.9.3 (que rodava no notebook) e a 0.9.4.2, o shader do chão mudou só num ponto: o
+  tingimento de bioma dos desertos. Bevy, wgpu e naga são os mesmos.
 
-- A 0.9.4.2 instalada, no vídeo Intel desta máquina (mesma geração), com servidor local: lobby,
-  entrada no mundo, perfis Baixo e Médio, tela 1366×768 com escala 100% e 125%. Nenhum
-  travamento. Memória: 2,9 GB de RAM e 2,8 GB de vídeo; 22 GB sobram.
-- Entre a 0.9.4.1 e a 0.9.4.2 não mudou nenhum shader, textura, modelo ou configuração gráfica; só
-  a câmera nova. O grande aumento de texturas e de cidade veio na 0.9.3.1.
+## A correção na 0.9.5
 
-## A correção (commit local)
+1. **O chão sem tingimento usa o shader da 0.9.3.** O bloco de tingimento só é compilado nos três
+   materiais tingidos (Deserto de Areia, Deserto Gelado e Terras Queimadas). Na Cidade dos Exploradores e na Fronteira, o shader compilado
+   volta a ser o da 0.9.3. As cores não mudam: o chão sem tingimento já pulava esse bloco, e os
+   tingidos sempre o usavam.
+2. **Caminho seguro em vídeo Intel integrado (PR #199).** Em qualquer sistema, desenho direto sem
+   chamadas indiretas (contorna o defeito documentado do Windows) e luzes agrupadas pela CPU.
+   Nesta estação, no perfil Baixo, ele foi igual ou mais rápido nas três comparações (por exemplo,
+   13,6 contra 16,3 ms por quadro). Para testar: `TBG_ORIGINS_GPU_SAFE=on` ou `off`.
+3. **Arquivo de log (PR #198).** `game.log` e `launcher.log` em `~/.local/state/tbg-origins/logs`
+   (Linux) e `%APPDATA%\tbg-origins\logs` (Windows), com a sessão anterior guardada.
 
-1. **Vídeo Intel integrado no Windows desenha sem chamadas indiretas.** O jogo detecta a placa ao
-   abrir e escolhe o caminho direto: a imagem é a mesma. Só vale para Intel integrado no Windows.
-   Para testar em qualquer máquina: variável `TBG_ORIGINS_INDIRECT_DRAWS=off`.
-2. **Arquivo de log.** O lobby grava `launcher.log` e o jogo grava `game.log`. A sessão anterior
-   fica guardada como `*.previous.log`, e um fechamento por erro registra a mensagem e o ponto do
-   código.
-   - Windows: `%APPDATA%\tbg-origins\logs`, a mesma pasta do `settings.json`.
-   - Linux: `~/.local/state/tbg-origins/logs`.
+Verificado aqui, no vídeo Intel com o cliente da 0.9.5: Cidade dos Exploradores (3 execuções) e
+Deserto de Areia (2 execuções), com o caminho seguro ligado e desligado, sem nenhum travamento. O
+deserto mantém a mesma cor de antes.
 
-Verificado aqui, no Linux com o vídeo Intel: forçando o caminho direto, o jogo desenha a mesma cena
-sem nenhum erro; o log é gravado; um fechamento por erro real ficou registrado com a mensagem e o
-ponto do código; os 10 testes novos passam.
+## O que pedir a quem joga
 
-## O que pedir ao seu amigo
+1. Instalar a 0.9.5 e jogar, começando pela Cidade dos Exploradores.
+2. Se travar: enviar a pasta de logs, a região em que estava e o resultado de
+   `journalctl -k | grep -i "GPU HANG"` (o código `ecode`).
+3. Se travar só nos desertos (Deserto de Areia, Deserto Gelado, Terras Queimadas), isso indica o
+   bloco de tingimento, que esse notebook nunca rodou.
 
-1. Versão do Windows (`Configurações > Sistema > Sobre`), modelo do notebook e o nome do vídeo no
-   Gerenciador de Tarefas (`Desempenho > GPU`: "Intel(R) Iris(R) Xe Graphics" ou "Intel(R) UHD
-   Graphics") com a versão do driver (`Gerenciador de Dispositivos > Adaptadores de vídeo >
-   Propriedades > Driver`).
-2. Em que momento fecha: no lobby, ao clicar em Jogar, ou já dentro do mundo, e quanto tempo depois.
-3. Se abrir o `cmd` na pasta do jogo e rodar `bin\tbg-world-client.exe --launcher`, o console fica
-   aberto depois do fechamento: uma foto das últimas linhas mostra o erro (procure `DeviceLost`,
-   `RenderError` ou `panicked`). Isso já funciona na 0.9.4.2, sem nenhuma correção.
-4. Se ele aceitar um teste já com esta correção: a pasta `%APPDATA%\tbg-origins\logs` inteira depois
-   da falha.
-5. Visualizador de Eventos do Windows, em `Logs do Windows > Sistema`, no horário da falha: um aviso
-   da fonte `Display` (evento 4101, "o driver de vídeo igfx parou de responder e se recuperou")
-   confirma a reinicialização da placa.
+## Não verificado
 
-## Para decidir
-
-- Publicar esta correção como 0.9.4.3 (cliente apenas, sem mudança no servidor) e pedir ao seu amigo
-  que teste e envie os logs.
-- O perfil automático dá **Médio** a todo Iris Xe no Windows, e o Médio nunca foi medido em Intel.
-  Posso mudar para **Baixo** se você quiser mais margem nesses notebooks.
-
-## O que não foi verificado
-
-- Nada rodou no Windows: o equipamento de testes com Windows não existe mais nesta máquina.
-- O efeito no FPS do caminho direto em Intel no Windows.
+- Nada rodou no notebook afetado nem no Windows.
+- O defeito exato do driver Intel não foi isolado. A variante que trava aqui serve para relatar o
+  problema ao projeto Mesa.
+- Uma versão reorganizada do shader do chão rodou 2,7 ms mais rápido aqui (execuções únicas). Ela
+  fica como candidata de desempenho, porque afasta o shader do formato da 0.9.3.

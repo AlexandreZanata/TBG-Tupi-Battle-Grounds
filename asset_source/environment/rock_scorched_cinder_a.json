@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "id": "rock_scorched_cinder_a",
+  "template": "geology_cinder_v1",
+  "seed": 8741,
+  "shape": {
+    "size_m": 1.8,
+    "height_ratio": 0.55,
+    "cover": 0.4,
+    "stone_r": 0.17,
+    "stone_g": 0.14,
+    "stone_b": 0.13
+  },
+  "placeholder": false
+}

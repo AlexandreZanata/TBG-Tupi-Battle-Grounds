@@ -59,7 +59,8 @@ fn refused(label: &str, edit: impl FnOnce(&mut serde_json::Value)) -> bool {
 #[test]
 fn adr0052_the_ranch_ships_owner_prices_and_a_fairly_valued_bundle() {
     let catalog = BackendCatalog::load_from_dir(&shipped()).unwrap();
-    assert_eq!(catalog.revision, 16);
+    // Revision 17 adds the Ancestral Arena quests (ADR-0070); the ranch is unchanged.
+    assert_eq!(catalog.revision, 17);
     let ranch = &catalog.ranches["grand_ranch"];
     let open: Vec<(&str, i64)> = ranch
         .families

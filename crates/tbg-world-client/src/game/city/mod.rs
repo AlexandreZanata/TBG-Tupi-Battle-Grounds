@@ -51,6 +51,8 @@ pub(super) enum Handler {
     WorldEvents,
     /// ADR-0067: the Chronicles dialogue of an NPC that gives or receives quests.
     Quests,
+    /// ADR-0070: the Ancestral Arena counter (Arena Master, Duel Organizer).
+    Arena,
     /// ECO06: an available capability the explorer's reputation bars (ADR-0041 §8).
     Restricted,
     Preview,
@@ -102,6 +104,7 @@ impl ServiceContext {
             (_, "wanted") => Handler::Wanted,
             (_, "charts") => Handler::Charts,
             (_, "quests") => Handler::Quests,
+            ("arena_master" | "arena_duels", "arena") => Handler::Arena,
             (_, "mount_trade") => Handler::Ranch,
             ("clan_hall", "my_clan" | "invites" | "alliances") => Handler::Clan,
             ("world_event_center", "active" | "rewards") => Handler::WorldEvents,
@@ -218,6 +221,7 @@ pub(in crate::game) struct Inputs<'w, 's> {
     journal: Res<'w, super::chronicles::JournalUi>,
     roster: Res<'w, RosterState>,
     lawless: Res<'w, super::lawless_ui::LawlessUiState>,
+    ground: Res<'w, super::world_dressing::Dressing>,
 }
 pub(super) fn route(
     frame: Res<GameFrame>,
@@ -312,7 +316,9 @@ pub(super) fn route(
             .window
             .cursor_position()
             .zip(ui.cameras.single().ok())
-            .and_then(|(cursor, (cam, transform))| orders::ground_point(cam, transform, cursor))
+            .and_then(|(cursor, (cam, transform))| {
+                orders::ground_point(cam, transform, cursor, &ui.ground)
+            })
             .is_some_and(|p| match target {
                 Target::Building(_) => context.building(&catalog).is_some_and(|s| {
                     let dx = i64::from(p.x_cm - s.npc.x_cm);

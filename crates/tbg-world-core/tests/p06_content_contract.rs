@@ -96,9 +96,11 @@ fn c007_c014_catalog_loads_with_exact_digest_and_public_ordinals() {
     // Revision 29 adds Bandit City and mounted Bandit NPC packs at ordinals 45..=50 (ADR-0066).
     // Revision 30 adds Aruan's Apprentice Lodge in Beginners' City and the `quests` capability
     // on the quest-hosting residents, without changing any public ordinal (ADR-0067).
+    // Revision 31 adds the Ancestral Arena region and its road, without changing any public
+    // ordinal (ADR-0070).
     assert_eq!(
         catalog.revision(),
-        tbg_world_core::content::CHRONICLES_REVISION
+        tbg_world_core::content::ANCESTRAL_ARENA_REVISION
     );
     assert!(
         catalog
@@ -134,15 +136,38 @@ fn c007_c014_catalog_loads_with_exact_digest_and_public_ordinals() {
             "scorched-lands",
             "sand-desert",
             "frozen-desert",
-            "bandit-city"
+            "bandit-city",
+            "ancestral-arena"
         ]
     );
 
     // C007 public rows reference the creature and the mount first, then
     // (ADR-0024/0025) Evolution forms and Outer Forest species, then
     // (ADR-0027) the rider on foot, then (ADR-0029) Explorer Outpost species,
-    // then (ADR-0030) Casa da Montaria stable mounts so earlier ordinals never move.
-    assert_eq!(catalog.public_definition_count(), 52);
+    // then (ADR-0030) Casa da Montaria stable mounts so earlier ordinals never move;
+    // ADR-0069 Frontier Fauna Library forms append after the bandits from 53 once their models
+    // are published (adr0069_frontier_fauna_contract pins their ordinals and the hold).
+    let frontier = [
+        "protoceratops",
+        "oviraptor",
+        "woolly-mammoth",
+        "woolly-mammoth-alpha",
+        "woolly-rhino",
+        "dire-wolf",
+        "megalania",
+    ]
+    .into_iter()
+    .filter(|key| {
+        catalog
+            .content_ref(ContentId {
+                kind: DefinitionKind::Creature,
+                key,
+            })
+            .is_some()
+    })
+    .count();
+    let public = 52 + u16::try_from(frontier).unwrap();
+    assert_eq!(catalog.public_definition_count(), public);
     for (kind, key, ordinal) in [
         (DefinitionKind::Creature, "forest-creature", 1),
         (DefinitionKind::Mount, "starter-mount", 2),
@@ -212,7 +237,7 @@ fn c007_c014_catalog_loads_with_exact_digest_and_public_ordinals() {
         assert_eq!(catalog.content_ref(ContentId { kind, key }), None);
     }
     assert_eq!(catalog.definition_id(0), None);
-    assert_eq!(catalog.definition_id(53), None);
+    assert_eq!(catalog.definition_id(public + 1), None);
     assert_eq!(catalog.definition_id(u16::MAX), None);
     assert_eq!(catalog.mount().step_cm(), 15);
     assert_eq!(catalog.attack().tuning().cooldown_ticks, 20);
@@ -295,7 +320,9 @@ fn c005_i01_i02_i06_static_geometry_and_the_return_route_are_walkable() {
         let b = trigger.max();
         let portal = Position::new((a.x_cm + b.x_cm) / 2, (a.z_cm + b.z_cm) / 2);
         let arrival = region.default_spawn_position();
-        assert_eq!(arrival.z_cm, portal.z_cm);
+        // Arrival and first passage share one axis: a row (most regions) or, for the
+        // Ancestral Arena's south road, a column (ADR-0070).
+        assert!(arrival.z_cm == portal.z_cm || arrival.x_cm == portal.x_cm);
         assert!(region.sweep_axis(arrival, portal, extent));
 
         let destination = catalog.region(passage.destination_region()).unwrap();
@@ -457,7 +484,7 @@ fn c014_i03_c013_i01_reject_invalid_references_blocked_pads_and_habitat() {
             json!({
                 "min_x_cm": -10, "min_z_cm": 300, "max_x_cm": 10, "max_z_cm": 310,
             });
-            129
+            193
         ]);
     });
     assert_eq!(

@@ -10,6 +10,17 @@ use tbg_world_backend::rolling_deploy::{ReleaseCompatibility, WorkerSlot};
 
 use crate::support::{headroom, load_catalog, revision, snapshot};
 
+/// ADR-0069 Frontier Fauna backend rows; each is held until its species' models are published.
+const FRONTIER_FAUNA: [&str; 7] = [
+    "protoceratops",
+    "oviraptor",
+    "woolly_mammoth",
+    "woolly_mammoth_alpha",
+    "woolly_rhino",
+    "dire_wolf",
+    "megalania",
+];
+
 fn text(pt: &str, en: &str) -> Localized {
     Localized {
         pt_br: pt.into(),
@@ -158,7 +169,19 @@ fn metrics_track_sessions_handoffs_fencing_regions_and_tx_latency_without_dead_t
         .unwrap();
     let snap = engine.metrics_snapshot_at(2_001);
     assert_eq!(snap.active_sessions, 1);
-    assert_eq!(snap.active_regions, 6);
+    // Capital plus every region with backend creatures. ADR-0069 hunting grounds (Sand Desert,
+    // Frozen Desert, Scorched Lands) join only as their held species ship with their models.
+    let catalog = load_catalog();
+    let frontier: BTreeSet<&str> = catalog
+        .creatures
+        .values()
+        .filter(|c| FRONTIER_FAUNA.contains(&c.id.as_str()))
+        .map(|c| c.region_id.as_str())
+        .collect();
+    assert_eq!(
+        snap.active_regions,
+        6 + u64::try_from(frontier.len()).unwrap()
+    );
     assert_eq!(snap.region_players.get("river-basin"), Some(&0));
     assert_eq!(snap.region_players.get("ancient-highlands"), Some(&0));
     assert_eq!(snap.region_players.get("capital"), Some(&1));

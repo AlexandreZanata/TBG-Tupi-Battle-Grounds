@@ -247,9 +247,10 @@ class Library:
     def __init__(self, sp, rest, scale, parents, key):
         self.sp, self.rest, self.scale, self.parents, self.key = sp, rest, scale, parents, key
         self.fps = sp["fps"]
-        self.tempo = (sp["wingspan_m"] / 0.70) ** 0.35
+        # Larger birds move slower; capped so the longest clip (Perch) stays under the 10 s clip limit.
+        self.tempo = min((sp["wingspan_m"] / 0.70) ** 0.35, 1.8)
         self.up_amp, self.down_amp = sp["flap_amplitude_deg"]
-        self.flex_amount = {"confuciusornis": 0.35, "ichthyornis": 0.45, "eoenantiornis": 0.75}[key]
+        self.flex_amount = {"confuciusornis": 0.35, "ichthyornis": 0.45, "eoenantiornis": 0.75, "argentavis": 0.22}[key]
         hip = (Vector(rest["thigh_l"][0]).z + Vector(rest["thigh_r"][0]).z) / 2.0
         self.hip = hip / scale  # reference-space hip height for lifts
 
@@ -258,7 +259,7 @@ class Library:
 
     def clips(self):
         flap_cycles = round(self.sp["flap_hz"] * 1.0)
-        hop_frames = {"confuciusornis": 24, "ichthyornis": 23, "eoenantiornis": 34}[self.key]
+        hop_frames = {"confuciusornis": 24, "ichthyornis": 23, "eoenantiornis": 34, "argentavis": 30}[self.key]
         return {
             "Idle": (self.frames(4.2 * self.tempo), True, self.idle),
             "Perch": (self.frames(5.0 * self.tempo), True, self.perch),
@@ -410,7 +411,7 @@ class Library:
                    flex=0.04 + 0.03 * sin(tau * 2 * t))
 
     def takeoff_seconds(self):
-        flaps = {"confuciusornis": 2, "ichthyornis": 2, "eoenantiornis": 4}[self.key]
+        flaps = {"confuciusornis": 2, "ichthyornis": 2, "eoenantiornis": 4, "argentavis": 3}[self.key]
         return 0.16 * self.tempo + flaps / (1.12 * self.sp["flap_hz"])
 
     def takeoff(self, pose, t, _frame):
@@ -449,7 +450,7 @@ class Library:
         b.legs(stand, crouch=4.0 + crouch, tuck=1.0)
 
     def land_seconds(self):
-        return {"confuciusornis": 0.92, "ichthyornis": 0.86, "eoenantiornis": 0.52}[self.key]
+        return {"confuciusornis": 0.92, "ichthyornis": 0.86, "eoenantiornis": 0.52, "argentavis": 1.40}[self.key]
 
     def land(self, pose, t, _frame):
         """Flare, braking strokes, touchdown and fold; starts on FlyGlide's first frame, ends on Idle's."""

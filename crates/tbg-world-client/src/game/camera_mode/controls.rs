@@ -221,6 +221,7 @@ const QUEUED_SHOT: std::time::Duration = std::time::Duration::from_millis(650);
 fn command(
     aimed: Option<((u64, u64), bool)>,
     (camera, tf, mid): (&Camera, &GlobalTransform, Vec2),
+    ground: &game::world_dressing::Dressing,
     session: &mut Session,
     catalog: &GameCatalog,
     orders: &mut game::orders::Orders,
@@ -240,7 +241,7 @@ fn command(
             orders.give(game::orders::Order::Follow(key));
         }
         None => {
-            if let Some(point) = game::orders::ground_point(camera, tf, mid) {
+            if let Some(point) = game::orders::ground_point(camera, tf, mid, ground) {
                 orders.give(game::orders::Order::MoveTo(point));
                 orders.marker = Some((point, now));
             }
@@ -294,6 +295,7 @@ pub(super) fn fire(
         command(
             aimed,
             (camera, tf, mid),
+            picker.ground(),
             &mut session,
             &catalog,
             &mut orders,

@@ -4,7 +4,8 @@ Colours are artistic interpretations. Confuciusornis follows the dark,
 spotted pattern reported from melanosome studies (dark body plumage, pale
 spots on the wing coverts, a small crest); Ichthyornis and Eoenantiornis
 borrow countershaded seabird and cryptic woodland patterns from living birds
-of similar ecology. Feathers are drawn with a rachis, barbs, fringe and tip,
+of similar ecology; Argentavis takes the dark plumage, bare pale head and neck
+and white ruff of the condors. Feathers are drawn with a rachis, barbs, fringe and tip,
 and their outline is the alpha mask of the card.
 """
 
@@ -44,6 +45,17 @@ PALETTES = {
         "fringe": srgb(0.66, 0.52, 0.36), "covert": srgb(0.54, 0.34, 0.20), "spots": None,
         "tail": (srgb(0.36, 0.26, 0.18), srgb(0.22, 0.16, 0.12)), "streamer": None,
         "under": srgb(0.70, 0.62, 0.50), "bars": 0.55, "streaks": 0.55, "cap": 0.0,
+    },
+    "Argentavis": {
+        "back": srgb(0.10, 0.088, 0.078), "belly": srgb(0.14, 0.12, 0.105), "head": srgb(0.66, 0.58, 0.52),
+        "throat": srgb(0.60, 0.52, 0.47), "cheek": srgb(0.62, 0.54, 0.49), "eye_ring": srgb(0.42, 0.30, 0.26),
+        "iris": srgb(0.42, 0.24, 0.10), "beak": srgb(0.66, 0.62, 0.52), "beak_tip": srgb(0.30, 0.27, 0.22),
+        "teeth": None, "leg": srgb(0.46, 0.42, 0.38), "claw": srgb(0.14, 0.12, 0.11),
+        "prim": (srgb(0.085, 0.080, 0.075), srgb(0.050, 0.048, 0.046)),
+        "sec": (srgb(0.13, 0.12, 0.11), srgb(0.10, 0.095, 0.09)),
+        "fringe": srgb(0.26, 0.24, 0.22), "covert": srgb(0.12, 0.105, 0.095), "spots": None,
+        "tail": (srgb(0.10, 0.09, 0.085), srgb(0.06, 0.058, 0.055)), "streamer": None,
+        "under": srgb(0.30, 0.29, 0.27), "bars": 0.0, "streaks": 0.15, "cap": 0.0, "ruff": srgb(0.88, 0.86, 0.80),
     },
 }
 
@@ -110,6 +122,17 @@ def body_painter(sp, seed):
             behind_eye *= smoothstep(eye_c[1] - eye_r, eye_c[1] + eye_r * 2.5, y)
             head_color = mix(head_color, pal["eye_ring"], pal["cap"] * behind_eye)
         color = mix(color, head_color, head_w)
+        if pal.get("ruff") is not None:
+            # Bare upper neck in the head's skin colour and a pale feather ruff around its base.
+            shoulder, skull = np.array(sp["midline"]["shoulder"]), np.array(sp["midline"]["skull_base"])
+            axis = skull - shoulder
+            along = np.clip(((points - shoulder) @ axis) / (axis @ axis), 0.0, 1.0)
+            off = np.linalg.norm(points - (shoulder + along[:, None] * axis), axis=1)
+            neck_w = smoothstep(2.2 * m["neck"][0], 1.4 * m["neck"][0], off) * smoothstep(0.40, 0.60, along)
+            color = mix(color, head_color, neck_w * (1.0 - head_w))
+            center, radii = m["ruff"]
+            rel = (points - np.array(center)) / (np.array(radii) * 1.2)
+            color = mix(color, pal["ruff"], smoothstep(1.15, 0.80, np.sqrt((rel ** 2).sum(axis=1))) * (1.0 - head_w))
         # Plumage texture: overlapping contour feathers, streaks.
         edge, tip = _feather_cells(points, 0.07 * size, seed)
         shade = 0.84 + 0.12 * edge + 0.08 * tip

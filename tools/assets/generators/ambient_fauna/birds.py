@@ -1,8 +1,10 @@
-"""Builders for the three ambient birds (ENV11): Confuciusornis, Ichthyornis and Eoenantiornis."""
+"""Builders for the ambient birds: Confuciusornis, Ichthyornis and Eoenantiornis (ENV11) and the far-biome
+Argentavis (Seamless Frontier)."""
 
 import bpy
 
-from generators.ambient_fauna_family import CONFUCIUSORNIS_PARENTS, EOENANTIORNIS_PARENTS, ICHTHYORNIS_PARENTS
+from generators.ambient_fauna_family import (ARGENTAVIS_PARENTS, CONFUCIUSORNIS_PARENTS, EOENANTIORNIS_PARENTS,
+                                             ICHTHYORNIS_PARENTS)
 
 from . import assemble, bird, bird_motion, bird_paint, rig
 from .bird_species import SPECIES
@@ -24,7 +26,7 @@ def _build(key, parents, recipe, out_dir):
     streamers = bool(sp["streamers"])
     levels = [assemble.Level(bird.parts(sp, rest, parents, lod), size, bird_paint.layout(streamers),
                              bird_paint.painters(sp, recipe["seed"], streamers), alpha_cutoff=0.5, scale=scale)
-              for lod, size in enumerate(ATLAS_SIZES)]
+              for lod, size in enumerate(sp.get("atlas", ATLAS_SIZES))]
     return assemble.export_levels(armature, levels, out_dir, sp["label"])
 
 
@@ -38,3 +40,7 @@ def build_ichthyornis(recipe, out_dir=None):
 
 def build_eoenantiornis(recipe, out_dir=None):
     return _build("eoenantiornis", EOENANTIORNIS_PARENTS, recipe, out_dir)
+
+
+def build_argentavis(recipe, out_dir=None):
+    return _build("argentavis", ARGENTAVIS_PARENTS, recipe, out_dir)

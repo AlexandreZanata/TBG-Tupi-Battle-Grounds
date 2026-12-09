@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "id": "outlaw_hearth",
+  "template": "env_outlaw_kit_v1",
+  "seed": 7161,
+  "shape": {
+    "design": 21
+  },
+  "placeholder": false
+}

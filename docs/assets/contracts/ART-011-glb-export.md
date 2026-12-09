@@ -140,7 +140,8 @@ client reports marker positions after instancing.
 
 ## Limits and open decisions
 
-Proposed limits are 384 KiB (256 KiB before ADR-0056's wear modules) and 1,024 assets for the
+Proposed limits are 1 MiB (384 KiB before ADR-0068's frontier assets, 256 KiB before ADR-0056's
+wear modules) and 1,024 assets for the
 registry, 16 KiB for a provenance record and 32 MiB for any single GLB. Budgets per asset type
 are in ART-010.
 

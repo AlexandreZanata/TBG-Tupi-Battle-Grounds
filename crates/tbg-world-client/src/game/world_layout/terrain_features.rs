@@ -1,15 +1,14 @@
-//! Settlement structure placement, natural blocking obstacles, and organic pond shores.
-
-use std::f32::consts::TAU;
+//! Settlement structure placement and natural blocking obstacles.
 
 use bevy::prelude::*;
 use tbg_world_core::content::StructureKind;
 
 use super::flora::{Kind, place};
-use super::geometry::{inset, meters, pond_rim_offset, rect};
+use super::geometry::{inset, meters, rect};
 use super::{Builder, habitats::HabitatKind};
 use crate::{
     assets::AssetId,
+    game::landscape::profile::Cover,
     scenery::statics::{Placement, PropPresentation},
 };
 
@@ -87,21 +86,50 @@ pub(super) fn structures(b: &mut Builder<'_>) {
     b.layout.fences = fence_rects;
 }
 
-/// Fill each natural blocking footprint: trees inside, rocks over it, shrubs at its rim.
-pub(super) fn obstacles(b: &mut Builder<'_>) {
+/// The blocking footprints that are natural ground (rock outcrops, thickets), not architecture.
+pub(super) fn natural_obstacles(b: &Builder<'_>) -> Vec<Rect> {
     let structure_points: Vec<Vec2> = b
         .region
         .structures()
         .iter()
         .map(|structure| meters(structure.position()))
         .collect();
-    for obstacle in b.layout.solids.clone() {
-        if structure_points
-            .iter()
-            .any(|&point| inset(obstacle, -0.01).contains(point))
-        {
-            continue;
-        }
+    // ADR-0070: a structure spanning several blocking boxes (coliseum stands, barriers)
+    // declares a footprint; every box under it is architecture, never boulders.
+    let footprints: Vec<Rect> = b
+        .region
+        .structures()
+        .iter()
+        .filter_map(|structure| structure.footprint().map(rect))
+        .collect();
+    b.layout
+        .solids
+        .iter()
+        .copied()
+        .filter(|&obstacle| {
+            !(structure_points
+                .iter()
+                .any(|&point| inset(obstacle, -0.01).contains(point))
+                || footprints
+                    .iter()
+                    .any(|footprint| !footprint.intersect(inset(obstacle, 0.01)).is_empty()))
+        })
+        .collect()
+}
+
+/// The landmark rock crowning a non-Frontier outcrop (Seamless Botany biome rocks).
+fn crown(cover: Cover) -> (Kind, (f32, f32)) {
+    match cover {
+        Cover::Oasis | Cover::Badland => (Kind::Hoodoo, (0.85, 0.3)),
+        Cover::Tundra => (Kind::Snowcap, (1.3, 0.4)),
+        Cover::Ashland => (Kind::BasaltRock, (0.7, 0.2)),
+        Cover::Frontier => (Kind::Strata, (1.55, 0.45)),
+    }
+}
+
+/// Fill each natural blocking footprint: trees inside, rocks over it, shrubs at its rim.
+pub(super) fn obstacles(b: &mut Builder<'_>) {
+    for obstacle in natural_obstacles(b) {
         let nearest = b
             .layout
             .habitats
@@ -116,6 +144,7 @@ pub(super) fn obstacles(b: &mut Builder<'_>) {
         let inner = inset(obstacle, 0.15);
         let area = inner.width() * inner.height();
         let trunks = inset(obstacle, 0.9);
+        let mut crowned = None;
         if trunks.width() > 0.0 && trunks.height() > 0.0 {
             let wanted = (area / 14.0).ceil().max(1.0) as usize;
             let mut placed = 0;
@@ -129,7 +158,9 @@ pub(super) fn obstacles(b: &mut Builder<'_>) {
                     let (kind, scale) =
                         if b.region.biome() != tbg_world_core::content::RegionBiome::Frontier {
                             if placed == 0 {
-                                (Kind::Strata, 1.55 + b.random.unit() * 0.45)
+                                let (kind, (base, spread)) = crown(b.layout.landscape.near.cover);
+                                crowned = Some((at, super::wall_accents::buries(kind)));
+                                (kind, base + b.random.unit() * spread)
                             } else {
                                 (Kind::Rock, 1.15 + b.random.unit() * 0.55)
                             }
@@ -154,6 +185,7 @@ pub(super) fn obstacles(b: &mut Builder<'_>) {
                 }
             }
         }
+        let boulders = b.layout.placements.len();
         let spacing = 1.4;
         let columns = (inner.width() / spacing).ceil().max(1.0) as usize;
         let rows = (inner.height() / spacing).ceil().max(1.0) as usize;
@@ -168,6 +200,17 @@ pub(super) fn obstacles(b: &mut Builder<'_>) {
                     place(b, Kind::Rock, at, scale);
                 }
             }
+        }
+        // The crown's base swallows the boulders laid inside it (after the fact, so the random
+        // sequence and every later placement stay as they were).
+        if let Some((at, bury)) = crowned
+            && bury > 0.0
+        {
+            let mut index = 0;
+            b.layout.placements.retain(|placed| {
+                index += 1;
+                index <= boulders || placed.transform.translation.xz().distance(at) >= bury
+            });
         }
         if b.region.biome() == tbg_world_core::content::RegionBiome::Frontier {
             rim(b, inner, Kind::Shrub, 2.4, 0.35, (0.8, 0.4));
@@ -211,70 +254,6 @@ fn rim(
             let t = (step as f32 + 0.5) / count as f32;
             let scale = base + b.random.unit() * spread;
             place(b, kind, from.lerp(to, t), scale);
-        }
-    }
-}
-
-/// Organic pond shores: reeds, cattails, mossy boulders, ferns on the curved bank plus lily pads.
-pub(super) fn shores(b: &mut Builder<'_>) {
-    for water in b.layout.water.clone() {
-        let center = water.center();
-        let rx = (water.width() * 0.5 - 0.16).max(0.4);
-        let rz = (water.height() * 0.5 - 0.16).max(0.4);
-        let perimeter = std::f32::consts::PI * (rx + rz);
-        let reed_steps = (perimeter / 0.72).round().max(10.0) as usize;
-        for step in 0..reed_steps {
-            if b.random.unit() < 0.24 {
-                continue;
-            }
-            let angle = TAU * (step as f32 + (b.random.unit() - 0.5) * 0.55) / reed_steps as f32;
-            let pos =
-                center + pond_rim_offset(center, rx, rz, angle) * (0.94 + b.random.unit() * 0.09);
-            if water.contains(pos) {
-                let kind = if b.random.unit() < 0.65 {
-                    Kind::Reed
-                } else {
-                    Kind::Grass
-                };
-                let scale = if kind == Kind::Reed {
-                    0.85 + b.random.unit() * 0.45
-                } else {
-                    1.15 + b.random.unit() * 0.55
-                };
-                place(b, kind, pos, scale);
-            }
-        }
-        let rock_steps = (perimeter / 2.6).round().max(5.0) as usize;
-        for step in 0..rock_steps {
-            if b.random.unit() < 0.22 {
-                continue;
-            }
-            let angle = TAU * (step as f32 + b.random.unit() * 0.65) / rock_steps as f32;
-            let pos =
-                center + pond_rim_offset(center, rx, rz, angle) * (0.92 + b.random.unit() * 0.06);
-            if water.contains(pos) {
-                let s = 0.34 + b.random.unit() * 0.34;
-                place(b, Kind::Rock, pos, s);
-            }
-        }
-        let fern_steps = (perimeter / 3.0).round().max(4.0) as usize;
-        for step in 0..fern_steps {
-            let angle = TAU * (step as f32 + b.random.unit() * 0.8) / fern_steps as f32;
-            let pos = center + pond_rim_offset(center, rx, rz, angle) * 1.02;
-            if water.contains(pos) {
-                let s = 0.65 + b.random.unit() * 0.35;
-                place(b, Kind::Fern, pos, s);
-            }
-        }
-        let pad_count = ((rx * rz) / 2.2).round().clamp(3.0, 9.0) as usize;
-        for _ in 0..pad_count {
-            let angle = b.random.unit() * TAU;
-            let radial = 0.22 + b.random.unit() * 0.46;
-            let pos = center + pond_rim_offset(center, rx, rz, angle) * radial;
-            if water.contains(pos) {
-                let s = 0.78 + b.random.unit() * 0.44;
-                place(b, Kind::LilyPad, pos, s);
-            }
         }
     }
 }

@@ -2,6 +2,7 @@
 
 use super::*;
 
+/// LB-08 (ADR-0068) and ADR-0024.
 #[test]
 fn solid_props_never_stand_where_characters_walk() {
     let catalog = crate::game::catalog::load().unwrap();
@@ -118,6 +119,124 @@ fn micro_habitats_dress_forest_regions_without_touching_walkable_space() {
                 !layout.pads.iter().any(|pad| pad.contains(at)),
                 "{} cover on a pad at {at}",
                 region.key()
+            );
+        }
+    }
+}
+
+/// LB-05 and LB-08 (ADR-0068), ADR-0070: an arena's coliseum is one level floor, its field and
+/// walkway are packed sand, and nothing natural grows anywhere inside its outer wall.
+#[test]
+fn the_arena_coliseum_is_level_sand_without_plants() {
+    let catalog = crate::game::catalog::load().unwrap();
+    let region = catalog
+        .regions()
+        .iter()
+        .find(|region| region.arena().is_some())
+        .expect("the catalog has an arena region");
+    let layout = build(region, &catalog);
+    let arena = layout.arena.as_ref().expect("the arena floor is read");
+    let center = meters(region.arena().unwrap().field().center());
+    assert!(arena.on_sand(center) && arena.on_sand(center + Vec2::new(46.0, 0.0)));
+    assert!(!arena.on_sand(center + Vec2::new(52.0, 0.0)));
+    for placement in &layout.placements {
+        let at = placement.transform.translation;
+        if arena.within(Vec2::new(at.x, at.z), 0.0) {
+            let id = placement.id.as_str();
+            assert!(
+                !id.starts_with("flora_") && !id.starts_with("forest_"),
+                "{id} grows inside the coliseum at {at}"
+            );
+        }
+    }
+    assert!(
+        layout
+            .micro
+            .iter()
+            .all(|micro| !arena.within(micro.center, micro.radius))
+    );
+    for x in (-57..=57).step_by(3) {
+        for z in (-45..=53).step_by(3) {
+            let at = Vec2::new(x as f32, z as f32);
+            if arena.within(at, 0.0) {
+                assert!(layout.height(at).abs() < 1e-4, "coliseum floor at {at}");
+            }
+        }
+    }
+}
+
+/// ADR-0068 §7 (Seamless Botany): the biome species dress their biomes by substitution, and
+/// the large rocks stand only beyond the walkable bounds or on a natural outcrop (LB-08).
+#[test]
+fn seamless_botany_species_dress_their_biomes() {
+    let catalog = crate::game::catalog::load().unwrap();
+    let biomes: &[(&str, &[&str])] = &[
+        (
+            "sand-desert",
+            &[
+                "flora_cycadeoidea_a",
+                "flora_cycadeoidea_b",
+                "flora_sabalites_a",
+                "rock_desert_mesa_a",
+                "rock_desert_hoodoo_a",
+            ],
+        ),
+        (
+            "frozen-desert",
+            &["flora_deadfall_b", "rock_frozen_snowcap_a"],
+        ),
+        (
+            "scorched-lands",
+            &[
+                "flora_deadfall_c",
+                "rock_scorched_basalt_a",
+                "rock_scorched_cinder_a",
+            ],
+        ),
+        (
+            "bandit-city",
+            &[
+                "flora_deadfall_c",
+                "flora_sabalites_a",
+                "rock_desert_mesa_a",
+                "rock_desert_hoodoo_a",
+                "rock_scorched_basalt_a",
+                "rock_scorched_cinder_a",
+            ],
+        ),
+        (
+            "outer-forest",
+            &["flora_pityophyllum_c", "flora_deadfall_a"],
+        ),
+    ];
+    let large = [
+        "rock_desert_mesa_a",
+        "rock_desert_hoodoo_a",
+        "rock_scorched_basalt_a",
+        "rock_frozen_snowcap_a",
+    ];
+    for region in catalog.regions() {
+        let layout = build(region, &catalog);
+        if let Some((_, species)) = biomes.iter().find(|(key, _)| *key == region.key()) {
+            for id in *species {
+                assert!(
+                    layout.placements.iter().any(|p| p.id.as_str() == *id),
+                    "{} has {id}",
+                    region.key()
+                );
+            }
+        }
+        for placement in &layout.placements {
+            if !large.contains(&placement.id.as_str()) {
+                continue;
+            }
+            let at = placement.transform.translation.xz();
+            let outcrop = layout.solids.iter().any(|area| area.contains(at));
+            assert!(
+                outcrop || rect_distance(layout.bounds, at) > 0.0,
+                "{} {} at {at} stands in walkable ground",
+                region.key(),
+                placement.id.as_str()
             );
         }
     }

@@ -8,6 +8,7 @@ import re
 
 from factory import catalog
 from factory.paths import RATE
+from . import cue_plan
 
 VERSION = 1
 PREFIX = "sfx/creatures/"
@@ -39,6 +40,7 @@ def game_inputs() -> tuple[dict, dict, list[dict]]:
     entries = manifest["assets"]
     if manifest["schema_version"] != 2 or not entries:
         raise ValueError("expected a nonempty schema-2 game manifest")
+    cue_plan.extend(entries, registry, profiles())
     ids, names = ({row[key] for row in entries} for key in ("id", "path"))
     if len(ids) != len(entries) or len(names) != len(entries) or ids != registry.keys():
         raise ValueError("the manifest and provenance must cover the same unique cues")
@@ -61,6 +63,11 @@ def game_inputs() -> tuple[dict, dict, list[dict]]:
     if not inputs:
         raise ValueError("no creature cues found in the game manifest")
     return manifest, registry, inputs
+
+
+def profiles() -> dict:
+    """The creature profiles; read here so planning does not import the synthesis stack."""
+    return read(Path(__file__).with_name("creature_profiles.json"))["species"]
 
 
 def seed_for(identifier: str) -> int:

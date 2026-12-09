@@ -9,8 +9,9 @@ from generators.theropod_family import (CLIPS, FAMILY, LOOPS, PARENTS, PILOT_TEM
 from generators import (ankylosaurus_family, capybara_family, carnotaurus_family, humanoid_family,
                         irritator_family, megatherium_family, sauropod_colossal_family,
                         terror_bird_family, theropod_colossal_family, toxodon_family)
-from generators import ambient_fauna_family, identity_family, lightgear_spec, paleo_family
+from generators import ambient_fauna_family, frontier_fauna_family, identity_family, lightgear_spec, paleo_family
 from generators import parasaurolophus_family, prehistoric_flora_family, triceratops_family
+from generators import frontier_geology_family
 from generators.identity.wear import catalog as wear_catalog
 
 # Parameter specs are (minimum, maximum, default) in the unit named by the key.
@@ -910,6 +911,17 @@ TEMPLATES["env_explorer_city_v1"] = _environment({
 for _outpost_kind in ("lodge", "stable", "fence", "gate_post", "crates", "signpost", "vault"):
     TEMPLATES[f"env_outpost_{_outpost_kind}_v1"] = _environment(dict(_OUTPOST_PALETTE))
 
+# Seamless Frontier stage 2 architecture: the Ancestral Arena coliseum kit selects a design
+# by index; every piece shares one stone, bone and fire trim atlas.
+from generators.ancestral_arena.catalog import DESIGNS as ARENA_DESIGNS, TEMPLATE as ARENA_TEMPLATE
+
+TEMPLATES[ARENA_TEMPLATE] = _environment({"design": (0, len(ARENA_DESIGNS) - 1, 0)})
+
+# Outlaw organization kits (Bandit City): forts, camps and ruins; org variants are designs.
+from generators.outlaw_kit.catalog import DESIGNS as OUTLAW_DESIGNS, TEMPLATE as OUTLAW_TEMPLATE
+
+TEMPLATES[OUTLAW_TEMPLATE] = _environment({"design": (0, len(OUTLAW_DESIGNS) - 1, 0)})
+
 
 def _portable_light(template, socket=None, rigs=()):
     props = _environment(dict(_OUTPOST_PALETTE))
@@ -1114,9 +1126,13 @@ TEMPLATES["equipment_brontosaurus_saddle_v1"] = {
 
 # ENV08 prehistoric plant families and ENV11-12 ambient fauna declare their own templates.
 TEMPLATES.update(prehistoric_flora_family.TEMPLATES)
+# Seamless Frontier stage 2 biome rocks (sculpted, baked, lod0-lod3).
+TEMPLATES.update(frontier_geology_family.TEMPLATES)
 TEMPLATES.update(ambient_fauna_family.TEMPLATES)
 # ADR-0042 Prehistoric Wildlife: ten species and the Alpha Aucasaurus, one template each.
 TEMPLATES.update(paleo_family.TEMPLATES)
+# ADR-0069 Frontier Fauna Library: Creature Realism wildlife, one template per form.
+TEMPLATES.update(frontier_fauna_family.TEMPLATES)
 # Starter herbivore mounts: Parasaurolophus and Triceratops, three forms and a fitted saddle each.
 TEMPLATES.update(parasaurolophus_family.TEMPLATES)
 TEMPLATES.update(triceratops_family.TEMPLATES)

@@ -1,0 +1,151 @@
+{
+  "quests": [
+    {
+      "id": "side_fauna_roadside_herds",
+      "category": "regional",
+      "title": {
+        "pt_br": "Rebanhos da Beira da Trilha",
+        "en_us": "Trailside Herds"
+      },
+      "summary": {
+        "pt_br": "As cinco trilhas da mata agora têm rebanhos pastando perto da estrada. Celina quer cada pastagem no mapa para guiar os novatos.",
+        "en_us": "The five forest trails now have herds grazing near the road. Celina wants every pasture on the map to guide newcomers."
+      },
+      "giver": "resident-expedition-center",
+      "turn_in": "resident-expedition-center",
+      "region": "trail-forest-5",
+      "difficulty": "hard",
+      "recommended_level": 10,
+      "risk": "lawless",
+      "requires": [
+        "ch05_q20_primeval"
+      ],
+      "repeat": "once",
+      "abandonable": true,
+      "steps": [
+        {
+          "id": "s1",
+          "mode": "all",
+          "title": {
+            "pt_br": "Percorra as trilhas",
+            "en_us": "Ride the trails"
+          },
+          "objectives": [
+            {
+              "id": "o_tf1",
+              "kind": "reach_location",
+              "target": "tf1-roadside-meadow",
+              "count": 1,
+              "text": {
+                "pt_br": "Chegue à Campina da Trilha, na Trilha dos Brotos",
+                "en_us": "Reach the Trailside Meadow on the first trail"
+              },
+              "region": "trail-forest-1",
+              "waypoint": {
+                "region": "trail-forest-1",
+                "at": {
+                  "place": "tf1-roadside-meadow"
+                }
+              }
+            },
+            {
+              "id": "o_tf2",
+              "kind": "reach_location",
+              "target": "tf2-roadside-browse",
+              "count": 1,
+              "text": {
+                "pt_br": "Chegue à Pastagem da Trilha, na segunda trilha",
+                "en_us": "Reach the Trailside Browse on the second trail"
+              },
+              "region": "trail-forest-2",
+              "waypoint": {
+                "region": "trail-forest-2",
+                "at": {
+                  "place": "tf2-roadside-browse"
+                }
+              }
+            },
+            {
+              "id": "o_tf3",
+              "kind": "reach_location",
+              "target": "tf3-roadside-scrub",
+              "count": 1,
+              "text": {
+                "pt_br": "Chegue ao Cerrado da Trilha, na terceira trilha",
+                "en_us": "Reach the Trailside Scrub on the third trail"
+              },
+              "region": "trail-forest-3",
+              "waypoint": {
+                "region": "trail-forest-3",
+                "at": {
+                  "place": "tf3-roadside-scrub"
+                }
+              }
+            },
+            {
+              "id": "o_tf4",
+              "kind": "reach_location",
+              "target": "tf4-roadside-ferns",
+              "count": 1,
+              "text": {
+                "pt_br": "Chegue ao Samambaial da Trilha, na quarta trilha",
+                "en_us": "Reach the Trailside Ferns on the fourth trail"
+              },
+              "region": "trail-forest-4",
+              "waypoint": {
+                "region": "trail-forest-4",
+                "at": {
+                  "place": "tf4-roadside-ferns"
+                }
+              }
+            },
+            {
+              "id": "o_tf5",
+              "kind": "reach_location",
+              "target": "tf5-roadside-grove",
+              "count": 1,
+              "text": {
+                "pt_br": "Chegue ao Bosque da Trilha, na quinta trilha",
+                "en_us": "Reach the Trailside Grove on the fifth trail"
+              },
+              "region": "trail-forest-5",
+              "waypoint": {
+                "region": "trail-forest-5",
+                "at": {
+                  "place": "tf5-roadside-grove"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "offer": {
+          "pt_br": "Os rebanhos voltaram para a beira das trilhas. Os novatos precisam saber onde ficam.",
+          "en_us": "The herds have returned to the trail sides. Newcomers need to know where they are."
+        },
+        "active": {
+          "pt_br": "Cada trilha tem uma pastagem perto da estrada. A quinta é zona vermelha: cuidado.",
+          "en_us": "Every trail has a pasture near the road. The fifth is a red zone: take care."
+        },
+        "ready": {
+          "pt_br": "Cinco pastagens, cinco marcas no mapa. Perfeito.",
+          "en_us": "Five pastures, five marks on the map. Perfect."
+        },
+        "done": {
+          "pt_br": "Os novatos vão agradecer, mesmo sem saber o seu nome.",
+          "en_us": "The newcomers will thank you, even without knowing your name."
+        }
+      },
+      "rewards": {
+        "coins": 150,
+        "trust": [
+          {
+            "npc": "resident-expedition-center",
+            "points": 10
+          }
+        ]
+      }
+    }
+  ]
+}

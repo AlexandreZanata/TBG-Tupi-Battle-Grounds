@@ -160,7 +160,7 @@ fn bandit_org_line(
             ("Coroa de Geada", Color::srgb(0.88, 0.36, 0.62))
         }
         (i18n::Locale::EnUs, BanditOrg::FrostCrown) => {
-            ("Frostfang Cartel", Color::srgb(0.88, 0.36, 0.62))
+            ("Frost Crown Cartel", Color::srgb(0.88, 0.36, 0.62))
         }
     };
     let lvl_tag = match locale {
@@ -333,6 +333,7 @@ pub(super) fn update(
     >,
     mut fills: Query<(&mut Node, &mut BackgroundColor), (With<PlateFill>, Without<Plate>)>,
     tracks: Query<&Children, Without<Plate>>,
+    ground: Res<super::world_dressing::Dressing>,
 ) {
     let locale = settings.active_locale();
     let (camera, transform) = camera.into_inner();
@@ -430,7 +431,8 @@ pub(super) fn update(
         let entity = candidate.entity;
         let key_pair = (entity.id, entity.generation);
         let top = bodies.shape(key_pair).map_or(1.2, |shape| shape.top);
-        let at = Vec3::new(entity.draw_x_cm, 0.0, entity.draw_z_cm) * 0.01 + Vec3::Y * (top + 0.45);
+        let foot = ground.lift(Vec3::new(entity.draw_x_cm, 0.0, entity.draw_z_cm) * 0.01);
+        let at = foot + Vec3::Y * (top + 0.45);
         let Ok(screen) = camera.world_to_viewport(transform, at) else {
             hide(&mut node);
             continue;

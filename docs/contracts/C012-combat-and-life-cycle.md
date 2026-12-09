@@ -122,6 +122,21 @@ defeat instead of the C016 reward.
 
 A fauna charge strikes every character whose contact volume its own comes within `BODY_GAP_CM` of. A push is never an attack: it produces no attack result, damage or crime.
 
+## ADR-0070 amendment (Ancestral Arena)
+
+A region may declare an arena field (an ellipse). On it, and only between two declared
+entrants who are either both free fighters or on opposite sides of the same live bout,
+player blows are allowed even inside a Green protected zone. Such a blow is **not** judged:
+no crime, combat tag, standing change, weapon/gear/outfit wear, incapacitation, death or
+`LifeEvent`. Entrants fight on temporary pools; their durable health is held at entry and
+returned untouched when they leave. At zero on the field the entrant is knocked out: it
+loses any combat lock and is placed at a preparation point with a rejoin wait. Every other
+blow that touches the field (spectator, boundary crossing, opposite sides of different
+bouts, countdown) is rejected like any other refused player hit, and an explorer in combat
+or a fugitive cannot enter. Invariants `ARENA-I01`..`ARENA-I13` live in
+[ADR-0070](../decisions/ADR-0070-ancestral-arena.md) and are tested in
+`crates/tbg-world-core/src/region/arena/tests.rs`.
+
 ## Acceptance and evidence
 
 P10 fixtures cover exact reach, blocked line, same-region and generation

@@ -266,7 +266,7 @@ fn adr0067_a_maximal_journal_fits_one_server_frame() {
 
 #[test]
 fn adr0067_canonical_frames_match_the_fixture() {
-    let frame = |name: &str| fixtures::section(include_str!("fixtures/v1_33.hex"), name);
+    let frame = |name: &str| fixtures::section(include_str!("fixtures/v1_34.hex"), name);
     assert_eq!(
         encode_client(&intent(0, ChronicleAction::Inspect)).unwrap(),
         frame("chronicles_intent_inspect")

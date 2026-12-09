@@ -7,7 +7,8 @@ use super::super::geometry::{Area, Bounds};
 use super::super::limited_vec;
 use crate::{CharacterId, Position};
 
-pub(in crate::content) const MAX_OBSTACLES: usize = 128;
+/// ADR-0070 raised 128 to 192 for the coliseum's staircase rings (proposed).
+pub(in crate::content) const MAX_OBSTACLES: usize = 192;
 pub(in crate::content) const MAX_SPAWN_PADS: usize = 24;
 pub(in crate::content) const MAX_PASSAGES: usize = 8;
 pub(in crate::content) const MAX_WATER: usize = 16;
@@ -187,6 +188,9 @@ pub struct RegionSource {
     /// Optional Grand Frontier Ranch pens, display slots and decorative workers (ADR-0051).
     #[serde(default)]
     pub(in crate::content) ranch: Option<crate::content::RanchSource>,
+    /// Optional Ancestral Arena: a competitive field with its own combat policy (ADR-0070).
+    #[serde(default)]
+    pub(in crate::content) arena: Option<super::ArenaDefinition>,
 }
 
 /// Region geometry whose references and required spawns passed catalog validation.
@@ -212,6 +216,10 @@ impl RegionDefinition {
     }
     pub fn biome(&self) -> RegionBiome {
         self.source.biome
+    }
+    /// The region's competitive arena, when it has one (ADR-0070).
+    pub fn arena(&self) -> Option<&super::ArenaDefinition> {
+        self.source.arena.as_ref()
     }
     pub fn bounds(&self) -> Bounds {
         self.source.bounds

@@ -5,6 +5,7 @@ mod attack_style;
 mod audio;
 #[cfg(not(target_arch = "wasm32"))]
 pub(crate) use audio::launcher_audio;
+mod arena;
 mod autofarm;
 mod avatar;
 mod bodies;
@@ -40,6 +41,7 @@ pub(crate) mod lab_motion;
 pub(crate) mod lab_mount;
 pub(crate) mod lab_timeline;
 pub(crate) mod lab_volumes;
+mod landscape;
 #[cfg(not(target_arch = "wasm32"))]
 mod lawless_capture;
 mod lawless_ui;
@@ -288,6 +290,8 @@ pub(super) struct GameFrame {
     pub chat_seq: u64,
     /// ADR-0064: authoritative map discovery grids and Explorer City regional chart offers.
     pub discovery: Option<std::sync::Arc<tbg_world_protocol::DiscoveryView>>,
+    /// ADR-0070: the latest private Ancestral Arena view; `None` outside arena regions.
+    pub arena: Option<std::sync::Arc<tbg_world_protocol::ArenaView>>,
 }
 
 impl GameFrame {
@@ -555,6 +559,7 @@ pub fn run(
         .add_plugins(lawless_world::LawlessWorldPlugin)
         .add_plugins(lawless_ui::LawlessUiPlugin)
         .add_plugins(discovery_ui::DiscoveryUiPlugin)
+        .add_plugins(arena::ArenaUiPlugin)
         .add_plugins(chronicles::ChroniclesPlugin)
         .add_plugins(camera_mode::CameraModePlugin)
         .add_plugins(map::RadarPlugin)
@@ -587,10 +592,11 @@ pub fn run(
                     mounting::input.run_if(map::world_input_enabled),
                     auto_strike,
                     publish.run_if(still::live),
+                    // ADR-0068: the region is dressed before its avatars sample the ground.
+                    world_dressing::update,
                     scene::update,
                     riders::equip,
                     riders::customize,
-                    world_dressing::update,
                     effects::prepare_shots,
                     avatar::present,
                     living::drive,
@@ -685,6 +691,17 @@ pub fn run(
     if let Some(cap) = mp_capture::LiveMpCapture::from_env() {
         app.insert_resource(cap)
             .add_systems(Update, mp_capture::run.after(publish).before(hud::update));
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    if let Some(cap) = landscape::capture::LandscapeCapture::from_env() {
+        app.init_resource::<avatar::CameraOverride>()
+            .insert_resource(cap)
+            .add_systems(
+                Update,
+                landscape::capture::run
+                    .after(publish)
+                    .before(avatar::present),
+            );
     }
     #[cfg(not(target_arch = "wasm32"))]
     if let Some(cap) = lawless_capture::LawlessCapture::from_env() {

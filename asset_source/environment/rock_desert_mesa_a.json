@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "id": "rock_desert_mesa_a",
+  "template": "geology_mesa_v1",
+  "seed": 8701,
+  "shape": {
+    "size_m": 9.0,
+    "height_ratio": 0.6,
+    "cover": 0.5,
+    "stone_r": 0.74,
+    "stone_g": 0.47,
+    "stone_b": 0.3
+  },
+  "placeholder": false
+}

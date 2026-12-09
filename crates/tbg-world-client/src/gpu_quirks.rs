@@ -1,38 +1,43 @@
 //! Renderer workarounds for graphics drivers with known faults, chosen once the adapter is known.
 //!
-//! Intel's Windows driver for its integrated GPUs (UHD 700 series and Iris Xe among them) hangs on
-//! indirect draw calls and then removes the device (Intel support article 000102979, "Simple
-//! WebGPU application Hangs with Indirect Draw Calls on UHD 700 and Iris Xe iGPUs", still open).
-//! Bevy draws every mesh batch indirectly when the adapter supports GPU culling, and it quits on a
-//! lost device, so on those laptops the game froze and then closed. There, every camera draws its
-//! batches directly instead: mesh data is still built on the GPU, culling stays on the CPU, and
-//! the frame shows the same scene (C022-I01, a platform adapter that keeps the visible result).
+//! Intel's drivers for its integrated GPUs have hung while drawing this game. On Windows, Intel
+//! support article 000102979 ("Simple WebGPU application Hangs with Indirect Draw Calls on UHD 700
+//! and Iris Xe iGPUs") documents a hang on indirect draw calls; Bevy draws every mesh batch
+//! indirectly when the adapter supports GPU culling, and it quits on a lost device, so on those
+//! laptops the game froze and then closed. On Linux a 0.9.4.2 player report on an Iris Xe (Tiger
+//! Lake, Mesa) hangs about nine seconds after entering the world at every graphics profile
+//! (i915 error code `12:1:85dffdfb`). That class of hang reproduces on this project's Intel iGPU
+//! from the terrain fragment alone, with or without this path (`game/terrain.rs` handles it).
+//! This path covers the indirect-draw fault and keeps GPU light clustering off the same drivers.
 //!
-//! `TBG_ORIGINS_INDIRECT_DRAWS=off` applies the same path on any machine (QA, support), and `on`
-//! keeps indirect draws even where the workaround would apply.
+//! On an Intel integrated GPU, every camera therefore draws its mesh batches directly (mesh data
+//! is still built on the GPU and culling stays on the CPU) and lights are clustered by the CPU,
+//! the upstream fallback when GPU clustering is unsupported: the same visible scene through
+//! supported paths (C022-I01). `TBG_ORIGINS_GPU_SAFE=on|off` overrides the choice on any machine.
 
 use bevy::{
+    light::cluster::GlobalClusterSettings,
     prelude::*,
     render::{renderer::RenderAdapterInfo, view::NoIndirectDrawing},
 };
 
-/// Environment override: `off` or `on`; anything else leaves the choice to the adapter.
-pub const INDIRECT_DRAWS_ENV: &str = "TBG_ORIGINS_INDIRECT_DRAWS";
+/// Environment override: `on` or `off`; anything else leaves the choice to the adapter.
+pub const GPU_SAFE_ENV: &str = "TBG_ORIGINS_GPU_SAFE";
 
 /// PCI vendor id of Intel.
 const INTEL: u32 = 0x8086;
 
-/// Whether cameras draw mesh batches indirectly, and why not when they don't.
+/// Whether the driver-fault workarounds apply, and why when they do.
 #[derive(Resource, Debug, Clone, Copy, PartialEq, Eq)]
-pub enum IndirectDraws {
+pub enum GpuSafeMode {
     Kept,
-    Off(Reason),
+    Safe(Reason),
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Reason {
-    /// Intel integrated graphics under Windows (Intel article 000102979).
-    IntelIntegratedOnWindows,
+    /// Intel integrated graphics (Intel article 000102979 on Windows, hangs on Linux too).
+    IntelIntegrated,
     /// The environment override asked for it.
     Requested,
 }
@@ -55,19 +60,19 @@ impl Adapter {
 }
 
 /// Pure choice: the override first, then the driver fault list.
-pub fn indirect_draws(adapter: Adapter, windows: bool, requested: Option<&str>) -> IndirectDraws {
+pub fn gpu_safe_mode(adapter: Adapter, requested: Option<&str>) -> GpuSafeMode {
     match requested
         .map(|value| value.trim().to_ascii_lowercase())
         .as_deref()
     {
-        Some("off") => return IndirectDraws::Off(Reason::Requested),
-        Some("on") => return IndirectDraws::Kept,
+        Some("on") => return GpuSafeMode::Safe(Reason::Requested),
+        Some("off") => return GpuSafeMode::Kept,
         _ => {}
     }
-    if windows && adapter.integrated && adapter.vendor == INTEL {
-        IndirectDraws::Off(Reason::IntelIntegratedOnWindows)
+    if adapter.integrated && adapter.vendor == INTEL {
+        GpuSafeMode::Safe(Reason::IntelIntegrated)
     } else {
-        IndirectDraws::Kept
+        GpuSafeMode::Kept
     }
 }
 
@@ -80,41 +85,45 @@ impl bevy::app::Plugin for Plugin {
             .add_systems(PreStartup, mark_existing_cameras);
     }
 
-    /// `RenderPlugin::finish` ran first (it is added earlier), so the adapter is known here.
+    /// `RenderPlugin::finish` and `PbrPlugin::finish` ran first (they are added earlier), so the
+    /// adapter and the cluster settings are known here.
     fn finish(&self, app: &mut App) {
         let Some(info) = app.world().get_resource::<RenderAdapterInfo>() else {
             return;
         };
-        let requested = std::env::var(INDIRECT_DRAWS_ENV).ok();
-        let choice = indirect_draws(
-            Adapter::of(info),
-            cfg!(target_os = "windows"),
-            requested.as_deref(),
-        );
-        if let IndirectDraws::Off(reason) = choice {
-            info!("Indirect draws off ({reason:?}): each camera draws its mesh batches directly");
+        let adapter = Adapter::of(info);
+        let requested = std::env::var(GPU_SAFE_ENV).ok();
+        let choice = gpu_safe_mode(adapter, requested.as_deref());
+        if let GpuSafeMode::Safe(reason) = choice {
+            info!("GPU safe mode ({reason:?}): direct mesh draws and CPU light clustering");
+            disable_gpu_clustering(app.world_mut());
         }
         app.insert_resource(choice);
     }
 }
 
-fn mark_new_camera(
-    add: On<Add<Camera>>,
-    choice: Option<Res<IndirectDraws>>,
-    mut commands: Commands,
-) {
-    if choice.is_some_and(|choice| *choice != IndirectDraws::Kept) {
+/// Clusters lights on the CPU, the upstream fallback, so the GPU records no clustering raster or
+/// compute passes. The rest of the cluster settings (storage buffers, decals, limits) stay.
+fn disable_gpu_clustering(world: &mut World) {
+    let Some(mut settings) = world.get_resource_mut::<GlobalClusterSettings>() else {
+        return;
+    };
+    settings.gpu_clustering = None;
+}
+
+fn mark_new_camera(add: On<Add<Camera>>, choice: Option<Res<GpuSafeMode>>, mut commands: Commands) {
+    if choice.is_some_and(|choice| *choice != GpuSafeMode::Kept) {
         commands.entity(add.entity).insert(NoIndirectDrawing);
     }
 }
 
 /// Cameras spawned before the observer existed.
 fn mark_existing_cameras(
-    choice: Option<Res<IndirectDraws>>,
+    choice: Option<Res<GpuSafeMode>>,
     cameras: Query<Entity, (With<Camera>, Without<NoIndirectDrawing>)>,
     mut commands: Commands,
 ) {
-    if choice.is_some_and(|choice| *choice != IndirectDraws::Kept) {
+    if choice.is_some_and(|choice| *choice != GpuSafeMode::Kept) {
         for camera in &cameras {
             commands.entity(camera).insert(NoIndirectDrawing);
         }

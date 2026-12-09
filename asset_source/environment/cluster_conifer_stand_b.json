@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "id": "cluster_conifer_stand_b",
+  "template": "flora_standconifer_v1",
+  "seed": 8812,
+  "placeholder": false,
+  "shape": {
+    "height_m": 13.0,
+    "width_scale": 1.0,
+    "density": 1.0,
+    "curvature": 0.5,
+    "leaf_age": 0.45,
+    "tint_r": 1.0,
+    "tint_g": 1.0,
+    "tint_b": 1.0,
+    "dry": 0.0,
+    "snow": 0.85,
+    "char": 0.0
+  }
+}

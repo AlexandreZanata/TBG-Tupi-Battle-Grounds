@@ -292,6 +292,10 @@ impl Pending {
         };
         let handle = session.lease.entity();
         let character = session.lease.character();
+        // ADR-0070: an arena fighter's pools are temporary; nothing durable heals or spends.
+        if action != LifeAction::Inspect && region.arena_entrant(handle) {
+            return Err((input, ResultCode::RuleRejected));
+        }
         let Some(snapshot) = snapshot(region, handle, character) else {
             return Err((input, ResultCode::RuleRejected));
         };

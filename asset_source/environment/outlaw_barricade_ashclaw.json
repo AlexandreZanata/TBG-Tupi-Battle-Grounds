@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "id": "outlaw_barricade_ashclaw",
+  "template": "env_outlaw_kit_v1",
+  "seed": 7146,
+  "shape": {
+    "design": 6
+  },
+  "placeholder": false
+}
