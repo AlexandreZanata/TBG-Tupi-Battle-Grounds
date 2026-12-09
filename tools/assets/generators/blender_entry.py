@@ -21,6 +21,7 @@ from generators import (ankylosaurus, ankylosaurus_family, blockout, capybara, c
                         theropod, theropod_colossal_family, theropod_sr, toxodon, toxodon_family)
 from generators import ancestral_gateway  # noqa: E402
 from generators import ambient_fauna, paleo, prehistoric_flora  # noqa: E402
+from generators.creature_realism.wildlife import pipeline as wildlife_pipeline  # noqa: E402
 from generators import parasaurolophus, parasaurolophus_family, triceratops, triceratops_family  # noqa: E402
 from generators import identity_family  # noqa: E402
 from generators.identity import modules as identity_modules, publish as identity_publish  # noqa: E402
@@ -117,6 +118,9 @@ BUILDERS.update(ambient_fauna.BUILDERS)
 # ADR-0042 Prehistoric Wildlife exports lod0-lod2 and its paint variants itself.
 SELF_EXPORTING |= set(paleo.BUILDERS)
 BUILDERS.update(paleo.BUILDERS)
+# ADR-0069 Frontier Fauna Library (Creature Realism wildlife) exports its own LOD chain.
+SELF_EXPORTING |= set(wildlife_pipeline.BUILDERS)
+BUILDERS.update(wildlife_pipeline.BUILDERS)
 # Starter herbivore mounts export their own lod0-lod2; each family's saddle is rigid equipment.
 SELF_EXPORTING |= {*parasaurolophus.BUILDERS, *triceratops.BUILDERS, carnotaurus_family.TEMPLATE, ankylosaurus_family.TEMPLATE,
                    theropod_colossal_family.MOUNT_TEMPLATE, sauropod_colossal_family.MOUNT_TEMPLATE}

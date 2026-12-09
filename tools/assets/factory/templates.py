@@ -9,7 +9,7 @@ from generators.theropod_family import (CLIPS, FAMILY, LOOPS, PARENTS, PILOT_TEM
 from generators import (ankylosaurus_family, capybara_family, carnotaurus_family, humanoid_family,
                         irritator_family, megatherium_family, sauropod_colossal_family,
                         terror_bird_family, theropod_colossal_family, toxodon_family)
-from generators import ambient_fauna_family, identity_family, lightgear_spec, paleo_family
+from generators import ambient_fauna_family, frontier_fauna_family, identity_family, lightgear_spec, paleo_family
 from generators import parasaurolophus_family, prehistoric_flora_family, triceratops_family
 from generators.identity.wear import catalog as wear_catalog
 
@@ -1117,6 +1117,8 @@ TEMPLATES.update(prehistoric_flora_family.TEMPLATES)
 TEMPLATES.update(ambient_fauna_family.TEMPLATES)
 # ADR-0042 Prehistoric Wildlife: ten species and the Alpha Aucasaurus, one template each.
 TEMPLATES.update(paleo_family.TEMPLATES)
+# ADR-0069 Frontier Fauna Library: Creature Realism wildlife, one template per form.
+TEMPLATES.update(frontier_fauna_family.TEMPLATES)
 # Starter herbivore mounts: Parasaurolophus and Triceratops, three forms and a fitted saddle each.
 TEMPLATES.update(parasaurolophus_family.TEMPLATES)
 TEMPLATES.update(triceratops_family.TEMPLATES)
