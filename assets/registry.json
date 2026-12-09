@@ -2730,6 +2730,86 @@
       "type": "equipment",
       "visual_review": "pending"
     },
+    "cluster_broadleaf_canopy_a": {
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 1931192,
+          "media_type": "model/gltf-binary",
+          "path": "environment/cluster_broadleaf_canopy_a/lod0.glb",
+          "sha256": "2ce6eac305cc187269505124f4aa4392ad64c677e2c1d622023d20378c906aba",
+          "triangles": 656
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "environment/cluster_broadleaf_canopy_a/provenance.json",
+        "sha256": "df44b21ff29682f477ec4424cbae38c98d77d325bbdd3e2ac14f0b2dec7f3395"
+      },
+      "type": "environment",
+      "visual_review": "pending"
+    },
+    "cluster_conifer_stand_a": {
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 1938676,
+          "media_type": "model/gltf-binary",
+          "path": "environment/cluster_conifer_stand_a/lod0.glb",
+          "sha256": "ca27e36cc7ec46f9751d6b0cbf367e2655f4188220e8ea51a8dd706babb641c5",
+          "triangles": 768
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "environment/cluster_conifer_stand_a/provenance.json",
+        "sha256": "c159c21a14c6c8607f1aa6d88cc9d1893c8a4090a61180b803822cbdbfc29d1a"
+      },
+      "type": "environment",
+      "visual_review": "pending"
+    },
+    "cluster_conifer_stand_b": {
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 1938676,
+          "media_type": "model/gltf-binary",
+          "path": "environment/cluster_conifer_stand_b/lod0.glb",
+          "sha256": "49cdb30f88b9a4e4b9447b09a094d32f66f17d92c3b2d254cbc83fbd761a22fa",
+          "triangles": 768
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "environment/cluster_conifer_stand_b/provenance.json",
+        "sha256": "8e68f4148fddaeb7c8fa9751456f5d70ca88d9e2f89bb2fde4494015368e4cae"
+      },
+      "type": "environment",
+      "visual_review": "pending"
+    },
+    "cluster_deadwood_stand_a": {
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 1926872,
+          "media_type": "model/gltf-binary",
+          "path": "environment/cluster_deadwood_stand_a/lod0.glb",
+          "sha256": "c10084469755e02e2c53eafdef2d074f501831e497fe5df24b4c321a3b06e6d0",
+          "triangles": 592
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "environment/cluster_deadwood_stand_a/provenance.json",
+        "sha256": "8bede0f5077632f37727d95b05a9e59949f6c1b0a9fa9c008643eb2d2180c894"
+      },
+      "type": "environment",
+      "visual_review": "pending"
+    },
     "cluster_rock_outcrop_a": {
       "definitions": [],
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
@@ -9888,6 +9968,6 @@
     }
   },
   "retired": [],
-  "revision": 920,
+  "revision": 921,
   "schema_version": 1
 }
