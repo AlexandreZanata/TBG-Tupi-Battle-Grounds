@@ -188,6 +188,85 @@ outer forest (46, 64), trail forest 1 (−54, −14)); one sheet per region:
 ![Bandit City: fan palm and hoodoo at the edge](../../evidence/media/origins-seamless-environment/botany-bandit-city-06-edge.jpg)
 ![Trail forest: a conifer and deadfall on the forest edge](../../evidence/media/origins-seamless-environment/botany-trail-forest-1-06-edge.jpg)
 
+## Final integration 27bb8228
+
+Release builds of the integration head `27bb8228` (after) against 0.9.4.2 (before: `4384108b`,
+which differs from tag `origins-v0.9.4.2` only by a planning document), on the private GPU
+display, 25 s `--profile-walk` per run, interleaved ABBA, the GPU lock held per run only. Each
+side ran against its own loopback world (wire 1.34 after, 1.33 before) with its own server,
+content and assets. Crowd cases add 25 `tbg-world-loadtest` bots (`concentrated`, 60 s, all
+25 admitted in every run) started inside the run's lock; the arena stand is the south walkway,
+(0, −34) m, where the walk loops between the south gate and the field. PR #198 does not touch
+this machine: `gpu_quirks.rs` turns indirect draws off only for an integrated Intel GPU under
+Windows, so the override was not needed.
+
+**The window was not quiet.** The owner's desktop (browser, editor), a CUDA text-to-speech server
+holding 2.4 GB on the GPU and other agents' Cargo tests kept the one-minute load at 3.5–8. The
+quiet gate (no compiler, load < 3) opened for three blocks only; the other seven found no window
+in 3 minutes each (about 25 minutes of waiting in total) and were then run ungated. Inside one
+block identical builds varied by up to 3× in p95, so the averages below are not evidence of a
+difference by themselves. Mean of the runs per side, with each run's p95 and the load at its
+end:
+
+| Case | Detail | Side | Mean ms | p95 ms | p99 ms | >16.7 ms | Mesh entities | p95 per run (load) |
+|---|---|---|---:|---:|---:|---:|---:|---|
+| sand-desert | Ultra | before | 5.50 | 8.72 | 10.45 | 2.5 | 746 | 6.47 (5.4), 10.97 (7.1) |
+| sand-desert | Ultra | after | 9.67 | 12.95 | 14.40 | 137.5 | 1654 | 6.68 (6.0), 19.23 (7.1) |
+| frozen-desert | Ultra | before | 7.67 | 15.35 | 18.09 | 78.0 | 716 | 15.29 (7.5), 15.41 (6.7) |
+| frozen-desert | Ultra | after | 8.53 | 13.71 | 16.30 | 55.5 | 1771 | 16.59 (8.1), 10.83 (6.6) |
+| scorched-lands | Ultra | before | 5.52 | 7.97 | 9.63 | 0.0 | 764 | 6.26 (3.5), 9.69 (5.4) |
+| scorched-lands | Ultra | after | 9.13 | 12.81 | 15.10 | 91.5 | 1508 | 6.47 (4.3), 19.15 (6.0) |
+| bandit-city | Ultra | before | 6.33 | 11.08 | 14.06 | 73.0 | 772 | 6.27 (4.3), 15.88 (5.8) |
+| bandit-city | Ultra | after | 8.45 | 14.66 | 16.94 | 42.0 | 2009 | 13.38 (5.8), 15.94 (5.3) |
+| capital | Ultra | before | 8.43 | 12.94 | 15.07 | 142.0 | 11851 | 7.61 (6.2), 18.26 (6.3) |
+| capital | Ultra | after | 9.68 | 19.26 | 23.69 | 317.5 | 11906 | 18.48 (6.1), 20.05 (7.3) |
+| outer-forest | Ultra | before | 12.89 | 17.08 | 18.92 | 217.5 | 9442 | 15.67 (7.7), 18.49 (7.2) |
+| outer-forest | Ultra | after | 11.05 | 16.33 | 20.25 | 218.5 | 9492 | 18.86 (7.2), 13.79 (6.4) |
+| bandit-city | Low | before | 5.33 | 6.33 | 7.04 | 0.0 | 760 | 6.26 (7.2), 6.40 (7.3) |
+| bandit-city | Low | after | 5.66 | 6.63 | 7.35 | 0.0 | 1501 | 6.67 (6.2), 6.59 (6.6) |
+| capital | Low | before | 5.38 | 6.43 | 7.24 | 0.0 | 7565 | 6.41 (6.6), 6.46 (6.5) |
+| capital | Low | after | 6.13 | 7.38 | 8.82 | 0.0 | 7620 | 6.99 (6.8), 7.78 (7.5) |
+| capital, crowd 25 | Ultra | before | 9.70 | 18.94 | 22.82 | 180.0 | 11998 | 16.48 (5.7), 21.40 (7.2) |
+| capital, crowd 25 | Ultra | after | 9.53 | 17.70 | 21.20 | 188.0 | 12054 | 17.28 (6.1), 18.12 (7.5) |
+| ancestral-arena, crowd 25 | Ultra | after | 6.97 | 8.83 | 11.38 | 5.5 | 6293 | 9.93 (7.7), 7.73 (5.9) |
+
+Median frame time per run, which a burst of contention moves less than p95 (runs in order
+before, after, after, before; runs with a median above 9 ms were taken under a burst and are
+left out of the reading):
+
+| Case | Detail | p50 ms per run |
+|---|---|---|
+| sand-desert | Ultra | 5.32, 5.56, 14.54, 4.91 |
+| frozen-desert | Ultra | 5.37, 12.31, 5.50, 5.43 |
+| scorched-lands | Ultra | 5.01, 5.48, 12.28, 5.30 |
+| bandit-city | Ultra | 5.25, 6.10, 6.75, 5.97 |
+| capital | Ultra | 6.30, 6.53, 7.29, 9.52 |
+| bandit-city | Low | 5.19, 5.64, 5.59, 5.31 |
+| capital | Low | 5.36, 5.97, 6.17, 5.20 |
+| capital, crowd 25 | Ultra | 7.63, 7.94, 8.62, 8.89 |
+| ancestral-arena, crowd 25 | Ultra | 7.29, 6.15 (after only) |
+
+Reading:
+
+- **Ultra still costs more than 0.9.4.2 in the deserts.** Where a before and an after run ran
+  back to back at a similar load, the median rises by 0.1–0.45 ms (frozen, scorched, sand) and
+  0.8 ms in Bandit City, and p95 by about 0.2 ms (sand 6.47 → 6.68 ms, scorched 6.26 → 6.47 ms):
+  smaller than run 2's +0.35–0.62 ms before the lean pass, in line with the 740–1,240 extra
+  dressing mesh entities that remain, and those runs stay under the 8.33 ms target. Frozen,
+  capital and outer forest on Ultra cannot be read: every run of theirs met a burst.
+- **Low:** Bandit City +0.3 ms mean and p95 (+741 mesh entities). The capital is +0.6–0.8 ms in
+  median on Low although its dressing is unchanged (+55 mesh entities): its main-world update
+  p50 rises from 2.53 to 2.79 ms and it gains 85 entities and six unique materials, which points
+  at other work merged since 0.9.4.2 (ambient fauna, arena, kits) rather than this stream. It
+  needs a quiet confirmation before it is called a regression.
+- **Crowds:** capital with 25 bots is equal on both builds within the noise (median 7.6–8.9 ms).
+  The arena with its 24 spectators and 25 bots, after only, runs at 6.2–7.3 ms median and
+  7.7–9.9 ms p95 under load 5.9–7.7, with 6,293 mesh entities: about at the 8.33 ms p95 target
+  in a contended window, so it has to be measured again before it is called within budget.
+
+Runs, logs and rig (`qa/perf2.sh`, `qa/final2.sh`, `qa/table2.py`) are kept in the work
+directory under `perf/final2`.
+
 ## Limits
 
 - **Desktop in use.** Run 1 (`b7b20ab9`, all six regions, 2026-12-08 afternoon) ran while other
