@@ -176,12 +176,13 @@ fn may_grow(b: &Builder<'_>, at: Vec2) -> bool {
             .any(|other| other.distance_squared(at) < 0.36)
 }
 
-/// One taller plant on each rock outcrop, clear of the rocks already there.
+/// One taller plant on each rock outcrop, clear of the rocks already there; never on a
+/// building, wall or other architecture.
 fn shelter(b: &mut Builder<'_>, community: &Community) {
     if community.sheltered.is_empty() {
         return;
     }
-    for solid in b.layout.solids.clone() {
+    for solid in super::terrain_features::natural_obstacles(b) {
         let core = inset(solid, 0.6);
         if core.width() <= 0.0
             || core.height() <= 0.0

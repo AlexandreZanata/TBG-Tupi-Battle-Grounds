@@ -42,6 +42,17 @@ pub(super) enum Kind {
     BurntSnag,
     SnowConifer,
     Cycad,
+    FanPalm,
+    // Seamless Botany biome rocks and deadfall (ADR-0068 §7): substitutes, never additions.
+    ForestConifer,
+    Deadfall,
+    FrozenDeadfall,
+    AshDeadfall,
+    Mesa,
+    Hoodoo,
+    Snowcap,
+    BasaltRock,
+    Cinder,
 }
 
 impl Kind {
@@ -101,7 +112,19 @@ impl Kind {
                 "flora_williamsonia_a",
                 "flora_williamsonia_b",
                 "flora_williamsonia_c",
+                "flora_cycadeoidea_a",
+                "flora_cycadeoidea_b",
             ],
+            Self::FanPalm => &["flora_sabalites_a"],
+            Self::ForestConifer => &["flora_pityophyllum_c"],
+            Self::Deadfall => &["flora_deadfall_a"],
+            Self::FrozenDeadfall => &["flora_deadfall_b"],
+            Self::AshDeadfall => &["flora_deadfall_c"],
+            Self::Mesa => &["rock_desert_mesa_a"],
+            Self::Hoodoo => &["rock_desert_hoodoo_a"],
+            Self::Snowcap => &["rock_frozen_snowcap_a"],
+            Self::BasaltRock => &["rock_scorched_basalt_a"],
+            Self::Cinder => &["rock_scorched_cinder_a"],
         };
         choices[(pick % choices.len() as u64) as usize]
     }
@@ -130,7 +153,12 @@ impl Kind {
                 shadows: false,
                 visible_until: Some(58.0),
             },
-            Self::Nest | Self::Fossil | Self::TreeFern | Self::Strata => PropPresentation {
+            Self::Nest
+            | Self::Fossil
+            | Self::TreeFern
+            | Self::Strata
+            | Self::Snowcap
+            | Self::Cinder => PropPresentation {
                 shadows: true,
                 visible_until: Some(72.0),
             },
@@ -158,6 +186,22 @@ pub(super) fn place(b: &mut Builder<'_>, kind: Kind, at: Vec2, scale: f32) {
             .with_scale(Vec3::splat(scale)),
         presentation: kind.presentation(),
     });
+}
+
+/// Turn the placement at `index` into `kind` at `scale`, keeping its spot and rotation and
+/// drawing no random numbers; it casts a sun shadow only if the old one did and `kind` does.
+pub(super) fn swap(b: &mut Builder<'_>, index: usize, kind: Kind, scale: f32, pick: u64) {
+    let Some(id) = AssetId::parse(kind.asset(pick)) else {
+        return;
+    };
+    let presentation = kind.presentation();
+    let placed = &mut b.layout.placements[index];
+    placed.id = id;
+    placed.transform.scale = Vec3::splat(scale);
+    placed.presentation = PropPresentation {
+        shadows: placed.presentation.shadows && presentation.shadows,
+        ..presentation
+    };
 }
 
 /// `place` with a scale of `base` plus up to `spread`.

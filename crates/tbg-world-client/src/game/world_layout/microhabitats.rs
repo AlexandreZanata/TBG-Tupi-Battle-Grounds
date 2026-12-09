@@ -224,6 +224,8 @@ const TREES: &[&str] = &[
     "forest_tree_a",
     "forest_tree_b",
     "forest_tree_fern_a",
+    // The wall's conifer accent (`wall_accents`) stands where a broadleaf tree was laid.
+    "flora_pityophyllum_c",
 ];
 /// Scale range of a swapped-in tree, from the flora catalogue (`scale_range` of the trunked
 /// families).

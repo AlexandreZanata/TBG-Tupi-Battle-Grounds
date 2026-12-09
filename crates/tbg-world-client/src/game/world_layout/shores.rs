@@ -22,8 +22,9 @@ struct Bank {
     edge: Option<Kind>,
     /// Plants standing in the shallows.
     shallows: Option<Kind>,
-    /// Taller plants on the dry corners of the water footprint, outside the drawn pond.
-    corners: Option<Kind>,
+    /// Taller plants on the dry corners of the water footprint, outside the drawn pond, taken
+    /// in turn.
+    corners: &'static [Kind],
 }
 
 const OASIS: Bank = Bank {
@@ -32,7 +33,7 @@ const OASIS: Bank = Bank {
     rock_scale: (0.38, 0.40),
     edge: Some(Kind::AridFern),
     shallows: Some(Kind::WaterFlower),
-    corners: Some(Kind::Cycad),
+    corners: &[Kind::FanPalm, Kind::Cycad],
 };
 const FROZEN: Bank = Bank {
     ring: (Kind::FrostTussock, 0.7, Kind::Frostheath),
@@ -40,7 +41,7 @@ const FROZEN: Bank = Bank {
     rock_scale: (0.45, 0.50),
     edge: Some(Kind::ClubMoss),
     shallows: None,
-    corners: Some(Kind::SnowConifer),
+    corners: &[Kind::SnowConifer],
 };
 const ASH: Bank = Bank {
     ring: (Kind::Horsetail, 0.35, Kind::AshTussock),
@@ -48,7 +49,7 @@ const ASH: Bank = Bank {
     rock_scale: (0.42, 0.46),
     edge: None,
     shallows: None,
-    corners: Some(Kind::BurntSnag),
+    corners: &[Kind::BurntSnag],
 };
 
 pub(super) fn shores(b: &mut Builder<'_>) {
@@ -109,19 +110,21 @@ fn bank(b: &mut Builder<'_>, style: &Bank) {
                 place_ranged(b, kind, at, (0.8, 0.35));
             }
         }
-        if let Some(kind) = style.corners {
-            for corner in [
-                Vec2::ONE,
-                Vec2::new(1.0, -1.0),
-                Vec2::NEG_ONE,
-                Vec2::new(-1.0, 1.0),
-            ] {
-                if b.random.unit() < 0.35 {
-                    continue;
-                }
-                let at = center + corner * Vec2::new(rx, rz) * 0.93;
-                place_ranged(b, kind, at, (0.8, 0.3));
+        for (turn, corner) in [
+            Vec2::ONE,
+            Vec2::new(1.0, -1.0),
+            Vec2::NEG_ONE,
+            Vec2::new(-1.0, 1.0),
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            if style.corners.is_empty() || b.random.unit() < 0.35 {
+                continue;
             }
+            let kind = style.corners[turn % style.corners.len()];
+            let at = center + corner * Vec2::new(rx, rz) * 0.93;
+            place_ranged(b, kind, at, (0.8, 0.3));
         }
     }
 }
