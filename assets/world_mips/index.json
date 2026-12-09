@@ -2138,6 +2138,46 @@
    }
   ]
  },
+ "creatures/fauna_argentavis_a/lod0.glb": {
+  "file": "49785dc60d928d3fccea035f.png",
+  "recipe": "d749fc9c478b3f5391ac928fd834d36c1ec9e80b9256c3dd8fa1ed5d2a69bc95",
+  "textures": [
+   {
+    "height": 1024,
+    "index": 0,
+    "role": "cutout",
+    "stamp": 1997899044,
+    "width": 1024
+   },
+   {
+    "height": 1024,
+    "index": 1,
+    "role": "orm",
+    "stamp": 1755964821,
+    "width": 1024
+   }
+  ]
+ },
+ "creatures/fauna_argentavis_a/lod1.glb": {
+  "file": "ca3bb30cc46f07b3e6d05c88.png",
+  "recipe": "d131af1e33455323eb2b6c43e18dad83b1fca9728c5fc375582e5d05c74aa29e",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "cutout",
+    "stamp": 2913682338,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "orm",
+    "stamp": 271557856,
+    "width": 512
+   }
+  ]
+ },
  "creatures/fauna_callobatrachus_a/lod0.glb": {
   "file": "7aaa4635135f23e10d52b6bf.png",
   "recipe": "6489e53b531cb6d05f45a69b55718985441d6942c4c5e8a7a41537c41b462223",
@@ -2218,6 +2258,46 @@
    }
   ]
  },
+ "creatures/fauna_dicrostonyx_a/lod0.glb": {
+  "file": "b47f5483abadc2d525f09973.png",
+  "recipe": "55d7384aa3c89c3e1b53e12f3e3337954569d07186bcc5778aaacf87599f0f25",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "albedo",
+    "stamp": 1848930367,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "orm",
+    "stamp": 1637460344,
+    "width": 512
+   }
+  ]
+ },
+ "creatures/fauna_dicrostonyx_a/lod1.glb": {
+  "file": "b858aac20a0b3616141e1514.png",
+  "recipe": "55b63095f74588e26ca62cc8214ad79fbe27ea12278ab8be709eb859da1fd817",
+  "textures": [
+   {
+    "height": 256,
+    "index": 0,
+    "role": "albedo",
+    "stamp": 209575145,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 3542576853,
+    "width": 256
+   }
+  ]
+ },
  "creatures/fauna_eoenantiornis_a/lod0.glb": {
   "file": "362b81013a8c5b5d6fe853f5.png",
   "recipe": "af61e930a7fdb68522cf3e09dcca0dee125e90a18845eb354bcd1c8769648054",
@@ -2294,6 +2374,46 @@
     "index": 1,
     "role": "orm",
     "stamp": 1112091526,
+    "width": 256
+   }
+  ]
+ },
+ "creatures/fauna_gobekko_a/lod0.glb": {
+  "file": "054dbb829800463c8e713227.png",
+  "recipe": "ba7cc618687e2a4728a42c3cc05cb20553b9e26dd66ef6eaaec2b38a7efba94b",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "albedo",
+    "stamp": 842780594,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "orm",
+    "stamp": 3535208437,
+    "width": 512
+   }
+  ]
+ },
+ "creatures/fauna_gobekko_a/lod1.glb": {
+  "file": "12ee031790bc10792cd60fbd.png",
+  "recipe": "39ef17ddce2af67479428200532c8262c39452042ee14f7437bf56e7984c65e8",
+  "textures": [
+   {
+    "height": 256,
+    "index": 0,
+    "role": "albedo",
+    "stamp": 2218993898,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 320704996,
     "width": 256
    }
   ]
