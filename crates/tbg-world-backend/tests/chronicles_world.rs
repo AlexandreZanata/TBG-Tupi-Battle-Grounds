@@ -83,7 +83,8 @@ fn the_catalog_has_the_planned_shape() {
     let side = live(&c)
         .filter(|q| q.category != QuestCategory::Main && !q.is_contract())
         .count();
-    // ADR-0069 adds nine Frontier Fauna side quests (side_seamless_fauna.json).
+    // ADR-0069 Frontier Fauna side quests (side_seamless_fauna.json): the roadside-herd quest,
+    // plus up to eight more as held species are released with their models.
     assert!((30..=60).contains(&side), "side quests: {side}");
     assert!((20..=30).contains(&contracts), "contracts: {contracts}");
     assert!(

@@ -14,13 +14,13 @@
     },
     {
       "path": "creatures/creatures.json",
-      "bytes": 15146,
-      "sha256": "4cdf5d659589ff2f971f766be87bfd52c089787107cd3bc40d5b538c53b70a53"
+      "bytes": 12293,
+      "sha256": "6d6b72b82851c1eaa5918cfd165b5e42d36b7277b13b96b43f093fdc7a1dd217"
     },
     {
       "path": "loot_tables/loot_tables.json",
-      "bytes": 17773,
-      "sha256": "4af304b0bfabc0a90f90a577066123402813cedfcb8e9f9f64cd4b5cf7cd0061"
+      "bytes": 13487,
+      "sha256": "1b78243c3f49c0fe70fb04afcd4dbbd5d4ac176035903b765095f097a8bc2316"
     },
     {
       "path": "shops/frontier_trader.json",
@@ -169,8 +169,8 @@
     },
     {
       "path": "quests/side_seamless_fauna.json",
-      "bytes": 30592,
-      "sha256": "c482d106cba333705e65cc84c6e9bfa2b39364aaa867b2bf6738a4f3e87f1b41"
+      "bytes": 5034,
+      "sha256": "f2f692851508b8956931d4bff2099bf7d661fe1194d92b30445e4e31f6a197d5"
     }
   ]
 }

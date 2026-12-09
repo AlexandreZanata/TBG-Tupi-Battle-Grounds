@@ -1,8 +1,12 @@
 //! ADR-0069 Frontier Fauna Library contract tests (`C007`, `C014`, `C015`):
-//! - The seven new public forms append after the bandits at ordinals 53..=59.
+//! - A species ships only once every form has a published model in `assets/registry.json`;
+//!   until then it is held: no definition, species row, territory, genetics or body anywhere.
+//! - Released forms append after the bandits from ordinal 53 in their fixed order.
 //! - Each species lives in its planned biome with its planned temperament, steps and alpha cadence.
 //! - Roadside herds graze 18-30 m beside the worn-trail routes; predators keep 35 m or more away
 //!   with an aggro radius of at most 11 m. Routes are planned the way the client wears its trails.
+
+use std::collections::BTreeSet;
 
 use tbg_world_core::{
     Position,
@@ -93,15 +97,44 @@ enum Role {
     Predator,
 }
 
-const FORMS: [&str; 7] = [
-    "protoceratops",
-    "oviraptor",
-    "woolly-mammoth",
-    "woolly-mammoth-alpha",
-    "woolly-rhino",
-    "dire-wolf",
-    "megalania",
+/// Release units in ordinal order: each content form and the model asset that presents it.
+const UNITS: [(&str, &[(&str, &str)]); 6] = [
+    ("protoceratops", &[("protoceratops", "protoceratops")]),
+    ("oviraptor", &[("oviraptor", "oviraptor")]),
+    (
+        "woolly-mammoth",
+        &[
+            ("woolly-mammoth", "woolly_mammoth"),
+            ("woolly-mammoth-alpha", "woolly_mammoth_alpha"),
+        ],
+    ),
+    ("woolly-rhino", &[("woolly-rhino", "woolly_rhino")]),
+    ("dire-wolf", &[("dire-wolf", "dire_wolf")]),
+    ("megalania", &[("megalania", "megalania")]),
 ];
+
+/// Units whose every form has a published model bound to its content id.
+fn released() -> BTreeSet<&'static str> {
+    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../../assets/registry.json");
+    let text = std::fs::read_to_string(path).expect("asset registry");
+    let registry: serde_json::Value = serde_json::from_str(&text).expect("registry JSON");
+    let assets = registry["assets"].as_object().expect("registry assets");
+    let presents = |key: &str, asset: &str| {
+        assets
+            .get(asset)
+            .and_then(|entry| entry["definitions"].as_array())
+            .is_some_and(|definitions| {
+                definitions
+                    .iter()
+                    .any(|d| d["kind"] == "creature" && d["id"] == key)
+            })
+    };
+    UNITS
+        .iter()
+        .filter(|(_, forms)| forms.iter().all(|(key, asset)| presents(key, asset)))
+        .map(|(unit, _)| *unit)
+        .collect()
+}
 
 /// Worn-trail routes as the client plans them: default spawn to every passage trigger.
 fn routes(region: &RegionDefinition) -> Vec<Vec<Position>> {
@@ -148,24 +181,48 @@ fn route_distance_cm(p: Position, routes: &[Vec<Position>]) -> f64 {
 }
 
 #[test]
-fn adr0069_c007_frontier_fauna_append_after_the_bandits() {
-    let catalog = Catalog::shipped().expect("shipped catalog");
-    for (offset, key) in FORMS.iter().enumerate() {
-        let id = ContentId {
-            kind: DefinitionKind::Creature,
-            key,
-        };
-        let ordinal = 53 + u16::try_from(offset).unwrap();
-        assert_eq!(catalog.content_ref(id), Some(ordinal), "{key}");
-    }
-    assert_eq!(catalog.public_definition_count(), 59);
-}
-
-#[test]
-fn adr0069_c014_species_live_in_their_biomes_with_planned_behaviour() {
+fn adr0069_c007_released_forms_append_after_the_bandits_and_held_forms_ship_nowhere() {
     let catalog = Catalog::shipped().expect("shipped catalog");
     let genetics = catalog.genetics().expect("genetics");
     let physics = catalog.physics().expect("physics");
+    let released = released();
+    let mut ordinal = 53;
+    for (unit, forms) in UNITS {
+        for (key, _) in forms {
+            let id = ContentId {
+                kind: DefinitionKind::Creature,
+                key,
+            };
+            if released.contains(unit) {
+                assert_eq!(catalog.content_ref(id), Some(ordinal), "{key}");
+                ordinal += 1;
+                continue;
+            }
+            assert_eq!(catalog.content_ref(id), None, "{key} is held");
+            assert!(catalog.species(key).is_none(), "{key} is held");
+            assert!(genetics.wildlife(key).is_none(), "{key} is held");
+            assert!(physics.profile(key).is_none(), "{key} is held");
+            for region in catalog.regions() {
+                assert!(
+                    region
+                        .territories()
+                        .iter()
+                        .all(|t| t.residents().iter().all(|r| r.species_key() != *key)),
+                    "{key} is held but has a territory in {}",
+                    region.key()
+                );
+            }
+        }
+    }
+    assert_eq!(catalog.public_definition_count(), ordinal - 1);
+}
+
+#[test]
+fn adr0069_c014_released_species_live_in_their_biomes_with_planned_behaviour() {
+    let catalog = Catalog::shipped().expect("shipped catalog");
+    let genetics = catalog.genetics().expect("genetics");
+    let physics = catalog.physics().expect("physics");
+    let released = released();
     // (key, region, temperament, walk, run)
     for (key, region, temperament, walk, run) in [
         (
@@ -205,7 +262,10 @@ fn adr0069_c014_species_live_in_their_biomes_with_planned_behaviour() {
             15,
         ),
         ("megalania", "bandit-city", Temperament::Territorial, 5, 15),
-    ] {
+    ]
+    .into_iter()
+    .filter(|(key, ..)| released.contains(*key))
+    {
         let sp = catalog
             .region(region)
             .and_then(|r| r.species().iter().find(|s| s.key() == key))
@@ -215,6 +275,9 @@ fn adr0069_c014_species_live_in_their_biomes_with_planned_behaviour() {
         assert!(sp.bandit().is_none(), "{key}");
         assert!(genetics.wildlife(key).is_some(), "{key} genetics");
         assert!(physics.profile(key).is_some(), "{key} body");
+    }
+    if !released.contains("woolly-mammoth") {
+        return;
     }
     let mammoth = catalog.species("woolly-mammoth").expect("mammoth").1;
     let alpha = mammoth.elite().expect("the steppe herd has a bull");
@@ -232,8 +295,21 @@ fn adr0069_c014_species_live_in_their_biomes_with_planned_behaviour() {
 fn adr0069_c015_herds_graze_beside_routes_and_predators_keep_away() {
     let catalog = Catalog::shipped().expect("shipped catalog");
     let genetics = catalog.genetics().expect("genetics");
+    let released = released();
     for (region_key, territory_key, resident, role) in PLACEMENTS {
         let region = catalog.region(region_key).expect("region");
+        let held = UNITS.iter().any(|(unit, _)| *unit == resident) && !released.contains(resident);
+        if held {
+            assert!(
+                region
+                    .territories()
+                    .iter()
+                    .all(|t| t.key() != territory_key)
+                    && region.map_places().iter().all(|p| p.id != territory_key),
+                "{territory_key} belongs to a held species"
+            );
+            continue;
+        }
         let territory = region
             .territories()
             .iter()

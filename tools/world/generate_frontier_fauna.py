@@ -6,7 +6,13 @@ their map places in `content/regions/*.json`. It removes its own entries by id a
 again, so it is idempotent and can be replayed after other streams change region files; it
 never touches entries it does not own. It also upserts, by key, the matching rows of
 `content/genetics/genetics.json`, `content/physics/bodies.json`, `content/ground-loot.json`,
-`content/backend/creatures/creatures.json` and `content/backend/loot_tables/loot_tables.json`.
+`content/backend/creatures/creatures.json` and `content/backend/loot_tables/loot_tables.json`,
+and writes `content/backend/quests/side_seamless_fauna.json` from `frontier_fauna_quests.json`.
+
+Hold (ADR-0069): a new species ships only when every one of its forms has a published model in
+`assets/registry.json`. A held species gets no row in any of those files, and the side quests
+that need it (or need a held quest) are left out; a replay after its model is published releases
+it with no hand edits.
 
 New species (docs/fauna/SEAMLESS-FAUNA.md): protoceratops and oviraptor (Sand Desert),
 woolly-mammoth with its alpha, woolly-rhino and dire-wolf (Frozen Desert), megalania (Scorched
@@ -243,27 +249,51 @@ CREATURES = [
     ("megalania", "Megalania", "scorched-lands", "scorched-basalt-ledges", "megalania_spoils", False, "megalania"),
 ]
 
-# Backend `visual_asset_id` must name a registered asset (BE001-I02). Until a species' Creature
-# Realism asset is published (ADR-0069 "Deferred"), the row names the closest registered
-# stand-in, as the bandit rows do; replaying after publication binds the species' own asset.
-# The client renders by the registry's definition bindings, not by this field.
-STAND_INS = {
-    "protoceratops": "triceratops_young",
-    "oviraptor": "buitreraptor",
-    "woolly_mammoth": "megatherium",
-    "woolly_mammoth_alpha": "megatherium_alpha",
-    "woolly_rhino": "toxodon",
-    "dire_wolf": "raptor_agile",
-    "megalania": "campinasuchus",
+# --- Hold (ADR-0069): a species ships only with a published model ----------------------------
+# A release unit lists the model asset of each of its forms. Until every one is in
+# assets/registry.json and binds its content id, the unit is held: no species row, territory,
+# spawn pad, map place, genetics, body, ground-loot chance, backend creature row, loot table or
+# side quest that needs it. Everything stays parked in this file and in
+# frontier_fauna_quests.json (the model recipes in frontier_fauna_family.PARKED_RECIPES), so a
+# replay after a model is published releases its species with no hand edits.
+RELEASE_UNITS = {
+    "protoceratops": ("protoceratops",),
+    "oviraptor": ("oviraptor",),
+    "woolly-mammoth": ("woolly_mammoth", "woolly_mammoth_alpha"),
+    "woolly-rhino": ("woolly_rhino",),
+    "dire-wolf": ("dire_wolf",),
+    "megalania": ("megalania",),
 }
+QUESTS_SOURCE = Path(__file__).resolve().parent / "frontier_fauna_quests.json"
+QUESTS_OUT = CONTENT / "backend" / "quests" / "side_seamless_fauna.json"
 
 
-def registered_assets():
-    return set(load(ROOT / "assets" / "registry.json")["assets"])
+def unit_of(form):
+    """The release unit of a content (`woolly-mammoth-alpha`) or backend (`dire_wolf`) form id."""
+    return form.replace("_", "-").removesuffix("-alpha")
 
 
-def visual_for(asset_id, registered):
-    return asset_id if asset_id in registered else STAND_INS[asset_id]
+def held_species(registry):
+    assets = registry["assets"]
+
+    def published(asset_id):
+        entry = assets.get(asset_id)
+        binding = {"kind": "creature", "id": asset_id.replace("_", "-")}
+        return entry is not None and binding in entry.get("definitions", [])
+
+    return {sid for sid, models in RELEASE_UNITS.items() if not all(published(m) for m in models)}
+
+
+def held_tokens(held):
+    """Every id a held unit owns: content and backend form ids, territories, pads, loot tables."""
+    tokens = set()
+    for sid in held:
+        tokens.update(RELEASE_UNITS[sid])
+        tokens.update(model.replace("_", "-") for model in RELEASE_UNITS[sid])
+    tokens.update(p[1] for p in PLACEMENTS if p[3] in held)
+    tokens.update(p[2] for p in PLACEMENTS if p[3] in held)
+    tokens.update(row[4] for row in CREATURES if unit_of(row[0]) in held)
+    return tokens
 
 
 def entry(item, weight, low, high, min_level=None):
@@ -323,10 +353,10 @@ def region_docs():
     return {rid: load(REGIONS / f"{rid}.json") for rid in regions}
 
 
-def apply_regions(docs):
+def apply_regions(docs, held):
     defs = new_species()
     defs_by_region = {
-        rid: [trail_mussaurus() if sid == "mussaurus" else copy.deepcopy(defs[sid]) for sid in ids]
+        rid: [trail_mussaurus() if sid == "mussaurus" else copy.deepcopy(defs[sid]) for sid in ids if sid not in held]
         for rid, ids in OWNED_SPECIES.items()
     }
     for rid, doc in docs.items():
@@ -340,7 +370,8 @@ def apply_regions(docs):
         doc["map_places"] = [m for m in doc["map_places"] if m["id"] not in territories]
         doc["species"].extend(defs_by_region.get(rid, []))
         known = {s["id"] for s in doc["species"]}
-        for (_, tid, pid, sid, count, respawn, x, z, habitat, spread, _levels, role, icon, pt, en) in mine:
+        for (_, tid, pid, sid, count, respawn, x, z, habitat, spread, _levels, role, icon, pt, en) in [
+                p for p in mine if p[3] not in held]:
             if sid not in known:
                 raise SystemExit(f"{rid}: {tid} needs species {sid}, which the region does not define")
             doc["spawn_pads"].append({"id": pid, "role": "herd_home", "bounds": rect(x - 180, z - 180, x + 180, z + 180)})
@@ -389,7 +420,7 @@ def grow(area, by):
     return (area[0] - by, area[1] - by, area[2] + by, area[3] + by)
 
 
-def check_region(rid, doc, problems, report):
+def check_region(rid, doc, problems, report, held):
     region = trails.Region(doc)
     by_id = {s["id"]: s for s in doc["species"]}
     pads = {p["id"]: p for p in doc["spawn_pads"]}
@@ -407,7 +438,7 @@ def check_region(rid, doc, problems, report):
     routes = trails.main_routes(doc)
     arrivals = [trails.rect_tuple(p["bounds"]) for p in doc["spawn_pads"] if p["role"] == "arrival"]
     triggers = [trails.rect_tuple(p["trigger"]) for p in doc["passages"]]
-    for (_, tid, pid, sid, *_rest) in [p for p in PLACEMENTS if p[0] == rid]:
+    for (_, tid, pid, sid, *_rest) in [p for p in PLACEMENTS if p[0] == rid and p[3] not in held]:
         role = _rest[-4]
         t = next(t for t in doc["territories"] if t["id"] == tid)
         sp = by_id[sid]
@@ -439,19 +470,24 @@ def check_region(rid, doc, problems, report):
 
 # --- Supporting catalogs ---------------------------------------------------------------------
 
-def apply_genetics(gen):
+def apply_genetics(gen, held):
     for sid, (ref, low, high, defense) in GENETICS.items():
-        gen["wildlife"][sid] = {
-            "reference_level": ref,
-            "levels": {"kind": "uniform", "minimum": low, "maximum": high},
-            "defense": defense,
-        }
+        gen["wildlife"].pop(sid, None)
+        if unit_of(sid) not in held:
+            gen["wildlife"][sid] = {
+                "reference_level": ref,
+                "levels": {"kind": "uniform", "minimum": low, "maximum": high},
+                "defense": defense,
+            }
     for p in PLACEMENTS:
-        low, high = p[10]
-        gen["territories"][p[1]] = {p[3]: {"kind": "uniform", "minimum": low, "maximum": high}}
+        gen["territories"].pop(p[1], None)
+        if p[3] not in held:
+            low, high = p[10]
+            gen["territories"][p[1]] = {p[3]: {"kind": "uniform", "minimum": low, "maximum": high}}
 
 
-def apply_bodies(phys):
+def apply_bodies(phys, held):
+    keys = {row[0] for row in BODIES}
     rows = [
         {
             "key": key, "mass_kg": mass, "mobility_permille": mobility, "resistance_permille": resistance,
@@ -459,18 +495,19 @@ def apply_bodies(phys):
             "body": [{"radius_cm": r, "from_cm": a, "to_cm": b} for r, a, b in capsules],
         }
         for key, mass, mobility, resistance, friction, push, capsules in BODIES
+        if unit_of(key) not in held
     ]
-    keys = {row["key"] for row in rows}
     phys["bodies"] = [b for b in phys["bodies"] if b["key"] not in keys] + rows
 
 
-def apply_backend(creatures_doc, loot_doc, docs):
+def apply_backend(creatures_doc, loot_doc, held):
     defs = new_species()
     flat = {f["id"]: f for sp in defs.values() for f in forms(sp)}
     respawn = {p[3]: p[5] for p in PLACEMENTS}
     rows = []
-    registered = registered_assets()
     for cid, name, rid, group, table, boss, visual in CREATURES:
+        if unit_of(cid) in held:
+            continue
         form = flat[cid.replace("_", "-")]
         base = cid.replace("_alpha", "").replace("_", "-")
         rows.append({
@@ -478,22 +515,49 @@ def apply_backend(creatures_doc, loot_doc, docs):
             "max_hp": form["max_hp"], "attack": form["attack"]["damage_hp"],
             "defense": GENETICS[form["id"]][3], "xp_reward": form["experience"], "token_reward": 0,
             "loot_table_id": table, "is_mini_boss": boss,
-            "respawn_seconds": respawn[base] // 20, "visual_asset_id": visual_for(visual, registered),
+            "respawn_seconds": respawn[base] // 20, "visual_asset_id": visual,
         })
-    ids = {row["id"] for row in rows}
+    ids = {row[0] for row in CREATURES}
     creatures_doc["creatures"] = [c for c in creatures_doc["creatures"] if c["id"] not in ids] + rows
     tables = loot_tables()
     tids = {t["id"] for t in tables}
-    loot_doc["loot_tables"] = [t for t in loot_doc["loot_tables"] if t["id"] not in tids] + tables
+    held_tables = held_tokens(held)
+    loot_doc["loot_tables"] = [t for t in loot_doc["loot_tables"] if t["id"] not in tids] + [
+        t for t in tables if t["id"] not in held_tables]
+
+
+def strings(node):
+    if isinstance(node, str):
+        yield node
+    elif isinstance(node, dict):
+        for value in node.values():
+            yield from strings(value)
+    elif isinstance(node, list):
+        for value in node:
+            yield from strings(value)
+
+
+def apply_quests(held):
+    """The side quests whose objectives, waypoints and prerequisites need no held id."""
+    quests = load(QUESTS_SOURCE)["quests"]
+    tokens = held_tokens(held)
+    dropped = {q["id"] for q in quests if any(text in tokens for text in strings(q))}
+    while True:
+        more = {q["id"] for q in quests if q["id"] not in dropped and set(q.get("requires", [])) & dropped}
+        if not more:
+            break
+        dropped |= more
+    return {"quests": [q for q in quests if q["id"] not in dropped]}, sorted(dropped)
 
 
 def main():
     check_only = "--check" in sys.argv
+    held = held_species(load(ROOT / "assets" / "registry.json"))
     docs = region_docs()
-    apply_regions(docs)
+    apply_regions(docs, held)
     problems, report = [], []
     for rid, doc in docs.items():
-        check_region(rid, doc, problems, report)
+        check_region(rid, doc, problems, report, held)
     print("\n".join(report))
     if problems:
         print("\n".join(problems), file=sys.stderr)
@@ -501,19 +565,26 @@ def main():
 
     outputs = {REGIONS / f"{rid}.json": doc for rid, doc in docs.items()}
     gen = load(CONTENT / "genetics" / "genetics.json")
-    apply_genetics(gen)
+    apply_genetics(gen, held)
     outputs[CONTENT / "genetics" / "genetics.json"] = gen
     phys = load(CONTENT / "physics" / "bodies.json")
-    apply_bodies(phys)
+    apply_bodies(phys, held)
     outputs[CONTENT / "physics" / "bodies.json"] = phys
     ground = load(CONTENT / "ground-loot.json")
-    ground["chance_percent"].update(GROUND_LOOT)
+    for key, chance in GROUND_LOOT.items():
+        ground["chance_percent"].pop(key, None)
+        if unit_of(key) not in held:
+            ground["chance_percent"][key] = chance
     outputs[CONTENT / "ground-loot.json"] = ground
     creatures = load(CONTENT / "backend" / "creatures" / "creatures.json")
     loot = load(CONTENT / "backend" / "loot_tables" / "loot_tables.json")
-    apply_backend(creatures, loot, docs)
+    apply_backend(creatures, loot, held)
     outputs[CONTENT / "backend" / "creatures" / "creatures.json"] = creatures
     outputs[CONTENT / "backend" / "loot_tables" / "loot_tables.json"] = loot
+    quests, held_quests = apply_quests(held)
+    outputs[QUESTS_OUT] = quests
+    print(f"held until their models are published: {', '.join(sorted(held)) or 'none'}")
+    print(f"held side quests: {', '.join(held_quests) or 'none'}")
 
     stale = [path for path, data in outputs.items() if path.read_text(encoding="utf-8") != dump(data)]
     if check_only:

@@ -30,7 +30,7 @@
       "path": "genetics/genetics.json",
       "kind": "genetics",
       "id": "genetics",
-      "sha256": "2bec44d9e5e257dbe5fa32b85e2f5ea616340ddbe0b696d00267edcbcef97d25"
+      "sha256": "1c14bd8bc64350c194d0ed3254a2364b7c7ced15fcc1b62e7f6fba56f80db22a"
     },
     {
       "path": "lawless/config.json",
@@ -54,7 +54,7 @@
       "path": "physics/bodies.json",
       "kind": "physics",
       "id": "bodies",
-      "sha256": "bc2f58442d80defefb6956aaf16bcfe1b63b6b5635abb4aed3f625a55bae08ab"
+      "sha256": "ec8753f9d7c39df68a95362ddd5e890213400a3cf80755cd6cc53960ca479a30"
     },
     {
       "path": "regions/ancient-highlands.json",
@@ -66,7 +66,7 @@
       "path": "regions/bandit-city.json",
       "kind": "region",
       "id": "bandit-city",
-      "sha256": "5f28a8c02f89d94721dcbf88575fe5c91427f6839c5789002fd3abcf6ac81a8d"
+      "sha256": "ad621f9b781091bbd66b744a09e4304992c0afcd473f214a589f2921e44e5760"
     },
     {
       "path": "regions/beginners-city.json",
@@ -84,7 +84,7 @@
       "path": "regions/frozen-desert.json",
       "kind": "region",
       "id": "frozen-desert",
-      "sha256": "f6f026164505a4b99456dbf0b2bef4f902a9c8e6401506bdaa812b2e883fa0fd"
+      "sha256": "4d7fe4dfbd2baee8720996e3e8923504665a27c51264f8c512c6e816a300529e"
     },
     {
       "path": "regions/outer-forest.json",
@@ -102,13 +102,13 @@
       "path": "regions/sand-desert.json",
       "kind": "region",
       "id": "sand-desert",
-      "sha256": "787ab0ad340389ab756b39648289feac5cc878bda1167171f11eee8b5b5ba76d"
+      "sha256": "81c16f0d0d3f664a1a0597a9e085f9c8a8be40d414e8fb68f2762f1df99dac01"
     },
     {
       "path": "regions/scorched-lands.json",
       "kind": "region",
       "id": "scorched-lands",
-      "sha256": "391c691f65cc6a5b39a427ffa858509bc6a1407792a8f4f26ff5e2c7fbfc4ad4"
+      "sha256": "d04c6df9cb6fec7dd5a890c49b633b33d890d457501d24ec29779f575082d5f0"
     },
     {
       "path": "regions/trail-forest-1.json",

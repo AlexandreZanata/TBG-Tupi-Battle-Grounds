@@ -451,69 +451,6 @@
         "maximum": 32
       },
       "defense": 28
-    },
-    "protoceratops": {
-      "reference_level": 18,
-      "levels": {
-        "kind": "uniform",
-        "minimum": 18,
-        "maximum": 21
-      },
-      "defense": 14
-    },
-    "oviraptor": {
-      "reference_level": 19,
-      "levels": {
-        "kind": "uniform",
-        "minimum": 19,
-        "maximum": 22
-      },
-      "defense": 5
-    },
-    "woolly-mammoth": {
-      "reference_level": 23,
-      "levels": {
-        "kind": "uniform",
-        "minimum": 23,
-        "maximum": 26
-      },
-      "defense": 20
-    },
-    "woolly-mammoth-alpha": {
-      "reference_level": 26,
-      "levels": {
-        "kind": "uniform",
-        "minimum": 26,
-        "maximum": 28
-      },
-      "defense": 30
-    },
-    "woolly-rhino": {
-      "reference_level": 24,
-      "levels": {
-        "kind": "uniform",
-        "minimum": 24,
-        "maximum": 27
-      },
-      "defense": 24
-    },
-    "dire-wolf": {
-      "reference_level": 22,
-      "levels": {
-        "kind": "uniform",
-        "minimum": 22,
-        "maximum": 25
-      },
-      "defense": 6
-    },
-    "megalania": {
-      "reference_level": 21,
-      "levels": {
-        "kind": "uniform",
-        "minimum": 21,
-        "maximum": 25
-      },
-      "defense": 16
     }
   },
   "territories": {
@@ -773,55 +710,6 @@
         "kind": "uniform",
         "minimum": 26,
         "maximum": 30
-      }
-    },
-    "sand-dune-flats": {
-      "protoceratops": {
-        "kind": "uniform",
-        "minimum": 18,
-        "maximum": 21
-      }
-    },
-    "sand-oviraptor-nests": {
-      "oviraptor": {
-        "kind": "uniform",
-        "minimum": 19,
-        "maximum": 22
-      }
-    },
-    "frozen-mammoth-steppe": {
-      "woolly-mammoth": {
-        "kind": "uniform",
-        "minimum": 23,
-        "maximum": 26
-      }
-    },
-    "frozen-frost-moraine": {
-      "woolly-rhino": {
-        "kind": "uniform",
-        "minimum": 24,
-        "maximum": 27
-      }
-    },
-    "frozen-wolf-hollow": {
-      "dire-wolf": {
-        "kind": "uniform",
-        "minimum": 22,
-        "maximum": 25
-      }
-    },
-    "scorched-basalt-ledges": {
-      "megalania": {
-        "kind": "uniform",
-        "minimum": 22,
-        "maximum": 25
-      }
-    },
-    "bandit-outskirt-rocks": {
-      "megalania": {
-        "kind": "uniform",
-        "minimum": 21,
-        "maximum": 24
       }
     },
     "tf1-roadside-meadow": {
