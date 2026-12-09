@@ -128,11 +128,11 @@ Launcher under Xvfb on this Intel iGPU (Mesa ANV, `MESA_VK_WSI_DEBUG=sw`, 25 s, 
 
 ## 6. Follow-ups for the owner
 
-- Ship this client-only change in a release (no server or wire change) and ask the player to run it
-  and send the log directory (`%APPDATA%\tbg-origins\logs` or
+- Ship this client-only change in the next release (0.9.5) and ask the player to run it and send
+  the log directory (`%APPDATA%\tbg-origins\logs` or
   `~/.local/state/tbg-origins/logs`).
-- Compare `TBG_ORIGINS_GPU_SAFE=on` against `off` on the affected machine to learn which path
-  hangs (section 8); the profile does not change the result (Low crashed too).
+- Section 9 found that the terrain fragment, not the safe-path suspects, carries the Linux hang
+  class. If the laptop still hangs on 0.9.5, record the region and the `journalctl -k` ecode.
 - A render-thread panic exits with status 0 (section 5), so anything that checks the exit status
   reads it as a clean exit. Not changed here.
 
@@ -155,13 +155,13 @@ Launcher under Xvfb on this Intel iGPU (Mesa ANV, `MESA_VK_WSI_DEBUG=sw`, 25 s, 
   profile was used in the last runs (the logs show FXAA instead of TAA, render scale 0.6 instead
   of 0.85, shadow map 1024 instead of 2048) and it crashed the same way. The owner's conclusion:
   not a graphics configuration problem.
-- **Corroborating local evidence:** `journalctl` on this workstation (Raptor Lake-P iGPU, Linux)
-  records 12 `context reset due to GPU hang` lines for `tbg-world-client` on 2026-12-04/05. The
-  full i915 hang line with an ecode was not kept by this kernel log.
+- **Local context resets (corrected in section 9):** `journalctl` on this workstation records 12
+  `context reset due to GPU hang` lines for `tbg-world-client` on 2026-12-04/05. They came from
+  experimental shader variants of the graphics-tiers session, not from a release build.
 - **What the ecode is:** `ecode` is the i915 engine error code from a real GPU hang, not a
   wgpu validation error. The GPU stopped making progress, the kernel reset it, and the client
   then got a lost device (which Bevy's default `RenderErrorHandler` turns into an app exit).
-- **Suspects, unchanged in confidence:** GPU light clustering (it uses GPU-generated indirect
+- **Suspects at the time (section 9 reproduces the hang and narrows them):** GPU light clustering (it uses GPU-generated indirect
   draws and grows its cluster lists with the larger city) and the shaders of the new 0.9.4
   assets. A scan of all 559 shipped GLBs found no non-finite or absurd POSITION bounds, no index
   beyond its vertex count and no joint beyond its skin (loose script, not committed), so the
@@ -170,6 +170,88 @@ Launcher under Xvfb on this Intel iGPU (Mesa ANV, `MESA_VK_WSI_DEBUG=sw`, 25 s, 
   and it also sets `GlobalClusterSettings::gpu_clustering` to `None` (the documented way to
   disable GPU light clustering) so the CPU clusters the lights. `TBG_ORIGINS_GPU_SAFE=on|off`
   overrides the choice.
-- **Still not verified:** which of the two paths hangs, and the frame cost of the safe path.
-  `TBG_ORIGINS_GPU_SAFE=on` against `off` on the affected machine, with `game.log`, is the
-  experiment that answers both.
+- **Still not verified at the time:** which of the two paths hangs, and the frame cost of the
+  safe path. Section 9 answers both on this workstation's Intel iGPU.
+
+## 9. Review, 2026-12-09: the hang reproduced, and the terrain change
+
+**Rig.** The 0.9.5 candidate client (Seamless Frontier integration, wire 1.34) against a loopback
+world staged from the same tree, on a private headless sway output that renders on the Intel
+render node (`WLR_RENDER_DRM_DEVICE=/dev/dri/renderD128`). The client runs on Mesa ANV 26.1.6
+(`VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/intel_icd.json`, Raptor Lake-P iGPU), presents through
+the GPU (not Xvfb), uses the Low profile in Explorer City and plays 40 s per run. Kernel lines
+come from `journalctl -k` over each run. Terrain variants are asset trees that differ only in
+`assets/shaders/terrain.wesl`, a runtime asset.
+
+**The local resets.** `journalctl -k -b -1` puts the 12 resets of section 8 on 2026-12-04 20:51
+and from 2026-12-04 23:58 to 2026-12-05 00:18. The graphics-tiers session (PR #157) was measuring
+shader variants on this iGPU then. It recorded device loss for a hardware 2×2 PCF variant and for
+two terrain variants, `plain` and `meanlate`. `meanlate` builds the PBR input after the ground
+colour instead of before it: the same math in a different order.
+
+| Terrain fragment | GPU safe path | Runs | Result |
+| --- | --- | --- | --- |
+| 0.9.4.2 (runtime tint branch) | off | 1 | No hang. Frame p50 16.3 ms. |
+| 0.9.4.2 | automatic (on) | 1 | No hang. Frame p50 13.6 ms. |
+| `meanlate` | off | 1 | `GPU HANG: ecode 12:1:85dffffb` about 11 s after launch, then `Caught DeviceLost error`. |
+| `meanlate` | on | 2 | The same hang and ecode, both runs. |
+| `meanlate`, `INTEL_DEBUG=swsb-stall` | off | 1 | Hang (later, ecode `12:1:849f7409`). |
+| `meanlate`, `INTEL_DEBUG=nocompaction` | off | 1 | Hang. |
+| `meanlate`, `INTEL_DEBUG=no-send-gather` | off | 1 | Hang. |
+| `meanlate`, layer loops unrolled (no dynamically indexed arrays) | off | 2 | Hang, both runs. |
+| The same, `textureSampleLevel` instead of `textureSampleGrad` | off | 2 | Hang, both runs. |
+| Unrolled, PBR input built first | off, automatic | 1 each | No hang. Frame p50 13.6 and 10.9 ms. |
+
+`INTEL_DEBUG=fs` reports the shipped terrain fragment as SIMD8, 6361 instructions, 11 loops and
+53:172 spills:fills, and `meanlate` as 6118 instructions, 11 loops and 38:138. Several standard
+PBR fragments spill more (about 68) and never hang.
+
+What this shows:
+
+- The report's `12:1:85dffdfb` and this `12:1:85dffffb` differ in one hex digit, and both hangs
+  start when the ground is first drawn, nine to eleven seconds after launch. This is the same
+  class of hang.
+- The GPU safe path does not prevent it. For this class the cause is the compiled form of the
+  terrain fragment, not indirect draws or GPU clustering. Semantically neutral edits flip the
+  output of the Intel compiler between working and hanging. Spills alone don't explain it, and
+  neither do instruction compaction, the software scoreboard, indirect register addressing or
+  explicit-gradient samples. The Mesa defect itself was not isolated.
+- The affected laptop drew 0.9.3. Between 0.9.3 and 0.9.4.2 the terrain fragment changed only by
+  the ADR-0065 biome tint branch. The vendored Bevy shaders changed only in the prepass alpha test,
+  which opaque terrain does not run, and `Cargo.lock` keeps the same naga, wgpu and Bevy. The tint
+  branch is therefore the most likely change that moved the compiled terrain into a hanging form
+  on that laptop's Mesa.
+
+**The change** (`fix(client): compile the biome tint only into tinted terrain`):
+
+- `assets/shaders/terrain.wesl` keeps the tint block under `@if(TERRAIN_BIOME_TINT)`.
+  `game/terrain.rs` derives a `TerrainKey { biome_tint }` from the material (tint `w > 0`), which
+  adds the define.
+- Untinted ground (the Frontier, Explorer City and every region on the base material) compiles the
+  0.9.3 fragment again. The three tinted biome materials always took the branch, so their colour
+  is unchanged without it.
+- Tests: `terrain::tests::c022_i01_only_tinted_ground_compiles_the_biome_tint` and
+  `c022_i01_the_tint_code_lives_only_under_its_define`.
+
+**Validation of the 0.9.5 candidate** (same rig, 40 s per run):
+
+| Region | GPU safe path | Result |
+| --- | --- | --- |
+| Explorer City | automatic | 2 runs, no hang. Frame p50 11.7 and 13.8 ms. |
+| Explorer City | off | No hang. Frame p50 14.9 ms. |
+| Sand Desert (tinted) | automatic | No hang. Frame p50 10.8 ms. |
+| Sand Desert | off | No hang. Frame p50 12.0 ms. |
+| Sand Desert, previous shader | automatic | No hang. The ground has the same tinted colour as the new build; the brightness follows the in-game clock (17:45 against 18:17). |
+
+**Frame cost of the safe path.** At Low on this iGPU the safe path was faster than or equal to
+the fast path in every pair: 13.6 against 16.3, 11.7–13.8 against 14.9, and 10.8 against 12.0 ms
+p50. These are single runs, so the numbers are noisy.
+
+**Not verified, and next steps.**
+
+- The affected laptop (Tiger Lake, Ubuntu 26.04 Mesa). Its untinted ground now compiles what 0.9.3
+  compiled, which it drew. The tinted deserts compile a form it never ran. If it still hangs,
+  `game.log`, the `journalctl -k` ecode and the region it happened in are the next data.
+- Report the Mesa defect upstream with the `meanlate` reproducer.
+- The unrolled fragment ran 2.7 ms faster at p50 here (single runs). It is a performance
+  candidate, not shipped, because it moves the compiled form away from the 0.9.3 one.
