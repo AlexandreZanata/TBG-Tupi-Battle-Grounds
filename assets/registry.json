@@ -1304,18 +1304,18 @@
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
       "lods": {
         "lod0": {
-          "bytes": 1295804,
+          "bytes": 1325180,
           "media_type": "model/gltf-binary",
           "path": "environment/arena_statue_horned/lod0.glb",
-          "sha256": "f9ab361406dcabb208bd556a60ed8f7320383eedcbc439e3871dd0caf8de9eaa",
-          "triangles": 936
+          "sha256": "466dd6fa37d5f127ead4f55e4d8efcd4a179bc76b1e199f810cf59cd0bba2575",
+          "triangles": 1224
         },
         "lod1": {
-          "bytes": 529840,
+          "bytes": 537188,
           "media_type": "model/gltf-binary",
           "path": "environment/arena_statue_horned/lod1.glb",
-          "sha256": "9a5b67f76e0370d8c67419310b610dc96b73780145b52edd74db7768d6527d28",
-          "triangles": 722
+          "sha256": "24a7fa0cd27444203cec45ee24460443faedc477aaa2672357dc2f7679732852",
+          "triangles": 794
         },
         "lod2": {
           "bytes": 194300,
@@ -1328,7 +1328,7 @@
       "placeholder": false,
       "provenance": {
         "path": "environment/arena_statue_horned/provenance.json",
-        "sha256": "3951ce816c967985deb05a871742b4e0b3d3438ac671b0e0e95f383f6523a87e"
+        "sha256": "2388c51d35b8cdbc3854024f1571c0374717434099936d512a756c2c18cdc1a7"
       },
       "type": "environment",
       "visual_review": "pending"
@@ -1338,18 +1338,18 @@
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
       "lods": {
         "lod0": {
-          "bytes": 1300736,
+          "bytes": 1344804,
           "media_type": "model/gltf-binary",
           "path": "environment/arena_statue_rex/lod0.glb",
-          "sha256": "5b9bf071187b667af86bc7139da4ac9d44897f6cd7c9c46a54c209db40449390",
-          "triangles": 976
+          "sha256": "835146960af45364b95b0fa9c7d661b4970e0f41233f95fae892d6268ae5e5f8",
+          "triangles": 1408
         },
         "lod1": {
-          "bytes": 523220,
+          "bytes": 534240,
           "media_type": "model/gltf-binary",
           "path": "environment/arena_statue_rex/lod1.glb",
-          "sha256": "77c8fadcdeefa342ac551ed211c26add29af4c224698e12f6b4d472105a650ab",
-          "triangles": 644
+          "sha256": "647880de38ba6de9ccf121897b239cc58478ed627df5c9ad6d40c48d6a8f5390",
+          "triangles": 752
         },
         "lod2": {
           "bytes": 190488,
@@ -1362,7 +1362,7 @@
       "placeholder": false,
       "provenance": {
         "path": "environment/arena_statue_rex/provenance.json",
-        "sha256": "e613f2d3a63a017e1a41ad762924b19d18dc14fbf8154d7f971aaa0c786b472b"
+        "sha256": "4c41febc5799d86c6c9cd9b9fd0664b7c35941ef640c765fabdd9cfeb92b8df2"
       },
       "type": "environment",
       "visual_review": "pending"
@@ -1372,18 +1372,18 @@
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
       "lods": {
         "lod0": {
-          "bytes": 1294264,
+          "bytes": 1375052,
           "media_type": "model/gltf-binary",
           "path": "environment/arena_statue_titan/lod0.glb",
-          "sha256": "8e2e531a494f1b74338f539233019c1092da52852c88204ab5b977519ce42817",
-          "triangles": 888
+          "sha256": "1f37e87831f0390398f63c889dec14232fce4b723dd5e68457b96889a3636baa",
+          "triangles": 1680
         },
         "lod1": {
-          "bytes": 528460,
+          "bytes": 548656,
           "media_type": "model/gltf-binary",
           "path": "environment/arena_statue_titan/lod1.glb",
-          "sha256": "d22ab8361979875944dcb5a3f563e716df88cebca14810a1f7307e482fe7131b",
-          "triangles": 684
+          "sha256": "b676bfe114fb4848442427d936d495cdae62d9d39bb6377efbdbcb3de97dc432",
+          "triangles": 882
         },
         "lod2": {
           "bytes": 194032,
@@ -1396,7 +1396,7 @@
       "placeholder": false,
       "provenance": {
         "path": "environment/arena_statue_titan/provenance.json",
-        "sha256": "bc1f29f596e370638e78d9938d0ad9be9a91863a73969e2ec8b4d8637afab3d6"
+        "sha256": "d3ec95eda161218e0f349322a06c78f8b4b262b18bc4da2b338dd7ffafb52e87"
       },
       "type": "environment",
       "visual_review": "pending"
@@ -8493,7 +8493,7 @@
           "bytes": 1423020,
           "media_type": "model/gltf-binary",
           "path": "environment/outlaw_watchtower/lod0.glb",
-          "sha256": "3be4ba7a4c94e2d36b2b3808c89a0c1444e6646f1b99fbea6eed8750ccd395c9",
+          "sha256": "fdb0e68e837238d73ecc8f21ce200750d11d1c673533430a5b1aed246566e3a9",
           "triangles": 2816
         },
         "lod1": {
@@ -8514,7 +8514,7 @@
       "placeholder": false,
       "provenance": {
         "path": "environment/outlaw_watchtower/provenance.json",
-        "sha256": "3d627de7d33ef5380d1f4ec8aee9c7f96d04c411beee733d3c0994fa10785ea1"
+        "sha256": "18eb98d2d5f8f54c6b504d1e08991068a4a1b7f8f491e18a7e27d1cc1abed359"
       },
       "type": "environment",
       "visual_review": "pending"
@@ -10942,6 +10942,6 @@
     }
   },
   "retired": [],
-  "revision": 947,
+  "revision": 951,
   "schema_version": 1
 }

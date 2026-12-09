@@ -94,7 +94,7 @@ def watchtower(lod):
             beam(m, (-0.3, y, z), (0.3, y, z), 0.035, "timber", 4)
     if lod == 0:
         m.lathe(0.0, 0.0, [(9.5, 0.06), (10.6, 0.05)], "timber", 4)
-        cloth(m, (0.0, 10.5, 0.06), X, Z, 0.9, 1.4, "banner_ashclaw", lod)
+        cloth(m, (0.0, 10.5, 0.06), X, Z, 0.9, 1.4, "hide", lod)
     return m
 
 
