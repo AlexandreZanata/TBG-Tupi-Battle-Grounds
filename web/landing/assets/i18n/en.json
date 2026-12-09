@@ -100,7 +100,7 @@
   "news.i5.title": "Roadside life",
   "news.i5.copy": "Herds along the five Trail Forests with a new quest, and geckos, lemmings and argentavis in the deserts and scorched lands.",
   "news.i6.title": "Laptops with Intel graphics",
-  "news.i6.copy": "On Windows with Intel UHD or Iris Xe the game avoids the draw path that hangs the driver, and the game and launcher keep a log of errors.",
+  "news.i6.copy": "Against the 0.9.4.2 hang on Intel integrated graphics, the ground returns to the 0.9.3 shader and the game uses a safe draw path on Windows and Linux. The game and launcher keep a log of errors.",
   "download.kicker": "Free · open beta",
   "download.title": "Download and enter the frontier",
   "download.lead": "Create your account in the game itself. A confirmation link arrives by email and you can sign in right away.",

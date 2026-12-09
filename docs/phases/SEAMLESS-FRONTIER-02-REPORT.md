@@ -1,7 +1,7 @@
 # Seamless Frontier — Etapa 2/2: relatório (Biomas Vivos, Horizontes Infinitos e Arena Ancestral)
 
 Pedido do dono de 2026-12-08. Ramo `feat/origins-seamless-frontier`, cortado de `main` em
-`29c9ad9d` (Origins 0.9.4.2) e integrado com o PR #198 (desenho direto em vídeo Intel integrado).
+`29c9ad9d` (Origins 0.9.4.2) e integrado com os PRs #198 e #199 (vídeo Intel integrado).
 Plano e divisão de trabalho: [SEAMLESS-FRONTIER-02-PLAN.md](SEAMLESS-FRONTIER-02-PLAN.md).
 Decisões: [ADR-0068](../decisions/ADR-0068-living-biomes-and-infinite-horizons.md) (biomas e
 horizontes), [ADR-0069](../decisions/ADR-0069-frontier-fauna-library.md) (fauna) e
@@ -118,11 +118,15 @@ torres de vigia, bastiões e portarias. Manifesto:
     libera uma espécie quando o modelo dela estiver publicado.
   - Liberar depois não exige edição manual (passos no ADR-0069).
 
-### Correção incluída: vídeo Intel integrado (PR #198)
+### Correção incluída: vídeo Intel integrado (PRs #198 e #199)
 
-No Windows, com Intel UHD ou Iris Xe, o jogo deixa de usar desenho indireto, que trava o driver
-da Intel (artigo 000102979). O cliente e o lançador também passam a gravar `game.log` e
-`launcher.log` com os crashes em `%APPDATA%\tbg-origins\logs`. Relatório:
+O travamento relatado na 0.9.4.2 (Iris Xe no Ubuntu, código `12:1:85dffdfb`) foi reproduzido no
+vídeo Intel desta estação com o mesmo tipo de código. Ele vem do shader do chão: mudanças pequenas
+nele alternam o compilador da Intel entre funcionar e travar, e o caminho seguro do #199 sozinho
+não impede isso. Na 0.9.5, o chão sem tingimento de bioma volta a compilar o shader da 0.9.3, que
+rodava no notebook afetado. O vídeo Intel integrado usa o caminho seguro (desenho direto e luzes
+agrupadas na CPU) em qualquer sistema, sem perder FPS aqui. O cliente e o lançador gravam
+`game.log` e `launcher.log`. O notebook afetado não foi testado. Relatório:
 [INTEL-IGPU-CRASH-REPORT.md](INTEL-IGPU-CRASH-REPORT.md).
 
 ## Números desta versão
@@ -255,7 +259,7 @@ Todas foram feitas no cliente real, em build release, no Ultra e à tarde:
   - O painel da arena não teve captura automática, porque exige clicar no NPC.
 - **Não medido.**
   - O balanceamento das espécies novas nos níveis 18–28 (seguem retidas).
-  - O Windows com vídeo Intel (a correção do #198 foi verificada só no Linux).
+  - O Windows com vídeo Intel e o notebook afetado (as correções do #198 e do #199 foram verificadas só no Linux, no vídeo Intel desta estação).
 - **Limite do registro.** O tamanho máximo do registro de assets subiu para 1 MiB e fica como
   proposto até ser revisado (ADR-0068). Dividir ou compactar o registro é o caminho depois disso.
 - **Fauna retida e economia.** Nenhuma tabela de saque ou recurso novo entrou em uso. A economia

@@ -27,10 +27,12 @@ grupo sem crime e sem perdas. A Cidade dos Bandidos vira uma fortaleza das três
 - **Vida na beira da estrada.** Manadas nas cinco Florestas da Trilha, com uma missão nova.
   Lagartixas, lêmingues e argentávis aparecem nos desertos e nas terras queimadas, só como
   ambiente.
-- **Notebooks com vídeo Intel.** No Windows, com Intel UHD ou Iris Xe, o jogo evita um tipo de
-  desenho que trava o driver da Intel. O jogo e o lançador agora gravam `game.log` e
-  `launcher.log` em `%APPDATA%\tbg-origins\logs` (no Linux, em `~/.local/state/tbg-origins/logs`),
-  inclusive quando o jogo fecha com erro.
+- **Notebooks com vídeo Intel.** Contra o travamento da GPU cerca de 9 segundos após entrar no
+  mundo, relatado na 0.9.4.2 em vídeo Intel integrado, o chão sem tingimento de bioma volta a usar
+  o shader da 0.9.3, e o vídeo Intel integrado usa um caminho de desenho seguro no Windows e no
+  Linux. O jogo e o lançador agora gravam `game.log` e `launcher.log` em
+  `%APPDATA%\tbg-origins\logs` (no Linux, em `~/.local/state/tbg-origins/logs`), inclusive quando
+  o jogo fecha com erro.
 
 Living Biomes, Infinite Horizons and the Ancestral Arena (ADR-0068, ADR-0069, ADR-0070):
 
@@ -46,8 +48,10 @@ Living Biomes, Infinite Horizons and the Ancestral Arena (ADR-0068, ADR-0069, AD
   - Five optional quests and a title.
 - **Fauna:** roadside herds and client-only ambient animals. Six new hunting units (seven
   species, the mammoth with its alpha) wait for reviewed models.
-- **Intel integrated graphics on Windows:** draws directly, and the game and launcher keep a
-  session log with crashes.
+- **Intel integrated graphics:** untinted ground compiles the 0.9.3 terrain fragment again (the
+  0.9.4.2 GPU hang class reproduced from that fragment on an Intel Gen12 iGPU), Intel iGPUs draw
+  directly and cluster lights on the CPU on every OS (`TBG_ORIGINS_GPU_SAFE=on|off`), and the
+  game and launcher keep a session log with crashes.
 
 World protocol moves to **1.34**, catalog revision **31**, backend manifest **17** and database
 migrations to **1022** (additive). Server and client must be updated together; the release
