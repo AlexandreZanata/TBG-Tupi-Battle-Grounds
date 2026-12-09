@@ -3618,6 +3618,74 @@
       "type": "environment",
       "visual_review": "pending"
     },
+    "flora_cycadeoidea_a": {
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 3408152,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_cycadeoidea_a/lod0.glb",
+          "sha256": "ef64ba41c2f99dc5fc8268c4da20939abb0a100e3aa0df57ca047b67984bf6be",
+          "triangles": 2832
+        },
+        "lod1": {
+          "bytes": 1195636,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_cycadeoidea_a/lod1.glb",
+          "sha256": "551fb0e14285729de8e5d72e9369153ed632671cb74e0729de649725efc048de",
+          "triangles": 1136
+        },
+        "lod2": {
+          "bytes": 386964,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_cycadeoidea_a/lod2.glb",
+          "sha256": "12d15749b3a4a5508b319a95da102bf3c33fa25a073b03ff25106cd8147c08db",
+          "triangles": 412
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "environment/flora_cycadeoidea_a/provenance.json",
+        "sha256": "2e741e0e63b0e58c66b1363bd162a334419cd10ecd5c045c66bfb9a5869fa445"
+      },
+      "type": "environment",
+      "visual_review": "pending"
+    },
+    "flora_cycadeoidea_b": {
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 3323084,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_cycadeoidea_b/lod0.glb",
+          "sha256": "bf1a0cc840454375df7e77c248093ed7ba16d13fdadb85de4ccaf37d588dc722",
+          "triangles": 1692
+        },
+        "lod1": {
+          "bytes": 1161392,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_cycadeoidea_b/lod1.glb",
+          "sha256": "4c1e17135de1a111a2bcee30243b327dab0cbfdd97102deebaf1f8c67eb5433a",
+          "triangles": 676
+        },
+        "lod2": {
+          "bytes": 375524,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_cycadeoidea_b/lod2.glb",
+          "sha256": "e28cc62fd7d71431fb52ad545fe25113733d05da6ce919c76299d16abca75e89",
+          "triangles": 254
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "environment/flora_cycadeoidea_b/provenance.json",
+        "sha256": "3571b8e6229a70bf12e4b74bd46ec01cf1c73ad3bdd456819aa17e9cabad2b37"
+      },
+      "type": "environment",
+      "visual_review": "pending"
+    },
     "flora_ephedra_a": {
       "definitions": [],
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
@@ -4164,6 +4232,40 @@
       "provenance": {
         "path": "environment/flora_pityophyllum_c/provenance.json",
         "sha256": "a51192789f01125d1c27eeb4e71ef6882ccfca050f3f4da0df6cea2dde7e61a2"
+      },
+      "type": "environment",
+      "visual_review": "pending"
+    },
+    "flora_sabalites_a": {
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 1972180,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_sabalites_a/lod0.glb",
+          "sha256": "bb7ebd97ac96d49e79aea507996548cb495532fabc013ef010533c587472c010",
+          "triangles": 1728
+        },
+        "lod1": {
+          "bytes": 695168,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_sabalites_a/lod1.glb",
+          "sha256": "4a6cc0a2b837de6de3daef186ae4ba1b14b61c319ab2d128d5b08199a109f9ba",
+          "triangles": 768
+        },
+        "lod2": {
+          "bytes": 228708,
+          "media_type": "model/gltf-binary",
+          "path": "environment/flora_sabalites_a/lod2.glb",
+          "sha256": "7497c07a7e83bb86df97bd81afd08c02b41bd58938ae99cf1ed8a430c4d5bb60",
+          "triangles": 248
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "environment/flora_sabalites_a/provenance.json",
+        "sha256": "b2b5b10a955060f9f802b6466f896968269805976d6797d0994b930b11205061"
       },
       "type": "environment",
       "visual_review": "pending"
@@ -9630,6 +9732,6 @@
     }
   },
   "retired": [],
-  "revision": 916,
+  "revision": 917,
   "schema_version": 1
 }

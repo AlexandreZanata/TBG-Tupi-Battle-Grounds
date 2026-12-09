@@ -23,11 +23,19 @@ HEIGHTS = {
     "thornbush": (1.0, 3.0, 2.0),
     "frostheath": (0.2, 0.7, 0.4),
     "pityophyllum": (3.0, 14.0, 8.5),
+    "deadfall": (3.0, 12.0, 7.0),  # log length
+    "cycadeoidea": (0.5, 1.8, 1.1),
+    "sabalites": (4.0, 10.0, 6.5),
+    # Far stands: whole groves as crossed sprites for distant views (height of the tallest tree).
+    "standbroadleaf": (8.0, 24.0, 16.0),
+    "standconifer": (8.0, 22.0, 14.0),
+    "standdeadwood": (5.0, 16.0, 9.0),
 }
 FAMILIES = tuple(HEIGHTS)
 # Seamless Frontier families also take climate weathering amounts (0 = temperate forest).
 WEATHERING = {"dry": (0.0, 1.0, 0.0), "snow": (0.0, 1.0, 0.0), "char": (0.0, 1.0, 0.0)}
-WEATHERED = ("tussock", "snag", "ephedra", "thornbush", "frostheath", "pityophyllum")
+WEATHERED = ("tussock", "snag", "ephedra", "thornbush", "frostheath", "pityophyllum", "deadfall", "cycadeoidea", "sabalites",
+             "standbroadleaf", "standconifer", "standdeadwood")
 
 
 def template_name(family):
