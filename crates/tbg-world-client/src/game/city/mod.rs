@@ -221,6 +221,7 @@ pub(in crate::game) struct Inputs<'w, 's> {
     journal: Res<'w, super::chronicles::JournalUi>,
     roster: Res<'w, RosterState>,
     lawless: Res<'w, super::lawless_ui::LawlessUiState>,
+    ground: Res<'w, super::world_dressing::Dressing>,
 }
 pub(super) fn route(
     frame: Res<GameFrame>,
@@ -315,7 +316,9 @@ pub(super) fn route(
             .window
             .cursor_position()
             .zip(ui.cameras.single().ok())
-            .and_then(|(cursor, (cam, transform))| orders::ground_point(cam, transform, cursor))
+            .and_then(|(cursor, (cam, transform))| {
+                orders::ground_point(cam, transform, cursor, &ui.ground)
+            })
             .is_some_and(|p| match target {
                 Target::Building(_) => context.building(&catalog).is_some_and(|s| {
                     let dx = i64::from(p.x_cm - s.npc.x_cm);

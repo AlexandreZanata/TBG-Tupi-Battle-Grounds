@@ -29,15 +29,19 @@ def _scene(recipe, family, plant, foliage, bark, lod):
     wood, canopy = plant.mesh(lod)
     asset = recipe["id"]
     spec = family.SPEC
-    leaf_images = to_images(downsize(foliage, _sizes(spec["atlas_px"], lod)), f"{asset}_canopy")
-    leaf_material = plant_material(f"{asset} canopy", leaf_images, spec["canopy_parts"], spec["wind"], cutout=True)
+    # Wood-only plants (dead snags) paint no foliage and mesh no canopy.
+    if canopy is not None:
+        leaf_images = to_images(downsize(foliage, _sizes(spec["atlas_px"], lod)), f"{asset}_canopy")
+        leaf_material = plant_material(f"{asset} canopy", leaf_images, spec["canopy_parts"], spec["wind"], cutout=True)
     if wood is not None:
         trunk = plant.trunk if plant.height >= WOOD_PARTS_TALL else None
         wood_images = to_images(downsize(bark, _sizes(spec["bark_px"], lod)), f"{asset}_wood")
-        wood_material = plant_material(f"{asset} wood", wood_images, spec["wood_parts"], spec["wind"],
-                                       cutout=False, trunk=trunk)
+        # Families may hold their structure still while the canopy sways (`wood_wind`).
+        wood_material = plant_material(f"{asset} wood", wood_images, spec["wood_parts"],
+                                       spec.get("wood_wind", spec["wind"]), cutout=False, trunk=trunk)
         wood.to_object(f"{asset}_wood", wood_material, root)
-    canopy.to_object(f"{asset}_canopy", leaf_material, root)
+    if canopy is not None:
+        canopy.to_object(f"{asset}_canopy", leaf_material, root)
 
 
 def builder(family):

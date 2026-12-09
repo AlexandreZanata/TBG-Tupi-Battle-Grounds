@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "id": "flora_frostheath_a",
+  "template": "flora_frostheath_v1",
+  "seed": 8501,
+  "placeholder": false,
+  "shape": {
+    "height_m": 0.42,
+    "width_scale": 1.0,
+    "density": 1.0,
+    "curvature": 0.5,
+    "leaf_age": 0.45,
+    "tint_r": 1.0,
+    "tint_g": 1.0,
+    "tint_b": 1.0,
+    "dry": 0.0,
+    "snow": 1.0,
+    "char": 0.0
+  }
+}

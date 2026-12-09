@@ -8,6 +8,7 @@ use crate::game::{
     avatar::{AvatarState, AvatarTarget},
     catalog,
     scene::{Pooled, lifetime, position},
+    world_dressing::Dressing,
 };
 
 use super::{PendingShot, PendingShots, assets::Bolt};
@@ -67,6 +68,7 @@ pub(in crate::game) fn prepare_shots(
     mut pending: ResMut<PendingShots>,
     mut avatars: Query<(Entity, &AvatarTarget, &mut AvatarState), Without<Pooled>>,
     bolts: Query<Entity, With<Bolt>>,
+    ground: Res<Dressing>,
 ) {
     let scene = (frame.region_id, frame.epoch);
     if scene != impacts.scene {
@@ -108,7 +110,10 @@ pub(in crate::game) fn prepare_shots(
             let scale = catalog::presentation_scale(&catalog.0, row.content_ref);
             impacts.reserve(key, victim, now);
             let height = crate::game::titans::Titan::aim_height(&catalog.0, row.content_ref);
-            Some((victim, aim_point(position(row), height * scale)))
+            Some((
+                victim,
+                aim_point(ground.lift(position(row)), height * scale),
+            ))
         });
         pending.0.push(PendingShot {
             key,

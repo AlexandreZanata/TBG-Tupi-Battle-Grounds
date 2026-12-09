@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "id": "flora_snag_b",
+  "template": "flora_snag_v1",
+  "seed": 8202,
+  "placeholder": false,
+  "shape": {
+    "height_m": 7.5,
+    "width_scale": 0.95,
+    "density": 1.2,
+    "curvature": 0.6,
+    "leaf_age": 0.45,
+    "tint_r": 1.0,
+    "tint_g": 1.0,
+    "tint_b": 1.0,
+    "dry": 0.0,
+    "snow": 0.0,
+    "char": 1.0
+  }
+}

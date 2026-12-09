@@ -1,12 +1,10 @@
-//! Settlement structure placement, natural blocking obstacles, and organic pond shores.
-
-use std::f32::consts::TAU;
+//! Settlement structure placement and natural blocking obstacles.
 
 use bevy::prelude::*;
 use tbg_world_core::content::StructureKind;
 
 use super::flora::{Kind, place};
-use super::geometry::{inset, meters, pond_rim_offset, rect};
+use super::geometry::{inset, meters, rect};
 use super::{Builder, habitats::HabitatKind};
 use crate::{
     assets::AssetId,
@@ -222,70 +220,6 @@ fn rim(
             let t = (step as f32 + 0.5) / count as f32;
             let scale = base + b.random.unit() * spread;
             place(b, kind, from.lerp(to, t), scale);
-        }
-    }
-}
-
-/// Organic pond shores: reeds, cattails, mossy boulders, ferns on the curved bank plus lily pads.
-pub(super) fn shores(b: &mut Builder<'_>) {
-    for water in b.layout.water.clone() {
-        let center = water.center();
-        let rx = (water.width() * 0.5 - 0.16).max(0.4);
-        let rz = (water.height() * 0.5 - 0.16).max(0.4);
-        let perimeter = std::f32::consts::PI * (rx + rz);
-        let reed_steps = (perimeter / 0.72).round().max(10.0) as usize;
-        for step in 0..reed_steps {
-            if b.random.unit() < 0.24 {
-                continue;
-            }
-            let angle = TAU * (step as f32 + (b.random.unit() - 0.5) * 0.55) / reed_steps as f32;
-            let pos =
-                center + pond_rim_offset(center, rx, rz, angle) * (0.94 + b.random.unit() * 0.09);
-            if water.contains(pos) {
-                let kind = if b.random.unit() < 0.65 {
-                    Kind::Reed
-                } else {
-                    Kind::Grass
-                };
-                let scale = if kind == Kind::Reed {
-                    0.85 + b.random.unit() * 0.45
-                } else {
-                    1.15 + b.random.unit() * 0.55
-                };
-                place(b, kind, pos, scale);
-            }
-        }
-        let rock_steps = (perimeter / 2.6).round().max(5.0) as usize;
-        for step in 0..rock_steps {
-            if b.random.unit() < 0.22 {
-                continue;
-            }
-            let angle = TAU * (step as f32 + b.random.unit() * 0.65) / rock_steps as f32;
-            let pos =
-                center + pond_rim_offset(center, rx, rz, angle) * (0.92 + b.random.unit() * 0.06);
-            if water.contains(pos) {
-                let s = 0.34 + b.random.unit() * 0.34;
-                place(b, Kind::Rock, pos, s);
-            }
-        }
-        let fern_steps = (perimeter / 3.0).round().max(4.0) as usize;
-        for step in 0..fern_steps {
-            let angle = TAU * (step as f32 + b.random.unit() * 0.8) / fern_steps as f32;
-            let pos = center + pond_rim_offset(center, rx, rz, angle) * 1.02;
-            if water.contains(pos) {
-                let s = 0.65 + b.random.unit() * 0.35;
-                place(b, Kind::Fern, pos, s);
-            }
-        }
-        let pad_count = ((rx * rz) / 2.2).round().clamp(3.0, 9.0) as usize;
-        for _ in 0..pad_count {
-            let angle = b.random.unit() * TAU;
-            let radial = 0.22 + b.random.unit() * 0.46;
-            let pos = center + pond_rim_offset(center, rx, rz, angle) * radial;
-            if water.contains(pos) {
-                let s = 0.78 + b.random.unit() * 0.44;
-                place(b, Kind::LilyPad, pos, s);
-            }
         }
     }
 }

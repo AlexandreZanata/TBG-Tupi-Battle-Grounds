@@ -26,17 +26,23 @@ pub(crate) type Sky = ExtendedMaterial<StandardMaterial, SkyDome>;
 /// geometry the dome hides has already dissolved into haze of the same colour.
 pub(super) const DOME_RADIUS_M: f32 = 150.0;
 const NOISE_EDGE: u32 = 256;
+/// Number of `vec4` parameters in the dome's uniform.
+pub(super) const PARAMS: usize = 20;
 
 #[derive(Asset, Reflect, AsBindGroup, Clone, Debug)]
 pub(crate) struct SkyDome {
     /// 0 zenith rgb + brightness, 1 horizon rgb + sun-side warmth, 2 haze rgb + low mist,
     /// 3 cloud lit rgb + cover, 4 cloud shade rgb + softness, 5 cirrus opacity, quality and
-    /// scale, 6 ridge tier heights (radians) + roughness, 7 ridge tint rgb + ridge mist,
-    /// 8 solar direction + daylight, 9 lunar direction + horizon visibility,
-    /// 10–11 independently wrapped cloud offsets, 12 solar rgb + direct strength,
-    /// 13 lunar right tangent + illuminated fraction.
+    /// scale, 6 silhouette tier heights (m: far, mid, near) + feature frequency,
+    /// 7 silhouette tint rgb + silhouette mist, 8 solar direction + daylight,
+    /// 9 lunar direction + horizon visibility, 10–11 independently wrapped cloud offsets,
+    /// 12 solar rgb + direct strength, 13 lunar right tangent + illuminated fraction,
+    /// 14 family weights (hills, dunes, mesas, peaks), 15 family weights (cones, canopy,
+    /// forts) + ash plume, 16 eye x, z from the region centre, eye height, hash salt,
+    /// 17 tier ring radii (m) + snowline, 18 accent rgb + gap depth, 19 two gap bearings and
+    /// half-widths (ADR-0068).
     #[uniform(100)]
-    pub(crate) params: [Vec4; 14],
+    pub(crate) params: [Vec4; PARAMS],
     #[texture(101)]
     #[sampler(102)]
     pub(crate) noise: Handle<Image>,
@@ -64,7 +70,7 @@ pub(super) fn spawn(
             ..default()
         },
         extension: SkyDome {
-            params: [Vec4::ZERO; 14],
+            params: [Vec4::ZERO; PARAMS],
             noise: images.add(noise_texture()),
         },
     });

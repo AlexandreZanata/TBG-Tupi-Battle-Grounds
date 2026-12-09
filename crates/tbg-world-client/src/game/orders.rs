@@ -436,15 +436,15 @@ fn distance(from: Position, to: Position) -> i64 {
     (dx * dx + dz * dz).isqrt()
 }
 
-/// The ground point under the cursor, in authoritative centimeters.
+/// The dressed ground point under the cursor, in authoritative centimeters (ADR-0068).
 pub(super) fn ground_point(
     camera: &Camera,
     transform: &GlobalTransform,
     cursor: Vec2,
+    ground: &super::world_dressing::Dressing,
 ) -> Option<Position> {
     let ray = camera.viewport_to_world(transform, cursor).ok()?;
-    let distance = ray.intersect_plane(Vec3::ZERO, InfinitePlane3d::new(Vec3::Y))?;
-    let point = ray.get_point(distance);
+    let point = ground.ray_hit(ray)?;
     Some(Position::new(
         (point.x * 100.0).round() as i32,
         (point.z * 100.0).round() as i32,

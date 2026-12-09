@@ -1,0 +1,1221 @@
+{
+  "schema_version": 1,
+  "biome_defaults": {
+    "frontier": "frontier_forest",
+    "scorched": "scorched_lands",
+    "sand_desert": "sand_desert",
+    "frozen_desert": "frozen_desert"
+  },
+  "presets": {
+    "frontier_capital": {
+      "atmosphere": "capital",
+      "horizon": {
+        "families": {
+          "hills": 0.7,
+          "canopy": 0.5,
+          "peaks": 0.35
+        },
+        "tiers": [
+          {
+            "distance_m": 2600,
+            "height_m": 270
+          },
+          {
+            "distance_m": 1300,
+            "height_m": 100
+          },
+          {
+            "distance_m": 520,
+            "height_m": 24
+          }
+        ],
+        "roughness": 1.0,
+        "tint": [
+          0.42,
+          0.5,
+          0.4
+        ],
+        "accent": [
+          0.88,
+          0.91,
+          0.95
+        ],
+        "snowline": 0.8,
+        "plume": 0.0
+      },
+      "relief": {
+        "style": "rolling",
+        "amplitude_m": 0.7,
+        "wavelength_m": 64,
+        "max_slope_deg": 6,
+        "edge_rise_m": 0.3
+      },
+      "skirt": {
+        "style": "forest_hills",
+        "height_m": 16,
+        "reach_m": 130,
+        "wavelength_m": 70
+      },
+      "far": {
+        "clusters": [
+          {
+            "kind": "broadleaf",
+            "density": 0.55,
+            "from_m": 18,
+            "to_m": 120,
+            "scale": [
+              0.9,
+              1.5
+            ]
+          },
+          {
+            "kind": "conifer",
+            "density": 0.22,
+            "from_m": 24,
+            "to_m": 125,
+            "scale": [
+              1.0,
+              1.6
+            ]
+          },
+          {
+            "kind": "tree_fern",
+            "density": 0.3,
+            "from_m": 12,
+            "to_m": 40,
+            "scale": [
+              0.8,
+              1.3
+            ]
+          },
+          {
+            "kind": "boulder",
+            "density": 0.05,
+            "from_m": 4,
+            "to_m": 120,
+            "scale": [
+              0.6,
+              1.6
+            ]
+          }
+        ]
+      },
+      "near": {
+        "cover": "frontier",
+        "shore": "marsh",
+        "border": "forest"
+      }
+    },
+    "frontier_forest": {
+      "atmosphere": "outer-forest",
+      "horizon": {
+        "families": {
+          "hills": 0.6,
+          "canopy": 1.0,
+          "peaks": 0.15
+        },
+        "tiers": [
+          {
+            "distance_m": 2400,
+            "height_m": 220
+          },
+          {
+            "distance_m": 1200,
+            "height_m": 120
+          },
+          {
+            "distance_m": 480,
+            "height_m": 34
+          }
+        ],
+        "roughness": 1.4,
+        "tint": [
+          0.3,
+          0.45,
+          0.35
+        ],
+        "accent": [
+          0.4,
+          0.56,
+          0.34
+        ],
+        "snowline": 1.0,
+        "plume": 0.0
+      },
+      "relief": {
+        "style": "hummocks",
+        "amplitude_m": 1.0,
+        "wavelength_m": 42,
+        "max_slope_deg": 7,
+        "edge_rise_m": 0.4
+      },
+      "skirt": {
+        "style": "forest_hills",
+        "height_m": 22,
+        "reach_m": 130,
+        "wavelength_m": 56
+      },
+      "far": {
+        "clusters": [
+          {
+            "kind": "broadleaf",
+            "density": 0.8,
+            "from_m": 18,
+            "to_m": 125,
+            "scale": [
+              0.9,
+              1.6
+            ]
+          },
+          {
+            "kind": "conifer",
+            "density": 0.4,
+            "from_m": 20,
+            "to_m": 125,
+            "scale": [
+              1.0,
+              1.7
+            ]
+          },
+          {
+            "kind": "tree_fern",
+            "density": 0.4,
+            "from_m": 12,
+            "to_m": 50,
+            "scale": [
+              0.8,
+              1.4
+            ]
+          },
+          {
+            "kind": "deadwood",
+            "density": 0.06,
+            "from_m": 6,
+            "to_m": 90,
+            "scale": [
+              0.8,
+              1.3
+            ]
+          }
+        ]
+      },
+      "near": {
+        "cover": "frontier",
+        "shore": "marsh",
+        "border": "forest"
+      }
+    },
+    "trail_forest": {
+      "atmosphere": "trail-forest",
+      "horizon": {
+        "families": {
+          "hills": 0.7,
+          "canopy": 0.9,
+          "peaks": 0.2
+        },
+        "tiers": [
+          {
+            "distance_m": 2200,
+            "height_m": 200
+          },
+          {
+            "distance_m": 1100,
+            "height_m": 105
+          },
+          {
+            "distance_m": 460,
+            "height_m": 30
+          }
+        ],
+        "roughness": 1.3,
+        "tint": [
+          0.33,
+          0.46,
+          0.38
+        ],
+        "accent": [
+          0.42,
+          0.55,
+          0.33
+        ],
+        "snowline": 1.0,
+        "plume": 0.0
+      },
+      "relief": {
+        "style": "rolling",
+        "amplitude_m": 0.9,
+        "wavelength_m": 48,
+        "max_slope_deg": 7,
+        "edge_rise_m": 0.4
+      },
+      "skirt": {
+        "style": "forest_hills",
+        "height_m": 20,
+        "reach_m": 120,
+        "wavelength_m": 60
+      },
+      "far": {
+        "clusters": [
+          {
+            "kind": "broadleaf",
+            "density": 0.7,
+            "from_m": 18,
+            "to_m": 115,
+            "scale": [
+              0.9,
+              1.5
+            ]
+          },
+          {
+            "kind": "conifer",
+            "density": 0.35,
+            "from_m": 20,
+            "to_m": 118,
+            "scale": [
+              1.0,
+              1.6
+            ]
+          },
+          {
+            "kind": "tree_fern",
+            "density": 0.35,
+            "from_m": 12,
+            "to_m": 45,
+            "scale": [
+              0.8,
+              1.3
+            ]
+          },
+          {
+            "kind": "boulder",
+            "density": 0.04,
+            "from_m": 4,
+            "to_m": 100,
+            "scale": [
+              0.6,
+              1.4
+            ]
+          }
+        ]
+      },
+      "near": {
+        "cover": "frontier",
+        "shore": "marsh",
+        "border": "forest"
+      }
+    },
+    "river_lowland": {
+      "atmosphere": "river-basin",
+      "horizon": {
+        "families": {
+          "hills": 0.8,
+          "canopy": 0.6,
+          "peaks": 0.25
+        },
+        "tiers": [
+          {
+            "distance_m": 2800,
+            "height_m": 300
+          },
+          {
+            "distance_m": 1400,
+            "height_m": 105
+          },
+          {
+            "distance_m": 560,
+            "height_m": 22
+          }
+        ],
+        "roughness": 0.8,
+        "tint": [
+          0.34,
+          0.5,
+          0.5
+        ],
+        "accent": [
+          0.88,
+          0.92,
+          0.95
+        ],
+        "snowline": 0.78,
+        "plume": 0.0,
+        "gaps": [
+          {
+            "azimuth_deg": 352,
+            "width_deg": 26,
+            "depth": 0.85
+          },
+          {
+            "azimuth_deg": 188,
+            "width_deg": 22,
+            "depth": 0.8
+          }
+        ]
+      },
+      "relief": {
+        "style": "swells",
+        "amplitude_m": 0.6,
+        "wavelength_m": 70,
+        "max_slope_deg": 5,
+        "edge_rise_m": 0.3
+      },
+      "skirt": {
+        "style": "river_lowland",
+        "height_m": 12,
+        "reach_m": 130,
+        "wavelength_m": 80
+      },
+      "far": {
+        "clusters": [
+          {
+            "kind": "broadleaf",
+            "density": 0.6,
+            "from_m": 18,
+            "to_m": 125,
+            "scale": [
+              0.9,
+              1.6
+            ]
+          },
+          {
+            "kind": "tree_fern",
+            "density": 0.45,
+            "from_m": 12,
+            "to_m": 60,
+            "scale": [
+              0.8,
+              1.4
+            ]
+          },
+          {
+            "kind": "conifer",
+            "density": 0.12,
+            "from_m": 40,
+            "to_m": 125,
+            "scale": [
+              1.0,
+              1.5
+            ]
+          },
+          {
+            "kind": "boulder",
+            "density": 0.03,
+            "from_m": 4,
+            "to_m": 90,
+            "scale": [
+              0.5,
+              1.2
+            ]
+          }
+        ]
+      },
+      "near": {
+        "cover": "frontier",
+        "shore": "marsh",
+        "border": "forest"
+      }
+    },
+    "ancient_highlands": {
+      "atmosphere": "ancient-highlands",
+      "horizon": {
+        "families": {
+          "peaks": 1.0,
+          "hills": 0.5,
+          "mesas": 0.2
+        },
+        "tiers": [
+          {
+            "distance_m": 3000,
+            "height_m": 420
+          },
+          {
+            "distance_m": 1500,
+            "height_m": 170
+          },
+          {
+            "distance_m": 600,
+            "height_m": 50
+          }
+        ],
+        "roughness": 0.7,
+        "tint": [
+          0.42,
+          0.5,
+          0.52
+        ],
+        "accent": [
+          0.92,
+          0.94,
+          0.97
+        ],
+        "snowline": 0.62,
+        "plume": 0.0
+      },
+      "relief": {
+        "style": "benches",
+        "amplitude_m": 1.2,
+        "wavelength_m": 56,
+        "max_slope_deg": 8,
+        "edge_rise_m": 0.5
+      },
+      "skirt": {
+        "style": "escarpment",
+        "height_m": 34,
+        "reach_m": 130,
+        "wavelength_m": 70
+      },
+      "far": {
+        "clusters": [
+          {
+            "kind": "conifer",
+            "density": 0.4,
+            "from_m": 20,
+            "to_m": 125,
+            "scale": [
+              0.9,
+              1.7
+            ]
+          },
+          {
+            "kind": "boulder",
+            "density": 0.16,
+            "from_m": 4,
+            "to_m": 125,
+            "scale": [
+              0.7,
+              2.0
+            ]
+          },
+          {
+            "kind": "spire",
+            "density": 0.04,
+            "from_m": 20,
+            "to_m": 125,
+            "scale": [
+              0.8,
+              1.5
+            ]
+          },
+          {
+            "kind": "shrub",
+            "density": 0.12,
+            "from_m": 8,
+            "to_m": 50,
+            "scale": [
+              0.8,
+              1.3
+            ]
+          }
+        ]
+      },
+      "near": {
+        "cover": "frontier",
+        "shore": "marsh",
+        "border": "escarpment"
+      }
+    },
+    "beginners_city": {
+      "atmosphere": "beginners-city",
+      "horizon": {
+        "families": {
+          "hills": 0.8,
+          "canopy": 0.6,
+          "peaks": 0.2
+        },
+        "tiers": [
+          {
+            "distance_m": 2400,
+            "height_m": 210
+          },
+          {
+            "distance_m": 1200,
+            "height_m": 84
+          },
+          {
+            "distance_m": 500,
+            "height_m": 20
+          }
+        ],
+        "roughness": 0.9,
+        "tint": [
+          0.4,
+          0.5,
+          0.4
+        ],
+        "accent": [
+          0.88,
+          0.91,
+          0.95
+        ],
+        "snowline": 0.82,
+        "plume": 0.0
+      },
+      "relief": {
+        "style": "rolling",
+        "amplitude_m": 0.6,
+        "wavelength_m": 70,
+        "max_slope_deg": 5,
+        "edge_rise_m": 0.25
+      },
+      "skirt": {
+        "style": "forest_hills",
+        "height_m": 12,
+        "reach_m": 120,
+        "wavelength_m": 80
+      },
+      "far": {
+        "clusters": [
+          {
+            "kind": "broadleaf",
+            "density": 0.5,
+            "from_m": 18,
+            "to_m": 115,
+            "scale": [
+              0.9,
+              1.5
+            ]
+          },
+          {
+            "kind": "tree_fern",
+            "density": 0.3,
+            "from_m": 12,
+            "to_m": 40,
+            "scale": [
+              0.8,
+              1.3
+            ]
+          },
+          {
+            "kind": "shrub",
+            "density": 0.2,
+            "from_m": 8,
+            "to_m": 30,
+            "scale": [
+              0.8,
+              1.2
+            ]
+          },
+          {
+            "kind": "conifer",
+            "density": 0.15,
+            "from_m": 30,
+            "to_m": 118,
+            "scale": [
+              1.0,
+              1.5
+            ]
+          }
+        ]
+      },
+      "near": {
+        "cover": "frontier",
+        "shore": "marsh",
+        "border": "forest"
+      }
+    },
+    "sand_desert": {
+      "atmosphere": "sand-desert",
+      "horizon": {
+        "families": {
+          "dunes": 1.0,
+          "mesas": 0.45,
+          "hills": 0.1
+        },
+        "tiers": [
+          {
+            "distance_m": 2600,
+            "height_m": 180
+          },
+          {
+            "distance_m": 1300,
+            "height_m": 90
+          },
+          {
+            "distance_m": 520,
+            "height_m": 30
+          }
+        ],
+        "roughness": 1.0,
+        "tint": [
+          0.8,
+          0.66,
+          0.46
+        ],
+        "accent": [
+          0.95,
+          0.84,
+          0.62
+        ],
+        "snowline": 1.0,
+        "plume": 0.0
+      },
+      "relief": {
+        "style": "swells",
+        "amplitude_m": 1.1,
+        "wavelength_m": 52,
+        "max_slope_deg": 7,
+        "edge_rise_m": 0.5
+      },
+      "skirt": {
+        "style": "dune_sea",
+        "height_m": 24,
+        "reach_m": 130,
+        "wavelength_m": 58,
+        "wind_deg": 60
+      },
+      "far": {
+        "clusters": [
+          {
+            "kind": "butte",
+            "density": 0.012,
+            "from_m": 45,
+            "to_m": 128,
+            "scale": [
+              0.8,
+              1.4
+            ]
+          },
+          {
+            "kind": "spire",
+            "density": 0.04,
+            "from_m": 20,
+            "to_m": 120,
+            "scale": [
+              0.7,
+              1.4
+            ]
+          },
+          {
+            "kind": "boulder",
+            "density": 0.05,
+            "from_m": 4,
+            "to_m": 110,
+            "scale": [
+              0.5,
+              1.4
+            ]
+          },
+          {
+            "kind": "shrub",
+            "density": 0.06,
+            "from_m": 8,
+            "to_m": 60,
+            "scale": [
+              0.7,
+              1.1
+            ]
+          },
+          {
+            "kind": "deadwood",
+            "density": 0.03,
+            "from_m": 6,
+            "to_m": 80,
+            "scale": [
+              0.7,
+              1.1
+            ]
+          }
+        ]
+      },
+      "near": {
+        "cover": "oasis",
+        "shore": "oasis",
+        "border": "dunes"
+      }
+    },
+    "frozen_desert": {
+      "atmosphere": "frozen-desert",
+      "horizon": {
+        "families": {
+          "peaks": 0.9,
+          "hills": 0.5
+        },
+        "tiers": [
+          {
+            "distance_m": 2800,
+            "height_m": 300
+          },
+          {
+            "distance_m": 1400,
+            "height_m": 130
+          },
+          {
+            "distance_m": 560,
+            "height_m": 38
+          }
+        ],
+        "roughness": 0.9,
+        "tint": [
+          0.62,
+          0.68,
+          0.76
+        ],
+        "accent": [
+          0.94,
+          0.96,
+          0.99
+        ],
+        "snowline": 0.35,
+        "plume": 0.0
+      },
+      "relief": {
+        "style": "hummocks",
+        "amplitude_m": 0.9,
+        "wavelength_m": 46,
+        "max_slope_deg": 7,
+        "edge_rise_m": 0.4
+      },
+      "skirt": {
+        "style": "glacial",
+        "height_m": 28,
+        "reach_m": 130,
+        "wavelength_m": 64
+      },
+      "far": {
+        "clusters": [
+          {
+            "kind": "snow_conifer",
+            "density": 0.25,
+            "from_m": 16,
+            "to_m": 125,
+            "scale": [
+              0.9,
+              1.6
+            ]
+          },
+          {
+            "kind": "ice",
+            "density": 0.08,
+            "from_m": 4,
+            "to_m": 110,
+            "scale": [
+              0.6,
+              1.6
+            ]
+          },
+          {
+            "kind": "boulder",
+            "density": 0.06,
+            "from_m": 4,
+            "to_m": 110,
+            "scale": [
+              0.5,
+              1.4
+            ]
+          }
+        ]
+      },
+      "near": {
+        "cover": "tundra",
+        "shore": "frozen",
+        "border": "glacier"
+      }
+    },
+    "scorched_lands": {
+      "atmosphere": "scorched-lands",
+      "horizon": {
+        "families": {
+          "cones": 0.9,
+          "hills": 0.4,
+          "peaks": 0.3
+        },
+        "tiers": [
+          {
+            "distance_m": 2800,
+            "height_m": 320
+          },
+          {
+            "distance_m": 1400,
+            "height_m": 140
+          },
+          {
+            "distance_m": 560,
+            "height_m": 40
+          }
+        ],
+        "roughness": 1.0,
+        "tint": [
+          0.26,
+          0.22,
+          0.21
+        ],
+        "accent": [
+          0.55,
+          0.3,
+          0.2
+        ],
+        "snowline": 1.0,
+        "plume": 0.7
+      },
+      "relief": {
+        "style": "benches",
+        "amplitude_m": 1.0,
+        "wavelength_m": 44,
+        "max_slope_deg": 8,
+        "edge_rise_m": 0.4
+      },
+      "skirt": {
+        "style": "volcanic",
+        "height_m": 30,
+        "reach_m": 130,
+        "wavelength_m": 52
+      },
+      "far": {
+        "clusters": [
+          {
+            "kind": "basalt",
+            "density": 0.1,
+            "from_m": 6,
+            "to_m": 125,
+            "scale": [
+              0.8,
+              1.4
+            ]
+          },
+          {
+            "kind": "deadwood",
+            "density": 0.08,
+            "from_m": 4,
+            "to_m": 80,
+            "scale": [
+              0.8,
+              1.3
+            ]
+          },
+          {
+            "kind": "boulder",
+            "density": 0.08,
+            "from_m": 4,
+            "to_m": 120,
+            "scale": [
+              0.6,
+              1.6
+            ]
+          }
+        ]
+      },
+      "near": {
+        "cover": "ashland",
+        "shore": "ash",
+        "border": "basalt"
+      }
+    },
+    "bandit_badlands": {
+      "atmosphere": "bandit-city",
+      "horizon": {
+        "families": {
+          "mesas": 0.8,
+          "forts": 0.6,
+          "hills": 0.35,
+          "dunes": 0.2
+        },
+        "tiers": [
+          {
+            "distance_m": 2600,
+            "height_m": 220
+          },
+          {
+            "distance_m": 1300,
+            "height_m": 96
+          },
+          {
+            "distance_m": 520,
+            "height_m": 30
+          }
+        ],
+        "roughness": 1.0,
+        "tint": [
+          0.62,
+          0.48,
+          0.36
+        ],
+        "accent": [
+          0.86,
+          0.66,
+          0.46
+        ],
+        "snowline": 1.0,
+        "plume": 0.0
+      },
+      "relief": {
+        "style": "benches",
+        "amplitude_m": 0.9,
+        "wavelength_m": 58,
+        "max_slope_deg": 7,
+        "edge_rise_m": 0.4
+      },
+      "skirt": {
+        "style": "arid_hills",
+        "height_m": 22,
+        "reach_m": 130,
+        "wavelength_m": 66
+      },
+      "far": {
+        "clusters": [
+          {
+            "kind": "ruin",
+            "density": 0.03,
+            "from_m": 8,
+            "to_m": 100,
+            "scale": [
+              0.8,
+              1.3
+            ]
+          },
+          {
+            "kind": "tower",
+            "density": 0.015,
+            "from_m": 10,
+            "to_m": 110,
+            "scale": [
+              0.9,
+              1.3
+            ]
+          },
+          {
+            "kind": "camp",
+            "density": 0.02,
+            "from_m": 6,
+            "to_m": 60,
+            "scale": [
+              0.9,
+              1.2
+            ]
+          },
+          {
+            "kind": "butte",
+            "density": 0.01,
+            "from_m": 50,
+            "to_m": 128,
+            "scale": [
+              0.8,
+              1.3
+            ]
+          },
+          {
+            "kind": "spire",
+            "density": 0.03,
+            "from_m": 20,
+            "to_m": 120,
+            "scale": [
+              0.7,
+              1.3
+            ]
+          },
+          {
+            "kind": "shrub",
+            "density": 0.06,
+            "from_m": 8,
+            "to_m": 70,
+            "scale": [
+              0.7,
+              1.1
+            ]
+          },
+          {
+            "kind": "deadwood",
+            "density": 0.04,
+            "from_m": 4,
+            "to_m": 90,
+            "scale": [
+              0.7,
+              1.2
+            ]
+          }
+        ]
+      },
+      "near": {
+        "cover": "badland",
+        "shore": "oasis",
+        "border": "ruins"
+      }
+    },
+    "ancestral_arena": {
+      "atmosphere": "ancestral-arena",
+      "horizon": {
+        "families": {
+          "hills": 0.6,
+          "peaks": 0.6,
+          "canopy": 0.3
+        },
+        "tiers": [
+          {
+            "distance_m": 2800,
+            "height_m": 320
+          },
+          {
+            "distance_m": 1400,
+            "height_m": 120
+          },
+          {
+            "distance_m": 560,
+            "height_m": 30
+          }
+        ],
+        "roughness": 0.8,
+        "tint": [
+          0.4,
+          0.5,
+          0.5
+        ],
+        "accent": [
+          0.9,
+          0.93,
+          0.96
+        ],
+        "snowline": 0.7,
+        "plume": 0.0,
+        "gaps": [
+          {
+            "azimuth_deg": 196,
+            "width_deg": 24,
+            "depth": 0.75
+          }
+        ]
+      },
+      "relief": {
+        "style": "rolling",
+        "amplitude_m": 0.3,
+        "wavelength_m": 90,
+        "max_slope_deg": 4,
+        "edge_rise_m": 0.3
+      },
+      "skirt": {
+        "style": "river_lowland",
+        "height_m": 14,
+        "reach_m": 130,
+        "wavelength_m": 80
+      },
+      "far": {
+        "clusters": [
+          {
+            "kind": "broadleaf",
+            "density": 0.4,
+            "from_m": 18,
+            "to_m": 120,
+            "scale": [
+              0.9,
+              1.5
+            ]
+          },
+          {
+            "kind": "conifer",
+            "density": 0.3,
+            "from_m": 20,
+            "to_m": 125,
+            "scale": [
+              1.0,
+              1.6
+            ]
+          },
+          {
+            "kind": "boulder",
+            "density": 0.06,
+            "from_m": 4,
+            "to_m": 110,
+            "scale": [
+              0.6,
+              1.6
+            ]
+          }
+        ]
+      },
+      "near": {
+        "cover": "frontier",
+        "shore": "marsh",
+        "border": "escarpment"
+      }
+    }
+  },
+  "regions": {
+    "capital": {
+      "preset": "frontier_capital"
+    },
+    "outer-forest": {
+      "preset": "frontier_forest"
+    },
+    "river-basin": {
+      "preset": "river_lowland"
+    },
+    "ancient-highlands": {
+      "preset": "ancient_highlands"
+    },
+    "beginners-city": {
+      "preset": "beginners_city"
+    },
+    "trail-forest-1": {
+      "preset": "trail_forest"
+    },
+    "trail-forest-2": {
+      "preset": "trail_forest"
+    },
+    "trail-forest-3": {
+      "preset": "trail_forest"
+    },
+    "trail-forest-4": {
+      "preset": "trail_forest"
+    },
+    "trail-forest-5": {
+      "preset": "trail_forest",
+      "far": {
+        "clusters": [
+          {
+            "kind": "broadleaf",
+            "density": 0.55,
+            "from_m": 18,
+            "to_m": 115,
+            "scale": [
+              0.9,
+              1.5
+            ]
+          },
+          {
+            "kind": "conifer",
+            "density": 0.3,
+            "from_m": 20,
+            "to_m": 118,
+            "scale": [
+              1.0,
+              1.6
+            ]
+          },
+          {
+            "kind": "deadwood",
+            "density": 0.12,
+            "from_m": 4,
+            "to_m": 90,
+            "scale": [
+              0.8,
+              1.3
+            ]
+          },
+          {
+            "kind": "boulder",
+            "density": 0.05,
+            "from_m": 4,
+            "to_m": 100,
+            "scale": [
+              0.6,
+              1.4
+            ]
+          }
+        ]
+      }
+    },
+    "scorched-lands": {
+      "preset": "scorched_lands"
+    },
+    "sand-desert": {
+      "preset": "sand_desert"
+    },
+    "frozen-desert": {
+      "preset": "frozen_desert"
+    },
+    "bandit-city": {
+      "preset": "bandit_badlands"
+    },
+    "ancestral-arena": {
+      "preset": "ancestral_arena"
+    }
+  }
+}

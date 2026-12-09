@@ -76,6 +76,11 @@ pub(in crate::game) struct Picker<'w, 's> {
 }
 
 impl Picker<'_, '_> {
+    /// The dressed ground the picking rays land on.
+    pub(in crate::game) fn ground(&self) -> &Dressing {
+        &self.dressing
+    }
+
     /// The live body under the cursor in the third-person view, other than the local character.
     pub(in crate::game) fn under_cursor(
         &self,
@@ -145,7 +150,7 @@ impl Picker<'_, '_> {
     ) -> Option<Hit> {
         let anatomy = match rig.filter(|rig| !rig.lobes.is_empty()) {
             Some(rig) => self.lobes_hit(ray, slope, rig),
-            None => footprint_hit(&self.catalog, key, entity, ray, slope),
+            None => footprint_hit(&self.catalog, key, entity, &self.dressing, ray, slope),
         };
         // The colossal families keep their authored torso volume besides their anatomy.
         let torso = Titan::for_key(key).and_then(|titan| {
@@ -245,11 +250,12 @@ fn footprint_hit(
     catalog: &GameCatalog,
     key: &str,
     entity: &RenderEntity,
+    ground: &Dressing,
     ray: &Ray3d,
     slope: f32,
 ) -> Option<Hit> {
     let scale = catalog::presentation_scale(&catalog.0, entity.content_ref);
-    let root = position(entity);
+    let root = ground.lift(position(entity));
     let (a, b, radius) = match catalog.0.species(key) {
         Some((_, species)) => {
             let half_width = (species.body_half_width_cm() as f32 / 100.).max(0.15) * scale;
