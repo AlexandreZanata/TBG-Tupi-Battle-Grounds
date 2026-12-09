@@ -418,6 +418,7 @@ pub fn run(
                 })
                 .set(log_plugin()),
         )
+        .add_plugins(crate::gpu_quirks::Plugin)
         .add_plugins(AssetRegistryPlugin)
         .add_plugins(roster::RosterPlugin)
         .add_plugins(mount_status::MountStatusPlugin)
@@ -752,13 +753,23 @@ pub fn run(
     Ok(())
 }
 
-/// The default log plugin, plus the per-system timer in diagnostic builds.
+/// The default log plugin, plus the session log file on desktop and the per-system timer in
+/// diagnostic builds.
 fn log_plugin() -> bevy::log::LogPlugin {
     bevy::log::LogPlugin {
-        #[cfg(all(feature = "system-trace", not(target_arch = "wasm32")))]
-        custom_layer: crate::perf::system_trace::layer,
+        #[cfg(not(target_arch = "wasm32"))]
+        custom_layer: extra_log_layers,
         ..default()
     }
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn extra_log_layers(app: &mut App) -> Option<bevy::log::BoxedLayer> {
+    let mut layers: Vec<bevy::log::BoxedLayer> = Vec::new();
+    layers.extend(crate::client_log::game_layer(app));
+    #[cfg(feature = "system-trace")]
+    layers.extend(crate::perf::system_trace::layer(app));
+    (!layers.is_empty()).then(|| Box::new(layers) as bevy::log::BoxedLayer)
 }
 
 fn init_ui_font(mut commands: Commands, asset_server: Res<AssetServer>) {
