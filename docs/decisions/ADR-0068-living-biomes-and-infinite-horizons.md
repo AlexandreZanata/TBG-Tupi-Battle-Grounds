@@ -45,7 +45,8 @@ kit's 4 m walkway is packed sand (the path layer without soil or turf, a shade l
 plaza, with a faint tread along each duel lane; `Dirt` footsteps), and the whole coliseum, grown
 by a further 9.5 m of stands, podium walk and gate passages to the outer wall, is one level flat
 of trodden earth from which every natural placement (plants, tufts, landmarks, boulders) and
-micro-habitat is lifted. Only the kit's architecture stands inside; the forecourt plaza is unchanged.
+micro-habitat is lifted. Only the kit's architecture stands inside; the forecourt plaza is
+unchanged.
 
 ### 2. Three layers
 
@@ -145,6 +146,12 @@ and weather apply on top, and region blending mixes the silhouettes too.
 - **Points of interest** (`outskirts.rs`) stand 7–12 m beyond the bounds, 22 m from every
   passage: outlaw camps around Bandit City, fossil digs at the dune margin, conifer stands in the
   cold and dead groves on the ash.
+- **Cost rule.** Every placement of a multi-level, two-material plant is six mesh entities whose
+  per-frame CPU cost grows with each pass that draws them (prepass, sun shadow, main pass).
+  Drifts are carried by single-level tussocks; ephedra, frost heath and horsetails are at most
+  7 % of a drift; snags, thorn scrub, cycads and conifers at most 14 % of a non-Frontier wall;
+  one sheltered plant per outcrop; wall members more than 6 m outside the bounds cast no sun
+  shadow.
 
 ### Invariants
 
@@ -168,8 +175,19 @@ and weather apply on top, and region blending mixes the silhouettes too.
 
 ## Validation
 
-See the measured table and captures in
-[`docs/perf/evidence/SEAMLESS-ENVIRONMENT-2026-12-08.md`](../perf/evidence/SEAMLESS-ENVIRONMENT-2026-12-08.md).
+Measured in
+[`docs/perf/evidence/SEAMLESS-ENVIRONMENT-2026-12-08.md`](../perf/evidence/SEAMLESS-ENVIRONMENT-2026-12-08.md)
+(release builds, private GPU display, interleaved ABBA against `4384108b`):
+
+- Sand desert, frozen desert, scorched lands and Bandit City on Ultra: p95 5.9–6.9 ms after
+  (budget 8.33 ms), no frame over 16.7 ms, 163–187 FPS mean; automatic is Ultra on the
+  reference laptop. On Low the after build is equal or faster in mean frame time.
+- Regression on Ultra before the lean pass: +0.35–0.62 ms p95 (+0.14–0.86 ms mean) from about
+  900–1,500 extra dressing mesh entities. The lean pass removes 12–22 % of the dressing
+  entities; its frame times, Bandit City Low, capital and outer forest still need a quiet
+  measurement window (the reference laptop slept and then carried other workloads).
+- Stills of every region (eight views each) in
+  [`docs/evidence/media/origins-seamless-environment/`](../evidence/media/origins-seamless-environment/).
 
 ## Consequences
 
