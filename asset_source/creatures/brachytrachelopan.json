@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "id": "brachytrachelopan",
+  "template": "paleo_brachytrachelopan_v1",
+  "seed": 2934,
+  "anatomy": {},
+  "appearance": {
+    "pattern_strength": 0.7
+  },
+  "placeholder": false,
+  "definitions": [
+    {
+      "kind": "creature",
+      "id": "brachytrachelopan"
+    }
+  ]
+}

@@ -1,0 +1,795 @@
+{
+ "note": "Proposals for the thirty lab species. They mirror the rows of tools/world/generate_creature_expansion.py on the integration branch (ADR-0071), so the lab and the game integration propose the same numbers. Speeds are the lab GLB locomotion values (mm/s); every other number is proposed from regional neighbours and estimated body mass, not measured game data.",
+ "species": {
+  "amargasaurus": {
+   "alpha_variant_potential": false,
+   "archetype": "defensive herd",
+   "attack_reach_m_proposed": 1.2,
+   "biome_proposed": "ancient-highlands",
+   "damage_proposed": 34,
+   "defense_proposed": 14,
+   "estimated_mass_kg_proposed": 3000,
+   "experience_proposed": 205,
+   "health_proposed": 780,
+   "length_m": 9.8,
+   "level_band_proposed": [
+    14,
+    18
+   ],
+   "loot_proposed": [
+    "animal_bone",
+    "dinosaur_hide",
+    "rare_fossil"
+   ],
+   "speeds_mm_per_s_from_glb": {
+    "run": 2600,
+    "walk": 1400
+   },
+   "tameable_proposed": false
+  },
+  "arctotherium": {
+   "alpha_variant_potential": true,
+   "archetype": "territorial ambush predator, charges",
+   "attack_reach_m_proposed": 0.75,
+   "biome_proposed": "frozen-desert",
+   "damage_proposed": 62,
+   "defense_proposed": 16,
+   "estimated_mass_kg_proposed": 1600,
+   "experience_proposed": 435,
+   "health_proposed": 1150,
+   "length_m": 2.6,
+   "level_band_proposed": [
+    24,
+    27
+   ],
+   "loot_proposed": [
+    "animal_bone",
+    "megatherium_hide",
+    "rare_fossil"
+   ],
+   "speeds_mm_per_s_from_glb": {
+    "charge": 6000,
+    "run": 4000,
+    "walk": 1600
+   },
+   "tameable_proposed": false
+  },
+  "borhyaena": {
+   "alpha_variant_potential": true,
+   "archetype": "territorial ambush predator",
+   "attack_reach_m_proposed": 0.45,
+   "biome_proposed": "trail-forest-2",
+   "damage_proposed": 19,
+   "defense_proposed": 5,
+   "estimated_mass_kg_proposed": 30,
+   "experience_proposed": 90,
+   "health_proposed": 170,
+   "length_m": 1.65,
+   "level_band_proposed": [
+    7,
+    9
+   ],
+   "loot_proposed": [
+    "animal_bone",
+    "capybara_pelt",
+    "predator_tooth"
+   ],
+   "speeds_mm_per_s_from_glb": {
+    "run": 3800,
+    "walk": 1400
+   },
+   "tameable_proposed": false
+  },
+  "brachytrachelopan": {
+   "alpha_variant_potential": false,
+   "archetype": "passive armoured grazer",
+   "attack_reach_m_proposed": 0.0,
+   "biome_proposed": "ancient-highlands",
+   "damage_proposed": 0,
+   "defense_proposed": 12,
+   "estimated_mass_kg_proposed": 5000,
+   "experience_proposed": 185,
+   "health_proposed": 720,
+   "length_m": 9.9,
+   "level_band_proposed": [
+    12,
+    16
+   ],
+   "loot_proposed": [
+    "animal_bone",
+    "dinosaur_hide",
+    "rare_fossil"
+   ],
+   "speeds_mm_per_s_from_glb": {
+    "run": 2600,
+    "walk": 1400
+   },
+   "tameable_proposed": false
+  },
+  "chilesaurus": {
+   "alpha_variant_potential": false,
+   "archetype": "passive herd grazer",
+   "attack_reach_m_proposed": 0.0,
+   "biome_proposed": "trail-forest-1",
+   "damage_proposed": 0,
+   "defense_proposed": 2,
+   "estimated_mass_kg_proposed": 90,
+   "experience_proposed": 32,
+   "health_proposed": 62,
+   "length_m": 3.3,
+   "level_band_proposed": [
+    3,
+    5
+   ],
+   "loot_proposed": [
+    "animal_bone",
+    "dinosaur_hide"
+   ],
+   "speeds_mm_per_s_from_glb": {
+    "run": 3400,
+    "walk": 1600
+   },
+   "tameable_proposed": false
+  },
+  "dinodontosaurus": {
+   "alpha_variant_potential": false,
+   "archetype": "defensive herd",
+   "attack_reach_m_proposed": 0.55,
+   "biome_proposed": "trail-forest-4",
+   "damage_proposed": 23,
+   "defense_proposed": 14,
+   "estimated_mass_kg_proposed": 250,
+   "experience_proposed": 165,
+   "health_proposed": 430,
+   "length_m": 1.8,
+   "level_band_proposed": [
+    13,
+    15
+   ],
+   "loot_proposed": [
+    "animal_bone",
+    "megatherium_hide",
+    "rare_fossil"
+   ],
+   "speeds_mm_per_s_from_glb": {
+    "run": 2200,
+    "walk": 1000
+   },
+   "tameable_proposed": false
+  },
+  "doedicurus": {
+   "alpha_variant_potential": false,
+   "archetype": "defensive herd",
+   "attack_reach_m_proposed": 1.1,
+   "biome_proposed": "sand-desert",
+   "damage_proposed": 48,
+   "defense_proposed": 30,
+   "estimated_mass_kg_proposed": 1400,
+   "experience_proposed": 345,
+   "health_proposed": 1050,
+   "length_m": 3.2,
+   "level_band_proposed": [
+    20,
+    23
+   ],
+   "loot_proposed": [
+    "animal_bone",
+    "dinosaur_hide",
+    "osteoderm_fragment",
+    "rare_fossil"
+   ],
+   "speeds_mm_per_s_from_glb": {
+    "run": 1600,
+    "walk": 800
+   },
+   "tameable_proposed": false
+  },
+  "giganotosaurus": {
+   "alpha_variant_potential": true,
+   "archetype": "territorial apex predator, charges",
+   "attack_reach_m_proposed": 1.4,
+   "biome_proposed": "scorched-lands",
+   "damage_proposed": 90,
+   "defense_proposed": 14,
+   "estimated_mass_kg_proposed": 7000,
+   "experience_proposed": 720,
+   "health_proposed": 1900,
+   "length_m": 12.4,
+   "level_band_proposed": [
+    24,
+    27
+   ],
+   "loot_proposed": [
+    "animal_bone",
+    "dinosaur_hide",
+    "predator_tooth",
+    "rare_fossil"
+   ],
+   "speeds_mm_per_s_from_glb": {
+    "charge": 7200,
+    "run": 5000,
+    "walk": 2200
+   },
+   "tameable_proposed": false
+  },
+  "glyptodon": {
+   "alpha_variant_potential": false,
+   "archetype": "passive armoured grazer",
+   "attack_reach_m_proposed": 0.0,
+   "biome_proposed": "sand-desert",
+   "damage_proposed": 0,
+   "defense_proposed": 30,
+   "estimated_mass_kg_proposed": 2000,
+   "experience_proposed": 300,
+   "health_proposed": 950,
+   "length_m": 3.3,
+   "level_band_proposed": [
+    18,
+    21
+   ],
+   "loot_proposed": [
+    "animal_bone",
+    "dinosaur_hide",
+    "osteoderm_fragment",
+    "rare_fossil"
+   ],
+   "speeds_mm_per_s_from_glb": {
+    "run": 1600,
+    "walk": 800
+   },
+   "tameable_proposed": false
+  },
+  "herrerasaurus": {
+   "alpha_variant_potential": true,
+   "archetype": "territorial pack hunter",
+   "attack_reach_m_proposed": 0.55,
+   "biome_proposed": "trail-forest-4",
+   "damage_proposed": 30,
+   "defense_proposed": 8,
+   "estimated_mass_kg_proposed": 250,
+   "experience_proposed": 172,
+   "health_proposed": 380,
+   "length_m": 4.5,
+   "level_band_proposed": [
+    13,
+    16
+   ],
+   "loot_proposed": [
+    "animal_bone",
+    "dinosaur_hide",
+    "predator_tooth"
+   ],
+   "speeds_mm_per_s_from_glb": {
+    "run": 4000,
+    "walk": 1800
+   },
+   "tameable_proposed": false
+  },
+  "hippidion": {
+   "alpha_variant_potential": false,
+   "archetype": "passive herd grazer",
+   "attack_reach_m_proposed": 0.0,
+   "biome_proposed": "trail-forest-3",
+   "damage_proposed": 0,
+   "defense_proposed": 4,
+   "estimated_mass_kg_proposed": 350,
+   "experience_proposed": 72,
+   "health_proposed": 160,
+   "length_m": 2.3,
+   "level_band_proposed": [
+    9,
+    11
+   ],
+   "loot_proposed": [
+    "animal_bone",
+    "capybara_pelt"
+   ],
+   "speeds_mm_per_s_from_glb": {
+    "run": 5200,
+    "walk": 1800
+   },
+   "tameable_proposed": false
+  },
+  "macrauchenia": {
+   "alpha_variant_potential": false,
+   "archetype": "passive herd grazer",
+   "attack_reach_m_proposed": 0.0,
+   "biome_proposed": "trail-forest-3",
+   "damage_proposed": 0,
+   "defense_proposed": 6,
+   "estimated_mass_kg_proposed": 1000,
+   "experience_proposed": 125,
+   "health_proposed": 300,
+   "length_m": 2.55,
+   "level_band_proposed": [
+    9,
+    12
+   ],
+   "loot_proposed": [
+    "animal_bone",
+    "megatherium_hide",
+    "rare_fossil"
+   ],
+   "speeds_mm_per_s_from_glb": {
+    "run": 4000,
+    "walk": 1800
+   },
+   "tameable_proposed": false
+  },
+  "maip": {
+   "alpha_variant_potential": true,
+   "archetype": "territorial apex predator, charges",
+   "attack_reach_m_proposed": 1.0,
+   "biome_proposed": "ancient-highlands",
+   "damage_proposed": 50,
+   "defense_proposed": 12,
+   "estimated_mass_kg_proposed": 5000,
+   "experience_proposed": 305,
+   "health_proposed": 1000,
+   "length_m": 9.5,
+   "level_band_proposed": [
+    17,
+    21
+   ],
+   "loot_proposed": [
+    "animal_bone",
+    "dinosaur_hide",
+    "predator_tooth",
+    "rare_fossil"
+   ],
+   "speeds_mm_per_s_from_glb": {
+    "charge": 7600,
+    "run": 5200,
+    "walk": 2200
+   },
+   "tameable_proposed": false
+  },
+  "noasaurus": {
+   "alpha_variant_potential": true,
+   "archetype": "territorial pack hunter",
+   "attack_reach_m_proposed": 0.4,
+   "biome_proposed": "trail-forest-1",
+   "damage_proposed": 12,
+   "defense_proposed": 3,
+   "estimated_mass_kg_proposed": 18,
+   "experience_proposed": 52,
+   "health_proposed": 88,
+   "length_m": 1.85,
+   "level_band_proposed": [
+    4,
+    6
+   ],
+   "loot_proposed": [
+    "animal_bone",
+    "dinosaur_hide",
+    "theropod_feather"
+   ],
+   "speeds_mm_per_s_from_glb": {
+    "run": 3600,
+    "walk": 1400
+   },
+   "tameable_proposed": false
+  },
+  "notiomastodon": {
+   "alpha_variant_potential": false,
+   "archetype": "defensive herd",
+   "attack_reach_m_proposed": 1.2,
+   "biome_proposed": "scorched-lands",
+   "damage_proposed": 55,
+   "defense_proposed": 20,
+   "estimated_mass_kg_proposed": 4400,
+   "experience_proposed": 470,
+   "health_proposed": 1500,
+   "length_m": 3.5,
+   "level_band_proposed": [
+    22,
+    25
+   ],
+   "loot_proposed": [
+    "animal_bone",
+    "megatherium_hide",
+    "rare_fossil"
+   ],
+   "speeds_mm_per_s_from_glb": {
+    "charge": 4400,
+    "run": 2800,
+    "walk": 1400
+   },
+   "tameable_proposed": false
+  },
+  "pampaphoneus": {
+   "alpha_variant_potential": true,
+   "archetype": "territorial ambush predator",
+   "attack_reach_m_proposed": 0.55,
+   "biome_proposed": "trail-forest-4",
+   "damage_proposed": 34,
+   "defense_proposed": 10,
+   "estimated_mass_kg_proposed": 400,
+   "experience_proposed": 198,
+   "health_proposed": 480,
+   "length_m": 3.1,
+   "level_band_proposed": [
+    14,
+    17
+   ],
+   "loot_proposed": [
+    "animal_bone",
+    "dinosaur_hide",
+    "predator_tooth"
+   ],
+   "speeds_mm_per_s_from_glb": {
+    "run": 3400,
+    "walk": 1400
+   },
+   "tameable_proposed": false
+  },
+  "prestosuchus": {
+   "alpha_variant_potential": true,
+   "archetype": "territorial ambush predator",
+   "attack_reach_m_proposed": 0.65,
+   "biome_proposed": "trail-forest-4",
+   "damage_proposed": 39,
+   "defense_proposed": 12,
+   "estimated_mass_kg_proposed": 700,
+   "experience_proposed": 228,
+   "health_proposed": 570,
+   "length_m": 6.0,
+   "level_band_proposed": [
+    15,
+    18
+   ],
+   "loot_proposed": [
+    "animal_bone",
+    "dinosaur_hide",
+    "osteoderm_fragment",
+    "rare_fossil"
+   ],
+   "speeds_mm_per_s_from_glb": {
+    "run": 4000,
+    "walk": 1600
+   },
+   "tameable_proposed": false
+  },
+  "prionosuchus": {
+   "alpha_variant_potential": true,
+   "archetype": "territorial ambush predator",
+   "attack_reach_m_proposed": 0.7,
+   "biome_proposed": "river-basin",
+   "damage_proposed": 28,
+   "defense_proposed": 8,
+   "estimated_mass_kg_proposed": 500,
+   "experience_proposed": 122,
+   "health_proposed": 300,
+   "length_m": 5.6,
+   "level_band_proposed": [
+    10,
+    14
+   ],
+   "loot_proposed": [
+    "animal_bone",
+    "dinosaur_hide",
+    "predator_tooth"
+   ],
+   "speeds_mm_per_s_from_glb": {
+    "run": 2200,
+    "walk": 1000
+   },
+   "tameable_proposed": false
+  },
+  "protocyon": {
+   "alpha_variant_potential": true,
+   "archetype": "territorial pack hunter",
+   "attack_reach_m_proposed": 0.42,
+   "biome_proposed": "trail-forest-2",
+   "damage_proposed": 15,
+   "defense_proposed": 4,
+   "estimated_mass_kg_proposed": 30,
+   "experience_proposed": 76,
+   "health_proposed": 120,
+   "length_m": 1.3,
+   "level_band_proposed": [
+    7,
+    9
+   ],
+   "loot_proposed": [
+    "animal_bone",
+    "capybara_pelt",
+    "predator_tooth"
+   ],
+   "speeds_mm_per_s_from_glb": {
+    "run": 5200,
+    "walk": 1800
+   },
+   "tameable_proposed": false
+  },
+  "protypotherium": {
+   "alpha_variant_potential": false,
+   "archetype": "passive herd grazer",
+   "attack_reach_m_proposed": 0.0,
+   "biome_proposed": "trail-forest-1",
+   "damage_proposed": 0,
+   "defense_proposed": 0,
+   "estimated_mass_kg_proposed": 8,
+   "experience_proposed": 20,
+   "health_proposed": 26,
+   "length_m": 0.8,
+   "level_band_proposed": [
+    3,
+    5
+   ],
+   "loot_proposed": [
+    "animal_bone",
+    "capybara_pelt"
+   ],
+   "speeds_mm_per_s_from_glb": {
+    "run": 2800,
+    "walk": 1000
+   },
+   "tameable_proposed": false
+  },
+  "purussaurus": {
+   "alpha_variant_potential": true,
+   "archetype": "territorial apex predator",
+   "attack_reach_m_proposed": 1.2,
+   "biome_proposed": "river-basin",
+   "damage_proposed": 55,
+   "defense_proposed": 20,
+   "estimated_mass_kg_proposed": 5000,
+   "experience_proposed": 320,
+   "health_proposed": 1100,
+   "length_m": 10.0,
+   "level_band_proposed": [
+    14,
+    18
+   ],
+   "loot_proposed": [
+    "animal_bone",
+    "dinosaur_hide",
+    "predator_tooth",
+    "rare_fossil"
+   ],
+   "speeds_mm_per_s_from_glb": {
+    "run": 2600,
+    "walk": 1200
+   },
+   "tameable_proposed": false
+  },
+  "saltasaurus": {
+   "alpha_variant_potential": false,
+   "archetype": "defensive herd",
+   "attack_reach_m_proposed": 1.1,
+   "biome_proposed": "trail-forest-5",
+   "damage_proposed": 42,
+   "defense_proposed": 22,
+   "estimated_mass_kg_proposed": 2500,
+   "experience_proposed": 420,
+   "health_proposed": 1300,
+   "length_m": 8.0,
+   "level_band_proposed": [
+    18,
+    21
+   ],
+   "loot_proposed": [
+    "animal_bone",
+    "dinosaur_hide",
+    "osteoderm_fragment",
+    "rare_fossil"
+   ],
+   "speeds_mm_per_s_from_glb": {
+    "run": 2600,
+    "walk": 1400
+   },
+   "tameable_proposed": false
+  },
+  "skorpiovenator": {
+   "alpha_variant_potential": true,
+   "archetype": "territorial apex predator, charges",
+   "attack_reach_m_proposed": 0.8,
+   "biome_proposed": "trail-forest-5",
+   "damage_proposed": 48,
+   "defense_proposed": 12,
+   "estimated_mass_kg_proposed": 1000,
+   "experience_proposed": 335,
+   "health_proposed": 900,
+   "length_m": 6.0,
+   "level_band_proposed": [
+    18,
+    21
+   ],
+   "loot_proposed": [
+    "animal_bone",
+    "dinosaur_hide",
+    "predator_tooth",
+    "rare_fossil"
+   ],
+   "speeds_mm_per_s_from_glb": {
+    "charge": 7200,
+    "run": 4800,
+    "walk": 2000
+   },
+   "tameable_proposed": false
+  },
+  "smilodon_populator": {
+   "alpha_variant_potential": true,
+   "archetype": "territorial ambush predator, charges",
+   "attack_reach_m_proposed": 0.6,
+   "biome_proposed": "scorched-lands",
+   "damage_proposed": 58,
+   "defense_proposed": 10,
+   "estimated_mass_kg_proposed": 300,
+   "experience_proposed": 332,
+   "health_proposed": 830,
+   "length_m": 2.0,
+   "level_band_proposed": [
+    22,
+    25
+   ],
+   "loot_proposed": [
+    "animal_bone",
+    "capybara_pelt",
+    "predator_tooth"
+   ],
+   "speeds_mm_per_s_from_glb": {
+    "charge": 6800,
+    "run": 4800,
+    "walk": 1800
+   },
+   "tameable_proposed": false
+  },
+  "stupendemys": {
+   "alpha_variant_potential": false,
+   "archetype": "passive armoured grazer",
+   "attack_reach_m_proposed": 0.0,
+   "biome_proposed": "river-basin",
+   "damage_proposed": 0,
+   "defense_proposed": 24,
+   "estimated_mass_kg_proposed": 1100,
+   "experience_proposed": 72,
+   "health_proposed": 280,
+   "length_m": 3.3,
+   "level_band_proposed": [
+    6,
+    9
+   ],
+   "loot_proposed": [
+    "animal_bone",
+    "shell_fragment"
+   ],
+   "speeds_mm_per_s_from_glb": {
+    "run": 1000,
+    "walk": 600
+   },
+   "tameable_proposed": false
+  },
+  "talenkauen": {
+   "alpha_variant_potential": false,
+   "archetype": "defensive herd",
+   "attack_reach_m_proposed": 0.5,
+   "biome_proposed": "trail-forest-2",
+   "damage_proposed": 14,
+   "defense_proposed": 6,
+   "estimated_mass_kg_proposed": 300,
+   "experience_proposed": 82,
+   "health_proposed": 175,
+   "length_m": 4.0,
+   "level_band_proposed": [
+    6,
+    8
+   ],
+   "loot_proposed": [
+    "animal_bone",
+    "dinosaur_hide"
+   ],
+   "speeds_mm_per_s_from_glb": {
+    "run": 3600,
+    "walk": 1600
+   },
+   "tameable_proposed": false
+  },
+  "thylacosmilus": {
+   "alpha_variant_potential": true,
+   "archetype": "territorial ambush predator",
+   "attack_reach_m_proposed": 0.45,
+   "biome_proposed": "trail-forest-3",
+   "damage_proposed": 27,
+   "defense_proposed": 6,
+   "estimated_mass_kg_proposed": 100,
+   "experience_proposed": 128,
+   "health_proposed": 255,
+   "length_m": 1.55,
+   "level_band_proposed": [
+    10,
+    13
+   ],
+   "loot_proposed": [
+    "animal_bone",
+    "capybara_pelt",
+    "predator_tooth"
+   ],
+   "speeds_mm_per_s_from_glb": {
+    "run": 4400,
+    "walk": 1600
+   },
+   "tameable_proposed": false
+  },
+  "tupandactylus": {
+   "alpha_variant_potential": false,
+   "archetype": "passive herd grazer",
+   "attack_reach_m_proposed": 0.0,
+   "biome_proposed": "river-basin",
+   "damage_proposed": 0,
+   "defense_proposed": 0,
+   "estimated_mass_kg_proposed": 20,
+   "experience_proposed": 45,
+   "health_proposed": 60,
+   "length_m": 0.95,
+   "level_band_proposed": [
+    5,
+    8
+   ],
+   "loot_proposed": [
+    "animal_bone",
+    "dinosaur_hide",
+    "theropod_feather"
+   ],
+   "speeds_mm_per_s_from_glb": {
+    "run": 3200,
+    "walk": 1600
+   },
+   "tameable_proposed": false
+  },
+  "ubirajara": {
+   "alpha_variant_potential": false,
+   "archetype": "passive herd grazer",
+   "attack_reach_m_proposed": 0.0,
+   "biome_proposed": "trail-forest-1",
+   "damage_proposed": 0,
+   "defense_proposed": 0,
+   "estimated_mass_kg_proposed": 4,
+   "experience_proposed": 22,
+   "health_proposed": 24,
+   "length_m": 1.0,
+   "level_band_proposed": [
+    3,
+    5
+   ],
+   "loot_proposed": [
+    "animal_bone",
+    "dinosaur_hide",
+    "theropod_feather"
+   ],
+   "speeds_mm_per_s_from_glb": {
+    "run": 3400,
+    "walk": 1200
+   },
+   "tameable_proposed": false
+  },
+  "unenlagia": {
+   "alpha_variant_potential": true,
+   "archetype": "territorial pack hunter",
+   "attack_reach_m_proposed": 0.45,
+   "biome_proposed": "trail-forest-3",
+   "damage_proposed": 21,
+   "defense_proposed": 5,
+   "estimated_mass_kg_proposed": 45,
+   "experience_proposed": 112,
+   "health_proposed": 230,
+   "length_m": 2.5,
+   "level_band_proposed": [
+    9,
+    12
+   ],
+   "loot_proposed": [
+    "animal_bone",
+    "dinosaur_hide",
+    "theropod_feather"
+   ],
+   "speeds_mm_per_s_from_glb": {
+    "run": 4200,
+    "walk": 1600
+   },
+   "tameable_proposed": false
+  }
+ },
+ "status": "experimental_proposal_pending_owner_balance_approval"
+}

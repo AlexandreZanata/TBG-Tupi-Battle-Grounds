@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "id": "talenkauen",
+  "template": "paleo_talenkauen_v1",
+  "seed": 2249,
+  "anatomy": {},
+  "appearance": {
+    "pattern_strength": 0.7
+  },
+  "placeholder": false,
+  "definitions": [
+    {
+      "kind": "creature",
+      "id": "talenkauen"
+    }
+  ]
+}

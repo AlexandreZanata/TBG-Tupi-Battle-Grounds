@@ -4,7 +4,7 @@ use std::collections::BTreeSet;
 
 use tbg_world_core::{
     Position, Reputation,
-    content::{ANCESTRAL_ARENA_REVISION, CHRONICLES_REVISION, Catalog, ServiceAvailability},
+    content::{CHRONICLES_REVISION, CREATURE_EXPANSION_REVISION, Catalog, ServiceAvailability},
     navigation::NavGrid,
 };
 
@@ -19,9 +19,10 @@ const REPUTATIONS: [Reputation; 5] = [
 #[test]
 fn adr0067_c_e01_aruan_stands_at_the_apprentice_lodge_and_hosts_quests() {
     let catalog = Catalog::shipped().expect("shipped catalog");
-    // Later revisions keep the lodge; ADR-0070 (revision 31) adds the arena residents.
+    // Later revisions keep the lodge; ADR-0070 (revision 31) adds the arena residents and
+    // ADR-0071 (revision 32) the Creature Lab expansion species.
     assert!(catalog.revision() >= CHRONICLES_REVISION);
-    assert_eq!(catalog.revision(), ANCESTRAL_ARENA_REVISION);
+    assert_eq!(catalog.revision(), CREATURE_EXPANSION_REVISION);
     let city = catalog.region("beginners-city").expect("beginners-city");
     let services = city.settlement_services();
     assert_eq!(

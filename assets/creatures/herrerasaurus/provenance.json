@@ -1,0 +1,43 @@
+{
+  "asset_id": "herrerasaurus",
+  "author": "TBG Asset Factory (procedural, original project work)",
+  "blender_version": "4.5.17 LTS",
+  "export_settings": {
+    "export_all_influences": false,
+    "export_anim_single_armature": true,
+    "export_animation_mode": "ACTIONS",
+    "export_animations": true,
+    "export_apply": true,
+    "export_cameras": false,
+    "export_def_bones": true,
+    "export_draco_mesh_compression_enable": false,
+    "export_extras": false,
+    "export_force_sampling": true,
+    "export_format": "GLB",
+    "export_frame_range": false,
+    "export_frame_step": 1,
+    "export_image_format": "AUTO",
+    "export_lights": false,
+    "export_materials": "EXPORT",
+    "export_morph": false,
+    "export_normals": true,
+    "export_optimize_animation_keep_anim_armature": false,
+    "export_optimize_animation_size": true,
+    "export_skins": true,
+    "export_tangents": true,
+    "export_texcoords": true,
+    "export_yup": true,
+    "use_selection": true
+  },
+  "generator_sources_sha256": "083ef562d6adb9e8754fdf570e587a78792cc3482849871ebc450f30d6078834",
+  "generator_version": "0.1.0",
+  "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+  "recipe": {
+    "path": "asset_source/creatures/herrerasaurus.json",
+    "sha256": "dd9d5f746b524a58c23238202c6c0335c093a8a5b57491bf8e2462d5434981b0"
+  },
+  "schema_version": 1,
+  "seed": 1975,
+  "template": "paleo_herrerasaurus_v1",
+  "third_party_inputs": []
+}

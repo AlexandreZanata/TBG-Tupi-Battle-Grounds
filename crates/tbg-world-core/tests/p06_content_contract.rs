@@ -98,9 +98,10 @@ fn c007_c014_catalog_loads_with_exact_digest_and_public_ordinals() {
     // on the quest-hosting residents, without changing any public ordinal (ADR-0067).
     // Revision 31 adds the Ancestral Arena region and its road, without changing any public
     // ordinal (ADR-0070).
+    // Revision 32 adds the thirty Creature Lab expansion species at ordinals 53..=82 (ADR-0071).
     assert_eq!(
         catalog.revision(),
-        tbg_world_core::content::ANCESTRAL_ARENA_REVISION
+        tbg_world_core::content::CREATURE_EXPANSION_REVISION
     );
     assert!(
         catalog
@@ -145,8 +146,21 @@ fn c007_c014_catalog_loads_with_exact_digest_and_public_ordinals() {
     // (ADR-0024/0025) Evolution forms and Outer Forest species, then
     // (ADR-0027) the rider on foot, then (ADR-0029) Explorer Outpost species,
     // then (ADR-0030) Casa da Montaria stable mounts so earlier ordinals never move;
-    // ADR-0069 Frontier Fauna Library forms append after the bandits from 53 once their models
-    // are published (adr0069_frontier_fauna_contract pins their ordinals and the hold).
+    // ADR-0071 Creature Lab expansion forms append after the bandits at 53..=82
+    // (adr0071_creature_expansion_contract pins their ordinals and the hold), then
+    // ADR-0069 Frontier Fauna Library forms once their models are published
+    // (adr0069_frontier_fauna_contract pins their ordinals and the hold).
+    let expansion = tbg_world_core::content::CREATURE_EXPANSION_ORDER
+        .into_iter()
+        .filter(|key| {
+            catalog
+                .content_ref(ContentId {
+                    kind: DefinitionKind::Creature,
+                    key,
+                })
+                .is_some()
+        })
+        .count();
     let frontier = [
         "protoceratops",
         "oviraptor",
@@ -166,7 +180,7 @@ fn c007_c014_catalog_loads_with_exact_digest_and_public_ordinals() {
             .is_some()
     })
     .count();
-    let public = 52 + u16::try_from(frontier).unwrap();
+    let public = 52 + u16::try_from(expansion + frontier).unwrap();
     assert_eq!(catalog.public_definition_count(), public);
     for (kind, key, ordinal) in [
         (DefinitionKind::Creature, "forest-creature", 1),

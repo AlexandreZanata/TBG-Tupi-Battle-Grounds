@@ -122,6 +122,48 @@
       ]
     },
     {
+      "id": "tf2-talenkauen-glade",
+      "icon": "meadow",
+      "pt_br": "Clareira dos Talenkauen",
+      "en_us": "Talenkauen Glade",
+      "x_cm": -4300,
+      "z_cm": 2650,
+      "radius_cm": 700,
+      "ink": [
+        214,
+        196,
+        128
+      ]
+    },
+    {
+      "id": "tf2-pack-run",
+      "icon": "den",
+      "pt_br": "Corredor da Matilha",
+      "en_us": "Pack Run",
+      "x_cm": 4700,
+      "z_cm": -4100,
+      "radius_cm": 650,
+      "ink": [
+        222,
+        104,
+        72
+      ]
+    },
+    {
+      "id": "tf2-bone-hollow",
+      "icon": "den",
+      "pt_br": "Grota dos Ossos",
+      "en_us": "Bone Hollow",
+      "x_cm": -4700,
+      "z_cm": -4100,
+      "radius_cm": 650,
+      "ink": [
+        222,
+        104,
+        72
+      ]
+    },
+    {
       "id": "tf2-roadside-browse",
       "icon": "meadow",
       "pt_br": "Pastagem da Trilha",
@@ -220,6 +262,36 @@
         "min_z_cm": -2480,
         "max_x_cm": -1220,
         "max_z_cm": -2120
+      }
+    },
+    {
+      "id": "tf2-talenkauen-pad",
+      "role": "herd_home",
+      "bounds": {
+        "min_x_cm": -4480,
+        "min_z_cm": 2470,
+        "max_x_cm": -4120,
+        "max_z_cm": 2830
+      }
+    },
+    {
+      "id": "tf2-pack-pad",
+      "role": "herd_home",
+      "bounds": {
+        "min_x_cm": 4520,
+        "min_z_cm": -4280,
+        "max_x_cm": 4880,
+        "max_z_cm": -3920
+      }
+    },
+    {
+      "id": "tf2-bone-pad",
+      "role": "herd_home",
+      "bounds": {
+        "min_x_cm": -4880,
+        "min_z_cm": -4280,
+        "max_x_cm": -4520,
+        "max_z_cm": -3920
       }
     },
     {
@@ -529,6 +601,114 @@
       "elite_every_spawns": 3
     },
     {
+      "id": "talenkauen",
+      "temperament": "defensive",
+      "step_cm": 8,
+      "run_step_cm": 18,
+      "footprint_half_extent_cm": 51,
+      "body_half_length_cm": 200,
+      "body_half_width_cm": 34,
+      "max_hp": 175,
+      "experience": 82,
+      "attack": {
+        "range_cm": 50,
+        "damage_hp": 14,
+        "cooldown_ticks": 30
+      },
+      "tuning": {
+        "leash_margin_cm": 400,
+        "flee_distance_cm": 700,
+        "threat_memory_ticks": 45,
+        "home_recovery_ticks": 60,
+        "herd": {
+          "flee_together": false,
+          "alert_together": true,
+          "defend_kin": true,
+          "assist_companions": false
+        },
+        "graze_ticks": 110,
+        "wander_ticks": 60,
+        "flee_ticks": 0,
+        "alarm_cm": 900,
+        "pursue_ticks": 80,
+        "aggro_cm": 0,
+        "corpse_ticks": 100
+      },
+      "companions": []
+    },
+    {
+      "id": "protocyon",
+      "temperament": "territorial",
+      "step_cm": 9,
+      "run_step_cm": 26,
+      "footprint_half_extent_cm": 20,
+      "body_half_length_cm": 67,
+      "body_half_width_cm": 13,
+      "max_hp": 120,
+      "experience": 76,
+      "attack": {
+        "range_cm": 42,
+        "damage_hp": 15,
+        "cooldown_ticks": 22
+      },
+      "tuning": {
+        "leash_margin_cm": 500,
+        "flee_distance_cm": 700,
+        "threat_memory_ticks": 50,
+        "home_recovery_ticks": 60,
+        "herd": {
+          "flee_together": false,
+          "alert_together": true,
+          "defend_kin": true,
+          "assist_companions": false
+        },
+        "graze_ticks": 45,
+        "wander_ticks": 45,
+        "flee_ticks": 0,
+        "alarm_cm": 800,
+        "pursue_ticks": 110,
+        "aggro_cm": 700,
+        "corpse_ticks": 80
+      },
+      "companions": []
+    },
+    {
+      "id": "borhyaena",
+      "temperament": "territorial",
+      "step_cm": 7,
+      "run_step_cm": 19,
+      "footprint_half_extent_cm": 24,
+      "body_half_length_cm": 83,
+      "body_half_width_cm": 16,
+      "max_hp": 170,
+      "experience": 90,
+      "attack": {
+        "range_cm": 45,
+        "damage_hp": 19,
+        "cooldown_ticks": 28
+      },
+      "tuning": {
+        "leash_margin_cm": 400,
+        "flee_distance_cm": 700,
+        "threat_memory_ticks": 50,
+        "home_recovery_ticks": 70,
+        "herd": {
+          "flee_together": false,
+          "alert_together": false,
+          "defend_kin": false,
+          "assist_companions": false
+        },
+        "graze_ticks": 110,
+        "wander_ticks": 45,
+        "flee_ticks": 0,
+        "alarm_cm": 0,
+        "pursue_ticks": 80,
+        "aggro_cm": 600,
+        "corpse_ticks": 100
+      },
+      "companions": []
+    },
+    {
       "id": "mussaurus",
       "temperament": "defensive",
       "step_cm": 5,
@@ -613,6 +793,51 @@
           "species": "bandit-raider",
           "count": 3,
           "respawn_ticks": 360
+        }
+      ]
+    },
+    {
+      "id": "tf2-talenkauen-glade",
+      "home_pad": "tf2-talenkauen-pad",
+      "habitat_half_extent_cm": 650,
+      "spread_cm": 420,
+      "spawn_interval_ticks": 55,
+      "exclusive": true,
+      "residents": [
+        {
+          "species": "talenkauen",
+          "count": 4,
+          "respawn_ticks": 360
+        }
+      ]
+    },
+    {
+      "id": "tf2-pack-run",
+      "home_pad": "tf2-pack-pad",
+      "habitat_half_extent_cm": 600,
+      "spread_cm": 380,
+      "spawn_interval_ticks": 55,
+      "exclusive": true,
+      "residents": [
+        {
+          "species": "protocyon",
+          "count": 3,
+          "respawn_ticks": 420
+        }
+      ]
+    },
+    {
+      "id": "tf2-bone-hollow",
+      "home_pad": "tf2-bone-pad",
+      "habitat_half_extent_cm": 600,
+      "spread_cm": 380,
+      "spawn_interval_ticks": 55,
+      "exclusive": true,
+      "residents": [
+        {
+          "species": "borhyaena",
+          "count": 2,
+          "respawn_ticks": 480
         }
       ]
     },

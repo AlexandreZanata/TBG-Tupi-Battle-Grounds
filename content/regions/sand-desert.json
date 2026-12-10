@@ -107,6 +107,34 @@
         96,
         72
       ]
+    },
+    {
+      "id": "sand-shell-flats",
+      "icon": "meadow",
+      "pt_br": "Planície das Carapaças",
+      "en_us": "Shell Flats",
+      "x_cm": -4850,
+      "z_cm": -2800,
+      "radius_cm": 700,
+      "ink": [
+        214,
+        196,
+        128
+      ]
+    },
+    {
+      "id": "sand-mace-hollow",
+      "icon": "meadow",
+      "pt_br": "Baixada da Clava",
+      "en_us": "Mace Hollow",
+      "x_cm": -4950,
+      "z_cm": 4350,
+      "radius_cm": 700,
+      "ink": [
+        214,
+        196,
+        128
+      ]
     }
   ],
   "default_spawn_pad": "desert-arrival",
@@ -183,6 +211,26 @@
         "min_z_cm": -2480,
         "max_x_cm": -1220,
         "max_z_cm": -2120
+      }
+    },
+    {
+      "id": "sd-shell-pad",
+      "role": "herd_home",
+      "bounds": {
+        "min_x_cm": -5030,
+        "min_z_cm": -2980,
+        "max_x_cm": -4670,
+        "max_z_cm": -2620
+      }
+    },
+    {
+      "id": "sd-mace-pad",
+      "role": "herd_home",
+      "bounds": {
+        "min_x_cm": -5130,
+        "min_z_cm": 4170,
+        "max_x_cm": -4770,
+        "max_z_cm": 4530
       }
     }
   ],
@@ -528,6 +576,73 @@
         }
       },
       "elite_every_spawns": 3
+    },
+    {
+      "id": "glyptodon",
+      "temperament": "passive",
+      "step_cm": 4,
+      "run_step_cm": 8,
+      "footprint_half_extent_cm": 112,
+      "body_half_length_cm": 170,
+      "body_half_width_cm": 75,
+      "max_hp": 950,
+      "experience": 300,
+      "tuning": {
+        "leash_margin_cm": 0,
+        "flee_distance_cm": 500,
+        "threat_memory_ticks": 45,
+        "home_recovery_ticks": 60,
+        "herd": {
+          "flee_together": true,
+          "alert_together": true,
+          "defend_kin": false,
+          "assist_companions": false
+        },
+        "graze_ticks": 130,
+        "wander_ticks": 60,
+        "flee_ticks": 70,
+        "alarm_cm": 700,
+        "pursue_ticks": 0,
+        "aggro_cm": 0,
+        "corpse_ticks": 100
+      },
+      "companions": []
+    },
+    {
+      "id": "doedicurus",
+      "temperament": "defensive",
+      "step_cm": 4,
+      "run_step_cm": 8,
+      "footprint_half_extent_cm": 114,
+      "body_half_length_cm": 176,
+      "body_half_width_cm": 76,
+      "max_hp": 1050,
+      "experience": 345,
+      "attack": {
+        "range_cm": 110,
+        "damage_hp": 48,
+        "cooldown_ticks": 50
+      },
+      "tuning": {
+        "leash_margin_cm": 400,
+        "flee_distance_cm": 700,
+        "threat_memory_ticks": 45,
+        "home_recovery_ticks": 60,
+        "herd": {
+          "flee_together": false,
+          "alert_together": true,
+          "defend_kin": true,
+          "assist_companions": false
+        },
+        "graze_ticks": 110,
+        "wander_ticks": 60,
+        "flee_ticks": 0,
+        "alarm_cm": 900,
+        "pursue_ticks": 60,
+        "aggro_cm": 0,
+        "corpse_ticks": 100
+      },
+      "companions": []
     }
   ],
   "territories": [
@@ -583,6 +698,36 @@
           "species": "bandit-pillager",
           "count": 3,
           "respawn_ticks": 360
+        }
+      ]
+    },
+    {
+      "id": "sand-shell-flats",
+      "home_pad": "sd-shell-pad",
+      "habitat_half_extent_cm": 650,
+      "spread_cm": 420,
+      "spawn_interval_ticks": 55,
+      "exclusive": true,
+      "residents": [
+        {
+          "species": "glyptodon",
+          "count": 3,
+          "respawn_ticks": 480
+        }
+      ]
+    },
+    {
+      "id": "sand-mace-hollow",
+      "home_pad": "sd-mace-pad",
+      "habitat_half_extent_cm": 650,
+      "spread_cm": 420,
+      "spawn_interval_ticks": 55,
+      "exclusive": true,
+      "residents": [
+        {
+          "species": "doedicurus",
+          "count": 2,
+          "respawn_ticks": 560
         }
       ]
     }

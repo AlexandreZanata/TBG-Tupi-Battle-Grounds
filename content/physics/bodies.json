@@ -1046,6 +1046,606 @@
           "to_cm": 285
         }
       ]
+    },
+    {
+      "key": "protypotherium",
+      "mass_kg": 8,
+      "mobility_permille": 1000,
+      "resistance_permille": 120,
+      "friction_permille": 220,
+      "max_push_cm_per_tick": 8,
+      "body": [
+        {
+          "radius_cm": 8,
+          "from_cm": -2,
+          "to_cm": 22
+        },
+        {
+          "radius_cm": 5,
+          "from_cm": 22,
+          "to_cm": 46
+        }
+      ]
+    },
+    {
+      "key": "ubirajara",
+      "mass_kg": 4,
+      "mobility_permille": 1000,
+      "resistance_permille": 120,
+      "friction_permille": 220,
+      "max_push_cm_per_tick": 8,
+      "body": [
+        {
+          "radius_cm": 7,
+          "from_cm": -3,
+          "to_cm": 13
+        },
+        {
+          "radius_cm": 5,
+          "from_cm": 13,
+          "to_cm": 36
+        }
+      ]
+    },
+    {
+      "key": "chilesaurus",
+      "mass_kg": 90,
+      "mobility_permille": 1000,
+      "resistance_permille": 220,
+      "friction_permille": 280,
+      "max_push_cm_per_tick": 6,
+      "body": [
+        {
+          "radius_cm": 31,
+          "from_cm": 1,
+          "to_cm": 49
+        },
+        {
+          "radius_cm": 19,
+          "from_cm": 49,
+          "to_cm": 91
+        }
+      ]
+    },
+    {
+      "key": "noasaurus",
+      "mass_kg": 18,
+      "mobility_permille": 1000,
+      "resistance_permille": 120,
+      "friction_permille": 220,
+      "max_push_cm_per_tick": 8,
+      "body": [
+        {
+          "radius_cm": 14,
+          "from_cm": -6,
+          "to_cm": 26
+        },
+        {
+          "radius_cm": 8,
+          "from_cm": 26,
+          "to_cm": 72
+        }
+      ]
+    },
+    {
+      "key": "talenkauen",
+      "mass_kg": 300,
+      "mobility_permille": 900,
+      "resistance_permille": 450,
+      "friction_permille": 300,
+      "max_push_cm_per_tick": 5,
+      "body": [
+        {
+          "radius_cm": 34,
+          "from_cm": 4,
+          "to_cm": 16
+        },
+        {
+          "radius_cm": 19,
+          "from_cm": 16,
+          "to_cm": 91
+        }
+      ]
+    },
+    {
+      "key": "protocyon",
+      "mass_kg": 30,
+      "mobility_permille": 1000,
+      "resistance_permille": 120,
+      "friction_permille": 220,
+      "max_push_cm_per_tick": 8,
+      "body": [
+        {
+          "radius_cm": 13,
+          "from_cm": 3,
+          "to_cm": 57
+        },
+        {
+          "radius_cm": 8,
+          "from_cm": 57,
+          "to_cm": 102
+        }
+      ]
+    },
+    {
+      "key": "borhyaena",
+      "mass_kg": 30,
+      "mobility_permille": 1000,
+      "resistance_permille": 120,
+      "friction_permille": 220,
+      "max_push_cm_per_tick": 8,
+      "body": [
+        {
+          "radius_cm": 16,
+          "from_cm": 6,
+          "to_cm": 54
+        },
+        {
+          "radius_cm": 10,
+          "from_cm": 54,
+          "to_cm": 110
+        }
+      ]
+    },
+    {
+      "key": "hippidion",
+      "mass_kg": 350,
+      "mobility_permille": 900,
+      "resistance_permille": 450,
+      "friction_permille": 300,
+      "max_push_cm_per_tick": 5,
+      "body": [
+        {
+          "radius_cm": 34,
+          "from_cm": 4,
+          "to_cm": 96
+        },
+        {
+          "radius_cm": 14,
+          "from_cm": 96,
+          "to_cm": 196
+        }
+      ]
+    },
+    {
+      "key": "macrauchenia",
+      "mass_kg": 1000,
+      "mobility_permille": 900,
+      "resistance_permille": 450,
+      "friction_permille": 300,
+      "max_push_cm_per_tick": 5,
+      "body": [
+        {
+          "radius_cm": 40,
+          "from_cm": 10,
+          "to_cm": 110
+        },
+        {
+          "radius_cm": 12,
+          "from_cm": 110,
+          "to_cm": 228
+        }
+      ]
+    },
+    {
+      "key": "unenlagia",
+      "mass_kg": 45,
+      "mobility_permille": 1000,
+      "resistance_permille": 120,
+      "friction_permille": 220,
+      "max_push_cm_per_tick": 8,
+      "body": [
+        {
+          "radius_cm": 20,
+          "from_cm": 0,
+          "to_cm": 30
+        },
+        {
+          "radius_cm": 5,
+          "from_cm": 30,
+          "to_cm": 95
+        }
+      ]
+    },
+    {
+      "key": "thylacosmilus",
+      "mass_kg": 100,
+      "mobility_permille": 1000,
+      "resistance_permille": 220,
+      "friction_permille": 280,
+      "max_push_cm_per_tick": 6,
+      "body": [
+        {
+          "radius_cm": 18,
+          "from_cm": 55,
+          "to_cm": 55
+        },
+        {
+          "radius_cm": 9,
+          "from_cm": 55,
+          "to_cm": 101
+        }
+      ]
+    },
+    {
+      "key": "dinodontosaurus",
+      "mass_kg": 250,
+      "mobility_permille": 900,
+      "resistance_permille": 450,
+      "friction_permille": 300,
+      "max_push_cm_per_tick": 5,
+      "body": [
+        {
+          "radius_cm": 31,
+          "from_cm": 11,
+          "to_cm": 59
+        },
+        {
+          "radius_cm": 15,
+          "from_cm": 59,
+          "to_cm": 135
+        }
+      ]
+    },
+    {
+      "key": "herrerasaurus",
+      "mass_kg": 250,
+      "mobility_permille": 900,
+      "resistance_permille": 450,
+      "friction_permille": 300,
+      "max_push_cm_per_tick": 5,
+      "body": [
+        {
+          "radius_cm": 35,
+          "from_cm": -5,
+          "to_cm": 5
+        },
+        {
+          "radius_cm": 21,
+          "from_cm": 5,
+          "to_cm": 169
+        }
+      ]
+    },
+    {
+      "key": "pampaphoneus",
+      "mass_kg": 400,
+      "mobility_permille": 900,
+      "resistance_permille": 450,
+      "friction_permille": 300,
+      "max_push_cm_per_tick": 5,
+      "body": [
+        {
+          "radius_cm": 32,
+          "from_cm": 12,
+          "to_cm": 78
+        },
+        {
+          "radius_cm": 15,
+          "from_cm": 78,
+          "to_cm": 175
+        }
+      ]
+    },
+    {
+      "key": "prestosuchus",
+      "mass_kg": 700,
+      "mobility_permille": 900,
+      "resistance_permille": 450,
+      "friction_permille": 300,
+      "max_push_cm_per_tick": 5,
+      "body": [
+        {
+          "radius_cm": 39,
+          "from_cm": 9,
+          "to_cm": 161
+        },
+        {
+          "radius_cm": 19,
+          "from_cm": 161,
+          "to_cm": 321
+        }
+      ]
+    },
+    {
+      "key": "saltasaurus",
+      "mass_kg": 2500,
+      "mobility_permille": 800,
+      "resistance_permille": 550,
+      "friction_permille": 320,
+      "max_push_cm_per_tick": 4,
+      "body": [
+        {
+          "radius_cm": 81,
+          "from_cm": 31,
+          "to_cm": 149
+        },
+        {
+          "radius_cm": 24,
+          "from_cm": 149,
+          "to_cm": 286
+        }
+      ]
+    },
+    {
+      "key": "skorpiovenator",
+      "mass_kg": 1000,
+      "mobility_permille": 900,
+      "resistance_permille": 450,
+      "friction_permille": 300,
+      "max_push_cm_per_tick": 5,
+      "body": [
+        {
+          "radius_cm": 61,
+          "from_cm": 1,
+          "to_cm": 99
+        },
+        {
+          "radius_cm": 25,
+          "from_cm": 99,
+          "to_cm": 235
+        }
+      ]
+    },
+    {
+      "key": "glyptodon",
+      "mass_kg": 2000,
+      "mobility_permille": 800,
+      "resistance_permille": 550,
+      "friction_permille": 320,
+      "max_push_cm_per_tick": 4,
+      "body": [
+        {
+          "radius_cm": 75,
+          "from_cm": 45,
+          "to_cm": 65
+        },
+        {
+          "radius_cm": 38,
+          "from_cm": 65,
+          "to_cm": 132
+        }
+      ]
+    },
+    {
+      "key": "doedicurus",
+      "mass_kg": 1400,
+      "mobility_permille": 900,
+      "resistance_permille": 450,
+      "friction_permille": 300,
+      "max_push_cm_per_tick": 5,
+      "body": [
+        {
+          "radius_cm": 76,
+          "from_cm": 46,
+          "to_cm": 64
+        },
+        {
+          "radius_cm": 43,
+          "from_cm": 64,
+          "to_cm": 127
+        }
+      ]
+    },
+    {
+      "key": "tupandactylus",
+      "mass_kg": 20,
+      "mobility_permille": 1000,
+      "resistance_permille": 120,
+      "friction_permille": 220,
+      "max_push_cm_per_tick": 8,
+      "body": [
+        {
+          "radius_cm": 14,
+          "from_cm": -6,
+          "to_cm": 26
+        },
+        {
+          "radius_cm": 7,
+          "from_cm": 26,
+          "to_cm": 93
+        }
+      ]
+    },
+    {
+      "key": "stupendemys",
+      "mass_kg": 1100,
+      "mobility_permille": 900,
+      "resistance_permille": 450,
+      "friction_permille": 300,
+      "max_push_cm_per_tick": 5,
+      "body": [
+        {
+          "radius_cm": 91,
+          "from_cm": 71,
+          "to_cm": 149
+        },
+        {
+          "radius_cm": 19,
+          "from_cm": 149,
+          "to_cm": 241
+        }
+      ]
+    },
+    {
+      "key": "prionosuchus",
+      "mass_kg": 500,
+      "mobility_permille": 900,
+      "resistance_permille": 450,
+      "friction_permille": 300,
+      "max_push_cm_per_tick": 5,
+      "body": [
+        {
+          "radius_cm": 36,
+          "from_cm": 26,
+          "to_cm": 134
+        },
+        {
+          "radius_cm": 20,
+          "from_cm": 134,
+          "to_cm": 280
+        }
+      ]
+    },
+    {
+      "key": "purussaurus",
+      "mass_kg": 5000,
+      "mobility_permille": 600,
+      "resistance_permille": 650,
+      "friction_permille": 380,
+      "max_push_cm_per_tick": 3,
+      "body": [
+        {
+          "radius_cm": 81,
+          "from_cm": 41,
+          "to_cm": 219
+        },
+        {
+          "radius_cm": 48,
+          "from_cm": 219,
+          "to_cm": 412
+        }
+      ]
+    },
+    {
+      "key": "brachytrachelopan",
+      "mass_kg": 5000,
+      "mobility_permille": 600,
+      "resistance_permille": 650,
+      "friction_permille": 380,
+      "max_push_cm_per_tick": 3,
+      "body": [
+        {
+          "radius_cm": 74,
+          "from_cm": 24,
+          "to_cm": 186
+        },
+        {
+          "radius_cm": 25,
+          "from_cm": 186,
+          "to_cm": 375
+        }
+      ]
+    },
+    {
+      "key": "amargasaurus",
+      "mass_kg": 3000,
+      "mobility_permille": 800,
+      "resistance_permille": 550,
+      "friction_permille": 320,
+      "max_push_cm_per_tick": 4,
+      "body": [
+        {
+          "radius_cm": 69,
+          "from_cm": 19,
+          "to_cm": 161
+        },
+        {
+          "radius_cm": 22,
+          "from_cm": 161,
+          "to_cm": 438
+        }
+      ]
+    },
+    {
+      "key": "maip",
+      "mass_kg": 5000,
+      "mobility_permille": 600,
+      "resistance_permille": 650,
+      "friction_permille": 380,
+      "max_push_cm_per_tick": 3,
+      "body": [
+        {
+          "radius_cm": 78,
+          "from_cm": -5,
+          "to_cm": -5
+        },
+        {
+          "radius_cm": 55,
+          "from_cm": -5,
+          "to_cm": 215
+        }
+      ]
+    },
+    {
+      "key": "arctotherium",
+      "mass_kg": 1600,
+      "mobility_permille": 800,
+      "resistance_permille": 550,
+      "friction_permille": 320,
+      "max_push_cm_per_tick": 4,
+      "body": [
+        {
+          "radius_cm": 49,
+          "from_cm": 19,
+          "to_cm": 131
+        },
+        {
+          "radius_cm": 25,
+          "from_cm": 131,
+          "to_cm": 225
+        }
+      ]
+    },
+    {
+      "key": "notiomastodon",
+      "mass_kg": 4400,
+      "mobility_permille": 800,
+      "resistance_permille": 550,
+      "friction_permille": 320,
+      "max_push_cm_per_tick": 4,
+      "body": [
+        {
+          "radius_cm": 79,
+          "from_cm": 19,
+          "to_cm": 161
+        },
+        {
+          "radius_cm": 42,
+          "from_cm": 161,
+          "to_cm": 398
+        }
+      ]
+    },
+    {
+      "key": "smilodon-populator",
+      "mass_kg": 300,
+      "mobility_permille": 900,
+      "resistance_permille": 450,
+      "friction_permille": 300,
+      "max_push_cm_per_tick": 5,
+      "body": [
+        {
+          "radius_cm": 36,
+          "from_cm": 95,
+          "to_cm": 95
+        },
+        {
+          "radius_cm": 15,
+          "from_cm": 95,
+          "to_cm": 165
+        }
+      ]
+    },
+    {
+      "key": "giganotosaurus",
+      "mass_kg": 7000,
+      "mobility_permille": 600,
+      "resistance_permille": 650,
+      "friction_permille": 380,
+      "max_push_cm_per_tick": 3,
+      "body": [
+        {
+          "radius_cm": 110,
+          "from_cm": 0,
+          "to_cm": 140
+        },
+        {
+          "radius_cm": 53,
+          "from_cm": 140,
+          "to_cm": 467
+        }
+      ]
     }
   ]
 }

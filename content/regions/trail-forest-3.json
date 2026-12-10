@@ -115,6 +115,62 @@
       ]
     },
     {
+      "id": "tf3-horse-plain",
+      "icon": "meadow",
+      "pt_br": "Várzea dos Cavalos",
+      "en_us": "Horse Plain",
+      "x_cm": -4300,
+      "z_cm": -2600,
+      "radius_cm": 750,
+      "ink": [
+        214,
+        196,
+        128
+      ]
+    },
+    {
+      "id": "tf3-longneck-browse",
+      "icon": "meadow",
+      "pt_br": "Pasto dos Pescoçudos",
+      "en_us": "Longneck Browse",
+      "x_cm": 3750,
+      "z_cm": -2550,
+      "radius_cm": 750,
+      "ink": [
+        214,
+        196,
+        128
+      ]
+    },
+    {
+      "id": "tf3-halfbird-rise",
+      "icon": "den",
+      "pt_br": "Alto dos Meio-Pássaros",
+      "en_us": "Half-Bird Rise",
+      "x_cm": 1450,
+      "z_cm": -4500,
+      "radius_cm": 650,
+      "ink": [
+        222,
+        104,
+        72
+      ]
+    },
+    {
+      "id": "tf3-sabre-thicket",
+      "icon": "den",
+      "pt_br": "Moita dos Sabres",
+      "en_us": "Sabre Thicket",
+      "x_cm": 5100,
+      "z_cm": 4500,
+      "radius_cm": 650,
+      "ink": [
+        222,
+        104,
+        72
+      ]
+    },
+    {
       "id": "tf3-roadside-scrub",
       "icon": "meadow",
       "pt_br": "Cerrado da Trilha",
@@ -203,6 +259,46 @@
         "min_z_cm": 1920,
         "max_x_cm": 1980,
         "max_z_cm": 2280
+      }
+    },
+    {
+      "id": "tf3-horse-pad",
+      "role": "herd_home",
+      "bounds": {
+        "min_x_cm": -4480,
+        "min_z_cm": -2780,
+        "max_x_cm": -4120,
+        "max_z_cm": -2420
+      }
+    },
+    {
+      "id": "tf3-longneck-pad",
+      "role": "herd_home",
+      "bounds": {
+        "min_x_cm": 3570,
+        "min_z_cm": -2730,
+        "max_x_cm": 3930,
+        "max_z_cm": -2370
+      }
+    },
+    {
+      "id": "tf3-halfbird-pad",
+      "role": "herd_home",
+      "bounds": {
+        "min_x_cm": 1270,
+        "min_z_cm": -4680,
+        "max_x_cm": 1630,
+        "max_z_cm": -4320
+      }
+    },
+    {
+      "id": "tf3-sabre-pad",
+      "role": "herd_home",
+      "bounds": {
+        "min_x_cm": 4920,
+        "min_z_cm": 4320,
+        "max_x_cm": 5280,
+        "max_z_cm": 4680
       }
     },
     {
@@ -409,6 +505,140 @@
       },
       "elite_every_spawns": 3,
       "companions": []
+    },
+    {
+      "id": "hippidion",
+      "temperament": "passive",
+      "step_cm": 9,
+      "run_step_cm": 26,
+      "footprint_half_extent_cm": 51,
+      "body_half_length_cm": 121,
+      "body_half_width_cm": 34,
+      "max_hp": 160,
+      "experience": 72,
+      "tuning": {
+        "leash_margin_cm": 0,
+        "flee_distance_cm": 1000,
+        "threat_memory_ticks": 45,
+        "home_recovery_ticks": 60,
+        "herd": {
+          "flee_together": true,
+          "alert_together": true,
+          "defend_kin": false,
+          "assist_companions": false
+        },
+        "graze_ticks": 80,
+        "wander_ticks": 45,
+        "flee_ticks": 90,
+        "alarm_cm": 900,
+        "pursue_ticks": 0,
+        "aggro_cm": 0,
+        "corpse_ticks": 70
+      },
+      "companions": []
+    },
+    {
+      "id": "macrauchenia",
+      "temperament": "passive",
+      "step_cm": 9,
+      "run_step_cm": 20,
+      "footprint_half_extent_cm": 60,
+      "body_half_length_cm": 137,
+      "body_half_width_cm": 40,
+      "max_hp": 300,
+      "experience": 125,
+      "tuning": {
+        "leash_margin_cm": 0,
+        "flee_distance_cm": 800,
+        "threat_memory_ticks": 45,
+        "home_recovery_ticks": 60,
+        "herd": {
+          "flee_together": true,
+          "alert_together": true,
+          "defend_kin": false,
+          "assist_companions": false
+        },
+        "graze_ticks": 80,
+        "wander_ticks": 45,
+        "flee_ticks": 90,
+        "alarm_cm": 900,
+        "pursue_ticks": 0,
+        "aggro_cm": 0,
+        "corpse_ticks": 70
+      },
+      "companions": []
+    },
+    {
+      "id": "unenlagia",
+      "temperament": "territorial",
+      "step_cm": 8,
+      "run_step_cm": 21,
+      "footprint_half_extent_cm": 30,
+      "body_half_length_cm": 126,
+      "body_half_width_cm": 20,
+      "max_hp": 230,
+      "experience": 112,
+      "attack": {
+        "range_cm": 45,
+        "damage_hp": 21,
+        "cooldown_ticks": 22
+      },
+      "tuning": {
+        "leash_margin_cm": 500,
+        "flee_distance_cm": 700,
+        "threat_memory_ticks": 50,
+        "home_recovery_ticks": 60,
+        "herd": {
+          "flee_together": false,
+          "alert_together": true,
+          "defend_kin": true,
+          "assist_companions": false
+        },
+        "graze_ticks": 45,
+        "wander_ticks": 45,
+        "flee_ticks": 0,
+        "alarm_cm": 800,
+        "pursue_ticks": 70,
+        "aggro_cm": 650,
+        "corpse_ticks": 80
+      },
+      "companions": []
+    },
+    {
+      "id": "thylacosmilus",
+      "temperament": "territorial",
+      "step_cm": 8,
+      "run_step_cm": 22,
+      "footprint_half_extent_cm": 27,
+      "body_half_length_cm": 78,
+      "body_half_width_cm": 18,
+      "max_hp": 255,
+      "experience": 128,
+      "attack": {
+        "range_cm": 45,
+        "damage_hp": 27,
+        "cooldown_ticks": 26
+      },
+      "tuning": {
+        "leash_margin_cm": 400,
+        "flee_distance_cm": 700,
+        "threat_memory_ticks": 50,
+        "home_recovery_ticks": 70,
+        "herd": {
+          "flee_together": false,
+          "alert_together": false,
+          "defend_kin": false,
+          "assist_companions": false
+        },
+        "graze_ticks": 110,
+        "wander_ticks": 45,
+        "flee_ticks": 0,
+        "alarm_cm": 0,
+        "pursue_ticks": 80,
+        "aggro_cm": 650,
+        "corpse_ticks": 100
+      },
+      "companions": []
     }
   ],
   "territories": [
@@ -444,6 +674,66 @@
           "species": "terror-bird",
           "count": 3,
           "respawn_ticks": 360
+        }
+      ]
+    },
+    {
+      "id": "tf3-horse-plain",
+      "home_pad": "tf3-horse-pad",
+      "habitat_half_extent_cm": 700,
+      "spread_cm": 450,
+      "spawn_interval_ticks": 55,
+      "exclusive": true,
+      "residents": [
+        {
+          "species": "hippidion",
+          "count": 5,
+          "respawn_ticks": 340
+        }
+      ]
+    },
+    {
+      "id": "tf3-longneck-browse",
+      "home_pad": "tf3-longneck-pad",
+      "habitat_half_extent_cm": 700,
+      "spread_cm": 450,
+      "spawn_interval_ticks": 55,
+      "exclusive": true,
+      "residents": [
+        {
+          "species": "macrauchenia",
+          "count": 3,
+          "respawn_ticks": 380
+        }
+      ]
+    },
+    {
+      "id": "tf3-halfbird-rise",
+      "home_pad": "tf3-halfbird-pad",
+      "habitat_half_extent_cm": 600,
+      "spread_cm": 380,
+      "spawn_interval_ticks": 55,
+      "exclusive": true,
+      "residents": [
+        {
+          "species": "unenlagia",
+          "count": 3,
+          "respawn_ticks": 440
+        }
+      ]
+    },
+    {
+      "id": "tf3-sabre-thicket",
+      "home_pad": "tf3-sabre-pad",
+      "habitat_half_extent_cm": 600,
+      "spread_cm": 380,
+      "spawn_interval_ticks": 55,
+      "exclusive": true,
+      "residents": [
+        {
+          "species": "thylacosmilus",
+          "count": 2,
+          "respawn_ticks": 520
         }
       ]
     },

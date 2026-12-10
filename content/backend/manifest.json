@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 17,
+  "revision": 18,
   "files": [
     {
       "path": "items/items.json",
@@ -14,13 +14,13 @@
     },
     {
       "path": "creatures/creatures.json",
-      "bytes": 12293,
-      "sha256": "6d6b72b82851c1eaa5918cfd165b5e42d36b7277b13b96b43f093fdc7a1dd217"
+      "bytes": 24356,
+      "sha256": "756daf71996d9509f9421e461a91cfa2c22fe1048f320b8a00a926e30cae1ca0"
     },
     {
       "path": "loot_tables/loot_tables.json",
-      "bytes": 13487,
-      "sha256": "1b78243c3f49c0fe70fb04afcd4dbbd5d4ac176035903b765095f097a8bc2316"
+      "bytes": 30293,
+      "sha256": "d8e584dfc21ab8d7cca3bc5d9505f7b3092ef4ec9beceed1db0a6549115ff492"
     },
     {
       "path": "shops/frontier_trader.json",

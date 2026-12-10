@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "id": "thylacosmilus",
+  "template": "paleo_thylacosmilus_v1",
+  "seed": 3208,
+  "anatomy": {},
+  "appearance": {
+    "pattern_strength": 0.7
+  },
+  "placeholder": false,
+  "definitions": [
+    {
+      "kind": "creature",
+      "id": "thylacosmilus"
+    }
+  ]
+}

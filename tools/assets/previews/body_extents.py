@@ -65,6 +65,16 @@ TARGETS = (
     ("triceratops-adult", "creatures/triceratops_adult/lod0.glb", 1.0),
     ("triceratops-alpha", "creatures/triceratops_alpha/lod0.glb", 1.0),
 )
+# Creature Lab expansion (ADR-0071): one export per species at in-game size.
+CREATURE_EXPANSION = (
+    "amargasaurus", "arctotherium", "borhyaena", "brachytrachelopan", "chilesaurus",
+    "dinodontosaurus", "doedicurus", "giganotosaurus", "glyptodon", "herrerasaurus", "hippidion",
+    "macrauchenia", "maip", "noasaurus", "notiomastodon", "pampaphoneus", "prestosuchus",
+    "prionosuchus", "protocyon", "protypotherium", "purussaurus", "saltasaurus", "skorpiovenator",
+    "smilodon_populator", "stupendemys", "talenkauen", "thylacosmilus", "tupandactylus",
+    "ubirajara", "unenlagia",
+)
+TARGETS += tuple((key, f"creatures/{key}/lod0.glb", 1.0) for key in CREATURE_EXPANSION)
 
 SLICE_CM = 10
 

@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "id": "chilesaurus",
+  "template": "paleo_chilesaurus_v1",
+  "seed": 2112,
+  "anatomy": {},
+  "appearance": {
+    "pattern_strength": 0.7
+  },
+  "placeholder": false,
+  "definitions": [
+    {
+      "kind": "creature",
+      "id": "chilesaurus"
+    }
+  ]
+}

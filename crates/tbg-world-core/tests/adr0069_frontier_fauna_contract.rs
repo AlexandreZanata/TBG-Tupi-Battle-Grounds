@@ -1,7 +1,8 @@
 //! ADR-0069 Frontier Fauna Library contract tests (`C007`, `C014`, `C015`):
 //! - A species ships only once every form has a published model in `assets/registry.json`;
 //!   until then it is held: no definition, species row, territory, genetics or body anywhere.
-//! - Released forms append after the bandits from ordinal 53 in their fixed order.
+//! - Released forms append after the bandits and the ADR-0071 Creature Lab expansion forms
+//!   (53 while none of those has shipped) in their fixed order.
 //! - Each species lives in its planned biome with its planned temperament, steps and alpha cadence.
 //! - Roadside herds graze 18-30 m beside the worn-trail routes; predators keep 35 m or more away
 //!   with an aggro radius of at most 11 m. Routes are planned the way the client wears its trails.
@@ -10,7 +11,9 @@ use std::collections::BTreeSet;
 
 use tbg_world_core::{
     Position,
-    content::{Catalog, ContentId, DefinitionKind, RegionDefinition, Temperament},
+    content::{
+        CREATURE_EXPANSION_ORDER, Catalog, ContentId, DefinitionKind, RegionDefinition, Temperament,
+    },
     navigation::NavGrid,
 };
 
@@ -181,12 +184,24 @@ fn route_distance_cm(p: Position, routes: &[Vec<Position>]) -> f64 {
 }
 
 #[test]
-fn adr0069_c007_released_forms_append_after_the_bandits_and_held_forms_ship_nowhere() {
+fn adr0069_c007_released_forms_append_after_the_expansion_and_held_forms_ship_nowhere() {
     let catalog = Catalog::shipped().expect("shipped catalog");
     let genetics = catalog.genetics().expect("genetics");
     let physics = catalog.physics().expect("physics");
     let released = released();
-    let mut ordinal = 53;
+    // ADR-0071 took the ordinals after the bandits before any of these forms had shipped.
+    let expansion = CREATURE_EXPANSION_ORDER
+        .iter()
+        .filter(|key| {
+            catalog
+                .content_ref(ContentId {
+                    kind: DefinitionKind::Creature,
+                    key,
+                })
+                .is_some()
+        })
+        .count();
+    let mut ordinal = 53 + u16::try_from(expansion).unwrap();
     for (unit, forms) in UNITS {
         for (key, _) in forms {
             let id = ContentId {

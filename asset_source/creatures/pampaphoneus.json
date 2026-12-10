@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "id": "pampaphoneus",
+  "template": "paleo_pampaphoneus_v1",
+  "seed": 5674,
+  "anatomy": {},
+  "appearance": {
+    "pattern_strength": 0.7
+  },
+  "placeholder": false,
+  "definitions": [
+    {
+      "kind": "creature",
+      "id": "pampaphoneus"
+    }
+  ]
+}

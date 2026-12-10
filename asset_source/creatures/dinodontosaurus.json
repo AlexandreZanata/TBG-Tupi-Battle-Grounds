@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "id": "dinodontosaurus",
+  "template": "paleo_dinodontosaurus_v1",
+  "seed": 5400,
+  "anatomy": {},
+  "appearance": {
+    "pattern_strength": 0.7
+  },
+  "placeholder": false,
+  "definitions": [
+    {
+      "kind": "creature",
+      "id": "dinodontosaurus"
+    }
+  ]
+}

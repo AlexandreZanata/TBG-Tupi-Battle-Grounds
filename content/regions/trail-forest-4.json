@@ -129,6 +129,62 @@
       ]
     },
     {
+      "id": "tf4-tusk-wallow",
+      "icon": "wallow",
+      "pt_br": "Lamaçal das Presas",
+      "en_us": "Tusk Wallow",
+      "x_cm": 4800,
+      "z_cm": 2900,
+      "radius_cm": 700,
+      "ink": [
+        214,
+        196,
+        128
+      ]
+    },
+    {
+      "id": "tf4-dawn-hunters",
+      "icon": "den",
+      "pt_br": "Caçadores da Aurora",
+      "en_us": "Dawn Hunters",
+      "x_cm": 4700,
+      "z_cm": -4200,
+      "radius_cm": 650,
+      "ink": [
+        222,
+        104,
+        72
+      ]
+    },
+    {
+      "id": "tf4-pampa-lair",
+      "icon": "den",
+      "pt_br": "Covil do Pampa",
+      "en_us": "Pampa Lair",
+      "x_cm": -450,
+      "z_cm": -4500,
+      "radius_cm": 650,
+      "ink": [
+        222,
+        104,
+        72
+      ]
+    },
+    {
+      "id": "tf4-ruler-ridge",
+      "icon": "den",
+      "pt_br": "Crista do Soberano",
+      "en_us": "Ruler's Ridge",
+      "x_cm": -4800,
+      "z_cm": 4400,
+      "radius_cm": 700,
+      "ink": [
+        222,
+        104,
+        72
+      ]
+    },
+    {
       "id": "tf4-roadside-ferns",
       "icon": "meadow",
       "pt_br": "Samambaial da Trilha",
@@ -227,6 +283,46 @@
         "min_z_cm": 2020,
         "max_x_cm": 1980,
         "max_z_cm": 2380
+      }
+    },
+    {
+      "id": "tf4-tusk-pad",
+      "role": "herd_home",
+      "bounds": {
+        "min_x_cm": 4620,
+        "min_z_cm": 2720,
+        "max_x_cm": 4980,
+        "max_z_cm": 3080
+      }
+    },
+    {
+      "id": "tf4-dawn-pad",
+      "role": "herd_home",
+      "bounds": {
+        "min_x_cm": 4520,
+        "min_z_cm": -4380,
+        "max_x_cm": 4880,
+        "max_z_cm": -4020
+      }
+    },
+    {
+      "id": "tf4-pampa-pad",
+      "role": "herd_home",
+      "bounds": {
+        "min_x_cm": -630,
+        "min_z_cm": -4680,
+        "max_x_cm": -270,
+        "max_z_cm": -4320
+      }
+    },
+    {
+      "id": "tf4-ruler-pad",
+      "role": "herd_home",
+      "bounds": {
+        "min_x_cm": -4980,
+        "min_z_cm": 4220,
+        "max_x_cm": -4620,
+        "max_z_cm": 4580
       }
     },
     {
@@ -585,6 +681,150 @@
         }
       },
       "elite_every_spawns": 3
+    },
+    {
+      "id": "dinodontosaurus",
+      "temperament": "defensive",
+      "step_cm": 5,
+      "run_step_cm": 11,
+      "footprint_half_extent_cm": 46,
+      "body_half_length_cm": 92,
+      "body_half_width_cm": 31,
+      "max_hp": 430,
+      "experience": 165,
+      "attack": {
+        "range_cm": 55,
+        "damage_hp": 23,
+        "cooldown_ticks": 36
+      },
+      "tuning": {
+        "leash_margin_cm": 400,
+        "flee_distance_cm": 700,
+        "threat_memory_ticks": 45,
+        "home_recovery_ticks": 60,
+        "herd": {
+          "flee_together": false,
+          "alert_together": true,
+          "defend_kin": true,
+          "assist_companions": false
+        },
+        "graze_ticks": 110,
+        "wander_ticks": 60,
+        "flee_ticks": 0,
+        "alarm_cm": 900,
+        "pursue_ticks": 80,
+        "aggro_cm": 0,
+        "corpse_ticks": 100
+      },
+      "companions": []
+    },
+    {
+      "id": "herrerasaurus",
+      "temperament": "territorial",
+      "step_cm": 9,
+      "run_step_cm": 20,
+      "footprint_half_extent_cm": 54,
+      "body_half_length_cm": 225,
+      "body_half_width_cm": 35,
+      "max_hp": 380,
+      "experience": 172,
+      "attack": {
+        "range_cm": 55,
+        "damage_hp": 30,
+        "cooldown_ticks": 26
+      },
+      "tuning": {
+        "leash_margin_cm": 500,
+        "flee_distance_cm": 700,
+        "threat_memory_ticks": 50,
+        "home_recovery_ticks": 60,
+        "herd": {
+          "flee_together": false,
+          "alert_together": true,
+          "defend_kin": true,
+          "assist_companions": false
+        },
+        "graze_ticks": 45,
+        "wander_ticks": 45,
+        "flee_ticks": 0,
+        "alarm_cm": 800,
+        "pursue_ticks": 70,
+        "aggro_cm": 700,
+        "corpse_ticks": 80
+      },
+      "companions": []
+    },
+    {
+      "id": "pampaphoneus",
+      "temperament": "territorial",
+      "step_cm": 7,
+      "run_step_cm": 17,
+      "footprint_half_extent_cm": 48,
+      "body_half_length_cm": 155,
+      "body_half_width_cm": 32,
+      "max_hp": 480,
+      "experience": 198,
+      "attack": {
+        "range_cm": 55,
+        "damage_hp": 34,
+        "cooldown_ticks": 32
+      },
+      "tuning": {
+        "leash_margin_cm": 400,
+        "flee_distance_cm": 700,
+        "threat_memory_ticks": 50,
+        "home_recovery_ticks": 70,
+        "herd": {
+          "flee_together": false,
+          "alert_together": false,
+          "defend_kin": false,
+          "assist_companions": false
+        },
+        "graze_ticks": 110,
+        "wander_ticks": 45,
+        "flee_ticks": 0,
+        "alarm_cm": 0,
+        "pursue_ticks": 80,
+        "aggro_cm": 700,
+        "corpse_ticks": 100
+      },
+      "companions": []
+    },
+    {
+      "id": "prestosuchus",
+      "temperament": "territorial",
+      "step_cm": 8,
+      "run_step_cm": 20,
+      "footprint_half_extent_cm": 72,
+      "body_half_length_cm": 301,
+      "body_half_width_cm": 39,
+      "max_hp": 570,
+      "experience": 228,
+      "attack": {
+        "range_cm": 65,
+        "damage_hp": 39,
+        "cooldown_ticks": 34
+      },
+      "tuning": {
+        "leash_margin_cm": 400,
+        "flee_distance_cm": 700,
+        "threat_memory_ticks": 50,
+        "home_recovery_ticks": 70,
+        "herd": {
+          "flee_together": false,
+          "alert_together": false,
+          "defend_kin": false,
+          "assist_companions": false
+        },
+        "graze_ticks": 110,
+        "wander_ticks": 45,
+        "flee_ticks": 0,
+        "alarm_cm": 0,
+        "pursue_ticks": 80,
+        "aggro_cm": 800,
+        "corpse_ticks": 100
+      },
+      "companions": []
     }
   ],
   "territories": [
@@ -635,6 +875,66 @@
           "species": "bandit-pillager",
           "count": 3,
           "respawn_ticks": 360
+        }
+      ]
+    },
+    {
+      "id": "tf4-tusk-wallow",
+      "home_pad": "tf4-tusk-pad",
+      "habitat_half_extent_cm": 650,
+      "spread_cm": 420,
+      "spawn_interval_ticks": 55,
+      "exclusive": true,
+      "residents": [
+        {
+          "species": "dinodontosaurus",
+          "count": 4,
+          "respawn_ticks": 380
+        }
+      ]
+    },
+    {
+      "id": "tf4-dawn-hunters",
+      "home_pad": "tf4-dawn-pad",
+      "habitat_half_extent_cm": 600,
+      "spread_cm": 380,
+      "spawn_interval_ticks": 55,
+      "exclusive": true,
+      "residents": [
+        {
+          "species": "herrerasaurus",
+          "count": 3,
+          "respawn_ticks": 460
+        }
+      ]
+    },
+    {
+      "id": "tf4-pampa-lair",
+      "home_pad": "tf4-pampa-pad",
+      "habitat_half_extent_cm": 600,
+      "spread_cm": 380,
+      "spawn_interval_ticks": 55,
+      "exclusive": true,
+      "residents": [
+        {
+          "species": "pampaphoneus",
+          "count": 2,
+          "respawn_ticks": 540
+        }
+      ]
+    },
+    {
+      "id": "tf4-ruler-ridge",
+      "home_pad": "tf4-ruler-pad",
+      "habitat_half_extent_cm": 650,
+      "spread_cm": 420,
+      "spawn_interval_ticks": 55,
+      "exclusive": true,
+      "residents": [
+        {
+          "species": "prestosuchus",
+          "count": 2,
+          "respawn_ticks": 600
         }
       ]
     },

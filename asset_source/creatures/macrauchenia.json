@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "id": "macrauchenia",
+  "template": "paleo_macrauchenia_v1",
+  "seed": 3345,
+  "anatomy": {},
+  "appearance": {
+    "pattern_strength": 0.7
+  },
+  "placeholder": false,
+  "definitions": [
+    {
+      "kind": "creature",
+      "id": "macrauchenia"
+    }
+  ]
+}
