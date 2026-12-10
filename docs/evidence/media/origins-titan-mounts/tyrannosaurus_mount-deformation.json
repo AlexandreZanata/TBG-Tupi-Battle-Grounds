@@ -1,0 +1,470 @@
+{
+  "lod0": {
+    "Alert": {
+      "frames": 91,
+      "p99_max": 1.0393,
+      "p01_min": 0.9634,
+      "collapsed": 0,
+      "non_finite": 0
+    },
+    "Attack": {
+      "frames": 27,
+      "p99_max": 1.0632,
+      "p01_min": 0.9451,
+      "collapsed": 0,
+      "non_finite": 0
+    },
+    "AttackLow": {
+      "frames": 35,
+      "p99_max": 1.0694,
+      "p01_min": 0.9299,
+      "collapsed": 4,
+      "non_finite": 0
+    },
+    "Bite": {
+      "frames": 31,
+      "p99_max": 1.063,
+      "p01_min": 0.9458,
+      "collapsed": 0,
+      "non_finite": 0
+    },
+    "Breathe": {
+      "frames": 109,
+      "p99_max": 1.0156,
+      "p01_min": 0.9867,
+      "collapsed": 0,
+      "non_finite": 0
+    },
+    "Charge": {
+      "frames": 29,
+      "p99_max": 1.0597,
+      "p01_min": 0.9529,
+      "collapsed": 0,
+      "non_finite": 0
+    },
+    "Death": {
+      "frames": 109,
+      "p99_max": 1.222,
+      "p01_min": 0.6849,
+      "collapsed": 81,
+      "non_finite": 0
+    },
+    "Feed": {
+      "frames": 139,
+      "p99_max": 1.1254,
+      "p01_min": 0.8859,
+      "collapsed": 0,
+      "non_finite": 0
+    },
+    "HeadShake": {
+      "frames": 61,
+      "p99_max": 1.05,
+      "p01_min": 0.9517,
+      "collapsed": 0,
+      "non_finite": 0
+    },
+    "HeavyBite": {
+      "frames": 49,
+      "p99_max": 1.0845,
+      "p01_min": 0.9299,
+      "collapsed": 0,
+      "non_finite": 0
+    },
+    "Hit": {
+      "frames": 22,
+      "p99_max": 1.0321,
+      "p01_min": 0.9664,
+      "collapsed": 0,
+      "non_finite": 0
+    },
+    "Idle": {
+      "frames": 121,
+      "p99_max": 1.0155,
+      "p01_min": 0.9867,
+      "collapsed": 0,
+      "non_finite": 0
+    },
+    "LookAround": {
+      "frames": 109,
+      "p99_max": 1.033,
+      "p01_min": 0.9675,
+      "collapsed": 0,
+      "non_finite": 0
+    },
+    "Roar": {
+      "frames": 67,
+      "p99_max": 1.0775,
+      "p01_min": 0.931,
+      "collapsed": 0,
+      "non_finite": 0
+    },
+    "Run": {
+      "frames": 27,
+      "p99_max": 1.0592,
+      "p01_min": 0.9531,
+      "collapsed": 0,
+      "non_finite": 0
+    },
+    "SniffGround": {
+      "frames": 121,
+      "p99_max": 1.1058,
+      "p01_min": 0.8965,
+      "collapsed": 0,
+      "non_finite": 0
+    },
+    "Start": {
+      "frames": 37,
+      "p99_max": 1.0469,
+      "p01_min": 0.9631,
+      "collapsed": 0,
+      "non_finite": 0
+    },
+    "Stop": {
+      "frames": 35,
+      "p99_max": 1.0403,
+      "p01_min": 0.9718,
+      "collapsed": 0,
+      "non_finite": 0
+    },
+    "TailSweep": {
+      "frames": 49,
+      "p99_max": 1.0872,
+      "p01_min": 0.9296,
+      "collapsed": 0,
+      "non_finite": 0
+    },
+    "TurnLeft": {
+      "frames": 65,
+      "p99_max": 1.0343,
+      "p01_min": 0.9694,
+      "collapsed": 0,
+      "non_finite": 0
+    },
+    "TurnRight": {
+      "frames": 65,
+      "p99_max": 1.0389,
+      "p01_min": 0.9688,
+      "collapsed": 0,
+      "non_finite": 0
+    },
+    "Walk": {
+      "frames": 45,
+      "p99_max": 1.0432,
+      "p01_min": 0.9627,
+      "collapsed": 0,
+      "non_finite": 0
+    }
+  },
+  "lod1": {
+    "Alert": {
+      "frames": 91,
+      "p99_max": 1.046,
+      "p01_min": 0.956,
+      "collapsed": 0,
+      "non_finite": 0
+    },
+    "Attack": {
+      "frames": 27,
+      "p99_max": 1.0769,
+      "p01_min": 0.9336,
+      "collapsed": 0,
+      "non_finite": 0
+    },
+    "AttackLow": {
+      "frames": 35,
+      "p99_max": 1.0821,
+      "p01_min": 0.9137,
+      "collapsed": 4,
+      "non_finite": 0
+    },
+    "Bite": {
+      "frames": 31,
+      "p99_max": 1.0751,
+      "p01_min": 0.9342,
+      "collapsed": 0,
+      "non_finite": 0
+    },
+    "Breathe": {
+      "frames": 109,
+      "p99_max": 1.0233,
+      "p01_min": 0.981,
+      "collapsed": 0,
+      "non_finite": 0
+    },
+    "Charge": {
+      "frames": 29,
+      "p99_max": 1.0761,
+      "p01_min": 0.9396,
+      "collapsed": 0,
+      "non_finite": 0
+    },
+    "Death": {
+      "frames": 109,
+      "p99_max": 1.3978,
+      "p01_min": 0.5745,
+      "collapsed": 81,
+      "non_finite": 0
+    },
+    "Feed": {
+      "frames": 139,
+      "p99_max": 1.1533,
+      "p01_min": 0.8651,
+      "collapsed": 0,
+      "non_finite": 0
+    },
+    "HeadShake": {
+      "frames": 61,
+      "p99_max": 1.0658,
+      "p01_min": 0.9449,
+      "collapsed": 0,
+      "non_finite": 0
+    },
+    "HeavyBite": {
+      "frames": 49,
+      "p99_max": 1.1035,
+      "p01_min": 0.9123,
+      "collapsed": 0,
+      "non_finite": 0
+    },
+    "Hit": {
+      "frames": 22,
+      "p99_max": 1.0454,
+      "p01_min": 0.9551,
+      "collapsed": 0,
+      "non_finite": 0
+    },
+    "Idle": {
+      "frames": 121,
+      "p99_max": 1.0232,
+      "p01_min": 0.9809,
+      "collapsed": 0,
+      "non_finite": 0
+    },
+    "LookAround": {
+      "frames": 109,
+      "p99_max": 1.0571,
+      "p01_min": 0.9576,
+      "collapsed": 0,
+      "non_finite": 0
+    },
+    "Roar": {
+      "frames": 67,
+      "p99_max": 1.0872,
+      "p01_min": 0.9173,
+      "collapsed": 0,
+      "non_finite": 0
+    },
+    "Run": {
+      "frames": 27,
+      "p99_max": 1.0754,
+      "p01_min": 0.9405,
+      "collapsed": 0,
+      "non_finite": 0
+    },
+    "SniffGround": {
+      "frames": 121,
+      "p99_max": 1.1276,
+      "p01_min": 0.8783,
+      "collapsed": 0,
+      "non_finite": 0
+    },
+    "Start": {
+      "frames": 37,
+      "p99_max": 1.0803,
+      "p01_min": 0.955,
+      "collapsed": 0,
+      "non_finite": 0
+    },
+    "Stop": {
+      "frames": 35,
+      "p99_max": 1.0513,
+      "p01_min": 0.9636,
+      "collapsed": 0,
+      "non_finite": 0
+    },
+    "TailSweep": {
+      "frames": 49,
+      "p99_max": 1.1047,
+      "p01_min": 0.9103,
+      "collapsed": 0,
+      "non_finite": 0
+    },
+    "TurnLeft": {
+      "frames": 65,
+      "p99_max": 1.0418,
+      "p01_min": 0.963,
+      "collapsed": 0,
+      "non_finite": 0
+    },
+    "TurnRight": {
+      "frames": 65,
+      "p99_max": 1.0434,
+      "p01_min": 0.9624,
+      "collapsed": 0,
+      "non_finite": 0
+    },
+    "Walk": {
+      "frames": 45,
+      "p99_max": 1.0603,
+      "p01_min": 0.9536,
+      "collapsed": 0,
+      "non_finite": 0
+    }
+  },
+  "lod2": {
+    "Alert": {
+      "frames": 91,
+      "p99_max": 1.0576,
+      "p01_min": 0.9524,
+      "collapsed": 0,
+      "non_finite": 0
+    },
+    "Attack": {
+      "frames": 27,
+      "p99_max": 1.0764,
+      "p01_min": 0.9224,
+      "collapsed": 0,
+      "non_finite": 0
+    },
+    "AttackLow": {
+      "frames": 35,
+      "p99_max": 1.0885,
+      "p01_min": 0.9147,
+      "collapsed": 0,
+      "non_finite": 0
+    },
+    "Bite": {
+      "frames": 31,
+      "p99_max": 1.0761,
+      "p01_min": 0.9223,
+      "collapsed": 0,
+      "non_finite": 0
+    },
+    "Breathe": {
+      "frames": 109,
+      "p99_max": 1.0249,
+      "p01_min": 0.9823,
+      "collapsed": 0,
+      "non_finite": 0
+    },
+    "Charge": {
+      "frames": 29,
+      "p99_max": 1.0909,
+      "p01_min": 0.9219,
+      "collapsed": 0,
+      "non_finite": 0
+    },
+    "Death": {
+      "frames": 109,
+      "p99_max": 1.6538,
+      "p01_min": 0.4807,
+      "collapsed": 0,
+      "non_finite": 0
+    },
+    "Feed": {
+      "frames": 139,
+      "p99_max": 1.1601,
+      "p01_min": 0.8617,
+      "collapsed": 0,
+      "non_finite": 0
+    },
+    "HeadShake": {
+      "frames": 61,
+      "p99_max": 1.0796,
+      "p01_min": 0.9342,
+      "collapsed": 0,
+      "non_finite": 0
+    },
+    "HeavyBite": {
+      "frames": 49,
+      "p99_max": 1.0978,
+      "p01_min": 0.9054,
+      "collapsed": 0,
+      "non_finite": 0
+    },
+    "Hit": {
+      "frames": 22,
+      "p99_max": 1.0617,
+      "p01_min": 0.9443,
+      "collapsed": 0,
+      "non_finite": 0
+    },
+    "Idle": {
+      "frames": 121,
+      "p99_max": 1.0243,
+      "p01_min": 0.9823,
+      "collapsed": 0,
+      "non_finite": 0
+    },
+    "LookAround": {
+      "frames": 109,
+      "p99_max": 1.053,
+      "p01_min": 0.9508,
+      "collapsed": 0,
+      "non_finite": 0
+    },
+    "Roar": {
+      "frames": 67,
+      "p99_max": 1.0937,
+      "p01_min": 0.9107,
+      "collapsed": 0,
+      "non_finite": 0
+    },
+    "Run": {
+      "frames": 27,
+      "p99_max": 1.0909,
+      "p01_min": 0.9217,
+      "collapsed": 0,
+      "non_finite": 0
+    },
+    "SniffGround": {
+      "frames": 121,
+      "p99_max": 1.1346,
+      "p01_min": 0.873,
+      "collapsed": 0,
+      "non_finite": 0
+    },
+    "Start": {
+      "frames": 37,
+      "p99_max": 1.1008,
+      "p01_min": 0.9312,
+      "collapsed": 0,
+      "non_finite": 0
+    },
+    "Stop": {
+      "frames": 35,
+      "p99_max": 1.072,
+      "p01_min": 0.9365,
+      "collapsed": 0,
+      "non_finite": 0
+    },
+    "TailSweep": {
+      "frames": 49,
+      "p99_max": 1.1018,
+      "p01_min": 0.9101,
+      "collapsed": 0,
+      "non_finite": 0
+    },
+    "TurnLeft": {
+      "frames": 65,
+      "p99_max": 1.0508,
+      "p01_min": 0.954,
+      "collapsed": 0,
+      "non_finite": 0
+    },
+    "TurnRight": {
+      "frames": 65,
+      "p99_max": 1.0493,
+      "p01_min": 0.9524,
+      "collapsed": 0,
+      "non_finite": 0
+    },
+    "Walk": {
+      "frames": 45,
+      "p99_max": 1.0925,
+      "p01_min": 0.9312,
+      "collapsed": 0,
+      "non_finite": 0
+    }
+  }
+}
