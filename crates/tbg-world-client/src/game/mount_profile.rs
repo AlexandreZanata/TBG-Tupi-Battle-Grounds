@@ -518,21 +518,15 @@ pub(super) const WEAPONS: &[WeaponVisualProfile; 9] = &[
     },
 ];
 
-/// The launcher's mounted portrait (ADR-0049): a starter dinosaur's young model, the saddle it is
-/// born wearing and where its rider sits on it, by catalog key.
-pub(crate) fn starter_steed(mount_key: &str) -> Option<(&'static str, &'static str, Vec3)> {
-    let model = match mount_key {
-        "starter-mount" => "raptor_forest",
-        "parasaurolophus" => "parasaurolophus_young",
-        "triceratops" => "triceratops_young",
-        _ => return None,
-    };
-    let profile = MountProfile::for_asset_id(model);
-    Some((
-        model,
-        profile.fitted_saddle(1.0),
-        profile.seat_offset - super::riders::SEAT,
-    ))
+/// Resolve the launcher's young mount through the same registry binding as the world.
+pub(crate) fn starter_steed<'a>(
+    registry: &'a crate::assets::Registry,
+    mount_key: &str,
+) -> Option<(&'a crate::assets::AssetId, &'static str, Vec3)> {
+    let model = registry.presenting("mount", mount_key)?;
+    let profile = MountProfile::for_asset_id(model.as_str());
+    // The starter models spawn at 1.0 in the world. Later forms are granted in play.
+    Some((model, profile.fitted_saddle(1.0), profile.seat_offset))
 }
 
 /// A weapon's model and the hand socket that carries it, by catalog key.

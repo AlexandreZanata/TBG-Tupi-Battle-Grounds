@@ -4,23 +4,27 @@
 use bevy::prelude::*;
 
 use super::Portrait;
-use crate::assets::{AnimationRequest, AssetId, AttachedTo, attach_equipment, spawn_asset};
+use crate::{
+    appearance::BodyMetrics,
+    assets::{
+        AnimationRequest, AssetCatalog, AssetId, AttachedTo, Registry, attach_equipment,
+        spawn_asset,
+    },
+    game::{starter_seat, starter_steed},
+};
 
-/// The dinosaur the portrait rides: its model, its saddle, where the rider sits on it, and the
-/// weapon in the rider's hand as `(model, socket)`.
+/// The offered mount definition and the weapon in the rider's hand as `(model, socket)`.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Steed {
-    pub mount: &'static str,
-    pub saddle: &'static str,
-    pub seat: Vec3,
+    pub mount_key: &'static str,
     pub weapon: Option<(&'static str, &'static str)>,
 }
 
 /// The spawned dinosaur, turned by the stage instead of the portrait while it is ridden.
 #[derive(Component)]
 pub(super) struct Ridden {
-    mount: &'static str,
-    saddle: &'static str,
+    mount_key: &'static str,
+    seat_offset: Vec3,
 }
 
 /// The portrait sits on a [`Ridden`] dinosaur; its transform is the seat's, not the stage's.
@@ -40,15 +44,19 @@ pub(super) struct Held {
 pub(super) fn ride(
     mut commands: Commands,
     view: Res<super::PortraitLook>,
+    catalog: Res<AssetCatalog>,
     ridden: Query<(Entity, &Ridden)>,
-    portrait: Query<(Entity, Has<Seated>), With<Portrait>>,
+    mut portrait: Query<
+        (Entity, Has<Seated>, Option<&BodyMetrics>, &mut Transform),
+        With<Portrait>,
+    >,
     held: Query<(Entity, &Held)>,
 ) {
     let want = view.steed.as_ref();
     let mut kept = None;
     for (entity, steed) in &ridden {
-        if want.is_some_and(|want| want.mount == steed.mount && want.saddle == steed.saddle) {
-            kept = Some(entity);
+        if want.is_some_and(|want| want.mount_key == steed.mount_key) {
+            kept = Some((entity, steed.seat_offset));
         } else {
             commands.entity(entity).despawn();
         }
@@ -56,43 +64,49 @@ pub(super) fn ride(
     let Some(want) = want else {
         return;
     };
-    let Some(mount) = kept.or_else(|| saddle_up(&mut commands, want)) else {
+    let Some((mount, offset)) =
+        kept.or_else(|| saddle_up(&mut commands, catalog.registry()?, want))
+    else {
         return;
     };
-    let Ok((rider, seated)) = portrait.single() else {
+    let Ok((rider, seated, metrics, mut transform)) = portrait.single_mut() else {
         return;
     };
     if seated && kept.is_none() {
         // That portrait sat on the dinosaur just replaced and leaves with it.
         return;
     }
-    if !seated {
-        seat(&mut commands, mount, rider, want.seat);
+    let fitted = starter_seat(offset, metrics);
+    if seated {
+        transform.set_if_neq(fitted);
+    } else {
+        seat(&mut commands, mount, rider, fitted);
     }
     hold(&mut commands, rider, want.weapon, &held);
 }
 
-fn saddle_up(commands: &mut Commands, want: &Steed) -> Option<Entity> {
-    let mount = spawn_asset(commands, AssetId::parse(want.mount)?, Transform::IDENTITY);
+fn saddle_up(commands: &mut Commands, registry: &Registry, want: &Steed) -> Option<(Entity, Vec3)> {
+    let (model, saddle, seat_offset) = starter_steed(registry, want.mount_key)?;
+    let mount = spawn_asset(commands, model.clone(), Transform::IDENTITY);
     commands.entity(mount).insert((
         Ridden {
-            mount: want.mount,
-            saddle: want.saddle,
+            mount_key: want.mount_key,
+            seat_offset,
         },
         AnimationRequest::looping("idle"),
     ));
-    if let Some(saddle) = AssetId::parse(want.saddle) {
+    if let Some(saddle) = AssetId::parse(saddle) {
         let saddle = spawn_asset(commands, saddle, Transform::IDENTITY);
         commands.entity(saddle).insert(AttachedTo {
             owner: mount,
             socket: "saddle".to_owned(),
         });
     }
-    Some(mount)
+    Some((mount, seat_offset))
 }
 
 /// The rider on the mount's rider socket at the play seat, in the riding idle.
-fn seat(commands: &mut Commands, mount: Entity, rider: Entity, at: Vec3) {
+fn seat(commands: &mut Commands, mount: Entity, rider: Entity, at: Transform) {
     let seat = commands
         .spawn((
             Transform::IDENTITY,
@@ -106,7 +120,7 @@ fn seat(commands: &mut Commands, mount: Entity, rider: Entity, at: Vec3) {
     commands.entity(rider).insert((
         Seated,
         ChildOf(seat),
-        Transform::from_translation(at),
+        at,
         AnimationRequest::looping("ride_idle"),
     ));
 }
@@ -133,5 +147,35 @@ fn hold(
             model,
             owner: rider,
         });
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// ADR-0047 and ADR-0049 (C011-I07, C022-I06).
+    #[test]
+    fn mounted_preview_uses_live_starter_assets_and_custom_seat() {
+        let registry = Registry::parse(include_bytes!("../../../../assets/registry.json")).unwrap();
+        let taller = BodyMetrics {
+            scale: 1.12,
+            pelvis_factor: 1.18,
+            ..default()
+        };
+        for (key, expected_saddle) in [
+            ("starter-mount", "raptor_saddle"),
+            ("parasaurolophus", "parasaurolophus_saddle"),
+            ("triceratops", "triceratops_saddle"),
+        ] {
+            let (model, saddle, offset) = starter_steed(&registry, key).unwrap();
+            assert_eq!(Some(model), registry.presenting("mount", key));
+            assert_eq!(saddle, expected_saddle);
+            assert!(registry.get(&AssetId::parse(saddle).unwrap()).is_some());
+            assert!(
+                starter_seat(offset, Some(&taller)).translation.y
+                    < starter_seat(offset, None).translation.y
+            );
+        }
     }
 }

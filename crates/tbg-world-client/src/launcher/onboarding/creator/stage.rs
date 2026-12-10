@@ -142,15 +142,12 @@ fn rides(page: Page) -> bool {
 fn steed(form: &Form) -> Option<Steed> {
     let offer = super::super::offer::offer();
     let mount = offer.mounts.get(form.onboarding.mount)?;
-    let (model, saddle, seat) = crate::game::starter_steed(&mount.key)?;
     let weapon = (form.page != Page::OnboardMount)
         .then(|| offer.weapons.get(form.onboarding.weapon))
         .flatten()
         .and_then(|weapon| crate::game::held_weapon(&weapon.key));
     Some(Steed {
-        mount: model,
-        saddle,
-        seat,
+        mount_key: &mount.key,
         weapon,
     })
 }

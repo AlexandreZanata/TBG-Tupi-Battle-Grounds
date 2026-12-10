@@ -28,6 +28,20 @@ pub(super) fn seat_for(metrics: Option<&crate::appearance::BodyMetrics>) -> Vec3
         )
     })
 }
+
+pub(super) fn seat_transform(offset: Vec3, rider_seat: Vec3, mount_scale: f32) -> Transform {
+    Transform::from_translation((offset - rider_seat) / mount_scale)
+        .with_scale(Vec3::splat(1.0 / mount_scale))
+}
+
+/// ADR-0047/0049: the launcher's young starter uses the live body's seated offset.
+pub(crate) fn starter_seat(
+    offset: Vec3,
+    metrics: Option<&crate::appearance::BodyMetrics>,
+) -> Transform {
+    seat_transform(offset, seat_for(metrics), 1.0)
+}
+
 /// Maximum procedural aim pitch down/up (radians).
 pub(super) const MIN_AIM_PITCH: f32 = -0.56;
 pub(super) const MAX_AIM_PITCH: f32 = 0.42;

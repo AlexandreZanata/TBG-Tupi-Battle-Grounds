@@ -196,8 +196,7 @@ pub(in crate::game) fn pose(
             ik.offhand_target_weight = 0.0;
         }
 
-        *transform = Transform::from_translation((profile.seat_offset - rest_seat) / scale)
-            .with_scale(Vec3::splat(1.0 / scale));
+        *transform = super::seat_transform(profile.seat_offset, rest_seat, scale);
         if rider.dismount.is_some()
             && let Some(ground) = target.rider.landing
             && let Some(seat) = equipped.seat.and_then(|e| globals.get(e).ok())
