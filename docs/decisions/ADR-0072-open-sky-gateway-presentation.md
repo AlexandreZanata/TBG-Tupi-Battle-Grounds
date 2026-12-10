@@ -36,6 +36,16 @@ gateway template registrations for reproducible rebuilds.
   Its biome palettes use the same shader and draw count. The materialization
   state machine keeps its timing and particle budget.
 
+## Related landscape tuning
+
+The same presentation pass extends the regional silhouette and reuses the
+existing sky shader and mesh families. The proposed MID tier cap is seven
+cluster bands per region, matching the largest existing profile. The proposed
+trail dressings use up to 24 stations per region, 18 m nominal spacing, a
+1.20 m shape radius outside the authored path half-width, and a 36 m draw
+distance. They cast no shadows and stay outside the gate approaches. Review
+these values against the per-tier frame budgets of ADR-0068 on native Linux.
+
 ## Evidence
 
 The [Blender comparison](../evidence/media/origins-visual-polish-gateways/gateways-blender.jpg)
