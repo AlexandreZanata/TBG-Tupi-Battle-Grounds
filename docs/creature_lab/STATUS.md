@@ -99,7 +99,7 @@ entry until the owner approves the renders.
 The thirteen finished species were rebuilt with `build.py <species> --force`
 and their evidence regenerated with `evidence.py <species>` after their last
 spec change; the last column is what those renders show (side, perspective,
-head close-up and walk pose inspected by the author), not an approval. 
+head close-up and walk pose inspected by the author), not an approval.
 
 | Species | Defect | Fix | Re-inspection of the rebuilt evidence |
 |---|---|---|---|
