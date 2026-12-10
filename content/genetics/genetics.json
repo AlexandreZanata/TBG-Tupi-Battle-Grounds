@@ -451,6 +451,273 @@
         "maximum": 32
       },
       "defense": 28
+    },
+    "protypotherium": {
+      "reference_level": 3,
+      "levels": {
+        "kind": "uniform",
+        "minimum": 3,
+        "maximum": 5
+      }
+    },
+    "ubirajara": {
+      "reference_level": 3,
+      "levels": {
+        "kind": "uniform",
+        "minimum": 3,
+        "maximum": 5
+      }
+    },
+    "chilesaurus": {
+      "reference_level": 3,
+      "levels": {
+        "kind": "uniform",
+        "minimum": 3,
+        "maximum": 5
+      },
+      "defense": 2
+    },
+    "noasaurus": {
+      "reference_level": 4,
+      "levels": {
+        "kind": "uniform",
+        "minimum": 4,
+        "maximum": 6
+      },
+      "defense": 3
+    },
+    "talenkauen": {
+      "reference_level": 6,
+      "levels": {
+        "kind": "uniform",
+        "minimum": 6,
+        "maximum": 8
+      },
+      "defense": 6
+    },
+    "protocyon": {
+      "reference_level": 7,
+      "levels": {
+        "kind": "uniform",
+        "minimum": 7,
+        "maximum": 9
+      },
+      "defense": 4
+    },
+    "borhyaena": {
+      "reference_level": 7,
+      "levels": {
+        "kind": "uniform",
+        "minimum": 7,
+        "maximum": 9
+      },
+      "defense": 5
+    },
+    "hippidion": {
+      "reference_level": 9,
+      "levels": {
+        "kind": "uniform",
+        "minimum": 9,
+        "maximum": 11
+      },
+      "defense": 4
+    },
+    "macrauchenia": {
+      "reference_level": 9,
+      "levels": {
+        "kind": "uniform",
+        "minimum": 9,
+        "maximum": 12
+      },
+      "defense": 6
+    },
+    "unenlagia": {
+      "reference_level": 9,
+      "levels": {
+        "kind": "uniform",
+        "minimum": 9,
+        "maximum": 12
+      },
+      "defense": 5
+    },
+    "thylacosmilus": {
+      "reference_level": 10,
+      "levels": {
+        "kind": "uniform",
+        "minimum": 10,
+        "maximum": 13
+      },
+      "defense": 6
+    },
+    "dinodontosaurus": {
+      "reference_level": 13,
+      "levels": {
+        "kind": "uniform",
+        "minimum": 13,
+        "maximum": 15
+      },
+      "defense": 14
+    },
+    "herrerasaurus": {
+      "reference_level": 13,
+      "levels": {
+        "kind": "uniform",
+        "minimum": 13,
+        "maximum": 16
+      },
+      "defense": 8
+    },
+    "pampaphoneus": {
+      "reference_level": 14,
+      "levels": {
+        "kind": "uniform",
+        "minimum": 14,
+        "maximum": 17
+      },
+      "defense": 10
+    },
+    "prestosuchus": {
+      "reference_level": 15,
+      "levels": {
+        "kind": "uniform",
+        "minimum": 15,
+        "maximum": 18
+      },
+      "defense": 12
+    },
+    "saltasaurus": {
+      "reference_level": 18,
+      "levels": {
+        "kind": "uniform",
+        "minimum": 18,
+        "maximum": 21
+      },
+      "defense": 22
+    },
+    "skorpiovenator": {
+      "reference_level": 18,
+      "levels": {
+        "kind": "uniform",
+        "minimum": 18,
+        "maximum": 21
+      },
+      "defense": 12
+    },
+    "glyptodon": {
+      "reference_level": 18,
+      "levels": {
+        "kind": "uniform",
+        "minimum": 18,
+        "maximum": 21
+      },
+      "defense": 30
+    },
+    "doedicurus": {
+      "reference_level": 20,
+      "levels": {
+        "kind": "uniform",
+        "minimum": 20,
+        "maximum": 23
+      },
+      "defense": 30
+    },
+    "tupandactylus": {
+      "reference_level": 5,
+      "levels": {
+        "kind": "uniform",
+        "minimum": 5,
+        "maximum": 8
+      }
+    },
+    "stupendemys": {
+      "reference_level": 6,
+      "levels": {
+        "kind": "uniform",
+        "minimum": 6,
+        "maximum": 9
+      },
+      "defense": 24
+    },
+    "prionosuchus": {
+      "reference_level": 10,
+      "levels": {
+        "kind": "uniform",
+        "minimum": 10,
+        "maximum": 14
+      },
+      "defense": 8
+    },
+    "purussaurus": {
+      "reference_level": 14,
+      "levels": {
+        "kind": "uniform",
+        "minimum": 14,
+        "maximum": 18
+      },
+      "defense": 20
+    },
+    "brachytrachelopan": {
+      "reference_level": 12,
+      "levels": {
+        "kind": "uniform",
+        "minimum": 12,
+        "maximum": 16
+      },
+      "defense": 12
+    },
+    "amargasaurus": {
+      "reference_level": 14,
+      "levels": {
+        "kind": "uniform",
+        "minimum": 14,
+        "maximum": 18
+      },
+      "defense": 14
+    },
+    "maip": {
+      "reference_level": 17,
+      "levels": {
+        "kind": "uniform",
+        "minimum": 17,
+        "maximum": 21
+      },
+      "defense": 12
+    },
+    "arctotherium": {
+      "reference_level": 24,
+      "levels": {
+        "kind": "uniform",
+        "minimum": 24,
+        "maximum": 27
+      },
+      "defense": 16
+    },
+    "notiomastodon": {
+      "reference_level": 22,
+      "levels": {
+        "kind": "uniform",
+        "minimum": 22,
+        "maximum": 25
+      },
+      "defense": 20
+    },
+    "smilodon-populator": {
+      "reference_level": 22,
+      "levels": {
+        "kind": "uniform",
+        "minimum": 22,
+        "maximum": 25
+      },
+      "defense": 10
+    },
+    "giganotosaurus": {
+      "reference_level": 24,
+      "levels": {
+        "kind": "uniform",
+        "minimum": 24,
+        "maximum": 27
+      },
+      "defense": 14
     }
   },
   "territories": {
@@ -710,6 +977,216 @@
         "kind": "uniform",
         "minimum": 26,
         "maximum": 30
+      }
+    },
+    "tf1-burrow-flats": {
+      "protypotherium": {
+        "kind": "uniform",
+        "minimum": 3,
+        "maximum": 5
+      }
+    },
+    "tf1-ribbon-thicket": {
+      "ubirajara": {
+        "kind": "uniform",
+        "minimum": 3,
+        "maximum": 5
+      }
+    },
+    "tf1-fern-hollow": {
+      "chilesaurus": {
+        "kind": "uniform",
+        "minimum": 3,
+        "maximum": 5
+      }
+    },
+    "tf1-claw-scrub": {
+      "noasaurus": {
+        "kind": "uniform",
+        "minimum": 4,
+        "maximum": 6
+      }
+    },
+    "tf2-talenkauen-glade": {
+      "talenkauen": {
+        "kind": "uniform",
+        "minimum": 6,
+        "maximum": 8
+      }
+    },
+    "tf2-pack-run": {
+      "protocyon": {
+        "kind": "uniform",
+        "minimum": 7,
+        "maximum": 9
+      }
+    },
+    "tf2-bone-hollow": {
+      "borhyaena": {
+        "kind": "uniform",
+        "minimum": 7,
+        "maximum": 9
+      }
+    },
+    "tf3-horse-plain": {
+      "hippidion": {
+        "kind": "uniform",
+        "minimum": 9,
+        "maximum": 11
+      }
+    },
+    "tf3-longneck-browse": {
+      "macrauchenia": {
+        "kind": "uniform",
+        "minimum": 9,
+        "maximum": 12
+      }
+    },
+    "tf3-halfbird-rise": {
+      "unenlagia": {
+        "kind": "uniform",
+        "minimum": 9,
+        "maximum": 12
+      }
+    },
+    "tf3-sabre-thicket": {
+      "thylacosmilus": {
+        "kind": "uniform",
+        "minimum": 10,
+        "maximum": 13
+      }
+    },
+    "tf4-tusk-wallow": {
+      "dinodontosaurus": {
+        "kind": "uniform",
+        "minimum": 13,
+        "maximum": 15
+      }
+    },
+    "tf4-dawn-hunters": {
+      "herrerasaurus": {
+        "kind": "uniform",
+        "minimum": 13,
+        "maximum": 16
+      }
+    },
+    "tf4-pampa-lair": {
+      "pampaphoneus": {
+        "kind": "uniform",
+        "minimum": 14,
+        "maximum": 17
+      }
+    },
+    "tf4-ruler-ridge": {
+      "prestosuchus": {
+        "kind": "uniform",
+        "minimum": 15,
+        "maximum": 18
+      }
+    },
+    "tf5-armored-grove": {
+      "saltasaurus": {
+        "kind": "uniform",
+        "minimum": 18,
+        "maximum": 21
+      }
+    },
+    "tf5-scorpion-gully": {
+      "skorpiovenator": {
+        "kind": "uniform",
+        "minimum": 18,
+        "maximum": 21
+      }
+    },
+    "sand-shell-flats": {
+      "glyptodon": {
+        "kind": "uniform",
+        "minimum": 18,
+        "maximum": 21
+      }
+    },
+    "sand-mace-hollow": {
+      "doedicurus": {
+        "kind": "uniform",
+        "minimum": 20,
+        "maximum": 23
+      }
+    },
+    "river-crest-bank": {
+      "tupandactylus": {
+        "kind": "uniform",
+        "minimum": 5,
+        "maximum": 8
+      }
+    },
+    "river-giant-shallows": {
+      "stupendemys": {
+        "kind": "uniform",
+        "minimum": 6,
+        "maximum": 9
+      }
+    },
+    "river-sawsnout-reach": {
+      "prionosuchus": {
+        "kind": "uniform",
+        "minimum": 10,
+        "maximum": 14
+      }
+    },
+    "river-caiman-deep": {
+      "purussaurus": {
+        "kind": "uniform",
+        "minimum": 14,
+        "maximum": 18
+      }
+    },
+    "highland-low-browse": {
+      "brachytrachelopan": {
+        "kind": "uniform",
+        "minimum": 12,
+        "maximum": 16
+      }
+    },
+    "highland-spine-vale": {
+      "amargasaurus": {
+        "kind": "uniform",
+        "minimum": 14,
+        "maximum": 18
+      }
+    },
+    "highland-shadow-ridge": {
+      "maip": {
+        "kind": "uniform",
+        "minimum": 17,
+        "maximum": 21
+      }
+    },
+    "frozen-bear-ledge": {
+      "arctotherium": {
+        "kind": "uniform",
+        "minimum": 24,
+        "maximum": 27
+      }
+    },
+    "scorched-mastodon-wash": {
+      "notiomastodon": {
+        "kind": "uniform",
+        "minimum": 22,
+        "maximum": 25
+      }
+    },
+    "scorched-sabre-rocks": {
+      "smilodon-populator": {
+        "kind": "uniform",
+        "minimum": 22,
+        "maximum": 25
+      }
+    },
+    "scorched-giant-reach": {
+      "giganotosaurus": {
+        "kind": "uniform",
+        "minimum": 24,
+        "maximum": 27
       }
     },
     "tf1-roadside-meadow": {

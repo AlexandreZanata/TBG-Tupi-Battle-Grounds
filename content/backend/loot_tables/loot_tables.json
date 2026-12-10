@@ -655,6 +655,832 @@
           "max_qty": 1
         }
       ]
+    },
+    {
+      "id": "protypotherium_spoils",
+      "mode": "WeightedSingle",
+      "rolls": 1,
+      "guaranteed": [],
+      "entries": [
+        {
+          "item_id": "capybara_pelt",
+          "weight": 60,
+          "min_qty": 1,
+          "max_qty": 2
+        },
+        {
+          "item_id": "animal_bone",
+          "weight": 40,
+          "min_qty": 1,
+          "max_qty": 2
+        }
+      ]
+    },
+    {
+      "id": "ubirajara_spoils",
+      "mode": "WeightedSingle",
+      "rolls": 1,
+      "guaranteed": [],
+      "entries": [
+        {
+          "item_id": "theropod_feather",
+          "weight": 55,
+          "min_qty": 1,
+          "max_qty": 2
+        },
+        {
+          "item_id": "dinosaur_hide",
+          "weight": 25,
+          "min_qty": 1,
+          "max_qty": 1
+        },
+        {
+          "item_id": "animal_bone",
+          "weight": 20,
+          "min_qty": 1,
+          "max_qty": 2
+        }
+      ]
+    },
+    {
+      "id": "chilesaurus_spoils",
+      "mode": "WeightedSingle",
+      "rolls": 1,
+      "guaranteed": [],
+      "entries": [
+        {
+          "item_id": "dinosaur_hide",
+          "weight": 60,
+          "min_qty": 1,
+          "max_qty": 2
+        },
+        {
+          "item_id": "animal_bone",
+          "weight": 40,
+          "min_qty": 1,
+          "max_qty": 2
+        }
+      ]
+    },
+    {
+      "id": "noasaurus_spoils",
+      "mode": "WeightedSingle",
+      "rolls": 1,
+      "guaranteed": [],
+      "entries": [
+        {
+          "item_id": "theropod_feather",
+          "weight": 55,
+          "min_qty": 1,
+          "max_qty": 2
+        },
+        {
+          "item_id": "dinosaur_hide",
+          "weight": 25,
+          "min_qty": 1,
+          "max_qty": 1
+        },
+        {
+          "item_id": "animal_bone",
+          "weight": 20,
+          "min_qty": 1,
+          "max_qty": 2
+        }
+      ]
+    },
+    {
+      "id": "talenkauen_spoils",
+      "mode": "WeightedSingle",
+      "rolls": 1,
+      "guaranteed": [],
+      "entries": [
+        {
+          "item_id": "dinosaur_hide",
+          "weight": 60,
+          "min_qty": 1,
+          "max_qty": 2
+        },
+        {
+          "item_id": "animal_bone",
+          "weight": 40,
+          "min_qty": 1,
+          "max_qty": 2
+        }
+      ]
+    },
+    {
+      "id": "protocyon_spoils",
+      "mode": "WeightedSingle",
+      "rolls": 1,
+      "guaranteed": [],
+      "entries": [
+        {
+          "item_id": "predator_tooth",
+          "weight": 40,
+          "min_qty": 1,
+          "max_qty": 2
+        },
+        {
+          "item_id": "capybara_pelt",
+          "weight": 35,
+          "min_qty": 1,
+          "max_qty": 2
+        },
+        {
+          "item_id": "animal_bone",
+          "weight": 25,
+          "min_qty": 1,
+          "max_qty": 2
+        }
+      ]
+    },
+    {
+      "id": "borhyaena_spoils",
+      "mode": "WeightedSingle",
+      "rolls": 1,
+      "guaranteed": [],
+      "entries": [
+        {
+          "item_id": "predator_tooth",
+          "weight": 40,
+          "min_qty": 1,
+          "max_qty": 2
+        },
+        {
+          "item_id": "capybara_pelt",
+          "weight": 35,
+          "min_qty": 1,
+          "max_qty": 2
+        },
+        {
+          "item_id": "animal_bone",
+          "weight": 25,
+          "min_qty": 1,
+          "max_qty": 2
+        }
+      ]
+    },
+    {
+      "id": "hippidion_spoils",
+      "mode": "WeightedSingle",
+      "rolls": 1,
+      "guaranteed": [],
+      "entries": [
+        {
+          "item_id": "capybara_pelt",
+          "weight": 60,
+          "min_qty": 1,
+          "max_qty": 2
+        },
+        {
+          "item_id": "animal_bone",
+          "weight": 40,
+          "min_qty": 1,
+          "max_qty": 2
+        }
+      ]
+    },
+    {
+      "id": "macrauchenia_spoils",
+      "mode": "WeightedMulti",
+      "rolls": 2,
+      "guaranteed": [],
+      "entries": [
+        {
+          "item_id": "megatherium_hide",
+          "weight": 60,
+          "min_qty": 1,
+          "max_qty": 3
+        },
+        {
+          "item_id": "animal_bone",
+          "weight": 40,
+          "min_qty": 1,
+          "max_qty": 3
+        }
+      ],
+      "bonus": [
+        {
+          "item_id": "rare_fossil",
+          "weight": 4,
+          "min_qty": 1,
+          "max_qty": 1
+        }
+      ]
+    },
+    {
+      "id": "unenlagia_spoils",
+      "mode": "WeightedSingle",
+      "rolls": 1,
+      "guaranteed": [],
+      "entries": [
+        {
+          "item_id": "theropod_feather",
+          "weight": 55,
+          "min_qty": 1,
+          "max_qty": 2
+        },
+        {
+          "item_id": "dinosaur_hide",
+          "weight": 25,
+          "min_qty": 1,
+          "max_qty": 1
+        },
+        {
+          "item_id": "animal_bone",
+          "weight": 20,
+          "min_qty": 1,
+          "max_qty": 2
+        }
+      ]
+    },
+    {
+      "id": "thylacosmilus_spoils",
+      "mode": "WeightedSingle",
+      "rolls": 1,
+      "guaranteed": [],
+      "entries": [
+        {
+          "item_id": "predator_tooth",
+          "weight": 40,
+          "min_qty": 1,
+          "max_qty": 2
+        },
+        {
+          "item_id": "capybara_pelt",
+          "weight": 35,
+          "min_qty": 1,
+          "max_qty": 2
+        },
+        {
+          "item_id": "animal_bone",
+          "weight": 25,
+          "min_qty": 1,
+          "max_qty": 2
+        }
+      ]
+    },
+    {
+      "id": "dinodontosaurus_spoils",
+      "mode": "WeightedMulti",
+      "rolls": 2,
+      "guaranteed": [],
+      "entries": [
+        {
+          "item_id": "megatherium_hide",
+          "weight": 60,
+          "min_qty": 1,
+          "max_qty": 3
+        },
+        {
+          "item_id": "animal_bone",
+          "weight": 40,
+          "min_qty": 1,
+          "max_qty": 3
+        }
+      ],
+      "bonus": [
+        {
+          "item_id": "rare_fossil",
+          "weight": 4,
+          "min_qty": 1,
+          "max_qty": 1
+        }
+      ]
+    },
+    {
+      "id": "herrerasaurus_spoils",
+      "mode": "WeightedSingle",
+      "rolls": 1,
+      "guaranteed": [],
+      "entries": [
+        {
+          "item_id": "predator_tooth",
+          "weight": 40,
+          "min_qty": 1,
+          "max_qty": 2
+        },
+        {
+          "item_id": "dinosaur_hide",
+          "weight": 40,
+          "min_qty": 1,
+          "max_qty": 2
+        },
+        {
+          "item_id": "animal_bone",
+          "weight": 20,
+          "min_qty": 1,
+          "max_qty": 2
+        }
+      ]
+    },
+    {
+      "id": "pampaphoneus_spoils",
+      "mode": "WeightedSingle",
+      "rolls": 1,
+      "guaranteed": [],
+      "entries": [
+        {
+          "item_id": "predator_tooth",
+          "weight": 40,
+          "min_qty": 1,
+          "max_qty": 2
+        },
+        {
+          "item_id": "dinosaur_hide",
+          "weight": 40,
+          "min_qty": 1,
+          "max_qty": 2
+        },
+        {
+          "item_id": "animal_bone",
+          "weight": 20,
+          "min_qty": 1,
+          "max_qty": 2
+        }
+      ]
+    },
+    {
+      "id": "prestosuchus_spoils",
+      "mode": "WeightedMulti",
+      "rolls": 2,
+      "guaranteed": [],
+      "entries": [
+        {
+          "item_id": "osteoderm_fragment",
+          "weight": 55,
+          "min_qty": 1,
+          "max_qty": 3
+        },
+        {
+          "item_id": "dinosaur_hide",
+          "weight": 25,
+          "min_qty": 1,
+          "max_qty": 2
+        },
+        {
+          "item_id": "animal_bone",
+          "weight": 20,
+          "min_qty": 1,
+          "max_qty": 2
+        }
+      ],
+      "bonus": [
+        {
+          "item_id": "rare_fossil",
+          "weight": 4,
+          "min_qty": 1,
+          "max_qty": 1
+        }
+      ]
+    },
+    {
+      "id": "saltasaurus_spoils",
+      "mode": "WeightedMulti",
+      "rolls": 2,
+      "guaranteed": [],
+      "entries": [
+        {
+          "item_id": "osteoderm_fragment",
+          "weight": 55,
+          "min_qty": 1,
+          "max_qty": 3
+        },
+        {
+          "item_id": "dinosaur_hide",
+          "weight": 25,
+          "min_qty": 1,
+          "max_qty": 2
+        },
+        {
+          "item_id": "animal_bone",
+          "weight": 20,
+          "min_qty": 1,
+          "max_qty": 2
+        }
+      ],
+      "bonus": [
+        {
+          "item_id": "rare_fossil",
+          "weight": 4,
+          "min_qty": 1,
+          "max_qty": 1
+        }
+      ]
+    },
+    {
+      "id": "skorpiovenator_spoils",
+      "mode": "WeightedMulti",
+      "rolls": 2,
+      "guaranteed": [],
+      "entries": [
+        {
+          "item_id": "predator_tooth",
+          "weight": 40,
+          "min_qty": 1,
+          "max_qty": 3
+        },
+        {
+          "item_id": "dinosaur_hide",
+          "weight": 40,
+          "min_qty": 1,
+          "max_qty": 3
+        },
+        {
+          "item_id": "animal_bone",
+          "weight": 20,
+          "min_qty": 2,
+          "max_qty": 3
+        }
+      ],
+      "bonus": [
+        {
+          "item_id": "rare_fossil",
+          "weight": 8,
+          "min_qty": 1,
+          "max_qty": 1
+        }
+      ]
+    },
+    {
+      "id": "glyptodon_spoils",
+      "mode": "WeightedMulti",
+      "rolls": 2,
+      "guaranteed": [],
+      "entries": [
+        {
+          "item_id": "osteoderm_fragment",
+          "weight": 55,
+          "min_qty": 1,
+          "max_qty": 3
+        },
+        {
+          "item_id": "dinosaur_hide",
+          "weight": 25,
+          "min_qty": 1,
+          "max_qty": 2
+        },
+        {
+          "item_id": "animal_bone",
+          "weight": 20,
+          "min_qty": 1,
+          "max_qty": 2
+        }
+      ],
+      "bonus": [
+        {
+          "item_id": "rare_fossil",
+          "weight": 4,
+          "min_qty": 1,
+          "max_qty": 1
+        }
+      ]
+    },
+    {
+      "id": "doedicurus_spoils",
+      "mode": "WeightedMulti",
+      "rolls": 2,
+      "guaranteed": [],
+      "entries": [
+        {
+          "item_id": "osteoderm_fragment",
+          "weight": 55,
+          "min_qty": 1,
+          "max_qty": 3
+        },
+        {
+          "item_id": "dinosaur_hide",
+          "weight": 25,
+          "min_qty": 1,
+          "max_qty": 2
+        },
+        {
+          "item_id": "animal_bone",
+          "weight": 20,
+          "min_qty": 1,
+          "max_qty": 2
+        }
+      ],
+      "bonus": [
+        {
+          "item_id": "rare_fossil",
+          "weight": 4,
+          "min_qty": 1,
+          "max_qty": 1
+        }
+      ]
+    },
+    {
+      "id": "tupandactylus_spoils",
+      "mode": "WeightedSingle",
+      "rolls": 1,
+      "guaranteed": [],
+      "entries": [
+        {
+          "item_id": "theropod_feather",
+          "weight": 55,
+          "min_qty": 1,
+          "max_qty": 2
+        },
+        {
+          "item_id": "dinosaur_hide",
+          "weight": 25,
+          "min_qty": 1,
+          "max_qty": 1
+        },
+        {
+          "item_id": "animal_bone",
+          "weight": 20,
+          "min_qty": 1,
+          "max_qty": 2
+        }
+      ]
+    },
+    {
+      "id": "stupendemys_spoils",
+      "mode": "WeightedMulti",
+      "rolls": 2,
+      "guaranteed": [],
+      "entries": [
+        {
+          "item_id": "shell_fragment",
+          "weight": 60,
+          "min_qty": 1,
+          "max_qty": 3
+        },
+        {
+          "item_id": "animal_bone",
+          "weight": 40,
+          "min_qty": 1,
+          "max_qty": 2
+        }
+      ]
+    },
+    {
+      "id": "prionosuchus_spoils",
+      "mode": "WeightedSingle",
+      "rolls": 1,
+      "guaranteed": [],
+      "entries": [
+        {
+          "item_id": "predator_tooth",
+          "weight": 40,
+          "min_qty": 1,
+          "max_qty": 2
+        },
+        {
+          "item_id": "dinosaur_hide",
+          "weight": 40,
+          "min_qty": 1,
+          "max_qty": 2
+        },
+        {
+          "item_id": "animal_bone",
+          "weight": 20,
+          "min_qty": 1,
+          "max_qty": 2
+        }
+      ]
+    },
+    {
+      "id": "purussaurus_spoils",
+      "mode": "WeightedMulti",
+      "rolls": 2,
+      "guaranteed": [],
+      "entries": [
+        {
+          "item_id": "predator_tooth",
+          "weight": 40,
+          "min_qty": 1,
+          "max_qty": 3
+        },
+        {
+          "item_id": "dinosaur_hide",
+          "weight": 40,
+          "min_qty": 1,
+          "max_qty": 3
+        },
+        {
+          "item_id": "animal_bone",
+          "weight": 20,
+          "min_qty": 2,
+          "max_qty": 3
+        }
+      ],
+      "bonus": [
+        {
+          "item_id": "rare_fossil",
+          "weight": 8,
+          "min_qty": 1,
+          "max_qty": 1
+        }
+      ]
+    },
+    {
+      "id": "brachytrachelopan_spoils",
+      "mode": "WeightedMulti",
+      "rolls": 2,
+      "guaranteed": [],
+      "entries": [
+        {
+          "item_id": "dinosaur_hide",
+          "weight": 60,
+          "min_qty": 1,
+          "max_qty": 3
+        },
+        {
+          "item_id": "animal_bone",
+          "weight": 40,
+          "min_qty": 1,
+          "max_qty": 3
+        }
+      ],
+      "bonus": [
+        {
+          "item_id": "rare_fossil",
+          "weight": 4,
+          "min_qty": 1,
+          "max_qty": 1
+        }
+      ]
+    },
+    {
+      "id": "amargasaurus_spoils",
+      "mode": "WeightedMulti",
+      "rolls": 2,
+      "guaranteed": [],
+      "entries": [
+        {
+          "item_id": "dinosaur_hide",
+          "weight": 60,
+          "min_qty": 1,
+          "max_qty": 3
+        },
+        {
+          "item_id": "animal_bone",
+          "weight": 40,
+          "min_qty": 1,
+          "max_qty": 3
+        }
+      ],
+      "bonus": [
+        {
+          "item_id": "rare_fossil",
+          "weight": 4,
+          "min_qty": 1,
+          "max_qty": 1
+        }
+      ]
+    },
+    {
+      "id": "maip_spoils",
+      "mode": "WeightedMulti",
+      "rolls": 2,
+      "guaranteed": [],
+      "entries": [
+        {
+          "item_id": "predator_tooth",
+          "weight": 40,
+          "min_qty": 1,
+          "max_qty": 3
+        },
+        {
+          "item_id": "dinosaur_hide",
+          "weight": 40,
+          "min_qty": 1,
+          "max_qty": 3
+        },
+        {
+          "item_id": "animal_bone",
+          "weight": 20,
+          "min_qty": 2,
+          "max_qty": 3
+        }
+      ],
+      "bonus": [
+        {
+          "item_id": "rare_fossil",
+          "weight": 8,
+          "min_qty": 1,
+          "max_qty": 1
+        }
+      ]
+    },
+    {
+      "id": "arctotherium_spoils",
+      "mode": "WeightedMulti",
+      "rolls": 2,
+      "guaranteed": [],
+      "entries": [
+        {
+          "item_id": "megatherium_hide",
+          "weight": 60,
+          "min_qty": 1,
+          "max_qty": 3
+        },
+        {
+          "item_id": "animal_bone",
+          "weight": 40,
+          "min_qty": 1,
+          "max_qty": 3
+        }
+      ],
+      "bonus": [
+        {
+          "item_id": "rare_fossil",
+          "weight": 4,
+          "min_qty": 1,
+          "max_qty": 1
+        }
+      ]
+    },
+    {
+      "id": "notiomastodon_spoils",
+      "mode": "WeightedMulti",
+      "rolls": 2,
+      "guaranteed": [],
+      "entries": [
+        {
+          "item_id": "megatherium_hide",
+          "weight": 60,
+          "min_qty": 1,
+          "max_qty": 3
+        },
+        {
+          "item_id": "animal_bone",
+          "weight": 40,
+          "min_qty": 1,
+          "max_qty": 3
+        }
+      ],
+      "bonus": [
+        {
+          "item_id": "rare_fossil",
+          "weight": 4,
+          "min_qty": 1,
+          "max_qty": 1
+        }
+      ]
+    },
+    {
+      "id": "smilodon_populator_spoils",
+      "mode": "WeightedSingle",
+      "rolls": 1,
+      "guaranteed": [],
+      "entries": [
+        {
+          "item_id": "predator_tooth",
+          "weight": 40,
+          "min_qty": 1,
+          "max_qty": 2
+        },
+        {
+          "item_id": "capybara_pelt",
+          "weight": 35,
+          "min_qty": 1,
+          "max_qty": 2
+        },
+        {
+          "item_id": "animal_bone",
+          "weight": 25,
+          "min_qty": 1,
+          "max_qty": 2
+        }
+      ]
+    },
+    {
+      "id": "giganotosaurus_spoils",
+      "mode": "WeightedMulti",
+      "rolls": 2,
+      "guaranteed": [],
+      "entries": [
+        {
+          "item_id": "predator_tooth",
+          "weight": 40,
+          "min_qty": 1,
+          "max_qty": 3
+        },
+        {
+          "item_id": "dinosaur_hide",
+          "weight": 40,
+          "min_qty": 1,
+          "max_qty": 3
+        },
+        {
+          "item_id": "animal_bone",
+          "weight": 20,
+          "min_qty": 2,
+          "max_qty": 3
+        }
+      ],
+      "bonus": [
+        {
+          "item_id": "rare_fossil",
+          "weight": 8,
+          "min_qty": 1,
+          "max_qty": 1
+        }
+      ]
     }
   ]
 }

@@ -8,8 +8,9 @@ use serde::Deserialize;
 use super::limited_vec;
 use crate::contact::{BodyShape, Capsule, MAX_CAPSULES, SolverTuning};
 
-/// Every living key of the shipped catalog fits with room for new species.
-pub(super) const MAX_BODIES: usize = 64;
+/// Every living key of the shipped catalog fits with room for new species (raised from 64 by
+/// ADR-0071: the Creature Lab expansion alone adds thirty bodies).
+pub(super) const MAX_BODIES: usize = 128;
 /// No contact volume reaches farther than this from its body's centre (validated).
 pub(crate) const MAX_BODY_REACH_CM: i32 = 1_000;
 

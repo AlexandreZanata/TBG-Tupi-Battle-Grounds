@@ -12,16 +12,46 @@
   },
   "default_risk": "yellow",
   "safe_zones": [
-    {"min_x_cm": -2950, "min_z_cm": -150, "max_x_cm": -1550, "max_z_cm": 1250}
+    {
+      "min_x_cm": -2950,
+      "min_z_cm": -150,
+      "max_x_cm": -1550,
+      "max_z_cm": 1250
+    }
   ],
   "arrival_sanctuaries": [
-    {"min_x_cm": -4600, "min_z_cm": -450, "max_x_cm": -3550, "max_z_cm": 450},
-    {"min_x_cm": 3500, "min_z_cm": -450, "max_x_cm": 4600, "max_z_cm": 450},
-    {"min_x_cm": -1450, "min_z_cm": 3500, "max_x_cm": 150, "max_z_cm": 4600}
+    {
+      "min_x_cm": -4600,
+      "min_z_cm": -450,
+      "max_x_cm": -3550,
+      "max_z_cm": 450
+    },
+    {
+      "min_x_cm": 3500,
+      "min_z_cm": -450,
+      "max_x_cm": 4600,
+      "max_z_cm": 450
+    },
+    {
+      "min_x_cm": -1450,
+      "min_z_cm": 3500,
+      "max_x_cm": 150,
+      "max_z_cm": 4600
+    }
   ],
   "red_zones": [
-    {"min_x_cm": 150, "min_z_cm": 1100, "max_x_cm": 3100, "max_z_cm": 4100},
-    {"min_x_cm": -1100, "min_z_cm": -3900, "max_x_cm": 2800, "max_z_cm": -1300}
+    {
+      "min_x_cm": 150,
+      "min_z_cm": 1100,
+      "max_x_cm": 3100,
+      "max_z_cm": 4100
+    },
+    {
+      "min_x_cm": -1100,
+      "min_z_cm": -3900,
+      "max_x_cm": 2800,
+      "max_z_cm": -1300
+    }
   ],
   "map_palette": {
     "safe": [
@@ -171,6 +201,62 @@
         184,
         112
       ]
+    },
+    {
+      "id": "river-crest-bank",
+      "icon": "roost",
+      "pt_br": "Barranco das Cristas",
+      "en_us": "Crest Bank",
+      "x_cm": 4050,
+      "z_cm": 3250,
+      "radius_cm": 500,
+      "ink": [
+        214,
+        196,
+        128
+      ]
+    },
+    {
+      "id": "river-giant-shallows",
+      "icon": "lagoon",
+      "pt_br": "Raso das Gigantes",
+      "en_us": "Giant Shallows",
+      "x_cm": 3800,
+      "z_cm": -1900,
+      "radius_cm": 400,
+      "ink": [
+        214,
+        196,
+        128
+      ]
+    },
+    {
+      "id": "river-sawsnout-reach",
+      "icon": "den",
+      "pt_br": "Remanso do Focinho-de-Serra",
+      "en_us": "Sawsnout Reach",
+      "x_cm": -550,
+      "z_cm": -3750,
+      "radius_cm": 450,
+      "ink": [
+        222,
+        104,
+        72
+      ]
+    },
+    {
+      "id": "river-caiman-deep",
+      "icon": "den",
+      "pt_br": "Poço do Grande Jacaré",
+      "en_us": "Great Caiman Deep",
+      "x_cm": -2400,
+      "z_cm": -3550,
+      "radius_cm": 550,
+      "ink": [
+        222,
+        104,
+        72
+      ]
     }
   ],
   "default_spawn_pad": "forest-arrival",
@@ -288,6 +374,46 @@
         "max_x_cm": -100,
         "max_z_cm": 4150
       }
+    },
+    {
+      "id": "rb-crest-pad",
+      "role": "herd_home",
+      "bounds": {
+        "min_x_cm": 3870,
+        "min_z_cm": 3070,
+        "max_x_cm": 4230,
+        "max_z_cm": 3430
+      }
+    },
+    {
+      "id": "rb-shallows-pad",
+      "role": "herd_home",
+      "bounds": {
+        "min_x_cm": 3620,
+        "min_z_cm": -2080,
+        "max_x_cm": 3980,
+        "max_z_cm": -1720
+      }
+    },
+    {
+      "id": "rb-sawsnout-pad",
+      "role": "herd_home",
+      "bounds": {
+        "min_x_cm": -730,
+        "min_z_cm": -3930,
+        "max_x_cm": -370,
+        "max_z_cm": -3570
+      }
+    },
+    {
+      "id": "rb-caiman-pad",
+      "role": "herd_home",
+      "bounds": {
+        "min_x_cm": -2580,
+        "min_z_cm": -3730,
+        "max_x_cm": -2220,
+        "max_z_cm": -3370
+      }
     }
   ],
   "passages": [
@@ -374,7 +500,12 @@
         "flee_distance_cm": 700,
         "threat_memory_ticks": 45,
         "home_recovery_ticks": 60,
-        "herd": {"flee_together": false, "alert_together": true, "defend_kin": true, "assist_companions": false},
+        "herd": {
+          "flee_together": false,
+          "alert_together": true,
+          "defend_kin": true,
+          "assist_companions": false
+        },
         "graze_ticks": 30,
         "wander_ticks": 50,
         "flee_ticks": 0,
@@ -403,7 +534,12 @@
           "flee_distance_cm": 700,
           "threat_memory_ticks": 45,
           "home_recovery_ticks": 60,
-          "herd": {"flee_together": false, "alert_together": true, "defend_kin": true, "assist_companions": false},
+          "herd": {
+            "flee_together": false,
+            "alert_together": true,
+            "defend_kin": true,
+            "assist_companions": false
+          },
           "graze_ticks": 30,
           "wander_ticks": 50,
           "flee_ticks": 0,
@@ -532,6 +668,140 @@
         "aggro_cm": 750,
         "corpse_ticks": 90
       }
+    },
+    {
+      "id": "tupandactylus",
+      "temperament": "passive",
+      "step_cm": 8,
+      "run_step_cm": 16,
+      "footprint_half_extent_cm": 21,
+      "body_half_length_cm": 60,
+      "body_half_width_cm": 14,
+      "max_hp": 60,
+      "experience": 45,
+      "tuning": {
+        "leash_margin_cm": 0,
+        "flee_distance_cm": 800,
+        "threat_memory_ticks": 45,
+        "home_recovery_ticks": 60,
+        "herd": {
+          "flee_together": true,
+          "alert_together": true,
+          "defend_kin": false,
+          "assist_companions": false
+        },
+        "graze_ticks": 80,
+        "wander_ticks": 45,
+        "flee_ticks": 90,
+        "alarm_cm": 900,
+        "pursue_ticks": 0,
+        "aggro_cm": 0,
+        "corpse_ticks": 70
+      },
+      "companions": []
+    },
+    {
+      "id": "stupendemys",
+      "temperament": "passive",
+      "step_cm": 3,
+      "run_step_cm": 5,
+      "footprint_half_extent_cm": 136,
+      "body_half_length_cm": 166,
+      "body_half_width_cm": 91,
+      "max_hp": 280,
+      "experience": 72,
+      "tuning": {
+        "leash_margin_cm": 0,
+        "flee_distance_cm": 400,
+        "threat_memory_ticks": 45,
+        "home_recovery_ticks": 60,
+        "herd": {
+          "flee_together": true,
+          "alert_together": true,
+          "defend_kin": false,
+          "assist_companions": false
+        },
+        "graze_ticks": 130,
+        "wander_ticks": 60,
+        "flee_ticks": 70,
+        "alarm_cm": 700,
+        "pursue_ticks": 0,
+        "aggro_cm": 0,
+        "corpse_ticks": 100
+      },
+      "companions": []
+    },
+    {
+      "id": "prionosuchus",
+      "temperament": "territorial",
+      "step_cm": 5,
+      "run_step_cm": 11,
+      "footprint_half_extent_cm": 67,
+      "body_half_length_cm": 280,
+      "body_half_width_cm": 36,
+      "max_hp": 300,
+      "experience": 122,
+      "attack": {
+        "range_cm": 70,
+        "damage_hp": 28,
+        "cooldown_ticks": 40
+      },
+      "tuning": {
+        "leash_margin_cm": 400,
+        "flee_distance_cm": 700,
+        "threat_memory_ticks": 50,
+        "home_recovery_ticks": 70,
+        "herd": {
+          "flee_together": false,
+          "alert_together": false,
+          "defend_kin": false,
+          "assist_companions": false
+        },
+        "graze_ticks": 110,
+        "wander_ticks": 45,
+        "flee_ticks": 0,
+        "alarm_cm": 0,
+        "pursue_ticks": 60,
+        "aggro_cm": 500,
+        "corpse_ticks": 100
+      },
+      "companions": []
+    },
+    {
+      "id": "purussaurus",
+      "temperament": "territorial",
+      "step_cm": 6,
+      "run_step_cm": 13,
+      "footprint_half_extent_cm": 122,
+      "body_half_length_cm": 500,
+      "body_half_width_cm": 81,
+      "max_hp": 1100,
+      "experience": 320,
+      "attack": {
+        "range_cm": 120,
+        "damage_hp": 55,
+        "cooldown_ticks": 46
+      },
+      "tuning": {
+        "leash_margin_cm": 500,
+        "flee_distance_cm": 700,
+        "threat_memory_ticks": 60,
+        "home_recovery_ticks": 80,
+        "herd": {
+          "flee_together": false,
+          "alert_together": false,
+          "defend_kin": false,
+          "assist_companions": false
+        },
+        "graze_ticks": 60,
+        "wander_ticks": 60,
+        "flee_ticks": 0,
+        "alarm_cm": 0,
+        "pursue_ticks": 80,
+        "aggro_cm": 700,
+        "corpse_ticks": 120
+      },
+      "companions": []
     }
   ],
   "territories": [
@@ -594,10 +864,83 @@
           "respawn_ticks": 820
         }
       ]
+    },
+    {
+      "id": "river-crest-bank",
+      "home_pad": "rb-crest-pad",
+      "habitat_half_extent_cm": 450,
+      "spread_cm": 290,
+      "spawn_interval_ticks": 55,
+      "exclusive": true,
+      "residents": [
+        {
+          "species": "tupandactylus",
+          "count": 4,
+          "respawn_ticks": 320
+        }
+      ]
+    },
+    {
+      "id": "river-giant-shallows",
+      "home_pad": "rb-shallows-pad",
+      "habitat_half_extent_cm": 350,
+      "spread_cm": 220,
+      "spawn_interval_ticks": 55,
+      "exclusive": true,
+      "residents": [
+        {
+          "species": "stupendemys",
+          "count": 2,
+          "respawn_ticks": 480
+        }
+      ]
+    },
+    {
+      "id": "river-sawsnout-reach",
+      "home_pad": "rb-sawsnout-pad",
+      "habitat_half_extent_cm": 400,
+      "spread_cm": 260,
+      "spawn_interval_ticks": 55,
+      "exclusive": true,
+      "residents": [
+        {
+          "species": "prionosuchus",
+          "count": 2,
+          "respawn_ticks": 520
+        }
+      ]
+    },
+    {
+      "id": "river-caiman-deep",
+      "home_pad": "rb-caiman-pad",
+      "habitat_half_extent_cm": 500,
+      "spread_cm": 320,
+      "spawn_interval_ticks": 55,
+      "exclusive": true,
+      "residents": [
+        {
+          "species": "purussaurus",
+          "count": 1,
+          "respawn_ticks": 1400
+        }
+      ]
     }
   ],
   "structures": [
-    {"id": "basalt-quarry", "asset_id": "wild_basalt_quarry_a", "kind": "building", "x_cm": -2250, "z_cm": 800, "yaw_deg": 180, "footprint": {"min_x_cm": -2700, "min_z_cm": 500, "max_x_cm": -1800, "max_z_cm": 1100}}
+    {
+      "id": "basalt-quarry",
+      "asset_id": "wild_basalt_quarry_a",
+      "kind": "building",
+      "x_cm": -2250,
+      "z_cm": 800,
+      "yaw_deg": 180,
+      "footprint": {
+        "min_x_cm": -2700,
+        "min_z_cm": 500,
+        "max_x_cm": -1800,
+        "max_z_cm": 1100
+      }
+    }
   ],
   "settlement_services": [
     {
@@ -605,14 +948,64 @@
       "structure_id": "basalt-quarry",
       "marker_id": "basalt-quarry",
       "sector": "industry",
-      "description": {"pt_br": "Bruna corta pedra bruta, basalto, sílex e calcário junto ao Vau de Basalto.", "en_us": "Bruna cuts raw stone, basalt, flint and limestone beside Basalt Ford."},
-      "npc": {"id": "resident-basalt-quarry", "name": "Bruna", "role": {"pt_br": "Mestra canteira", "en_us": "Master quarrier"}, "model": "farmer_carter", "animation": "idle", "x_cm": -2150, "z_cm": 360, "yaw_deg": 180},
+      "description": {
+        "pt_br": "Bruna corta pedra bruta, basalto, sílex e calcário junto ao Vau de Basalto.",
+        "en_us": "Bruna cuts raw stone, basalt, flint and limestone beside Basalt Ford."
+      },
+      "npc": {
+        "id": "resident-basalt-quarry",
+        "name": "Bruna",
+        "role": {
+          "pt_br": "Mestra canteira",
+          "en_us": "Master quarrier"
+        },
+        "model": "farmer_carter",
+        "animation": "idle",
+        "x_cm": -2150,
+        "z_cm": 360,
+        "yaw_deg": 180
+      },
       "capabilities": [
-        {"id": "buy", "label": {"pt_br": "Comprar", "en_us": "Buy"}, "availability": "available"},
-        {"id": "sell", "label": {"pt_br": "Vender", "en_us": "Sell"}, "availability": "available"},
-        {"id": "barter", "label": {"pt_br": "Trocar", "en_us": "Barter"}, "availability": "available"},
-        {"id": "orders", "label": {"pt_br": "Encomendas", "en_us": "Orders"}, "availability": "available"},
-        {"id": "quests", "label": {"pt_br": "Missões", "en_us": "Quests"}, "availability": "available"}
+        {
+          "id": "buy",
+          "label": {
+            "pt_br": "Comprar",
+            "en_us": "Buy"
+          },
+          "availability": "available"
+        },
+        {
+          "id": "sell",
+          "label": {
+            "pt_br": "Vender",
+            "en_us": "Sell"
+          },
+          "availability": "available"
+        },
+        {
+          "id": "barter",
+          "label": {
+            "pt_br": "Trocar",
+            "en_us": "Barter"
+          },
+          "availability": "available"
+        },
+        {
+          "id": "orders",
+          "label": {
+            "pt_br": "Encomendas",
+            "en_us": "Orders"
+          },
+          "availability": "available"
+        },
+        {
+          "id": "quests",
+          "label": {
+            "pt_br": "Missões",
+            "en_us": "Quests"
+          },
+          "availability": "available"
+        }
       ]
     }
   ]

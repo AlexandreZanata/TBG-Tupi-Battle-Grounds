@@ -4,6 +4,7 @@ use bevy::prelude::*;
 use serde::{Deserialize, Serialize};
 use tbg_world_core::content::RegionDefinition;
 
+mod creature_expansion;
 mod en_us;
 mod frontier_fauna;
 mod pt_br;
@@ -322,7 +323,8 @@ pub fn display_name(locale: Locale, key: &str) -> String {
         (Locale::EnUs, "triceratops-alpha") => Some("Alpha Triceratops"),
         (Locale::EnUs, "tyrannosaurus-mount") => Some("Tyrannosaurus Rex"),
         (Locale::EnUs, "brontosaurus-mount") => Some("Brontosaurus"),
-        _ => frontier_fauna::display_name(locale, key),
+        _ => frontier_fauna::display_name(locale, key)
+            .or_else(|| creature_expansion::display_name(locale, key)),
     };
     if let Some(name) = translated {
         return name.to_owned();
@@ -473,7 +475,9 @@ pub fn short_species_label<'a>(locale: Locale, key: &'a str) -> &'a str {
         (Locale::EnUs, "toxodon-ancestral") => "Anc. Toxodon",
         (Locale::PtBr, "forest-creature") => "Predador",
         (Locale::EnUs, "forest-creature") => "Predator",
-        _ => frontier_fauna::short_label(locale, key).unwrap_or(key),
+        _ => frontier_fauna::short_label(locale, key)
+            .or_else(|| creature_expansion::short_label(locale, key))
+            .unwrap_or(key),
     }
 }
 

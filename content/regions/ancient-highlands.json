@@ -183,6 +183,48 @@
         92,
         68
       ]
+    },
+    {
+      "id": "highland-low-browse",
+      "icon": "meadow",
+      "pt_br": "Pasto Baixo",
+      "en_us": "Low Browse",
+      "x_cm": 1750,
+      "z_cm": 3600,
+      "radius_cm": 700,
+      "ink": [
+        214,
+        196,
+        128
+      ]
+    },
+    {
+      "id": "highland-spine-vale",
+      "icon": "meadow",
+      "pt_br": "Vale dos Espinhos",
+      "en_us": "Spine Vale",
+      "x_cm": -700,
+      "z_cm": -3450,
+      "radius_cm": 700,
+      "ink": [
+        214,
+        196,
+        128
+      ]
+    },
+    {
+      "id": "highland-shadow-ridge",
+      "icon": "den",
+      "pt_br": "Crista da Sombra",
+      "en_us": "Shadow Ridge",
+      "x_cm": 4000,
+      "z_cm": -1550,
+      "radius_cm": 700,
+      "ink": [
+        222,
+        104,
+        72
+      ]
     }
   ],
   "default_spawn_pad": "basin-arrival",
@@ -311,6 +353,36 @@
         "min_z_cm": 3200,
         "max_x_cm": -1850,
         "max_z_cm": 3600
+      }
+    },
+    {
+      "id": "ah-browse-pad",
+      "role": "herd_home",
+      "bounds": {
+        "min_x_cm": 1570,
+        "min_z_cm": 3420,
+        "max_x_cm": 1930,
+        "max_z_cm": 3780
+      }
+    },
+    {
+      "id": "ah-spine-pad",
+      "role": "herd_home",
+      "bounds": {
+        "min_x_cm": -880,
+        "min_z_cm": -3630,
+        "max_x_cm": -520,
+        "max_z_cm": -3270
+      }
+    },
+    {
+      "id": "ah-shadow-pad",
+      "role": "herd_home",
+      "bounds": {
+        "min_x_cm": 3820,
+        "min_z_cm": -1730,
+        "max_x_cm": 4180,
+        "max_z_cm": -1370
       }
     }
   ],
@@ -660,6 +732,118 @@
         }
       },
       "elite_every_spawns": 3
+    },
+    {
+      "id": "brachytrachelopan",
+      "temperament": "passive",
+      "step_cm": 7,
+      "run_step_cm": 13,
+      "footprint_half_extent_cm": 119,
+      "body_half_length_cm": 495,
+      "body_half_width_cm": 74,
+      "max_hp": 720,
+      "experience": 185,
+      "tuning": {
+        "leash_margin_cm": 0,
+        "flee_distance_cm": 500,
+        "threat_memory_ticks": 45,
+        "home_recovery_ticks": 60,
+        "herd": {
+          "flee_together": true,
+          "alert_together": true,
+          "defend_kin": false,
+          "assist_companions": false
+        },
+        "graze_ticks": 130,
+        "wander_ticks": 60,
+        "flee_ticks": 70,
+        "alarm_cm": 700,
+        "pursue_ticks": 0,
+        "aggro_cm": 0,
+        "corpse_ticks": 100
+      },
+      "companions": []
+    },
+    {
+      "id": "amargasaurus",
+      "temperament": "defensive",
+      "step_cm": 7,
+      "run_step_cm": 13,
+      "footprint_half_extent_cm": 114,
+      "body_half_length_cm": 475,
+      "body_half_width_cm": 69,
+      "max_hp": 780,
+      "experience": 205,
+      "attack": {
+        "range_cm": 120,
+        "damage_hp": 34,
+        "cooldown_ticks": 52
+      },
+      "tuning": {
+        "leash_margin_cm": 400,
+        "flee_distance_cm": 700,
+        "threat_memory_ticks": 45,
+        "home_recovery_ticks": 60,
+        "herd": {
+          "flee_together": false,
+          "alert_together": true,
+          "defend_kin": true,
+          "assist_companions": false
+        },
+        "graze_ticks": 110,
+        "wander_ticks": 60,
+        "flee_ticks": 0,
+        "alarm_cm": 900,
+        "pursue_ticks": 70,
+        "aggro_cm": 0,
+        "corpse_ticks": 100
+      },
+      "companions": []
+    },
+    {
+      "id": "maip",
+      "temperament": "territorial",
+      "step_cm": 11,
+      "run_step_cm": 26,
+      "footprint_half_extent_cm": 117,
+      "body_half_length_cm": 475,
+      "body_half_width_cm": 78,
+      "max_hp": 1000,
+      "experience": 305,
+      "attack": {
+        "range_cm": 100,
+        "damage_hp": 50,
+        "cooldown_ticks": 44
+      },
+      "charge": {
+        "windup_ticks": 26,
+        "charge_ticks": 16,
+        "step_cm": 38,
+        "damage_hp": 62,
+        "cooldown_ticks": 170,
+        "min_cm": 500,
+        "max_cm": 900
+      },
+      "tuning": {
+        "leash_margin_cm": 500,
+        "flee_distance_cm": 700,
+        "threat_memory_ticks": 60,
+        "home_recovery_ticks": 80,
+        "herd": {
+          "flee_together": false,
+          "alert_together": false,
+          "defend_kin": false,
+          "assist_companions": false
+        },
+        "graze_ticks": 60,
+        "wander_ticks": 60,
+        "flee_ticks": 0,
+        "alarm_cm": 0,
+        "pursue_ticks": 120,
+        "aggro_cm": 800,
+        "corpse_ticks": 120
+      },
+      "companions": []
     }
   ],
   "territories": [
@@ -735,6 +919,51 @@
           "species": "aucasaurus",
           "count": 1,
           "respawn_ticks": 1400
+        }
+      ]
+    },
+    {
+      "id": "highland-low-browse",
+      "home_pad": "ah-browse-pad",
+      "habitat_half_extent_cm": 650,
+      "spread_cm": 420,
+      "spawn_interval_ticks": 55,
+      "exclusive": true,
+      "residents": [
+        {
+          "species": "brachytrachelopan",
+          "count": 2,
+          "respawn_ticks": 520
+        }
+      ]
+    },
+    {
+      "id": "highland-spine-vale",
+      "home_pad": "ah-spine-pad",
+      "habitat_half_extent_cm": 650,
+      "spread_cm": 420,
+      "spawn_interval_ticks": 55,
+      "exclusive": true,
+      "residents": [
+        {
+          "species": "amargasaurus",
+          "count": 2,
+          "respawn_ticks": 540
+        }
+      ]
+    },
+    {
+      "id": "highland-shadow-ridge",
+      "home_pad": "ah-shadow-pad",
+      "habitat_half_extent_cm": 650,
+      "spread_cm": 420,
+      "spawn_interval_ticks": 55,
+      "exclusive": true,
+      "residents": [
+        {
+          "species": "maip",
+          "count": 1,
+          "respawn_ticks": 1500
         }
       ]
     }

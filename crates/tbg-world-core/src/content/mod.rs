@@ -120,6 +120,8 @@ pub const BANDIT_NPCS_REVISION: u32 = 29;
 pub const CHRONICLES_REVISION: u32 = 30;
 /// ADR-0070: the Ancestral Arena region (15), its River Basin road and arena residents.
 pub const ANCESTRAL_ARENA_REVISION: u32 = 31;
+/// ADR-0071: the thirty Creature Lab expansion species and their habitats.
+pub const CREATURE_EXPANSION_REVISION: u32 = 32;
 
 const SCHEMA_VERSION: u16 = 1;
 pub const MAX_MANIFEST_ENTRIES: usize = 64;
@@ -571,6 +573,40 @@ const FRONTIER_FAUNA_ORDER: [&str; 7] = [
     "megalania",
 ];
 
+/// Creature Lab expansion forms (ADR-0071) in their fixed public ordinal order, 53..=82.
+pub const CREATURE_EXPANSION_ORDER: [&str; 30] = [
+    "protypotherium",
+    "ubirajara",
+    "chilesaurus",
+    "noasaurus",
+    "talenkauen",
+    "protocyon",
+    "borhyaena",
+    "hippidion",
+    "macrauchenia",
+    "unenlagia",
+    "thylacosmilus",
+    "dinodontosaurus",
+    "herrerasaurus",
+    "pampaphoneus",
+    "prestosuchus",
+    "saltasaurus",
+    "skorpiovenator",
+    "glyptodon",
+    "doedicurus",
+    "tupandactylus",
+    "stupendemys",
+    "prionosuchus",
+    "purussaurus",
+    "brachytrachelopan",
+    "amargasaurus",
+    "maip",
+    "arctotherium",
+    "notiomastodon",
+    "smilodon-populator",
+    "giganotosaurus",
+];
+
 /// The first creature and the mount keep ordinals 1 and 2 (C007); Evolution
 /// forms and Outer Forest herd species keep ordinals 3..=8 (ADR-0024/0025),
 /// followed by the rider on foot at 9 (ADR-0027), and species from other
@@ -662,9 +698,17 @@ fn public_definitions(
         .into_iter()
         .partition(|(_, (_, key))| key.starts_with("bandit-"));
     let fauna_order = |key: &str| FRONTIER_FAUNA_ORDER.iter().position(|known| *known == key);
-    let (mut fauna, mut wildlife): (Vec<_>, Vec<_>) = wildlife
+    let (mut fauna, wildlife): (Vec<_>, Vec<_>) = wildlife
         .into_iter()
         .partition(|(_, (_, key))| fauna_order(key).is_some());
+    let expansion_order = |key: &str| {
+        CREATURE_EXPANSION_ORDER
+            .iter()
+            .position(|known| *known == key)
+    };
+    let (mut expansion, mut wildlife): (Vec<_>, Vec<_>) = wildlife
+        .into_iter()
+        .partition(|(_, (_, key))| expansion_order(key).is_some());
     wildlife.sort_by_key(|(_, (_, key))| rev16_order(key));
     public.extend(
         released
@@ -691,7 +735,11 @@ fn public_definitions(
     };
     bandits.sort_by_key(|(_, (_, key))| bandit_order(key));
     public.extend(bandits.into_iter().map(|(_, row)| row));
-    // ADR-0069 Frontier Fauna Library forms append after the bandits at 53..=59.
+    // ADR-0071 Creature Lab expansion forms append after the bandits at 53..=82.
+    expansion.sort_by_key(|(_, (_, key))| expansion_order(key));
+    public.extend(expansion.into_iter().map(|(_, row)| row));
+    // ADR-0069 Frontier Fauna Library forms append after the expansion; none had shipped
+    // when ADR-0071 took 53..=82, so no released ordinal moved.
     fauna.sort_by_key(|(_, (_, key))| fauna_order(key));
     public.extend(fauna.into_iter().map(|(_, row)| row));
     // ADR-0065/0066: when an existing species appears in multiple regions, keep only its first

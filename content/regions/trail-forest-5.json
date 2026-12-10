@@ -108,6 +108,34 @@
       ]
     },
     {
+      "id": "tf5-armored-grove",
+      "icon": "meadow",
+      "pt_br": "Bosque dos Couraçados",
+      "en_us": "Armored Grove",
+      "x_cm": 3750,
+      "z_cm": -2400,
+      "radius_cm": 850,
+      "ink": [
+        214,
+        196,
+        128
+      ]
+    },
+    {
+      "id": "tf5-scorpion-gully",
+      "icon": "den",
+      "pt_br": "Grota do Escorpião",
+      "en_us": "Scorpion Gully",
+      "x_cm": 1450,
+      "z_cm": -4350,
+      "radius_cm": 750,
+      "ink": [
+        222,
+        104,
+        72
+      ]
+    },
+    {
       "id": "tf5-roadside-grove",
       "icon": "meadow",
       "pt_br": "Bosque da Trilha",
@@ -196,6 +224,26 @@
         "min_z_cm": 2020,
         "max_x_cm": 1780,
         "max_z_cm": 2380
+      }
+    },
+    {
+      "id": "tf5-armored-pad",
+      "role": "herd_home",
+      "bounds": {
+        "min_x_cm": 3570,
+        "min_z_cm": -2580,
+        "max_x_cm": 3930,
+        "max_z_cm": -2220
+      }
+    },
+    {
+      "id": "tf5-scorpion-pad",
+      "role": "herd_home",
+      "bounds": {
+        "min_x_cm": 1270,
+        "min_z_cm": -4530,
+        "max_x_cm": 1630,
+        "max_z_cm": -4170
       }
     },
     {
@@ -480,6 +528,87 @@
         "max_cm": 1020
       },
       "companions": []
+    },
+    {
+      "id": "saltasaurus",
+      "temperament": "defensive",
+      "step_cm": 7,
+      "run_step_cm": 13,
+      "footprint_half_extent_cm": 122,
+      "body_half_length_cm": 399,
+      "body_half_width_cm": 81,
+      "max_hp": 1300,
+      "experience": 420,
+      "attack": {
+        "range_cm": 110,
+        "damage_hp": 42,
+        "cooldown_ticks": 50
+      },
+      "tuning": {
+        "leash_margin_cm": 400,
+        "flee_distance_cm": 700,
+        "threat_memory_ticks": 45,
+        "home_recovery_ticks": 60,
+        "herd": {
+          "flee_together": false,
+          "alert_together": true,
+          "defend_kin": true,
+          "assist_companions": false
+        },
+        "graze_ticks": 110,
+        "wander_ticks": 60,
+        "flee_ticks": 0,
+        "alarm_cm": 900,
+        "pursue_ticks": 70,
+        "aggro_cm": 0,
+        "corpse_ticks": 100
+      },
+      "companions": []
+    },
+    {
+      "id": "skorpiovenator",
+      "temperament": "territorial",
+      "step_cm": 10,
+      "run_step_cm": 24,
+      "footprint_half_extent_cm": 92,
+      "body_half_length_cm": 301,
+      "body_half_width_cm": 61,
+      "max_hp": 900,
+      "experience": 335,
+      "attack": {
+        "range_cm": 80,
+        "damage_hp": 48,
+        "cooldown_ticks": 40
+      },
+      "charge": {
+        "windup_ticks": 22,
+        "charge_ticks": 14,
+        "step_cm": 36,
+        "damage_hp": 58,
+        "cooldown_ticks": 150,
+        "min_cm": 400,
+        "max_cm": 800
+      },
+      "tuning": {
+        "leash_margin_cm": 500,
+        "flee_distance_cm": 700,
+        "threat_memory_ticks": 60,
+        "home_recovery_ticks": 80,
+        "herd": {
+          "flee_together": false,
+          "alert_together": false,
+          "defend_kin": false,
+          "assist_companions": false
+        },
+        "graze_ticks": 60,
+        "wander_ticks": 60,
+        "flee_ticks": 0,
+        "alarm_cm": 0,
+        "pursue_ticks": 120,
+        "aggro_cm": 900,
+        "corpse_ticks": 120
+      },
+      "companions": []
     }
   ],
   "territories": [
@@ -515,6 +644,36 @@
           "species": "tyrannosaurus-rex",
           "count": 1,
           "respawn_ticks": 360
+        }
+      ]
+    },
+    {
+      "id": "tf5-armored-grove",
+      "home_pad": "tf5-armored-pad",
+      "habitat_half_extent_cm": 800,
+      "spread_cm": 510,
+      "spawn_interval_ticks": 55,
+      "exclusive": true,
+      "residents": [
+        {
+          "species": "saltasaurus",
+          "count": 2,
+          "respawn_ticks": 560
+        }
+      ]
+    },
+    {
+      "id": "tf5-scorpion-gully",
+      "home_pad": "tf5-scorpion-pad",
+      "habitat_half_extent_cm": 700,
+      "spread_cm": 450,
+      "spawn_interval_ticks": 55,
+      "exclusive": true,
+      "residents": [
+        {
+          "species": "skorpiovenator",
+          "count": 2,
+          "respawn_ticks": 600
         }
       ]
     },

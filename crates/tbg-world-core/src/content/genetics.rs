@@ -13,7 +13,8 @@ use crate::genetics::{
 use super::limited_vec;
 
 pub(super) const MAX_PROFILES: usize = 8;
-pub(super) const MAX_WILDLIFE: usize = 48;
+/// Raised from 48 by ADR-0071: the Creature Lab expansion alone adds thirty wild species.
+pub(super) const MAX_WILDLIFE: usize = 96;
 pub(super) const MAX_STARTERS: usize = 8;
 
 /// How the wild individuals of one species are born.

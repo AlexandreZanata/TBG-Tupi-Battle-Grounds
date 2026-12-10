@@ -21,7 +21,7 @@ from generators.quadruped.motion import ACROSS, FORWARD, FPS, UP, ease, sample
 HIND = ("thigh", "shin", "foot", "toe")
 FORE = ("upperarm", "forearm", "hand", "finger")
 GESTURE_SECONDS = {"Idle": 3.2, "LookAround": 3.4, "Alert": 2.6, "Feed": 3.8, "Hit": 0.4, "Death": 1.7,
-                   "Windup": 0.8}
+                   "Windup": 0.8, "Rest": 4.0}
 DEATH_SETTLED = 40
 
 
@@ -205,6 +205,21 @@ class Library:
         pose.turn("jaw", ACROSS, 2.0 + 10.0 * chew)
         return self.planted()
 
+    def rest(self, pose, index, frames):
+        """Settle down and hold (Creature Lab): ease in, breathe slowly, ease back to rest pose."""
+        t = index / frames
+        down = ease(t / 0.25) * (1.0 - ease((t - 0.82) / 0.18))
+        breath = sin(tau * t * 1.5)
+        depth = (0.10 if self.plan == "biped" else 0.045) * pose.size
+        self.move(pose, UP * (-depth * down + 0.003 * breath * pose.size * down))
+        pose.turn("pelvis", ACROSS, (-1.4 if self.plan == "chelonian" else -3.0) * down)
+        self.neck(pose, 12.0 * down + 1.5 * breath * down, yaw=2.0 * sin(tau * t) * down,
+                  head_pitch=8.0 * down)
+        pose.turn("jaw", ACROSS, 3.0 * down + 1.0 * max(0.0, breath) * down)
+        self.tail(pose, 6.0 * sin(tau * t + 0.3) * down, lift=-5.0 * down + 1.5 * breath * down)
+        self.arms(pose, tuck=4.0 * down)
+        return self.planted()
+
     def hit(self, pose, index, frames):
         jolt = ease(index / 2.0) * (1.0 - ease((index - 2.0) / max(frames - 2.0, 1.0)))
         self.move(pose, (Vector((0.0, 0.04, 0.0)) - UP * 0.02) * (jolt * pose.size))
@@ -356,6 +371,8 @@ class Library:
             feet = self.alert(pose, index, count)
         elif clip == "Feed":
             feet = self.feed(pose, index, count)
+        elif clip == "Rest":
+            feet = self.rest(pose, index, count)
         elif clip == "Hit":
             feet = self.hit(pose, index, count)
         elif clip == "HeavyBite":

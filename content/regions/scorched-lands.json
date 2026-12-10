@@ -100,6 +100,48 @@
         92,
         68
       ]
+    },
+    {
+      "id": "scorched-mastodon-wash",
+      "icon": "wallow",
+      "pt_br": "Várzea dos Mastodontes",
+      "en_us": "Mastodon Wash",
+      "x_cm": 2350,
+      "z_cm": -3150,
+      "radius_cm": 800,
+      "ink": [
+        214,
+        196,
+        128
+      ]
+    },
+    {
+      "id": "scorched-sabre-rocks",
+      "icon": "den",
+      "pt_br": "Rochedo dos Dentes-de-Sabre",
+      "en_us": "Sabertooth Rocks",
+      "x_cm": -4750,
+      "z_cm": 4450,
+      "radius_cm": 700,
+      "ink": [
+        222,
+        104,
+        72
+      ]
+    },
+    {
+      "id": "scorched-giant-reach",
+      "icon": "den",
+      "pt_br": "Domínio do Gigante",
+      "en_us": "Giant's Reach",
+      "x_cm": -600,
+      "z_cm": 4200,
+      "radius_cm": 850,
+      "ink": [
+        222,
+        104,
+        72
+      ]
     }
   ],
   "default_spawn_pad": "west-arrival",
@@ -176,6 +218,36 @@
         "min_z_cm": -200,
         "max_x_cm": 4550,
         "max_z_cm": 200
+      }
+    },
+    {
+      "id": "sc-mastodon-pad",
+      "role": "herd_home",
+      "bounds": {
+        "min_x_cm": 2170,
+        "min_z_cm": -3330,
+        "max_x_cm": 2530,
+        "max_z_cm": -2970
+      }
+    },
+    {
+      "id": "sc-sabre-pad",
+      "role": "herd_home",
+      "bounds": {
+        "min_x_cm": -4930,
+        "min_z_cm": 4270,
+        "max_x_cm": -4570,
+        "max_z_cm": 4630
+      }
+    },
+    {
+      "id": "sc-giant-pad",
+      "role": "herd_home",
+      "bounds": {
+        "min_x_cm": -780,
+        "min_z_cm": 4020,
+        "max_x_cm": -420,
+        "max_z_cm": 4380
       }
     }
   ],
@@ -453,6 +525,132 @@
       "companions": [
         "aucasaurus"
       ]
+    },
+    {
+      "id": "notiomastodon",
+      "temperament": "defensive",
+      "step_cm": 7,
+      "run_step_cm": 14,
+      "footprint_half_extent_cm": 118,
+      "body_half_length_cm": 257,
+      "body_half_width_cm": 79,
+      "max_hp": 1500,
+      "experience": 470,
+      "attack": {
+        "range_cm": 120,
+        "damage_hp": 55,
+        "cooldown_ticks": 50
+      },
+      "tuning": {
+        "leash_margin_cm": 400,
+        "flee_distance_cm": 700,
+        "threat_memory_ticks": 45,
+        "home_recovery_ticks": 60,
+        "herd": {
+          "flee_together": false,
+          "alert_together": true,
+          "defend_kin": true,
+          "assist_companions": false
+        },
+        "graze_ticks": 110,
+        "wander_ticks": 60,
+        "flee_ticks": 0,
+        "alarm_cm": 1200,
+        "pursue_ticks": 80,
+        "aggro_cm": 0,
+        "corpse_ticks": 100
+      },
+      "companions": []
+    },
+    {
+      "id": "smilodon-populator",
+      "temperament": "territorial",
+      "step_cm": 9,
+      "run_step_cm": 24,
+      "footprint_half_extent_cm": 54,
+      "body_half_length_cm": 102,
+      "body_half_width_cm": 36,
+      "max_hp": 830,
+      "experience": 332,
+      "attack": {
+        "range_cm": 60,
+        "damage_hp": 58,
+        "cooldown_ticks": 30
+      },
+      "charge": {
+        "windup_ticks": 14,
+        "charge_ticks": 10,
+        "step_cm": 34,
+        "damage_hp": 70,
+        "cooldown_ticks": 120,
+        "min_cm": 300,
+        "max_cm": 700
+      },
+      "tuning": {
+        "leash_margin_cm": 400,
+        "flee_distance_cm": 700,
+        "threat_memory_ticks": 50,
+        "home_recovery_ticks": 70,
+        "herd": {
+          "flee_together": false,
+          "alert_together": false,
+          "defend_kin": false,
+          "assist_companions": false
+        },
+        "graze_ticks": 110,
+        "wander_ticks": 45,
+        "flee_ticks": 0,
+        "alarm_cm": 0,
+        "pursue_ticks": 120,
+        "aggro_cm": 900,
+        "corpse_ticks": 100
+      },
+      "companions": []
+    },
+    {
+      "id": "giganotosaurus",
+      "temperament": "territorial",
+      "step_cm": 11,
+      "run_step_cm": 25,
+      "footprint_half_extent_cm": 165,
+      "body_half_length_cm": 500,
+      "body_half_width_cm": 110,
+      "max_hp": 1900,
+      "experience": 720,
+      "attack": {
+        "range_cm": 140,
+        "damage_hp": 90,
+        "cooldown_ticks": 54
+      },
+      "charge": {
+        "windup_ticks": 30,
+        "charge_ticks": 18,
+        "step_cm": 36,
+        "damage_hp": 110,
+        "cooldown_ticks": 180,
+        "min_cm": 600,
+        "max_cm": 1000
+      },
+      "tuning": {
+        "leash_margin_cm": 500,
+        "flee_distance_cm": 700,
+        "threat_memory_ticks": 60,
+        "home_recovery_ticks": 80,
+        "herd": {
+          "flee_together": false,
+          "alert_together": false,
+          "defend_kin": false,
+          "assist_companions": false
+        },
+        "graze_ticks": 60,
+        "wander_ticks": 60,
+        "flee_ticks": 0,
+        "alarm_cm": 0,
+        "pursue_ticks": 120,
+        "aggro_cm": 900,
+        "corpse_ticks": 120
+      },
+      "companions": []
     }
   ],
   "territories": [
@@ -493,6 +691,51 @@
           "species": "aucasaurus",
           "count": 2,
           "respawn_ticks": 360
+        }
+      ]
+    },
+    {
+      "id": "scorched-mastodon-wash",
+      "home_pad": "sc-mastodon-pad",
+      "habitat_half_extent_cm": 750,
+      "spread_cm": 480,
+      "spawn_interval_ticks": 55,
+      "exclusive": true,
+      "residents": [
+        {
+          "species": "notiomastodon",
+          "count": 3,
+          "respawn_ticks": 520
+        }
+      ]
+    },
+    {
+      "id": "scorched-sabre-rocks",
+      "home_pad": "sc-sabre-pad",
+      "habitat_half_extent_cm": 650,
+      "spread_cm": 420,
+      "spawn_interval_ticks": 55,
+      "exclusive": true,
+      "residents": [
+        {
+          "species": "smilodon-populator",
+          "count": 2,
+          "respawn_ticks": 640
+        }
+      ]
+    },
+    {
+      "id": "scorched-giant-reach",
+      "home_pad": "sc-giant-pad",
+      "habitat_half_extent_cm": 800,
+      "spread_cm": 510,
+      "spawn_interval_ticks": 55,
+      "exclusive": true,
+      "residents": [
+        {
+          "species": "giganotosaurus",
+          "count": 1,
+          "respawn_ticks": 1800
         }
       ]
     }

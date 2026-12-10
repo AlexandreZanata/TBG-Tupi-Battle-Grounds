@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "id": "purussaurus",
+  "template": "paleo_purussaurus_v1",
+  "seed": 3756,
+  "anatomy": {},
+  "appearance": {
+    "pattern_strength": 0.7
+  },
+  "placeholder": false,
+  "definitions": [
+    {
+      "kind": "creature",
+      "id": "purussaurus"
+    }
+  ]
+}

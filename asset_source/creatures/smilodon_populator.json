@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "id": "smilodon_populator",
+  "template": "paleo_smilodon_populator_v1",
+  "seed": 3071,
+  "anatomy": {},
+  "appearance": {
+    "pattern_strength": 0.7
+  },
+  "placeholder": false,
+  "definitions": [
+    {
+      "kind": "creature",
+      "id": "smilodon-populator"
+    }
+  ]
+}

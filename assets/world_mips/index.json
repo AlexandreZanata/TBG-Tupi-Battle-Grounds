@@ -419,6 +419,87 @@
    }
   ]
  },
+ "creatures/amargasaurus/lod0.glb": {
+  "file": "bda604f01aac829fb4544125.png",
+  "recipe": "e599f0900a33d766cd08183f82fcf0d5d0145ed015097623598acb05984c27aa",
+  "textures": [
+   {
+    "height": 1024,
+    "index": 0,
+    "role": "normal",
+    "stamp": 900607368,
+    "width": 1024
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "orm",
+    "stamp": 867777336,
+    "width": 512
+   },
+   {
+    "height": 1024,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 1171149461,
+    "width": 1024
+   }
+  ]
+ },
+ "creatures/amargasaurus/lod1.glb": {
+  "file": "d90b30c0e2444e05ef48cdd9.png",
+  "recipe": "3a120bde1b34223b89c6f959eeda865975c2e3c1cea03d93662167d4c31e7f83",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "normal",
+    "stamp": 882270649,
+    "width": 512
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 3396132775,
+    "width": 256
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 3453092728,
+    "width": 512
+   }
+  ]
+ },
+ "creatures/amargasaurus/lod2.glb": {
+  "file": "9a8783874c8d8125c2c35399.png",
+  "recipe": "4c6936bb70246e2a389d9b30ab8244735154be65220efc0f5dd0c358782018e4",
+  "textures": [
+   {
+    "height": 256,
+    "index": 0,
+    "role": "normal",
+    "stamp": 1297100107,
+    "width": 256
+   },
+   {
+    "height": 128,
+    "index": 1,
+    "role": "orm",
+    "stamp": 800406245,
+    "width": 128
+   },
+   {
+    "height": 256,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 3329238340,
+    "width": 256
+   }
+  ]
+ },
  "creatures/ancestral_brontosaurus/lod0.glb": {
   "file": "595f499cdba6ff957d279223.png",
   "recipe": "42a99684064009ea02ff8a87006a50e3f5e50e4ade17ff2431b2e018c9cef041",
@@ -1022,6 +1103,87 @@
    }
   ]
  },
+ "creatures/arctotherium/lod0.glb": {
+  "file": "30a5a3093e415bcbc1dea83a.png",
+  "recipe": "3739488c29c8bee6220d4ae840bd1e897620a0010ecd6a22ebd27c9e5e1ae4e2",
+  "textures": [
+   {
+    "height": 1024,
+    "index": 0,
+    "role": "normal",
+    "stamp": 1409690832,
+    "width": 1024
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "orm",
+    "stamp": 2124624711,
+    "width": 512
+   },
+   {
+    "height": 1024,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 1336970931,
+    "width": 1024
+   }
+  ]
+ },
+ "creatures/arctotherium/lod1.glb": {
+  "file": "c893c206a1ee7a6c90c22638.png",
+  "recipe": "7d533eb09ea7e65e7994b789db4d8b0cd947f69cd9ff1ce9f7784074629f392b",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "normal",
+    "stamp": 1375288116,
+    "width": 512
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 1938204526,
+    "width": 256
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 455335526,
+    "width": 512
+   }
+  ]
+ },
+ "creatures/arctotherium/lod2.glb": {
+  "file": "e011656ea447cd5d869a3a96.png",
+  "recipe": "f84ca7d3dcda488067f86109f17064aed6c53ccf665538caf8536a1d8ecdfef3",
+  "textures": [
+   {
+    "height": 256,
+    "index": 0,
+    "role": "normal",
+    "stamp": 1219526137,
+    "width": 256
+   },
+   {
+    "height": 128,
+    "index": 1,
+    "role": "orm",
+    "stamp": 3978996051,
+    "width": 128
+   },
+   {
+    "height": 256,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 2886816912,
+    "width": 256
+   }
+  ]
+ },
  "creatures/aucasaurus/lod0.glb": {
   "file": "4a65dc501973763e5dc1b664.png",
   "recipe": "a267fec290d4da3ca5248bf9de7139f9fc85dfc799e20997d2cc228fe0089693",
@@ -1342,6 +1504,168 @@
     "index": 2,
     "role": "albedo",
     "stamp": 1101373614,
+    "width": 256
+   }
+  ]
+ },
+ "creatures/borhyaena/lod0.glb": {
+  "file": "426e50294b84988876dc16b0.png",
+  "recipe": "27f5cc35041131ec0f07ffbcdc7cf6a8d47aae16d27150371189d9821ce663b9",
+  "textures": [
+   {
+    "height": 1024,
+    "index": 0,
+    "role": "normal",
+    "stamp": 1053686113,
+    "width": 1024
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "orm",
+    "stamp": 2630669136,
+    "width": 512
+   },
+   {
+    "height": 1024,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 1461082439,
+    "width": 1024
+   }
+  ]
+ },
+ "creatures/borhyaena/lod1.glb": {
+  "file": "d43d391762f041a3f67f3c15.png",
+  "recipe": "cf4eb56876dec94ba26c4bc9eea3ffcbe56c5b5175a9427f16d961e90bfa7b4c",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "normal",
+    "stamp": 2894554571,
+    "width": 512
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 3831275608,
+    "width": 256
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 619116715,
+    "width": 512
+   }
+  ]
+ },
+ "creatures/borhyaena/lod2.glb": {
+  "file": "4996a170d2ada1304c24645c.png",
+  "recipe": "482d4794b8f357df0b311bff247ba7b8c1109cb4ec69fdd5413dd3f9f4de356a",
+  "textures": [
+   {
+    "height": 256,
+    "index": 0,
+    "role": "normal",
+    "stamp": 1961053618,
+    "width": 256
+   },
+   {
+    "height": 128,
+    "index": 1,
+    "role": "orm",
+    "stamp": 2883729189,
+    "width": 128
+   },
+   {
+    "height": 256,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 2881715968,
+    "width": 256
+   }
+  ]
+ },
+ "creatures/brachytrachelopan/lod0.glb": {
+  "file": "29c78531d2d82b082e13b5df.png",
+  "recipe": "3e8e357a4959ddcef6e818d33ad74b586099877d5705d11458c75d632896ee95",
+  "textures": [
+   {
+    "height": 1024,
+    "index": 0,
+    "role": "normal",
+    "stamp": 1058551806,
+    "width": 1024
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "orm",
+    "stamp": 1923031429,
+    "width": 512
+   },
+   {
+    "height": 1024,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 401237235,
+    "width": 1024
+   }
+  ]
+ },
+ "creatures/brachytrachelopan/lod1.glb": {
+  "file": "0af24cafb3cc681a5bc7e6be.png",
+  "recipe": "e1f22b70a486ec64eafbdfc9102ac6fa384d89fcc84402756c60aaebdf47e944",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "normal",
+    "stamp": 2649985639,
+    "width": 512
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 189802825,
+    "width": 256
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 2637661132,
+    "width": 512
+   }
+  ]
+ },
+ "creatures/brachytrachelopan/lod2.glb": {
+  "file": "3290c87e99da231ab7cd539a.png",
+  "recipe": "61ecd4873c25f3f3537ce10230635aca9aa7bd30265d05eae47e6e6a32c7fc97",
+  "textures": [
+   {
+    "height": 256,
+    "index": 0,
+    "role": "normal",
+    "stamp": 2202122953,
+    "width": 256
+   },
+   {
+    "height": 128,
+    "index": 1,
+    "role": "orm",
+    "stamp": 2849840650,
+    "width": 128
+   },
+   {
+    "height": 256,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 1320369438,
     "width": 256
    }
   ]
@@ -2138,6 +2462,249 @@
    }
   ]
  },
+ "creatures/chilesaurus/lod0.glb": {
+  "file": "32842fbaa8e785f11ca2b0d7.png",
+  "recipe": "4d7b402859d62426b65c8c8a8fab81f9ecb7f619709ae5c974c5ccb66550f06f",
+  "textures": [
+   {
+    "height": 1024,
+    "index": 0,
+    "role": "normal",
+    "stamp": 321608554,
+    "width": 1024
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "orm",
+    "stamp": 709092663,
+    "width": 512
+   },
+   {
+    "height": 1024,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 2236736801,
+    "width": 1024
+   }
+  ]
+ },
+ "creatures/chilesaurus/lod1.glb": {
+  "file": "9c9a8e1d49cfc6d6bd413b2d.png",
+  "recipe": "06a1394bfb6439ddd6cb43d222bb4bd2f6a6e33b00ed3a639cf744c8dee09316",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "normal",
+    "stamp": 4204726082,
+    "width": 512
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 949960041,
+    "width": 256
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 1865817856,
+    "width": 512
+   }
+  ]
+ },
+ "creatures/chilesaurus/lod2.glb": {
+  "file": "6c7fd4fdfa60b4d8cef2c54f.png",
+  "recipe": "65199ed43a3e852c09203579f101b8b8b52e54966aa6a213632ec71400ec3999",
+  "textures": [
+   {
+    "height": 256,
+    "index": 0,
+    "role": "normal",
+    "stamp": 1820398422,
+    "width": 256
+   },
+   {
+    "height": 128,
+    "index": 1,
+    "role": "orm",
+    "stamp": 3596390571,
+    "width": 128
+   },
+   {
+    "height": 256,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 3967098852,
+    "width": 256
+   }
+  ]
+ },
+ "creatures/dinodontosaurus/lod0.glb": {
+  "file": "621ad3f0227c42d6a6d7ef11.png",
+  "recipe": "76f5add5ea621b656b409c0d00781b5f33676da9936f626930050425ccdc7022",
+  "textures": [
+   {
+    "height": 1024,
+    "index": 0,
+    "role": "normal",
+    "stamp": 3290144724,
+    "width": 1024
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "orm",
+    "stamp": 3557940765,
+    "width": 512
+   },
+   {
+    "height": 1024,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 880680454,
+    "width": 1024
+   }
+  ]
+ },
+ "creatures/dinodontosaurus/lod1.glb": {
+  "file": "c3deb36935185af66cf42401.png",
+  "recipe": "54e99f8874b1877808085d0fba8fb8314a80a3bcf52332a2e4a2eeff0fe30d52",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "normal",
+    "stamp": 2892184206,
+    "width": 512
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 303922722,
+    "width": 256
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 1532361923,
+    "width": 512
+   }
+  ]
+ },
+ "creatures/dinodontosaurus/lod2.glb": {
+  "file": "4e3334217f81f0c5cbb9bbbc.png",
+  "recipe": "9861471f910919177d6241bc1f32f650039fba69ef818f356a1de73d0ca38438",
+  "textures": [
+   {
+    "height": 256,
+    "index": 0,
+    "role": "normal",
+    "stamp": 3605809030,
+    "width": 256
+   },
+   {
+    "height": 128,
+    "index": 1,
+    "role": "orm",
+    "stamp": 1881745752,
+    "width": 128
+   },
+   {
+    "height": 256,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 1703591521,
+    "width": 256
+   }
+  ]
+ },
+ "creatures/doedicurus/lod0.glb": {
+  "file": "ea984c005ee552e76b6b04cb.png",
+  "recipe": "f5cdafc60c359974185c7f097d9569856bf76b7264549eec02eec9db3cec687f",
+  "textures": [
+   {
+    "height": 1024,
+    "index": 0,
+    "role": "normal",
+    "stamp": 3323492405,
+    "width": 1024
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "orm",
+    "stamp": 2181460436,
+    "width": 512
+   },
+   {
+    "height": 1024,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 767301585,
+    "width": 1024
+   }
+  ]
+ },
+ "creatures/doedicurus/lod1.glb": {
+  "file": "55b684dce58406cab8b694a9.png",
+  "recipe": "37d1ae76e98a7f0835c041b1e273bb1c797abba29b79a468a179b79f529363b9",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "normal",
+    "stamp": 831234314,
+    "width": 512
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 2961959491,
+    "width": 256
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 541420635,
+    "width": 512
+   }
+  ]
+ },
+ "creatures/doedicurus/lod2.glb": {
+  "file": "55f0769115d6c9d62dfb5fea.png",
+  "recipe": "ae0885bc104e85f3f841d728f9aa3e8dacfb369034a6cef3f981b99ec3165859",
+  "textures": [
+   {
+    "height": 256,
+    "index": 0,
+    "role": "normal",
+    "stamp": 4244800941,
+    "width": 256
+   },
+   {
+    "height": 128,
+    "index": 1,
+    "role": "orm",
+    "stamp": 1259505027,
+    "width": 128
+   },
+   {
+    "height": 256,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 890044756,
+    "width": 256
+   }
+  ]
+ },
  "creatures/fauna_argentavis_a/lod0.glb": {
   "file": "49785dc60d928d3fccea035f.png",
   "recipe": "d749fc9c478b3f5391ac928fd834d36c1ec9e80b9256c3dd8fa1ed5d2a69bc95",
@@ -2619,6 +3186,330 @@
    }
   ]
  },
+ "creatures/giganotosaurus/lod0.glb": {
+  "file": "6134d96596c4c7053c6678b1.png",
+  "recipe": "b9a3e69f17803ba48667f82c9a07f7f086423c1b6f818ade749e79e391625805",
+  "textures": [
+   {
+    "height": 1024,
+    "index": 0,
+    "role": "normal",
+    "stamp": 4037500599,
+    "width": 1024
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "orm",
+    "stamp": 1983036356,
+    "width": 512
+   },
+   {
+    "height": 1024,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 3547627565,
+    "width": 1024
+   }
+  ]
+ },
+ "creatures/giganotosaurus/lod1.glb": {
+  "file": "1e708abb593d364a4c02e603.png",
+  "recipe": "c1af33b1ac9eb05bc108224eba29fe1a703b575e31d50cf8891e2effa5a0c5a7",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "normal",
+    "stamp": 3407513970,
+    "width": 512
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 3029888601,
+    "width": 256
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 3106611938,
+    "width": 512
+   }
+  ]
+ },
+ "creatures/giganotosaurus/lod2.glb": {
+  "file": "d1d970c28fd75de37542aa19.png",
+  "recipe": "466609dcb08fc8766ba6095b515c451a6fc3906c12b39d5de39c1af33efad0f6",
+  "textures": [
+   {
+    "height": 256,
+    "index": 0,
+    "role": "normal",
+    "stamp": 1544767465,
+    "width": 256
+   },
+   {
+    "height": 128,
+    "index": 1,
+    "role": "orm",
+    "stamp": 1733775178,
+    "width": 128
+   },
+   {
+    "height": 256,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 3853687770,
+    "width": 256
+   }
+  ]
+ },
+ "creatures/glyptodon/lod0.glb": {
+  "file": "c3b51af1c5a637f111bbbea2.png",
+  "recipe": "bd7254fe2a19199a52d395a632dac636630999a0e372061877721594e19c57c3",
+  "textures": [
+   {
+    "height": 1024,
+    "index": 0,
+    "role": "normal",
+    "stamp": 451887053,
+    "width": 1024
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "orm",
+    "stamp": 3814110628,
+    "width": 512
+   },
+   {
+    "height": 1024,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 1594462680,
+    "width": 1024
+   }
+  ]
+ },
+ "creatures/glyptodon/lod1.glb": {
+  "file": "029e09272581efe4feccfbf7.png",
+  "recipe": "f87b49d69434ca61671ea95bce933c1c0e19709152129ee4773464c21e642ec6",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "normal",
+    "stamp": 3155163104,
+    "width": 512
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 4287266486,
+    "width": 256
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 82632232,
+    "width": 512
+   }
+  ]
+ },
+ "creatures/glyptodon/lod2.glb": {
+  "file": "0374a44ebafd8f1f9edbdb05.png",
+  "recipe": "eda5ed1701c4bd321a9e1567a7f6d528e722aa1f935b3530cdb71d5a23504d6d",
+  "textures": [
+   {
+    "height": 256,
+    "index": 0,
+    "role": "normal",
+    "stamp": 3866169380,
+    "width": 256
+   },
+   {
+    "height": 128,
+    "index": 1,
+    "role": "orm",
+    "stamp": 1369894490,
+    "width": 128
+   },
+   {
+    "height": 256,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 3274341765,
+    "width": 256
+   }
+  ]
+ },
+ "creatures/herrerasaurus/lod0.glb": {
+  "file": "17078c773194fa8c3925cccc.png",
+  "recipe": "25e56d3ca866f9749e4173749b05558ad0c4e397ae180e800bfe059fb5d86501",
+  "textures": [
+   {
+    "height": 1024,
+    "index": 0,
+    "role": "normal",
+    "stamp": 1339500154,
+    "width": 1024
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "orm",
+    "stamp": 1564100117,
+    "width": 512
+   },
+   {
+    "height": 1024,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 2584956312,
+    "width": 1024
+   }
+  ]
+ },
+ "creatures/herrerasaurus/lod1.glb": {
+  "file": "cb73424f65df2c8d06bf725b.png",
+  "recipe": "3a1ff88cb0d78fe27e10ff8f82182250cd707cdb83893430a8dc6e5f48eb0c3c",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "normal",
+    "stamp": 775135504,
+    "width": 512
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 4097742832,
+    "width": 256
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 1523664797,
+    "width": 512
+   }
+  ]
+ },
+ "creatures/herrerasaurus/lod2.glb": {
+  "file": "22f6631bb0924443d359d027.png",
+  "recipe": "ada6f72325ce5af714879ad80e53c672cad76a8a9a5e3cd1e4cd6893a4177706",
+  "textures": [
+   {
+    "height": 256,
+    "index": 0,
+    "role": "normal",
+    "stamp": 2303023906,
+    "width": 256
+   },
+   {
+    "height": 128,
+    "index": 1,
+    "role": "orm",
+    "stamp": 781129810,
+    "width": 128
+   },
+   {
+    "height": 256,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 483473498,
+    "width": 256
+   }
+  ]
+ },
+ "creatures/hippidion/lod0.glb": {
+  "file": "3c9afc599e2c24b179d21c84.png",
+  "recipe": "df6eb163644cd97def9924138633982ed8872afc65c488fef56c65185cc5ff1d",
+  "textures": [
+   {
+    "height": 1024,
+    "index": 0,
+    "role": "normal",
+    "stamp": 3146609713,
+    "width": 1024
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "orm",
+    "stamp": 1357499325,
+    "width": 512
+   },
+   {
+    "height": 1024,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 1741315250,
+    "width": 1024
+   }
+  ]
+ },
+ "creatures/hippidion/lod1.glb": {
+  "file": "2f0a855390c4774996ca20eb.png",
+  "recipe": "22f92ebf43e1371202969e70c8e18c3a97aac95354dd3339e75211f3549b401a",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "normal",
+    "stamp": 1816523253,
+    "width": 512
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 2798589707,
+    "width": 256
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 3175765641,
+    "width": 512
+   }
+  ]
+ },
+ "creatures/hippidion/lod2.glb": {
+  "file": "bc0bd31d070a66b36409d26c.png",
+  "recipe": "49640c62ab053dfe96976198dc2f69fc35f3a3e000095f94f1a7153ac4696db8",
+  "textures": [
+   {
+    "height": 256,
+    "index": 0,
+    "role": "normal",
+    "stamp": 4257622622,
+    "width": 256
+   },
+   {
+    "height": 128,
+    "index": 1,
+    "role": "orm",
+    "stamp": 314132406,
+    "width": 128
+   },
+   {
+    "height": 256,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 4258033505,
+    "width": 256
+   }
+  ]
+ },
  "creatures/irritator/lod0.glb": {
   "file": "2b1defe146679a1fdf670be9.png",
   "recipe": "368f4f5aa061ef90810fe6887270094203e9a2a7e154eae9c3392527de6edaea",
@@ -2754,6 +3645,168 @@
    }
   ]
  },
+ "creatures/macrauchenia/lod0.glb": {
+  "file": "05d9a56a0c0fcc87ddaf83bc.png",
+  "recipe": "aa1cf3c56f967dcbf9133c6d0949157d72f2b7cca0dc515aee41603f4e22ccbf",
+  "textures": [
+   {
+    "height": 1024,
+    "index": 0,
+    "role": "normal",
+    "stamp": 3402750545,
+    "width": 1024
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "orm",
+    "stamp": 665825593,
+    "width": 512
+   },
+   {
+    "height": 1024,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 1030525683,
+    "width": 1024
+   }
+  ]
+ },
+ "creatures/macrauchenia/lod1.glb": {
+  "file": "42a3be0fb360e53ffe2e6b80.png",
+  "recipe": "8712abcc4bd16a93785021dfdd8772f5d70a3a4449cef9617b37efab42835c0d",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "normal",
+    "stamp": 774815191,
+    "width": 512
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 2903720047,
+    "width": 256
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 572102807,
+    "width": 512
+   }
+  ]
+ },
+ "creatures/macrauchenia/lod2.glb": {
+  "file": "98dc98b57e35d1f848335827.png",
+  "recipe": "6a63522f5054a41dfa520047ef53489821af7c5a1d6f3c139806fde1144c6769",
+  "textures": [
+   {
+    "height": 256,
+    "index": 0,
+    "role": "normal",
+    "stamp": 2607490911,
+    "width": 256
+   },
+   {
+    "height": 128,
+    "index": 1,
+    "role": "orm",
+    "stamp": 3228050807,
+    "width": 128
+   },
+   {
+    "height": 256,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 1906076546,
+    "width": 256
+   }
+  ]
+ },
+ "creatures/maip/lod0.glb": {
+  "file": "1aa09183df45fc52ac603d80.png",
+  "recipe": "9c493123d333d659c845b04d65daa7174e593509266d748640ec0d82ae7c1032",
+  "textures": [
+   {
+    "height": 1024,
+    "index": 0,
+    "role": "normal",
+    "stamp": 3479105692,
+    "width": 1024
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "orm",
+    "stamp": 73473277,
+    "width": 512
+   },
+   {
+    "height": 1024,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 3447495858,
+    "width": 1024
+   }
+  ]
+ },
+ "creatures/maip/lod1.glb": {
+  "file": "dc77769e611b2d427b0f7e6f.png",
+  "recipe": "e928f05a26d8ba63ce711836d88139d0ed677ed48f2c8eedcc43f67bf5c6be62",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "normal",
+    "stamp": 4261061516,
+    "width": 512
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 3547487065,
+    "width": 256
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 4183251338,
+    "width": 512
+   }
+  ]
+ },
+ "creatures/maip/lod2.glb": {
+  "file": "453e147d1bd709d6f6218514.png",
+  "recipe": "bed5732d8461df8428e15fc8a594e10a946dfceba5383b093004a9c93871f134",
+  "textures": [
+   {
+    "height": 256,
+    "index": 0,
+    "role": "normal",
+    "stamp": 1281442574,
+    "width": 256
+   },
+   {
+    "height": 128,
+    "index": 1,
+    "role": "orm",
+    "stamp": 225388921,
+    "width": 128
+   },
+   {
+    "height": 256,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 1945814604,
+    "width": 256
+   }
+  ]
+ },
  "creatures/megatherium/lod0.glb": {
   "file": "cb89aa074a225df41dd1e558.png",
   "recipe": "dc256491e261f9b19a83e19ddf31c6d8fcbb9b0f27d0cdc9bf34df974f356830",
@@ -2885,6 +3938,249 @@
     "index": 2,
     "role": "albedo",
     "stamp": 3970928718,
+    "width": 256
+   }
+  ]
+ },
+ "creatures/noasaurus/lod0.glb": {
+  "file": "6b04e203da677370e01461b3.png",
+  "recipe": "091b6ef30bd61b21c7826c7a5c428b3a1a40ff6db2f000fc0698e66b7d334d0a",
+  "textures": [
+   {
+    "height": 1024,
+    "index": 0,
+    "role": "normal",
+    "stamp": 297635724,
+    "width": 1024
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "orm",
+    "stamp": 232371876,
+    "width": 512
+   },
+   {
+    "height": 1024,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 1254236720,
+    "width": 1024
+   }
+  ]
+ },
+ "creatures/noasaurus/lod1.glb": {
+  "file": "3c6c5b5b917966a5ea355455.png",
+  "recipe": "4d0f859283c4f32a477fea0916d998d8f647e786516d0e2ce5dfd09794276f4b",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "normal",
+    "stamp": 3826514317,
+    "width": 512
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 3344644979,
+    "width": 256
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 316698461,
+    "width": 512
+   }
+  ]
+ },
+ "creatures/noasaurus/lod2.glb": {
+  "file": "1019de26f4dd666dce7257e1.png",
+  "recipe": "edb8d340ffe2797a0a1628d06a2e83060ff67f5c6ab7bb1dfc0a039b8b65e270",
+  "textures": [
+   {
+    "height": 256,
+    "index": 0,
+    "role": "normal",
+    "stamp": 2911734594,
+    "width": 256
+   },
+   {
+    "height": 128,
+    "index": 1,
+    "role": "orm",
+    "stamp": 4139505509,
+    "width": 128
+   },
+   {
+    "height": 256,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 3250950951,
+    "width": 256
+   }
+  ]
+ },
+ "creatures/notiomastodon/lod0.glb": {
+  "file": "1dca77956ef7517e13d7b9a1.png",
+  "recipe": "69b524730d90e57be8387dd0b47a89e2a90036aa6ffaa46f99a8b26a21004faf",
+  "textures": [
+   {
+    "height": 1024,
+    "index": 0,
+    "role": "normal",
+    "stamp": 1836936989,
+    "width": 1024
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "orm",
+    "stamp": 1142760295,
+    "width": 512
+   },
+   {
+    "height": 1024,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 3775957368,
+    "width": 1024
+   }
+  ]
+ },
+ "creatures/notiomastodon/lod1.glb": {
+  "file": "66f5178f25b94cb47018bdda.png",
+  "recipe": "d081fa78cfc65eeb3abb80031c9a0c47e0eae46f657d27d0ebd554295fe89182",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "normal",
+    "stamp": 3921684984,
+    "width": 512
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 84974945,
+    "width": 256
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 809000285,
+    "width": 512
+   }
+  ]
+ },
+ "creatures/notiomastodon/lod2.glb": {
+  "file": "fdd8031b3597a817b034b719.png",
+  "recipe": "041f179e286283a65e3cee34c64b832e0c1ee7850ad8faf52d89816aa10d5f69",
+  "textures": [
+   {
+    "height": 256,
+    "index": 0,
+    "role": "normal",
+    "stamp": 3315882998,
+    "width": 256
+   },
+   {
+    "height": 128,
+    "index": 1,
+    "role": "orm",
+    "stamp": 3211527716,
+    "width": 128
+   },
+   {
+    "height": 256,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 3539450750,
+    "width": 256
+   }
+  ]
+ },
+ "creatures/pampaphoneus/lod0.glb": {
+  "file": "64c53afc3c1618b1e471abca.png",
+  "recipe": "caf2197430e083bf7c0e3874c00624f55a56a2ecaba47ee399e8c55a7c3bb600",
+  "textures": [
+   {
+    "height": 1024,
+    "index": 0,
+    "role": "normal",
+    "stamp": 2568015183,
+    "width": 1024
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "orm",
+    "stamp": 3521832116,
+    "width": 512
+   },
+   {
+    "height": 1024,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 1779971093,
+    "width": 1024
+   }
+  ]
+ },
+ "creatures/pampaphoneus/lod1.glb": {
+  "file": "5b65c377d37764b1a6793e15.png",
+  "recipe": "54eeedc9bccea54b38c9135196a4d8c26033f0dc45c9fded58a0e499716c90d2",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "normal",
+    "stamp": 2558956429,
+    "width": 512
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 3376891217,
+    "width": 256
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 1052740376,
+    "width": 512
+   }
+  ]
+ },
+ "creatures/pampaphoneus/lod2.glb": {
+  "file": "5f5c4b77f7ff2461eb35b735.png",
+  "recipe": "427b5145e3a23c7f2f62c85cc03d83cceae4003e6910849e653c2db10b5b58b8",
+  "textures": [
+   {
+    "height": 256,
+    "index": 0,
+    "role": "normal",
+    "stamp": 2318713370,
+    "width": 256
+   },
+   {
+    "height": 128,
+    "index": 1,
+    "role": "orm",
+    "stamp": 1301759753,
+    "width": 128
+   },
+   {
+    "height": 256,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 1346052163,
     "width": 256
    }
   ]
@@ -3321,6 +4617,411 @@
    }
   ]
  },
+ "creatures/prestosuchus/lod0.glb": {
+  "file": "4ea4674e47d58e7472188c88.png",
+  "recipe": "e5b08a8f1abeb5ff3b05075eaafd5185dfdd87b442846f345193f07e6eee40ac",
+  "textures": [
+   {
+    "height": 1024,
+    "index": 0,
+    "role": "normal",
+    "stamp": 3715720021,
+    "width": 1024
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "orm",
+    "stamp": 2004498540,
+    "width": 512
+   },
+   {
+    "height": 1024,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 440962627,
+    "width": 1024
+   }
+  ]
+ },
+ "creatures/prestosuchus/lod1.glb": {
+  "file": "b493583bb85a96250e541767.png",
+  "recipe": "d50c41c54abc3119d11d71a98adb582d5c040376ad431ca3fb3d62f1e3f41589",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "normal",
+    "stamp": 3921274276,
+    "width": 512
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 4239682576,
+    "width": 256
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 2937398337,
+    "width": 512
+   }
+  ]
+ },
+ "creatures/prestosuchus/lod2.glb": {
+  "file": "acd081cf9a56979a655cf487.png",
+  "recipe": "53df2960d18d8265a2b8562af376d0390381d97747722c407a235df2c9c2ff95",
+  "textures": [
+   {
+    "height": 256,
+    "index": 0,
+    "role": "normal",
+    "stamp": 2249746721,
+    "width": 256
+   },
+   {
+    "height": 128,
+    "index": 1,
+    "role": "orm",
+    "stamp": 1265766220,
+    "width": 128
+   },
+   {
+    "height": 256,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 919348438,
+    "width": 256
+   }
+  ]
+ },
+ "creatures/prionosuchus/lod0.glb": {
+  "file": "2dd4db598bedeaf10c425eb8.png",
+  "recipe": "61f46dce8b6e56b32816e6bdf1f293808f5761086381a5e397dc76535f6b557c",
+  "textures": [
+   {
+    "height": 1024,
+    "index": 0,
+    "role": "normal",
+    "stamp": 3408849617,
+    "width": 1024
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "orm",
+    "stamp": 3207930930,
+    "width": 512
+   },
+   {
+    "height": 1024,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 2828046891,
+    "width": 1024
+   }
+  ]
+ },
+ "creatures/prionosuchus/lod1.glb": {
+  "file": "1f7e6fa4603fd2fbbb2f0b45.png",
+  "recipe": "13df24a38c42e6624c08e73499ba88352abecba639b831474a5ddfb421d63465",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "normal",
+    "stamp": 1734834970,
+    "width": 512
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 4032111812,
+    "width": 256
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 2193845241,
+    "width": 512
+   }
+  ]
+ },
+ "creatures/prionosuchus/lod2.glb": {
+  "file": "0818370373aef9f7f139829a.png",
+  "recipe": "e614b60fa314a650efce976efa32bc36e8b5cd514f9db40afbc8d6232641d180",
+  "textures": [
+   {
+    "height": 256,
+    "index": 0,
+    "role": "normal",
+    "stamp": 903246823,
+    "width": 256
+   },
+   {
+    "height": 128,
+    "index": 1,
+    "role": "orm",
+    "stamp": 4097455436,
+    "width": 128
+   },
+   {
+    "height": 256,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 3121181739,
+    "width": 256
+   }
+  ]
+ },
+ "creatures/protocyon/lod0.glb": {
+  "file": "4a4957e9cfd6d1ad2349bc74.png",
+  "recipe": "564df03e8ea4f4ffa2f528e86a6c7fe37f2ac0921b768aab13b13444d54bd598",
+  "textures": [
+   {
+    "height": 1024,
+    "index": 0,
+    "role": "normal",
+    "stamp": 1170805475,
+    "width": 1024
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "orm",
+    "stamp": 4174049640,
+    "width": 512
+   },
+   {
+    "height": 1024,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 2327868169,
+    "width": 1024
+   }
+  ]
+ },
+ "creatures/protocyon/lod1.glb": {
+  "file": "a2ef92ea8d675ad994c2e687.png",
+  "recipe": "568c007a7776d49cd44b33b6a123cd397a90997363a4cdff52111a58c3c8a056",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "normal",
+    "stamp": 1844625465,
+    "width": 512
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 3078866413,
+    "width": 256
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 3805507978,
+    "width": 512
+   }
+  ]
+ },
+ "creatures/protocyon/lod2.glb": {
+  "file": "5bf326ad6e3ff51c1e5c77b7.png",
+  "recipe": "5edd92641257b39ecc52bffdea69fe180d3b410702a2b98f1a69ff3e2feb84f0",
+  "textures": [
+   {
+    "height": 256,
+    "index": 0,
+    "role": "normal",
+    "stamp": 1259602420,
+    "width": 256
+   },
+   {
+    "height": 128,
+    "index": 1,
+    "role": "orm",
+    "stamp": 4091166076,
+    "width": 128
+   },
+   {
+    "height": 256,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 2806939236,
+    "width": 256
+   }
+  ]
+ },
+ "creatures/protypotherium/lod0.glb": {
+  "file": "4e425059e04a803deb193d88.png",
+  "recipe": "96e1b987a183a85fe1388d8be4e216a61359d58a9937ea55907b1eef56d4f483",
+  "textures": [
+   {
+    "height": 1024,
+    "index": 0,
+    "role": "normal",
+    "stamp": 2519573127,
+    "width": 1024
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "orm",
+    "stamp": 1990701784,
+    "width": 512
+   },
+   {
+    "height": 1024,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 1103283603,
+    "width": 1024
+   }
+  ]
+ },
+ "creatures/protypotherium/lod1.glb": {
+  "file": "663e1546723292840d048f9e.png",
+  "recipe": "afb5dfc4b7691b2c2cbad42c6664a7776148970ac616a702a34573af30f84d1f",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "normal",
+    "stamp": 4256362363,
+    "width": 512
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 2005920435,
+    "width": 256
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 1210693095,
+    "width": 512
+   }
+  ]
+ },
+ "creatures/protypotherium/lod2.glb": {
+  "file": "5489784fd93d15a0170af5b5.png",
+  "recipe": "0be2c5d461d7ec2d67419feb9e60b149f61a6649200d8ba4fe4b15fea4ea487a",
+  "textures": [
+   {
+    "height": 256,
+    "index": 0,
+    "role": "normal",
+    "stamp": 1649832636,
+    "width": 256
+   },
+   {
+    "height": 128,
+    "index": 1,
+    "role": "orm",
+    "stamp": 3400161079,
+    "width": 128
+   },
+   {
+    "height": 256,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 1722835549,
+    "width": 256
+   }
+  ]
+ },
+ "creatures/purussaurus/lod0.glb": {
+  "file": "ec1fab31c7b9785afa4a2e40.png",
+  "recipe": "4f9d6e5dbe05430778c9d3b2893cbbe9bf33b3b9ed15cc5db94a93169f23fa49",
+  "textures": [
+   {
+    "height": 1024,
+    "index": 0,
+    "role": "normal",
+    "stamp": 3161486203,
+    "width": 1024
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "orm",
+    "stamp": 907812969,
+    "width": 512
+   },
+   {
+    "height": 1024,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 2821285598,
+    "width": 1024
+   }
+  ]
+ },
+ "creatures/purussaurus/lod1.glb": {
+  "file": "efb5babd0684d92b3b1f5243.png",
+  "recipe": "6c4a7f59b26b5ad07287a8c5c094147ff1e3f5e40c213e8e06895bc9350f895b",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "normal",
+    "stamp": 535497034,
+    "width": 512
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 34464299,
+    "width": 256
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 91070861,
+    "width": 512
+   }
+  ]
+ },
+ "creatures/purussaurus/lod2.glb": {
+  "file": "ce69aa29ba00b4c318d5d6c2.png",
+  "recipe": "7b6e91b7e6e034c0aacbb11983be102ab244f37d1571e00269a368015f8df644",
+  "textures": [
+   {
+    "height": 256,
+    "index": 0,
+    "role": "normal",
+    "stamp": 3147795798,
+    "width": 256
+   },
+   {
+    "height": 128,
+    "index": 1,
+    "role": "orm",
+    "stamp": 2462987687,
+    "width": 128
+   },
+   {
+    "height": 256,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 713291781,
+    "width": 256
+   }
+  ]
+ },
  "creatures/raptor_agile/lod0.glb": {
   "file": "97b622de883f489e112d8bf2.png",
   "recipe": "930070ff8d5432c6c16916e758e3f283dcc23e8e80bbf4ef6f75a965214ae2a1",
@@ -3491,6 +5192,87 @@
    }
   ]
  },
+ "creatures/saltasaurus/lod0.glb": {
+  "file": "360d85451e3f0f35e931b4ed.png",
+  "recipe": "1eaa390a50595b748cbc8e39aed5e492f422781d8154183987196366637a520b",
+  "textures": [
+   {
+    "height": 1024,
+    "index": 0,
+    "role": "normal",
+    "stamp": 4275553456,
+    "width": 1024
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "orm",
+    "stamp": 430096214,
+    "width": 512
+   },
+   {
+    "height": 1024,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 3215121513,
+    "width": 1024
+   }
+  ]
+ },
+ "creatures/saltasaurus/lod1.glb": {
+  "file": "f6ea3810d602857d77a84b1d.png",
+  "recipe": "1ee1888777af204558f8497fedeea3a09db188b15504008adf4c0bf4bcf06a0f",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "normal",
+    "stamp": 2311251214,
+    "width": 512
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 1990077549,
+    "width": 256
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 133454362,
+    "width": 512
+   }
+  ]
+ },
+ "creatures/saltasaurus/lod2.glb": {
+  "file": "835ec2c8338f238a144b61d7.png",
+  "recipe": "4b1594b33e696c9c55aa94c5046c7ecd75ea44d45d0ac642acf433704dc087ec",
+  "textures": [
+   {
+    "height": 256,
+    "index": 0,
+    "role": "normal",
+    "stamp": 3761722016,
+    "width": 256
+   },
+   {
+    "height": 128,
+    "index": 1,
+    "role": "orm",
+    "stamp": 344077670,
+    "width": 128
+   },
+   {
+    "height": 256,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 1047975290,
+    "width": 256
+   }
+  ]
+ },
  "creatures/secernosaurus/lod0.glb": {
   "file": "c3ac45a5cf2ed261fb3afea4.png",
   "recipe": "18db085409895f54ece75d98ca56ad970a04a24f1179fb789504f2a644f8d55b",
@@ -3568,6 +5350,168 @@
     "index": 2,
     "role": "albedo",
     "stamp": 2640276666,
+    "width": 256
+   }
+  ]
+ },
+ "creatures/skorpiovenator/lod0.glb": {
+  "file": "dcc0c9d2a8ae869bcad44a9f.png",
+  "recipe": "361e72945279b41ab19772d741566d137a7fc35c3c13703e1c25056d0543d7f0",
+  "textures": [
+   {
+    "height": 1024,
+    "index": 0,
+    "role": "normal",
+    "stamp": 958381554,
+    "width": 1024
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "orm",
+    "stamp": 3728840497,
+    "width": 512
+   },
+   {
+    "height": 1024,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 179375634,
+    "width": 1024
+   }
+  ]
+ },
+ "creatures/skorpiovenator/lod1.glb": {
+  "file": "2cce99f6457013c9599cae7c.png",
+  "recipe": "106f4ce3a0de547f4d2d08cc42ee2271e5e76edd280dc3d5ca2735b7c233498b",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "normal",
+    "stamp": 829893664,
+    "width": 512
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 297601623,
+    "width": 256
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 3564853754,
+    "width": 512
+   }
+  ]
+ },
+ "creatures/skorpiovenator/lod2.glb": {
+  "file": "49d498174c2e65230db5aa5b.png",
+  "recipe": "4468f3cc377edb6d9e133fd2e0de1124a320220cf626e07fe7f6ce548c806e0b",
+  "textures": [
+   {
+    "height": 256,
+    "index": 0,
+    "role": "normal",
+    "stamp": 3997452309,
+    "width": 256
+   },
+   {
+    "height": 128,
+    "index": 1,
+    "role": "orm",
+    "stamp": 554305512,
+    "width": 128
+   },
+   {
+    "height": 256,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 3112881391,
+    "width": 256
+   }
+  ]
+ },
+ "creatures/smilodon_populator/lod0.glb": {
+  "file": "fa8ad183a75c6e4f159cce8b.png",
+  "recipe": "755aafb22e1d944a6e66d13cf8b2a01e5fea3b2195195d97f183b5e5ef148b8a",
+  "textures": [
+   {
+    "height": 1024,
+    "index": 0,
+    "role": "normal",
+    "stamp": 3253524175,
+    "width": 1024
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "orm",
+    "stamp": 3368991017,
+    "width": 512
+   },
+   {
+    "height": 1024,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 903911282,
+    "width": 1024
+   }
+  ]
+ },
+ "creatures/smilodon_populator/lod1.glb": {
+  "file": "1eb71318c1826b82fabbe100.png",
+  "recipe": "79e17982f5b0941f8e32fae706ca387f845387acfc40eabe549d8d10c3a190f3",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "normal",
+    "stamp": 3184625593,
+    "width": 512
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 3051926092,
+    "width": 256
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 2358954050,
+    "width": 512
+   }
+  ]
+ },
+ "creatures/smilodon_populator/lod2.glb": {
+  "file": "da8e6758945a5fff8cc6e2f6.png",
+  "recipe": "e82e3491b4324a23bfb6ea40097dce385c81e7d0cb0c3ffe7cf3a8cb0e22c491",
+  "textures": [
+   {
+    "height": 256,
+    "index": 0,
+    "role": "normal",
+    "stamp": 1883099713,
+    "width": 256
+   },
+   {
+    "height": 128,
+    "index": 1,
+    "role": "orm",
+    "stamp": 4118412673,
+    "width": 128
+   },
+   {
+    "height": 256,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 3044850852,
     "width": 256
    }
   ]
@@ -3653,6 +5597,168 @@
    }
   ]
  },
+ "creatures/stupendemys/lod0.glb": {
+  "file": "9c1e8a443a09b83ab70f612c.png",
+  "recipe": "dcc572d841cd5734bae667a85c9df2006f74e2955067b8821da765fb6bc74541",
+  "textures": [
+   {
+    "height": 1024,
+    "index": 0,
+    "role": "normal",
+    "stamp": 2679549313,
+    "width": 1024
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "orm",
+    "stamp": 552585625,
+    "width": 512
+   },
+   {
+    "height": 1024,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 48707174,
+    "width": 1024
+   }
+  ]
+ },
+ "creatures/stupendemys/lod1.glb": {
+  "file": "a0e27c38c37261c77b134247.png",
+  "recipe": "7e48c396b7fd2d0341041b6a138fd453299bea69b72f1e95a075718ea10800d9",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "normal",
+    "stamp": 355241952,
+    "width": 512
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 2991330198,
+    "width": 256
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 3718391534,
+    "width": 512
+   }
+  ]
+ },
+ "creatures/stupendemys/lod2.glb": {
+  "file": "c770c8285909657fb0e388a6.png",
+  "recipe": "c4eb81ff550d347de725cc23bf0176b7ac7de5ebeea71276481f3a23a0c82e3e",
+  "textures": [
+   {
+    "height": 256,
+    "index": 0,
+    "role": "normal",
+    "stamp": 2062852585,
+    "width": 256
+   },
+   {
+    "height": 128,
+    "index": 1,
+    "role": "orm",
+    "stamp": 35272080,
+    "width": 128
+   },
+   {
+    "height": 256,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 2122087444,
+    "width": 256
+   }
+  ]
+ },
+ "creatures/talenkauen/lod0.glb": {
+  "file": "d850395efd83538b0c5a023c.png",
+  "recipe": "6e43359c360d9ff9b2857607490b6dd4e24d94395f01e96440f60fbb376232d9",
+  "textures": [
+   {
+    "height": 1024,
+    "index": 0,
+    "role": "normal",
+    "stamp": 198084928,
+    "width": 1024
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "orm",
+    "stamp": 1178464777,
+    "width": 512
+   },
+   {
+    "height": 1024,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 2627225098,
+    "width": 1024
+   }
+  ]
+ },
+ "creatures/talenkauen/lod1.glb": {
+  "file": "2b04dabe7d4b6eb1c7fa7ef2.png",
+  "recipe": "85acfe43e2ff74d4d1c063cd4d24754101aad02b41926c416b6206762df762f2",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "normal",
+    "stamp": 3299675962,
+    "width": 512
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 2966647991,
+    "width": 256
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 3330685967,
+    "width": 512
+   }
+  ]
+ },
+ "creatures/talenkauen/lod2.glb": {
+  "file": "7f012c8001b364ca91d928d5.png",
+  "recipe": "c3b4813148a5a130570db123d037ddeee906d1fc6f9665d40c21b652e1203eb6",
+  "textures": [
+   {
+    "height": 256,
+    "index": 0,
+    "role": "normal",
+    "stamp": 3622622483,
+    "width": 256
+   },
+   {
+    "height": 128,
+    "index": 1,
+    "role": "orm",
+    "stamp": 379527536,
+    "width": 128
+   },
+   {
+    "height": 256,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 3650302307,
+    "width": 256
+   }
+  ]
+ },
  "creatures/terror_bird/lod0.glb": {
   "file": "c537f70db6f7f1acb8617181.png",
   "recipe": "202fd7092e1f29fe81375d264d95ae667e6ef0b370289e4b83f1cf947af072aa",
@@ -3704,6 +5810,87 @@
     "role": "albedo",
     "stamp": 1711909765,
     "width": 1024
+   }
+  ]
+ },
+ "creatures/thylacosmilus/lod0.glb": {
+  "file": "1bfd497e768307a6ed88e0a0.png",
+  "recipe": "0a1685a854a0c9bccc460ad884fd1a058db880720766845bd0e9faf17b1092c1",
+  "textures": [
+   {
+    "height": 1024,
+    "index": 0,
+    "role": "normal",
+    "stamp": 2436404221,
+    "width": 1024
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "orm",
+    "stamp": 4267863517,
+    "width": 512
+   },
+   {
+    "height": 1024,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 788325544,
+    "width": 1024
+   }
+  ]
+ },
+ "creatures/thylacosmilus/lod1.glb": {
+  "file": "aedd6b69dd8237bcbfb4b880.png",
+  "recipe": "50a4099ef673889c8c534a700aef3647d09886ff0437234623add871a61cfb23",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "normal",
+    "stamp": 2632619200,
+    "width": 512
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 829094473,
+    "width": 256
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 4025253851,
+    "width": 512
+   }
+  ]
+ },
+ "creatures/thylacosmilus/lod2.glb": {
+  "file": "0cc2df58f14d21cfb747d7fd.png",
+  "recipe": "c0857a238957de1fc749a247ca2a11d55b2c28274939dedfce7eb15cea8a08c3",
+  "textures": [
+   {
+    "height": 256,
+    "index": 0,
+    "role": "normal",
+    "stamp": 4253428180,
+    "width": 256
+   },
+   {
+    "height": 128,
+    "index": 1,
+    "role": "orm",
+    "stamp": 3585839001,
+    "width": 128
+   },
+   {
+    "height": 256,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 177770783,
+    "width": 256
    }
   ]
  },
@@ -4193,6 +6380,87 @@
    }
   ]
  },
+ "creatures/tupandactylus/lod0.glb": {
+  "file": "ae34a40fb2f94210de9bc565.png",
+  "recipe": "91cf691c077befea3bcfd6aa46d8ea9b28590b4d8a4834d015c43d4e0daebd28",
+  "textures": [
+   {
+    "height": 1024,
+    "index": 0,
+    "role": "normal",
+    "stamp": 3610905633,
+    "width": 1024
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "orm",
+    "stamp": 3461825783,
+    "width": 512
+   },
+   {
+    "height": 1024,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 3963732044,
+    "width": 1024
+   }
+  ]
+ },
+ "creatures/tupandactylus/lod1.glb": {
+  "file": "2f03955c9f37221854f325d6.png",
+  "recipe": "a5c7ed07154e3995b987f08adb25eb5f2c3f515596ca697954c563c64916da11",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "normal",
+    "stamp": 1145293042,
+    "width": 512
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 4105860560,
+    "width": 256
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 855431933,
+    "width": 512
+   }
+  ]
+ },
+ "creatures/tupandactylus/lod2.glb": {
+  "file": "631bacf993e2805f8f3e5e1f.png",
+  "recipe": "ef703f1f9e01ab716a53bb6ff54904086ac3c93762473e94eacfac15f758272b",
+  "textures": [
+   {
+    "height": 256,
+    "index": 0,
+    "role": "normal",
+    "stamp": 4212071135,
+    "width": 256
+   },
+   {
+    "height": 128,
+    "index": 1,
+    "role": "orm",
+    "stamp": 416150513,
+    "width": 128
+   },
+   {
+    "height": 256,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 1836298959,
+    "width": 256
+   }
+  ]
+ },
  "creatures/tyrannosaurus_mount/lod0.glb": {
   "file": "e2ca714fdeb43cb8e9143bf5.png",
   "recipe": "4bbd77a60d1a89b4e60f3e4e19716b87302f7249364005bccf616d7d0d1bc373",
@@ -4526,6 +6794,168 @@
     "role": "albedo",
     "stamp": 1118117627,
     "width": 64
+   }
+  ]
+ },
+ "creatures/ubirajara/lod0.glb": {
+  "file": "67197bd909172343c74761c0.png",
+  "recipe": "4dd387d758c62e022a7de53bc4ae4d7a295ed03e07d94ef17e4918e24c96ccba",
+  "textures": [
+   {
+    "height": 1024,
+    "index": 0,
+    "role": "normal",
+    "stamp": 3746869029,
+    "width": 1024
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "orm",
+    "stamp": 1725950230,
+    "width": 512
+   },
+   {
+    "height": 1024,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 2419911306,
+    "width": 1024
+   }
+  ]
+ },
+ "creatures/ubirajara/lod1.glb": {
+  "file": "1ad39537566ab962b4742bf7.png",
+  "recipe": "f3c6e46245ce4a8bf3f3e819e4e8dbe21b78ca2e3aef7975f3e5607ccf40bfac",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "normal",
+    "stamp": 3411953542,
+    "width": 512
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 1136397118,
+    "width": 256
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 2779986859,
+    "width": 512
+   }
+  ]
+ },
+ "creatures/ubirajara/lod2.glb": {
+  "file": "cda5c008fc2ca8d4b3ebd4cf.png",
+  "recipe": "74b9351485c882317a610d29bc9faa3253400409e3bf340d5d9a8f80811e4fba",
+  "textures": [
+   {
+    "height": 256,
+    "index": 0,
+    "role": "normal",
+    "stamp": 3592146316,
+    "width": 256
+   },
+   {
+    "height": 128,
+    "index": 1,
+    "role": "orm",
+    "stamp": 2161084564,
+    "width": 128
+   },
+   {
+    "height": 256,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 1786762430,
+    "width": 256
+   }
+  ]
+ },
+ "creatures/unenlagia/lod0.glb": {
+  "file": "3ff1fb97c90618667d3c2f8c.png",
+  "recipe": "74c13158f7e383f423cda39bf2970765e1487ae040b14170cd1936b1afb98e0e",
+  "textures": [
+   {
+    "height": 1024,
+    "index": 0,
+    "role": "normal",
+    "stamp": 1786067288,
+    "width": 1024
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "orm",
+    "stamp": 3557936325,
+    "width": 512
+   },
+   {
+    "height": 1024,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 1126726589,
+    "width": 1024
+   }
+  ]
+ },
+ "creatures/unenlagia/lod1.glb": {
+  "file": "549810daab3fa195a5b33460.png",
+  "recipe": "5c32ea25f53d1b72fbddf379e805b4bbb033347534386a8847f9bc06c77347e7",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "normal",
+    "stamp": 148993746,
+    "width": 512
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "orm",
+    "stamp": 1846809004,
+    "width": 256
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 1840641617,
+    "width": 512
+   }
+  ]
+ },
+ "creatures/unenlagia/lod2.glb": {
+  "file": "0950d9e09409a2f946d97d9e.png",
+  "recipe": "28a7a027870dc1a1eacd52c9402297b772f7b1d902bf4d893d7eb581a519bd7a",
+  "textures": [
+   {
+    "height": 256,
+    "index": 0,
+    "role": "normal",
+    "stamp": 1362128431,
+    "width": 256
+   },
+   {
+    "height": 128,
+    "index": 1,
+    "role": "orm",
+    "stamp": 276608762,
+    "width": 128
+   },
+   {
+    "height": 256,
+    "index": 2,
+    "role": "albedo",
+    "stamp": 2141222716,
+    "width": 256
    }
   ]
  },

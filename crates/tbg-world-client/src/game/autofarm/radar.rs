@@ -8,7 +8,7 @@ use tbg_world_core::content::{Catalog, DefinitionKind};
 use super::{AutoFarmState, MAX_SPECIES_CARDS, NearbySpecies, panel::AutoFarmPanel};
 use crate::game::{GameCatalog, GameFrame, sync::huntable_life};
 
-pub(super) const SPECIES_ICON_PATHS: [&str; 25] = [
+pub(super) const SPECIES_ICON_PATHS: [&str; 38] = [
     "ui/icons/species_capybara_juvenile.png",
     "ui/icons/species_capybara.png",
     "ui/icons/species_capybara_elder.png",
@@ -34,6 +34,20 @@ pub(super) const SPECIES_ICON_PATHS: [&str; 25] = [
     "ui/icons/species_secernosaurus.png",
     "ui/icons/species_aucasaurus.png",
     "ui/icons/species_aucasaurus_alpha.png",
+    // Creature Lab expansion (ADR-0071): the released species, in public ordinal order.
+    "ui/icons/species_ubirajara.png",
+    "ui/icons/species_protocyon.png",
+    "ui/icons/species_hippidion.png",
+    "ui/icons/species_macrauchenia.png",
+    "ui/icons/species_unenlagia.png",
+    "ui/icons/species_thylacosmilus.png",
+    "ui/icons/species_saltasaurus.png",
+    "ui/icons/species_glyptodon.png",
+    "ui/icons/species_doedicurus.png",
+    "ui/icons/species_amargasaurus.png",
+    "ui/icons/species_arctotherium.png",
+    "ui/icons/species_notiomastodon.png",
+    "ui/icons/species_smilodon_populator.png",
 ];
 
 pub(in crate::game) fn species_icon_path(key: &str) -> Option<&'static str> {
@@ -78,6 +92,19 @@ pub(super) fn species_presentation(key: &str) -> (&'static str, usize) {
         "bandit-pillager-alpha" => ("Alpha Pillager", 24),
         "bandit-marauder" => ("Bandit Marauder", 23),
         "bandit-marauder-alpha" => ("Alpha Marauder", 24),
+        "ubirajara" => ("Ubirajara", 25),
+        "protocyon" => ("Protocyon", 26),
+        "hippidion" => ("Hippidion", 27),
+        "macrauchenia" => ("Macrauchenia", 28),
+        "unenlagia" => ("Unenlagia", 29),
+        "thylacosmilus" => ("Thylacosmilus", 30),
+        "saltasaurus" => ("Saltasaurus", 31),
+        "glyptodon" => ("Glyptodon", 32),
+        "doedicurus" => ("Doedicurus", 33),
+        "amargasaurus" => ("Amargasaurus", 34),
+        "arctotherium" => ("Short-faced Bear", 35),
+        "notiomastodon" => ("Notiomastodon", 36),
+        "smilodon-populator" => ("Sabertooth", 37),
         _ => ("Creature", 5),
     }
 }

@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "id": "arctotherium",
+  "template": "paleo_arctotherium_v1",
+  "seed": 4578,
+  "anatomy": {},
+  "appearance": {
+    "pattern_strength": 0.7
+  },
+  "placeholder": false,
+  "definitions": [
+    {
+      "kind": "creature",
+      "id": "arctotherium"
+    }
+  ]
+}

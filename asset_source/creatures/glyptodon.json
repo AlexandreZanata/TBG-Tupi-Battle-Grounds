@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "id": "glyptodon",
+  "template": "paleo_glyptodon_v1",
+  "seed": 3482,
+  "anatomy": {},
+  "appearance": {
+    "pattern_strength": 0.7
+  },
+  "placeholder": false,
+  "definitions": [
+    {
+      "kind": "creature",
+      "id": "glyptodon"
+    }
+  ]
+}

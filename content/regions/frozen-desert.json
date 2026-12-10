@@ -100,6 +100,20 @@
         96,
         72
       ]
+    },
+    {
+      "id": "frozen-bear-ledge",
+      "icon": "den",
+      "pt_br": "Lapa do Urso",
+      "en_us": "Bear Ledge",
+      "x_cm": 4950,
+      "z_cm": 4350,
+      "radius_cm": 700,
+      "ink": [
+        222,
+        104,
+        72
+      ]
     }
   ],
   "default_spawn_pad": "glacier-arrival",
@@ -176,6 +190,16 @@
         "min_z_cm": -2480,
         "max_x_cm": 2280,
         "max_z_cm": -2120
+      }
+    },
+    {
+      "id": "fd-bear-pad",
+      "role": "herd_home",
+      "bounds": {
+        "min_x_cm": 4770,
+        "min_z_cm": 4170,
+        "max_x_cm": 5130,
+        "max_z_cm": 4530
       }
     }
   ],
@@ -516,6 +540,51 @@
         }
       },
       "elite_every_spawns": 2
+    },
+    {
+      "id": "arctotherium",
+      "temperament": "territorial",
+      "step_cm": 8,
+      "run_step_cm": 20,
+      "footprint_half_extent_cm": 74,
+      "body_half_length_cm": 147,
+      "body_half_width_cm": 49,
+      "max_hp": 1150,
+      "experience": 435,
+      "attack": {
+        "range_cm": 75,
+        "damage_hp": 62,
+        "cooldown_ticks": 38
+      },
+      "charge": {
+        "windup_ticks": 18,
+        "charge_ticks": 14,
+        "step_cm": 30,
+        "damage_hp": 78,
+        "cooldown_ticks": 140,
+        "min_cm": 350,
+        "max_cm": 800
+      },
+      "tuning": {
+        "leash_margin_cm": 400,
+        "flee_distance_cm": 700,
+        "threat_memory_ticks": 50,
+        "home_recovery_ticks": 70,
+        "herd": {
+          "flee_together": false,
+          "alert_together": false,
+          "defend_kin": false,
+          "assist_companions": false
+        },
+        "graze_ticks": 110,
+        "wander_ticks": 45,
+        "flee_ticks": 0,
+        "alarm_cm": 0,
+        "pursue_ticks": 110,
+        "aggro_cm": 800,
+        "corpse_ticks": 100
+      },
+      "companions": []
     }
   ],
   "territories": [
@@ -571,6 +640,21 @@
           "species": "bandit-marauder",
           "count": 3,
           "respawn_ticks": 360
+        }
+      ]
+    },
+    {
+      "id": "frozen-bear-ledge",
+      "home_pad": "fd-bear-pad",
+      "habitat_half_extent_cm": 650,
+      "spread_cm": 420,
+      "spawn_interval_ticks": 55,
+      "exclusive": true,
+      "residents": [
+        {
+          "species": "arctotherium",
+          "count": 2,
+          "respawn_ticks": 640
         }
       ]
     }

@@ -108,6 +108,62 @@
       ]
     },
     {
+      "id": "tf1-burrow-flats",
+      "icon": "meadow",
+      "pt_br": "Planície das Tocas",
+      "en_us": "Burrow Flats",
+      "x_cm": -4100,
+      "z_cm": -2700,
+      "radius_cm": 650,
+      "ink": [
+        214,
+        196,
+        128
+      ]
+    },
+    {
+      "id": "tf1-ribbon-thicket",
+      "icon": "roost",
+      "pt_br": "Moita das Fitas",
+      "en_us": "Ribbon Thicket",
+      "x_cm": 4700,
+      "z_cm": 2900,
+      "radius_cm": 650,
+      "ink": [
+        214,
+        196,
+        128
+      ]
+    },
+    {
+      "id": "tf1-fern-hollow",
+      "icon": "meadow",
+      "pt_br": "Baixada das Samambaias",
+      "en_us": "Fern Hollow",
+      "x_cm": 4050,
+      "z_cm": -2650,
+      "radius_cm": 700,
+      "ink": [
+        214,
+        196,
+        128
+      ]
+    },
+    {
+      "id": "tf1-claw-scrub",
+      "icon": "den",
+      "pt_br": "Capoeira das Garras",
+      "en_us": "Claw Scrub",
+      "x_cm": 1650,
+      "z_cm": -4500,
+      "radius_cm": 650,
+      "ink": [
+        222,
+        104,
+        72
+      ]
+    },
+    {
       "id": "tf1-roadside-meadow",
       "icon": "meadow",
       "pt_br": "Campina da Trilha",
@@ -196,6 +252,46 @@
         "min_z_cm": 1920,
         "max_x_cm": 1780,
         "max_z_cm": 2280
+      }
+    },
+    {
+      "id": "tf1-burrow-pad",
+      "role": "herd_home",
+      "bounds": {
+        "min_x_cm": -4280,
+        "min_z_cm": -2880,
+        "max_x_cm": -3920,
+        "max_z_cm": -2520
+      }
+    },
+    {
+      "id": "tf1-ribbon-pad",
+      "role": "herd_home",
+      "bounds": {
+        "min_x_cm": 4520,
+        "min_z_cm": 2720,
+        "max_x_cm": 4880,
+        "max_z_cm": 3080
+      }
+    },
+    {
+      "id": "tf1-fern-pad",
+      "role": "herd_home",
+      "bounds": {
+        "min_x_cm": 3870,
+        "min_z_cm": -2830,
+        "max_x_cm": 4230,
+        "max_z_cm": -2470
+      }
+    },
+    {
+      "id": "tf1-claw-pad",
+      "role": "herd_home",
+      "bounds": {
+        "min_x_cm": 1470,
+        "min_z_cm": -4680,
+        "max_x_cm": 1830,
+        "max_z_cm": -4320
       }
     },
     {
@@ -344,6 +440,135 @@
         "corpse_ticks": 70
       },
       "companions": []
+    },
+    {
+      "id": "protypotherium",
+      "temperament": "passive",
+      "step_cm": 5,
+      "run_step_cm": 14,
+      "footprint_half_extent_cm": 20,
+      "body_half_length_cm": 40,
+      "body_half_width_cm": 8,
+      "max_hp": 26,
+      "experience": 20,
+      "tuning": {
+        "leash_margin_cm": 0,
+        "flee_distance_cm": 800,
+        "threat_memory_ticks": 45,
+        "home_recovery_ticks": 60,
+        "herd": {
+          "flee_together": true,
+          "alert_together": true,
+          "defend_kin": false,
+          "assist_companions": false
+        },
+        "graze_ticks": 80,
+        "wander_ticks": 45,
+        "flee_ticks": 90,
+        "alarm_cm": 900,
+        "pursue_ticks": 0,
+        "aggro_cm": 0,
+        "corpse_ticks": 70
+      },
+      "companions": []
+    },
+    {
+      "id": "ubirajara",
+      "temperament": "passive",
+      "step_cm": 6,
+      "run_step_cm": 17,
+      "footprint_half_extent_cm": 20,
+      "body_half_length_cm": 50,
+      "body_half_width_cm": 7,
+      "max_hp": 24,
+      "experience": 22,
+      "tuning": {
+        "leash_margin_cm": 0,
+        "flee_distance_cm": 800,
+        "threat_memory_ticks": 45,
+        "home_recovery_ticks": 60,
+        "herd": {
+          "flee_together": true,
+          "alert_together": true,
+          "defend_kin": false,
+          "assist_companions": false
+        },
+        "graze_ticks": 80,
+        "wander_ticks": 45,
+        "flee_ticks": 90,
+        "alarm_cm": 900,
+        "pursue_ticks": 0,
+        "aggro_cm": 0,
+        "corpse_ticks": 70
+      },
+      "companions": []
+    },
+    {
+      "id": "chilesaurus",
+      "temperament": "passive",
+      "step_cm": 8,
+      "run_step_cm": 17,
+      "footprint_half_extent_cm": 46,
+      "body_half_length_cm": 165,
+      "body_half_width_cm": 31,
+      "max_hp": 62,
+      "experience": 32,
+      "tuning": {
+        "leash_margin_cm": 0,
+        "flee_distance_cm": 800,
+        "threat_memory_ticks": 45,
+        "home_recovery_ticks": 60,
+        "herd": {
+          "flee_together": true,
+          "alert_together": true,
+          "defend_kin": false,
+          "assist_companions": false
+        },
+        "graze_ticks": 80,
+        "wander_ticks": 45,
+        "flee_ticks": 90,
+        "alarm_cm": 900,
+        "pursue_ticks": 0,
+        "aggro_cm": 0,
+        "corpse_ticks": 70
+      },
+      "companions": []
+    },
+    {
+      "id": "noasaurus",
+      "temperament": "territorial",
+      "step_cm": 7,
+      "run_step_cm": 18,
+      "footprint_half_extent_cm": 22,
+      "body_half_length_cm": 92,
+      "body_half_width_cm": 14,
+      "max_hp": 88,
+      "experience": 52,
+      "attack": {
+        "range_cm": 40,
+        "damage_hp": 12,
+        "cooldown_ticks": 22
+      },
+      "tuning": {
+        "leash_margin_cm": 500,
+        "flee_distance_cm": 700,
+        "threat_memory_ticks": 50,
+        "home_recovery_ticks": 60,
+        "herd": {
+          "flee_together": false,
+          "alert_together": true,
+          "defend_kin": true,
+          "assist_companions": false
+        },
+        "graze_ticks": 45,
+        "wander_ticks": 45,
+        "flee_ticks": 0,
+        "alarm_cm": 800,
+        "pursue_ticks": 70,
+        "aggro_cm": 550,
+        "corpse_ticks": 80
+      },
+      "companions": []
     }
   ],
   "territories": [
@@ -379,6 +604,66 @@
           "species": "buitreraptor",
           "count": 3,
           "respawn_ticks": 360
+        }
+      ]
+    },
+    {
+      "id": "tf1-burrow-flats",
+      "home_pad": "tf1-burrow-pad",
+      "habitat_half_extent_cm": 600,
+      "spread_cm": 380,
+      "spawn_interval_ticks": 55,
+      "exclusive": true,
+      "residents": [
+        {
+          "species": "protypotherium",
+          "count": 5,
+          "respawn_ticks": 300
+        }
+      ]
+    },
+    {
+      "id": "tf1-ribbon-thicket",
+      "home_pad": "tf1-ribbon-pad",
+      "habitat_half_extent_cm": 600,
+      "spread_cm": 380,
+      "spawn_interval_ticks": 55,
+      "exclusive": true,
+      "residents": [
+        {
+          "species": "ubirajara",
+          "count": 4,
+          "respawn_ticks": 300
+        }
+      ]
+    },
+    {
+      "id": "tf1-fern-hollow",
+      "home_pad": "tf1-fern-pad",
+      "habitat_half_extent_cm": 650,
+      "spread_cm": 420,
+      "spawn_interval_ticks": 55,
+      "exclusive": true,
+      "residents": [
+        {
+          "species": "chilesaurus",
+          "count": 4,
+          "respawn_ticks": 340
+        }
+      ]
+    },
+    {
+      "id": "tf1-claw-scrub",
+      "home_pad": "tf1-claw-pad",
+      "habitat_half_extent_cm": 600,
+      "spread_cm": 380,
+      "spawn_interval_ticks": 55,
+      "exclusive": true,
+      "residents": [
+        {
+          "species": "noasaurus",
+          "count": 3,
+          "respawn_ticks": 400
         }
       ]
     },

@@ -21,7 +21,7 @@ from generators import (ankylosaurus, ankylosaurus_family, blockout, capybara, c
                         theropod, theropod_colossal_family, theropod_sr, toxodon, toxodon_family)
 from generators import ancestral_gateway  # noqa: E402
 from generators import ancestral_arena, outlaw_kit  # noqa: E402
-from generators import ambient_fauna, paleo, prehistoric_flora  # noqa: E402
+from generators import ambient_fauna, creature_lab, paleo, prehistoric_flora  # noqa: E402
 from generators import frontier_geology  # noqa: E402
 from generators.creature_realism.wildlife import pipeline as wildlife_pipeline  # noqa: E402
 from generators import parasaurolophus, parasaurolophus_family, triceratops, triceratops_family  # noqa: E402
@@ -123,6 +123,9 @@ BUILDERS.update(frontier_geology.BUILDERS)
 # ADR-0042 Prehistoric Wildlife exports lod0-lod2 and its paint variants itself.
 SELF_EXPORTING |= set(paleo.BUILDERS)
 BUILDERS.update(paleo.BUILDERS)
+# ADR-0071 Creature Lab expansion: thirty species through the paleo pipeline with the lab layers.
+SELF_EXPORTING |= set(creature_lab.BUILDERS)
+BUILDERS.update(creature_lab.BUILDERS)
 # ADR-0069 Frontier Fauna Library (Creature Realism wildlife) exports its own LOD chain.
 SELF_EXPORTING |= set(wildlife_pipeline.BUILDERS)
 BUILDERS.update(wildlife_pipeline.BUILDERS)
