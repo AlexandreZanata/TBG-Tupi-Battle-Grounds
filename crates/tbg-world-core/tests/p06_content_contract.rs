@@ -100,9 +100,10 @@ fn c007_c014_catalog_loads_with_exact_digest_and_public_ordinals() {
     // ordinal (ADR-0070).
     // Revision 32 adds the thirty Creature Lab expansion species at ordinals 53..=82 (ADR-0071).
     // Revision 33 appends six titan coats at ordinals 83..=88 (ADR-0073).
+    // Revision 34 adds voice casting metadata without changing existing ordinals (ADR-0074).
     assert_eq!(
         catalog.revision(),
-        tbg_world_core::content::RANCH_TITAN_REVISION
+        tbg_world_core::content::NPC_VOICE_REVISION
     );
     assert!(
         catalog
