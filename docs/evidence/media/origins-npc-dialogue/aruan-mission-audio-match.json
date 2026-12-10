@@ -1,0 +1,18 @@
+{
+  "bark-1": {
+    "score": 0.0533,
+    "at_seconds": 57.81
+  },
+  "ch01_q01_welcome--active": {
+    "score": 0.0965,
+    "at_seconds": 59.05
+  },
+  "ch01_q01_welcome--ready": {
+    "score": 0.9995,
+    "at_seconds": 50.11
+  },
+  "ch01_q01_welcome--done": {
+    "score": 0.0592,
+    "at_seconds": 51.87
+  }
+}

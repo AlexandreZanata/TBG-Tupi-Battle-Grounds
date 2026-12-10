@@ -1,0 +1,563 @@
+{
+  "below_proposed_minimum": [],
+  "profiles": [
+    {
+      "bytes_per_voiced_second": 16.67,
+      "centroid_hz": 1935.16,
+      "duration_s": 3.9668,
+      "f0_hz": 296.3,
+      "locale": "en_us",
+      "npc": "farmer-carter",
+      "peak_dbfs": -1.65
+    },
+    {
+      "bytes_per_voiced_second": 16.76,
+      "centroid_hz": 878.9,
+      "duration_s": 3.7734,
+      "f0_hz": 246.15,
+      "locale": "pt_br",
+      "npc": "farmer-carter",
+      "peak_dbfs": -1.51
+    },
+    {
+      "bytes_per_voiced_second": 12.03,
+      "centroid_hz": 1872.12,
+      "duration_s": 5.4534,
+      "f0_hz": 304.79,
+      "locale": "en_us",
+      "npc": "farmer-grower",
+      "peak_dbfs": -1.82
+    },
+    {
+      "bytes_per_voiced_second": 14.81,
+      "centroid_hz": 826.77,
+      "duration_s": 4.4334,
+      "f0_hz": 246.15,
+      "locale": "pt_br",
+      "npc": "farmer-grower",
+      "peak_dbfs": -1.45
+    },
+    {
+      "bytes_per_voiced_second": 15.69,
+      "centroid_hz": 1184.01,
+      "duration_s": 4.3,
+      "f0_hz": 142.86,
+      "locale": "en_us",
+      "npc": "farmer-storekeeper",
+      "peak_dbfs": -2.03
+    },
+    {
+      "bytes_per_voiced_second": 14.25,
+      "centroid_hz": 703.97,
+      "duration_s": 4.4067,
+      "f0_hz": 133.89,
+      "locale": "pt_br",
+      "npc": "farmer-storekeeper",
+      "peak_dbfs": -1.34
+    },
+    {
+      "bytes_per_voiced_second": 14.16,
+      "centroid_hz": 1705.52,
+      "duration_s": 4.6534,
+      "f0_hz": 111.11,
+      "locale": "en_us",
+      "npc": "resident-ancestral-armory",
+      "peak_dbfs": -1.03
+    },
+    {
+      "bytes_per_voiced_second": 14.25,
+      "centroid_hz": 725.77,
+      "duration_s": 4.38,
+      "f0_hz": 113.08,
+      "locale": "pt_br",
+      "npc": "resident-ancestral-armory",
+      "peak_dbfs": -1.4
+    },
+    {
+      "bytes_per_voiced_second": 14.68,
+      "centroid_hz": 1606.23,
+      "duration_s": 4.4934,
+      "f0_hz": 168.42,
+      "locale": "en_us",
+      "npc": "resident-ancestral-museum",
+      "peak_dbfs": -1.19
+    },
+    {
+      "bytes_per_voiced_second": 15.25,
+      "centroid_hz": 812.08,
+      "duration_s": 4.1334,
+      "f0_hz": 228.57,
+      "locale": "pt_br",
+      "npc": "resident-ancestral-museum",
+      "peak_dbfs": -1.69
+    },
+    {
+      "bytes_per_voiced_second": 17.58,
+      "centroid_hz": 958.58,
+      "duration_s": 3.7734,
+      "f0_hz": 88.4,
+      "locale": "en_us",
+      "npc": "resident-arena-duels",
+      "peak_dbfs": -1.4
+    },
+    {
+      "bytes_per_voiced_second": 18.83,
+      "centroid_hz": 665.97,
+      "duration_s": 3.3668,
+      "f0_hz": 102.56,
+      "locale": "pt_br",
+      "npc": "resident-arena-duels",
+      "peak_dbfs": -1.23
+    },
+    {
+      "bytes_per_voiced_second": 15.69,
+      "centroid_hz": 1410.75,
+      "duration_s": 4.2134,
+      "f0_hz": 205.13,
+      "locale": "en_us",
+      "npc": "resident-arena-instructor",
+      "peak_dbfs": -0.96
+    },
+    {
+      "bytes_per_voiced_second": 15.97,
+      "centroid_hz": 641.64,
+      "duration_s": 3.9468,
+      "f0_hz": 190.48,
+      "locale": "pt_br",
+      "npc": "resident-arena-instructor",
+      "peak_dbfs": -1.53
+    },
+    {
+      "bytes_per_voiced_second": 14.04,
+      "centroid_hz": 1276.49,
+      "duration_s": 4.7,
+      "f0_hz": 108.84,
+      "locale": "en_us",
+      "npc": "resident-arena-master",
+      "peak_dbfs": -2.66
+    },
+    {
+      "bytes_per_voiced_second": 15.1,
+      "centroid_hz": 570.86,
+      "duration_s": 4.22,
+      "f0_hz": 103.9,
+      "locale": "pt_br",
+      "npc": "resident-arena-master",
+      "peak_dbfs": -1.08
+    },
+    {
+      "bytes_per_voiced_second": 14.35,
+      "centroid_hz": 1067.86,
+      "duration_s": 4.58,
+      "f0_hz": 86.02,
+      "locale": "en_us",
+      "npc": "resident-aruan",
+      "peak_dbfs": -1.19
+    },
+    {
+      "bytes_per_voiced_second": 13.99,
+      "centroid_hz": 704.7,
+      "duration_s": 4.4934,
+      "f0_hz": 104.58,
+      "locale": "pt_br",
+      "npc": "resident-aruan",
+      "peak_dbfs": -1.19
+    },
+    {
+      "bytes_per_voiced_second": 15.17,
+      "centroid_hz": 1666.66,
+      "duration_s": 4.3667,
+      "f0_hz": 304.79,
+      "locale": "en_us",
+      "npc": "resident-basalt-quarry",
+      "peak_dbfs": -2.21
+    },
+    {
+      "bytes_per_voiced_second": 16.22,
+      "centroid_hz": 686.36,
+      "duration_s": 3.9867,
+      "f0_hz": 246.15,
+      "locale": "pt_br",
+      "npc": "resident-basalt-quarry",
+      "peak_dbfs": -2.64
+    },
+    {
+      "bytes_per_voiced_second": 15.38,
+      "centroid_hz": 1818.0,
+      "duration_s": 4.3,
+      "f0_hz": 113.48,
+      "locale": "en_us",
+      "npc": "resident-clan-hall",
+      "peak_dbfs": -2.4
+    },
+    {
+      "bytes_per_voiced_second": 13.38,
+      "centroid_hz": 561.77,
+      "duration_s": 4.6934,
+      "f0_hz": 95.52,
+      "locale": "pt_br",
+      "npc": "resident-clan-hall",
+      "peak_dbfs": -1.11
+    },
+    {
+      "bytes_per_voiced_second": 15.31,
+      "centroid_hz": 748.63,
+      "duration_s": 4.3,
+      "f0_hz": 192.77,
+      "locale": "en_us",
+      "npc": "resident-expedition-center",
+      "peak_dbfs": -2.28
+    },
+    {
+      "bytes_per_voiced_second": 19.68,
+      "centroid_hz": 688.56,
+      "duration_s": 3.22,
+      "f0_hz": 164.95,
+      "locale": "pt_br",
+      "npc": "resident-expedition-center",
+      "peak_dbfs": -1.39
+    },
+    {
+      "bytes_per_voiced_second": 18.93,
+      "centroid_hz": 1154.5,
+      "duration_s": 3.6134,
+      "f0_hz": 192.77,
+      "locale": "en_us",
+      "npc": "resident-explorer-bank",
+      "peak_dbfs": -1.17
+    },
+    {
+      "bytes_per_voiced_second": 14.95,
+      "centroid_hz": 669.83,
+      "duration_s": 4.26,
+      "f0_hz": 190.48,
+      "locale": "pt_br",
+      "npc": "resident-explorer-bank",
+      "peak_dbfs": -1.72
+    },
+    {
+      "bytes_per_voiced_second": 15.17,
+      "centroid_hz": 522.76,
+      "duration_s": 4.2934,
+      "f0_hz": 186.05,
+      "locale": "en_us",
+      "npc": "resident-explorer-lodge",
+      "peak_dbfs": -1.39
+    },
+    {
+      "bytes_per_voiced_second": 15.4,
+      "centroid_hz": 734.72,
+      "duration_s": 4.2,
+      "f0_hz": 214.77,
+      "locale": "pt_br",
+      "npc": "resident-explorer-lodge",
+      "peak_dbfs": -2.33
+    },
+    {
+      "bytes_per_voiced_second": 15.61,
+      "centroid_hz": 1671.78,
+      "duration_s": 4.2068,
+      "f0_hz": 296.3,
+      "locale": "en_us",
+      "npc": "resident-explorer-outfitter",
+      "peak_dbfs": -1.32
+    },
+    {
+      "bytes_per_voiced_second": 15.89,
+      "centroid_hz": 912.98,
+      "duration_s": 3.9734,
+      "f0_hz": 262.3,
+      "locale": "pt_br",
+      "npc": "resident-explorer-outfitter",
+      "peak_dbfs": -2.18
+    },
+    {
+      "bytes_per_voiced_second": 16.08,
+      "centroid_hz": 1048.31,
+      "duration_s": 4.1934,
+      "f0_hz": 111.89,
+      "locale": "en_us",
+      "npc": "resident-explorer-tavern",
+      "peak_dbfs": -1.25
+    },
+    {
+      "bytes_per_voiced_second": 17.94,
+      "centroid_hz": 692.19,
+      "duration_s": 3.5267,
+      "f0_hz": 102.57,
+      "locale": "pt_br",
+      "npc": "resident-explorer-tavern",
+      "peak_dbfs": -1.21
+    },
+    {
+      "bytes_per_voiced_second": 18.82,
+      "centroid_hz": 1554.11,
+      "duration_s": 3.5334,
+      "f0_hz": 280.7,
+      "locale": "en_us",
+      "npc": "resident-fiber-workshop",
+      "peak_dbfs": -1.54
+    },
+    {
+      "bytes_per_voiced_second": 18.83,
+      "centroid_hz": 828.2,
+      "duration_s": 3.3668,
+      "f0_hz": 246.15,
+      "locale": "pt_br",
+      "npc": "resident-fiber-workshop",
+      "peak_dbfs": -1.5
+    },
+    {
+      "bytes_per_voiced_second": 15.17,
+      "centroid_hz": 970.08,
+      "duration_s": 4.52,
+      "f0_hz": 155.34,
+      "locale": "en_us",
+      "npc": "resident-forest-sawmill",
+      "peak_dbfs": -1.24
+    },
+    {
+      "bytes_per_voiced_second": 14.19,
+      "centroid_hz": 720.75,
+      "duration_s": 4.44,
+      "f0_hz": 146.79,
+      "locale": "pt_br",
+      "npc": "resident-forest-sawmill",
+      "peak_dbfs": -1.32
+    },
+    {
+      "bytes_per_voiced_second": 17.11,
+      "centroid_hz": 1610.94,
+      "duration_s": 4.0334,
+      "f0_hz": 217.7,
+      "locale": "en_us",
+      "npc": "resident-frontier-apothecary",
+      "peak_dbfs": -1.36
+    },
+    {
+      "bytes_per_voiced_second": 13.26,
+      "centroid_hz": 828.56,
+      "duration_s": 4.7867,
+      "f0_hz": 238.81,
+      "locale": "pt_br",
+      "npc": "resident-frontier-apothecary",
+      "peak_dbfs": -1.86
+    },
+    {
+      "bytes_per_voiced_second": 16.49,
+      "centroid_hz": 1269.44,
+      "duration_s": 4.2,
+      "f0_hz": 179.78,
+      "locale": "en_us",
+      "npc": "resident-frontier-forge",
+      "peak_dbfs": -1.4
+    },
+    {
+      "bytes_per_voiced_second": 13.26,
+      "centroid_hz": 630.9,
+      "duration_s": 4.7734,
+      "f0_hz": 206.46,
+      "locale": "pt_br",
+      "npc": "resident-frontier-forge",
+      "peak_dbfs": -1.56
+    },
+    {
+      "bytes_per_voiced_second": 16.24,
+      "centroid_hz": 1527.25,
+      "duration_s": 4.1734,
+      "f0_hz": 175.82,
+      "locale": "en_us",
+      "npc": "resident-frontier-tannery",
+      "peak_dbfs": -1.26
+    },
+    {
+      "bytes_per_voiced_second": 16.05,
+      "centroid_hz": 777.8,
+      "duration_s": 3.9867,
+      "f0_hz": 242.42,
+      "locale": "pt_br",
+      "npc": "resident-frontier-tannery",
+      "peak_dbfs": -2.77
+    },
+    {
+      "bytes_per_voiced_second": 19.16,
+      "centroid_hz": 1486.3,
+      "duration_s": 3.66,
+      "f0_hz": 219.18,
+      "locale": "en_us",
+      "npc": "resident-grand-ranch",
+      "peak_dbfs": -1.84
+    },
+    {
+      "bytes_per_voiced_second": 15.02,
+      "centroid_hz": 816.81,
+      "duration_s": 4.1867,
+      "f0_hz": 271.19,
+      "locale": "pt_br",
+      "npc": "resident-grand-ranch",
+      "peak_dbfs": -1.65
+    },
+    {
+      "bytes_per_voiced_second": 14.88,
+      "centroid_hz": 1411.56,
+      "duration_s": 4.5134,
+      "f0_hz": 173.91,
+      "locale": "en_us",
+      "npc": "resident-highland-mine",
+      "peak_dbfs": -1.53
+    },
+    {
+      "bytes_per_voiced_second": 14.12,
+      "centroid_hz": 660.66,
+      "duration_s": 4.44,
+      "f0_hz": 101.27,
+      "locale": "pt_br",
+      "npc": "resident-highland-mine",
+      "peak_dbfs": -1.31
+    },
+    {
+      "bytes_per_voiced_second": 16.41,
+      "centroid_hz": 1644.73,
+      "duration_s": 4.0267,
+      "f0_hz": 156.86,
+      "locale": "en_us",
+      "npc": "resident-mount-artisan",
+      "peak_dbfs": -1.24
+    },
+    {
+      "bytes_per_voiced_second": 15.89,
+      "centroid_hz": 817.83,
+      "duration_s": 4.0068,
+      "f0_hz": 216.22,
+      "locale": "pt_br",
+      "npc": "resident-mount-artisan",
+      "peak_dbfs": -2.38
+    },
+    {
+      "bytes_per_voiced_second": 13.22,
+      "centroid_hz": 864.13,
+      "duration_s": 4.9668,
+      "f0_hz": 88.4,
+      "locale": "en_us",
+      "npc": "resident-mount-stable",
+      "peak_dbfs": -1.33
+    },
+    {
+      "bytes_per_voiced_second": 14.06,
+      "centroid_hz": 616.82,
+      "duration_s": 4.4734,
+      "f0_hz": 109.59,
+      "locale": "pt_br",
+      "npc": "resident-mount-stable",
+      "peak_dbfs": -1.27
+    },
+    {
+      "bytes_per_voiced_second": 17.39,
+      "centroid_hz": 819.33,
+      "duration_s": 3.98,
+      "f0_hz": 101.27,
+      "locale": "en_us",
+      "npc": "resident-player-market",
+      "peak_dbfs": -1.46
+    },
+    {
+      "bytes_per_voiced_second": 16.58,
+      "centroid_hz": 706.61,
+      "duration_s": 3.8134,
+      "f0_hz": 125.0,
+      "locale": "pt_br",
+      "npc": "resident-player-market",
+      "peak_dbfs": -1.28
+    },
+    {
+      "bytes_per_voiced_second": 15.17,
+      "centroid_hz": 1543.42,
+      "duration_s": 4.3667,
+      "f0_hz": 262.3,
+      "locale": "en_us",
+      "npc": "resident-resource-farm",
+      "peak_dbfs": -1.67
+    },
+    {
+      "bytes_per_voiced_second": 12.35,
+      "centroid_hz": 884.62,
+      "duration_s": 5.24,
+      "f0_hz": 235.29,
+      "locale": "pt_br",
+      "npc": "resident-resource-farm",
+      "peak_dbfs": -1.41
+    },
+    {
+      "bytes_per_voiced_second": 15.09,
+      "centroid_hz": 1005.76,
+      "duration_s": 4.4067,
+      "f0_hz": 82.47,
+      "locale": "en_us",
+      "npc": "resident-resource-market",
+      "peak_dbfs": -1.33
+    },
+    {
+      "bytes_per_voiced_second": 15.25,
+      "centroid_hz": 679.34,
+      "duration_s": 4.1334,
+      "f0_hz": 113.48,
+      "locale": "pt_br",
+      "npc": "resident-resource-market",
+      "peak_dbfs": -1.12
+    },
+    {
+      "bytes_per_voiced_second": 14.55,
+      "centroid_hz": 1541.25,
+      "duration_s": 4.5667,
+      "f0_hz": 115.56,
+      "locale": "en_us",
+      "npc": "resident-training-ground",
+      "peak_dbfs": -2.11
+    },
+    {
+      "bytes_per_voiced_second": 19.81,
+      "centroid_hz": 821.56,
+      "duration_s": 3.2067,
+      "f0_hz": 152.38,
+      "locale": "pt_br",
+      "npc": "resident-training-ground",
+      "peak_dbfs": -1.47
+    },
+    {
+      "bytes_per_voiced_second": 17.2,
+      "centroid_hz": 909.2,
+      "duration_s": 3.9734,
+      "f0_hz": 137.93,
+      "locale": "en_us",
+      "npc": "resident-weapon-workshop",
+      "peak_dbfs": -1.25
+    },
+    {
+      "bytes_per_voiced_second": 14.45,
+      "centroid_hz": 683.27,
+      "duration_s": 4.4067,
+      "f0_hz": 101.27,
+      "locale": "pt_br",
+      "npc": "resident-weapon-workshop",
+      "peak_dbfs": -1.21
+    },
+    {
+      "bytes_per_voiced_second": 20.0,
+      "centroid_hz": 1350.59,
+      "duration_s": 3.36,
+      "f0_hz": 210.53,
+      "locale": "en_us",
+      "npc": "resident-world-event-center",
+      "peak_dbfs": -1.34
+    },
+    {
+      "bytes_per_voiced_second": 18.83,
+      "centroid_hz": 781.96,
+      "duration_s": 3.3734,
+      "f0_hz": 216.22,
+      "locale": "pt_br",
+      "npc": "resident-world-event-center",
+      "peak_dbfs": -2.88
+    }
+  ]
+}

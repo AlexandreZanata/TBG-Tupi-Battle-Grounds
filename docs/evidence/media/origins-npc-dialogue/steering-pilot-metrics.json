@@ -1,0 +1,114 @@
+{
+  "davi-en_us-base": {
+    "duration_s": 4.6267,
+    "peak_dbfs": -1.25,
+    "bytes_per_voiced_second": 14.35,
+    "f0_hz": 99.7,
+    "centroid_hz": 1154.06
+  },
+  "davi-en_us-pitch": {
+    "duration_s": 4.3934,
+    "peak_dbfs": -2.53,
+    "bytes_per_voiced_second": 15.12,
+    "f0_hz": 139.74,
+    "centroid_hz": 1228.82
+  },
+  "davi-en_us-rate": {
+    "duration_s": 3.3,
+    "peak_dbfs": -1.37,
+    "bytes_per_voiced_second": 19.5,
+    "f0_hz": 96.97,
+    "centroid_hz": 1116.99
+  },
+  "davi-en_us-texture": {
+    "duration_s": 4.7734,
+    "peak_dbfs": -1.08,
+    "bytes_per_voiced_second": 13.42,
+    "f0_hz": 113.14,
+    "centroid_hz": 1178.34
+  },
+  "davi-pt_br-base": {
+    "duration_s": 4.1734,
+    "peak_dbfs": -1.04,
+    "bytes_per_voiced_second": 14.8,
+    "f0_hz": 102.56,
+    "centroid_hz": 679.46
+  },
+  "davi-pt_br-pitch": {
+    "duration_s": 4.2667,
+    "peak_dbfs": -2.41,
+    "bytes_per_voiced_second": 14.43,
+    "f0_hz": 148.15,
+    "centroid_hz": 748.66
+  },
+  "davi-pt_br-rate": {
+    "duration_s": 2.9867,
+    "peak_dbfs": -1.94,
+    "bytes_per_voiced_second": 20.28,
+    "f0_hz": 114.29,
+    "centroid_hz": 697.93
+  },
+  "davi-pt_br-texture": {
+    "duration_s": 4.1668,
+    "peak_dbfs": -1.4,
+    "bytes_per_voiced_second": 14.36,
+    "f0_hz": 111.89,
+    "centroid_hz": 657.07
+  },
+  "maira-en_us-base": {
+    "duration_s": 3.9934,
+    "peak_dbfs": -0.86,
+    "bytes_per_voiced_second": 16.76,
+    "f0_hz": 216.22,
+    "centroid_hz": 1390.91
+  },
+  "maira-en_us-pitch": {
+    "duration_s": 4.0467,
+    "peak_dbfs": -1.28,
+    "bytes_per_voiced_second": 16.4,
+    "f0_hz": 250.0,
+    "centroid_hz": 1692.5
+  },
+  "maira-en_us-rate": {
+    "duration_s": 2.94,
+    "peak_dbfs": -1.3,
+    "bytes_per_voiced_second": 21.68,
+    "f0_hz": 197.53,
+    "centroid_hz": 1425.3
+  },
+  "maira-en_us-texture": {
+    "duration_s": 4.4268,
+    "peak_dbfs": -1.02,
+    "bytes_per_voiced_second": 14.35,
+    "f0_hz": 205.16,
+    "centroid_hz": 1395.22
+  },
+  "maira-pt_br-base": {
+    "duration_s": 3.86,
+    "peak_dbfs": -1.52,
+    "bytes_per_voiced_second": 14.92,
+    "f0_hz": 206.46,
+    "centroid_hz": 791.16
+  },
+  "maira-pt_br-pitch": {
+    "duration_s": 3.9334,
+    "peak_dbfs": -2.91,
+    "bytes_per_voiced_second": 14.52,
+    "f0_hz": 231.88,
+    "centroid_hz": 749.55
+  },
+  "maira-pt_br-rate": {
+    "duration_s": 2.72,
+    "peak_dbfs": -1.73,
+    "bytes_per_voiced_second": 20.77,
+    "f0_hz": 231.88,
+    "centroid_hz": 755.81
+  },
+  "maira-pt_br-texture": {
+    "duration_s": 3.9334,
+    "peak_dbfs": -1.36,
+    "bytes_per_voiced_second": 14.21,
+    "f0_hz": 222.22,
+    "centroid_hz": 791.69
+  }
+}
