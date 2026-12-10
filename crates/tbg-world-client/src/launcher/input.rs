@@ -3,7 +3,7 @@
 use super::{
     Choice, LauncherOptions, account,
     api::{Job, Problem, Reply, Requests},
-    form::{Form, LOOKS, Notice, Page},
+    form::{Form, LOOKS, Notice, Page, SystemError},
     onboarding::{self, character},
 };
 use crate::game::{
@@ -151,11 +151,15 @@ fn online(form: &mut Form, opts: &LauncherOptions, requests: &mut Requests) {
     }
 }
 fn enter(form: &mut Form, opts: &LauncherOptions, exit: &mut MessageWriter<AppExit>) {
-    if super::launch(opts).is_ok() {
-        exit.write(AppExit::Success);
-    } else {
-        form.notice = Notice::Failure(Problem::Storage);
-        form.changed();
+    match super::launch(opts) {
+        Ok(()) => {
+            exit.write(AppExit::Success);
+        }
+        Err(error) => {
+            bevy::log::error!("the game could not be started: {error}");
+            form.notice = Notice::System(Problem::Launch, SystemError::from(&error));
+            form.changed();
+        }
     }
 }
 
@@ -489,8 +493,8 @@ pub(super) fn poll(
     match (job, result) {
         (_, Ok(Reply::Session(token, appearance, id))) => {
             form.awaiting_confirmation = false;
-            if account::save(&opts.token_file, &token).is_err() {
-                form.notice = Notice::Failure(Problem::Storage);
+            if let Err(error) = account::save(&opts.token_file, &token) {
+                form.notice = Notice::System(Problem::Storage, SystemError::from(&error));
             } else {
                 signed_in(&mut form, &opts, &mut settings, appearance, id);
                 // ADR-0035: the world opens only after onboarding; servers that do not name
@@ -596,11 +600,16 @@ fn forget_identity(form: &mut Form, token_file: &std::path::Path) {
 }
 /// The session ended (sign-out) or was refused (expired, revoked or not this character's).
 fn signed_out(form: &mut Form, opts: &LauncherOptions, job: Job) {
+    account::make_writable(&opts.token_file);
     match fs::remove_file(&opts.token_file) {
         Ok(()) => {}
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
-        Err(_) => {
-            form.notice = Notice::Failure(Problem::Storage);
+        Err(e) => {
+            bevy::log::error!(
+                "session file {} could not be removed: {e}",
+                opts.token_file.display()
+            );
+            form.notice = Notice::System(Problem::Storage, SystemError::from(&e));
             return;
         }
     }

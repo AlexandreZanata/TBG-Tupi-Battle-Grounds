@@ -3,7 +3,7 @@
 use super::{
     account::wording as w,
     api::Problem,
-    form::{Field, Notice, Page},
+    form::{Field, Notice, Page, SystemError},
 };
 use crate::game::i18n::Locale;
 
@@ -186,7 +186,7 @@ pub(super) fn notice(n: Notice, l: Locale) -> &'static str {
             "The server did not accept these choices. Review them or sign in again.",
             "O servidor não aceitou essas escolhas. Revise-as ou entre novamente.",
         ),
-        Notice::Failure(p) => match p {
+        Notice::Failure(p) | Notice::System(p, _) => match p {
             Problem::Invalid => w(
                 l,
                 "Check the form and try again.",
@@ -216,6 +216,11 @@ pub(super) fn notice(n: Notice, l: Locale) -> &'static str {
                 l,
                 "Could not access the private session file.",
                 "Não foi possível acessar o arquivo privado da sessão.",
+            ),
+            Problem::Launch => w(
+                l,
+                "Could not start the game. An antivirus may have blocked tbg-world-client.",
+                "Não foi possível abrir o jogo. Um antivírus pode ter bloqueado o tbg-world-client.",
             ),
             Problem::Key => w(
                 l,
@@ -263,5 +268,66 @@ pub(super) fn notice(n: Notice, l: Locale) -> &'static str {
                 "Este ID de jogador já está em uso. Escolha outro.",
             ),
         },
+    }
+}
+
+/// The operating system's reason under a failed file or process step (code, then its meaning).
+pub(super) fn system_reason(error: SystemError, l: Locale) -> String {
+    use std::io::ErrorKind as Kind;
+    let meaning = match (error.kind, error.code) {
+        // Windows: 32 sharing violation, 33 lock violation.
+        (_, Some(32 | 33)) if cfg!(windows) => w(
+            l,
+            "the file is in use by another program",
+            "o arquivo está em uso por outro programa",
+        ),
+        (Kind::PermissionDenied, _) => w(l, "access denied", "acesso negado"),
+        (Kind::NotFound, _) => w(l, "not found", "não encontrado"),
+        (Kind::ReadOnlyFilesystem, _) => w(l, "read-only disk", "disco somente leitura"),
+        (Kind::StorageFull, _) => w(l, "disk full", "disco cheio"),
+        (Kind::ResourceBusy, _) => w(l, "in use", "em uso"),
+        _ => w(l, "system error", "erro do sistema"),
+    };
+    let label = w(l, "System reason", "Motivo do sistema");
+    match error.code {
+        Some(code) => format!("{label}: {meaning} ({} {code}).", w(l, "code", "código")),
+        None => format!("{label}: {meaning}."),
+    }
+}
+
+#[cfg(test)]
+mod system_reason_tests {
+    use super::*;
+
+    #[test]
+    fn c010_i03_the_reason_names_the_code_and_never_a_path() {
+        let denied = SystemError {
+            kind: std::io::ErrorKind::PermissionDenied,
+            code: Some(5),
+        };
+        assert_eq!(
+            system_reason(denied, Locale::PtBr),
+            "Motivo do sistema: acesso negado (código 5)."
+        );
+        assert_eq!(
+            system_reason(denied, Locale::EnUs),
+            "System reason: access denied (code 5)."
+        );
+        let unknown = SystemError {
+            kind: std::io::ErrorKind::Other,
+            code: None,
+        };
+        assert_eq!(
+            system_reason(unknown, Locale::PtBr),
+            "Motivo do sistema: erro do sistema."
+        );
+    }
+
+    #[test]
+    fn c010_i03_a_failed_launch_says_so() {
+        let launch = notice(Notice::Failure(Problem::Launch), Locale::PtBr);
+        assert!(launch.starts_with("Não foi possível abrir o jogo."));
+        let storage = notice(Notice::Failure(Problem::Storage), Locale::PtBr);
+        assert_ne!(launch, storage);
     }
 }

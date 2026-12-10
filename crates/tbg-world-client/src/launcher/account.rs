@@ -94,6 +94,7 @@ pub(super) fn save(destination: &Path, value: &str) -> std::io::Result<()> {
     }
     let dir = destination.parent().ok_or_else(invalid)?;
     fs::create_dir_all(dir)?;
+    make_writable(destination);
     // The process id is enough to keep two launchers apart; no random source is needed.
     let temp = destination.with_extension(format!("{}.tmp", std::process::id()));
     let atomic = write_private(&temp, value, true).and_then(|_| replace(&temp, destination));
@@ -128,6 +129,26 @@ fn write_private(path: &Path, value: &str, fresh: bool) -> std::io::Result<()> {
     }
     let mut output = opts.open(path)?;
     writeln!(output, "{value}").and_then(|_| output.sync_all())
+}
+
+/// Windows refuses to replace, truncate or delete a read-only file, which a copied profile, a
+/// backup restore or a cautious player can leave behind. Elsewhere the mode is left alone: the
+/// session file stays owner-only (0600).
+pub(super) fn make_writable(path: &Path) {
+    if !cfg!(windows) {
+        return;
+    }
+    let Ok(metadata) = fs::metadata(path) else {
+        return;
+    };
+    let mut permissions = metadata.permissions();
+    if permissions.readonly() {
+        #[allow(clippy::permissions_set_readonly_false)]
+        permissions.set_readonly(false);
+        if let Err(error) = fs::set_permissions(path, permissions) {
+            bevy::log::warn!("session file {} stays read-only: {error}", path.display());
+        }
+    }
 }
 
 /// Windows antivirus, backup and indexing services often open a file they just saw being
