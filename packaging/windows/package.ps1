@@ -8,6 +8,8 @@ param(
 $ErrorActionPreference = "Stop"
 
 $Root = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
+python (Join-Path $Root "tools/audio/dialogue/publish.py") check-release
+if ($LASTEXITCODE -ne 0) { throw "The NPC dialogue package failed validation." }
 $StageName = "tbg-origins-$VersionTag-windows-x86_64"
 $StageDir = Join-Path $OutputDir $StageName
 

@@ -5,6 +5,7 @@ set -eu
 binary="$1"
 output="$2"
 root="$(cd "$(dirname "$0")/../.." && pwd)"
+python3 "$root/tools/audio/dialogue/publish.py" check-release
 version="$(git -C "$root" rev-parse --short HEAD)"
 name="tbg-origins-linux-beta-$version"
 target="$output/$name"

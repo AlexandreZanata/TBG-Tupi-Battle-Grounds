@@ -16,6 +16,17 @@ pub(in crate::game) enum Line {
     Done,
 }
 
+impl Line {
+    pub(super) fn cue(self) -> &'static str {
+        match self {
+            Self::Offer => "offer",
+            Self::Active => "active",
+            Self::Ready => "ready",
+            Self::Done => "done",
+        }
+    }
+}
+
 /// What the explorer may ask the NPC for.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub(in crate::game) struct Actions {
@@ -105,7 +116,7 @@ fn entry<'a>(quest: &'a Quest, journal: &Chronicles, npc: &str) -> Option<Entry<
                 ..Actions::default()
             },
         ),
-        QuestState::Ready => (Line::Active, Actions::default()),
+        QuestState::Ready if gives => (Line::Active, Actions::default()),
         QuestState::Done if gives || receives => (Line::Done, Actions::default()),
         _ => return None,
     };

@@ -1024,6 +1024,10 @@
       "npc": {
         "id": "resident-forest-sawmill",
         "name": "Caetano",
+        "gender": "male",
+        "age_band": "elder",
+        "temperament": "dry",
+        "voice_profile_id": "resident-forest-sawmill",
         "role": {
           "pt_br": "Mestre serrador",
           "en_us": "Master sawyer"

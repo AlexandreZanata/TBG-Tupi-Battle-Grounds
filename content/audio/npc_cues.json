@@ -1,0 +1,10 @@
+{
+  "accept": {
+    "pt_br": "Combinado. Acompanhe o próximo passo no diário.",
+    "en_us": "Agreed. Follow the next step in your journal."
+  },
+  "refused": {
+    "pt_br": "Volte quando puder. Confira o que falta no diário.",
+    "en_us": "Come back when you can. Check what remains in your journal."
+  }
+}

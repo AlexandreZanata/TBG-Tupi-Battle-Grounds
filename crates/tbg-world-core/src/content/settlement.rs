@@ -56,6 +56,14 @@ impl ServiceCapability {
 pub struct SettlementNpc {
     pub id: String,
     pub name: String,
+    #[serde(default)]
+    pub gender: Option<super::NpcGender>,
+    #[serde(default)]
+    pub age_band: Option<super::NpcAgeBand>,
+    #[serde(default)]
+    pub temperament: Option<String>,
+    #[serde(default)]
+    pub voice_profile_id: Option<String>,
     pub role: LocalizedText,
     pub model: String,
     pub animation: String,
@@ -208,6 +216,12 @@ pub(super) fn validate(region: &RegionDefinition) -> Result<(), CatalogError> {
             || npc.name.chars().count() > 40
             || npc.name.chars().any(char::is_control)
             || !label_ok(&npc.role, 64)
+            || !super::npc_voice::valid(
+                npc.gender,
+                npc.age_band,
+                npc.temperament.as_deref(),
+                npc.voice_profile_id.as_deref(),
+            )
             || !valid_key(&npc.model)
             || !valid_key(&npc.animation)
             || !(-180..=180).contains(&npc.yaw_deg)

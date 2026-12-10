@@ -2,6 +2,10 @@
 
 mod barks;
 pub mod decode;
+#[cfg(not(target_arch = "wasm32"))]
+mod dialogue;
+#[cfg(not(target_arch = "wasm32"))]
+mod dialogue_assets;
 mod emit;
 mod entity_events;
 mod hearth;
@@ -54,7 +58,9 @@ impl Plugin for AudioPlugin {
         app.insert_resource(native_playback::NativePlayback::start(
             bank.clone(),
             mixer.clone(),
-        ));
+        ))
+        .add_systems(Startup, dialogue::setup)
+        .add_systems(Last, dialogue::update);
 
         // The drivers run in `Last`: every presentation cue pushed during `Update` and
         // `PostUpdate` (muzzle release after transform propagation included) sounds this frame.

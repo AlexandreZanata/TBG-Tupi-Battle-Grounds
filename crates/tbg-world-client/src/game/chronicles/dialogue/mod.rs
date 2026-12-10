@@ -9,7 +9,7 @@ mod tests;
 mod view;
 
 use bevy::{prelude::*, ui::RelativeCursorPosition, window::PrimaryWindow};
-use tbg_world_protocol::ChronicleAction;
+use tbg_world_protocol::{ChronicleAction, ChronicleResult};
 
 use super::{
     catalog::{catalog, text},
@@ -33,6 +33,8 @@ pub(in crate::game) enum DialogueButton {
     Accept,
     Claim,
     Deliver,
+    Next,
+    Skip,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -42,6 +44,8 @@ struct Shown {
     epoch: u32,
     locale: Locale,
     refused: Option<&'static str>,
+    special: Option<&'static str>,
+    cue: String,
     margin: f32,
 }
 
@@ -51,8 +55,22 @@ pub(in crate::game) struct DialogueUi {
     pub npc: Option<String>,
     selected: usize,
     /// An action left this dialogue: the next refusal belongs to it.
-    acted: bool,
+    acted: Option<u32>,
+    acceptance: Option<String>,
+    skipped: bool,
     shown: Option<Shown>,
+}
+
+impl DialogueUi {
+    #[cfg(not(target_arch = "wasm32"))]
+    pub(in crate::game) fn speech(&self) -> Option<(&str, Option<&str>)> {
+        self.shown.as_ref().map(|shown| {
+            (
+                shown.npc.as_str(),
+                (!self.skipped).then_some(shown.cue.as_str()),
+            )
+        })
+    }
 }
 
 #[derive(Component)]
@@ -120,7 +138,7 @@ fn intent(button: DialogueButton, quest: &str, npc: &str) -> Option<ChronicleAct
         DialogueButton::Deliver => ChronicleAction::Deliver {
             npc: npc.to_owned(),
         },
-        DialogueButton::Select(_) => return None,
+        DialogueButton::Select(_) | DialogueButton::Next | DialogueButton::Skip => return None,
     })
 }
 
@@ -176,7 +194,9 @@ pub(super) fn update(
     if id != state.npc {
         state.npc = id;
         state.selected = 0;
-        state.acted = false;
+        state.acted = None;
+        state.acceptance = None;
+        state.skipped = false;
     }
     let shown = npc.map(|npc| {
         if bag.open {
@@ -194,6 +214,9 @@ pub(super) fn update(
         state.selected = state.selected.min(count.saturating_sub(1));
         let entry = entries.get(state.selected);
         let pressed = input.pressed().or_else(|| {
+            if input.key(KeyCode::PageDown) {
+                return Some(DialogueButton::Next);
+            }
             input
                 .key(KeyCode::Enter)
                 .then(|| entry.and_then(|e| e.actions.primary()))
@@ -205,26 +228,73 @@ pub(super) fn update(
                 })
         });
         match pressed {
-            Some(DialogueButton::Select(i)) if i < count => state.selected = i,
+            Some(DialogueButton::Select(i)) if i < count => {
+                state.selected = i;
+                state.acceptance = None;
+                state.acted = None;
+            }
+            Some(DialogueButton::Next) => {
+                if state.acceptance.take().is_none() && count > 0 {
+                    state.selected = (state.selected + 1) % count;
+                }
+                state.acted = None;
+            }
+            Some(DialogueButton::Skip) => state.skipped = true,
             Some(button) => {
-                if let Some(action) = entry.and_then(|e| intent(button, &e.quest.id, &npc.id)) {
+                if let Some(entry) = entry
+                    && let Some(action) = intent(button, &entry.quest.id, &npc.id)
+                {
+                    state.acceptance =
+                        (button == DialogueButton::Accept).then(|| entry.quest.id.clone());
                     outbox.push(action);
-                    state.acted = true;
+                    state.acted = Some(journal.journal_epoch);
                 }
             }
             None => {}
         }
         let locale = paint.settings.active_locale();
+        let reply = state
+            .acted
+            .is_some_and(|epoch| epoch != journal.journal_epoch);
+        let refused = reply
+            .then(|| text::refusal(locale, journal.result))
+            .flatten();
+        let entry = entries.get(state.selected);
+        let accepted = reply
+            && journal.result == ChronicleResult::Applied
+            && entry.is_some_and(|e| {
+                matches!(e.line, model::Line::Active | model::Line::Ready)
+                    && state.acceptance.as_deref() == Some(e.quest.id.as_str())
+            });
+        let special = if refused.is_some() {
+            Some("refused")
+        } else {
+            accepted.then_some("accept")
+        };
+        let cue = special.map_or_else(
+            || {
+                entry.map_or_else(
+                    || "bark-1".into(),
+                    |e| format!("{}--{}", e.quest.id, e.line.cue()),
+                )
+            },
+            str::to_owned,
+        );
+        if state
+            .shown
+            .as_ref()
+            .is_none_or(|previous| previous.cue != cue || previous.locale != locale)
+        {
+            state.skipped = false;
+        }
         Shown {
             npc: npc.id.clone(),
             selected: state.selected,
             epoch: journal.journal_epoch,
             locale,
-            refused: if state.acted {
-                text::refusal(locale, journal.result)
-            } else {
-                None
-            },
+            refused,
+            special,
+            cue,
             margin: if city.tab_count(&game) > 1 { 68. } else { 0. },
         }
     });
@@ -252,7 +322,8 @@ pub(super) fn update(
             &speaker,
             &entries,
             shown.selected,
-            (shown.margin, shown.refused),
+            (shown.margin, shown.refused, shown.special),
+            &journal,
         );
     }
     state.shown = shown;

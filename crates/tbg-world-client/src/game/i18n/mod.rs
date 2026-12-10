@@ -179,6 +179,8 @@ pub enum TextKey {
     SettingsAmbientVolume,
     SettingsSfxVolume,
     SettingsVoiceVolume,
+    SettingsDialogueVolume,
+    SettingsDialogueCaptions,
     SettingsMuted,
     SettingsPeriodicBarks,
     SettingsOn,

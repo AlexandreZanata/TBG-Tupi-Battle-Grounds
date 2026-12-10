@@ -5,6 +5,8 @@ mod customization;
 mod definition;
 mod farmers;
 mod fauna;
+mod npc_voice;
+pub use npc_voice::{NpcAgeBand, NpcGender};
 mod genetics;
 mod lawless;
 pub use farmers::{FARMER_IDS, FarmerDefinition};

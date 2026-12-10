@@ -35,6 +35,7 @@ fn mixer_crossfade_and_voice_ducking_stay_bounded() {
         ambient: 0.8,
         sfx: 0.9,
         voice: 0.9,
+        dialogue: 0.9,
         muted: false,
     });
 
@@ -344,4 +345,31 @@ fn frontier_arsenal_has_six_distinct_decodable_spatial_cues() {
             assert!(rms(&clip.samples) > 0.01);
         }
     }
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+#[test]
+fn c022_dialogue_epoch_rejects_a_decode_after_skip_and_uses_its_own_bus() {
+    let mut mixer = MixerEngine::new();
+    let clip = synth_mono_clip(0.5, 0.5);
+    let first = mixer.next_dialogue();
+    let current = mixer.next_dialogue();
+    let mut samples = [0.0; 1024];
+    mixer.play_dialogue(first, clip.clone(), 1.0, -0.8);
+    mixer.render_interleaved(&mut samples);
+    assert!(samples.iter().all(|&sample| sample == 0.0));
+
+    mixer.play_dialogue(current, clip, 1.0, -0.8);
+    mixer.render_interleaved(&mut samples);
+    assert!(
+        samples
+            .chunks_exact(2)
+            .any(|pair| pair[0].abs() > pair[1].abs())
+    );
+    mixer.set_gains(BusGains {
+        dialogue: 0.,
+        ..BusGains::default()
+    });
+    mixer.render_interleaved(&mut samples);
+    assert!(samples.iter().all(|&sample| sample == 0.0));
 }

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 19,
+  "revision": 20,
   "files": [
     {
       "path": "items/items.json",
@@ -129,8 +129,8 @@
     },
     {
       "path": "quests/ch04_frontier_economy.json",
-      "bytes": 34939,
-      "sha256": "0d830bb43caddd37ff0fccda64c97cde7d9f541ebeedab93a151bcd907e98b78"
+      "bytes": 34994,
+      "sha256": "9faa01dca7e96eae4397ac12d2f2b070e8ce45931f5609cf782969aa1ad4d1c6"
     },
     {
       "path": "quests/ch05_frontier_atlas.json",
@@ -149,13 +149,13 @@
     },
     {
       "path": "quests/contracts_daily.json",
-      "bytes": 32273,
-      "sha256": "200d4e3793202fa4b703767d5cf5c8fdce1af3d9e69ccb6880a97973aab06ed2"
+      "bytes": 33004,
+      "sha256": "a79dd0293fb14ecc7e688be9a48a520fc3550ad5fd5a86b501843c63d781a9ef"
     },
     {
       "path": "quests/contracts_weekly.json",
-      "bytes": 20211,
-      "sha256": "b521c61eaa92f6ee5961beb6227315e21cddcb5b34a72ca364d3863d17d9cea7"
+      "bytes": 20818,
+      "sha256": "8245682c533939e5da29d90fbfc09e902f135a181c9194aec665362a68d58cde"
     },
     {
       "path": "quests/side_city.json",

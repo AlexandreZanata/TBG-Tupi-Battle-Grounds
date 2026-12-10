@@ -16,6 +16,12 @@ pub(super) enum Play {
     Ambient,
     Sfx(SfxShape),
     Voice,
+    Dialogue {
+        epoch: u64,
+        gain: f32,
+        pan: f32,
+    },
+    WarmDialogue,
     /// Decode ahead so the first audible use starts on its frame.
     Warm,
 }
@@ -28,7 +34,11 @@ pub(super) struct Request {
 
 impl Request {
     fn run(self, bank: &mut AudioBank, mixer: &SharedMixer) {
-        let Some(clip) = bank.load_clip(&self.id) else {
+        let decoded = match self.play {
+            Play::Dialogue { .. } | Play::WarmDialogue => bank.dialogue.clip(&self.id),
+            _ => bank.load_clip(&self.id),
+        };
+        let Some(clip) = decoded else {
             return;
         };
         let late = self.asked.elapsed() > LATE_SFX;
@@ -39,7 +49,10 @@ impl Request {
             Play::Ambient => engine.set_ambient(&self.id, clip),
             Play::Sfx(shape) if !late => engine.play_shaped(clip, shape),
             Play::Voice => engine.play_voice(clip),
-            Play::Sfx(_) | Play::Warm => {}
+            Play::Dialogue { epoch, gain, pan } if !late => {
+                engine.play_dialogue(epoch, clip, gain, pan)
+            }
+            Play::Sfx(_) | Play::Warm | Play::Dialogue { .. } | Play::WarmDialogue => {}
         }
     }
 }

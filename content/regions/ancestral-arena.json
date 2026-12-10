@@ -2077,6 +2077,10 @@
       "npc": {
         "id": "resident-arena-master",
         "name": "Ubiratã",
+        "gender": "male",
+        "age_band": "elder",
+        "temperament": "commanding",
+        "voice_profile_id": "resident-arena-master",
         "role": {
           "pt_br": "Mestre da Arena",
           "en_us": "Arena Master"
@@ -2118,6 +2122,10 @@
       "npc": {
         "id": "resident-arena-instructor",
         "name": "Jacira",
+        "gender": "female",
+        "age_band": "adult",
+        "temperament": "direct",
+        "voice_profile_id": "resident-arena-instructor",
         "role": {
           "pt_br": "Instrutora de Combate",
           "en_us": "Combat Instructor"
@@ -2151,6 +2159,10 @@
       "npc": {
         "id": "resident-arena-duels",
         "name": "Caiubi",
+        "gender": "male",
+        "age_band": "young",
+        "temperament": "lively",
+        "voice_profile_id": "resident-arena-duels",
         "role": {
           "pt_br": "Organizador de Duelos",
           "en_us": "Duel Organizer"

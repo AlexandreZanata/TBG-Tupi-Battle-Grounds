@@ -10,6 +10,14 @@ pub const FARMER_IDS: [&str; 3] = ["farmer-grower", "farmer-storekeeper", "farme
 pub struct FarmerDefinition {
     pub id: String,
     pub name: String,
+    #[serde(default)]
+    pub gender: Option<super::NpcGender>,
+    #[serde(default)]
+    pub age_band: Option<super::NpcAgeBand>,
+    #[serde(default)]
+    pub temperament: Option<String>,
+    #[serde(default)]
+    pub voice_profile_id: Option<String>,
     pub path: [[i32; 2]; 2],
     pub work_ticks: u16,
     /// Material ordinal and quantity credited to the player.
@@ -39,6 +47,12 @@ pub(super) fn validate(region: &RegionDefinition) -> Result<(), CatalogError> {
         if f.id != id
             || f.name.is_empty()
             || f.name.len() > 32
+            || !super::npc_voice::valid(
+                f.gender,
+                f.age_band,
+                f.temperament.as_deref(),
+                f.voice_profile_id.as_deref(),
+            )
             || !(50..=500).contains(&f.work_ticks)
             || f.give[0] >= 3
             || f.take[0] >= 3

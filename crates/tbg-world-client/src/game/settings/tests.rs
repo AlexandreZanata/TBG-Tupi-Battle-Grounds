@@ -25,6 +25,8 @@ fn settings_json_roundtrip_preserves_preferences_and_resets_transient_flags() {
         ambient_volume: 0.4,
         sfx_volume: 0.8,
         voice_volume: 0.7,
+        dialogue_volume: 0.3,
+        dialogue_captions: false,
         muted: true,
         periodic_barks: false,
         open: true,
@@ -48,6 +50,8 @@ fn settings_json_roundtrip_preserves_preferences_and_resets_transient_flags() {
     );
     assert!((loaded.master_volume - 0.5).abs() < 1e-6);
     assert!((loaded.ambient_volume - 0.4).abs() < 1e-6);
+    assert!((loaded.dialogue_volume - 0.3).abs() < 1e-6);
+    assert!(!loaded.dialogue_captions);
     assert!(loaded.muted);
     assert!(!loaded.periodic_barks);
     assert!(!loaded.passage_energy);

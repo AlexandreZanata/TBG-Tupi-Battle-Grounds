@@ -14,6 +14,10 @@
     {
       "id": "farmer-grower",
       "name": "Iara",
+      "gender": "female",
+      "age_band": "adult",
+      "temperament": "calm",
+      "voice_profile_id": "farmer-grower",
       "path": [
         [
           -2620,
@@ -37,6 +41,10 @@
     {
       "id": "farmer-storekeeper",
       "name": "Bento",
+      "gender": "male",
+      "age_band": "elder",
+      "temperament": "precise",
+      "voice_profile_id": "farmer-storekeeper",
       "path": [
         [
           -1520,
@@ -60,6 +68,10 @@
     {
       "id": "farmer-carter",
       "name": "Rosa",
+      "gender": "female",
+      "age_band": "young",
+      "temperament": "practical",
+      "voice_profile_id": "farmer-carter",
       "path": [
         [
           -1870,
@@ -3026,6 +3038,10 @@
       "npc": {
         "id": "resident-explorer-bank",
         "name": "Lídia",
+        "gender": "female",
+        "age_band": "adult",
+        "temperament": "precise",
+        "voice_profile_id": "resident-explorer-bank",
         "role": {
           "pt_br": "Tesoureira",
           "en_us": "Treasurer"
@@ -3067,6 +3083,10 @@
       "npc": {
         "id": "resident-resource-market",
         "name": "Davi",
+        "gender": "male",
+        "age_band": "adult",
+        "temperament": "warm",
+        "voice_profile_id": "resident-resource-market",
         "role": {
           "pt_br": "Mercador de recursos",
           "en_us": "Resource merchant"
@@ -3140,6 +3160,10 @@
       "npc": {
         "id": "resident-weapon-workshop",
         "name": "Gael",
+        "gender": "male",
+        "age_band": "adult",
+        "temperament": "firm",
+        "voice_profile_id": "resident-weapon-workshop",
         "role": {
           "pt_br": "Armeiro",
           "en_us": "Weaponsmith"
@@ -3213,6 +3237,10 @@
       "npc": {
         "id": "resident-frontier-forge",
         "name": "Maíra",
+        "gender": "female",
+        "age_band": "adult",
+        "temperament": "firm",
+        "voice_profile_id": "resident-frontier-forge",
         "role": {
           "pt_br": "Ferreira",
           "en_us": "Smith"
@@ -3286,6 +3314,10 @@
       "npc": {
         "id": "resident-mount-stable",
         "name": "Nilo",
+        "gender": "male",
+        "age_band": "adult",
+        "temperament": "patient",
+        "voice_profile_id": "resident-mount-stable",
         "role": {
           "pt_br": "Mestre do estábulo",
           "en_us": "Stable master"
@@ -3367,6 +3399,10 @@
       "npc": {
         "id": "resident-mount-artisan",
         "name": "Iraci",
+        "gender": "female",
+        "age_band": "elder",
+        "temperament": "practical",
+        "voice_profile_id": "resident-mount-artisan",
         "role": {
           "pt_br": "Artesã de selas",
           "en_us": "Saddler"
@@ -3452,6 +3488,10 @@
       "npc": {
         "id": "resident-explorer-lodge",
         "name": "Joana",
+        "gender": "female",
+        "age_band": "adult",
+        "temperament": "steady",
+        "voice_profile_id": "resident-explorer-lodge",
         "role": {
           "pt_br": "Cartógrafa",
           "en_us": "Cartographer"
@@ -3534,6 +3574,10 @@
       "npc": {
         "id": "resident-clan-hall",
         "name": "Raul",
+        "gender": "male",
+        "age_band": "elder",
+        "temperament": "direct",
+        "voice_profile_id": "resident-clan-hall",
         "role": {
           "pt_br": "Arauto dos clãs",
           "en_us": "Clan herald"
@@ -3599,6 +3643,10 @@
       "npc": {
         "id": "resident-expedition-center",
         "name": "Celina",
+        "gender": "female",
+        "age_band": "adult",
+        "temperament": "precise",
+        "voice_profile_id": "resident-expedition-center",
         "role": {
           "pt_br": "Guia de expedições",
           "en_us": "Expedition guide"
@@ -3665,6 +3713,10 @@
       "npc": {
         "id": "resident-player-market",
         "name": "Bira",
+        "gender": "male",
+        "age_band": "young",
+        "temperament": "warm",
+        "voice_profile_id": "resident-player-market",
         "role": {
           "pt_br": "Corretor de trocas",
           "en_us": "Exchange broker"
@@ -3738,6 +3790,10 @@
       "npc": {
         "id": "resident-resource-farm",
         "name": "Zélia",
+        "gender": "female",
+        "age_band": "adult",
+        "temperament": "warm",
+        "voice_profile_id": "resident-resource-farm",
         "role": {
           "pt_br": "Encarregada da horta",
           "en_us": "Farm steward"
@@ -3819,6 +3875,10 @@
       "npc": {
         "id": "resident-training-ground",
         "name": "Rui",
+        "gender": "male",
+        "age_band": "young",
+        "temperament": "firm",
+        "voice_profile_id": "resident-training-ground",
         "role": {
           "pt_br": "Instrutor",
           "en_us": "Drill instructor"
@@ -3876,6 +3936,10 @@
       "npc": {
         "id": "resident-ancestral-museum",
         "name": "Luzia",
+        "gender": "female",
+        "age_band": "elder",
+        "temperament": "curious",
+        "voice_profile_id": "resident-ancestral-museum",
         "role": {
           "pt_br": "Curadora",
           "en_us": "Curator"
@@ -3941,6 +4005,10 @@
       "npc": {
         "id": "resident-explorer-tavern",
         "name": "Tadeu",
+        "gender": "male",
+        "age_band": "adult",
+        "temperament": "warm",
+        "voice_profile_id": "resident-explorer-tavern",
         "role": {
           "pt_br": "Taverneiro",
           "en_us": "Innkeeper"
@@ -3990,6 +4058,10 @@
       "npc": {
         "id": "resident-world-event-center",
         "name": "Sol",
+        "gender": "female",
+        "age_band": "young",
+        "temperament": "lively",
+        "voice_profile_id": "resident-world-event-center",
         "role": {
           "pt_br": "Mensageira de eventos",
           "en_us": "Event herald"
@@ -4055,6 +4127,10 @@
       "npc": {
         "id": "resident-frontier-apothecary",
         "name": "Alda",
+        "gender": "female",
+        "age_band": "elder",
+        "temperament": "calm",
+        "voice_profile_id": "resident-frontier-apothecary",
         "role": {
           "pt_br": "Boticária",
           "en_us": "Apothecary"
@@ -4112,6 +4188,10 @@
       "npc": {
         "id": "resident-frontier-tannery",
         "name": "Inês",
+        "gender": "female",
+        "age_band": "adult",
+        "temperament": "practical",
+        "voice_profile_id": "resident-frontier-tannery",
         "role": {
           "pt_br": "Curtidora",
           "en_us": "Tanner"
@@ -4177,6 +4257,10 @@
       "npc": {
         "id": "resident-fiber-workshop",
         "name": "Jaci",
+        "gender": "female",
+        "age_band": "young",
+        "temperament": "lively",
+        "voice_profile_id": "resident-fiber-workshop",
         "role": {
           "pt_br": "Tecelã",
           "en_us": "Weaver"
@@ -4242,6 +4326,10 @@
       "npc": {
         "id": "resident-grand-ranch",
         "name": "Tainá",
+        "gender": "female",
+        "age_band": "adult",
+        "temperament": "warm",
+        "voice_profile_id": "resident-grand-ranch",
         "role": {
           "pt_br": "Comerciante do criatório",
           "en_us": "Ranch merchant"
@@ -4299,6 +4387,10 @@
       "npc": {
         "id": "resident-explorer-outfitter",
         "name": "Jaci",
+        "gender": "female",
+        "age_band": "adult",
+        "temperament": "practical",
+        "voice_profile_id": "resident-explorer-outfitter",
         "role": {
           "pt_br": "Mestra artesã",
           "en_us": "Master outfitter"
@@ -4384,6 +4476,10 @@
       "npc": {
         "id": "resident-ancestral-armory",
         "name": "Ubiratã",
+        "gender": "male",
+        "age_band": "adult",
+        "temperament": "steady",
+        "voice_profile_id": "resident-ancestral-armory",
         "role": {
           "pt_br": "Armeiro ancestral",
           "en_us": "Ancestral armourer"

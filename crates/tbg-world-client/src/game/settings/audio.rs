@@ -17,6 +17,7 @@ pub(in crate::game) enum VolumeBus {
     Ambient,
     Sfx,
     Voice,
+    Dialogue,
 }
 
 impl VolumeBus {
@@ -26,6 +27,7 @@ impl VolumeBus {
             Self::Ambient => settings.ambient_volume,
             Self::Sfx => settings.sfx_volume,
             Self::Voice => settings.voice_volume,
+            Self::Dialogue => settings.dialogue_volume,
         }
     }
 
@@ -35,6 +37,7 @@ impl VolumeBus {
             Self::Ambient => &mut settings.ambient_volume,
             Self::Sfx => &mut settings.sfx_volume,
             Self::Voice => &mut settings.voice_volume,
+            Self::Dialogue => &mut settings.dialogue_volume,
         };
         *target = ((*target + f32::from(direction) * 0.1) * 100.).round() / 100.;
     }
@@ -53,6 +56,7 @@ pub(super) fn controls(page: &mut ChildSpawnerCommands, font: &UiFont, settings:
         (VolumeBus::Ambient, TextKey::SettingsAmbientVolume),
         (VolumeBus::Sfx, TextKey::SettingsSfxVolume),
         (VolumeBus::Voice, TextKey::SettingsVoiceVolume),
+        (VolumeBus::Dialogue, TextKey::SettingsDialogueVolume),
     ] {
         view::setting_row(page, locale, font, Label::Text(label), |row| {
             volume(row, bus, font, settings)
@@ -61,6 +65,7 @@ pub(super) fn controls(page: &mut ChildSpawnerCommands, font: &UiFont, settings:
     for (choice, label) in [
         (Choice::Mute, TextKey::SettingsMuted),
         (Choice::Barks, TextKey::SettingsPeriodicBarks),
+        (Choice::DialogueCaptions, TextKey::SettingsDialogueCaptions),
     ] {
         view::setting_row(page, locale, font, Label::Text(label), |row| {
             row.spawn(view::button(
@@ -155,6 +160,7 @@ fn readout(choice: Choice, settings: &SettingsState) -> String {
         Choice::Level(bus, _) => return format!("{:.0}%", bus.value(settings) * 100.),
         Choice::Mute => settings.muted,
         Choice::Barks => settings.periodic_barks,
+        Choice::DialogueCaptions => settings.dialogue_captions,
         _ => return String::new(),
     };
     tr(

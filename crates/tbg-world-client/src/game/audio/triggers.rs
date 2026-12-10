@@ -145,6 +145,7 @@ fn gains_from_settings(settings: &SettingsState) -> BusGains {
         ambient: settings.ambient_volume,
         sfx: settings.sfx_volume,
         voice: settings.voice_volume,
+        dialogue: settings.dialogue_volume,
         muted: settings.muted,
     }
 }
