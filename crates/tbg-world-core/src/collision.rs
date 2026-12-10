@@ -13,6 +13,12 @@ use crate::{
 /// Minimum separation margin kept between blocking body footprints (cm).
 pub const BODY_MARGIN_CM: i32 = 4;
 
+/// Keep the authored climb distance when it clears both bodies, and step
+/// farther out for a mount wider than the original saddle animation.
+pub fn dismount_clearance_cm(authored_cm: i32, mount_extent_cm: i32, rider_extent_cm: i32) -> i32 {
+    authored_cm.max(mount_extent_cm + rider_extent_cm + BODY_MARGIN_CM)
+}
+
 /// Authoritative Space Blocking categories (MOTION08).
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum CollisionCategory {

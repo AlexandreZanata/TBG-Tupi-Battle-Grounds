@@ -1,0 +1,1471 @@
+{
+  "version": 1,
+  "profiles": {
+    "resident-aruan": {
+      "name": "Aruan",
+      "region": "beginners-city",
+      "role": {
+        "pt_br": "Mestre dos Aprendizes",
+        "en_us": "Master of Apprentices"
+      },
+      "gender": "male",
+      "age_band": "elder",
+      "temperament": "patient",
+      "seed": 1363281615,
+      "casting_status": "proposed",
+      "locales": {
+        "pt_br": {
+          "speaker_id": "default_4562e98e005b69cc",
+          "controls": {
+            "pitch.pitch": -1.6
+          },
+          "condition_values": {
+            "speaking_rate": 11.09
+          }
+        },
+        "en_us": {
+          "speaker_id": "default_34370fd91e3484ef",
+          "controls": {
+            "pitch.pitch": -1.6
+          },
+          "condition_values": {
+            "speaking_rate": 11.09
+          }
+        }
+      },
+      "barks": [
+        {
+          "pt_br": "Cada pegada conta quando a trilha some.",
+          "en_us": "Every footprint matters when the trail fades."
+        },
+        {
+          "pt_br": "O cercado é um bom lugar para conhecer a montaria.",
+          "en_us": "The pen is a good place to learn how your mount moves."
+        },
+        {
+          "pt_br": "A fronteira ensina depressa a quem escuta.",
+          "en_us": "The frontier teaches those who listen."
+        }
+      ]
+    },
+    "resident-arena-master": {
+      "name": "Ubiratã",
+      "region": "ancestral-arena",
+      "role": {
+        "pt_br": "Mestre da Arena",
+        "en_us": "Arena Master"
+      },
+      "gender": "male",
+      "age_band": "elder",
+      "temperament": "commanding",
+      "seed": 2487968794,
+      "casting_status": "proposed",
+      "locales": {
+        "pt_br": {
+          "speaker_id": "default_4562e98e005b69cc",
+          "controls": {
+            "pitch.pitch": -1.4
+          },
+          "condition_values": {
+            "speaking_rate": 11.99
+          }
+        },
+        "en_us": {
+          "speaker_id": "default_3c00e421e684f949",
+          "controls": {
+            "pitch.pitch": -1.4
+          },
+          "condition_values": {
+            "speaking_rate": 11.99
+          }
+        }
+      },
+      "barks": [
+        {
+          "pt_br": "A arena começa no respeito pelo adversário.",
+          "en_us": "Respect your opponent before you enter the ring."
+        },
+        {
+          "pt_br": "Fique de olho no centro do círculo.",
+          "en_us": "Keep your eye on the middle of the circle."
+        },
+        {
+          "pt_br": "Quando a poeira baixar, cumprimente quem lutou com você.",
+          "en_us": "When the dust settles, greet the one who fought you."
+        }
+      ]
+    },
+    "resident-arena-instructor": {
+      "name": "Jacira",
+      "region": "ancestral-arena",
+      "role": {
+        "pt_br": "Instrutora de Combate",
+        "en_us": "Combat Instructor"
+      },
+      "gender": "female",
+      "age_band": "adult",
+      "temperament": "direct",
+      "seed": 267193964,
+      "casting_status": "proposed",
+      "locales": {
+        "pt_br": {
+          "speaker_id": "default_e11f53895cad62fa",
+          "controls": {
+            "pitch.pitch": -1.6
+          },
+          "condition_values": {
+            "speaking_rate": 13.7
+          }
+        },
+        "en_us": {
+          "speaker_id": "default_c5e098c322aae901",
+          "controls": {
+            "pitch.pitch": -1.6
+          },
+          "condition_values": {
+            "speaking_rate": 13.7
+          }
+        }
+      },
+      "barks": [
+        {
+          "pt_br": "Plante os pés antes de levantar a guarda.",
+          "en_us": "Plant your feet before you raise your guard."
+        },
+        {
+          "pt_br": "Acerte o tempo. A força vem depois.",
+          "en_us": "Get the timing right. Strength comes later."
+        },
+        {
+          "pt_br": "O ombro avisa antes do golpe.",
+          "en_us": "The shoulder gives the strike away."
+        }
+      ]
+    },
+    "resident-arena-duels": {
+      "name": "Caiubi",
+      "region": "ancestral-arena",
+      "role": {
+        "pt_br": "Organizador de Duelos",
+        "en_us": "Duel Organizer"
+      },
+      "gender": "male",
+      "age_band": "young",
+      "temperament": "lively",
+      "seed": 4040893285,
+      "casting_status": "proposed",
+      "locales": {
+        "pt_br": {
+          "speaker_id": "default_4562e98e005b69cc",
+          "controls": {
+            "pitch.pitch": -1.2
+          },
+          "condition_values": {
+            "speaking_rate": 15.61
+          }
+        },
+        "en_us": {
+          "speaker_id": "default_34370fd91e3484ef",
+          "controls": {
+            "pitch.pitch": -1.2
+          },
+          "condition_values": {
+            "speaking_rate": 15.61
+          }
+        }
+      },
+      "barks": [
+        {
+          "pt_br": "Quem entra com pressa aprende rápido.",
+          "en_us": "Rush into the ring and you will learn fast."
+        },
+        {
+          "pt_br": "Mais um duelo, mais uma lição.",
+          "en_us": "One more duel, one more lesson."
+        },
+        {
+          "pt_br": "Escute o tambor antes de dar o primeiro passo.",
+          "en_us": "Listen for the drum before you take the first step."
+        }
+      ]
+    },
+    "resident-highland-mine": {
+      "name": "Tobias",
+      "region": "ancient-highlands",
+      "role": {
+        "pt_br": "Capataz da mina",
+        "en_us": "Mine foreman"
+      },
+      "gender": "male",
+      "age_band": "adult",
+      "temperament": "dry",
+      "seed": 2993563146,
+      "casting_status": "proposed",
+      "locales": {
+        "pt_br": {
+          "speaker_id": "default_4562e98e005b69cc",
+          "controls": {
+            "pitch.pitch": -1.0
+          },
+          "condition_values": {
+            "speaking_rate": 11.74
+          }
+        },
+        "en_us": {
+          "speaker_id": "default_c95cf57259ed7313",
+          "controls": {
+            "pitch.pitch": -1.0
+          },
+          "condition_values": {
+            "speaking_rate": 11.74
+          }
+        }
+      },
+      "barks": [
+        {
+          "pt_br": "O vento sobe pela encosta antes da chuva.",
+          "en_us": "Wind climbs the slope before the rain."
+        },
+        {
+          "pt_br": "Leve luz se for chegar tarde.",
+          "en_us": "Take a light if you expect to arrive late."
+        },
+        {
+          "pt_br": "O minério bom espera. A rocha solta, não.",
+          "en_us": "Good ore can wait. Loose rock cannot."
+        }
+      ]
+    },
+    "resident-explorer-bank": {
+      "name": "Lídia",
+      "region": "capital",
+      "role": {
+        "pt_br": "Tesoureira",
+        "en_us": "Treasurer"
+      },
+      "gender": "female",
+      "age_band": "adult",
+      "temperament": "precise",
+      "seed": 1086243960,
+      "casting_status": "proposed",
+      "locales": {
+        "pt_br": {
+          "speaker_id": "default_e11f53895cad62fa",
+          "controls": {
+            "pitch.pitch": -1.4
+          },
+          "condition_values": {
+            "speaking_rate": 12.82
+          }
+        },
+        "en_us": {
+          "speaker_id": "default_de4d191ca7574982",
+          "controls": {
+            "pitch.pitch": -1.4
+          },
+          "condition_values": {
+            "speaking_rate": 12.82
+          }
+        }
+      },
+      "barks": [
+        {
+          "pt_br": "Conte na minha frente, por favor.",
+          "en_us": "Count it here in front of me, please."
+        },
+        {
+          "pt_br": "Um cofre começa com a primeira moeda.",
+          "en_us": "A vault starts with the first coin."
+        },
+        {
+          "pt_br": "Fechei a última conta. Posso atender você agora.",
+          "en_us": "I have balanced the last account. I can see you now."
+        }
+      ]
+    },
+    "resident-resource-market": {
+      "name": "Davi",
+      "region": "capital",
+      "role": {
+        "pt_br": "Mercador de recursos",
+        "en_us": "Resource merchant"
+      },
+      "gender": "male",
+      "age_band": "adult",
+      "temperament": "warm",
+      "seed": 3899644648,
+      "casting_status": "proposed",
+      "locales": {
+        "pt_br": {
+          "speaker_id": "default_4562e98e005b69cc",
+          "controls": {
+            "pitch.pitch": -0.8
+          },
+          "condition_values": {
+            "speaking_rate": 12.88
+          }
+        },
+        "en_us": {
+          "speaker_id": "default_34370fd91e3484ef",
+          "controls": {
+            "pitch.pitch": -0.8
+          },
+          "condition_values": {
+            "speaking_rate": 12.88
+          }
+        }
+      },
+      "barks": [
+        {
+          "pt_br": "Olhe a madeira de perto. Uma boa tábua começa pelo veio.",
+          "en_us": "Look at the wood up close. A good board starts with its grain."
+        },
+        {
+          "pt_br": "A fibra seca pinta as mãos de dourado.",
+          "en_us": "Dry fiber turns your hands golden."
+        },
+        {
+          "pt_br": "O mercado acorda muito antes da praça.",
+          "en_us": "The market wakes long before the plaza."
+        }
+      ]
+    },
+    "resident-weapon-workshop": {
+      "name": "Gael",
+      "region": "capital",
+      "role": {
+        "pt_br": "Armeiro",
+        "en_us": "Weaponsmith"
+      },
+      "gender": "male",
+      "age_band": "adult",
+      "temperament": "firm",
+      "seed": 3389296063,
+      "casting_status": "proposed",
+      "locales": {
+        "pt_br": {
+          "speaker_id": "default_4562e98e005b69cc",
+          "controls": {
+            "pitch.pitch": -0.6
+          },
+          "condition_values": {
+            "speaking_rate": 11.46
+          }
+        },
+        "en_us": {
+          "speaker_id": "default_2c5123a959875341",
+          "controls": {
+            "pitch.pitch": -0.6
+          },
+          "condition_values": {
+            "speaking_rate": 11.46
+          }
+        }
+      },
+      "barks": [
+        {
+          "pt_br": "Traga a arma para a luz. Quero ver de perto.",
+          "en_us": "Bring the weapon into the light. I want a closer look."
+        },
+        {
+          "pt_br": "Olhe o fio e depois olhe o cabo.",
+          "en_us": "Check the edge, then check the handle."
+        },
+        {
+          "pt_br": "A poeira de ferro entra em tudo.",
+          "en_us": "Iron dust finds its way into everything."
+        }
+      ]
+    },
+    "resident-frontier-forge": {
+      "name": "Maíra",
+      "region": "capital",
+      "role": {
+        "pt_br": "Ferreira",
+        "en_us": "Smith"
+      },
+      "gender": "female",
+      "age_band": "adult",
+      "temperament": "firm",
+      "seed": 1033296546,
+      "casting_status": "proposed",
+      "locales": {
+        "pt_br": {
+          "speaker_id": "default_e11f53895cad62fa",
+          "controls": {
+            "pitch.pitch": -1.2
+          },
+          "condition_values": {
+            "speaking_rate": 11.42
+          }
+        },
+        "en_us": {
+          "speaker_id": "default_de4d191ca7574982",
+          "controls": {
+            "pitch.pitch": -1.2
+          },
+          "condition_values": {
+            "speaking_rate": 11.42
+          }
+        }
+      },
+      "barks": [
+        {
+          "pt_br": "Metal quente avisa pela cor. Espere a bigorna esfriar.",
+          "en_us": "Hot metal tells you by its color. Give the anvil time to cool."
+        },
+        {
+          "pt_br": "A pinça fica sempre do lado da água.",
+          "en_us": "The tongs always go beside the water."
+        },
+        {
+          "pt_br": "O couro do avental já viu forjas demais.",
+          "en_us": "This apron has seen its share of forges."
+        }
+      ]
+    },
+    "resident-mount-stable": {
+      "name": "Nilo",
+      "region": "capital",
+      "role": {
+        "pt_br": "Mestre do estábulo",
+        "en_us": "Stable master"
+      },
+      "gender": "male",
+      "age_band": "adult",
+      "temperament": "patient",
+      "seed": 4134976820,
+      "casting_status": "proposed",
+      "locales": {
+        "pt_br": {
+          "speaker_id": "default_4562e98e005b69cc",
+          "controls": {
+            "pitch.pitch": -0.4
+          },
+          "condition_values": {
+            "speaking_rate": 11.16
+          }
+        },
+        "en_us": {
+          "speaker_id": "default_34370fd91e3484ef",
+          "controls": {
+            "pitch.pitch": -0.4
+          },
+          "condition_values": {
+            "speaking_rate": 11.16
+          }
+        }
+      },
+      "barks": [
+        {
+          "pt_br": "Chegue pelo lado para a montaria ver você.",
+          "en_us": "Approach from the side so the mount can see you."
+        },
+        {
+          "pt_br": "Uma sela bem colocada poupa trabalho na estrada.",
+          "en_us": "A well-fitted saddle saves trouble on the road."
+        },
+        {
+          "pt_br": "O estábulo fica quieto depois que todos comem.",
+          "en_us": "The stable gets quiet after everybody eats."
+        }
+      ]
+    },
+    "resident-mount-artisan": {
+      "name": "Iraci",
+      "region": "capital",
+      "role": {
+        "pt_br": "Artesã de selas",
+        "en_us": "Saddler"
+      },
+      "gender": "female",
+      "age_band": "elder",
+      "temperament": "practical",
+      "seed": 3185498511,
+      "casting_status": "proposed",
+      "locales": {
+        "pt_br": {
+          "speaker_id": "default_e11f53895cad62fa",
+          "controls": {
+            "pitch.pitch": -1.0
+          },
+          "condition_values": {
+            "speaking_rate": 13.11
+          }
+        },
+        "en_us": {
+          "speaker_id": "default_b78b28baf5c31a1d",
+          "controls": {
+            "pitch.pitch": -1.0
+          },
+          "condition_values": {
+            "speaking_rate": 13.11
+          }
+        }
+      },
+      "barks": [
+        {
+          "pt_br": "Passe a mão pela costura. Sente a diferença?",
+          "en_us": "Run a hand along the stitching. Feel the difference?"
+        },
+        {
+          "pt_br": "O estribo tem que acompanhar o seu pé.",
+          "en_us": "The stirrup should follow your foot."
+        },
+        {
+          "pt_br": "Fivela apertada demais também machuca.",
+          "en_us": "A buckle can hurt when it is too tight."
+        }
+      ]
+    },
+    "resident-explorer-lodge": {
+      "name": "Joana",
+      "region": "capital",
+      "role": {
+        "pt_br": "Cartógrafa",
+        "en_us": "Cartographer"
+      },
+      "gender": "female",
+      "age_band": "adult",
+      "temperament": "steady",
+      "seed": 2486697742,
+      "casting_status": "proposed",
+      "locales": {
+        "pt_br": {
+          "speaker_id": "default_e11f53895cad62fa",
+          "controls": {
+            "pitch.pitch": -0.8
+          },
+          "condition_values": {
+            "speaking_rate": 12.32
+          }
+        },
+        "en_us": {
+          "speaker_id": "default_940eaff39a929da0",
+          "controls": {
+            "pitch.pitch": -0.8
+          },
+          "condition_values": {
+            "speaking_rate": 12.32
+          }
+        }
+      },
+      "barks": [
+        {
+          "pt_br": "A estrada costuma ser melhor depois da primeira fogueira.",
+          "en_us": "The road tends to look better after your first campfire."
+        },
+        {
+          "pt_br": "Sente um instante. A praça pode esperar.",
+          "en_us": "Sit a moment. The plaza can wait."
+        },
+        {
+          "pt_br": "Cada explorador volta com uma história diferente.",
+          "en_us": "Every explorer comes back with a different story."
+        }
+      ]
+    },
+    "resident-clan-hall": {
+      "name": "Raul",
+      "region": "capital",
+      "role": {
+        "pt_br": "Arauto dos clãs",
+        "en_us": "Clan herald"
+      },
+      "gender": "male",
+      "age_band": "elder",
+      "temperament": "direct",
+      "seed": 1927563709,
+      "casting_status": "proposed",
+      "locales": {
+        "pt_br": {
+          "speaker_id": "default_4562e98e005b69cc",
+          "controls": {
+            "pitch.pitch": -1.9,
+            "texture.authoritative": 1.5
+          },
+          "condition_values": {
+            "speaking_rate": 10.5
+          }
+        },
+        "en_us": {
+          "speaker_id": "default_3c00e421e684f949",
+          "controls": {
+            "pitch.pitch": -0.2
+          },
+          "condition_values": {
+            "speaking_rate": 13.15
+          }
+        }
+      },
+      "barks": [
+        {
+          "pt_br": "Diga para onde vai antes de fechar o portão.",
+          "en_us": "Say where you are going before you shut the gate."
+        },
+        {
+          "pt_br": "Quem volta primeiro acende a luz para os outros.",
+          "en_us": "Whoever returns first lights the lamp for the others."
+        },
+        {
+          "pt_br": "Guarde os nomes de quem fez a viagem com você.",
+          "en_us": "Remember the names of those who made the journey with you."
+        }
+      ]
+    },
+    "resident-expedition-center": {
+      "name": "Celina",
+      "region": "capital",
+      "role": {
+        "pt_br": "Guia de expedições",
+        "en_us": "Expedition guide"
+      },
+      "gender": "female",
+      "age_band": "adult",
+      "temperament": "precise",
+      "seed": 1483580421,
+      "casting_status": "proposed",
+      "locales": {
+        "pt_br": {
+          "speaker_id": "default_e11f53895cad62fa",
+          "controls": {
+            "pitch.pitch": -1.9
+          },
+          "condition_values": {
+            "speaking_rate": 16.3
+          }
+        },
+        "en_us": {
+          "speaker_id": "default_940eaff39a929da0",
+          "controls": {
+            "pitch.pitch": -0.6
+          },
+          "condition_values": {
+            "speaking_rate": 12.9
+          }
+        }
+      },
+      "barks": [
+        {
+          "pt_br": "A rota começa onde o mapa para de ser claro.",
+          "en_us": "The route starts where the map stops being clear."
+        },
+        {
+          "pt_br": "Anote a cor do terreno junto com a direção.",
+          "en_us": "Note the color of the ground alongside the direction."
+        },
+        {
+          "pt_br": "Repare na luz antes de escolher um caminho.",
+          "en_us": "Notice the light before you choose a route."
+        }
+      ]
+    },
+    "resident-player-market": {
+      "name": "Bira",
+      "region": "capital",
+      "role": {
+        "pt_br": "Corretor de trocas",
+        "en_us": "Exchange broker"
+      },
+      "gender": "male",
+      "age_band": "young",
+      "temperament": "warm",
+      "seed": 1242803097,
+      "casting_status": "proposed",
+      "locales": {
+        "pt_br": {
+          "speaker_id": "default_4562e98e005b69cc",
+          "controls": {
+            "pitch.pitch": 0.0
+          },
+          "condition_values": {
+            "speaking_rate": 13.53
+          }
+        },
+        "en_us": {
+          "speaker_id": "default_3765f0d1140c05c0",
+          "controls": {
+            "pitch.pitch": 0.0
+          },
+          "condition_values": {
+            "speaking_rate": 13.53
+          }
+        }
+      },
+      "barks": [
+        {
+          "pt_br": "Dê uma volta pela praça antes de decidir.",
+          "en_us": "Take a lap around the plaza before you decide."
+        },
+        {
+          "pt_br": "Cada banca monta a vitrine de um jeito.",
+          "en_us": "Every stall sets its wares out differently."
+        },
+        {
+          "pt_br": "Hoje escutei três histórias sobre a mesma bolsa.",
+          "en_us": "I heard three stories about the same bag today."
+        }
+      ]
+    },
+    "resident-resource-farm": {
+      "name": "Zélia",
+      "region": "capital",
+      "role": {
+        "pt_br": "Encarregada da horta",
+        "en_us": "Farm steward"
+      },
+      "gender": "female",
+      "age_band": "adult",
+      "temperament": "warm",
+      "seed": 1689801969,
+      "casting_status": "proposed",
+      "locales": {
+        "pt_br": {
+          "speaker_id": "default_e11f53895cad62fa",
+          "controls": {
+            "pitch.pitch": 0.75
+          },
+          "condition_values": {
+            "speaking_rate": 9.2
+          },
+          "blend": {
+            "speaker_id": "default_de4d191ca7574982",
+            "weight": 0.12
+          }
+        },
+        "en_us": {
+          "speaker_id": "default_c5e098c322aae901",
+          "controls": {
+            "pitch.pitch": -0.4
+          },
+          "condition_values": {
+            "speaking_rate": 13.2
+          }
+        }
+      },
+      "barks": [
+        {
+          "pt_br": "Se a terra grudar no calcanhar, espere o sol.",
+          "en_us": "If the soil sticks to your heels, wait for the sun."
+        },
+        {
+          "pt_br": "A água vem primeiro para as mudas novas.",
+          "en_us": "The new seedlings get water first."
+        },
+        {
+          "pt_br": "Pise entre os canteiros, por favor.",
+          "en_us": "Between the garden beds, please."
+        }
+      ]
+    },
+    "resident-training-ground": {
+      "name": "Rui",
+      "region": "capital",
+      "role": {
+        "pt_br": "Instrutor",
+        "en_us": "Drill instructor"
+      },
+      "gender": "male",
+      "age_band": "young",
+      "temperament": "firm",
+      "seed": 1141658614,
+      "casting_status": "proposed",
+      "locales": {
+        "pt_br": {
+          "speaker_id": "default_4562e98e005b69cc",
+          "controls": {
+            "pitch.pitch": 1.3
+          },
+          "condition_values": {
+            "speaking_rate": 16.3
+          }
+        },
+        "en_us": {
+          "speaker_id": "default_3c00e421e684f949",
+          "controls": {
+            "pitch.pitch": 0.2
+          },
+          "condition_values": {
+            "speaking_rate": 11.91
+          }
+        }
+      },
+      "barks": [
+        {
+          "pt_br": "Dê espaço a quem estiver ensaiando o golpe.",
+          "en_us": "Give anyone practicing a swing some room."
+        },
+        {
+          "pt_br": "Uma pausa breve evita um erro longo.",
+          "en_us": "A short pause saves you a long mistake."
+        },
+        {
+          "pt_br": "O alvo pode esperar você recuperar o fôlego.",
+          "en_us": "The target can wait while you catch your breath."
+        }
+      ]
+    },
+    "resident-ancestral-museum": {
+      "name": "Luzia",
+      "region": "capital",
+      "role": {
+        "pt_br": "Curadora",
+        "en_us": "Curator"
+      },
+      "gender": "female",
+      "age_band": "elder",
+      "temperament": "curious",
+      "seed": 2023908186,
+      "casting_status": "proposed",
+      "locales": {
+        "pt_br": {
+          "speaker_id": "default_e11f53895cad62fa",
+          "controls": {
+            "pitch.pitch": -0.2
+          },
+          "condition_values": {
+            "speaking_rate": 12.25
+          }
+        },
+        "en_us": {
+          "speaker_id": "default_b78b28baf5c31a1d",
+          "controls": {
+            "pitch.pitch": -0.2
+          },
+          "condition_values": {
+            "speaking_rate": 12.25
+          }
+        }
+      },
+      "barks": [
+        {
+          "pt_br": "O pó muda de cor entre um osso e o outro.",
+          "en_us": "The dust changes color from one bone to the next."
+        },
+        {
+          "pt_br": "Cada fragmento conta um pedaço da história.",
+          "en_us": "Every fragment tells a piece of the story."
+        },
+        {
+          "pt_br": "Chegue mais perto. A marca na pedra é pequena.",
+          "en_us": "Come nearer. The mark in the stone is small."
+        }
+      ]
+    },
+    "resident-explorer-tavern": {
+      "name": "Tadeu",
+      "region": "capital",
+      "role": {
+        "pt_br": "Taverneiro",
+        "en_us": "Innkeeper"
+      },
+      "gender": "male",
+      "age_band": "adult",
+      "temperament": "warm",
+      "seed": 4173097599,
+      "casting_status": "proposed",
+      "locales": {
+        "pt_br": {
+          "speaker_id": "default_4562e98e005b69cc",
+          "controls": {
+            "pitch.pitch": -1.8
+          },
+          "condition_values": {
+            "speaking_rate": 14.7
+          },
+          "blend": {
+            "speaker_id": "default_34370fd91e3484ef",
+            "weight": 0.12
+          }
+        },
+        "en_us": {
+          "speaker_id": "default_3765f0d1140c05c0",
+          "controls": {
+            "pitch.pitch": 0.4
+          },
+          "condition_values": {
+            "speaking_rate": 13.08
+          }
+        }
+      },
+      "barks": [
+        {
+          "pt_br": "A mesa perto da janela pega o vento da praça.",
+          "en_us": "The table by the window catches the plaza breeze."
+        },
+        {
+          "pt_br": "Puxe um banco. A porta ainda fica aberta.",
+          "en_us": "Pull up a bench. The door stays open a while yet."
+        },
+        {
+          "pt_br": "Ouvi história boa de quem voltou do rio.",
+          "en_us": "I heard a good story from someone back from the river."
+        }
+      ]
+    },
+    "resident-world-event-center": {
+      "name": "Sol",
+      "region": "capital",
+      "role": {
+        "pt_br": "Mensageira de eventos",
+        "en_us": "Event herald"
+      },
+      "gender": "female",
+      "age_band": "young",
+      "temperament": "lively",
+      "seed": 1518259415,
+      "casting_status": "proposed",
+      "locales": {
+        "pt_br": {
+          "speaker_id": "default_e11f53895cad62fa",
+          "controls": {
+            "pitch.pitch": 0.0
+          },
+          "condition_values": {
+            "speaking_rate": 16.01
+          }
+        },
+        "en_us": {
+          "speaker_id": "default_de4d191ca7574982",
+          "controls": {
+            "pitch.pitch": 0.0
+          },
+          "condition_values": {
+            "speaking_rate": 16.01
+          }
+        }
+      },
+      "barks": [
+        {
+          "pt_br": "O quadro sempre traz conversa nova.",
+          "en_us": "There is always something new to discuss at the noticeboard."
+        },
+        {
+          "pt_br": "Tem poeira no aviso de quem chegou cedo.",
+          "en_us": "One early arrival put dust all over the notice."
+        },
+        {
+          "pt_br": "Deixe espaço na frente para todo mundo ler.",
+          "en_us": "Leave a little room up front so everyone can read."
+        }
+      ]
+    },
+    "resident-frontier-apothecary": {
+      "name": "Alda",
+      "region": "capital",
+      "role": {
+        "pt_br": "Boticária",
+        "en_us": "Apothecary"
+      },
+      "gender": "female",
+      "age_band": "elder",
+      "temperament": "calm",
+      "seed": 3118747050,
+      "casting_status": "proposed",
+      "locales": {
+        "pt_br": {
+          "speaker_id": "default_e11f53895cad62fa",
+          "controls": {
+            "pitch.pitch": 0.2
+          },
+          "condition_values": {
+            "speaking_rate": 10.33
+          }
+        },
+        "en_us": {
+          "speaker_id": "default_de4d191ca7574982",
+          "controls": {
+            "pitch.pitch": 0.2
+          },
+          "condition_values": {
+            "speaking_rate": 10.33
+          }
+        }
+      },
+      "barks": [
+        {
+          "pt_br": "Raiz úmida e raiz seca têm cheiros bem diferentes.",
+          "en_us": "Fresh and dried roots smell quite different."
+        },
+        {
+          "pt_br": "Feche o vidro antes de sair.",
+          "en_us": "Close the jar before you go."
+        },
+        {
+          "pt_br": "Sente um momento se a estrada cansou você.",
+          "en_us": "Sit down a moment if the road wore you out."
+        }
+      ]
+    },
+    "resident-frontier-tannery": {
+      "name": "Inês",
+      "region": "capital",
+      "role": {
+        "pt_br": "Curtidora",
+        "en_us": "Tanner"
+      },
+      "gender": "female",
+      "age_band": "adult",
+      "temperament": "practical",
+      "seed": 4107715581,
+      "casting_status": "proposed",
+      "locales": {
+        "pt_br": {
+          "speaker_id": "default_e11f53895cad62fa",
+          "controls": {
+            "pitch.pitch": 0.4
+          },
+          "condition_values": {
+            "speaking_rate": 13.78
+          }
+        },
+        "en_us": {
+          "speaker_id": "default_b78b28baf5c31a1d",
+          "controls": {
+            "pitch.pitch": 0.4
+          },
+          "condition_values": {
+            "speaking_rate": 13.78
+          }
+        }
+      },
+      "barks": [
+        {
+          "pt_br": "Vire o couro para a brisa pegar por igual.",
+          "en_us": "Turn the hide so the breeze reaches both sides."
+        },
+        {
+          "pt_br": "O tanque mais fundo fica à direita.",
+          "en_us": "The deeper vat is on the right."
+        },
+        {
+          "pt_br": "Leve o couro pela borda. O centro ainda está molhado.",
+          "en_us": "Carry the hide by the edge. The middle is still wet."
+        }
+      ]
+    },
+    "resident-fiber-workshop": {
+      "name": "Jaci",
+      "region": "capital",
+      "role": {
+        "pt_br": "Tecelã",
+        "en_us": "Weaver"
+      },
+      "gender": "female",
+      "age_band": "young",
+      "temperament": "lively",
+      "seed": 2311298764,
+      "casting_status": "proposed",
+      "locales": {
+        "pt_br": {
+          "speaker_id": "default_e11f53895cad62fa",
+          "controls": {
+            "pitch.pitch": 0.6
+          },
+          "condition_values": {
+            "speaking_rate": 15.93
+          }
+        },
+        "en_us": {
+          "speaker_id": "default_c5e098c322aae901",
+          "controls": {
+            "pitch.pitch": 0.6
+          },
+          "condition_values": {
+            "speaking_rate": 15.93
+          }
+        }
+      },
+      "barks": [
+        {
+          "pt_br": "Puxe o fio devagar para ver a trama.",
+          "en_us": "Draw the thread slowly and watch the weave."
+        },
+        {
+          "pt_br": "A fibra clara está secando à sombra.",
+          "en_us": "The pale fiber is drying in the shade."
+        },
+        {
+          "pt_br": "Uma volta a mais deixa a corda firme.",
+          "en_us": "One more turn makes the rope firm."
+        }
+      ]
+    },
+    "resident-grand-ranch": {
+      "name": "Tainá",
+      "region": "capital",
+      "role": {
+        "pt_br": "Comerciante do criatório",
+        "en_us": "Ranch merchant"
+      },
+      "gender": "female",
+      "age_band": "adult",
+      "temperament": "warm",
+      "seed": 1332281425,
+      "casting_status": "proposed",
+      "locales": {
+        "pt_br": {
+          "speaker_id": "default_e11f53895cad62fa",
+          "controls": {
+            "pitch.pitch": 0.8
+          },
+          "condition_values": {
+            "speaking_rate": 13.04
+          }
+        },
+        "en_us": {
+          "speaker_id": "default_de4d191ca7574982",
+          "controls": {
+            "pitch.pitch": 0.8
+          },
+          "condition_values": {
+            "speaking_rate": 13.04
+          }
+        }
+      },
+      "barks": [
+        {
+          "pt_br": "Na frente da placa dá para ver o animal inteiro.",
+          "en_us": "You can see the whole animal from the sign."
+        },
+        {
+          "pt_br": "Dê espaço à cauda quando o tratador abrir o portão.",
+          "en_us": "Give the tail room when the keeper opens the gate."
+        },
+        {
+          "pt_br": "A água dos bichos é renovada antes do calor.",
+          "en_us": "The animals get fresh water before the heat."
+        }
+      ]
+    },
+    "resident-explorer-outfitter": {
+      "name": "Jaci",
+      "region": "capital",
+      "role": {
+        "pt_br": "Mestra artesã",
+        "en_us": "Master outfitter"
+      },
+      "gender": "female",
+      "age_band": "adult",
+      "temperament": "practical",
+      "seed": 1333612569,
+      "casting_status": "proposed",
+      "locales": {
+        "pt_br": {
+          "speaker_id": "default_e11f53895cad62fa",
+          "controls": {
+            "pitch.pitch": 1.0
+          },
+          "condition_values": {
+            "speaking_rate": 13.58
+          }
+        },
+        "en_us": {
+          "speaker_id": "default_c5e098c322aae901",
+          "controls": {
+            "pitch.pitch": 1.0
+          },
+          "condition_values": {
+            "speaking_rate": 13.58
+          }
+        }
+      },
+      "barks": [
+        {
+          "pt_br": "Cheque o peso nas costas antes de partir.",
+          "en_us": "Check the weight on your back before leaving."
+        },
+        {
+          "pt_br": "O ombro sente primeiro quando a alça não serve.",
+          "en_us": "The shoulder notices first when a strap fits poorly."
+        },
+        {
+          "pt_br": "Experimente se abaixar com a mochila presa.",
+          "en_us": "Try crouching with the pack strapped on."
+        }
+      ]
+    },
+    "resident-ancestral-armory": {
+      "name": "Ubiratã",
+      "region": "capital",
+      "role": {
+        "pt_br": "Armeiro ancestral",
+        "en_us": "Ancestral armourer"
+      },
+      "gender": "male",
+      "age_band": "adult",
+      "temperament": "steady",
+      "seed": 2660927934,
+      "casting_status": "proposed",
+      "locales": {
+        "pt_br": {
+          "speaker_id": "default_4562e98e005b69cc",
+          "controls": {
+            "pitch.pitch": 0.6
+          },
+          "condition_values": {
+            "speaking_rate": 12.04
+          }
+        },
+        "en_us": {
+          "speaker_id": "default_3c00e421e684f949",
+          "controls": {
+            "pitch.pitch": 0.6
+          },
+          "condition_values": {
+            "speaking_rate": 12.04
+          }
+        }
+      },
+      "barks": [
+        {
+          "pt_br": "Deixe a peça sobre a bancada para eu olhar.",
+          "en_us": "Set the piece on the bench so I can look at it."
+        },
+        {
+          "pt_br": "A marca antiga fica por baixo da borda.",
+          "en_us": "The old mark sits just beneath the rim."
+        },
+        {
+          "pt_br": "Quem cuida do escudo sempre entende o peso dele.",
+          "en_us": "Anyone who cares for a shield knows its weight."
+        }
+      ]
+    },
+    "resident-forest-sawmill": {
+      "name": "Caetano",
+      "region": "outer-forest",
+      "role": {
+        "pt_br": "Mestre serrador",
+        "en_us": "Master sawyer"
+      },
+      "gender": "male",
+      "age_band": "elder",
+      "temperament": "dry",
+      "seed": 1268911478,
+      "casting_status": "proposed",
+      "locales": {
+        "pt_br": {
+          "speaker_id": "default_4562e98e005b69cc",
+          "controls": {
+            "pitch.pitch": 0.8
+          },
+          "condition_values": {
+            "speaking_rate": 11.43
+          }
+        },
+        "en_us": {
+          "speaker_id": "default_2c5123a959875341",
+          "controls": {
+            "pitch.pitch": 0.8
+          },
+          "condition_values": {
+            "speaking_rate": 11.43
+          }
+        }
+      },
+      "barks": [
+        {
+          "pt_br": "Tronco molhado pesa mais do que parece.",
+          "en_us": "Wet logs weigh more than they look."
+        },
+        {
+          "pt_br": "Passo firme é melhor que passo rápido no barro.",
+          "en_us": "A sure step beats a quick one in the mud."
+        },
+        {
+          "pt_br": "Escute o riacho quando sair pela trilha alta.",
+          "en_us": "Listen for the creek when you take the high trail."
+        }
+      ]
+    },
+    "resident-basalt-quarry": {
+      "name": "Bruna",
+      "region": "river-basin",
+      "role": {
+        "pt_br": "Mestra canteira",
+        "en_us": "Master quarrier"
+      },
+      "gender": "female",
+      "age_band": "adult",
+      "temperament": "direct",
+      "seed": 1183866533,
+      "casting_status": "proposed",
+      "locales": {
+        "pt_br": {
+          "speaker_id": "default_e11f53895cad62fa",
+          "controls": {
+            "pitch.pitch": 1.2
+          },
+          "condition_values": {
+            "speaking_rate": 13.46
+          }
+        },
+        "en_us": {
+          "speaker_id": "default_40a3ba1017bfb68a",
+          "controls": {
+            "pitch.pitch": 1.2
+          },
+          "condition_values": {
+            "speaking_rate": 13.46
+          }
+        }
+      },
+      "barks": [
+        {
+          "pt_br": "Fique longe da beirada enquanto a carga desce.",
+          "en_us": "Keep back from the edge while the load comes down."
+        },
+        {
+          "pt_br": "A pedra mais escura esquenta primeiro ao sol.",
+          "en_us": "The darkest rock heats first in the sun."
+        },
+        {
+          "pt_br": "Veio um vento frio lá do rio hoje.",
+          "en_us": "A cold wind came up from the river today."
+        }
+      ]
+    },
+    "farmer-grower": {
+      "name": "Iara",
+      "region": "capital",
+      "role": {
+        "pt_br": "Cultivadora",
+        "en_us": "Grower"
+      },
+      "gender": "female",
+      "age_band": "adult",
+      "temperament": "calm",
+      "seed": 3505608073,
+      "casting_status": "proposed",
+      "locales": {
+        "pt_br": {
+          "speaker_id": "default_e11f53895cad62fa",
+          "controls": {
+            "pitch.pitch": 1.4
+          },
+          "condition_values": {
+            "speaking_rate": 10.8
+          }
+        },
+        "en_us": {
+          "speaker_id": "default_40a3ba1017bfb68a",
+          "controls": {
+            "pitch.pitch": 1.4
+          },
+          "condition_values": {
+            "speaking_rate": 10.8
+          }
+        }
+      },
+      "barks": [
+        {
+          "pt_br": "A primeira rega é sempre antes de esquentar.",
+          "en_us": "The first watering is always before it gets hot."
+        },
+        {
+          "pt_br": "A semente menor também merece espaço.",
+          "en_us": "The smallest seed needs room too."
+        },
+        {
+          "pt_br": "Levante o pé. Tem muda saindo aí.",
+          "en_us": "Lift your foot. There is a seedling there."
+        }
+      ]
+    },
+    "farmer-storekeeper": {
+      "name": "Bento",
+      "region": "capital",
+      "role": {
+        "pt_br": "Almoxarife",
+        "en_us": "Storekeeper"
+      },
+      "gender": "male",
+      "age_band": "elder",
+      "temperament": "precise",
+      "seed": 2807348117,
+      "casting_status": "proposed",
+      "locales": {
+        "pt_br": {
+          "speaker_id": "default_4562e98e005b69cc",
+          "controls": {
+            "pitch.pitch": 1.0
+          },
+          "condition_values": {
+            "speaking_rate": 12.19
+          }
+        },
+        "en_us": {
+          "speaker_id": "default_3765f0d1140c05c0",
+          "controls": {
+            "pitch.pitch": 1.0
+          },
+          "condition_values": {
+            "speaking_rate": 12.19
+          }
+        }
+      },
+      "barks": [
+        {
+          "pt_br": "Saco fechado fica do lado seco.",
+          "en_us": "Closed sacks go on the dry side."
+        },
+        {
+          "pt_br": "Conte o que entrou antes de abrir o depósito.",
+          "en_us": "Count what came in before opening the storehouse."
+        },
+        {
+          "pt_br": "O cesto leve vai por cima.",
+          "en_us": "The light basket goes on top."
+        }
+      ]
+    },
+    "farmer-carter": {
+      "name": "Rosa",
+      "region": "capital",
+      "role": {
+        "pt_br": "Carreteira",
+        "en_us": "Carter"
+      },
+      "gender": "female",
+      "age_band": "young",
+      "temperament": "practical",
+      "seed": 3162997958,
+      "casting_status": "proposed",
+      "locales": {
+        "pt_br": {
+          "speaker_id": "default_e11f53895cad62fa",
+          "controls": {
+            "pitch.pitch": 1.6
+          },
+          "condition_values": {
+            "speaking_rate": 14.23
+          }
+        },
+        "en_us": {
+          "speaker_id": "default_40a3ba1017bfb68a",
+          "controls": {
+            "pitch.pitch": 1.6
+          },
+          "condition_values": {
+            "speaking_rate": 14.23
+          }
+        }
+      },
+      "barks": [
+        {
+          "pt_br": "Com a carga presa, sobra mão para as rédeas.",
+          "en_us": "Tie the load down and you have a hand for the reins."
+        },
+        {
+          "pt_br": "Eu passo pela sombra sempre que posso.",
+          "en_us": "I take the shaded route whenever I can."
+        },
+        {
+          "pt_br": "Hoje a roda pediu mais graxa.",
+          "en_us": "The wheel wanted more grease today."
+        }
+      ]
+    }
+  }
+}

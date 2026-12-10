@@ -10,7 +10,7 @@ use crate::game::{counter_kit, life::text as life_text};
 use bevy::{prelude::*, ui::RelativeCursorPosition};
 use tbg_world_core::{
     Reputation,
-    content::{LocalizedText, MapPlace, ServiceAvailability, SettlementService},
+    content::{LocalizedText, MapPlace, RanchSource, ServiceAvailability, SettlementService},
 };
 
 const INK: Color = theme::SURFACE;
@@ -62,6 +62,7 @@ struct Ui<'a, 'w, 's> {
     cmd: &'a mut Commands<'w, 's>,
     fonts: &'a UiFont,
     assets: &'a AssetServer,
+    ranch: Option<&'a RanchSource>,
     l: Locale,
 }
 impl Ui<'_, '_, '_> {
@@ -285,7 +286,7 @@ impl Ui<'_, '_, '_> {
     }
 
     fn samples(&mut self, parent: Entity, service: &str, capability: &str) {
-        let samples = previews::samples(service, capability, self.l);
+        let samples = previews::samples(service, capability, self.l, self.ranch);
         if samples.is_empty() {
             return;
         }
@@ -370,6 +371,7 @@ pub(in crate::game) fn paint(
         cmd: &mut cmd,
         fonts: &fonts,
         assets: &assets,
+        ranch: region.ranch(),
         l,
     };
     match ctx.near {

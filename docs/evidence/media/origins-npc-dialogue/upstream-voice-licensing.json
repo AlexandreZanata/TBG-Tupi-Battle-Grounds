@@ -1,0 +1,121 @@
+{
+  "owner_direction_date": "2026-12-10",
+  "owner_direction": "Use Zyphra’s official open-license GitHub documentation as the evidence for the supplied default voices.",
+  "upstream_commit": "77a3bafdeb2eb2b99d1c15d2bf3339b6062bfc74",
+  "runtime_license": "MIT",
+  "runtime_license_sha256": "98216c34413fa17aeaaba8aeec41d157609b6b8f6c07cf6250239128cf616bb5",
+  "weights_license": "Apache-2.0",
+  "github_license": "https://github.com/Zyphra/ZONOS3-Mini/blob/77a3bafdeb2eb2b99d1c15d2bf3339b6062bfc74/LICENSE",
+  "github_default_voices": "https://github.com/Zyphra/ZONOS3-Mini/tree/77a3bafdeb2eb2b99d1c15d2bf3339b6062bfc74/assets/default_voices",
+  "official_weights": "https://huggingface.co/Zyphra/ZONOS3-Mini",
+  "used_presets": [
+    {
+      "id": "default_2c5123a959875341",
+      "label": "Cillian en Irish M 1",
+      "source_type": "audio",
+      "file": "Cillian_en-Irish_M_1.wav",
+      "git_path": "assets/default_voices/English/Cillian_en-Irish_M_1.embedding.npy",
+      "embedding_sha256": "f3125fae2f679fb5c8128d308ddd02986fd7d914975d17cc6dadf9eb130b1061",
+      "runtime_matches_github_checkout": true
+    },
+    {
+      "id": "default_34370fd91e3484ef",
+      "label": "Wyatt en American M 1",
+      "source_type": "audio",
+      "file": "Wyatt_en-American_M_1.ogg",
+      "git_path": "assets/default_voices/English/Wyatt_en-American_M_1.embedding.npy",
+      "embedding_sha256": "b39d377b653ebaca6bbd4ecd13c382fe16d81f0cfae27217d9b626e5589a0511",
+      "runtime_matches_github_checkout": true
+    },
+    {
+      "id": "default_3765f0d1140c05c0",
+      "label": "Rupert en British M 1",
+      "source_type": "audio",
+      "file": "Rupert_en-British_M_1.wav",
+      "git_path": "assets/default_voices/English/Rupert_en-British_M_1.embedding.npy",
+      "embedding_sha256": "0c68e699376dbafdc1ab0fadc133f48e7df9cb33b3a7b80b05f42c5c0aad8fa7",
+      "runtime_matches_github_checkout": true
+    },
+    {
+      "id": "default_3c00e421e684f949",
+      "label": "Thaddeus en announcervoice M 1",
+      "source_type": "audio",
+      "file": "Thaddeus_en-announcervoice_M_1.mp3",
+      "git_path": "assets/default_voices/English/Thaddeus_en-announcervoice_M_1.embedding.npy",
+      "embedding_sha256": "fc8e21356730988aa20da70123991404345e0bdbfe3afe31e6371d8d93095461",
+      "runtime_matches_github_checkout": true
+    },
+    {
+      "id": "default_40a3ba1017bfb68a",
+      "label": "Morgana en witch F 1",
+      "source_type": "audio",
+      "file": "Morgana_en-witch_F_1.mp3",
+      "git_path": "assets/default_voices/English/Morgana_en-witch_F_1.embedding.npy",
+      "embedding_sha256": "a817387697c43138639aa1e52a9e42d9f3a629655e0faea5ac8565eb8e57c091",
+      "runtime_matches_github_checkout": true
+    },
+    {
+      "id": "default_4562e98e005b69cc",
+      "label": "Thiago pt M 1",
+      "source_type": "audio",
+      "file": "Thiago_pt_M_1.wav",
+      "git_path": "assets/default_voices/Portuguese/Thiago_pt_M_1.embedding.npy",
+      "embedding_sha256": "fd1eee487091ef60636fe08cbafc15133c34a3f697629e1057e749c5b9893dc0",
+      "runtime_matches_github_checkout": true
+    },
+    {
+      "id": "default_940eaff39a929da0",
+      "label": "Willow en asrm F 1",
+      "source_type": "audio",
+      "file": "Willow_en-asrm_F_1.wav",
+      "git_path": "assets/default_voices/English/Willow_en-asrm_F_1.embedding.npy",
+      "embedding_sha256": "6ebb84309f21f1dcbe6371e2355dc98f8ee3d0aee5850c305d06a73fe0a7c222",
+      "runtime_matches_github_checkout": true
+    },
+    {
+      "id": "default_b78b28baf5c31a1d",
+      "label": "Imogen en British F 1",
+      "source_type": "audio",
+      "file": "Imogen_en-British_F_1.wav",
+      "git_path": "assets/default_voices/English/Imogen_en-British_F_1.embedding.npy",
+      "embedding_sha256": "683424b91faeade48c8a92e05e1c3679366abbba443ef62eccba8dc40de48e9e",
+      "runtime_matches_github_checkout": true
+    },
+    {
+      "id": "default_c5e098c322aae901",
+      "label": "Sakura en anime F 1",
+      "source_type": "audio",
+      "file": "Sakura_en-anime_F_1.wav",
+      "git_path": "assets/default_voices/English/Sakura_en-anime_F_1.embedding.npy",
+      "embedding_sha256": "daf3e82d2e6f2ce2fe90c73473a312a721295ae7f85763f99c87ee2f861063a9",
+      "runtime_matches_github_checkout": true
+    },
+    {
+      "id": "default_c95cf57259ed7313",
+      "label": "Jett en energetic M 1",
+      "source_type": "audio",
+      "file": "Jett_en-energetic_M_1.wav",
+      "git_path": "assets/default_voices/English/Jett_en-energetic_M_1.embedding.npy",
+      "embedding_sha256": "624b749d220dac7fdcda479b1964cb8f7de58c838c1357f2f0161dac06e34f48",
+      "runtime_matches_github_checkout": true
+    },
+    {
+      "id": "default_de4d191ca7574982",
+      "label": "Savannah en American F 1",
+      "source_type": "audio",
+      "file": "Savannah_en-American_F_1.mp3",
+      "git_path": "assets/default_voices/English/Savannah_en-American_F_1.embedding.npy",
+      "embedding_sha256": "dd81587e66f96fb62da47ef13d5d867de464ca386a83f01b4403cdd19629ca6c",
+      "runtime_matches_github_checkout": true
+    },
+    {
+      "id": "default_e11f53895cad62fa",
+      "label": "Leonor pt F 1",
+      "source_type": "audio",
+      "file": "Leonor_pt_F_1.wav",
+      "git_path": "assets/default_voices/Portuguese/Leonor_pt_F_1.embedding.npy",
+      "embedding_sha256": "c4074805d713ac20444253f1b98f814b7f27c43b6ab29bb2f0feeaaae8f7e4b2",
+      "runtime_matches_github_checkout": true
+    }
+  ]
+}

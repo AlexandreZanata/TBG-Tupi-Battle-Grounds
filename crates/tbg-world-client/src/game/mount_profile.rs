@@ -518,21 +518,15 @@ pub(super) const WEAPONS: &[WeaponVisualProfile; 9] = &[
     },
 ];
 
-/// The launcher's mounted portrait (ADR-0049): a starter dinosaur's young model, the saddle it is
-/// born wearing and where its rider sits on it, by catalog key.
-pub(crate) fn starter_steed(mount_key: &str) -> Option<(&'static str, &'static str, Vec3)> {
-    let model = match mount_key {
-        "starter-mount" => "raptor_forest",
-        "parasaurolophus" => "parasaurolophus_young",
-        "triceratops" => "triceratops_young",
-        _ => return None,
-    };
-    let profile = MountProfile::for_asset_id(model);
-    Some((
-        model,
-        profile.fitted_saddle(1.0),
-        profile.seat_offset - super::riders::SEAT,
-    ))
+/// Resolve the launcher's young mount through the same registry binding as the world.
+pub(crate) fn starter_steed<'a>(
+    registry: &'a crate::assets::Registry,
+    mount_key: &str,
+) -> Option<(&'a crate::assets::AssetId, &'static str, Vec3)> {
+    let model = registry.presenting("mount", mount_key)?;
+    let profile = MountProfile::for_asset_id(model.as_str());
+    // The starter models spawn at 1.0 in the world. Later forms are granted in play.
+    Some((model, profile.fitted_saddle(1.0), profile.seat_offset))
 }
 
 /// A weapon's model and the hand socket that carries it, by catalog key.
@@ -669,6 +663,48 @@ pub(super) const STABLE_MOUNTS: &[StableMountCard] = &[
         icon_path: "ui/icons/brontosaurus_mount.png",
         hp_label: "280 HP",
     },
+    StableMountCard {
+        catalog_key: "tyrannosaurus-forest",
+        display_name: "T. Rex da Floresta",
+        role: "Predador Apice",
+        icon_path: "ui/icons/tyrannosaurus_forest.png",
+        hp_label: "220 HP",
+    },
+    StableMountCard {
+        catalog_key: "tyrannosaurus-russet",
+        display_name: "T. Rex Ruivo",
+        role: "Predador Apice",
+        icon_path: "ui/icons/tyrannosaurus_russet.png",
+        hp_label: "220 HP",
+    },
+    StableMountCard {
+        catalog_key: "tyrannosaurus-obsidian",
+        display_name: "T. Rex Obsidiana",
+        role: "Predador Apice",
+        icon_path: "ui/icons/tyrannosaurus_obsidian.png",
+        hp_label: "220 HP",
+    },
+    StableMountCard {
+        catalog_key: "brontosaurus-fern",
+        display_name: "Brontossauro Samambaia",
+        role: "Colosso Titanico",
+        icon_path: "ui/icons/brontosaurus_fern.png",
+        hp_label: "280 HP",
+    },
+    StableMountCard {
+        catalog_key: "brontosaurus-clay",
+        display_name: "Brontossauro Argila",
+        role: "Colosso Titanico",
+        icon_path: "ui/icons/brontosaurus_clay.png",
+        hp_label: "280 HP",
+    },
+    StableMountCard {
+        catalog_key: "brontosaurus-stoneback",
+        display_name: "Brontossauro Dorso de Pedra",
+        role: "Colosso Titanico",
+        icon_path: "ui/icons/brontosaurus_stoneback.png",
+        hp_label: "280 HP",
+    },
 ];
 
 #[cfg(test)]
@@ -677,7 +713,7 @@ mod tests {
     use std::path::Path;
 
     #[test]
-    fn mount_profiles_cover_all_three_dinosaur_families_and_icons_exist() {
+    fn mount_profiles_cover_the_playable_families_and_icons_exist() {
         assert_eq!(
             MountProfile::for_asset_id("raptor_juvenile").family,
             MountFamily::Raptor
@@ -728,7 +764,9 @@ mod tests {
             MountProfile::for_asset_id("brontosaurus_mount").family,
             MountFamily::Brontosaurus
         );
-        assert_eq!(STABLE_MOUNTS.len(), 11);
+        for coat in tbg_world_core::content::RANCH_TITAN_COATS {
+            assert!(STABLE_MOUNTS.iter().any(|card| card.catalog_key == coat));
+        }
 
         let assets_root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets");
         for bag in HUNTER_BAGS {

@@ -29,12 +29,12 @@
     "export_yup": true,
     "use_selection": false
   },
-  "generator_sources_sha256": "b61a483e443e72cfc09b199a5a34fccae147b55b0a8e76ee30cd5911a27d0b0b",
+  "generator_sources_sha256": "5d9f5441c2b78b9930105332d2b5ff12583699f0650c72e10448e5eb0839a762",
   "generator_version": "0.1.0",
   "license": "LicenseRef-TBG-Visible-Attribution-1.0",
   "recipe": {
     "path": "asset_source/equipment/brontosaurus_saddle.json",
-    "sha256": "45f48be0991d4afd006cb4e10e23e3aad75e54960c464fc2dfa82496aac50904"
+    "sha256": "fa7a406dd61904a7663279f1a613773b35103ebf400e1308e48a7d1bb9938351"
   },
   "schema_version": 1,
   "seed": 7202,

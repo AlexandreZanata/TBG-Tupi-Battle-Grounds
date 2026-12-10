@@ -14,6 +14,7 @@ import sys
 from factory import blender, build, recipes, registry
 from factory.log import EXIT_ENVIRONMENT, EXIT_OK, EXIT_REJECTED, EXIT_USAGE, FactoryError, emit
 from factory.paths import ASSET_SOURCE, ASSETS, CONFIG, REGISTRY, TOOLS_ROOT, WORK
+from factory.templates import TEMPLATES
 
 PREVIEW_VIEWS = ("front", "side", "back", "perspective", "wireframe")
 
@@ -103,7 +104,10 @@ def _targets(args, parser_hint):
 
 def cmd_build(args):
     results = {}
-    for asset_id in _targets(args, "--changed"):
+    targets = _targets(args, "--changed")
+    # When both are requested, publish the canonical mount before reading it for a coat.
+    targets = sorted(targets, key=lambda key: "coat_source" in TEMPLATES[recipes.load(key)["template"]])
+    for asset_id in targets:
         status, report = build.build(asset_id, force=args.force)
         results[asset_id] = {"status": status, "metrics": report["metrics"] if report else None}
     _print({"built": results})

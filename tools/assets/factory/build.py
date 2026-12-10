@@ -202,14 +202,23 @@ GATEWAY_LOD_TEMPLATES = ("env_gateway_forest_roots_v1", "env_gateway_basin_basal
 def build(asset_id, force=False):
     """Return (status, report). Status is 'built' or 'up_to_date'; failures raise."""
     recipe = recipes.load(asset_id)
-    blender_version = blender.version(blender.locate())
     authored = _authored_digests(recipe)
+    coat_source = TEMPLATES[recipe["template"]].get("coat_source")
+    if coat_source:
+        from generators.creature_realism import mount_coats
+
+        authored.update(mount_coats.source_hashes(ASSETS, coat_source))
+        blender_version = mount_coats.source_metadata(ASSETS, coat_source)["blender_version"]
+    else:
+        blender_version = blender.version(blender.locate())
     key = _cache_key(recipe, blender_version, authored)
     cache_path = WORK / "cache" / f"{asset_id}.json"
     current = registry.load()["assets"].get(asset_id)
     if not force and current and cache_path.exists():
         cached = json.loads(cache_path.read_text(encoding="ascii"))
-        if recipe["template"] in ("sauropod_colossal_v1", "theropod_colossal_v1", *GATEWAY_LOD_TEMPLATES):
+        if coat_source:
+            has_levels = all(name.removesuffix(".glb") in current["lods"] for name in mount_coats.LODS)
+        elif recipe["template"] in ("sauropod_colossal_v1", "theropod_colossal_v1", *GATEWAY_LOD_TEMPLATES):
             has_levels = all(k in current["lods"] for k in ("lod0", "lod1", "lod2", "lod3"))
         elif recipe["template"] in ("env_explorer_city_v1", "env_outpost_lodge_v1", "env_outpost_stable_v1", "env_outpost_vault_v1",
                                     *VEGETATION_LOD_TEMPLATES):
@@ -234,8 +243,11 @@ def build(asset_id, force=False):
         resolved = work / "resolved.json"
         resolved.write_text(json.dumps(recipe, sort_keys=True), encoding="ascii")
         emit("info", "build.start", asset_id=asset_id, template=recipe["template"], blender=blender_version)
-        blender.run(TOOLS_ROOT / "generators" / "blender_entry.py", [resolved, out_dir], work / "blender.log",
-                    CONFIG["blender"]["build_timeout_seconds"])
+        if coat_source:
+            mount_coats.build(recipe, ASSETS, coat_source, authored, out_dir)
+        else:
+            blender.run(TOOLS_ROOT / "generators" / "blender_entry.py", [resolved, out_dir], work / "blender.log",
+                        CONFIG["blender"]["build_timeout_seconds"])
         result = json.loads((out_dir / "blender_result.json").read_text(encoding="ascii"))
         generated = {
             "generator_version": CONFIG["generator_version"],

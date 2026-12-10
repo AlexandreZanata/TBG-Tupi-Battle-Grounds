@@ -26,6 +26,7 @@ pub struct BusGains {
     pub ambient: f32,
     pub sfx: f32,
     pub voice: f32,
+    pub dialogue: f32,
     pub muted: bool,
 }
 
@@ -36,6 +37,7 @@ impl Default for BusGains {
             ambient: 0.65,
             sfx: 0.90,
             voice: 0.95,
+            dialogue: 0.95,
             muted: false,
         }
     }
@@ -49,6 +51,7 @@ impl BusGains {
             ambient: clamp(self.ambient, 0.65),
             sfx: clamp(self.sfx, 0.90),
             voice: clamp(self.voice, 0.95),
+            dialogue: clamp(self.dialogue, 0.95),
             muted: self.muted,
         }
     }
@@ -164,6 +167,9 @@ pub struct MixerEngine {
     crossfade_progress: f32,
     sfx_pool: Vec<ActiveOneShot>,
     voice_slot: Option<ActiveOneShot>,
+    dialogue_slot: Option<ActiveOneShot>,
+    #[cfg(not(target_arch = "wasm32"))]
+    dialogue_epoch: u64,
     ambient_duck: f32,
 }
 
@@ -182,6 +188,9 @@ impl MixerEngine {
             crossfade_progress: 1.0,
             sfx_pool: Vec::with_capacity(MAX_ACTIVE_SFX),
             voice_slot: None,
+            dialogue_slot: None,
+            #[cfg(not(target_arch = "wasm32"))]
+            dialogue_epoch: 0,
             ambient_duck: 1.0,
         }
     }
@@ -254,7 +263,27 @@ impl MixerEngine {
 
     /// Plays a centered player voice bark, replacing any older line cleanly.
     pub fn play_voice(&mut self, clip: Arc<AudioClip>) {
-        self.voice_slot = Some(ActiveOneShot::centered(clip));
+        if self.dialogue_slot.is_none() {
+            self.voice_slot = Some(ActiveOneShot::centered(clip));
+        }
+    }
+
+    /// Invalidates pending dialogue decoding and immediately ends the previous line.
+    #[cfg(not(target_arch = "wasm32"))]
+    pub(super) fn next_dialogue(&mut self) -> u64 {
+        self.dialogue_epoch = self.dialogue_epoch.wrapping_add(1);
+        self.dialogue_slot = None;
+        self.dialogue_epoch
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    pub(super) fn play_dialogue(&mut self, epoch: u64, clip: Arc<AudioClip>, gain: f32, pan: f32) {
+        if epoch == self.dialogue_epoch {
+            let mut shot = ActiveOneShot::centered(clip);
+            (shot.gain_l, shot.gain_r) = constant_power_pan(pan, gain);
+            self.voice_slot = None;
+            self.dialogue_slot = Some(shot);
+        }
     }
 
     #[cfg(test)]
@@ -294,6 +323,7 @@ impl MixerEngine {
         let ambient_base = self.buses.effective(self.buses.ambient);
         let sfx_base = self.buses.effective(self.buses.sfx);
         let voice_base = self.buses.effective(self.buses.voice);
+        let dialogue_base = self.buses.effective(self.buses.dialogue);
         let fade_step = 1.0 / (AMBIENT_CROSSFADE_S * SAMPLE_RATE as f32);
 
         for stereo in out.chunks_exact_mut(2) {
@@ -303,15 +333,32 @@ impl MixerEngine {
 
             let (sfx_l, sfx_r) = self.mix_sfx_frame();
             let (vox_l, vox_r) = self.mix_voice_frame();
+            let (npc_l, npc_r) = self
+                .dialogue_slot
+                .as_mut()
+                .and_then(|shot| {
+                    shot.next_frame()
+                        .map(|(left, right)| (left * shot.gain_l, right * shot.gain_r))
+                })
+                .unwrap_or((0., 0.));
 
-            let raw_l = amb_l * ducked_amb + sfx_l * sfx_base + vox_l * voice_base;
-            let raw_r = amb_r * ducked_amb + sfx_r * sfx_base + vox_r * voice_base;
+            let raw_l =
+                amb_l * ducked_amb + sfx_l * sfx_base + vox_l * voice_base + npc_l * dialogue_base;
+            let raw_r =
+                amb_r * ducked_amb + sfx_r * sfx_base + vox_r * voice_base + npc_r * dialogue_base;
 
             stereo[0] = soft_limit(raw_l);
             stereo[1] = soft_limit(raw_r);
         }
 
         self.sfx_pool.retain(|s| !s.finished());
+        if self
+            .dialogue_slot
+            .as_ref()
+            .is_some_and(ActiveOneShot::finished)
+        {
+            self.dialogue_slot = None;
+        }
         if self
             .voice_slot
             .as_ref()
@@ -332,16 +379,20 @@ impl MixerEngine {
             shot.position += frames as f64 * shot.rate;
         }
         self.sfx_pool.retain(|s| !s.finished());
-        if let Some(voice) = self.voice_slot.as_mut() {
-            voice.position += frames as f64;
-            if voice.finished() {
-                self.voice_slot = None;
+        for slot in [&mut self.voice_slot, &mut self.dialogue_slot] {
+            if let Some(voice) = slot.as_mut() {
+                voice.position += frames as f64;
+                if voice.finished() {
+                    *slot = None;
+                }
             }
         }
     }
 
     fn step_ducking(&mut self) {
-        if self.voice_slot.is_some() {
+        if self.voice_slot.is_some()
+            || (self.dialogue_slot.is_some() && self.buses.dialogue > 0.002)
+        {
             self.ambient_duck = (self.ambient_duck - DUCK_ATTACK_STEP).max(DUCK_TARGET_GAIN);
         } else {
             self.ambient_duck = (self.ambient_duck + DUCK_RELEASE_STEP).min(1.0);

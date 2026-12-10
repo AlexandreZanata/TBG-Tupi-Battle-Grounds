@@ -75,3 +75,12 @@ assets before installing. The tagged bank can still be checked and auditioned
 without accessing the old recording providers. A creature bank rollback
 restores its assets, manifest and provenance together from the tagged revision.
 [Creature rollout evidence](evidence/BIO07-CREATURE-ROLLOUT.md)
+
+## NPC spoken dialogue
+
+[ADR-0074](../decisions/ADR-0074-npc-spoken-dialogue.md) introduces a separate
+local ZONOS ingestion path. It reads the text selected by Chronicles and the
+profile of the speaking NPC. Review receipts live outside the asset tree.
+The client mixes at most one positioned line on its native dialogue bus
+and retains captions as the presentation fallback. Distribution validates
+both the authorized hashes and the current text.

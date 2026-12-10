@@ -30,6 +30,7 @@ impl IllustratedLogin {
 
 impl Plugin for MenuScenePlugin {
     fn build(&self, app: &mut App) {
+        crate::game::install_preview_pose(app);
         app.add_plugins(AssetRegistryPlugin)
             .init_resource::<PortraitLook>()
             .add_systems(Startup, (backdrop::setup, stage))

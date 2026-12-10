@@ -65,6 +65,8 @@ pub(super) const fn str_for(key: TextKey) -> &'static str {
         TextKey::SettingsAmbientVolume => "Música Ambiente",
         TextKey::SettingsSfxVolume => "Efeitos e Dinos",
         TextKey::SettingsVoiceVolume => "Falas do Personagem",
+        TextKey::SettingsDialogueVolume => "Voz dos NPCs",
+        TextKey::SettingsDialogueCaptions => "Legendas de falas ambiente",
         TextKey::SettingsMuted => "Silenciar Tudo",
         TextKey::SettingsPeriodicBarks => "Falas Periódicas",
         TextKey::SettingsOn => "Ligado",

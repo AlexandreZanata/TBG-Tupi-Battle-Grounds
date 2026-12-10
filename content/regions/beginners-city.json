@@ -468,6 +468,10 @@
       "npc": {
         "id": "resident-aruan",
         "name": "Aruan",
+        "gender": "male",
+        "age_band": "elder",
+        "temperament": "patient",
+        "voice_profile_id": "resident-aruan",
         "role": {
           "pt_br": "Mestre dos Aprendizes",
           "en_us": "Master of Apprentices"

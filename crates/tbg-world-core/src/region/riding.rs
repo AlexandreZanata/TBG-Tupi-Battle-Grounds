@@ -11,6 +11,8 @@
 use super::RegionState;
 use crate::{
     Direction, EntityHandle, MovePose, MoveProfile, Position, WorldError,
+    collision::{BODY_MARGIN_CM, dismount_clearance_cm},
+    contact::{BodyShape, separation},
     entity::{EntityKind, Riding},
     movement::facing_axes,
 };
@@ -59,7 +61,11 @@ impl RegionState {
                         handle,
                         entity.pose,
                         rules.profile.half_extent_cm(),
-                        rules.offset_cm,
+                        dismount_clearance_cm(
+                            rules.offset_cm,
+                            entity.profile.half_extent_cm(),
+                            rules.profile.half_extent_cm(),
+                        ),
                     )
                     .ok_or(WorldError::InvalidRide)?;
                 Riding::Dismounting {
@@ -159,19 +165,11 @@ impl RegionState {
             entity.profile,
             entity.vitals.max_hp,
         );
-        let neighbors = self.blocking_neighbors(handle, pose.position, rules.offset_cm + 235);
-        if !crate::collision::point_clear_of_bodies(
-            landing,
-            rules.profile.half_extent_cm(),
-            crate::CollisionCategory::OnFootPlayer,
-            &neighbors,
-        ) {
-            if let Some(next) = self.landing(
-                handle,
-                pose,
-                rules.profile.half_extent_cm(),
-                rules.offset_cm,
-            ) {
+        let extent = rules.profile.half_extent_cm();
+        let offset = dismount_clearance_cm(rules.offset_cm, profile.half_extent_cm(), extent);
+        let neighbors = self.blocking_neighbors(handle, pose.position, offset + 235);
+        if !self.landing_is_clear(handle, landing, pose, extent, &neighbors) {
+            if let Some(next) = self.landing(handle, pose, extent, offset) {
                 // Give observers a fresh target before committing the alternative landing.
                 self.set_riding(
                     handle,
@@ -224,6 +222,7 @@ impl RegionState {
             return;
         };
         let parked_hp = parked.vitals.hp;
+        let parked_max_hp = parked.vitals.max_hp;
         let (pose, key, profile) = (parked.pose, parked.content_key.clone(), parked.profile);
         if let Ok(actor) = self.entity_mut(handle).and_then(|e| e.character_mut())
             && let Some(instance) = actor.ridden_instance()
@@ -238,6 +237,8 @@ impl RegionState {
         entity.content_key = key;
         entity.profile = profile;
         entity.pose = pose;
+        entity.vitals.hp = parked_hp;
+        entity.vitals.max_hp = parked_max_hp;
         self.spatial.update(handle, from, pose.position);
         self.set_riding(handle, Riding::Mounted);
         self.load_body(handle);
@@ -384,19 +385,47 @@ impl RegionState {
         for dist in [offset, offset + 35] {
             for (fx, lx) in directions {
                 if let Some(point) = at(fx, lx, dist)
-                    && self.definition.is_walkable(point, extent)
-                    && crate::collision::point_clear_of_bodies(
-                        point,
-                        extent,
-                        crate::CollisionCategory::OnFootPlayer,
-                        &neighbors,
-                    )
+                    && self.landing_is_clear(rider, point, pose, extent, &neighbors)
                 {
                     return Some(point);
                 }
             }
         }
         None
+    }
+
+    fn landing_is_clear(
+        &self,
+        rider: EntityHandle,
+        landing: Position,
+        mount_pose: MovePose,
+        extent: i32,
+        neighbors: &[crate::collision::BodyCollider],
+    ) -> bool {
+        if !self.definition.is_walkable(landing, extent)
+            || !crate::collision::point_clear_of_bodies(
+                landing,
+                extent,
+                crate::CollisionCategory::OnFootPlayer,
+                neighbors,
+            )
+        {
+            return false;
+        }
+        // Nearby-body queries exclude the climbing actor, whose mount remains
+        // parked here. A blocked flank must never send the rider into its head.
+        let Ok(entity) = self.entity(rider) else {
+            return false;
+        };
+        let Some(contact) = self.contact.as_ref() else {
+            return true; // The landing rings already clear the legacy circle.
+        };
+        let Some(mount) = contact.profile(&entity.content_key) else {
+            return true;
+        };
+        let foot = BodyShape::circle(extent).placed(landing, mount_pose.facing);
+        let body = mount.body.placed(mount_pose.position, mount_pose.facing);
+        separation(&foot, &body).gap_cm >= i64::from(BODY_MARGIN_CM)
     }
 }
 

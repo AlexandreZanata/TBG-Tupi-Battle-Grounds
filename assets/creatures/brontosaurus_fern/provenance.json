@@ -1,0 +1,49 @@
+{
+  "asset_id": "brontosaurus_fern",
+  "author": "TBG Asset Factory (procedural, original project work)",
+  "authored_sources_sha256": {
+    "assets/creatures/brontosaurus_mount/lod0.glb": "619d529f76b24f048812d1a12c2d4867747f615e9d34e3b6c434c6e4872658f5",
+    "assets/creatures/brontosaurus_mount/lod1.glb": "84398ed39e368479f1a74c2d3aecc5d10f972930154a6d680a13090f4dc810cd",
+    "assets/creatures/brontosaurus_mount/lod2.glb": "eb3c96fd28e834dda3dcc15207170876f1384150a72ba39a03d570d1990d813c",
+    "assets/creatures/brontosaurus_mount/provenance.json": "e33943f4473dd0a332580b3c9221053c1e263fd179e967cb7ffc2e36b5ffb9e5"
+  },
+  "blender_version": "4.5.17 LTS",
+  "export_settings": {
+    "export_all_influences": false,
+    "export_anim_single_armature": true,
+    "export_animation_mode": "ACTIONS",
+    "export_animations": true,
+    "export_apply": true,
+    "export_cameras": false,
+    "export_def_bones": true,
+    "export_draco_mesh_compression_enable": false,
+    "export_extras": false,
+    "export_force_sampling": true,
+    "export_format": "GLB",
+    "export_frame_range": false,
+    "export_frame_step": 1,
+    "export_image_format": "AUTO",
+    "export_lights": false,
+    "export_materials": "EXPORT",
+    "export_morph": false,
+    "export_normals": true,
+    "export_optimize_animation_keep_anim_armature": false,
+    "export_optimize_animation_size": true,
+    "export_skins": true,
+    "export_tangents": true,
+    "export_texcoords": true,
+    "export_yup": true,
+    "use_selection": true
+  },
+  "generator_sources_sha256": "1707a6dda1d821f920291ae6750a78d7c4a6e18e0d775e0fefceacc61cd9a0e8",
+  "generator_version": "0.1.0",
+  "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+  "recipe": {
+    "path": "asset_source/creatures/brontosaurus_fern.json",
+    "sha256": "803bbfd13dcc7fb01b93cb104dd1874c3d9621c74505b05e71f148f7132e02d9"
+  },
+  "schema_version": 1,
+  "seed": 4102,
+  "template": "brontosaurus_coat_v1",
+  "third_party_inputs": []
+}

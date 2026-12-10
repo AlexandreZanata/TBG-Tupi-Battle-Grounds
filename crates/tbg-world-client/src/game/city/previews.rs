@@ -1,4 +1,8 @@
 //! Illustrations drawn from the shipped equipment, fauna, inventory and quest catalogs.
+
+use std::collections::BTreeSet;
+use tbg_world_core::content::{PenPurpose, PenStatus, RanchSource};
+
 use super::super::{
     hunter_bag::{item_icon, item_title},
     i18n::Locale,
@@ -22,7 +26,12 @@ fn sample(path: &str, title: &str) -> Sample {
         title: title.into(),
     }
 }
-pub(super) fn samples(service: &str, tab: &str, l: Locale) -> Vec<Sample> {
+pub(super) fn samples(
+    service: &str,
+    tab: &str,
+    l: Locale,
+    ranch: Option<&RanchSource>,
+) -> Vec<Sample> {
     let recipes = |keys: &[&str]| {
         super::super::hunter_bag::settlement_recipe_previews(l, keys)
             .into_iter()
@@ -53,15 +62,18 @@ pub(super) fn samples(service: &str, tab: &str, l: Locale) -> Vec<Sample> {
         ("frontier_forge", _) => items(l, &["animal_bone", "frontier_armor", "frontier_weapon"]),
         ("mount_artisan" | "mount_stable", "armor") => Vec::new(),
         ("mount_artisan" | "mount_stable", "accessories") => Vec::new(),
-        ("grand_ranch", "exhibits") => {
-            use tbg_world_core::content::ExhibitFamily as F;
-            let name = |family| super::super::ranch::family_name(l, family);
-            vec![
-                sample("ui/icons/raptor_forest.png", name(F::Raptor)),
-                sample("ui/icons/carnotaurus_forest.png", name(F::Carnotaurus)),
-                sample("ui/icons/ankylosaurus_moss.png", name(F::Ankylosaurus)),
-            ]
-        }
+        ("grand_ranch", "exhibits") => ranch
+            .into_iter()
+            .flat_map(RanchSource::pens)
+            .filter(|pen| pen.purpose() == PenPurpose::Exhibit && pen.status() == PenStatus::Open)
+            .filter_map(|pen| pen.family())
+            .collect::<BTreeSet<_>>()
+            .into_iter()
+            .map(|family| {
+                use super::super::ranch::{family_name, family_portrait};
+                sample(family_portrait(family), family_name(l, family))
+            })
+            .collect(),
         ("mount_artisan" | "mount_stable", "skins") => vec![
             sample(
                 "ui/icons/carnotaurus_crimson.png",
@@ -115,8 +127,8 @@ pub(super) fn purpose(service: &str, tab: &str, l: Locale) -> &'static str {
     let (pt, en) = match (service, tab) {
         // ADR-0052: every animal in an exhibit pen is a real individual on sale.
         ("grand_ranch", "exhibits") => (
-            "Visite os currais: cada animal à venda tem uma placa junto à cerca. Compre com Tainá.",
-            "Visit the pens: every animal on sale has a plaque by the fence. Buy from Tainá.",
+            "Conheça as montarias pelas placas nas cercas. Consulte as ofertas com Tainá.",
+            "Meet the displayed mounts at the fence plaques. Ask Tainá for current offers.",
         ),
         ("grand_ranch", "breeding") => (
             "O berçário está reservado para a futura criação de montarias.",

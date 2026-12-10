@@ -7,6 +7,7 @@ import unittest
 from pathlib import Path
 
 from generators.creature_lab import family, hide, species
+from validators.glb import Glb
 
 REPO = Path(__file__).resolve().parents[3]
 GENERATORS = REPO / "tools" / "assets" / "generators"
@@ -49,7 +50,45 @@ def _skeleton(spec):
     return module.Skeleton(spec)
 
 
+def _sail_hits(glb):
+    """Count lateral intersections above the skull, on a fixed y/z sample grid."""
+    import numpy as np
+
+    y, z = np.meshgrid(np.arange(1.083, 1.52, 0.007), np.arange(0.231, 0.922, 0.007))
+    rows = np.column_stack((y.ravel(), z.ravel()))
+    hits = np.zeros(len(rows), dtype=np.uint8)
+    mesh, = glb.doc["meshes"]
+    primitive, = mesh["primitives"]
+    vertices = np.asarray(glb.accessor(primitive["attributes"]["POSITION"]))
+    indices = np.asarray(glb.accessor(primitive["indices"])).reshape(-1, 3)
+    for tri in vertices[indices][:, :, 1:]:
+        lower, upper = tri.min(axis=0), tri.max(axis=0)
+        if upper[0] < 1.08 or lower[0] > 1.52:
+            continue
+        near = np.flatnonzero(np.all((rows > lower) & (rows < upper), axis=1))
+        a, b = tri[1] - tri[0], tri[2] - tri[0]
+        det = a[0] * b[1] - a[1] * b[0]
+        if abs(det) < 1e-10:
+            continue
+        delta = rows[near] - tri[0]
+        u = (delta[:, 0] * b[1] - delta[:, 1] * b[0]) / det
+        v = (a[0] * delta[:, 1] - a[1] * delta[:, 0]) / det
+        hits[near[(u > 0) & (v > 0) & (u + v < 1.0)]] += 1
+    return hits
+
+
 class CreatureLabSpecies(unittest.TestCase):
+    def test_tupandactylus_sail_remains_a_single_sheet_in_each_lod(self):
+        # ART-003-I01 / ART-010-I01: a lateral ray above the weld must meet one
+        # entry and one exit. An interior crease can be manifold and still fold.
+        # Below 0.05% of rays may still double back at a bevel in a distant LOD.
+        for lod in range(3):
+            path = REPO / "assets" / "creatures" / "tupandactylus" / f"lod{lod}.glb"
+            with self.subTest(lod=lod):
+                hits = _sail_hits(Glb(path.read_bytes()))
+                self.assertGreater((hits == 2).sum(), len(hits) * 0.60)
+                self.assertLess(int((hits > 2).sum()), len(hits) * 0.0005)
+
     def test_thirty_species_in_six_lots_of_five(self):
         self.assertEqual(len(family.ALL_KEYS), 30)
         self.assertEqual([len(lot) for lot in family.LOTS.values()], [5] * 6)

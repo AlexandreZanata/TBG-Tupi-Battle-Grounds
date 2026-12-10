@@ -1,0 +1,49 @@
+{
+  "asset_id": "tyrannosaurus_russet",
+  "author": "TBG Asset Factory (procedural, original project work)",
+  "authored_sources_sha256": {
+    "assets/creatures/tyrannosaurus_mount/lod0.glb": "cf6e855b31b4a911271c0454b44a4ca04ba04fcbc4c6b4ac25e78ea6ed34d84f",
+    "assets/creatures/tyrannosaurus_mount/lod1.glb": "5accc7e825f83ec1b73d1e0c0a29298020f581d1f40623515ae29805fc46ac0f",
+    "assets/creatures/tyrannosaurus_mount/lod2.glb": "a530835acf5f2511c9e07392d214cee5f452285b8f0fc2b4a5bb887ea6d2abb2",
+    "assets/creatures/tyrannosaurus_mount/provenance.json": "71e29f6e597cea3e4728dc5e407b35055f95ab957af8e31dec5ab049062038d9"
+  },
+  "blender_version": "4.5.17 LTS",
+  "export_settings": {
+    "export_all_influences": false,
+    "export_anim_single_armature": true,
+    "export_animation_mode": "ACTIONS",
+    "export_animations": true,
+    "export_apply": true,
+    "export_cameras": false,
+    "export_def_bones": true,
+    "export_draco_mesh_compression_enable": false,
+    "export_extras": false,
+    "export_force_sampling": true,
+    "export_format": "GLB",
+    "export_frame_range": false,
+    "export_frame_step": 1,
+    "export_image_format": "AUTO",
+    "export_lights": false,
+    "export_materials": "EXPORT",
+    "export_morph": false,
+    "export_normals": true,
+    "export_optimize_animation_keep_anim_armature": false,
+    "export_optimize_animation_size": true,
+    "export_skins": true,
+    "export_tangents": true,
+    "export_texcoords": true,
+    "export_yup": true,
+    "use_selection": true
+  },
+  "generator_sources_sha256": "7cd8608f2f94df9288ddb81ab4f83ab8f514a73ca0b2331ffa752086f15aa3d5",
+  "generator_version": "0.1.0",
+  "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+  "recipe": {
+    "path": "asset_source/creatures/tyrannosaurus_russet.json",
+    "sha256": "09680dd9d4dba08a13538b9f5c7156a4e49ddf36be210909ba1d699de075edb6"
+  },
+  "schema_version": 1,
+  "seed": 4202,
+  "template": "tyrannosaurus_coat_v1",
+  "third_party_inputs": []
+}

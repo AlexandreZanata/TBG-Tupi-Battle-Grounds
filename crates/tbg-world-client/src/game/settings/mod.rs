@@ -55,6 +55,8 @@ pub struct SettingsState {
     pub ambient_volume: f32,
     pub sfx_volume: f32,
     pub voice_volume: f32,
+    pub dialogue_volume: f32,
+    pub dialogue_captions: bool,
     pub muted: bool,
     pub periodic_barks: bool,
     /// ADR-0067: journal and trail keys, the Ancestral Trail and the HUD tracker.
@@ -84,6 +86,8 @@ impl Default for SettingsState {
             ambient_volume: 0.65,
             sfx_volume: 0.90,
             voice_volume: 0.95,
+            dialogue_volume: 0.95,
+            dialogue_captions: true,
             muted: false,
             periodic_barks: true,
             chronicles: Default::default(),
@@ -149,6 +153,7 @@ impl SettingsState {
         self.ambient_volume = sanitize(self.ambient_volume, 0.65);
         self.sfx_volume = sanitize(self.sfx_volume, 0.90);
         self.voice_volume = sanitize(self.voice_volume, 0.95);
+        self.dialogue_volume = sanitize(self.dialogue_volume, 0.95);
     }
 }
 

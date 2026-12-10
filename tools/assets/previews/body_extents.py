@@ -45,6 +45,8 @@ TARGETS = (
     ("megatherium_alpha", "creatures/megatherium_alpha/lod0.glb", 1.0),
     ("tyrannosaurus_rex", "creatures/tyrannosaurus_rex/lod0.glb", 1.0),
     ("ancestral_brontosaurus", "creatures/ancestral_brontosaurus/lod0.glb", 1.0),
+    ("tyrannosaurus_mount", "creatures/tyrannosaurus_mount/lod0.glb", 1.0),
+    ("brontosaurus_mount", "creatures/brontosaurus_mount/lod0.glb", 1.0),
     ("buitreraptor", "creatures/buitreraptor/lod0.glb", 1.0),
     ("austroraptor", "creatures/austroraptor/lod0.glb", 1.0),
     ("aucasaurus", "creatures/aucasaurus/lod0.glb", 1.0),

@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "id": "brontosaurus_clay",
+  "template": "brontosaurus_coat_v1",
+  "seed": 4102,
+  "appearance": {
+    "shadow_r": 0.109,
+    "shadow_g": 0.056,
+    "shadow_b": 0.037,
+    "midtone_r": 0.435,
+    "midtone_g": 0.274,
+    "midtone_b": 0.159,
+    "light_r": 0.7,
+    "light_g": 0.57,
+    "light_b": 0.413
+  },
+  "placeholder": false,
+  "definitions": [
+    {
+      "kind": "mount",
+      "id": "brontosaurus-clay"
+    }
+  ]
+}

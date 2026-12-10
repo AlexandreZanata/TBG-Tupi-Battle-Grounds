@@ -3,6 +3,7 @@
 import numpy as np
 
 from generators.paleo.flesh import UP, X, _unit, blob, cone
+from generators.sculpt.sdf import Prim
 
 from .core import BACK, tup
 
@@ -46,35 +47,36 @@ class Display:
                               up=tup(inward), cover=self.cover, k=thin * 0.8, tags={"membrane": True}))
 
     def sail_crest(self):
-        """Tapejarid sail: a steep front spar, a rear occipital prong and soft-tissue blades between."""
+        """One continuous membrane between the front spar and occipital prong."""
         config = self.spec["crest"]
-        sk, h = self.sk, self.spec["head"]
+        head = self.spec["head"]
         along, up = self.head_frame()
-        length, depth = h["length"], h["depth"]
         height = config["height"]
-        # Thick enough that LOD decimation cannot tear the sheet.
-        thin = max(self.length * 0.0085, height * config.get("thick", 0.02))
-        # Fan of untapered blades in the sagittal plane; packed closely, their union is one smooth sail.
-        # `outline` gives (lean from straight back, reach) from the front spar round to the rear prong.
-        outline = config.get("outline", ((80.0, 0.92), (40.0, 1.0), (4.0, 0.95)))
-        angles = np.linspace(outline[0][0], outline[-1][0], config.get("blades", 13))
-        reaches = np.interp(angles, [a for a, _ in outline][::-1], [r for _, r in outline][::-1])
-        front, rear = config.get("front", 0.60), config.get("rear", 0.02)
-        root = height * config.get("blade", 0.085)
-        for order, (angle, reach) in enumerate(zip(angles, reaches)):
-            share = front + (rear - front) * order / (len(angles) - 1)
-            base = sk.skull_base + along * length * share + up * depth * 0.26
+        half_thickness = height * config["thick"]
+        bevel = half_thickness * 0.66
+        front = self.sk.skull_base + along * head["length"] * config["front"]
+        rear = self.sk.skull_base + along * head["length"] * config["rear"]
+        root_lift = up * head["depth"] * 0.26
+        front += root_lift
+        rear += root_lift
+        # Sink the weld into the skull so a shallow contact cannot leave an edge seam.
+        inset = UP * config["root_inset"]
+        points = [front - inset]
+        outline = config["outline"]
+        for angle, reach in outline:
+            t = (outline[0][0] - angle) / (outline[0][0] - outline[-1][0])
+            anchor = front + (rear - front) * t
             lean = np.radians(angle)
-            direction = _unit(-along * np.cos(lean) + up * np.sin(lean))
-            top = base + direction * (height * reach - root)
-            self.add(cone(base, top, root, root * 0.96, ("head",), aspect=(thin / root, 1.0), up=(1.0, 0.0, 0.0),
-                          cover="scute", k=thin * 0.6, tags={"display": True}))
-            if order in (0, len(angles) - 1):
-                # The bony front spine and the rear occipital prong that carry the sail.
-                edge = np.cross(direction, X) * (1.0 if order == 0 else -1.0)
-                edge = edge if np.dot(edge, -along if order else along) > 0 else -edge
-                self.add(cone(base + edge * root * 0.8, top + edge * root * 0.8, thin * 1.5, thin * 1.0, ("head",),
-                              cover="scute", k=thin * 0.6, tags={"display": True}))
+            points.append(anchor + (-along * np.cos(lean) + up * np.sin(lean)) * (height * reach - bevel))
+        points.append(rear - inset)
+        # The profile runs counterclockwise in Blender's sagittal plane.
+        area = sum(p[1] * q[2] - q[1] * p[2] for p, q in zip(points, points[1:] + points[:1]))
+        if area < 0:
+            points.reverse()
+        self.add(Prim("sheet", tup(self.sk.skull_base), r1=half_thickness - bevel,
+                      outline=tuple(tup(point[1:]) for point in points), bevel=bevel,
+                      bones=("head",), k=config["root_blend"],
+                      tags={"display": True, "cover": "scute"}))
 
     def beak_keel(self):
         """Dentary keel under the lower jaw and a deeper down-turned beak tip (tapejarids)."""

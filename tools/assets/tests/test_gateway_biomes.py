@@ -1,5 +1,6 @@
 """Regional ancestral gateways keep the original gateway's anchors, road, veil, jewels and plaque."""
 
+import json
 import unittest
 
 from factory import build, recipes, registry
@@ -25,6 +26,32 @@ def _points(data):
         for primitive in glb.doc["meshes"][node["mesh"]]["primitives"]:
             for point in glb.accessor(primitive["attributes"]["POSITION"]):
                 yield glb_validator._apply(world[index], point)
+
+
+def _triangles(data):
+    glb = glb_validator.Glb(data)
+    for index, matrix in glb.world_matrices().items():
+        node = glb.nodes[index]
+        if "mesh" not in node:
+            continue
+        for primitive in glb.doc["meshes"][node["mesh"]]["primitives"]:
+            positions = [glb_validator._apply(matrix, p)
+                         for p in glb.accessor(primitive["attributes"]["POSITION"])]
+            indices = glb.accessor(primitive["indices"])
+            for offset in range(0, len(indices), 3):
+                yield [positions[i] for i in indices[offset:offset + 3]]
+
+
+def _x_span_above_grade(triangle, grade):
+    """Include intersections with grade so a crossing face cannot hide behind its vertices."""
+    xs = []
+    for start, end in zip(triangle, triangle[1:] + triangle[:1]):
+        if start[1] > grade:
+            xs.append(start[0])
+        if (start[1] > grade) != (end[1] > grade):
+            t = (grade - start[1]) / (end[1] - start[1])
+            xs.append(start[0] + (end[0] - start[0]) * t)
+    return (min(xs), max(xs)) if xs else None
 
 
 def _published(asset_id, lod):
@@ -65,6 +92,20 @@ class RegionalGateways(unittest.TestCase):
                         # Only flush paving may lie between the pylons; nothing stands, spans or hangs there,
                         # so the >= 8.1 m road is open to the sky and the veil is framed only by the pylons.
                         self.assertFalse(abs(x) < CLEAR_HALF_M and y > 0.0, (x, y))
+
+    def test_g4_every_published_gateway_road_prism_is_open_to_the_sky(self):
+        looks = json.loads((ASSETS / "presentation/gateways.json").read_text())["looks"]
+        assets = registry.load()["assets"]
+        for look in looks.values():
+            asset = look["asset"]
+            half = look["opening"]["half_width_m"]
+            for lod, info in assets[asset]["lods"].items():
+                with self.subTest(asset=asset, lod=lod):
+                    for triangle in _triangles((ASSETS / info["path"]).read_bytes()):
+                        # The city's half-buried tesserae are flush with the road within 5 cm.
+                        span = _x_span_above_grade(triangle, 0.05)
+                        if span is not None:
+                            self.assertTrue(span[1] <= -half or span[0] >= half, span)
 
     def test_lettering_and_jewels_are_never_occluded(self):
         for asset_id in GATEWAYS:

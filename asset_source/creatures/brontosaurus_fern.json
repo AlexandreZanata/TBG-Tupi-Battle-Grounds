@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "id": "brontosaurus_fern",
+  "template": "brontosaurus_coat_v1",
+  "seed": 4102,
+  "appearance": {
+    "shadow_r": 0.072,
+    "shadow_g": 0.117,
+    "shadow_b": 0.067,
+    "midtone_r": 0.292,
+    "midtone_g": 0.395,
+    "midtone_b": 0.224,
+    "light_r": 0.61,
+    "light_g": 0.57,
+    "light_b": 0.38
+  },
+  "placeholder": false,
+  "definitions": [
+    {
+      "kind": "mount",
+      "id": "brontosaurus-fern"
+    }
+  ]
+}

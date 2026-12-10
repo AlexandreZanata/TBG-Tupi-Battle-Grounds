@@ -8,6 +8,7 @@ pub(in crate::game) mod catalog;
 mod clock;
 mod demo;
 pub(in crate::game) mod dialogue;
+pub(in crate::game) mod dialogue_lines;
 pub(in crate::game) mod hud;
 mod ingest;
 pub(in crate::game) mod journal;

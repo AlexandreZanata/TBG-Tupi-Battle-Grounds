@@ -13,8 +13,9 @@ use crate::{
     game::{
         chronicles::{
             catalog::{self, catalog, text},
+            dialogue_lines,
             npcs::NpcEntry,
-            state::QuestState,
+            state::{Chronicles, QuestState, query},
         },
         city,
         counter_kit::{self, BAD, CARD, GOLD, GOOD, MUTED, PAPER, Ui},
@@ -86,7 +87,13 @@ fn header(ui: &mut Ui, panel: Entity, speaker: &Speaker) {
     ui.close(header);
 }
 
-fn quote(ui: &mut Ui, body: Entity, entry: Option<&Entry>, speaker: &Speaker) {
+fn quote(
+    ui: &mut Ui,
+    body: Entity,
+    entry: Option<&Entry>,
+    speaker: &Speaker,
+    special: Option<&str>,
+) {
     let l = ui.l;
     let card = ui.node(
         body,
@@ -99,16 +106,11 @@ fn quote(ui: &mut Ui, body: Entity, entry: Option<&Entry>, speaker: &Speaker) {
         CARD,
     );
     ui.cmd.entity(card).insert(BorderColor::all(GOLD));
-    let line = entry.map_or_else(
-        || {
-            format!(
-                "{} {}",
-                tr(l, "Saudações, explorador. Sou", "Greetings, explorer. I am"),
-                speaker.npc.name
-            )
-        },
-        |e| catalog::tr(l, e.text()).to_owned(),
-    );
+    let line = special
+        .and_then(|cue| dialogue_lines::action(cue, l))
+        .or_else(|| entry.map(|e| catalog::tr(l, e.text())))
+        .or_else(|| dialogue_lines::bark(&speaker.npc.id, 0, l))
+        .unwrap_or_else(|| tr(l, "Saudações, explorador.", "Greetings, explorer."));
     ui.label(card, format!("“{line}”"), 17., PAPER);
 }
 
@@ -161,7 +163,7 @@ fn rewards_line(l: crate::game::i18n::Locale, entry: &Entry) -> Option<String> {
     (!parts.is_empty()).then(|| parts.join("  ·  "))
 }
 
-fn details(ui: &mut Ui, body: Entity, entry: &Entry) {
+fn details(ui: &mut Ui, body: Entity, entry: &Entry, journal: &Chronicles) {
     let l = ui.l;
     ui.label(
         body,
@@ -189,6 +191,24 @@ fn details(ui: &mut Ui, body: Entity, entry: &Entry) {
             13.,
             tint,
         );
+    }
+    if entry.state == QuestState::Active {
+        let row = journal.row(&entry.quest.id);
+        let step = query::shown_step(entry.quest, row);
+        for (_, objective, count) in
+            query::counts(entry.quest, row).filter(|(at, _, _)| *at == step)
+        {
+            ui.label(
+                body,
+                format!(
+                    "{}  ·  {count}/{}",
+                    catalog::tr(l, &objective.text),
+                    objective.count
+                ),
+                13.,
+                PAPER,
+            );
+        }
     }
     if let Some(rewards) = rewards_line(l, entry) {
         ui.label(
@@ -246,6 +266,18 @@ fn actions(ui: &mut Ui, panel: Entity, entry: Option<&Entry>, refused: Option<&s
     }
     ui.button(
         row,
+        tr(l, "Avançar [PgDn]", "Next [PgDn]"),
+        Some(DialogueButton::Next),
+        false,
+    );
+    ui.button(
+        row,
+        tr(l, "Pular áudio", "Skip audio"),
+        Some(DialogueButton::Skip),
+        false,
+    );
+    ui.button(
+        row,
         tr(l, "Até logo", "Farewell"),
         Some(city::CounterButton::Close),
         false,
@@ -259,16 +291,17 @@ pub(super) fn paint(
     speaker: &Speaker,
     entries: &[Entry],
     selected: usize,
-    (margin, refused): (f32, Option<&str>),
+    (margin, refused, special): (f32, Option<&str>, Option<&str>),
+    journal: &Chronicles,
 ) {
     let panel = counter_kit::dialog(ui.cmd, root, 720., margin);
     header(ui, panel, speaker);
     let body = counter_kit::dialog_body(ui.cmd, root, panel);
     let entry = entries.get(selected);
-    quote(ui, body, entry, speaker);
+    quote(ui, body, entry, speaker, special);
     chooser(ui, body, entries, selected);
     if let Some(entry) = entry {
-        details(ui, body, entry);
+        details(ui, body, entry, journal);
     }
     actions(ui, panel, entry, refused);
 }

@@ -7,7 +7,7 @@ use crate::{
         GameCatalog, GameFrame,
         avatar::{AvatarState, AvatarTarget, CameraOverride, follow_transform_with},
         city::ServiceContext,
-        mount_profile::MountProfile,
+        mount_profile::{MountFamily, MountProfile},
         riders::Equipped,
         scene::Pooled,
         settings::SettingsState,
@@ -21,6 +21,7 @@ pub(super) struct Follow {
     root: Option<Vec3>,
     counter_offset: Vec3,
     counter_zoom: f32,
+    mount_camera_lift: f32,
     first: bool,
     override_pose: Option<Transform>,
     size: UVec2,
@@ -159,7 +160,16 @@ pub(super) fn place(
     let gain = if snap { 1.0 } else { 1.0 - (-dt * 3.6).exp() };
     follow.counter_offset = follow.counter_offset.lerp(offset, gain);
     follow.counter_zoom += (zoom - follow.counter_zoom) * gain;
-    let focus = root + follow.counter_offset;
+    let mount_profile = actor
+        .ridden
+        .then(|| MountProfile::for_asset_id(model.id.as_str()));
+    let desired_lift = match mount_profile.map(|profile| profile.family) {
+        Some(MountFamily::Tyrannosaurus) => 0.65,
+        Some(MountFamily::Brontosaurus) => 1.25,
+        _ => 0.0,
+    };
+    follow.mount_camera_lift += (desired_lift - follow.mount_camera_lift) * gain;
+    let focus = root + follow.counter_offset + Vec3::Y * follow.mount_camera_lift;
     let view = look.orbit;
     // Behind the explorer, looking ahead: the camera frames the ground in front of the mount, so
     // the explorer sits low in the view and what lies ahead is the focus.
@@ -193,11 +203,7 @@ pub(super) fn place(
             .map(|g| g.translation())
     });
     let forward = Quat::from_rotation_y(state.yaw) * Vec3::Z;
-    let nominal = if actor.ridden {
-        MountProfile::for_asset_id(model.id.as_str()).base_seat_m * state.scale + 0.77
-    } else {
-        1.57
-    };
+    let nominal = mount_profile.map_or(1.57, |profile| profile.base_seat_m * state.scale + 0.77);
     let origin = root + Vec3::Y * nominal;
     let climbing = matches!(actor.action, ACTION_MOUNTING | ACTION_DISMOUNTING);
     let mut eye = head

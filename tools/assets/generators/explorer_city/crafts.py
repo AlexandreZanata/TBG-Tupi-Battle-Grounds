@@ -1,6 +1,6 @@
 """Distinct shelter and working equipment for weapon, metal and saddle artisans."""
 
-from math import cos
+from math import cos, sin, tau
 
 
 def bow(b, x, y, z, s=1):
@@ -9,6 +9,19 @@ def bow(b, x, y, z, s=1):
     ]
     b.path(points, [0.022, 0.041, 0.052, 0.041, 0.022], "bone")
     b.beam(points[0], points[-1], 0.013, "rope")
+
+
+def _pressure_gauge(b, x, y, z):
+    """Enamel dial on an oxidized brass housing, readable without a scene light."""
+    for radius, front, mat in ((0.27, y, "bronze"), (0.20, y - 0.055, "linen")):
+        b.post((x, front + 0.06, z), (x, front, z), radius, radius,
+               mat, sides=12 if b.middle else 8, segments=1)
+    b.beam((x, y - 0.064, z), (x + 0.081, y - 0.064, z + 0.105), 0.019, "madder")
+    if b.middle:
+        for i in range(7):
+            angle = tau * (i - 1) / 9
+            tick = (x + 0.16 * cos(angle), y - 0.062, z + 0.16 * sin(angle))
+            b.box(tick, (0.022, 0.018, 0.027), "pitch")
 
 
 def workshop(b):
@@ -25,6 +38,15 @@ def workshop(b):
     )
     for x in (-2.75, 0, 2.75):
         b.beam((x, -1.7, 2.88), (x, 1.91, 3.48), 0.066, "bronze")
+    # Board-and-batten false front above the open gunmaker's bench.
+    b.prism([(-2.88, 2.83), (2.88, 2.83), (2.88, 3.35), (1.90, 3.35),
+             (1.43, 3.76), (-1.43, 3.76), (-1.90, 3.35), (-2.88, 3.35)],
+            -1.65, -1.49, "timber")
+    b.box((0, -1.65, 3.53), (2.72, 0.065, 0.26), "madder")
+    if b.middle:
+        for x in (-2.46, -1.84, -1.23, -0.62, 0.62, 1.23, 1.84, 2.46):
+            b.box((x, -1.67, 3.08), (0.042, 0.055, 0.38), "bronze")
+        bow(b, 0, -1.71, 3.50, 0.49)
     b.board(-0.49, 1.07, 1.76, 3.78, 1.62, "leather")
     for i in range(2 if b.middle else 1):
         bow(b, -0.68, 0.94, 1.37 + i * 0.54, 1.26 - i * 0.17)
@@ -90,6 +112,13 @@ def forge(b):
     for i in range(4 if b.middle else 2):
         xx = x - 0.36 + i * (0.23 if b.middle else 0.54)
         b.crystal(xx, -0.933, 0.35, 0.105, 0.27 + (i % 2) * 0.19, "amber")
+    # Copper return loop and sand-cast valve on the forge's cold side.
+    b.path([(x + 0.40, -0.05, 2.52), (-0.58, -0.13, 2.52),
+            (-0.53, -0.52, 2.39), (-0.53, -0.61, 1.79),
+            (-0.57, -0.41, 1.53), (x + 0.70, -0.20, 1.53)],
+           [0.08, 0.08, 0.07, 0.07, 0.065, 0.065], "patina")
+    b.box((-0.53, -0.62, 2.12), (0.24, 0.24, 0.31), "bronze")
+    _pressure_gauge(b, -0.53, -0.78, 2.16)
     b.footing(0.36, 1.39, 2.64)
     b.footing(2.91, 0.90, 2.53)
     b.canopy(1.65, 0.80, 3.40, 2.90, 2.58, 0.44, ["iron", "patina", "iron"])
@@ -199,3 +228,10 @@ def artisan(b):
         b.board(-1.66, 1.27, 1.57, 1.93, 1.26, "leather")
         for i in range(3):
             b.rope_wrap((-0.95 + i * 0.26, 1.11, 1.72), (0, 1, 0), 0.125, 0.06, 1, 0.028)
+    # A rope-and-brass hoist keeps the heavy saddle above the public counter.
+    b.beam((-1.9, 0.85, 3.03), (-0.83, 0.34, 3.02), 0.078, "timber")
+    b.post((-0.83, 0.41, 2.87), (-0.83, 0.23, 2.87), 0.14, 0.14,
+           "bronze", sides=10, segments=1)
+    b.beam((-0.83, 0.22, 2.88), (-0.83, 0.22, 2.18), 0.021, "rope")
+    b.path([(-0.83, 0.22, 2.23), (-0.83, 0.22, 2.11),
+            (-0.72, 0.22, 2.08), (-0.68, 0.23, 2.16)], 0.024, "iron")

@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "id": "tyrannosaurus_obsidian",
+  "template": "tyrannosaurus_coat_v1",
+  "seed": 4202,
+  "appearance": {
+    "shadow_r": 0.022,
+    "shadow_g": 0.033,
+    "shadow_b": 0.048,
+    "midtone_r": 0.15,
+    "midtone_g": 0.185,
+    "midtone_b": 0.199,
+    "light_r": 0.43,
+    "light_g": 0.442,
+    "light_b": 0.422
+  },
+  "placeholder": false,
+  "definitions": [
+    {
+      "kind": "mount",
+      "id": "tyrannosaurus-obsidian"
+    }
+  ]
+}

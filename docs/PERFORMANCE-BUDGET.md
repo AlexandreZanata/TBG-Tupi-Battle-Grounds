@@ -99,3 +99,11 @@ processing upper bound, and 1,010 B/s p95 downstream per client. Those
 observations apply to the declared local workload. P13 reused that measurement
 for the same runtime and fixture inputs. The [foundation report](evidence/ORIGINS-FOUNDATION-REPORT.md)
 records transport correctness and the remaining concentration gates.
+
+## Native NPC dialogue
+
+[ADR-0074](decisions/ADR-0074-npc-spoken-dialogue.md) proposes up to 64 MiB
+of compressed NPC dialogue, one playing NPC line, a 12-clip decoded
+working set and at most six region-change prewarm requests. The native
+decoder limits compressed file size and decoded duration. The review
+generator reports recorded size independently of the approved package.

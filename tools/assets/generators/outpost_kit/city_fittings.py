@@ -1,7 +1,6 @@
 """City-era fittings for the three established buildings, using their original trimsheet."""
 
 
-
 def _leaflet(b, x, y, z, width, height):
     b.prism(
         [
@@ -31,6 +30,12 @@ def lodge(b):
         b.post((a[0], -2.49, a[1]), (c[0], -2.49, c[1]), 0.017, 0.017, "leather", sides=5, segments=1)
     for x in (1.91, 2.12, 2.34):
         b.post((x, -1.78, 1.27), (x + 0.23, -2.07, 1.27), 0.058, 0.062, "rope", sides=8, segments=1)
+    # Route signal with stone insulators below the porch eave.
+    b.post((-2.44, -2.39, 2.56), (-1.63, -2.39, 2.56), 0.04, 0.04, "iron", sides=6)
+    for x in (-2.35, -1.80):
+        b.post((x, -2.39, 2.57), (x, -2.39, 2.77), 0.055, 0.046, "stone", sides=8)
+        b.post((x, -2.39, 2.64), (x, -2.39, 2.69), 0.079, 0.079, "stone", sides=8)
+    b.post((-2.35, -2.39, 2.70), (-1.80, -2.39, 2.70), 0.012, 0.012, "iron", sides=5)
 
 
 def stable(b):
@@ -49,6 +54,12 @@ def stable(b):
         for dx in (-0.075, 0.075):
             b.post((x, -1.05, 0.6), (x + dx, -1.05, 0.48), 0.023, 0.020, "iron", sides=5, segments=1)
         b.box((x, -1.05, 0.46), (0.19, 0.07, 0.045), "iron")
+    # Fill pipe follows the existing outer bay divider and stops over the water trough.
+    for x,z1,z2 in ((-2.71, 0.72, 1.45), (-1.87, 0.69, 1.45)):
+        b.post((x, 1.79, z1), (x, 1.79, z2), 0.044, 0.044, "iron", sides=8)
+    b.post((-2.71, 1.79, 1.45), (-1.87, 1.79, 1.45), 0.044, 0.044, "iron", sides=8)
+    b.post((-2.29, 1.79, 1.45), (-2.29, 1.79, 1.67), 0.043, 0.043, "iron", sides=8)
+    b.post((-2.44, 1.79, 1.66), (-2.14, 1.79, 1.66), 0.033, 0.037, "timber", sides=8)
 
 
 def vault(b):
@@ -64,3 +75,8 @@ def vault(b):
     for z in (1.68, 2.54):
         b.box((0, -0.98, z), (3.23, 0.075, 0.075), "iron")
     b.barrel((1.94, -0.58, 0.86), 0.31, 0.70)
+    # Counterweight and lever of the ledger seal press.
+    b.box((1.13, -0.38, 1.31), (0.44, 0.31, 0.10), "iron")
+    b.post((1.13, -0.30, 1.36), (1.13, -0.30, 1.88), 0.057, 0.056, "iron", sides=8)
+    b.post((1.13, -0.30, 1.85), (1.13, -0.62, 2.03), 0.035, 0.035, "iron", sides=8)
+    b.post((1.13, -0.57, 2.00), (1.13, -0.71, 2.07), 0.054, 0.048, "timber", sides=8)

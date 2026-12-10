@@ -955,6 +955,10 @@
       "npc": {
         "id": "resident-basalt-quarry",
         "name": "Bruna",
+        "gender": "female",
+        "age_band": "adult",
+        "temperament": "direct",
+        "voice_profile_id": "resident-basalt-quarry",
         "role": {
           "pt_br": "Mestra canteira",
           "en_us": "Master quarrier"

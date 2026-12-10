@@ -226,7 +226,8 @@ def build(recipe, out_dir=None):
     final_bones["root"] = (Vector((0.0, 0.0, 0.0)), Vector((0.0, 0.10, 0.0)))
     depth = spec["head"]["depth"]
     skin0 = _skin(lod0, prims, rest_bones, inverse, body.mouth, depth, body.length)
-    uv.unwrap(lod0, skin0, set(), final_bones, spec["plan"])
+    sail_landmarks = landmarks if "sail_crest" in spec["features"] else None
+    uv.unwrap(lod0, skin0, set(), final_bones, spec["plan"], sail_landmarks)
     _seal(lod0)
     skin0 = _skin(lod0, prims, rest_bones, inverse, body.mouth, depth, body.length)
     size = anatomy["length_m"]
@@ -239,10 +240,11 @@ def build(recipe, out_dir=None):
         bpy.data.objects.remove(obj)
 
     lods = [(0, lod0, skin0)]
+    targets = (LOD_TRIANGLES[0], LOD_TRIANGLES[1], spec.get("lod2_triangles", LOD_TRIANGLES[2]))
     for lod in (1, 2):
         copy = bpy.data.objects.new(f"{spec['label']}_LOD{lod}", lod0.data.copy())
         bpy.context.collection.objects.link(copy)
-        surface.decimate(copy, LOD_TRIANGLES[lod])
+        surface.decimate(copy, targets[lod])
         _seal(copy)
         copy.data.materials.clear()
         copy.data.materials.append(_material(spec["label"], lod, _smaller_maps(maps, MAP_SIZES[lod], lod)))

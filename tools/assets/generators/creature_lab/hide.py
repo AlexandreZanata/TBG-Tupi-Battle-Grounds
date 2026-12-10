@@ -8,8 +8,6 @@ is object space in meters; this module imports Blender code lazily so the lab
 specs stay importable by the pure-Python driver and tests.
 """
 
-import numpy as np
-
 # `lab_paint` RGBA and `lab_paint2` RGBA, one mask per mass tag.
 PAINT = ("flow", "ivory", "display", "bare")
 PAINT2 = ("membrane", "horn_sheath", "ear", "carapace")
@@ -18,6 +16,8 @@ PATTERNS = ("plain", "soft_dapple", "broken_bands", "brindle", "saddle", "speckl
 
 def paint(mesh, prims, sharpness):
     """Write the lab masks; `flow` is how vertical the nearest masses run (limb fur hangs down)."""
+    import numpy as np
+
     from generators.sculpt import sdf
 
     count = len(mesh.vertices)
@@ -55,7 +55,7 @@ class Hide:
 
     def __init__(self, coat=None, armor=None, strand_mm=7.0, fur_contrast=1.0, crest=None, membrane=None,
                  ivory=(0.93, 0.89, 0.76), sheath=(0.24, 0.20, 0.15), rosette_mm=46.0, shell_tint=None,
-                 rump_only=False):
+                 rump_only=False, recessed_teeth=False):
         self.coat = coat
         self.armor = armor
         self.strand_mm = strand_mm
@@ -67,6 +67,7 @@ class Hide:
         self.rosette_mm = rosette_mm
         self.shell_tint = shell_tint
         self.rump_only = rump_only
+        self.recessed_teeth = recessed_teeth
 
     # -- dispatch -------------------------------------------------------------------
     def layer(self, name, n, ctx, value):
@@ -239,7 +240,14 @@ class Hide:
         return n.math("ADD", n.math("MULTIPLY", n.ramp(edge, 0.0, 0.14), 1.8), n.math("MULTIPLY", boss, 1.4))
 
     def _height(self, n, ctx, value):
-        """Rosette armor also covers scute-tagged armor (head shield, tail rings, club)."""
+        """Bake the sail's fine grain or the rosette profile of scute-tagged armor."""
+        if self.crest:
+            from generators.paleo.shading import _noise
+
+            display = n.ramp(self._masks(n, ctx)["display"], 0.28, 0.70)
+            stretched = self._stretched(n, ctx["coords"], 120.0, 6.0, True, ctx["shift"])
+            grain = _noise(n, stretched, 1.0, 2).outputs["Fac"]
+            return n.mix(display, value, n.math("MULTIPLY", grain, 0.24))
         if self.armor != "rosette":
             return value
         masks = self._masks(n, ctx)
@@ -297,14 +305,34 @@ class Hide:
         ear = n.math("MULTIPLY", n.ramp(masks["ear"], 0.45, 0.80), 0.30)
         return n.mix(ear, color, _color(appearance, "pattern"))
 
+    def _mouth(self, n, ctx, value):
+        """Blend separate tooth accents into the inward turn of the mouth seam."""
+        if not self.recessed_teeth:
+            return value
+        gums, teeth = value
+        _, y, _ = ctx["xyz"]
+        nx, _, _ = ctx["normal"]
+        inward = n.ramp(n.math("ABSOLUTE", nx), 0.85, 0.55)
+        depth = ctx["landmarks"]["head_depth"]
+        corner, snout = ctx["landmarks"]["mouth_corner_y"], ctx["landmarks"]["snout"][1]
+        along = n.ramp(y, snout + depth * 0.1, corner)
+        segments = n.ramp(n.math("SINE", n.math("MULTIPLY", along, 60.0)), -0.30, 0.46)
+        teeth = n.math("MULTIPLY", teeth, n.math("MULTIPLY", inward, segments))
+        return n.math("MULTIPLY", gums, 0.56), teeth
+
     def _roughness(self, n, ctx, value):
         masks = self._masks(n, ctx)
         rough = value
+        if self.crest:
+            display = n.ramp(masks["display"], 0.28, 0.70)
+            rough = n.math("MULTIPLY_ADD", display, -0.13, rough, clamp=True)
         if self.coat == "fur":
             keratin, claw = ctx["cover"][1], ctx["detail"][2]
             hairy = n.math("MULTIPLY", n.math("SUBTRACT", 1.0, ctx["eyes"]["eye"]),
                            n.math("SUBTRACT", 1.0, n.math("MAXIMUM", keratin, claw)))
             hairy = n.math("MULTIPLY", hairy, n.math("SUBTRACT", 1.0, n.ramp(masks["ivory"], 0.45, 0.72)))
+            if self.crest:
+                hairy = n.math("MULTIPLY", hairy, n.math("SUBTRACT", 1.0, display))
             rough = n.math("MULTIPLY_ADD", hairy, 0.21, rough, clamp=True)
         rough = n.math("MULTIPLY_ADD", n.ramp(masks["ivory"], 0.45, 0.72), -0.26, rough, clamp=True)
         rough = n.math("MULTIPLY_ADD", n.ramp(masks["bare"], 0.30, 0.65), -0.22, rough, clamp=True)

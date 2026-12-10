@@ -19,7 +19,11 @@
     "pattern_b": 0.063,
     "accent_r": 0.41,
     "accent_g": 0.32,
-    "accent_b": 0.16
+    "accent_b": 0.16,
+    "pattern_strength": 0.62,
+    "accent_strength": 0.5,
+    "age_wear": 0.66,
+    "scar_strength": 0.31
   },
   "placeholder": false,
   "definitions": [

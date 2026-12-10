@@ -4,6 +4,8 @@ Seams follow the anatomy as for the SR theropods (`theropod_sr.uv`), extended
 to quadruped forelimbs (`upperarm/forearm/hand/finger`).
 """
 
+from mathutils import Vector
+
 from generators.sculpt import unwrap as unwrapping
 
 REGIONS = {
@@ -29,8 +31,27 @@ def _region(influences):
     return "torso"
 
 
-def unwrap(obj, skin, rigid, bones, plan):
+def _sail_region(landmarks):
+    origin = Vector(landmarks["skull_base"])
+    forward = (Vector(landmarks["snout"]) - origin).normalized()
+    up = forward.cross(Vector((1, 0, 0))).normalized()
+    crest_starts = landmarks["head_depth"] * 0.43
+
+    def region(center, _normal, label):
+        if label == "head" and (center - origin).dot(up) > crest_starts:
+            return "crest"
+        return label
+
+    return region
+
+
+def unwrap(obj, skin, rigid, bones, plan, sail_landmarks=None):
     """Seam, unwrap and pack `obj`; `rigid` holds vertex indices that get automatic islands."""
     upper = "arm" if plan == "biped" else "upperarm"
     limb_bone = {"thigh": "thigh", "shin": "shin", "foot": "foot", "arm": upper, "hand": "hand"}
-    unwrapping.unwrap(obj, skin, rigid, bones, _region, BILATERAL, limb_bone)
+    bilateral = BILATERAL
+    classify_face = None
+    if sail_landmarks is not None:
+        bilateral = BILATERAL | {"crest"}
+        classify_face = _sail_region(sail_landmarks)
+    unwrapping.unwrap(obj, skin, rigid, bones, _region, bilateral, limb_bone, classify_face)

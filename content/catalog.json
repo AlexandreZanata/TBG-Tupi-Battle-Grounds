@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 32,
+  "revision": 34,
   "entries": [
     {
       "path": "appearance/catalog.json",
@@ -42,7 +42,7 @@
       "path": "mounts/starter-mount.json",
       "kind": "mount",
       "id": "starter-mount",
-      "sha256": "f91dbdb4b6bbd551afc60ac42f92ae0c7c6e52962e0511a3cc0b598a9faf84a6"
+      "sha256": "97272fda5822127be75b132b2a0e6a204b5312fa792f417702b0717c421adbe4"
     },
     {
       "path": "onboarding/onboarding.json",
@@ -54,19 +54,19 @@
       "path": "physics/bodies.json",
       "kind": "physics",
       "id": "bodies",
-      "sha256": "fa5199f215068000bc20f9c85f69fff656a1c192e25a5d10cb3c7aeb5dff8170"
+      "sha256": "2fe20ffdeadf00f7d3032922312402f928691e49790720d717ec86f08f9e2218"
     },
     {
       "path": "regions/ancestral-arena.json",
       "kind": "region",
       "id": "ancestral-arena",
-      "sha256": "b24c41a76ee4a367c1b80178aaa62f05fd8a9341c37f23ac236bfeda468db727"
+      "sha256": "82c6c1e605baff8c7034c7274640f9f0f64d26863620fe07602785ce45d8a402"
     },
     {
       "path": "regions/ancient-highlands.json",
       "kind": "region",
       "id": "ancient-highlands",
-      "sha256": "45e603b128587725e88caf96dff09b7d6602370edec71442239991579b78c1b7"
+      "sha256": "5a333150ba2e0879b9786e40ddf9d4b5f211110a8ca90b68d93bb420d5cf5ad5"
     },
     {
       "path": "regions/bandit-city.json",
@@ -78,13 +78,13 @@
       "path": "regions/beginners-city.json",
       "kind": "region",
       "id": "beginners-city",
-      "sha256": "c860146a9bbab59773d8420b7b87b145f6f54016181e97fa6a17bde6f288aff0"
+      "sha256": "bd9b264ce82427409701e9c8aa6012b2682691d5bdbc4f4082b28327d59ad1cd"
     },
     {
       "path": "regions/capital.json",
       "kind": "region",
       "id": "capital",
-      "sha256": "a539e8811d5673a740591fb837896547ff8c3415dfd83924a49664763d66adbc"
+      "sha256": "5f61f292b7ae09fd0c60b61ff5591656ef22e62c8c0a1b413dd1cfef27eafb70"
     },
     {
       "path": "regions/frozen-desert.json",
@@ -96,13 +96,13 @@
       "path": "regions/outer-forest.json",
       "kind": "region",
       "id": "outer-forest",
-      "sha256": "60f5a12438c88794c0e2cf14d55e8bd69a6ad5d73a11aec0f5c9a10cbe0ea655"
+      "sha256": "f76059df7d6e2f37e6867ecfd679e47162b1d5973bd34a01ea3aed3f181eca3e"
     },
     {
       "path": "regions/river-basin.json",
       "kind": "region",
       "id": "river-basin",
-      "sha256": "b5029cf36f6a0f8503ca1874921dfd94a2eb834ea8a2d6196478b97096e4b50e"
+      "sha256": "c3dea192646d92bcf1ea770471dc9bfc17696fb6dd977950f09f18a15c5ff34c"
     },
     {
       "path": "regions/sand-desert.json",

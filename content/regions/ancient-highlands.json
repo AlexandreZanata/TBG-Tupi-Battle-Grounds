@@ -997,6 +997,10 @@
       "npc": {
         "id": "resident-highland-mine",
         "name": "Tobias",
+        "gender": "male",
+        "age_band": "adult",
+        "temperament": "dry",
+        "voice_profile_id": "resident-highland-mine",
         "role": {
           "pt_br": "Capataz da mina",
           "en_us": "Mine foreman"

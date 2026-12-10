@@ -14,6 +14,10 @@
     {
       "id": "farmer-grower",
       "name": "Iara",
+      "gender": "female",
+      "age_band": "adult",
+      "temperament": "calm",
+      "voice_profile_id": "farmer-grower",
       "path": [
         [
           -2620,
@@ -37,6 +41,10 @@
     {
       "id": "farmer-storekeeper",
       "name": "Bento",
+      "gender": "male",
+      "age_band": "elder",
+      "temperament": "precise",
+      "voice_profile_id": "farmer-storekeeper",
       "path": [
         [
           -1520,
@@ -60,6 +68,10 @@
     {
       "id": "farmer-carter",
       "name": "Rosa",
+      "gender": "female",
+      "age_band": "young",
+      "temperament": "practical",
+      "voice_profile_id": "farmer-carter",
       "path": [
         [
           -1870,
@@ -387,6 +399,34 @@
       "x_cm": 0,
       "z_cm": -7350,
       "radius_cm": 280,
+      "ink": [
+        214,
+        168,
+        96
+      ]
+    },
+    {
+      "id": "city-ranch-pen-brontosaurus",
+      "icon": "grand_ranch",
+      "pt_br": "Baia dos Brontossauros",
+      "en_us": "Brontosaurus Paddock",
+      "x_cm": -6200,
+      "z_cm": -6830,
+      "radius_cm": 230,
+      "ink": [
+        214,
+        168,
+        96
+      ]
+    },
+    {
+      "id": "city-ranch-pen-tyrannosaurus",
+      "icon": "grand_ranch",
+      "pt_br": "Baia dos Tiranossauros",
+      "en_us": "Tyrannosaurus Paddock",
+      "x_cm": 6100,
+      "z_cm": -6980,
+      "radius_cm": 230,
       "ink": [
         214,
         168,
@@ -994,6 +1034,18 @@
       "min_z_cm": -835,
       "max_x_cm": -6545,
       "max_z_cm": -725
+    },
+    {
+      "min_x_cm": -7900,
+      "min_z_cm": -9250,
+      "max_x_cm": -4500,
+      "max_z_cm": -7050
+    },
+    {
+      "min_x_cm": 4700,
+      "min_z_cm": -9200,
+      "max_x_cm": 7500,
+      "max_z_cm": -7200
     }
   ],
   "spawn_pads": [
@@ -2069,6 +2121,34 @@
       }
     },
     {
+      "id": "city-ranch-pen-brontosaurus",
+      "asset_id": "city_ranch_pen_brontosaurus_a",
+      "kind": "enclosure",
+      "x_cm": -6200,
+      "z_cm": -8150,
+      "yaw_deg": 0,
+      "footprint": {
+        "min_x_cm": -7900,
+        "min_z_cm": -9250,
+        "max_x_cm": -4500,
+        "max_z_cm": -7050
+      }
+    },
+    {
+      "id": "city-ranch-pen-tyrannosaurus",
+      "asset_id": "city_ranch_pen_tyrannosaurus_a",
+      "kind": "enclosure",
+      "x_cm": 6100,
+      "z_cm": -8200,
+      "yaw_deg": 0,
+      "footprint": {
+        "min_x_cm": 4700,
+        "min_z_cm": -9200,
+        "max_x_cm": 7500,
+        "max_z_cm": -7200
+      }
+    },
+    {
       "id": "city-ranch-nursery",
       "asset_id": "city_ranch_nursery_a",
       "kind": "enclosure",
@@ -2504,7 +2584,7 @@
         "structure_id": "city-ranch-pen-parasaurolophus",
         "family": "parasaurolophus",
         "purpose": "exhibit",
-        "status": "prepared",
+        "status": "open",
         "slots": [
           {
             "id": "parasaurolophus-1",
@@ -2547,7 +2627,7 @@
         "structure_id": "city-ranch-pen-triceratops",
         "family": "triceratops",
         "purpose": "exhibit",
-        "status": "prepared",
+        "status": "open",
         "slots": [
           {
             "id": "triceratops-1",
@@ -2639,6 +2719,92 @@
             "inspect_z_cm": -7770,
             "sign_x_cm": 2700,
             "sign_z_cm": -7850,
+            "sign_yaw_deg": 0
+          }
+        ]
+      },
+      {
+        "id": "pen-brontosaurus",
+        "structure_id": "city-ranch-pen-brontosaurus",
+        "family": "brontosaurus",
+        "purpose": "exhibit",
+        "status": "open",
+        "slots": [
+          {
+            "id": "brontosaurus-1",
+            "x_cm": -6980,
+            "z_cm": -7795,
+            "yaw_deg": 0,
+            "roam": {
+              "min_x_cm": -7130,
+              "min_z_cm": -8460,
+              "max_x_cm": -6948,
+              "max_z_cm": -7794
+            },
+            "inspect_x_cm": -6980,
+            "inspect_z_cm": -6995,
+            "sign_x_cm": -6980,
+            "sign_z_cm": -7050,
+            "sign_yaw_deg": 0
+          },
+          {
+            "id": "brontosaurus-2",
+            "x_cm": -5420,
+            "z_cm": -7795,
+            "yaw_deg": 0,
+            "roam": {
+              "min_x_cm": -5452,
+              "min_z_cm": -8460,
+              "max_x_cm": -5270,
+              "max_z_cm": -7794
+            },
+            "inspect_x_cm": -5420,
+            "inspect_z_cm": -6995,
+            "sign_x_cm": -5420,
+            "sign_z_cm": -7050,
+            "sign_yaw_deg": 0
+          }
+        ]
+      },
+      {
+        "id": "pen-tyrannosaurus",
+        "structure_id": "city-ranch-pen-tyrannosaurus",
+        "family": "tyrannosaurus",
+        "purpose": "exhibit",
+        "status": "open",
+        "slots": [
+          {
+            "id": "tyrannosaurus-1",
+            "x_cm": 5450,
+            "z_cm": -7810,
+            "yaw_deg": 0,
+            "roam": {
+              "min_x_cm": 5270,
+              "min_z_cm": -8650,
+              "max_x_cm": 5590,
+              "max_z_cm": -7809
+            },
+            "inspect_x_cm": 5450,
+            "inspect_z_cm": -7145,
+            "sign_x_cm": 5450,
+            "sign_z_cm": -7200,
+            "sign_yaw_deg": 0
+          },
+          {
+            "id": "tyrannosaurus-2",
+            "x_cm": 6750,
+            "z_cm": -7810,
+            "yaw_deg": 0,
+            "roam": {
+              "min_x_cm": 6610,
+              "min_z_cm": -8650,
+              "max_x_cm": 6930,
+              "max_z_cm": -7809
+            },
+            "inspect_x_cm": 6750,
+            "inspect_z_cm": -7145,
+            "sign_x_cm": 6750,
+            "sign_z_cm": -7200,
             "sign_yaw_deg": 0
           }
         ]
@@ -2804,6 +2970,58 @@
             "seconds": 8
           }
         ]
+      },
+      {
+        "id": "ranch-keeper-brontosaurus",
+        "name": "Jaci",
+        "role": "keeper",
+        "model": "farmer_carter",
+        "route": [
+          {
+            "x_cm": -5825,
+            "z_cm": -6910,
+            "task": "organize",
+            "seconds": 7
+          },
+          {
+            "x_cm": -5420,
+            "z_cm": -6910,
+            "task": "feed",
+            "seconds": 8
+          },
+          {
+            "x_cm": -6980,
+            "z_cm": -6910,
+            "task": "observe",
+            "seconds": 8
+          }
+        ]
+      },
+      {
+        "id": "ranch-keeper-tyrannosaurus",
+        "name": "Araci",
+        "role": "keeper",
+        "model": "frontier_soldier",
+        "route": [
+          {
+            "x_cm": 6475,
+            "z_cm": -7060,
+            "task": "organize",
+            "seconds": 7
+          },
+          {
+            "x_cm": 6750,
+            "z_cm": -7060,
+            "task": "feed",
+            "seconds": 8
+          },
+          {
+            "x_cm": 5450,
+            "z_cm": -7060,
+            "task": "observe",
+            "seconds": 8
+          }
+        ]
       }
     ]
   },
@@ -2820,6 +3038,10 @@
       "npc": {
         "id": "resident-explorer-bank",
         "name": "Lídia",
+        "gender": "female",
+        "age_band": "adult",
+        "temperament": "precise",
+        "voice_profile_id": "resident-explorer-bank",
         "role": {
           "pt_br": "Tesoureira",
           "en_us": "Treasurer"
@@ -2861,6 +3083,10 @@
       "npc": {
         "id": "resident-resource-market",
         "name": "Davi",
+        "gender": "male",
+        "age_band": "adult",
+        "temperament": "warm",
+        "voice_profile_id": "resident-resource-market",
         "role": {
           "pt_br": "Mercador de recursos",
           "en_us": "Resource merchant"
@@ -2934,6 +3160,10 @@
       "npc": {
         "id": "resident-weapon-workshop",
         "name": "Gael",
+        "gender": "male",
+        "age_band": "adult",
+        "temperament": "firm",
+        "voice_profile_id": "resident-weapon-workshop",
         "role": {
           "pt_br": "Armeiro",
           "en_us": "Weaponsmith"
@@ -3007,6 +3237,10 @@
       "npc": {
         "id": "resident-frontier-forge",
         "name": "Maíra",
+        "gender": "female",
+        "age_band": "adult",
+        "temperament": "firm",
+        "voice_profile_id": "resident-frontier-forge",
         "role": {
           "pt_br": "Ferreira",
           "en_us": "Smith"
@@ -3080,6 +3314,10 @@
       "npc": {
         "id": "resident-mount-stable",
         "name": "Nilo",
+        "gender": "male",
+        "age_band": "adult",
+        "temperament": "patient",
+        "voice_profile_id": "resident-mount-stable",
         "role": {
           "pt_br": "Mestre do estábulo",
           "en_us": "Stable master"
@@ -3161,6 +3399,10 @@
       "npc": {
         "id": "resident-mount-artisan",
         "name": "Iraci",
+        "gender": "female",
+        "age_band": "elder",
+        "temperament": "practical",
+        "voice_profile_id": "resident-mount-artisan",
         "role": {
           "pt_br": "Artesã de selas",
           "en_us": "Saddler"
@@ -3246,6 +3488,10 @@
       "npc": {
         "id": "resident-explorer-lodge",
         "name": "Joana",
+        "gender": "female",
+        "age_band": "adult",
+        "temperament": "steady",
+        "voice_profile_id": "resident-explorer-lodge",
         "role": {
           "pt_br": "Cartógrafa",
           "en_us": "Cartographer"
@@ -3328,6 +3574,10 @@
       "npc": {
         "id": "resident-clan-hall",
         "name": "Raul",
+        "gender": "male",
+        "age_band": "elder",
+        "temperament": "direct",
+        "voice_profile_id": "resident-clan-hall",
         "role": {
           "pt_br": "Arauto dos clãs",
           "en_us": "Clan herald"
@@ -3393,6 +3643,10 @@
       "npc": {
         "id": "resident-expedition-center",
         "name": "Celina",
+        "gender": "female",
+        "age_band": "adult",
+        "temperament": "precise",
+        "voice_profile_id": "resident-expedition-center",
         "role": {
           "pt_br": "Guia de expedições",
           "en_us": "Expedition guide"
@@ -3459,6 +3713,10 @@
       "npc": {
         "id": "resident-player-market",
         "name": "Bira",
+        "gender": "male",
+        "age_band": "young",
+        "temperament": "warm",
+        "voice_profile_id": "resident-player-market",
         "role": {
           "pt_br": "Corretor de trocas",
           "en_us": "Exchange broker"
@@ -3532,6 +3790,10 @@
       "npc": {
         "id": "resident-resource-farm",
         "name": "Zélia",
+        "gender": "female",
+        "age_band": "adult",
+        "temperament": "warm",
+        "voice_profile_id": "resident-resource-farm",
         "role": {
           "pt_br": "Encarregada da horta",
           "en_us": "Farm steward"
@@ -3613,6 +3875,10 @@
       "npc": {
         "id": "resident-training-ground",
         "name": "Rui",
+        "gender": "male",
+        "age_band": "young",
+        "temperament": "firm",
+        "voice_profile_id": "resident-training-ground",
         "role": {
           "pt_br": "Instrutor",
           "en_us": "Drill instructor"
@@ -3670,6 +3936,10 @@
       "npc": {
         "id": "resident-ancestral-museum",
         "name": "Luzia",
+        "gender": "female",
+        "age_band": "elder",
+        "temperament": "curious",
+        "voice_profile_id": "resident-ancestral-museum",
         "role": {
           "pt_br": "Curadora",
           "en_us": "Curator"
@@ -3735,6 +4005,10 @@
       "npc": {
         "id": "resident-explorer-tavern",
         "name": "Tadeu",
+        "gender": "male",
+        "age_band": "adult",
+        "temperament": "warm",
+        "voice_profile_id": "resident-explorer-tavern",
         "role": {
           "pt_br": "Taverneiro",
           "en_us": "Innkeeper"
@@ -3784,6 +4058,10 @@
       "npc": {
         "id": "resident-world-event-center",
         "name": "Sol",
+        "gender": "female",
+        "age_band": "young",
+        "temperament": "lively",
+        "voice_profile_id": "resident-world-event-center",
         "role": {
           "pt_br": "Mensageira de eventos",
           "en_us": "Event herald"
@@ -3849,6 +4127,10 @@
       "npc": {
         "id": "resident-frontier-apothecary",
         "name": "Alda",
+        "gender": "female",
+        "age_band": "elder",
+        "temperament": "calm",
+        "voice_profile_id": "resident-frontier-apothecary",
         "role": {
           "pt_br": "Boticária",
           "en_us": "Apothecary"
@@ -3906,6 +4188,10 @@
       "npc": {
         "id": "resident-frontier-tannery",
         "name": "Inês",
+        "gender": "female",
+        "age_band": "adult",
+        "temperament": "practical",
+        "voice_profile_id": "resident-frontier-tannery",
         "role": {
           "pt_br": "Curtidora",
           "en_us": "Tanner"
@@ -3971,6 +4257,10 @@
       "npc": {
         "id": "resident-fiber-workshop",
         "name": "Jaci",
+        "gender": "female",
+        "age_band": "young",
+        "temperament": "lively",
+        "voice_profile_id": "resident-fiber-workshop",
         "role": {
           "pt_br": "Tecelã",
           "en_us": "Weaver"
@@ -4036,6 +4326,10 @@
       "npc": {
         "id": "resident-grand-ranch",
         "name": "Tainá",
+        "gender": "female",
+        "age_band": "adult",
+        "temperament": "warm",
+        "voice_profile_id": "resident-grand-ranch",
         "role": {
           "pt_br": "Comerciante do criatório",
           "en_us": "Ranch merchant"
@@ -4093,6 +4387,10 @@
       "npc": {
         "id": "resident-explorer-outfitter",
         "name": "Jaci",
+        "gender": "female",
+        "age_band": "adult",
+        "temperament": "practical",
+        "voice_profile_id": "resident-explorer-outfitter",
         "role": {
           "pt_br": "Mestra artesã",
           "en_us": "Master outfitter"
@@ -4178,6 +4476,10 @@
       "npc": {
         "id": "resident-ancestral-armory",
         "name": "Ubiratã",
+        "gender": "male",
+        "age_band": "adult",
+        "temperament": "steady",
+        "voice_profile_id": "resident-ancestral-armory",
         "role": {
           "pt_br": "Armeiro ancestral",
           "en_us": "Ancestral armourer"

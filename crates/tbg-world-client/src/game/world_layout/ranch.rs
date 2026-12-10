@@ -2,6 +2,7 @@
 //! slot, drawn with the settlement's static props.
 
 use bevy::prelude::*;
+use tbg_world_core::content::PenStatus;
 
 use super::Builder;
 use super::geometry::meters;
@@ -16,7 +17,12 @@ pub(super) fn plaques(b: &mut Builder<'_>) {
     let (Some(ranch), Some(id)) = (b.region.ranch(), AssetId::parse(PLAQUE)) else {
         return;
     };
-    for slot in ranch.pens().iter().flat_map(|pen| pen.slots()) {
+    for slot in ranch
+        .pens()
+        .iter()
+        .filter(|pen| pen.status() == PenStatus::Open)
+        .flat_map(|pen| pen.slots())
+    {
         let (at, yaw) = slot.sign();
         let at = meters(at);
         let height = b.layout.height(at);

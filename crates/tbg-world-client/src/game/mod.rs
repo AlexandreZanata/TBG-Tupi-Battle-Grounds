@@ -70,6 +70,7 @@ mod presentation;
 mod profiling;
 mod ranch;
 mod riders;
+pub(crate) use riders::{install_preview_pose, preview_pose, starter_seat};
 mod roster;
 mod scene;
 mod secondary_motion;

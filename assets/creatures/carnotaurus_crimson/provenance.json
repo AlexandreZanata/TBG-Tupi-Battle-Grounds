@@ -34,7 +34,7 @@
   "license": "LicenseRef-TBG-Visible-Attribution-1.0",
   "recipe": {
     "path": "asset_source/creatures/carnotaurus_crimson.json",
-    "sha256": "e32f266b3316dfacb119b9d478a08d011e2b250bbb5b92810809e69c9dfe56a4"
+    "sha256": "0a727ca2856d369c34bc1ebca02efb5c602312c779783e2141a53fd88b9763ee"
   },
   "schema_version": 1,
   "seed": 3101,

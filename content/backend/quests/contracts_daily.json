@@ -56,8 +56,8 @@
           "en_us": "The capybaras are crowding the pond again. Today's contract?"
         },
         "active": {
-          "pt_br": "O contrato vale até o fim do dia.",
-          "en_us": "The contract runs until the end of the day."
+          "pt_br": "Derrote seis capivaras na Floresta Exterior. O prazo é até o fim do dia.",
+          "en_us": "Defeat six capybaras in the Outer Forest. The contract ends today."
         },
         "ready": {
           "pt_br": "Bando sob controle. Pagamento na mão.",
@@ -134,8 +134,8 @@
           "en_us": "The saplings need a guard today as well."
         },
         "active": {
-          "pt_br": "O contrato vale até o fim do dia.",
-          "en_us": "The contract runs until the end of the day."
+          "pt_br": "Derrote quatro gasparinissauros no bosque. O prazo é até o fim do dia.",
+          "en_us": "Defeat four gasparinisaurs in the grove. The contract ends today."
         },
         "ready": {
           "pt_br": "Bosque protegido por mais um dia.",
@@ -212,8 +212,8 @@
           "en_us": "Three toxodons today and the board is clear."
         },
         "active": {
-          "pt_br": "O contrato vale até o fim do dia.",
-          "en_us": "The contract runs until the end of the day."
+          "pt_br": "Derrote três toxodontes na Floresta Exterior. O prazo é até o fim do dia.",
+          "en_us": "Defeat three toxodons in the Outer Forest. The contract ends today."
         },
         "ready": {
           "pt_br": "Caçada difícil, pagamento justo.",
@@ -290,8 +290,8 @@
           "en_us": "The turtles are back in the marsh."
         },
         "active": {
-          "pt_br": "O contrato vale até o fim do dia.",
-          "en_us": "The contract runs until the end of the day."
+          "pt_br": "Derrote quatro bauruemys na Bacia Ribeirinha. O prazo é até o fim do dia.",
+          "en_us": "Defeat four bauruemys in the River Basin. The contract ends today."
         },
         "ready": {
           "pt_br": "Carroças passando de novo.",
@@ -368,8 +368,8 @@
           "en_us": "The gasparinisaurs are back in the garden!"
         },
         "active": {
-          "pt_br": "O contrato vale até o fim do dia.",
-          "en_us": "The contract runs until the end of the day."
+          "pt_br": "Derrote cinco gasparinissauros nas plantações. O prazo é até o fim do dia.",
+          "en_us": "Defeat five gasparinisaurs in the plantations. The contract ends today."
         },
         "ready": {
           "pt_br": "Horta salva mais uma vez.",
@@ -446,8 +446,8 @@
           "en_us": "The vats never stop. Got materials?"
         },
         "active": {
-          "pt_br": "O contrato vale até o fim do dia.",
-          "en_us": "The contract runs until the end of the day."
+          "pt_br": "Atenda uma encomenda do curtume. O prazo é até o fim do dia.",
+          "en_us": "Fill a tannery supply order. The contract ends today."
         },
         "ready": {
           "pt_br": "Obrigada, os tanques agradecem.",
@@ -524,8 +524,8 @@
           "en_us": "Bark for dye, herbs or hardwood. Whatever you bring helps."
         },
         "active": {
-          "pt_br": "O contrato vale até o fim do dia.",
-          "en_us": "The contract runs until the end of the day."
+          "pt_br": "Atenda uma encomenda da Oficina de Fibras. O prazo é até o fim do dia.",
+          "en_us": "Fill a Fiber Workshop supply order. The contract ends today."
         },
         "ready": {
           "pt_br": "Os teares agradecem.",
@@ -602,8 +602,8 @@
           "en_us": "The farm needs a hand today."
         },
         "active": {
-          "pt_br": "O contrato vale até o fim do dia.",
-          "en_us": "The contract runs until the end of the day."
+          "pt_br": "Atenda uma encomenda da fazenda. O prazo é até o fim do dia.",
+          "en_us": "Fill a farm supply order. The contract ends today."
         },
         "ready": {
           "pt_br": "Obrigada! Leve uma erva da horta.",
@@ -679,8 +679,8 @@
           "en_us": "The saw needs parts and leather. Can you help today?"
         },
         "active": {
-          "pt_br": "O contrato vale até o fim do dia.",
-          "en_us": "The contract runs until the end of the day."
+          "pt_br": "Atenda uma encomenda da serraria. O prazo é até o fim do dia.",
+          "en_us": "Fill a sawmill supply order. The contract ends today."
         },
         "ready": {
           "pt_br": "A serra canta de novo.",
@@ -757,8 +757,8 @@
           "en_us": "The plaza works need treated wood."
         },
         "active": {
-          "pt_br": "O contrato vale até o fim do dia.",
-          "en_us": "The contract runs until the end of the day."
+          "pt_br": "Refine três madeiras tratadas. O prazo é até o fim do dia.",
+          "en_us": "Refine three treated woods. The contract ends today."
         },
         "ready": {
           "pt_br": "Madeira seca e firme. Ótimo.",
@@ -835,8 +835,8 @@
           "en_us": "Two ropes today, please."
         },
         "active": {
-          "pt_br": "O contrato vale até o fim do dia.",
-          "en_us": "The contract runs until the end of the day."
+          "pt_br": "Refine duas cordas de fibra. O prazo é até o fim do dia.",
+          "en_us": "Refine two fibre ropes. The contract ends today."
         },
         "ready": {
           "pt_br": "Cordas firmes. Obrigada.",
@@ -913,8 +913,8 @@
           "en_us": "The hunters took every tonic."
         },
         "active": {
-          "pt_br": "O contrato vale até o fim do dia.",
-          "en_us": "The contract runs until the end of the day."
+          "pt_br": "Prepare um tônico de vigor. O prazo é até o fim do dia.",
+          "en_us": "Brew a stamina tonic. The contract ends today."
         },
         "ready": {
           "pt_br": "Mais um tônico na prateleira.",
@@ -991,8 +991,8 @@
           "en_us": "A quiet market is a sad city. Sell something!"
         },
         "active": {
-          "pt_br": "O contrato vale até o fim do dia.",
-          "en_us": "The contract runs until the end of the day."
+          "pt_br": "Venda cinco itens na Cidade dos Exploradores. O prazo é até o fim do dia.",
+          "en_us": "Sell five items in Explorer City. The contract ends today."
         },
         "ready": {
           "pt_br": "O mercado agradece o movimento.",
@@ -1069,8 +1069,8 @@
           "en_us": "Today is a day for barter, not coin."
         },
         "active": {
-          "pt_br": "O contrato vale até o fim do dia.",
-          "en_us": "The contract runs until the end of the day."
+          "pt_br": "Faça duas trocas com comerciantes. O prazo é até o fim do dia.",
+          "en_us": "Make two barters with merchants. The contract ends today."
         },
         "ready": {
           "pt_br": "Boas trocas fazem bons vizinhos.",
@@ -1146,8 +1146,8 @@
           "en_us": "Many wounded today. Got herbs?"
         },
         "active": {
-          "pt_br": "O contrato vale até o fim do dia.",
-          "en_us": "The contract runs until the end of the day."
+          "pt_br": "Entregue duas ervas curativas a Alda. O prazo é até o fim do dia.",
+          "en_us": "Hand two healing herbs to Alda. The contract ends today."
         },
         "ready": {
           "pt_br": "Obrigada. Vão aliviar muita dor.",

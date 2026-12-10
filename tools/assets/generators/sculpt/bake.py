@@ -5,6 +5,7 @@ through a cage; occlusion is baked from the runtime mesh alone. Images are
 stored as deterministic, maximally compressed PNG files and embedded.
 """
 
+import os
 import struct
 import zlib
 from pathlib import Path
@@ -134,6 +135,24 @@ def _bake_target(material, image):
     nodes.active = target
 
 
+def _select_device(scene):
+    """Use the default CPU bake, or explicitly opt one factory invocation into OptiX."""
+    backend = os.environ.get("TBG_SCULPT_BAKE_DEVICE", "CPU")
+    if backend == "CPU":
+        scene.cycles.device = "CPU"
+        return
+    if backend != "OPTIX":
+        raise ValueError(f"Unsupported sculpt bake device: {backend}")
+    preferences = bpy.context.preferences.addons["cycles"].preferences
+    preferences.compute_device_type = backend
+    devices = preferences.get_devices_for_type(backend)
+    if not any(device.type == backend for device in devices):
+        raise RuntimeError("The requested OptiX device is unavailable")
+    for device in devices:
+        device.use = device.type == backend
+    scene.cycles.device = "GPU"
+
+
 def bake(runtime, sources, cage, maps):
     """Bake each map onto the runtime mesh's UVs.
 
@@ -143,7 +162,7 @@ def bake(runtime, sources, cage, maps):
     """
     scene = bpy.context.scene
     scene.render.engine = "CYCLES"
-    scene.cycles.device = "CPU"
+    _select_device(scene)
     scene.cycles.seed = 0
     scene.render.bake.margin = BAKE_MARGIN
     scene.render.bake.margin_type = "EXTEND"

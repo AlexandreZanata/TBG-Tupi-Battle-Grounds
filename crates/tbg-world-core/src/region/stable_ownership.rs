@@ -16,8 +16,20 @@ const SPECIES: &[&[&str]] = &[
         "ankylosaurus-iron",
         "ankylosaurus-ember",
     ],
-    &["tyrannosaurus-mount"],
-    &["brontosaurus-mount"],
+    &[
+        "tyrannosaurus-mount",
+        "tyrannosaurus-forest",
+        "tyrannosaurus-russet",
+        "tyrannosaurus-obsidian",
+    ],
+    &[
+        "brontosaurus-mount",
+        "brontosaurus-fern",
+        "brontosaurus-clay",
+        "brontosaurus-stoneback",
+    ],
+    &["parasaurolophus"],
+    &["triceratops"],
 ];
 
 impl Character {

@@ -4,7 +4,7 @@
       "asset": "ancestral_gateway_ruin",
       "opening": {
         "half_width_m": 4.05,
-        "height_m": 5.6
+        "height_m": 5.5
       },
       "pylons": [
         {
@@ -27,11 +27,11 @@
       "veil": {
         "size": [
           10.24,
-          5.8
+          7.6
         ],
         "at": [
           0.0,
-          3.0,
+          3.9,
           0.0
         ],
         "shape": "curtain"
@@ -78,7 +78,7 @@
         ]
       },
       "motes": {
-        "density": 0.35,
+        "density": 0.44,
         "rise_m": 0.45
       },
       "light": {
@@ -96,7 +96,7 @@
       "asset": "gateway_forest_roots",
       "opening": {
         "half_width_m": 4.05,
-        "height_m": 5.6
+        "height_m": 5.5
       },
       "pylons": [
         {
@@ -119,11 +119,11 @@
       "veil": {
         "size": [
           10.24,
-          5.8
+          7.6
         ],
         "at": [
           0.0,
-          3.0,
+          3.9,
           0.0
         ],
         "shape": "tendrils"
@@ -170,7 +170,7 @@
         ]
       },
       "motes": {
-        "density": 0.7,
+        "density": 0.78,
         "rise_m": 0.6
       },
       "light": {
@@ -188,7 +188,7 @@
       "asset": "gateway_basin_basalt",
       "opening": {
         "half_width_m": 4.05,
-        "height_m": 5.6
+        "height_m": 5.5
       },
       "pylons": [
         {
@@ -211,11 +211,11 @@
       "veil": {
         "size": [
           10.24,
-          5.8
+          7.6
         ],
         "at": [
           0.0,
-          3.0,
+          3.9,
           0.0
         ],
         "shape": "ripples"
@@ -262,7 +262,7 @@
         ]
       },
       "motes": {
-        "density": 0.5,
+        "density": 0.59,
         "rise_m": 0.3
       },
       "light": {
@@ -280,7 +280,7 @@
       "asset": "gateway_highlands_monolith",
       "opening": {
         "half_width_m": 4.05,
-        "height_m": 5.6
+        "height_m": 5.5
       },
       "pylons": [
         {
@@ -303,11 +303,11 @@
       "veil": {
         "size": [
           10.24,
-          5.8
+          7.6
         ],
         "at": [
           0.0,
-          3.0,
+          3.9,
           0.0
         ],
         "shape": "shafts"
@@ -354,7 +354,7 @@
         ]
       },
       "motes": {
-        "density": 0.28,
+        "density": 0.37,
         "rise_m": 0.8
       },
       "light": {
@@ -372,7 +372,7 @@
       "asset": "gateway_scorched_obsidian",
       "opening": {
         "half_width_m": 4.05,
-        "height_m": 5.6
+        "height_m": 5.5
       },
       "pylons": [
         {
@@ -395,11 +395,11 @@
       "veil": {
         "size": [
           10.24,
-          5.8
+          7.6
         ],
         "at": [
           0.0,
-          3.0,
+          3.9,
           0.0
         ],
         "shape": "shafts"
@@ -446,7 +446,7 @@
         ]
       },
       "motes": {
-        "density": 0.55,
+        "density": 0.64,
         "rise_m": 0.75
       },
       "light": {
@@ -464,7 +464,7 @@
       "asset": "gateway_sand_sandstone",
       "opening": {
         "half_width_m": 4.05,
-        "height_m": 5.6
+        "height_m": 5.5
       },
       "pylons": [
         {
@@ -487,11 +487,11 @@
       "veil": {
         "size": [
           10.24,
-          5.8
+          7.6
         ],
         "at": [
           0.0,
-          3.0,
+          3.9,
           0.0
         ],
         "shape": "ripples"
@@ -538,7 +538,7 @@
         ]
       },
       "motes": {
-        "density": 0.4,
+        "density": 0.49,
         "rise_m": 0.45
       },
       "light": {
@@ -556,7 +556,7 @@
       "asset": "gateway_frozen_glacier",
       "opening": {
         "half_width_m": 4.05,
-        "height_m": 5.6
+        "height_m": 5.5
       },
       "pylons": [
         {
@@ -579,11 +579,11 @@
       "veil": {
         "size": [
           10.24,
-          5.8
+          7.6
         ],
         "at": [
           0.0,
-          3.0,
+          3.9,
           0.0
         ],
         "shape": "curtain"
@@ -630,7 +630,7 @@
         ]
       },
       "motes": {
-        "density": 0.45,
+        "density": 0.54,
         "rise_m": 0.5
       },
       "light": {

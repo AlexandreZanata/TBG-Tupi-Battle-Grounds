@@ -20,6 +20,13 @@ def market(b):
         b.canopy(x, 0.09, w, 3.52, high + 0.13, 0.58, [color, "linen", color, "linen", color])
         b.table(x, -0.82, w - 0.50, 0.82)
         b.box((x, -1.16, 0.58), (w - 0.71, 0.095, 0.61), color)
+    # Dual trading bays share a small raised signal rail and sealed delivery tags.
+    b.beam((-0.55, 1.22, 2.79), (0.60, 1.22, 2.93), 0.054, "iron")
+    for x, z in ((-0.39, 2.81), (0.44, 2.89)):
+        b.turned(x, 1.22, z, [(0.0, 0.045), (0.08, 0.088), (0.12, 0.052), (0.16, 0.072)],
+                 "bluepot", 8)
+    if b.middle:
+        b.board(-2.47, -1.22, 1.68, 0.70, 0.48, "timber", notes=True)
     scales(b, -1.61, -0.84, 0.91)
     for x, y, r in ((0.79, -0.80, 0.24), (1.44, -0.84, 0.23), (2.10, -0.79, 0.29), (2.55, -1.48, 0.36)):
         z = 0.91 if y > -1 else 0
@@ -79,6 +86,9 @@ def player_market(b):
         b.footing(xx, yy, 2.82)
     b.turned(0, y, 3.89, [(0, 0.62), (0.13, 0.66), (0.47, 0.50), (0.54, 0.56)], "bronze", 8, 0.70)
     b.turned(0, y, 4.42, [(0, 0.72), (0.1, 0.76), (0.5, 0.055)], "patina", 8, 0.70)
+    # Amber exchange lamps sit beneath the copper rotunda's crown.
+    for x, y in ((-0.55, -0.35), (0.55, -0.35), (-0.55, 0.71), (0.55, 0.71)):
+        b.lantern(x, y, 2.90)
     for px in (-1.62, 1.62):
         b.table(px, -0.83, 1.79, 0.70)
         b.box((px, -1.12, 0.60), (1.53, 0.12, 0.58), "indigo")
@@ -138,6 +148,15 @@ def apothecary(b):
             )
     b.vessel(0.28, -0.95, 0.91, 0.28, 0.25, "slate")
     b.beam((0.26, -0.95, 1.04), (0.53, -0.92, 1.44), 0.055, "bone")
+    # A copper still and cooling coil stay on the bench, behind the mortar.
+    if b.middle:
+        b.turned(1.71, -0.76, 0.91, [(0.0, 0.25), (0.10, 0.31), (0.48, 0.27),
+                                    (0.56, 0.17), (0.70, 0.10)], "bronze", 12)
+        b.path([(1.71, -0.76, 1.61), (1.72, -0.77, 1.79), (2.02, -0.85, 1.76),
+                (2.18, -0.93, 1.62), (2.18, -0.93, 1.28)], 0.037, "patina")
+        b.vessel(2.18, -0.93, 0.91, 0.17, 0.35, "bluepot")
+        for i in range(3):
+            b.turned(2.18, -0.93, 1.33 + 0.075 * i, [(0.0, 0.098), (0.039, 0.092)], "bronze", 8)
     planters = ((-2.6, -1.19, 1.15), (2.72, -1.30, 0.88), (-2.13, 0.09, 0.82))
     for x, y, s in planters[: 3 if b.middle else 2]:
         b.vessel(x, y, 0, 0.36 * s, 0.56 * s, "pot")

@@ -161,7 +161,7 @@ def build_tyrannosaurus_saddle(recipe):
     fitting = {
         "width": theropod_colossal_family.SADDLE_BARREL_HALF_WIDTH_M + 0.032,
         "stirrup_x": 0.610,
-        "tread_z": -0.530,
+        "tread_z": -0.500,
         "seat_lift": 0.040,
     }
 
@@ -182,8 +182,11 @@ def build_brontosaurus_saddle(recipe):
     """Grand American Old West frontier saddle fitted to the broad 12.60 m Brontosaurus back."""
     fitting = {
         "width": sauropod_colossal_family.SADDLE_BARREL_HALF_WIDTH_M + 0.035,
-        "stirrup_x": 0.765,
-        "tread_z": -0.510,
+        # At the raised tread the flank narrows above the widest barrel.
+        # Keep the ankle reachable without pulling the blanket off the withers.
+        "stirrup_x": 0.690,
+        "stirrup_flank_width": 0.620,
+        "tread_z": -0.370,
         "seat_lift": 0.055,
     }
 

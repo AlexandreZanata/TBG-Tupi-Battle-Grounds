@@ -33,3 +33,11 @@ mechanical move and `20f88ba67942b05e0939dc4aab88ebb00c663c6c` for path
 repairs. See the [P01 report](P01-REPORT.md) for validation commands and
 deferrals. The P13 report consolidates the separately observed targets and links each
 remaining check to its acceptance boundary.
+
+## NPC spoken dialogue
+
+[ADR-0074](../decisions/ADR-0074-npc-spoken-dialogue.md) opens the native
+NPC speech track. Chronicles supplies the current bilingual quest states.
+The dialogue pipeline provides private review clips and a digest-bound
+publication path. The owner designated upstream open-license evidence for
+the default presets. Casting and listening approval are open.

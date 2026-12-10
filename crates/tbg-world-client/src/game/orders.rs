@@ -379,7 +379,12 @@ struct Goal {
 /// dismount offset (ADR-0027), so the climb starts where the clip begins.
 fn mount_side(sync: &ClientSync, catalog: &GameCatalog, key: EntityKey) -> Option<Position> {
     let row = sync.row(key).filter(|row| row.life == EntityLife::Parked)?;
-    let offset = catalog.0.mount().rider().dismount_offset_cm() as f32;
+    let rider = catalog.0.mount().rider();
+    let offset = tbg_world_core::collision::dismount_clearance_cm(
+        rider.dismount_offset_cm(),
+        footprint(&catalog.0, row.content_ref)?,
+        rider.footprint_half_extent_cm(),
+    ) as f32;
     let yaw = f32::from(row.facing) * std::f32::consts::FRAC_PI_4;
     // Facing +Z with +Y up, the left hand is at +X (ART-007 asset axes).
     let (x, z) = (yaw.cos(), -yaw.sin());

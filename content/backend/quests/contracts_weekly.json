@@ -56,8 +56,8 @@
           "en_us": "The terror birds are multiplying. This week's contract."
         },
         "active": {
-          "pt_br": "O contrato vale até o fim da semana.",
-          "en_us": "The contract runs until the end of the week."
+          "pt_br": "Derrote seis aves do terror na Floresta Exterior. O prazo é até o fim da semana.",
+          "en_us": "Defeat six terror birds in the Outer Forest. The contract ends this week."
         },
         "ready": {
           "pt_br": "Revoada controlada. Bom trabalho.",
@@ -134,8 +134,8 @@
           "en_us": "One alpha a week keeps the herds in order."
         },
         "active": {
-          "pt_br": "O contrato vale até o fim da semana.",
-          "en_us": "The contract runs until the end of the week."
+          "pt_br": "Derrote um alfa na Floresta Exterior. O prazo é até o fim da semana.",
+          "en_us": "Defeat an alpha in the Outer Forest. The contract ends this week."
         },
         "ready": {
           "pt_br": "Alfa derrubado. A Central agradece.",
@@ -212,8 +212,8 @@
           "en_us": "The stegouros are back on the slopes."
         },
         "active": {
-          "pt_br": "O contrato vale até o fim da semana.",
-          "en_us": "The contract runs until the end of the week."
+          "pt_br": "Derrote quatro estegouros nas Terras Altas. O prazo é até o fim da semana.",
+          "en_us": "Defeat four stegouros in the Ancient Highlands. The contract ends this week."
         },
         "ready": {
           "pt_br": "Trilha livre por mais uma semana.",
@@ -289,8 +289,8 @@
           "en_us": "The wanted board is full this week."
         },
         "active": {
-          "pt_br": "O contrato vale até o fim da semana.",
-          "en_us": "The contract runs until the end of the week."
+          "pt_br": "Derrote seis bandidos de qualquer bando. O prazo é até o fim da semana.",
+          "en_us": "Defeat six bandits of any gang. The contract ends this week."
         },
         "ready": {
           "pt_br": "Seis nomes riscados do quadro.",
@@ -367,8 +367,8 @@
           "en_us": "The caravans only leave with an escort. Be the escort."
         },
         "active": {
-          "pt_br": "O contrato vale até o fim da semana.",
-          "en_us": "The contract runs until the end of the week."
+          "pt_br": "Derrote seis Dente de Ferro no Deserto de Areia. O prazo é até o fim da semana.",
+          "en_us": "Defeat six Iron Fang in the Sunscorch Dunes. The contract ends this week."
         },
         "ready": {
           "pt_br": "Caravanas chegaram inteiras.",
@@ -445,8 +445,8 @@
           "en_us": "The Frost Crown are prowling near the portal again."
         },
         "active": {
-          "pt_br": "O contrato vale até o fim da semana.",
-          "en_us": "The contract runs until the end of the week."
+          "pt_br": "Derrote cinco Coroa de Geada no Deserto Congelado. O prazo é até o fim da semana.",
+          "en_us": "Defeat five Frost Crown in the Frostbite Wastes. The contract ends this week."
         },
         "ready": {
           "pt_br": "O portal está seguro por mais uma semana.",
@@ -523,8 +523,8 @@
           "en_us": "Three reinforced plates for the guard."
         },
         "active": {
-          "pt_br": "O contrato vale até o fim da semana.",
-          "en_us": "The contract runs until the end of the week."
+          "pt_br": "Produza três placas de osso reforçadas. O prazo é até o fim da semana.",
+          "en_us": "Produce three reinforced bone plates. The contract ends this week."
         },
         "ready": {
           "pt_br": "A guarda vai ficar bem protegida.",
@@ -600,8 +600,8 @@
           "en_us": "The mine, the quarry and the sawmill work better together."
         },
         "active": {
-          "pt_br": "O contrato vale até o fim da semana.",
-          "en_us": "The contract runs until the end of the week."
+          "pt_br": "Atenda quatro encomendas de qualquer estabelecimento. O prazo é até o fim da semana.",
+          "en_us": "Fill four supply orders at any establishment. The contract ends this week."
         },
         "ready": {
           "pt_br": "A fronteira produz graças a você.",
@@ -678,8 +678,8 @@
           "en_us": "The orders keep coming in."
         },
         "active": {
-          "pt_br": "O contrato vale até o fim da semana.",
-          "en_us": "The contract runs until the end of the week."
+          "pt_br": "Fabrique três itens em oficinas da cidade. O prazo é até o fim da semana.",
+          "en_us": "Craft three items at the city's workshops. The contract ends this week."
         },
         "ready": {
           "pt_br": "Três peças prontas. Os clientes agradecem.",

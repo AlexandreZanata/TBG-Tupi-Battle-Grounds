@@ -39,5 +39,9 @@ BIOME_GATEWAYS = (
     "gateway_sand_sandstone",
     "gateway_frozen_glacier",
 )
-DESIGNS = BUILDINGS + EXTRAS + COUNTERS + SIGNS + BIOME_GATEWAYS
+TITAN_PENS = (
+    "ranch_pen_tyrannosaurus",
+    "ranch_pen_brontosaurus",
+)
+DESIGNS = BUILDINGS + EXTRAS + COUNTERS + SIGNS + BIOME_GATEWAYS + TITAN_PENS
 TEMPLATE = "env_explorer_city_v1"

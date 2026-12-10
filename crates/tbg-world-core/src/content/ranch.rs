@@ -25,6 +25,8 @@ pub enum ExhibitFamily {
     Ankylosaurus,
     Parasaurolophus,
     Triceratops,
+    Tyrannosaurus,
+    Brontosaurus,
 }
 
 /// Predators and herbivores never share a pen or a fence (ADR-0051 rule RANCH-A2).
@@ -35,6 +37,20 @@ pub enum Diet {
 }
 
 impl ExhibitFamily {
+    const ALL: [Self; 7] = [
+        Self::Raptor,
+        Self::Carnotaurus,
+        Self::Ankylosaurus,
+        Self::Parasaurolophus,
+        Self::Triceratops,
+        Self::Tyrannosaurus,
+        Self::Brontosaurus,
+    ];
+
+    pub fn from_key(key: &str) -> Option<Self> {
+        Self::ALL.into_iter().find(|family| family.key() == key)
+    }
+
     /// The catalog key, as content and the ranch commerce policy spell it.
     pub fn key(self) -> &'static str {
         match self {
@@ -43,13 +59,17 @@ impl ExhibitFamily {
             Self::Ankylosaurus => "ankylosaurus",
             Self::Parasaurolophus => "parasaurolophus",
             Self::Triceratops => "triceratops",
+            Self::Tyrannosaurus => "tyrannosaurus",
+            Self::Brontosaurus => "brontosaurus",
         }
     }
 
     pub fn diet(self) -> Diet {
         match self {
-            Self::Raptor | Self::Carnotaurus => Diet::Predator,
-            Self::Ankylosaurus | Self::Parasaurolophus | Self::Triceratops => Diet::Herbivore,
+            Self::Raptor | Self::Carnotaurus | Self::Tyrannosaurus => Diet::Predator,
+            Self::Ankylosaurus | Self::Parasaurolophus | Self::Triceratops | Self::Brontosaurus => {
+                Diet::Herbivore
+            }
         }
     }
 
@@ -59,6 +79,8 @@ impl ExhibitFamily {
             Self::Raptor => 300,
             Self::Carnotaurus | Self::Ankylosaurus => 400,
             Self::Parasaurolophus | Self::Triceratops => 500,
+            Self::Tyrannosaurus => 1_000,
+            Self::Brontosaurus => 1_490,
         }
     }
 
@@ -68,18 +90,45 @@ impl ExhibitFamily {
             Self::Raptor => 1000,
             Self::Carnotaurus | Self::Ankylosaurus => 1100,
             Self::Parasaurolophus | Self::Triceratops => 1200,
+            Self::Tyrannosaurus => 2_000,
+            Self::Brontosaurus => 2_200,
         }
     }
 
-    /// Prefix of the stable mounts that give this family real mount support; the raptor is the
-    /// starter mount's own family.
-    pub fn stable_prefix(self) -> Option<&'static str> {
+    /// RANCH-A1: an owned coat is the starter, the family key or one of its variants.
+    pub fn matches_mount_key(self, key: &str) -> bool {
+        if self == Self::Raptor {
+            return key == "starter-mount";
+        }
+        let family = self.key();
+        key == family
+            || key
+                .strip_prefix(family)
+                .is_some_and(|suffix| suffix.starts_with('-'))
+    }
+
+    /// RANCH-A2: wide titan pens leave a broader corridor from the opposite diet.
+    pub fn diet_gap_cm(self) -> i32 {
         match self {
-            Self::Raptor => None,
-            Self::Carnotaurus => Some("carnotaurus-"),
-            Self::Ankylosaurus => Some("ankylosaurus-"),
-            Self::Parasaurolophus => Some("parasaurolophus-"),
-            Self::Triceratops => Some("triceratops-"),
+            Self::Tyrannosaurus | Self::Brontosaurus => 1_200,
+            _ => 800,
+        }
+    }
+
+    /// RANCH-A3: proposed mount-pivot turn clearance at the display scale, including sway.
+    pub fn titan_turn_clearance_cm(self) -> Option<i32> {
+        match self {
+            Self::Tyrannosaurus => Some(495),
+            Self::Brontosaurus => Some(742),
+            _ => None,
+        }
+    }
+
+    /// Display scale preserves the motion envelope and the inspection reach.
+    pub fn display_scale(self) -> f32 {
+        match self {
+            Self::Brontosaurus => 0.95,
+            _ => 1.0,
         }
     }
 }

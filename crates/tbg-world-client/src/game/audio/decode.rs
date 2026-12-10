@@ -81,8 +81,25 @@ fn default_gain() -> f32 {
     1.0
 }
 
+#[cfg(not(target_arch = "wasm32"))]
+pub(super) fn bounded_read(path: &Path, limit: u64) -> Option<Vec<u8>> {
+    use std::{fs::File, io::Read};
+
+    let mut content = Vec::new();
+    File::open(path)
+        .ok()?
+        .take(limit + 1)
+        .read_to_end(&mut content)
+        .ok()?;
+    (content.len() as u64 <= limit).then_some(content)
+}
+
 /// Decodes raw `.ogg` Vorbis bytes into interleaved `f32` samples normalized to 48 kHz.
 pub fn decode_ogg_bytes(bytes: &[u8]) -> Option<AudioClip> {
+    decode_ogg(bytes, None)
+}
+
+pub(super) fn decode_ogg(bytes: &[u8], max_seconds: Option<u32>) -> Option<AudioClip> {
     let mut reader = OggStreamReader::new(Cursor::new(bytes)).ok()?;
     let source_channels = reader.ident_hdr.audio_channels;
     let source_rate = reader.ident_hdr.audio_sample_rate;
@@ -90,9 +107,23 @@ pub fn decode_ogg_bytes(bytes: &[u8]) -> Option<AudioClip> {
         return None;
     }
 
+    let max_samples = max_seconds
+        .map(|seconds| u64::from(seconds) * u64::from(source_rate) * u64::from(source_channels));
     let mut interleaved = Vec::<f32>::new();
-    while let Ok(Some(packet)) = reader.read_dec_packet_itl() {
-        interleaved.extend(packet.into_iter().map(|sample| f32::from(sample) / 32768.0));
+    loop {
+        match reader.read_dec_packet_itl() {
+            Ok(Some(packet)) => {
+                if max_samples
+                    .is_some_and(|limit| (interleaved.len() + packet.len()) as u64 > limit)
+                {
+                    return None;
+                }
+                interleaved.extend(packet.into_iter().map(|sample| f32::from(sample) / 32768.0));
+            }
+            Ok(None) => break,
+            Err(_) if max_seconds.is_none() => break,
+            Err(_) => return None,
+        }
     }
     if interleaved.is_empty() {
         return None;
@@ -143,6 +174,8 @@ pub struct AudioBank {
     root: PathBuf,
     entries: Vec<AudioManifestEntry>,
     cache: HashMap<String, Option<Arc<AudioClip>>>,
+    #[cfg(not(target_arch = "wasm32"))]
+    pub(super) dialogue: super::dialogue_assets::DialogueAssets,
 }
 
 impl AudioBank {
@@ -159,7 +192,9 @@ impl AudioBank {
         self.root = Path::new(asset_root).to_path_buf();
         #[cfg(not(target_arch = "wasm32"))]
         {
-            let manifest_path = self.root.join("audio").join("manifest.json");
+            let audio = self.root.join("audio");
+            self.dialogue = super::dialogue_assets::DialogueAssets::load(&audio);
+            let manifest_path = audio.join("manifest.json");
             let Ok(raw) = std::fs::read_to_string(&manifest_path) else {
                 info!(
                     "Audio manifest not found at {}; running silent fallback",

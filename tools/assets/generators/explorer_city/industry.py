@@ -295,6 +295,29 @@ def drying_rack(b, x, y, width, hides):
             b.beam((hx, y, 2.27), (hx, y, 2.18), 0.012, "rope")
 
 
+def _tan_supply(b):
+    """A gravity feed behind the vats, within the existing work yard."""
+    x, y = -0.29, 0.77
+    b.turned(x, y, 0.04, [(0, 0.29), (0.25, 0.27), (0.31, 0.23)], "stone", 8)
+    b.turned(x, y, 0.35, [(0, 0.22), (0.09, 0.28), (1.08, 0.28), (1.20, 0.20)],
+             "patina", 10 if b.middle else 7)
+    b.turned(x, y, 1.54, [(0, 0.09), (0.13, 0.09)], "bronze", 8)
+    b.path([(x, 0.49, 1.23), (x, 0.08, 1.23), (-0.52, -0.16, 1.23), (-2.59, -0.16, 1.23)],
+           0.041, "bronze")
+    if b.middle:
+        for vat_x in (-2.60, -1.60, -0.60):
+            b.beam((vat_x, -0.16, 1.22), (vat_x, -0.22, 0.86), 0.032, "patina")
+            b.beam((vat_x - 0.09, -0.25, 1.02), (vat_x + 0.09, -0.25, 1.02), 0.031, "iron")
+        for z in (0.51, 1.31):
+            b.turned(x, y, z, [(0, 0.288), (0.068, 0.288)], "bronze", 10)
+    if b.close:
+        b.post((x, 0.52, 1.35), (x, 0.44, 1.35), 0.105, 0.105,
+               "bronze", sides=10, segments=1)
+        b.post((x, 0.44, 1.35), (x, 0.43, 1.35), 0.077, 0.074,
+               "bone", sides=10, segments=1)
+        b.beam((x, 0.425, 1.35), (x + 0.039, 0.425, 1.389), 0.011, "iron")
+
+
 def frontier_tannery(b):
     # Drying racks under the sun, liming and tanning vats, a fleshing beam and finished rolls.
     plinth(b, 6.5, 4.5)
@@ -327,6 +350,11 @@ def frontier_tannery(b):
         b.vessel(2.75, 0.35, 0, 0.26, 0.42, "pot")
         b.crate((0.6, -1.35, 0.32), (0.64, 0.64, 0.64))
         b.turned(0.6, -1.35, 0.66, [(0, 0.16), (0.42, 0.16)], "leather", 8, squash=0.7)
+    _tan_supply(b)
+    # A small hide sign and tarnished fascia above the counter's sight line.
+    b.box((-1.82, 0.03, 2.59), (1.15, 0.13, 0.32), "timber")
+    if b.middle:
+        hide(b, -1.82, -0.055, 2.58, 0.53, 0.29, "madder")
     counter(b, -1.5, -1.55, 1.5, "madder")
     lamp_post(b, -3.05, -1.75, 2.1)
     b.lantern(2.85, 1.35, 1.8)
@@ -372,6 +400,23 @@ def sheaf(b, x, y, h=1.1):
         b.turned(x, y, 0.38 * h, [(0, 0.13), (0.06, 0.13)], "rope", 9)
 
 
+def _rope_brake(b):
+    """A wood and bronze capstan beside the tension line."""
+    x, y, z = 2.66, -0.14, 1.24
+    for dx in (-0.19, 0.19):
+        b.beam((x + dx, y + 0.15, 0.06), (x + dx, y + 0.15, z), 0.058)
+    b.box((x, y + 0.13, z), (0.48, 0.18, 0.15), "timber")
+    sides = 10 if b.middle else 6
+    b.post((x, y + 0.08, z), (x, y - 0.15, z), 0.242, 0.242,
+           "bronze", sides=sides, segments=1)
+    if b.middle:
+        b.post((x, y - 0.15, z), (x, y - 0.185, z), 0.166, 0.164,
+               "timber", sides=sides, segments=1)
+        b.beam((x, y - 0.20, z), (x + 0.22, y - 0.20, z + 0.20), 0.029, "iron")
+        b.post((x + 0.22, y - 0.20, z + 0.20), (x + 0.22, y - 0.36, z + 0.20),
+               0.041, 0.035, "timber", sides=6, segments=1)
+
+
 def fiber_workshop(b):
     # A loom house open to the yard, a spinning wheel, a rope walk and drying fiber sheaves.
     plinth(b, 6.5, 4.5, "planks")
@@ -399,6 +444,11 @@ def fiber_workshop(b):
             b.post((1.2, -1.15 + i * 0.05, 0.13 + i * 0.25), (2.3, -1.15 + i * 0.05, 0.13 + i * 0.25), 0.12, 0.12,
                    material, sides=10 if b.close else 6, segments=1)
     b.box((1.75, -1.15, 0.04), (1.3, 0.5, 0.08), "planks")
+    _rope_brake(b)
+    # A striped hanging sample identifies the loom house from the street.
+    b.box((-1.61, -0.06, 2.57), (1.25, 0.11, 0.29), "timber")
+    for i, material in enumerate(("indigo", "linen", "madder")):
+        b.box((-1.96 + 0.35 * i, -0.127, 2.57), (0.29, 0.025, 0.17), material)
     counter(b, -1.55, -1.55, 1.5, "indigo")
     lamp_post(b, -3.05, -1.75, 2.1)
     b.lantern(-0.25, -0.05, 2.05)

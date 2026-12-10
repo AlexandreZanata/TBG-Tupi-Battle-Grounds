@@ -138,7 +138,7 @@ SPECIES = {
                  "axis": (0.0, -0.98, -0.18), "bones": ("head",), "mirror": True, "cover": "scute"},
                 {"at": "snout", "offset": (0.0, -0.58, 0.15), "radii": (0.11, 0.42, 0.060),
                  "bones": ("head",), "cover": "scute"}],
-        hide=Hide()),
+        hide=Hide(recessed_teeth=True)),
     # Ubirajara: a chicken-sized compsognathid from the Crato Formation with a mane of long
     # filaments down its back and two pairs of stiff ribbon-like structures at the shoulders.
     "ubirajara": animal(

@@ -19,7 +19,7 @@ from generators import (ankylosaurus, ankylosaurus_family, blockout, capybara, c
                         humanoid_family, irritator, irritator_family, megatherium, megatherium_family,
                         outpost_kit, probes, sauropod_colossal_family, terror_bird, terror_bird_family,
                         theropod, theropod_colossal_family, theropod_sr, toxodon, toxodon_family)
-from generators import ancestral_gateway  # noqa: E402
+from generators import ancestral_gateway, biome_gateways  # noqa: E402
 from generators import ancestral_arena, outlaw_kit  # noqa: E402
 from generators import ambient_fauna, creature_lab, paleo, prehistoric_flora  # noqa: E402
 from generators import frontier_geology  # noqa: E402
@@ -47,6 +47,7 @@ def _build_colossal_tyrannosaurus(recipe, out_dir=None):
 # Fixed dispatch: a recipe selects a template by name and can never name code.
 BUILDERS = {
     "env_ancestral_gateway_ruin": ancestral_gateway.build,
+    **{template: biome_gateways.build for template in biome_gateways.TEMPLATES},
     "env_explorer_city_v1": city_buildings.build,
     "env_strata_v1": relics.build,
     "env_roost_track_v1": relics.build,
@@ -110,6 +111,7 @@ EXPORT_OVERRIDES = {template: {"export_tangents": True}
                                      humanoid_family.TEMPLATE,
                                      "env_camp_hearth_v1", "env_roost_track_v1", "env_fossil_ribs_v1", "env_roost_nest_v1", "env_strata_v1",
                                      "env_ancestral_gateway_ruin", "env_explorer_city_v1", "env_rock_v1",
+                                     *biome_gateways.TEMPLATES,
                                      *lightgear.MODELS,
                                      *(f"env_{kind}_v1" for kind in outpost_kit.KINDS))}
 
@@ -186,6 +188,11 @@ def main():
         bpy.ops.wm.read_factory_settings(use_empty=True)
         ancestral_gateway.build(recipe, distant=True)
         export_glb(out_dir / "lod1.glb", EXPORT_OVERRIDES[recipe["template"]])
+    if recipe["template"] in biome_gateways.TEMPLATES:
+        for lod in biome_gateways.LODS[1:]:
+            bpy.ops.wm.read_factory_settings(use_empty=True)
+            biome_gateways.build(recipe, lod=lod)
+            export_glb(out_dir / f"lod{lod}.glb", EXPORT_OVERRIDES[recipe["template"]])
     if recipe["template"] in equipment.ARTICULATED_TEMPLATES or recipe["template"] in lightgear.MODELS:
         # The third-person LOD preserves joints and attachment markers.
         bpy.ops.wm.read_factory_settings(use_empty=True)

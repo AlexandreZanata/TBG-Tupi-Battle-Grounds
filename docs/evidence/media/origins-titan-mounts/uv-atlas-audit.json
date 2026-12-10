@@ -1,0 +1,122 @@
+{
+  "tyrannosaurus_mount": {
+    "Tyrannosaurus_CR_Skin": {
+      "normalTexture": {
+        "edge_px": 2048,
+        "interior_px": 2648989,
+        "below_threshold": 0,
+        "minimum": 136
+      },
+      "occlusionTexture": {
+        "edge_px": 1024,
+        "interior_px": 648636,
+        "below_threshold": 0,
+        "minimum": 61
+      }
+    },
+    "Tyrannosaurus_Eye": {
+      "normalTexture": {
+        "edge_px": 512,
+        "interior_px": 223015,
+        "below_threshold": 0,
+        "minimum": 253
+      },
+      "occlusionTexture": {
+        "edge_px": 256,
+        "interior_px": 55229,
+        "below_threshold": 0,
+        "minimum": 209
+      }
+    }
+  },
+  "brontosaurus_mount": {
+    "Brontosaurus_CR_Skin": {
+      "normalTexture": {
+        "edge_px": 2048,
+        "interior_px": 822195,
+        "below_threshold": 0,
+        "minimum": 140
+      },
+      "occlusionTexture": {
+        "edge_px": 1024,
+        "interior_px": 194957,
+        "below_threshold": 0,
+        "minimum": 61
+      }
+    },
+    "Brontosaurus_Eye": {
+      "normalTexture": {
+        "edge_px": 512,
+        "interior_px": 165206,
+        "below_threshold": 0,
+        "minimum": 253
+      },
+      "occlusionTexture": {
+        "edge_px": 256,
+        "interior_px": 41008,
+        "below_threshold": 0,
+        "minimum": 209
+      }
+    }
+  },
+  "ancestral_brontosaurus": {
+    "Brontosaurus_CR_Skin": {
+      "normalTexture": {
+        "edge_px": 2048,
+        "interior_px": 822273,
+        "below_threshold": 0,
+        "minimum": 141
+      },
+      "occlusionTexture": {
+        "edge_px": 1024,
+        "interior_px": 195261,
+        "below_threshold": 0,
+        "minimum": 61
+      }
+    },
+    "Brontosaurus_Eye": {
+      "normalTexture": {
+        "edge_px": 512,
+        "interior_px": 165206,
+        "below_threshold": 0,
+        "minimum": 253
+      },
+      "occlusionTexture": {
+        "edge_px": 256,
+        "interior_px": 41008,
+        "below_threshold": 0,
+        "minimum": 209
+      }
+    }
+  },
+  "tyrannosaurus_rex": {
+    "Tyrannosaurus_CR_Skin": {
+      "normalTexture": {
+        "edge_px": 2048,
+        "interior_px": 2680557,
+        "below_threshold": 0,
+        "minimum": 136
+      },
+      "occlusionTexture": {
+        "edge_px": 1024,
+        "interior_px": 656517,
+        "below_threshold": 0,
+        "minimum": 61
+      }
+    },
+    "Tyrannosaurus_Eye": {
+      "normalTexture": {
+        "edge_px": 512,
+        "interior_px": 224546,
+        "below_threshold": 0,
+        "minimum": 253
+      },
+      "occlusionTexture": {
+        "edge_px": 256,
+        "interior_px": 55641,
+        "below_threshold": 0,
+        "minimum": 209
+      }
+    }
+  }
+}

@@ -5,8 +5,8 @@ use std::collections::BTreeSet;
 use super::geometry::Bounds;
 use super::validate::invalid;
 use super::{
-    CatalogError, CatalogErrorClass as Error, Diet, ExhibitFamily, ExhibitPen, ExhibitSlot,
-    PenPurpose, PenStatus, RegionDefinition, StructureKind, valid_key,
+    CatalogError, CatalogErrorClass as Error, ExhibitFamily, ExhibitPen, ExhibitSlot, PenPurpose,
+    PenStatus, RegionDefinition, StructureKind, valid_key,
 };
 use crate::Position;
 
@@ -19,8 +19,6 @@ const INSPECT_REACH_CM: i32 = 800;
 /// The plaque sits on the fence line, beside the inspection point.
 const SIGN_FENCE_CM: i32 = 120;
 const SIGN_INSPECT_CM: i32 = 300;
-/// Predator and herbivore pens keep at least a corridor between their fences (RANCH-A2).
-const DIET_GAP_CM: i32 = 800;
 const WORKER_HALF_EXTENT_CM: i32 = 25;
 const WORKER_STEP_CM: i32 = 40;
 const MAX_STOP_SECONDS: u16 = 120;
@@ -42,7 +40,7 @@ pub(in crate::content) fn validate(
     }
     let mut pens = BTreeSet::new();
     let mut slots = BTreeSet::new();
-    let mut fenced: Vec<(Diet, Bounds)> = Vec::new();
+    let mut fenced: Vec<(ExhibitFamily, Bounds)> = Vec::new();
     for pen in ranch.pens() {
         let footprint = enclosure(region, pen).ok_or_else(|| err("ranch.pens.structure_id"))?;
         if !valid_key(pen.key()) || !pens.insert(pen.key()) || !pen_shape_ok(pen, footprint) {
@@ -53,13 +51,13 @@ pub(in crate::content) fn validate(
             if pen.status() == PenStatus::Open && !supported(family) {
                 return Err(err("ranch.pens.family"));
             }
-            fenced.push((family.diet(), footprint));
+            fenced.push((family, footprint));
         }
         for slot in pen.slots() {
             if !valid_key(slot.key()) || !slots.insert(slot.key()) {
                 return Err(err("ranch.slots.id"));
             }
-            if !slot_ok(region, footprint, slot) {
+            if !slot_ok(region, footprint, pen.family(), slot) {
                 return Err(err("ranch.slots"));
             }
         }
@@ -67,10 +65,11 @@ pub(in crate::content) fn validate(
             return Err(err("ranch.slots.spacing"));
         }
     }
-    let mixed = fenced.iter().any(|(diet, a)| {
-        fenced
-            .iter()
-            .any(|(other, b)| diet != other && gap(*a, *b) < DIET_GAP_CM)
+    let mixed = fenced.iter().any(|(family, a)| {
+        fenced.iter().any(|(other, b)| {
+            family.diet() != other.diet()
+                && gap(*a, *b) < family.diet_gap_cm().max(other.diet_gap_cm())
+        })
     });
     if mixed {
         return Err(err("ranch.pens.diet"));
@@ -102,11 +101,19 @@ fn pen_shape_ok(pen: &ExhibitPen, footprint: Bounds) -> bool {
     }
 }
 
-fn slot_ok(region: &RegionDefinition, footprint: Bounds, slot: &ExhibitSlot) -> bool {
+fn slot_ok(
+    region: &RegionDefinition,
+    footprint: Bounds,
+    family: Option<ExhibitFamily>,
+    slot: &ExhibitSlot,
+) -> bool {
     let at = slot.position();
     let roam = slot.roam();
     let inspect = slot.inspection_point();
     let (sign, sign_yaw) = slot.sign();
+    let titan_turn = family.and_then(ExhibitFamily::titan_turn_clearance_cm);
+    let slot_inset = titan_turn.unwrap_or(SLOT_INSET_CM);
+    let roam_inset = titan_turn.unwrap_or(ROAM_INSET_CM);
     let angles = [slot.yaw_deg(), sign_yaw]
         .iter()
         .all(|yaw| (-180..=180).contains(yaw));
@@ -118,12 +125,12 @@ fn slot_ok(region: &RegionDefinition, footprint: Bounds, slot: &ExhibitSlot) -> 
         .all(|obstacle| !obstacle.intersects_segment(inspect, at));
     angles
         && sight
-        && inset_contains(footprint, at, SLOT_INSET_CM)
+        && inset_contains(footprint, at, slot_inset)
         && roam.min().x_cm < roam.max().x_cm
         && roam.min().z_cm < roam.max().z_cm
         && roam.contains(at)
-        && inset_contains(footprint, roam.min(), ROAM_INSET_CM)
-        && inset_contains(footprint, roam.max(), ROAM_INSET_CM)
+        && inset_contains(footprint, roam.min(), roam_inset)
+        && inset_contains(footprint, roam.max(), roam_inset)
         && !footprint.contains(inspect)
         && region.is_walkable(inspect, 45)
         && region.is_safe_zone(inspect)

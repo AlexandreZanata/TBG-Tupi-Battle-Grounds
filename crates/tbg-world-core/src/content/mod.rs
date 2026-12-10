@@ -5,6 +5,8 @@ mod customization;
 mod definition;
 mod farmers;
 mod fauna;
+mod npc_voice;
+pub use npc_voice::{NpcAgeBand, NpcGender};
 mod genetics;
 mod lawless;
 pub use farmers::{FARMER_IDS, FarmerDefinition};
@@ -122,6 +124,9 @@ pub const CHRONICLES_REVISION: u32 = 30;
 pub const ANCESTRAL_ARENA_REVISION: u32 = 31;
 /// ADR-0071: the thirty Creature Lab expansion species and their habitats.
 pub const CREATURE_EXPANSION_REVISION: u32 = 32;
+pub const RANCH_TITAN_REVISION: u32 = 33;
+/// ADR-0074: settlement residents and farmers carry authored voice assignments.
+pub const NPC_VOICE_REVISION: u32 = 34;
 
 const SCHEMA_VERSION: u16 = 1;
 pub const MAX_MANIFEST_ENTRIES: usize = 64;
@@ -607,6 +612,16 @@ pub const CREATURE_EXPANSION_ORDER: [&str; 30] = [
     "giganotosaurus",
 ];
 
+/// Ranch titan coats (ADR-0073) in their fixed public ordinal order, 83..=88.
+pub const RANCH_TITAN_COATS: [&str; 6] = [
+    "tyrannosaurus-forest",
+    "tyrannosaurus-russet",
+    "tyrannosaurus-obsidian",
+    "brontosaurus-fern",
+    "brontosaurus-clay",
+    "brontosaurus-stoneback",
+];
+
 /// The first creature and the mount keep ordinals 1 and 2 (C007); Evolution
 /// forms and Outer Forest herd species keep ordinals 3..=8 (ADR-0024/0025),
 /// followed by the rider on foot at 9 (ADR-0027), and species from other
@@ -717,13 +732,20 @@ fn public_definitions(
             .chain(wildlife)
             .map(|(_, row)| row),
     );
-    // Revision 18 starter lines (ADR-0049) append last among legacy ordinals (39..=44).
-    public.extend(starter_lines.into_iter().flat_map(|entry| {
+    let (legacy_lines, later_mounts): (Vec<_>, Vec<_>) =
+        starter_lines.into_iter().partition(|entry| {
+            matches!(
+                entry.key(),
+                "parasaurolophus" | "triceratops" | "tyrannosaurus-mount" | "brontosaurus-mount"
+            )
+        });
+    // ADR-0049 starter lines and the original titan mounts keep ordinals 39..=46.
+    public.extend(legacy_lines.into_iter().flat_map(|entry| {
         std::iter::once(entry.key())
             .chain(entry.evolution().iter().map(|stage| stage.key()))
             .map(|key| (DefinitionKind::Mount, key.to_owned()))
     }));
-    // Revision 29 mounted Bandit NPCs (ADR-0066) append at 45..=50 in canonical order.
+    // Revision 29 mounted Bandit NPCs (ADR-0066) append at 47..=52 in canonical order.
     let bandit_order = |key: &str| match key {
         "bandit-raider" => 0,
         "bandit-raider-alpha" => 1,
@@ -738,10 +760,23 @@ fn public_definitions(
     // ADR-0071 Creature Lab expansion forms append after the bandits at 53..=82.
     expansion.sort_by_key(|(_, (_, key))| expansion_order(key));
     public.extend(expansion.into_iter().map(|(_, row)| row));
-    // ADR-0069 Frontier Fauna Library forms append after the expansion; none had shipped
-    // when ADR-0071 took 53..=82, so no released ordinal moved.
+    let (mut ranch_titans, later_mounts): (Vec<_>, Vec<_>) = later_mounts
+        .into_iter()
+        .partition(|entry| RANCH_TITAN_COATS.contains(&entry.key()));
+    ranch_titans.sort_by_key(|entry| RANCH_TITAN_COATS.iter().position(|key| *key == entry.key()));
+    public.extend(
+        ranch_titans
+            .into_iter()
+            .map(|entry| (DefinitionKind::Mount, entry.key().to_owned())),
+    );
+    // ADR-0069 Frontier Fauna Library forms append after the ranch coats. They are still held.
     fauna.sort_by_key(|(_, (_, key))| fauna_order(key));
     public.extend(fauna.into_iter().map(|(_, row)| row));
+    public.extend(later_mounts.into_iter().flat_map(|entry| {
+        std::iter::once(entry.key())
+            .chain(entry.evolution().iter().map(|stage| stage.key()))
+            .map(|key| (DefinitionKind::Mount, key.to_owned()))
+    }));
     // ADR-0065/0066: when an existing species appears in multiple regions, keep only its first
     // stable wire ordinal so released public ordinals never shift or duplicate.
     let mut seen = std::collections::BTreeSet::new();

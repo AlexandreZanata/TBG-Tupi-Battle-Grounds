@@ -65,9 +65,16 @@ impl ChronicleCatalog {
 
     /// Every quest this NPC offers or receives.
     pub(in crate::game) fn for_npc<'a>(&'a self, npc: &'a str) -> impl Iterator<Item = &'a Quest> {
-        self.quests
-            .iter()
-            .filter(move |q| q.giver.as_deref() == Some(npc) || q.turn_in.as_deref() == Some(npc))
+        self.quests.iter().filter(move |q| {
+            q.giver.as_deref() == Some(npc)
+                || q.turn_in.as_deref() == Some(npc)
+                || q.objectives().any(|(_, objective)| {
+                    objective.kind == "deliver_item"
+                        && objective.waypoint.as_ref().is_some_and(
+                            |point| matches!(&point.at, WaypointAt::Npc(target) if target == npc),
+                        )
+                })
+        })
     }
 }
 

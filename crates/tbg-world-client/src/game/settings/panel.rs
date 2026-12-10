@@ -41,7 +41,9 @@ impl Section {
         match choice {
             Choice::SettingsTab(_) | Choice::SettingsClose => true,
             Choice::Language(_) => self == Self::General,
-            Choice::Level(..) | Choice::Mute | Choice::Barks => self == Self::Audio,
+            Choice::Level(..) | Choice::Mute | Choice::Barks | Choice::DialogueCaptions => {
+                self == Self::Audio
+            }
             Choice::Detail(_) | Choice::DetailAuto | Choice::PassageEnergy => {
                 self == Self::Graphics
             }
@@ -127,6 +129,7 @@ pub(in crate::game) fn activate(settings: &mut SettingsState, choice: Choice) {
         Choice::Level(bus, direction) => bus.step(settings, direction),
         Choice::Mute => settings.muted = !settings.muted,
         Choice::Barks => settings.periodic_barks = !settings.periodic_barks,
+        Choice::DialogueCaptions => settings.dialogue_captions = !settings.dialogue_captions,
         Choice::Detail(detail) => settings.choose_detail(detail),
         Choice::DetailAuto => settings.follow_hardware(),
         Choice::PassageEnergy => settings.passage_energy = !settings.passage_energy,
@@ -307,6 +310,7 @@ fn selected(settings: &SettingsState, choice: Choice) -> bool {
         Choice::DetailAuto => settings.follows_hardware(),
         Choice::Mute => settings.muted,
         Choice::Barks => settings.periodic_barks,
+        Choice::DialogueCaptions => settings.dialogue_captions,
         Choice::PassageEnergy => settings.passage_energy,
         Choice::Chronicle(choice) => choice.selected(&settings.chronicles),
         _ => false,

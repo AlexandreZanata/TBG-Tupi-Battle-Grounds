@@ -50,9 +50,12 @@ def stirrup_x_for(width=WIDTH, min_x=STIRRUP["x"]):
     return max(min_x, width + 0.048)
 
 
-def sockets(width=WIDTH, stirrup_x=None, tread_z=STIRRUP["tread_z"], seat_lift=0.0):
+def sockets(
+    width=WIDTH, stirrup_x=None, tread_z=STIRRUP["tread_z"], seat_lift=0.0, stirrup_flank_width=None,
+):
     """Canonical unit-scale sockets in Blender space for seat, horn grip, and live two-bone leg IK."""
-    sx = stirrup_x_for(width, STIRRUP["x"] if stirrup_x is None else stirrup_x)
+    flank = width if stirrup_flank_width is None else stirrup_flank_width
+    sx = stirrup_x_for(flank, STIRRUP["x"] if stirrup_x is None else stirrup_x)
     tread_rest_z = tread_z + 0.016
     return {
         "socket_seat": (0.0, 0.0, mounting.SADDLE_SEAT_M + seat_lift),
@@ -426,12 +429,11 @@ def _girth_and_hardware(build, profile, girth_y=GIRTH["y"], seat_lift=0.0):
             build.disc(cp, cn, crad, 0.008, "metal", sides=10)
 
 
-def _leather_and_stirrup(build, side, width=WIDTH, stirrup_x=None, tread_z=STIRRUP["tread_z"]):
+def _leather_and_stirrup(build, side, width, stirrup_x, tread_z):
     """Sweeping sculpted Western leather fender, stirrup leather hobble, and bell-arch wood/iron stirrup."""
     x_top = max(LEATHER["top"][0], width - 0.042)
     _, y_top, z_top = LEATHER["top"]
-    sx = stirrup_x_for(width, STIRRUP["x"] if stirrup_x is None else stirrup_x)
-    tread = Vector((side * sx, STIRRUP["y"], tread_z))
+    tread = Vector((side * stirrup_x, STIRRUP["y"], tread_z))
     arch_top = tread + Vector((0.0, 0.0, STIRRUP["height"]))
     top = Vector((side * x_top, y_top, z_top))
 
@@ -462,7 +464,7 @@ def _leather_and_stirrup(build, side, width=WIDTH, stirrup_x=None, tread_z=STIRR
 
     # Heavy stirrup hobble strap + brass keeper buckle clamping just above the stirrup neck
     hobble_z = arch_top.z + 0.024
-    hobble_c = Vector((side * sx, STIRRUP["y"], hobble_z))
+    hobble_c = Vector((side * stirrup_x, STIRRUP["y"], hobble_z))
     build.box(hobble_c, (0.014, 0.028, 0.016), "strap")
     build.box(hobble_c + Vector((side * 0.012, 0.0, 0.0)), (0.006, 0.020, 0.013), "metal")
 
@@ -501,7 +503,10 @@ def _leather_and_stirrup(build, side, width=WIDTH, stirrup_x=None, tread_z=STIRR
     build.box(arch_top + Vector((0.0, 0.0, 0.002)), (w * 0.34, bar * 2.8, bar * 1.1), "metal")
 
 
-def mesh(width=WIDTH, upper=UPPER, lower=LOWER, girth_y=GIRTH["y"], stirrup_x=None, tread_z=STIRRUP["tread_z"], seat_lift=0.0):
+def mesh(
+    width=WIDTH, upper=UPPER, lower=LOWER, girth_y=GIRTH["y"], stirrup_x=None,
+    tread_z=STIRRUP["tread_z"], seat_lift=0.0, stirrup_flank_width=None,
+):
     """The whole American Old West stock saddle as one triangulated bmesh with one UV layer."""
     profile = (width, upper, lower)
     build = Builder()
@@ -511,6 +516,8 @@ def mesh(width=WIDTH, upper=UPPER, lower=LOWER, girth_y=GIRTH["y"], stirrup_x=No
     _horn(build, seat_lift)
     _bedroll_and_bags(build, profile, seat_lift)
     _girth_and_hardware(build, profile, girth_y, seat_lift)
+    flank = width if stirrup_flank_width is None else stirrup_flank_width
+    sx = stirrup_x_for(flank, STIRRUP["x"] if stirrup_x is None else stirrup_x)
     for side in (1, -1):
-        _leather_and_stirrup(build, side, width, stirrup_x=stirrup_x, tread_z=tread_z)
+        _leather_and_stirrup(build, side, width, sx, tread_z)
     return build.finish()

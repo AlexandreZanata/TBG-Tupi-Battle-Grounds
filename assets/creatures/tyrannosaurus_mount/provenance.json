@@ -29,12 +29,12 @@
     "export_yup": true,
     "use_selection": true
   },
-  "generator_sources_sha256": "c0db619820b436b2a4e5cce4f82947a81df5b90a3091d64c5cbb866f59e6fc8d",
+  "generator_sources_sha256": "03b5da51a9856313dd3ed081ee06c63f7d6c94f6c1ed2ec551ec09c27349f10b",
   "generator_version": "0.1.0",
   "license": "LicenseRef-TBG-Visible-Attribution-1.0",
   "recipe": {
     "path": "asset_source/creatures/tyrannosaurus_mount.json",
-    "sha256": "8a6e0956ae0336f5779b992b00c7ddf7fdde689af9c560a12d26763568fdd543"
+    "sha256": "f73af0f70af1325a470c050e7590d6f4469498874b671cb5f02b3c41f01f6c10"
   },
   "schema_version": 1,
   "seed": 4202,

@@ -11,6 +11,8 @@ pub(in crate::game) const MAX_RELIEF_M: f32 = 1.2;
 pub(in crate::game) const MAX_SLOPE_DEG: f32 = 8.0;
 /// Decorative relief and the far clusters end before the farthest regional fog end.
 pub(in crate::game) const MAX_SKIRT_REACH_M: f32 = 150.0;
+/// Proposed ADR-0072 cap, equal to the largest shipped set of MID placement bands.
+const MAX_MID_CLUSTER_BANDS: usize = 7;
 
 pub(in crate::game) fn check(file: &File) -> Result<(), String> {
     if file.schema_version != 1 {
@@ -58,6 +60,9 @@ fn preset_ok(preset: &Preset) -> Result<(), String> {
     horizon_ok(&preset.horizon)?;
     relief_ok(&preset.relief)?;
     skirt_ok(&preset.skirt)?;
+    if preset.far.clusters.len() > MAX_MID_CLUSTER_BANDS {
+        return Err("too many MID cluster bands".into());
+    }
     for cluster in &preset.far.clusters {
         let band = cluster.from_m..=cluster.to_m;
         if !(0.0..=MAX_SKIRT_REACH_M).contains(band.start())
