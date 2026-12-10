@@ -117,6 +117,8 @@ O espelho temporário do worktree usa
   de 9 m antes a 3,5 m depois de cada portal.
 - `cargo test --offline --locked -j 2 -p tbg-world-core --test p06_core_contract --test p06_content_contract --test adr0026_navigation_contract --test live_handoff --test adr0067_chronicles_npcs_contract --test adr0061_gateway_clearance --test grand_ranch --test adr0031_mount_experience_contract`
   repetiu os contratos relevantes no catálogo final com 50 testes aprovados.
+- `cargo test --offline --locked -j 2 -p tbg-world-core --test adr0052_individual_ownership_contract`
+  aprovou os três testes de aquisição, identidade e experiência individual.
 - `cargo test --offline --locked -j 2 -p tbg-world-protocol --test p06_wire_contract --test adr0052_ranch_wire_contract --test eco05_mount_gear_wire_contract`
   passou com 17 testes.
 - `cargo test --offline --locked -j 2 -p tbg-world-backend --lib --test account_security --test economy_fixes --test security_fixes --test distributed_fixes --test integrity_and_concurrency --test protocol_v2 --test adr0052_ranch_content`
@@ -128,6 +130,8 @@ O espelho temporário do worktree usa
   `landscape`, `launcher` e `menu_scene`, passou com 63 testes no total. A
   repetição de `ranch` após corrigir o registro aprovou seis testes,
   incluindo a regressão que resolve todos os modelos das formas à venda.
+- `cargo test --offline --locked -j 2 -p tbg-world-client --lib world_layout`
+  aprovou os nove testes de layout, incluindo a folga de trilhas e portões.
 - `cargo check --offline --locked -j 2 -p tbg-world-server --bin tbg-world-server --bin tbg-world-edge`,
   `cargo check --offline --locked -j 2 -p tbg-world-backend --bin tbg-backend-admin` e
   `cargo check --offline --locked -j 2 -p tbg-world-loadtest --bin tbg-world-loadtest`
@@ -157,6 +161,29 @@ o recibo e a montaria foram exercitados pelo protocolo com o fixture acima.
 [Modal PT-BR e EN-US](../evidence/media/origins-mounts-polish-ranch/native-market-locales.jpg)
 [Rodapé final a 720p](../evidence/media/origins-mounts-polish-ranch/native-720p-fixed-footer.jpg)
 
+No candidato instalado em EN-US, o cliente comprou o T-Rex Obsidiana
+nº 11 por 1.500 TC. O saldo caiu de 14.000 para 12.500 TC, o plantel
+passou de 1/16 para 2/16 e o filtro mostrou a espera pela reposição.
+O fixture registrou `tyrannosaurus-obsidian|1500` no PostgreSQL.
+[Confirmação do T-Rex](../evidence/media/origins-mounts-polish-ranch/installed-tyrannosaurus-confirmation.jpg)
+[Recibo do T-Rex](../evidence/media/origins-mounts-polish-ranch/installed-tyrannosaurus-receipt.jpg)
+
+Em outro fixture, o candidato instalado em PT-BR comprou o Brontossauro
+Argila nº 12 por 1.800 TC. O saldo caiu de 14.000 para 12.200 TC, o plantel
+passou de 1/16 para 2/16 e o filtro exibiu “Aguardando reposição”.
+O PostgreSQL registrou `brontosaurus-clay|1800`.
+[Confirmação do Brontossauro](../evidence/media/origins-mounts-polish-ranch/installed-brontosaurus-confirmation.jpg)
+[Recibo do Brontossauro](../evidence/media/origins-mounts-polish-ranch/installed-brontosaurus-receipt.jpg)
+
+Em uma terceira sessão, o servidor do fixture admitiu um Brontossauro
+Samambaia previamente registrado no plantel. No cliente instalado, o
+cavaleiro correu pela Cidade dos Exploradores com a estamina em 88%,
+desmontou, deixou o animal estacionado e remontou. O HUD exibiu 280/280
+de vida da montaria antes e depois. A sessão confirma corrida e remonta
+com um indivíduo do plantel. A caminhada em passo normal e o encaixe dos
+pés no terreno ainda precisam de uma captura em movimento.
+[Corrida, desembarque e remonta no Linux](../evidence/media/origins-mounts-polish-ranch/installed-brontosaurus-ride.jpg)
+
 O empacotador de release foi exercitado com o binário de desenvolvimento.
 `GZIP=-1 packaging/linux/package.sh <binário-Linux> <diretório-do-pacote>`
 gerou um arquivo de 1.871.554.784 bytes para `623e1d60` e de
@@ -176,6 +203,18 @@ vínculos, com os GLBs preservados e revalidados. A captura seguinte, no
 mesmo cenário privado `ranch-brontosaurus-day` e da mesma posição, mostrou
 o Brontossauro Dorso de Pedra anunciado na placa.
 [Comparação da baia antes e depois do vínculo](../evidence/media/origins-mounts-polish-ranch/installed-brontosaurus-pen.jpg)
+O pacote corrigido também foi executado no mesmo ponto em Ultra a 1280 ×
+720, com Vulkan e RTX 4060. A variação de Argila apareceu na baia e o prompt
+de inspeção identificou o mesmo indivíduo. Esse ensaio usou uma compilação
+de desenvolvimento e a janela de diagnóstico do fixture.
+[Brontossauro capturado no candidato instalado](../evidence/media/origins-mounts-polish-ranch/installed-brontosaurus-candidate.jpg)
+
+No ensaio de diagnóstico, o profiler do cliente registrou 646 quadros em
+55,07 s, com média de 11,73 FPS, mediana de 75,10 ms e p95 de 149,77 ms.
+A cena marcou prontidão 20,35 s após o início. São medidas da compilação
+de desenvolvimento no compositor privado e sem carga concorrente de
+jogadores no fixture. A meta de 120 FPS requer medição do build otimizado
+na sessão nativa de referência.
 
 ## Pendências de aceitação
 
@@ -188,10 +227,10 @@ o Brontossauro Dorso de Pedra anunciado na placa.
   passadas também segue aberta.
 - A aprovação do dono, a comparação no Windows, a carga do launcher, os
   120 FPS estáveis e as chegadas montadas em cada destino de dia e à noite
-  continuam sem validação qualificada. A captura da compra e do recibo no
-  cliente gráfico segue em aberto. O relatório anterior detalha as
-  construções, marcos distantes e detalhes de trilha que ainda precisam
-  de passagem visual completa.
+  continuam sem validação qualificada. O ciclo contínuo entre a compra e a
+  corrida montada com o mesmo indivíduo na sessão gráfica segue em aberto.
+  O relatório anterior detalha as construções, marcos distantes e detalhes
+  de trilha que ainda precisam de passagem visual completa.
 
 ## Catálogo de conteúdo e pacote de recursos
 
