@@ -194,6 +194,31 @@ fn g2_the_road_between_the_pylons_is_open_to_every_mount_and_holds_the_trigger()
 }
 
 #[test]
+fn g4_the_veil_covers_the_mounted_envelope_and_fades_above_it() {
+    // ADR-0072 G4 (C022-I03 and C022-I06). These are proposed visual reserves,
+    // derived from the shipped mount bounds and rider sockets.
+    const MOUNTED_ENVELOPE_M: f64 = 5.5;
+    const DISSIPATION_M: f64 = 1.5;
+    let file: Value = serde_json::from_str(GATEWAYS).unwrap();
+    for style in file["placements"].as_array().unwrap() {
+        let look = &file["looks"][style["look"].as_str().unwrap()];
+        let scale = number(&style["scale"][1]);
+        let opening = number(&look["opening"]["height_m"]);
+        let centre = number(&look["veil"]["at"][1]);
+        let half_height = number(&look["veil"]["size"][1]) * 0.5;
+        let top = (centre + half_height) * scale;
+        let bottom = (centre - half_height) * scale;
+        let look_name = &style["look"];
+        assert!(opening * scale >= MOUNTED_ENVELOPE_M, "{look_name}");
+        assert!(bottom.abs() <= 0.11, "{look_name}: veil starts at the road");
+        assert!(
+            top - opening * scale >= DISSIPATION_M,
+            "{look_name}: veil needs room to dissipate"
+        );
+    }
+}
+
+#[test]
 fn g3_nobody_arrives_inside_a_trigger_and_the_gate_does_not_wall_the_arrival_pad() {
     let catalog = catalog();
     for region in catalog.regions() {

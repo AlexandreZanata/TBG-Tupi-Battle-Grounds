@@ -62,14 +62,16 @@ fn fragment(in: VertexOutput, @builtin(front_facing) front: bool) -> FragmentOut
         tint = mix(deep.rgb * 1.15, bright.rgb, pow(max(0.0, 1.0 - facet), 2.0));
     } else {
         let half_width = size.x * 0.5;
-        let reach = size.y / 5.80;
         let p = vec2<f32>((uv.x - 0.5) * size.x, (1.0 - uv.y) * size.y);
         let side = half_width - abs(p.x);
         let fringe = exp(-side * 1.30);
         let ground = exp(-p.y * 2.5);
         let shift = sin(p.y * 2.0 - t * 0.52) * 0.14 + sin(p.y * 3.6 + t * 0.31) * 0.06;
         let bands = pow(0.5 + 0.5 * sin((side + shift) * 10.0 + sin(p.y - t * 0.38)), 9.0);
-        var top = 5.45 * reach + 0.25 * sin(p.x * 2.2);
+        let height = p.y / size.y;
+        // Break up the upper edge as the light rises into open air.
+        let wisps = p.x * 2.2 + 0.44 * sin(t * 0.4 + p.x);
+        var top = 0.89 + 0.07 * sin(wisps);
         // Biome silhouettes: where the light hangs, ripples or streaks.
         var extra = 0.0;
         var mist = 1.0;
@@ -77,20 +79,20 @@ fn fragment(in: VertexOutput, @builtin(front_facing) front: bool) -> FragmentOut
             // Highlands: vertical shafts rising off the ground with a slow shimmer.
             let shaft = pow(0.5 + 0.5 * sin(p.x * 6.2 + sin(p.y * 0.8 + t * 0.2) * 0.9), 22.0);
             extra = shaft * (0.30 + 0.25 * sin(t * 0.7 + p.x * 1.3)) * (1.0 - smoothstep(0.8, 4.6, p.y));
-            top = top - 0.35;
+            top = top - 0.04;
         } else if shape > 1.5 {
             // Basin: water-like horizontal ripples and a heavier ground mist.
             let ring = pow(0.5 + 0.5 * sin(p.y * 7.0 - t * 0.9 + sin(p.x * 1.3) * 2.0), 14.0);
             extra = ring * 0.34 * (1.0 - smoothstep(0.5, 4.2, p.y));
             mist = 1.9;
         } else if shape > 0.5 {
-            // Forest: tendrils of light hang from the upper edge and sway.
+            // Forest: tendrils separate as they rise.
             let vine = pow(0.5 + 0.5 * sin(p.x * 5.3 + sin(p.y * 1.7 - t * 0.3) * 1.2), 12.0);
             extra = vine * 0.30 * smoothstep(1.2, 4.6, p.y);
-            top = top + 0.55 * vine - 0.1;
+            top = min(0.98, top + 0.06 * vine);
         }
         let fade = smoothstep(0.0, 0.13, side) * smoothstep(0.0, 0.10, p.y)
-            * (1.0 - smoothstep((2.65 + fringe * 0.75) * reach, top, p.y));
+            * (1.0 - smoothstep(0.35 + fringe * 0.12, top, height));
         let g = vec2<f32>(side - 0.65, (fract((p.y + 0.07) / 0.74) - 0.5) * 0.74);
         let glyph = stroke(abs(g.x) + 0.65 * abs(g.y) - 0.14, 0.012) *
             smoothstep(0.45,0.85,p.y) * (1.0-smoothstep(2.8,3.7,p.y));

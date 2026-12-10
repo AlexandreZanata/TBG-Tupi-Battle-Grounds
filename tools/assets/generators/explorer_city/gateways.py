@@ -1,14 +1,26 @@
-"""Biome-themed monumental gateways (ADR-0065) aligned to energy.rs veil/jewels & lettering.rs plaque.
+"""Open desert gateways (ADR-0065) aligned to the veil, jewels and plaque.
 
 Coordinate convention: Blender Z-up, front face toward -Y (glTF +Z after export).
-- Clear opening: |x| <= 4.05 m, z <= 5.60 m (passes every mounted/evolved dinosaur).
+- Keep the 8.10 m road prism open to the sky at every LOD.
 - Left pylon core recess near (-5.35, -0.95, 3.24); right near (+5.50, -0.95, 2.78).
 - Destination plaque backing on the right pier at (+5.66, -1.24, 1.39).
 """
 
 from math import cos, pi, sin
 
-GRADE = -0.25
+def _rubble(b, x, side, palette):
+    """Scatter broken masonry against the outer buttress."""
+    for i in range(3 if b.middle else 1):
+        at = x + side * (1.15 + 0.31 * i)
+        z = 0.14 + 0.05 * (i % 2)
+        b.box((at, (-1) ** i * 0.63, z), (0.48, 0.58, 2 * z), palette[i % len(palette)])
+
+
+def _medallion(b, x, z, y, radius, mat):
+    sides = 14 if b.close else 10
+    outline = [(x + radius * cos(2 * pi * i / sides), z + radius * sin(2 * pi * i / sides))
+               for i in range(sides)]
+    b.prism(outline, y - 0.05, y + 0.05, mat)
 
 
 def _plaque_backing(b, base_mat, trim_mat):
@@ -19,24 +31,11 @@ def _plaque_backing(b, base_mat, trim_mat):
             b.box((5.66, -1.22, z), (2.56, 0.14, 0.08), trim_mat)
 
 
-def _arch_ring(b, mat, radius_x=4.65, radius_z=1.55, base_z=5.65, thickness=0.58, depth=1.55):
-    """Segmented stone/ice arch spanning the clear 8.1 m opening."""
-    steps = 10 if b.close else 7 if b.middle else 5
-    pts = []
-    for i in range(steps + 1):
-        a = pi * i / steps
-        pts.append((cos(a) * radius_x, 0.0, base_z + sin(a) * radius_z))
-    b.path(pts, thickness, mat)
-    if b.middle:
-        # Broad lintel slab locking the upper crown visually
-        b.box((0.0, 0.0, base_z + radius_z + 0.15), (radius_x * 1.45, depth, 0.55), mat)
-
-
 def gateway_scorched_obsidian(b):
     """Volcanic obsidian & glowing magma-fissure gateway for Scorched Badlands."""
     # Broad charred basalt plinths on both sides (leaving center road flat and open)
     for sx, cx, h in ((-1.0, -5.35, 6.2), (1.0, 5.50, 5.9)):
-        b.box((cx, 0.0, 0.25), (2.65, 2.35, 0.95), "slate")
+        b.box((cx + sx * 0.12, 0.0, 0.25), (2.65, 2.35, 0.95), "slate")
         b.box((cx, 0.0, h * 0.5), (1.95, 1.75, h), "pitch")
         # Stepped volcanic basalt buttresses
         b.box((cx + sx * 0.95, 0.0, 1.95), (0.95, 1.45, 3.90), "slate")
@@ -61,10 +60,7 @@ def gateway_scorched_obsidian(b):
                 0.84,
                 "madder",
             )
-    _arch_ring(b, "pitch", radius_x=5.05, radius_z=1.55, base_z=5.65, thickness=0.62, depth=1.65)
-    # Molten keystone spike at arch apex
-    b.prism([(-0.95, 7.15), (0.95, 7.15), (0.0, 8.75)], -0.75, 0.75, "madder")
-    b.prism([(-0.42, 7.25), (0.42, 7.25), (0.0, 8.20)], -0.85, 0.85, "amber")
+        _rubble(b, cx, sx, ("slate", "madder", "pitch"))
     _plaque_backing(b, "pitch", "bronze")
 
 
@@ -72,7 +68,7 @@ def gateway_sand_sandstone(b):
     """Sun-carved golden sandstone obelisk & solar-disc gateway for Sand Desert."""
     for sx, cx, h in ((-1.0, -5.35, 6.4), (1.0, 5.50, 6.1)):
         # Stepped desert sandstone temple base
-        b.box((cx, 0.0, 0.30), (2.75, 2.35, 1.05), "ochre")
+        b.box((cx + sx * 0.18, 0.0, 0.30), (2.75, 2.35, 1.05), "ochre")
         # Tapered sandstone obelisk pylon
         b.prism(
             [(cx - 1.12, 0.70), (cx + 1.12, 0.70), (cx + 0.82, h), (cx - 0.82, h)],
@@ -100,15 +96,10 @@ def gateway_sand_sandstone(b):
                     [0.14, 0.11, 0.05],
                     "bone",
                 )
-    # Monumental lintel & sculpted bronze solar disc crown
-    _arch_ring(b, "ochre", radius_x=5.10, radius_z=1.35, base_z=5.75, thickness=0.60, depth=1.70)
-    b.box((0.0, 0.0, 7.20), (11.2, 1.85, 0.52), "linen")
-    # Solar disc medallion & radiating terracotta rays
-    sides = 14 if b.close else 10
-    disc = [(1.12 * cos(2 * pi * i / sides), 7.85 + 1.12 * sin(2 * pi * i / sides)) for i in range(sides)]
-    b.prism(disc, -0.42, 0.42, "bronze")
-    inner = [(0.62 * cos(2 * pi * i / sides), 7.85 + 0.62 * sin(2 * pi * i / sides)) for i in range(sides)]
-    b.prism(inner, -0.52, 0.52, "amber")
+        # The solar disc crowns each obelisk independently.
+        _medallion(b, cx, h - 0.88, -0.95, 0.69, "bronze")
+        _medallion(b, cx, h - 0.88, -1.03, 0.43, "amber")
+        _rubble(b, cx, sx, ("bone", "pot", "ochre"))
     _plaque_backing(b, "pot", "linen")
 
 
@@ -116,7 +107,7 @@ def gateway_frozen_glacier(b):
     """Glacial ice-crystal spire & frost-slate monolith gateway for Frozen Desert."""
     for sx, cx, h in ((-1.0, -5.35, 6.3), (1.0, 5.50, 6.0)):
         # Frost-rimed dark slate base boulders
-        b.box((cx, 0.0, 0.35), (2.75, 2.35, 1.15), "slate")
+        b.box((cx + sx * 0.18, 0.0, 0.35), (2.75, 2.35, 1.15), "slate")
         # Deep arctic blue glacial pillar
         b.box((cx, 0.0, h * 0.52), (1.88, 1.72, h - 0.4), "bluepot")
         # Faceted translucent-look quartz ice crystals jutting outward and upward
@@ -136,11 +127,11 @@ def gateway_frozen_glacier(b):
         b.box((cx, 0.0, h - 0.15), (2.25, 1.98, 0.38), "linen")
         if b.middle:
             b.box((cx, -0.88, 3.05), (0.48, 0.14, 1.85), "patina")
-    _arch_ring(b, "bluepot", radius_x=5.05, radius_z=1.55, base_z=5.65, thickness=0.60, depth=1.65)
-    # Thick snowdrift mantle across top of arch + hanging crystal stalactites above 5.6 m clearance
-    b.box((0.0, 0.0, 7.38), (9.80, 1.82, 0.44), "linen")
-    b.prism([(-1.05, 7.40), (1.05, 7.40), (0.0, 9.10)], -0.60, 0.60, "quartz")
-    if b.close:
-        for ix in (-2.6, -1.3, 0.0, 1.3, 2.6):
-            b.prism([(ix - 0.18, 6.75), (ix + 0.18, 6.75), (ix, 5.95)], -0.24, 0.24, "quartz")
+        if b.middle:
+            # Icicles hang from each pylon's cap, clear of the road and lettering.
+            for i in (-1, 0, 1):
+                ix = cx + 0.32 * i
+                b.prism([(ix - 0.10, h - 0.23), (ix + 0.12, h - 0.23),
+                         (ix + 0.035, h - 0.74 + 0.13 * abs(i))], -1.02, -0.87, "quartz")
+        _rubble(b, cx, sx, ("quartz", "slate", "linen"))
     _plaque_backing(b, "slate", "quartz")
