@@ -134,29 +134,31 @@ fn member(b: &mut Builder<'_>, community: &[Member], roll: f32) -> (Kind, f32, f
     (kind, radius, base + b.random.unit() * spread)
 }
 
-/// The Frontier forest edge: tall trees behind tree ferns, shrubs and boulders.
+/// Dense undergrowth closes the foreground, with irregular stands of taller trees behind it.
+/// The bands overlap along groves so the edge reads as forest depth rather than an even row.
 fn forest(b: &mut Builder<'_>, outside: f32, roll: f32, grove: f32) -> (Kind, f32, f32) {
-    if outside > 8.5 {
-        if roll < 0.72 {
+    let canopy_edge = 5.0 + grove * 5.0;
+    if outside > canopy_edge {
+        if roll < 0.78 {
             (
                 Kind::Tree,
                 1.75,
-                0.85 + b.random.unit() * 0.65 + grove * 0.30,
+                0.98 + b.random.unit() * 0.58 + grove * 0.30,
             )
         } else {
             (Kind::Shrub, 0.80, 1.35 + b.random.unit() * 0.75)
         }
-    } else if roll < 0.34 + grove * 0.28 {
+    } else if roll < 0.26 + grove * 0.22 {
         (
             Kind::Tree,
             1.75,
-            0.78 + b.random.unit() * 0.62 + grove * 0.30,
+            0.85 + b.random.unit() * 0.60 + grove * 0.30,
         )
-    } else if roll < 0.64 {
-        (Kind::TreeFern, 0.78, 1.05 + b.random.unit() * 1.25)
-    } else if roll < 0.90 {
-        (Kind::Shrub, 0.72, 1.10 + b.random.unit() * 0.65)
+    } else if roll < 0.62 {
+        (Kind::TreeFern, 0.82, 1.30 + b.random.unit() * 1.08)
+    } else if roll < 0.91 {
+        (Kind::Shrub, 0.78, 1.32 + b.random.unit() * 0.72)
     } else {
-        (Kind::Rock, 0.85, 0.82 + b.random.unit() * 0.85)
+        (Kind::Rock, 0.90, 0.82 + b.random.unit() * 0.85)
     }
 }

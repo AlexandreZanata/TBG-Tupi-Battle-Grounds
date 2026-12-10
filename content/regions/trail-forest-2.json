@@ -1,6 +1,10 @@
 {
   "schema_version": 1,
   "id": "trail-forest-2",
+  "world_origin": {
+    "x_cm": 40600,
+    "z_cm": 3400
+  },
   "online_id": 7,
   "biome": "frontier",
   "pt_br": "Bosque da Neblina",
@@ -53,30 +57,30 @@
   "map_places": [
     {
       "id": "west-gate",
-      "icon": "passage",
-      "pt_br": "Trilha da Mata do Broto",
-      "en_us": "Back to Sproutwood",
-      "x_cm": -5200,
-      "z_cm": 0,
+      "icon": "trail",
+      "pt_br": "Portão da Mata do Broto",
+      "en_us": "Sproutwood Gate",
+      "x_cm": -5260,
+      "z_cm": -1800,
       "radius_cm": 260,
       "ink": [
-        118,
-        214,
-        198
+        213,
+        187,
+        135
       ]
     },
     {
       "id": "east-gate",
-      "icon": "passage",
-      "pt_br": "Trilha da Selva dos Cipós",
-      "en_us": "Vinecanopy Wilds Gate",
-      "x_cm": 5200,
-      "z_cm": 0,
+      "icon": "trail",
+      "pt_br": "Portão da Selva dos Cipós",
+      "en_us": "Vinewood Gate",
+      "x_cm": 2600,
+      "z_cm": 4660,
       "radius_cm": 260,
       "ink": [
-        118,
-        214,
-        198
+        213,
+        187,
+        135
       ]
     },
     {
@@ -218,20 +222,20 @@
       "id": "west-arrival",
       "role": "arrival",
       "bounds": {
-        "min_x_cm": -4550,
-        "min_z_cm": -200,
-        "max_x_cm": -4150,
-        "max_z_cm": 200
+        "min_x_cm": -4770,
+        "min_z_cm": -2070,
+        "max_x_cm": -4390,
+        "max_z_cm": -1530
       }
     },
     {
       "id": "east-arrival",
       "role": "arrival",
       "bounds": {
-        "min_x_cm": 4150,
-        "min_z_cm": -200,
-        "max_x_cm": 4550,
-        "max_z_cm": 200
+        "min_x_cm": 2330,
+        "min_z_cm": 3790,
+        "max_x_cm": 2870,
+        "max_z_cm": 4170
       }
     },
     {
@@ -308,29 +312,29 @@
   "passages": [
     {
       "id": "west-gate",
-      "kind": "portal",
-      "preserve_arrival_lane": true,
+      "kind": "road",
       "trigger": {
-        "min_x_cm": -5350,
-        "min_z_cm": -350,
-        "max_x_cm": -5050,
-        "max_z_cm": 350
+        "min_x_cm": -5420,
+        "min_z_cm": -2140,
+        "max_x_cm": -5100,
+        "max_z_cm": -1460
       },
       "destination_region": "trail-forest-1",
-      "destination_pad": "east-arrival"
+      "destination_pad": "east-arrival",
+      "preserve_arrival_lane": true
     },
     {
       "id": "east-gate",
-      "kind": "portal",
-      "preserve_arrival_lane": true,
+      "kind": "road",
       "trigger": {
-        "min_x_cm": 5050,
-        "min_z_cm": -350,
-        "max_x_cm": 5350,
-        "max_z_cm": 350
+        "min_x_cm": 2260,
+        "min_z_cm": 4500,
+        "max_x_cm": 2940,
+        "max_z_cm": 4820
       },
       "destination_region": "trail-forest-3",
-      "destination_pad": "west-arrival"
+      "destination_pad": "west-arrival",
+      "preserve_arrival_lane": true
     }
   ],
   "species": [

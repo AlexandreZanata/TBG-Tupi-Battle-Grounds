@@ -32,7 +32,7 @@ impl Crossing {
     }
 }
 
-/// Breadth-first predecessor tree; a sector may have a return passage or several entrances.
+/// Build walking routes without activating optional portal shortcuts.
 fn connections(catalog: &Catalog, start: RegionId) -> BTreeMap<RegionId, Option<Crossing>> {
     let mut visited = BTreeMap::from([(start, None)]);
     let mut queue = VecDeque::from([start]);
@@ -40,7 +40,7 @@ fn connections(catalog: &Catalog, start: RegionId) -> BTreeMap<RegionId, Option<
         let Some(region) = catalog.region_by_id(source) else {
             continue;
         };
-        for gate in region.passages() {
+        for gate in region.passages().iter().filter(|gate| !gate.is_portal()) {
             if let Some(crossing) = Crossing::new(catalog, source, gate)
                 && let std::collections::btree_map::Entry::Vacant(entry) =
                     visited.entry(crossing.next)
@@ -53,7 +53,8 @@ fn connections(catalog: &Catalog, start: RegionId) -> BTreeMap<RegionId, Option<
     visited
 }
 
-pub(in crate::game) fn connected_sectors(catalog: &Catalog, start: RegionId) -> Vec<RegionId> {
+#[cfg(test)]
+pub(super) fn connected_sectors(catalog: &Catalog, start: RegionId) -> Vec<RegionId> {
     connections(catalog, start).into_keys().collect()
 }
 

@@ -1,6 +1,10 @@
 {
   "schema_version": 1,
   "id": "trail-forest-5",
+  "world_origin": {
+    "x_cm": 29000,
+    "z_cm": 24200
+  },
   "online_id": 10,
   "biome": "frontier",
   "pt_br": "Floresta Primordial",
@@ -53,30 +57,30 @@
   "map_places": [
     {
       "id": "west-gate",
-      "icon": "passage",
-      "pt_br": "Trilha da Mata da Presa",
-      "en_us": "Back to Fangshade",
-      "x_cm": -5200,
-      "z_cm": 0,
+      "icon": "trail",
+      "pt_br": "Portão da Mata da Presa",
+      "en_us": "Fangwood Gate",
+      "x_cm": 5260,
+      "z_cm": 500,
       "radius_cm": 260,
       "ink": [
-        118,
-        214,
-        198
+        213,
+        187,
+        135
       ]
     },
     {
       "id": "east-gate",
-      "icon": "passage",
-      "pt_br": "Portal da Terra Arrasada",
-      "en_us": "Scorched Badlands Portal",
-      "x_cm": 5200,
-      "z_cm": 0,
+      "icon": "trail",
+      "pt_br": "Portão da Terra Arrasada",
+      "en_us": "Scorched Badlands Gate",
+      "x_cm": -5260,
+      "z_cm": 500,
       "radius_cm": 260,
       "ink": [
-        118,
-        214,
-        198
+        213,
+        187,
+        135
       ]
     },
     {
@@ -190,20 +194,20 @@
       "id": "west-arrival",
       "role": "arrival",
       "bounds": {
-        "min_x_cm": -4550,
-        "min_z_cm": -200,
-        "max_x_cm": -4150,
-        "max_z_cm": 200
+        "min_x_cm": 4390,
+        "min_z_cm": 230,
+        "max_x_cm": 4770,
+        "max_z_cm": 770
       }
     },
     {
       "id": "east-arrival",
       "role": "arrival",
       "bounds": {
-        "min_x_cm": 4150,
-        "min_z_cm": -200,
-        "max_x_cm": 4550,
-        "max_z_cm": 200
+        "min_x_cm": -4770,
+        "min_z_cm": 230,
+        "max_x_cm": -4390,
+        "max_z_cm": 770
       }
     },
     {
@@ -260,29 +264,29 @@
   "passages": [
     {
       "id": "west-gate",
-      "kind": "portal",
-      "preserve_arrival_lane": true,
+      "kind": "road",
       "trigger": {
-        "min_x_cm": -5350,
-        "min_z_cm": -350,
-        "max_x_cm": -5050,
-        "max_z_cm": 350
+        "min_x_cm": 5100,
+        "min_z_cm": 160,
+        "max_x_cm": 5420,
+        "max_z_cm": 840
       },
       "destination_region": "trail-forest-4",
-      "destination_pad": "east-arrival"
+      "destination_pad": "east-arrival",
+      "preserve_arrival_lane": true
     },
     {
       "id": "east-gate",
-      "kind": "portal",
-      "preserve_arrival_lane": true,
+      "kind": "road",
       "trigger": {
-        "min_x_cm": 5050,
-        "min_z_cm": -350,
-        "max_x_cm": 5350,
-        "max_z_cm": 350
+        "min_x_cm": -5420,
+        "min_z_cm": 160,
+        "max_x_cm": -5100,
+        "max_z_cm": 840
       },
       "destination_region": "scorched-lands",
-      "destination_pad": "west-arrival"
+      "destination_pad": "west-arrival",
+      "preserve_arrival_lane": true
     }
   ],
   "species": [

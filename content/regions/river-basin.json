@@ -1,6 +1,10 @@
 {
   "schema_version": 1,
   "id": "river-basin",
+  "world_origin": {
+    "x_cm": 16800,
+    "z_cm": 11300
+  },
   "online_id": 3,
   "pt_br": "Bacia Ribeirinha",
   "en_us": "River Basin",
@@ -8,7 +12,7 @@
     "min_x_cm": -4800,
     "min_z_cm": -4300,
     "max_x_cm": 4850,
-    "max_z_cm": 4600
+    "max_z_cm": 6600
   },
   "default_risk": "yellow",
   "safe_zones": [
@@ -106,30 +110,30 @@
     },
     {
       "id": "forest-gate",
-      "icon": "passage",
-      "pt_br": "Retorno à Floresta",
-      "en_us": "Forest Passage",
-      "x_cm": -4250,
-      "z_cm": 0,
-      "radius_cm": 220,
+      "icon": "trail",
+      "pt_br": "Portão da Floresta Exterior",
+      "en_us": "Outer Forest Gate",
+      "x_cm": -3500,
+      "z_cm": -3760,
+      "radius_cm": 260,
       "ink": [
-        120,
-        218,
-        233
+        213,
+        187,
+        135
       ]
     },
     {
       "id": "highlands-gate",
-      "icon": "passage",
-      "pt_br": "Subida às Terras Altas",
-      "en_us": "Highlands Ascent",
-      "x_cm": 4200,
-      "z_cm": 0,
-      "radius_cm": 220,
+      "icon": "trail",
+      "pt_br": "Portão das Terras Altas",
+      "en_us": "Highlands Gate",
+      "x_cm": -4260,
+      "z_cm": 5300,
+      "radius_cm": 260,
       "ink": [
-        226,
-        181,
-        109
+        213,
+        187,
+        135
       ]
     },
     {
@@ -186,20 +190,6 @@
         176,
         186,
         196
-      ]
-    },
-    {
-      "id": "arena-road",
-      "icon": "passage",
-      "pt_br": "Estrada da Arena dos Ancestrais",
-      "en_us": "Ancestral Arena Road",
-      "x_cm": -1000,
-      "z_cm": 4375,
-      "radius_cm": 220,
-      "ink": [
-        226,
-        184,
-        112
       ]
     },
     {
@@ -309,10 +299,10 @@
       "id": "forest-arrival",
       "role": "arrival",
       "bounds": {
-        "min_x_cm": -3600,
-        "min_z_cm": -150,
-        "max_x_cm": -3300,
-        "max_z_cm": 150
+        "min_x_cm": -3770,
+        "min_z_cm": -3270,
+        "max_x_cm": -3230,
+        "max_z_cm": -2890
       }
     },
     {
@@ -329,10 +319,10 @@
       "id": "highlands-arrival",
       "role": "arrival",
       "bounds": {
-        "min_x_cm": 3250,
-        "min_z_cm": -150,
-        "max_x_cm": 3550,
-        "max_z_cm": 150
+        "min_x_cm": -3770,
+        "min_z_cm": 5030,
+        "max_x_cm": -3390,
+        "max_z_cm": 5570
       }
     },
     {
@@ -419,38 +409,29 @@
   "passages": [
     {
       "id": "forest-gate",
+      "kind": "road",
       "trigger": {
-        "min_x_cm": -4410,
-        "min_z_cm": -160,
-        "max_x_cm": -4090,
-        "max_z_cm": 160
+        "min_x_cm": -3840,
+        "min_z_cm": -3920,
+        "max_x_cm": -3160,
+        "max_z_cm": -3600
       },
       "destination_region": "outer-forest",
-      "destination_pad": "basin-arrival"
+      "destination_pad": "basin-arrival",
+      "preserve_arrival_lane": true
     },
     {
       "id": "highlands-gate",
+      "kind": "road",
       "trigger": {
-        "min_x_cm": 4040,
-        "min_z_cm": -160,
-        "max_x_cm": 4360,
-        "max_z_cm": 160
+        "min_x_cm": -4420,
+        "min_z_cm": 4960,
+        "max_x_cm": -4100,
+        "max_z_cm": 5640
       },
       "destination_region": "ancient-highlands",
-      "destination_pad": "basin-arrival"
-    },
-    {
-      "id": "arena-road",
-      "kind": "road",
-      "preserve_arrival_lane": true,
-      "trigger": {
-        "min_x_cm": -1350,
-        "min_z_cm": 4250,
-        "max_x_cm": -650,
-        "max_z_cm": 4500
-      },
-      "destination_region": "ancestral-arena",
-      "destination_pad": "basin-arrival"
+      "destination_pad": "basin-arrival",
+      "preserve_arrival_lane": true
     }
   ],
   "water": [
@@ -1007,6 +988,14 @@
           "label": {
             "pt_br": "Missões",
             "en_us": "Quests"
+          },
+          "availability": "available"
+        },
+        {
+          "id": "bank",
+          "label": {
+            "pt_br": "Cofre pessoal",
+            "en_us": "Personal vault"
           },
           "availability": "available"
         }

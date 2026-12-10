@@ -165,7 +165,8 @@ fn arrival_pads(catalog: &GameCatalog, region: RegionId) -> Vec<Vec2> {
     let mut pads = Vec::new();
     for other in catalog.0.regions() {
         for passage in other.passages() {
-            if catalog.0.region_id(passage.destination_region()) == Some(region)
+            if passage.is_portal()
+                && catalog.0.region_id(passage.destination_region()) == Some(region)
                 && let Some(pad) = here.spawn_pad_position(passage.destination_pad())
             {
                 pads.push(Vec2::new(pad.x_cm as f32, pad.z_cm as f32) * 0.01);

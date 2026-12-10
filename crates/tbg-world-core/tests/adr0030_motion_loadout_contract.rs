@@ -294,6 +294,41 @@ fn outpost_vault_requires_the_live_owner_in_reach_and_enforces_carriage() {
 }
 
 #[test]
+fn c016_field_vaults_require_a_live_lease_in_reach_of_the_authored_counter() {
+    let catalog = catalog();
+    let mut world = world(&catalog);
+    let sites = [
+        ("outer-forest", "forest_sawmill"),
+        ("river-basin", "basalt_quarry"),
+        ("ancient-highlands", "highland_mine"),
+        ("trail-forest-3", "cipo_field_post"),
+    ];
+    for (index, (sector, counter)) in sites.into_iter().enumerate() {
+        let definition = catalog.region(sector).unwrap();
+        let region_id = catalog.region_id(sector).unwrap();
+        let service = definition
+            .settlement_services()
+            .iter()
+            .find(|service| service.id == counter)
+            .unwrap();
+        let place = definition.settlement_place(service).unwrap();
+        let character = 610 + index as u64 * 2;
+        let (near, stale) = spawn_actor(&mut world, region_id, character, place.position());
+        let live = world.attach_control(near).unwrap();
+        let (_, distant) = spawn_actor(
+            &mut world,
+            region_id,
+            character + 1,
+            definition.default_spawn_position(),
+        );
+        let region = world.region(region_id).unwrap();
+        assert!(region.vault_in_reach(live), "{sector}");
+        assert!(!region.vault_in_reach(stale), "{sector}");
+        assert!(!region.vault_in_reach(distant), "{sector}");
+    }
+}
+
+#[test]
 fn adr0030_hunter_bag_weapon_switching_updates_ballistics_and_monotonic_action_seq() {
     for slot in 2..=5 {
         let catalog = catalog();

@@ -11,10 +11,10 @@ pub(in crate::game) struct Sheet(pub MapScale);
 #[derive(Component)]
 pub(in crate::game) struct Toggle(pub MapScale);
 #[derive(Component, Copy, Clone)]
-pub(in crate::game) enum SectorAction {
-    Previous,
-    Next,
-    Travel,
+pub(in crate::game) enum AtlasAction {
+    Recenter,
+    ZoomIn,
+    ZoomOut,
     Button,
 }
 #[derive(Component)]
@@ -25,9 +25,9 @@ pub(super) enum Caption {
     Hint,
     East,
     West,
-    SectorInfo,
+    RegionInfo,
     RouteButton,
-    SectorTravel,
+    Recenter,
 }
 
 pub(super) fn label(
@@ -234,7 +234,7 @@ pub(super) fn chart(
         .spawn((
             Sheet(scale),
             RelativeCursorPosition::default(),
-            ImageNode::default(),
+            BackgroundColor(super::fog::ATLAS_UNKNOWN),
             Node {
                 position_type: PositionType::Relative,
                 width: px(extent),
@@ -246,6 +246,7 @@ pub(super) fn chart(
         ))
         .id();
     markers::spawn(commands, sheet, scale, icons);
+    rose(commands, sheet, false);
     sheet
 }
 

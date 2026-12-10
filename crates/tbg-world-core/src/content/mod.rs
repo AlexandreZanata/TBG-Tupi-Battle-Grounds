@@ -127,6 +127,8 @@ pub const CREATURE_EXPANSION_REVISION: u32 = 32;
 pub const RANCH_TITAN_REVISION: u32 = 33;
 /// ADR-0074: settlement residents and farmers carry authored voice assignments.
 pub const NPC_VOICE_REVISION: u32 = 34;
+/// ADR-0076: two portal destinations and one connected island atlas.
+pub const CONTINUOUS_ISLAND_REVISION: u32 = 35;
 
 const SCHEMA_VERSION: u16 = 1;
 pub const MAX_MANIFEST_ENTRIES: usize = 64;

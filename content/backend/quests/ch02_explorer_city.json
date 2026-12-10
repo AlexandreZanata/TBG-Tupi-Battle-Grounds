@@ -1006,8 +1006,8 @@
               "target": "forest-gate",
               "count": 1,
               "text": {
-                "pt_br": "Passe pelo portal para a Floresta Exterior",
-                "en_us": "Go through the portal to the Outer Forest"
+                "pt_br": "Passe pelo portão rumo à Floresta Exterior",
+                "en_us": "Follow the road through the Outer Forest Gate"
               },
               "region": "capital",
               "waypoint": {

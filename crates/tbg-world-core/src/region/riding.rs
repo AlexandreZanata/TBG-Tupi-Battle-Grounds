@@ -5,8 +5,8 @@
 //! and footprint, and the mount stays where it stood as a parked entity. On
 //! foot, within reach of its own parked mount, the rider may mount: it stands
 //! still while it climbs up, then rides again where the mount stood. Riders
-//! on foot cannot strike or use passages. A defeat, a respawn or leaving the
-//! region always ends on the mount.
+//! on foot cannot use the mount's attack. Roads preserve walking and carry
+//! the parked companion when there is room in the destination.
 
 use super::RegionState;
 use crate::{

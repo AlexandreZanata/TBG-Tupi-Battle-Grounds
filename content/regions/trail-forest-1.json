@@ -1,6 +1,10 @@
 {
   "schema_version": 1,
   "id": "trail-forest-1",
+  "world_origin": {
+    "x_cm": 29000,
+    "z_cm": 0
+  },
   "online_id": 6,
   "biome": "frontier",
   "pt_br": "Mata do Broto",
@@ -53,30 +57,30 @@
   "map_places": [
     {
       "id": "west-gate",
-      "icon": "passage",
-      "pt_br": "Retorno à Floresta Exterior",
-      "en_us": "Back to Outer Forest",
-      "x_cm": -5200,
+      "icon": "trail",
+      "pt_br": "Portão da Floresta Exterior",
+      "en_us": "Outer Forest Gate",
+      "x_cm": -5260,
       "z_cm": 0,
       "radius_cm": 260,
       "ink": [
-        118,
-        214,
-        198
+        213,
+        187,
+        135
       ]
     },
     {
       "id": "east-gate",
-      "icon": "passage",
-      "pt_br": "Trilha do Bosque da Neblina",
-      "en_us": "Mistbark Grove Gate",
-      "x_cm": 5200,
-      "z_cm": 0,
+      "icon": "trail",
+      "pt_br": "Portão do Bosque da Neblina",
+      "en_us": "Mistwood Gate",
+      "x_cm": 5260,
+      "z_cm": 1600,
       "radius_cm": 260,
       "ink": [
-        118,
-        214,
-        198
+        213,
+        187,
+        135
       ]
     },
     {
@@ -218,20 +222,20 @@
       "id": "west-arrival",
       "role": "arrival",
       "bounds": {
-        "min_x_cm": -4550,
-        "min_z_cm": -200,
-        "max_x_cm": -4150,
-        "max_z_cm": 200
+        "min_x_cm": -4770,
+        "min_z_cm": -270,
+        "max_x_cm": -4390,
+        "max_z_cm": 270
       }
     },
     {
       "id": "east-arrival",
       "role": "arrival",
       "bounds": {
-        "min_x_cm": 4150,
-        "min_z_cm": -200,
-        "max_x_cm": 4550,
-        "max_z_cm": 200
+        "min_x_cm": 4390,
+        "min_z_cm": 1330,
+        "max_x_cm": 4770,
+        "max_z_cm": 1870
       }
     },
     {
@@ -308,29 +312,29 @@
   "passages": [
     {
       "id": "west-gate",
-      "kind": "portal",
-      "preserve_arrival_lane": true,
+      "kind": "road",
       "trigger": {
-        "min_x_cm": -5350,
-        "min_z_cm": -350,
-        "max_x_cm": -5050,
-        "max_z_cm": 350
+        "min_x_cm": -5420,
+        "min_z_cm": -340,
+        "max_x_cm": -5100,
+        "max_z_cm": 340
       },
       "destination_region": "outer-forest",
-      "destination_pad": "trail-1-arrival"
+      "destination_pad": "trail-1-arrival",
+      "preserve_arrival_lane": true
     },
     {
       "id": "east-gate",
-      "kind": "portal",
-      "preserve_arrival_lane": true,
+      "kind": "road",
       "trigger": {
-        "min_x_cm": 5050,
-        "min_z_cm": -350,
-        "max_x_cm": 5350,
-        "max_z_cm": 350
+        "min_x_cm": 5100,
+        "min_z_cm": 1260,
+        "max_x_cm": 5420,
+        "max_z_cm": 1940
       },
       "destination_region": "trail-forest-2",
-      "destination_pad": "west-arrival"
+      "destination_pad": "west-arrival",
+      "preserve_arrival_lane": true
     }
   ],
   "species": [

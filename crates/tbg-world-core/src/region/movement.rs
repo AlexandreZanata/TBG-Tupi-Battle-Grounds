@@ -158,7 +158,7 @@ impl RegionState {
         movers.sort_unstable_by_key(|handle| handle.id);
 
         for &handle in &movers {
-            let Ok((old_pose, profile, direction, category, lease_if_mounted)) =
+            let Ok((old_pose, profile, direction, category, lease, riding)) =
                 self.entity(handle).and_then(|entity| {
                     let actor = entity.character()?;
                     let cat = if actor.riding == Riding::Mounted {
@@ -177,9 +177,8 @@ impl RegionState {
                         profile,
                         actor.held_direction,
                         cat,
-                        actor.lease.filter(|_| {
-                            matches!(actor.riding, Riding::Mounted | Riding::Unmounted)
-                        }),
+                        actor.lease,
+                        actor.riding,
                     ))
                 })
             else {
@@ -208,14 +207,15 @@ impl RegionState {
             }
             self.spatial
                 .update(handle, old_position, next_pose.position);
-            // ADR-0027: only a mounted character uses a passage.
-            let Some(lease) = lease_if_mounted else {
+            let Some(lease) = lease else {
                 continue;
             };
             if old_position != next_pose.position
                 && let Some(passage) = self.definition.passages().iter().position(|passage| {
                     let trigger = passage.trigger();
-                    !trigger.contains(old_position) && trigger.contains(next_pose.position)
+                    (!passage.is_portal() || matches!(riding, Riding::Mounted | Riding::Unmounted))
+                        && !trigger.contains(old_position)
+                        && trigger.contains(next_pose.position)
                 })
             {
                 entries.push(PassageEntry { lease, passage });

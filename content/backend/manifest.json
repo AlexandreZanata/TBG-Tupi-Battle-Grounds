@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 20,
+  "revision": 21,
   "files": [
     {
       "path": "items/items.json",
@@ -39,18 +39,18 @@
     },
     {
       "path": "shops/forest_sawmill.json",
-      "bytes": 3240,
-      "sha256": "84a82230679045eefc8d98315f2ce1631e440ff5e682fb1a24e68ac5a894ea1c"
+      "bytes": 3809,
+      "sha256": "c3a7aafca574e26ac09880da50c0bedeb1594a7591d5e0914841357b7fa2240a"
     },
     {
       "path": "shops/basalt_quarry.json",
-      "bytes": 3333,
-      "sha256": "e3954ff1581eb93c0dcf6c3229cac6d7ad124a1365c63cd19c561af026f5602f"
+      "bytes": 3902,
+      "sha256": "046ff28727e66bf525a181de70a78537e3c08100e2b6d78810bab33c6314e110"
     },
     {
       "path": "shops/highland_mine.json",
-      "bytes": 3504,
-      "sha256": "ffd8c55dee11ba74fa6e6dbec9251026455c18c7bef201bee60ec036d98ff3b3"
+      "bytes": 4073,
+      "sha256": "4cf8a31003caf1fc1ccf7ce336de25a222f792c94f47bd80b6d9e1524bfa5010"
     },
     {
       "path": "shops/frontier_tannery.json",
@@ -119,8 +119,8 @@
     },
     {
       "path": "quests/ch02_explorer_city.json",
-      "bytes": 34494,
-      "sha256": "d5f95a79b2d1765ba52b579121c7fe76d4409b57110ec05f0c666616ba0aaa40"
+      "bytes": 34500,
+      "sha256": "02161a5738e1a3981b1b10fb86d822cfd197287c412d950be424b8cf2b586028"
     },
     {
       "path": "quests/ch03_outer_forest.json",
@@ -134,8 +134,8 @@
     },
     {
       "path": "quests/ch05_frontier_atlas.json",
-      "bytes": 96747,
-      "sha256": "ae4261613f25cc7ca77bcd7e120ce8ebcdc29be7b38a3718670c77b95aa8c14a"
+      "bytes": 96784,
+      "sha256": "75df23f70f142941c5243e73978d7ff2fd1515b73fc53121562b0f5b9d088d06"
     },
     {
       "path": "quests/ch06_lawless_frontier.json",
@@ -159,8 +159,8 @@
     },
     {
       "path": "quests/side_city.json",
-      "bytes": 74707,
-      "sha256": "698dc17fca7f4e1b1e51d08e11e7d7a1845d9edcb8b751206e4b5f20f3683604"
+      "bytes": 74734,
+      "sha256": "f7c32469626fcf69f163f33f34ed2b807e2b3f44e0e6082da9a6c88a3adb0784"
     },
     {
       "path": "quests/side_frontier.json",
@@ -169,13 +169,18 @@
     },
     {
       "path": "quests/side_arena.json",
-      "bytes": 15972,
-      "sha256": "0f27d00b323e72119ec8d6647518ab691c7dcc10bde78631dddca83fb7497234"
+      "bytes": 15936,
+      "sha256": "cb895ced856461a9478b8d85655687239c894cabce221b44860c50d9adef014f"
     },
     {
       "path": "quests/side_seamless_fauna.json",
       "bytes": 5034,
       "sha256": "f2f692851508b8956931d4bff2099bf7d661fe1194d92b30445e4e31f6a197d5"
+    },
+    {
+      "path": "shops/cipo_field_post.json",
+      "bytes": 1055,
+      "sha256": "1eb3340abf0d1d9d4ada3b2492b325591faf8c118840c0a6eaf0f0784bc72572"
     }
   ]
 }

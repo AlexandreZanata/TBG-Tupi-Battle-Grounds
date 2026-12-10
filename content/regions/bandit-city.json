@@ -1,6 +1,10 @@
 {
   "schema_version": 1,
   "id": "bandit-city",
+  "world_origin": {
+    "x_cm": 5100,
+    "z_cm": 24200
+  },
   "online_id": 14,
   "biome": "scorched",
   "pt_br": "Cidade dos Bandidos",
@@ -53,30 +57,30 @@
   "map_places": [
     {
       "id": "scorched-gate",
-      "icon": "passage",
-      "pt_br": "Portal da Terra Arrasada",
-      "en_us": "Scorched Badlands Portal",
-      "x_cm": -5950,
+      "icon": "trail",
+      "pt_br": "Portão da Terra Arrasada",
+      "en_us": "Scorched Badlands Gate",
+      "x_cm": 5960,
       "z_cm": 0,
       "radius_cm": 260,
       "ink": [
-        224,
-        124,
-        68
+        213,
+        187,
+        135
       ]
     },
     {
       "id": "highlands-gate",
-      "icon": "passage",
-      "pt_br": "Portal das Terras Altas",
-      "en_us": "Ancient Highlands Portal",
+      "icon": "trail",
+      "pt_br": "Portão das Terras Altas",
+      "en_us": "Highlands Gate",
       "x_cm": 0,
-      "z_cm": -5950,
+      "z_cm": -5960,
       "radius_cm": 260,
       "ink": [
-        224,
-        124,
-        68
+        213,
+        187,
+        135
       ]
     },
     {
@@ -133,6 +137,20 @@
         196,
         76,
         126
+      ]
+    },
+    {
+      "id": "frozen-desert-gate",
+      "icon": "trail",
+      "pt_br": "Passo do Deserto Congelado",
+      "en_us": "Frozen Desert Pass",
+      "x_cm": -2800,
+      "z_cm": 5960,
+      "radius_cm": 260,
+      "ink": [
+        213,
+        187,
+        135
       ]
     }
   ],
@@ -564,20 +582,20 @@
       "id": "scorched-arrival",
       "role": "arrival",
       "bounds": {
-        "min_x_cm": -5250,
-        "min_z_cm": -200,
-        "max_x_cm": -4850,
-        "max_z_cm": 200
+        "min_x_cm": 5090,
+        "min_z_cm": -270,
+        "max_x_cm": 5470,
+        "max_z_cm": 270
       }
     },
     {
       "id": "highlands-arrival",
       "role": "arrival",
       "bounds": {
-        "min_x_cm": -200,
-        "min_z_cm": -5250,
-        "max_x_cm": 200,
-        "max_z_cm": -4850
+        "min_x_cm": -270,
+        "min_z_cm": -5470,
+        "max_x_cm": 270,
+        "max_z_cm": -5090
       }
     },
     {
@@ -619,34 +637,57 @@
         "max_x_cm": 3080,
         "max_z_cm": 2680
       }
+    },
+    {
+      "id": "frozen-road-arrival",
+      "role": "arrival",
+      "bounds": {
+        "min_x_cm": -3070,
+        "min_z_cm": 5090,
+        "max_x_cm": -2530,
+        "max_z_cm": 5470
+      }
     }
   ],
   "passages": [
     {
       "id": "scorched-gate",
-      "kind": "portal",
-      "preserve_arrival_lane": true,
+      "kind": "road",
       "trigger": {
-        "min_x_cm": -6100,
-        "min_z_cm": -350,
-        "max_x_cm": -5800,
-        "max_z_cm": 350
+        "min_x_cm": 5800,
+        "min_z_cm": -340,
+        "max_x_cm": 6120,
+        "max_z_cm": 340
       },
       "destination_region": "scorched-lands",
-      "destination_pad": "bandit-arrival"
+      "destination_pad": "bandit-arrival",
+      "preserve_arrival_lane": true
     },
     {
       "id": "highlands-gate",
-      "kind": "portal",
-      "preserve_arrival_lane": true,
+      "kind": "road",
       "trigger": {
-        "min_x_cm": -350,
-        "min_z_cm": -6100,
-        "max_x_cm": 350,
+        "min_x_cm": -340,
+        "min_z_cm": -6120,
+        "max_x_cm": 340,
         "max_z_cm": -5800
       },
       "destination_region": "ancient-highlands",
-      "destination_pad": "bandit-arrival"
+      "destination_pad": "bandit-arrival",
+      "preserve_arrival_lane": true
+    },
+    {
+      "id": "frozen-desert-gate",
+      "kind": "road",
+      "trigger": {
+        "min_x_cm": -3140,
+        "min_z_cm": 5800,
+        "max_x_cm": -2460,
+        "max_z_cm": 6120
+      },
+      "destination_region": "frozen-desert",
+      "destination_pad": "bandit-road-arrival",
+      "preserve_arrival_lane": true
     }
   ],
   "species": [

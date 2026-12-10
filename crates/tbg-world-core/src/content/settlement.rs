@@ -152,7 +152,7 @@ fn connected(service: &str, capability: &str) -> bool {
     // counter has no bound merchant or station.
     matches!(
         (service, capability),
-        ("explorer_bank", "bank")
+        (_, "bank")
             | ("mount_stable", "mounts")
             | ("resource_farm", "farmer")
             | (_, "buy" | "sell" | "barter")

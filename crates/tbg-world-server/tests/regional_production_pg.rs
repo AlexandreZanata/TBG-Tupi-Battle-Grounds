@@ -10,7 +10,10 @@ mod city_support;
 
 use city_support::*;
 use tbg_world_backend::pg_store::monetary::reconcile;
-use tbg_world_protocol::{MarketAction, MarketResult, MarketView};
+use tbg_world_protocol::{
+    IntentKind, MarketAction, MarketResult, MarketView, ResultCode, ServerMsg, VaultAction,
+    VaultResult, VaultView,
+};
 use tbg_world_server::{load_catalog, persistence::Database};
 
 const TANNER: &str = "frontier_tanner";
@@ -245,5 +248,105 @@ async fn eco07_establishment_produces_on_demand_and_pays_orders_once() {
         serde_json::json!([])
     );
     drop((alice, bruno));
+    assert!(server.shutdown().await.unwrap().clean);
+}
+
+async fn field_vault(client: &mut WireClient, revision: u64, action: VaultAction) -> VaultView {
+    for _ in 0..8 {
+        match client.request(IntentKind::Vault { revision, action }).await {
+            (ResultCode::Accepted, Some(ServerMsg::Vault(view))) => return view,
+            (ResultCode::Busy, _) => tokio::time::sleep(std::time::Duration::from_millis(75)).await,
+            (code, _) => panic!("expected a vault view for {action:?}, got {code:?}"),
+        }
+    }
+    panic!("vault stayed busy for {action:?}")
+}
+
+/// C016-I02 and C016-I05: a purchase and a vault transfer from the field commit once,
+/// and the capital reads the same vault after restarting the authority.
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+#[ignore = "requires scripts/origins-db-fixture.sh"]
+async fn c016_field_post_sells_provisions_and_shares_the_personal_vault() {
+    let catalog = load_catalog(content()).unwrap();
+    let mut fx = Fixture::open(&catalog).await;
+    let region = catalog.region("trail-forest-3").unwrap();
+    let post = region
+        .map_places()
+        .iter()
+        .find(|place| place.id == "cipo-field-post")
+        .unwrap();
+    let token = token();
+    let issuer = Database::open(&fx.runtime, &catalog).await.unwrap();
+    let character = number(
+        issuer
+            .issue_credential(&token, LIFETIME)
+            .await
+            .unwrap()
+            .character,
+    );
+    drop(issuer);
+    fx.place_in(character, region.key(), post.position()).await;
+    fx.reward(character, 100, "c016:field-post").await;
+
+    let server = serve(&fx).await;
+    let mut explorer = WireClient::enter(server.gameplay_addr, token, &catalog).await;
+    let stock = explorer.market(0, 0, MarketAction::Inspect).await;
+    assert_eq!(stock.merchant, "cipo_provisions");
+    assert_eq!(shelf(&stock, "healing_herb"), (0, 12));
+    let herb = MarketAction::Buy {
+        offer: offer(&stock, "healing_herb"),
+        quantity: 1,
+        unit_price: 15,
+    };
+    let purchase = explorer.market(stock.revision, stock.prices, herb).await;
+    assert_eq!(purchase.result, MarketResult::Applied);
+    assert_eq!(purchase.wallet, stock.wallet - 15);
+    assert_eq!(shelf(&purchase, "healing_herb"), (1, 11));
+    let replay = explorer.market(stock.revision, stock.prices, herb).await;
+    assert_eq!(replay.result, MarketResult::Applied);
+    assert_eq!(replay.wallet, purchase.wallet);
+
+    let bank = field_vault(&mut explorer, 0, VaultAction::Inspect).await;
+    assert_eq!(bank.result, VaultResult::Ready);
+    let herb_slot = bank
+        .bag
+        .iter()
+        .find(|row| row.item_id == "healing_herb")
+        .unwrap()
+        .slot;
+    let stored = field_vault(
+        &mut explorer,
+        bank.revision,
+        VaultAction::DepositItem(herb_slot),
+    )
+    .await;
+    assert!(
+        stored
+            .storage
+            .iter()
+            .any(|row| row.item_id == "healing_herb")
+    );
+    let deposit = field_vault(
+        &mut explorer,
+        stored.revision,
+        VaultAction::DepositCoins(20),
+    )
+    .await;
+    assert_eq!(deposit.result, VaultResult::Applied);
+    assert_eq!(deposit.wallet, bank.wallet - 20);
+    assert_eq!(deposit.stored_coins, bank.stored_coins + 20);
+    drop(explorer);
+
+    let capital = place(&catalog, "outpost-vault");
+    let server = restart(server, &fx, &[(character, capital)]).await;
+    let mut explorer = WireClient::enter(server.gameplay_addr, token, &catalog).await;
+    let bank = field_vault(&mut explorer, 0, VaultAction::Inspect).await;
+    assert_eq!(bank.result, VaultResult::Ready);
+    assert_eq!(bank.wallet, deposit.wallet);
+    assert_eq!(bank.stored_coins, deposit.stored_coins);
+    assert!(bank.storage.iter().any(|row| row.item_id == "healing_herb"));
+    let ledger = reconcile(&fx.sql, 1).await.unwrap();
+    assert!(ledger.clean(), "{ledger:?}");
+    drop(explorer);
     assert!(server.shutdown().await.unwrap().clean);
 }

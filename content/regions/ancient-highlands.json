@@ -1,6 +1,10 @@
 {
   "schema_version": 1,
   "id": "ancient-highlands",
+  "world_origin": {
+    "x_cm": 7150,
+    "z_cm": 13100
+  },
   "online_id": 4,
   "pt_br": "Terras Altas Ancestrais",
   "en_us": "Ancient Highlands",
@@ -31,8 +35,14 @@
     {
       "min_x_cm": -1600,
       "min_z_cm": -4100,
-      "max_x_cm": 4700,
+      "max_x_cm": 3650,
       "max_z_cm": 4400
+    },
+    {
+      "min_x_cm": 3651,
+      "min_z_cm": -4100,
+      "max_x_cm": 4700,
+      "max_z_cm": 2880
     }
   ],
   "map_palette": {
@@ -88,16 +98,16 @@
     },
     {
       "id": "basin-gate",
-      "icon": "passage",
-      "pt_br": "Retorno à Bacia",
-      "en_us": "River Passage",
-      "x_cm": -4250,
-      "z_cm": 0,
-      "radius_cm": 220,
+      "icon": "trail",
+      "pt_br": "Portão da Bacia Ribeirinha",
+      "en_us": "River Basin Gate",
+      "x_cm": 4310,
+      "z_cm": 3500,
+      "radius_cm": 260,
       "ink": [
-        120,
-        218,
-        233
+        213,
+        187,
+        135
       ]
     },
     {
@@ -172,16 +182,16 @@
     },
     {
       "id": "bandit-city-gate",
-      "icon": "passage",
-      "pt_br": "Portal da Cidade dos Bandidos",
-      "en_us": "Bandit City Portal",
+      "icon": "trail",
+      "pt_br": "Portão da Cidade dos Bandidos",
+      "en_us": "Bandit City Gate",
       "x_cm": -2050,
-      "z_cm": 4100,
+      "z_cm": 4060,
       "radius_cm": 260,
       "ink": [
-        224,
-        92,
-        68
+        213,
+        187,
+        135
       ]
     },
     {
@@ -289,10 +299,10 @@
       "id": "basin-arrival",
       "role": "arrival",
       "bounds": {
-        "min_x_cm": -3600,
-        "min_z_cm": -150,
-        "max_x_cm": -3300,
-        "max_z_cm": 150
+        "min_x_cm": 3440,
+        "min_z_cm": 3230,
+        "max_x_cm": 3820,
+        "max_z_cm": 3770
       }
     },
     {
@@ -349,10 +359,10 @@
       "id": "bandit-arrival",
       "role": "arrival",
       "bounds": {
-        "min_x_cm": -2250,
-        "min_z_cm": 3200,
-        "max_x_cm": -1850,
-        "max_z_cm": 3600
+        "min_x_cm": -2320,
+        "min_z_cm": 3190,
+        "max_x_cm": -1780,
+        "max_z_cm": 3570
       }
     },
     {
@@ -389,28 +399,29 @@
   "passages": [
     {
       "id": "basin-gate",
+      "kind": "road",
       "trigger": {
-        "min_x_cm": -4410,
-        "min_z_cm": -160,
-        "max_x_cm": -4090,
-        "max_z_cm": 160
+        "min_x_cm": 4150,
+        "min_z_cm": 3160,
+        "max_x_cm": 4470,
+        "max_z_cm": 3840
       },
       "destination_region": "river-basin",
       "destination_pad": "highlands-arrival",
-      "kind": "portal"
+      "preserve_arrival_lane": true
     },
     {
       "id": "bandit-city-gate",
-      "kind": "portal",
-      "preserve_arrival_lane": true,
+      "kind": "road",
       "trigger": {
-        "min_x_cm": -2350,
-        "min_z_cm": 3950,
-        "max_x_cm": -1750,
-        "max_z_cm": 4250
+        "min_x_cm": -2390,
+        "min_z_cm": 3900,
+        "max_x_cm": -1710,
+        "max_z_cm": 4220
       },
       "destination_region": "bandit-city",
-      "destination_pad": "highlands-arrival"
+      "destination_pad": "highlands-arrival",
+      "preserve_arrival_lane": true
     }
   ],
   "water": [
@@ -1049,6 +1060,14 @@
           "label": {
             "pt_br": "Missões",
             "en_us": "Quests"
+          },
+          "availability": "available"
+        },
+        {
+          "id": "bank",
+          "label": {
+            "pt_br": "Cofre pessoal",
+            "en_us": "Personal vault"
           },
           "availability": "available"
         }

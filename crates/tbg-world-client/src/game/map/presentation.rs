@@ -1,7 +1,9 @@
 //! The active survey viewport and localized atlas headings, legend and coordinates.
 
 use super::{
-    MapScale, MapSketch, TacticalMap, chart, fog,
+    MapScale, MapSketch, TacticalMap,
+    atlas::{self, AtlasTile},
+    fog,
     layout::{Caption, MapRoot, Readout, Sheet},
     radar::{self, RadarMaterial},
     window_bounds,
@@ -21,15 +23,11 @@ pub(in crate::game) fn update(
     sketch: Option<ResMut<MapSketch>>,
     mut images: ResMut<Assets<Image>>,
     mut radar_materials: ResMut<Assets<RadarMaterial>>,
-    mut roots: Query<(&MapRoot, &mut Node), Without<Sheet>>,
+    mut roots: Query<(&MapRoot, &mut Node), (Without<Sheet>, Without<AtlasTile>)>,
+    mut tiles: Query<(&AtlasTile, &mut Node, &mut ImageNode), (Without<MapRoot>, Without<Sheet>)>,
     mut sheets: Query<
-        (
-            &Sheet,
-            Option<&mut ImageNode>,
-            Option<&MaterialNode<RadarMaterial>>,
-            &mut Node,
-        ),
-        Without<MapRoot>,
+        (&Sheet, Option<&MaterialNode<RadarMaterial>>, &mut Node),
+        (Without<MapRoot>, Without<AtlasTile>),
     >,
     settings: Res<SettingsState>,
     mut captions: Query<(&Readout, &mut Text)>,
@@ -66,7 +64,7 @@ pub(in crate::game) fn update(
         sketch.upload(&mut images);
     }
     let is_open = state.open;
-    let active_sketch = state.chart_mut(&mut sketch);
+    let active_sketch = &mut *sketch;
     let active_fog = catalog
         .0
         .region_id(&active_sketch.region)
@@ -83,7 +81,7 @@ pub(in crate::game) fn update(
     } else {
         MapScale::Mini
     };
-    let bounds = window_bounds(scale, &frame, sketch, &catalog.0);
+    let bounds = window_bounds(&state, scale, &frame, sketch, &catalog.0);
     for (root, mut node) in &mut roots {
         let display = if root.0 == scale && bounds.is_some() {
             Display::Flex
@@ -97,21 +95,19 @@ pub(in crate::game) fn update(
     let Some(window) = bounds else {
         return;
     };
-    for (sheet, mut image_opt, mat_opt, mut node) in &mut sheets {
+    if is_open {
+        atlas::paint_tiles(
+            &mut tiles,
+            &mut state,
+            sketch,
+            &frame,
+            &catalog,
+            &mut images,
+        );
+    }
+    for (sheet, mat_opt, mut node) in &mut sheets {
         if sheet.0 != scale {
             continue;
-        }
-        if let Some(ref mut image) = image_opt {
-            if image.image != sketch.handle {
-                image.image = sketch.handle.clone();
-            }
-            let rect = Some(Rect::from_corners(
-                (window.min - sketch.bounds.min) * chart::PIXELS_PER_M,
-                (window.max - sketch.bounds.min) * chart::PIXELS_PER_M,
-            ));
-            if image.rect != rect {
-                image.rect = rect;
-            }
         }
         if let Some(mat_node) = mat_opt {
             radar::sync_material(
@@ -155,9 +151,9 @@ pub(in crate::game) fn update(
         let value = match caption.0 {
             Caption::Title(MapScale::Full) => {
                 if pt {
-                    format!("Mapa tático  /  {region}")
+                    "Mapa do mundo".to_owned()
                 } else {
-                    format!("Tactical map  /  {region}")
+                    "World Map".to_owned()
                 }
             }
             Caption::Title(MapScale::Mini) => region.to_owned(),
@@ -177,12 +173,11 @@ pub(in crate::game) fn update(
                     })
             }
             Caption::Hint => if pt {
-                "‹ ›  Setores     Clique para traçar rota     M  Fechar  ·  Esc  Cancelar"
+                "Arraste ou use as setas para explorar · Roda ou +/− para ampliar · Clique para traçar rota"
             } else {
-                "‹ ›  Sectors     Click to set a route     M  Close  ·  Esc  Cancel"
-            }
-            .to_owned(),
-            Caption::SectorTravel => if pt { "Viajar para cá" } else { "Travel here" }.to_owned(),
+                "Drag or use arrows to explore · Wheel or +/− to zoom · Click to set a route"
+            }.to_owned(),
+            Caption::Recenter => if pt { "Minha posição" } else { "My position" }.to_owned(),
             Caption::RouteButton => match (settings.map_button, pt) {
                 (MapButton::Both, true) => "Rota · ambos os botões",
                 (MapButton::Left, true) => "Rota · botão esquerdo",
@@ -192,7 +187,7 @@ pub(in crate::game) fn update(
                 (MapButton::Right, false) => "Route · right button",
             }
             .to_owned(),
-            Caption::SectorInfo => {
+            Caption::RegionInfo => {
                 let zone = match (shown.default_risk(), shown.red_zones().is_empty(), pt) {
                     (tbg_world_core::RiskTier::Green, _, true) => "Zona Segura",
                     (tbg_world_core::RiskTier::Green, _, false) => "Safe Zone",
@@ -214,9 +209,9 @@ pub(in crate::game) fn update(
                     .collect::<Vec<_>>()
                     .join(", ");
                 if fauna.is_empty() {
-                    format!("{zone} · {discovery}")
+                    format!("{region} · {zone} · {discovery}")
                 } else {
-                    format!("{zone} · {discovery} · {fauna}")
+                    format!("{region} · {zone} · {discovery} · {fauna}")
                 }
             }
             Caption::East => if pt { "L" } else { "E" }.to_owned(),

@@ -1,21 +1,26 @@
 //! Modal input ownership and conversion of atlas clicks into ordinary movement orders.
 
 use super::{
-    MapScale, MapSketch, TacticalMap,
+    MapScale, MapSketch, TacticalMap, atlas_focus, fog,
     landmarks::PlacePin,
-    layout::{MapRoot, SectorAction, Sheet, Toggle},
-    window_bounds,
+    layout::{AtlasAction, MapRoot, Sheet, Toggle},
+    viewport, window_bounds,
 };
 use crate::game::{
     ClientStatus, GameCatalog, GameFrame, Session,
     autofarm::AutoFarmState,
     hud::ControlsHelpOpen,
     hunter_bag::HunterBagState,
-    orders::{Orders, connected_sectors},
+    orders::Orders,
     settings::{MapButton, SettingsState},
     stable::StableUiState,
 };
-use bevy::{prelude::*, ui::RelativeCursorPosition, window::PrimaryWindow};
+use bevy::{
+    input::mouse::{MouseScrollUnit, MouseWheel},
+    prelude::*,
+    ui::RelativeCursorPosition,
+    window::PrimaryWindow,
+};
 use tbg_world_core::{Position, RegionId, content::Catalog};
 use tbg_world_protocol::{EntityLife, EntityRow, TransferNotice, TransferPhase};
 
@@ -48,7 +53,7 @@ pub(in crate::game) fn world_input_enabled(input: WorldInput) -> bool {
 #[derive(bevy::ecs::system::SystemParam)]
 pub(in crate::game) struct HitSurfaces<'w, 's> {
     roots: Query<'w, 's, (&'static MapRoot, &'static RelativeCursorPosition)>,
-    sectors: Query<'w, 's, (&'static SectorAction, &'static RelativeCursorPosition)>,
+    atlas_actions: Query<'w, 's, (&'static AtlasAction, &'static RelativeCursorPosition)>,
     toggles: Query<'w, 's, (&'static Toggle, &'static RelativeCursorPosition)>,
     sheets: Query<'w, 's, (&'static Sheet, &'static RelativeCursorPosition)>,
     pins: Query<
@@ -58,6 +63,7 @@ pub(in crate::game) struct HitSurfaces<'w, 's> {
             &'static PlacePin,
             &'static RelativeCursorPosition,
             &'static Node,
+            &'static ZIndex,
         ),
     >,
 }
@@ -69,32 +75,28 @@ impl HitSurfaces<'_, '_> {
             .any(|(toggle, cursor)| toggle.0 == scale && cursor.cursor_over())
     }
 
-    fn sector_action(&self, scale: MapScale) -> Option<SectorAction> {
-        if scale == MapScale::Mini {
-            return None;
-        }
-        self.sectors
+    fn atlas_action(&self) -> Option<AtlasAction> {
+        self.atlas_actions
             .iter()
-            .find(|(_, c)| c.cursor_over())
-            .map(|(a, _)| *a)
+            .find(|(_, cursor)| cursor.cursor_over())
+            .map(|(action, _)| *action)
     }
 
-    fn point(&self, scale: MapScale, bounds: Rect, sketch: &MapSketch) -> Option<Position> {
-        let cursor = self
-            .sheets
+    fn cursor(&self, scale: MapScale) -> Option<&RelativeCursorPosition> {
+        self.sheets
             .iter()
-            .find(|(sheet, c)| sheet.0 == scale && c.cursor_over())?
-            .1
-            .normalized?;
-        let pin = self
-            .pins
+            .find(|(sheet, _)| sheet.0 == scale)
+            .map(|(_, cursor)| cursor)
+    }
+
+    fn pin(&self, scale: MapScale) -> Option<&PlacePin> {
+        self.pins
             .iter()
-            .find(|(p, c, node)| {
-                p.scale == scale && node.display != Display::None && c.cursor_over()
+            .filter(|(pin, cursor, node, _)| {
+                pin.scale == scale && node.display != Display::None && cursor.cursor_over()
             })
-            .and_then(|(p, _, _)| sketch.places.get(p.index))
-            .map(|p| p.data.position());
-        Some(picked_destination(bounds, cursor, pin))
+            .max_by_key(|(_, _, _, layer)| layer.0)
+            .map(|(pin, _, _, _)| pin)
     }
 }
 
@@ -143,11 +145,19 @@ pub(in crate::game) fn input(
     mut session: ResMut<Session>,
     mut farm: ResMut<AutoFarmState>,
     catalog: Res<GameCatalog>,
-    mut images: ResMut<Assets<Image>>,
+    mut wheel: MessageReader<MouseWheel>,
     mut interruptions: Local<Interruptions>,
 ) {
+    let wheel_steps: f32 = wheel
+        .read()
+        .map(|event| match event.unit {
+            MouseScrollUnit::Line => event.y,
+            MouseScrollUnit::Pixel => event.y * 0.025,
+        })
+        .sum();
     state.consumed = false;
     if panels.city.open || panels.city.consumed {
+        state.viewport.cancel_drag();
         return;
     }
     let interrupted = interruptions.observed(session.sync.local_row(), frame.passage);
@@ -156,7 +166,7 @@ pub(in crate::game) fn input(
         ClientStatus::Closed(_) | ClientStatus::Connecting
     ) {
         state.open = false;
-        state.preview = None;
+        state.viewport.cancel_drag();
         orders.cancel_travel();
         return;
     }
@@ -169,6 +179,7 @@ pub(in crate::game) fn input(
         || panels.lawless.captures_input()
         || panels.lawless.consumed
     {
+        state.viewport.cancel_drag();
         return;
     }
     let Some((home, local)) = frame.region_id.zip(sketch.as_deref()) else {
@@ -182,8 +193,8 @@ pub(in crate::game) fn input(
         && !key.is_empty()
     {
         state.open = true;
-        if let Some(target_id) = catalog.0.region_id(key.trim()) {
-            state.show(target_id, home, &catalog.0, &mut images);
+        if let Some(region) = catalog.0.region(key.trim()) {
+            state.focus_region(region);
         }
     }
     if catalog.0.region_id(&local.region) != Some(home) {
@@ -205,9 +216,12 @@ pub(in crate::game) fn input(
             session.sync.clear_target();
         }
         state.open = !state.open;
-        state.preview = None;
+        state.viewport.cancel_drag();
         state.consumed = true;
         if state.open {
+            if let Some(focus) = atlas_focus(&frame, &catalog.0) {
+                state.viewport.recenter(focus);
+            }
             panels.bag.open = false;
             panels.stable.open = false;
             panels.settings.open = false;
@@ -215,72 +229,80 @@ pub(in crate::game) fn input(
         }
         return;
     }
-    let right = mouse.just_pressed(MouseButton::Right);
-    let press = left || right;
-    if !press {
+    let right = mouse.just_pressed(MouseButton::Right)
+        && (!state.open || !mouse.pressed(MouseButton::Left));
+    let left_click = if state.open {
+        let Some(focus) = atlas_focus(&frame, &catalog.0) else {
+            return;
+        };
+        let action = surfaces.atlas_action();
+        if left && matches!(action, Some(AtlasAction::Button)) {
+            cycle_button(&mut panels.settings);
+            return;
+        }
+        atlas_input(
+            &mut state,
+            &keys,
+            &mouse,
+            surfaces.cursor(scale),
+            action,
+            focus,
+            viewport::world_extent(&catalog.0),
+            wheel_steps,
+        )
+    } else {
+        left
+    };
+    if !left_click && !right {
         return;
     }
     let over_root = surfaces
         .roots
         .iter()
-        .any(|(r, c)| r.0 == scale && c.cursor_over());
+        .any(|(root, cursor)| root.0 == scale && cursor.cursor_over());
     state.consumed = owns_press(scale, over_root);
     if !state.consumed
         || (!state.open
             && (panels.bag.open || panels.stable.open || panels.settings.open || panels.help.0))
+        || !session
+            .sync
+            .local_row()
+            .is_some_and(|row| row.life == EntityLife::Live)
+        || !accepts_button(panels.settings.map_button, left_click, right)
     {
         return;
     }
-    let shown = state.chart(local);
-    let Some(region) = catalog.0.region(&shown.region) else {
+    let Some(cursor) = surfaces
+        .cursor(scale)
+        .filter(|cursor| cursor.cursor_over())
+        .and_then(|cursor| cursor.normalized)
+    else {
         return;
     };
-    let Some(id) = catalog.0.region_id(region.key()) else {
+    let Some(bounds) = window_bounds(&state, scale, &frame, local, &catalog.0) else {
         return;
     };
-    let action = surfaces.sector_action(scale);
-    match action {
-        Some(SectorAction::Button) => {
-            if left {
-                cycle_button(&mut panels.settings);
-            }
-            return;
-        }
-        Some(a @ (SectorAction::Previous | SectorAction::Next)) => {
-            if let Some(next) =
-                adjacent_sector(&catalog.0, home, id, matches!(a, SectorAction::Next))
-            {
-                state.show(next, home, &catalog.0, &mut images);
-            }
-            return;
-        }
-        _ => {}
-    }
-    if !session
-        .sync
-        .local_row()
-        .is_some_and(|row| row.life == EntityLife::Live)
-    {
+    let pin = surfaces.pin(scale);
+    let Some((id, requested)) =
+        atlas_destination(&catalog.0, &frame, home, scale, bounds, cursor, pin)
+    else {
         return;
-    }
-    if action.is_none() && !accepts_button(panels.settings.map_button, left, right) {
-        return;
-    }
-    let requested = if matches!(action, Some(SectorAction::Travel)) {
-        region.default_spawn_position()
-    } else {
-        let Some(bounds) = window_bounds(scale, &frame, shown, &catalog.0) else {
-            return;
-        };
-        let Some(point) = surfaces.point(scale, bounds, shown) else {
-            return;
-        };
-        point
     };
-    let gate = region
-        .passages()
-        .iter()
-        .find(|p| p.trigger().contains(requested));
+    let Some(region) = catalog.0.region_by_id(id) else {
+        return;
+    };
+    let gate = pin.and_then(|pin| {
+        region.passages().iter().find(|passage| {
+            let icon = if passage.is_portal() {
+                "passage"
+            } else {
+                "trail"
+            };
+            pin.place.data.icon == icon
+                && passage.key() == pin.place.data.id
+                && passage.trigger().contains(requested)
+        })
+    });
     if orders.travel_to(&catalog.0, home, id, requested, gate) {
         farm.cancel();
         session.sync.clear_target();
@@ -290,16 +312,96 @@ pub(in crate::game) fn input(
     }
 }
 
-fn adjacent_sector(
+#[allow(clippy::too_many_arguments)]
+fn atlas_input(
+    state: &mut TacticalMap,
+    keys: &ButtonInput<KeyCode>,
+    mouse: &ButtonInput<MouseButton>,
+    cursor: Option<&RelativeCursorPosition>,
+    action: Option<AtlasAction>,
+    focus: Vec2,
+    limits: Rect,
+    wheel_steps: f32,
+) -> bool {
+    let over_chart = cursor.is_some_and(RelativeCursorPosition::cursor_over);
+    let relative = cursor.and_then(|cursor| cursor.normalized);
+    let left = mouse.just_pressed(MouseButton::Left);
+    let control = action.filter(|_| left);
+    if keys.just_pressed(KeyCode::Home) || matches!(control, Some(AtlasAction::Recenter)) {
+        state.viewport.recenter(focus);
+        return false;
+    }
+    let mut zoom = 0.;
+    zoom += f32::from(
+        keys.just_pressed(KeyCode::Equal)
+            || keys.just_pressed(KeyCode::NumpadAdd)
+            || matches!(control, Some(AtlasAction::ZoomIn)),
+    );
+    zoom -= f32::from(
+        keys.just_pressed(KeyCode::Minus)
+            || keys.just_pressed(KeyCode::NumpadSubtract)
+            || matches!(control, Some(AtlasAction::ZoomOut)),
+    );
+    if zoom != 0. {
+        state.viewport.zoom(focus, limits, Vec2::ZERO, zoom);
+    }
+    if over_chart
+        && wheel_steps != 0.
+        && let Some(anchor) = relative
+    {
+        state.viewport.zoom(focus, limits, anchor, wheel_steps);
+    }
+    let pan = Vec2::new(
+        f32::from(keys.just_pressed(KeyCode::ArrowRight))
+            - f32::from(keys.just_pressed(KeyCode::ArrowLeft)),
+        f32::from(keys.just_pressed(KeyCode::ArrowDown))
+            - f32::from(keys.just_pressed(KeyCode::ArrowUp)),
+    );
+    if pan != Vec2::ZERO {
+        state.viewport.pan(focus, limits, pan * 0.2);
+    }
+    if let Some(at) = relative {
+        if left && over_chart && control.is_none() {
+            state.viewport.start_drag(at);
+        } else if mouse.pressed(MouseButton::Left) || mouse.just_released(MouseButton::Left) {
+            state.viewport.drag_to(at, focus, limits);
+        }
+    } else {
+        state.viewport.cancel_drag();
+    }
+    mouse.just_released(MouseButton::Left) && state.viewport.finish_drag() && over_chart
+}
+
+fn atlas_destination(
     catalog: &Catalog,
+    frame: &GameFrame,
     home: RegionId,
-    shown: RegionId,
-    forward: bool,
-) -> Option<RegionId> {
-    let sectors = connected_sectors(catalog, home);
-    let index = sectors.iter().position(|id| *id == shown)?;
-    let offset = if forward { 1 } else { sectors.len() - 1 };
-    Some(sectors[(index + offset) % sectors.len()])
+    scale: MapScale,
+    window: Rect,
+    cursor: Vec2,
+    pin: Option<&PlacePin>,
+) -> Option<(RegionId, Position)> {
+    if let Some(pin) = pin {
+        return Some((pin.region, pin.place.data.position()));
+    }
+    let position = destination(window, cursor);
+    if scale == MapScale::Mini {
+        return Some((home, position));
+    }
+    let world = viewport::meters(position) + viewport::world_offset(catalog.region_by_id(home)?);
+    let (id, region) = viewport::region_at(catalog, world)?;
+    let local = world - viewport::world_offset(region);
+    let bounds = crate::game::world_layout::rect(region.bounds());
+    let view = fog::FogView::from_frame(id, bounds, frame.discovery.as_deref());
+    view.is_surveyed(local).then(|| {
+        (
+            id,
+            Position::new(
+                (local.x * 100.).round() as i32,
+                (local.y * 100.).round() as i32,
+            ),
+        )
+    })
 }
 
 fn cycle_button(settings: &mut SettingsState) {
@@ -322,10 +424,6 @@ fn accepts_button(button: MapButton, left: bool, right: bool) -> bool {
 
 fn owns_press(scale: MapScale, over_root: bool) -> bool {
     scale == MapScale::Full || over_root
-}
-
-fn picked_destination(bounds: Rect, relative: Vec2, pin: Option<Position>) -> Position {
-    pin.unwrap_or_else(|| destination(bounds, relative))
 }
 
 fn destination(bounds: Rect, relative: Vec2) -> Position {
@@ -371,14 +469,15 @@ mod tests {
             handle: Handle::default(),
         };
         for scale in [MapScale::Mini, MapScale::Full] {
-            let bounds = window_bounds(scale, &frame, &sketch, &catalog).unwrap();
+            let bounds =
+                window_bounds(&TacticalMap::default(), scale, &frame, &sketch, &catalog).unwrap();
             if scale == MapScale::Mini {
                 assert_ne!(bounds, sketch.bounds);
                 assert!(bounds.contains(Vec2::new(12.5, 8.5)));
             } else {
-                assert_eq!(bounds, sketch.bounds);
+                assert_eq!(bounds.center(), Vec2::new(12.5, 8.5));
             }
-            let at = picked_destination(bounds, Vec2::ZERO, None);
+            let at = destination(bounds, Vec2::ZERO);
             assert_eq!(
                 at,
                 Position::new(
@@ -386,8 +485,17 @@ mod tests {
                     (bounds.center().y * 100.).round() as i32
                 )
             );
-            let pin = region.map_places()[0].position();
-            assert_eq!(picked_destination(bounds, Vec2::ZERO, Some(pin)), pin);
+            let id = catalog.region_id(region.key()).unwrap();
+            let place = super::super::places::landmarks(region).remove(0);
+            let pin = PlacePin {
+                scale,
+                region: id,
+                place,
+            };
+            assert_eq!(
+                atlas_destination(&catalog, &frame, id, scale, bounds, Vec2::ZERO, Some(&pin)),
+                Some((id, pin.place.data.position()))
+            );
         }
     }
 

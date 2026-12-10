@@ -10,7 +10,8 @@
 #[cfg(test)]
 mod engage_tests;
 mod travel;
-pub(super) use travel::connected_sectors;
+#[cfg(test)]
+use travel::connected_sectors;
 
 use bevy::prelude::*;
 use tbg_world_core::{
@@ -604,5 +605,33 @@ mod tests {
         orders.give(Order::Engage((10, 1)));
         assert!(orders.travel_preview(target).is_none());
         assert_eq!(orders.order, Order::Engage((10, 1)));
+    }
+
+    #[test]
+    fn island_walks_reach_the_glacier_and_only_explicit_orders_use_portals() {
+        let catalog = fixture_catalog();
+        let city = catalog.region_id("capital").unwrap();
+        let arena = catalog.region_id("ancestral-arena").unwrap();
+        let frozen = catalog.region_id("frozen-desert").unwrap();
+        let city_definition = catalog.region_by_id(city).unwrap();
+        let goal = city_definition.default_spawn_position();
+        let arena_gate = city_definition
+            .passages()
+            .iter()
+            .find(|p| p.is_portal() && p.destination_region() == "ancestral-arena")
+            .unwrap();
+        let mut orders = Orders::default();
+        assert!(orders.travel_to(&catalog, city, frozen, goal, None));
+        let road_goal = orders.travel_preview(city).unwrap().1;
+        assert!(
+            city_definition
+                .passages()
+                .iter()
+                .any(|p| !p.is_portal() && p.trigger().contains(road_goal))
+        );
+        assert!(!orders.travel_to(&catalog, city, arena, goal, None));
+        assert!(orders.travel_to(&catalog, city, city, goal, Some(arena_gate)));
+        let portal_goal = orders.travel_preview(city).unwrap().1;
+        assert!(arena_gate.trigger().contains(portal_goal));
     }
 }

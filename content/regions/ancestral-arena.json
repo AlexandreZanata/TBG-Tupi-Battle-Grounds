@@ -1,6 +1,10 @@
 {
   "schema_version": 1,
   "id": "ancestral-arena",
+  "world_origin": {
+    "x_cm": -17700,
+    "z_cm": -14000
+  },
   "online_id": 15,
   "biome": "frontier",
   "pt_br": "Arena dos Ancestrais",
@@ -64,20 +68,6 @@
     ]
   },
   "map_places": [
-    {
-      "id": "basin-road",
-      "icon": "passage",
-      "pt_br": "Estrada da Bacia Ribeirinha",
-      "en_us": "River Basin Road",
-      "x_cm": 0,
-      "z_cm": -6500,
-      "radius_cm": 260,
-      "ink": [
-        120,
-        218,
-        233
-      ]
-    },
     {
       "id": "arena-field",
       "icon": "training_ground",
@@ -188,6 +178,20 @@
         226,
         184,
         112
+      ]
+    },
+    {
+      "id": "capital-portal",
+      "icon": "passage",
+      "pt_br": "Portal dos Exploradores",
+      "en_us": "Explorer City Portal",
+      "x_cm": 0,
+      "z_cm": -6500,
+      "radius_cm": 260,
+      "ink": [
+        120,
+        218,
+        233
       ]
     }
   ],
@@ -844,17 +848,17 @@
   ],
   "passages": [
     {
-      "id": "basin-road",
-      "kind": "road",
-      "preserve_arrival_lane": true,
+      "id": "capital-portal",
+      "kind": "portal",
       "trigger": {
-        "min_x_cm": -350,
+        "min_x_cm": -390,
         "min_z_cm": -6650,
-        "max_x_cm": 350,
+        "max_x_cm": 390,
         "max_z_cm": -6350
       },
-      "destination_region": "river-basin",
-      "destination_pad": "arena-arrival"
+      "destination_region": "capital",
+      "destination_pad": "arena-return-arrival",
+      "preserve_arrival_lane": true
     }
   ],
   "species": [],

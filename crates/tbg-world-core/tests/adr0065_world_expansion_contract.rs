@@ -2,10 +2,10 @@
 //! - Square Explorer City >2x old area, 100% safe, plantations, small mobs, 6 icon-only signposts, no young capybaras.
 //! - Beginners' City has zero portals, direct road link to Explorer City, and houses the young capybara pen.
 //! - Five trail forests form a connected trail with strictly rising level bands ending in Scorched Badlands.
-//! - Sand Desert and Frozen Desert are reachable exclusively via portal passages.
+//! - The island can be travelled by road, with just two portal pairs in Explorer City (ADR-0076).
 //! - Every `PassageKind::Portal` across all regions is dressed in `assets/presentation/gateways.json`.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeSet, VecDeque};
 use tbg_world_core::{
     Position, RiskTier,
     content::{BANDIT_NPCS_REVISION, Catalog, PassageKind, RegionBiome},
@@ -125,7 +125,7 @@ fn adr0065_c005_square_explorer_city_and_beginners_city_contract() {
 }
 
 #[test]
-fn adr0065_c014_five_trail_forests_scorched_and_portal_only_deserts() {
+fn adr0065_c014_five_trail_forests_scorched_and_connected_deserts() {
     let catalog = Catalog::shipped().expect("shipped rev 28 catalog");
 
     // 5 trail forests chained from outer-forest -> trail-forest-1..5 -> scorched-lands
@@ -200,30 +200,88 @@ fn adr0065_c014_five_trail_forests_scorched_and_portal_only_deserts() {
         RegionBiome::FrozenDesert
     );
 
-    // Portal-only rule for BOTH Sand Desert and Frozen Desert!
-    for desert in ["sand-desert", "frozen-desert"] {
-        let reg = catalog.region(desert).unwrap();
-        assert!(!reg.passages().is_empty());
-        assert!(
-            reg.passages()
+    // C005-I06. Every gate can be approached on foot, the road graph joins the island,
+    // and the arena is the sole destination separate from that graph.
+    let mut roads = BTreeSet::from(["capital"]);
+    let mut queue = VecDeque::from(["capital"]);
+    let mut portal_pairs = BTreeSet::new();
+    while let Some(source) = queue.pop_front() {
+        let region = catalog.region(source).unwrap();
+        let walker = catalog.mount().rider().footprint_half_extent_cm();
+        let nav = NavGrid::build(region, walker);
+        for passage in region.passages() {
+            let destination = catalog.region(passage.destination_region()).unwrap();
+            let trigger = passage.trigger();
+            let point = Position::new(
+                trigger.min().x_cm.midpoint(trigger.max().x_cm),
+                trigger.min().z_cm.midpoint(trigger.max().z_cm),
+            );
+            assert!(
+                nav.route(region, region.default_spawn_position(), point)
+                    .is_some(),
+                "{source}/{} requires an accessible on-foot approach",
+                passage.key()
+            );
+            let return_gate = destination
+                .passages()
                 .iter()
-                .all(|p| p.kind() == PassageKind::Portal),
-            "{desert} outgoing passages must all be portals"
-        );
-        let incoming: Vec<_> = catalog
-            .regions()
-            .iter()
-            .flat_map(|r| r.passages())
-            .filter(|p| p.destination_region() == desert)
-            .collect();
-        assert!(!incoming.is_empty(), "{desert} must be reachable");
-        assert!(
-            incoming.iter().all(|p| p.kind() == PassageKind::Portal),
-            "{desert} must be reachable ONLY via portal"
-        );
+                .find(|gate| gate.kind() == passage.kind() && gate.destination_region() == source)
+                .expect("every crossing has a return");
+            if passage.is_portal() {
+                let mut pair = [source, destination.key()];
+                pair.sort_unstable();
+                portal_pairs.insert(pair);
+                continue;
+            }
+            let to = return_gate.trigger();
+            let global = |r: &tbg_world_core::content::RegionDefinition, p: Position| {
+                let origin = r.world_origin();
+                Position::new(origin.x_cm + p.x_cm, origin.z_cm + p.z_cm)
+            };
+            let back = global(
+                destination,
+                Position::new(
+                    to.min().x_cm.midpoint(to.max().x_cm),
+                    to.min().z_cm.midpoint(to.max().z_cm),
+                ),
+            );
+            let point = global(region, point);
+            assert!(
+                (point.x_cm == back.x_cm && point.z_cm.abs_diff(back.z_cm) <= 1_200)
+                    || (point.z_cm == back.z_cm && point.x_cm.abs_diff(back.x_cm) <= 1_200),
+                "{source} and {} must meet on the same trail",
+                destination.key(),
+            );
+            if roads.insert(destination.key()) {
+                queue.push_back(destination.key());
+            }
+        }
     }
+    assert_eq!(roads.len(), catalog.regions().len() - 1);
+    assert!(roads.contains("sand-desert") && roads.contains("frozen-desert"));
+    assert!(!roads.contains("ancestral-arena"));
+    assert_eq!(
+        portal_pairs,
+        BTreeSet::from([["ancestral-arena", "capital"], ["capital", "frozen-desert"]]),
+    );
+    let capital = catalog.region("capital").unwrap();
+    let city_portals: Vec<_> = capital
+        .passages()
+        .iter()
+        .filter(|p| p.is_portal())
+        .collect();
+    assert_eq!(city_portals.len(), 2);
+    assert!(city_portals.iter().any(|p| p.trigger().max().x_cm < 0));
+    assert!(city_portals.iter().any(|p| p.trigger().min().x_cm > 0));
+    let portal_endpoints = catalog
+        .regions()
+        .iter()
+        .flat_map(|r| r.passages())
+        .filter(|p| p.is_portal())
+        .count();
+    assert_eq!(portal_endpoints, 4);
 
-    // Verify every PassageKind::Portal across all 13 regions is dressed in assets/presentation/gateways.json
+    // Every portal end has one authored portal look. Road gates use static biome dressing.
     let raw = std::fs::read_to_string(concat!(
         env!("CARGO_MANIFEST_DIR"),
         "/../../assets/presentation/gateways.json"

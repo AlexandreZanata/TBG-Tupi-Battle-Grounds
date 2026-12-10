@@ -231,7 +231,7 @@ fn adr0057_combat_tagged_player_cannot_escape_through_passage() {
             highlands_id,
             CharacterId::new(10).unwrap(),
             CharacterRevision::FIRST,
-            Position::new(-2500, 0),
+            Position::new(-2050, 3600),
         )
         .unwrap();
     let b = world
@@ -239,7 +239,7 @@ fn adr0057_combat_tagged_player_cannot_escape_through_passage() {
             highlands_id,
             CharacterId::new(11).unwrap(),
             CharacterRevision::FIRST,
-            Position::new(-2350, 0),
+            Position::new(-1900, 3600),
         )
         .unwrap();
     let la = world.attach_control(a).unwrap();
@@ -260,12 +260,12 @@ fn adr0057_combat_tagged_player_cannot_escape_through_passage() {
         }],
     );
     assert_eq!(hit.attack_results[0].outcome, AttackOutcome::Applied);
-    // Walk west toward basin-gate while combat-tagged (30s initiator tag = 600 ticks).
+    // Walk south toward Bandit City while combat-tagged (30s initiator tag = 600 ticks).
     world
         .enqueue_movement(
             la,
             ClientSeq::new(2).unwrap(),
-            Direction::new(-1, 0).unwrap(),
+            Direction::new(0, 1).unwrap(),
         )
         .unwrap();
     let mut blocked = false;

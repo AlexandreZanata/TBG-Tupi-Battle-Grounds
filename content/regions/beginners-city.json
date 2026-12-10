@@ -1,6 +1,10 @@
 {
   "schema_version": 1,
   "id": "beginners-city",
+  "world_origin": {
+    "x_cm": -13200,
+    "z_cm": 0
+  },
   "online_id": 5,
   "biome": "frontier",
   "pt_br": "Cidade dos Iniciantes",
@@ -90,15 +94,15 @@
     {
       "id": "explorer-road",
       "icon": "trail",
-      "pt_br": "Estrada para a Cidade",
-      "en_us": "Road to Explorer City",
+      "pt_br": "Estrada dos Exploradores",
+      "en_us": "Explorers’ Road",
       "x_cm": 4700,
       "z_cm": 0,
-      "radius_cm": 300,
+      "radius_cm": 260,
       "ink": [
-        142,
-        216,
-        146
+        213,
+        187,
+        135
       ]
     },
     {
