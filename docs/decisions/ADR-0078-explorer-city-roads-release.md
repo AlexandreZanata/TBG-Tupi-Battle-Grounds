@@ -40,6 +40,23 @@ and model observations are recorded separately from package verification.
   publishing the ready receipt. The stable updater and public download
   manifest follow the receipt.
 
+## Native GPU upload budget
+
+The `0.9.6.3.1` preview passed road, atlas, settings-transition and caption
+checks. Additional cold starts in High reproduced a Vulkan allocation
+failure on the reference RTX 4060 Laptop with other GPU applications
+resident. The `0.9.6.3` main workflow was stopped before publishing a
+release or changing the public authority.
+
+An isolated run with Bevy's 24 MiB per-frame upload allowance reached and
+kept the world open in High. The two runs without the allowance terminated
+on allocation failure. The third run started with more memory already in
+use. This is evidence for limiting startup upload bursts and leaves the
+minimum free-VRAM requirement open. The allowance keeps authored texture
+resolution and geometry and uses Bevy's soft limit for indivisible assets.
+The world server keeps protocol 1.34 and catalog revision 36. Use the same
+backup, playback and readiness gates for `0.9.6.4.1` and stable `0.9.6.4`.
+
 [Island design](ADR-0076-continuous-island.md) ·
 [Linux gate and atlas observations](../evidence/ORIGINS-CITY-ROAD-GATES.md) ·
 [Release watcher](../../ops/origins/RELEASE-PULL.md)

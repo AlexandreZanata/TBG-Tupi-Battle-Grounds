@@ -751,6 +751,12 @@ pub fn run(
     );
     #[cfg(not(target_arch = "wasm32"))]
     crate::perf::install(&mut app);
+    // Spread world meshes and textures across frames so a crowded GPU can retire
+    // staging allocations while the scene loads. The authored assets keep their detail.
+    #[cfg(not(target_arch = "wasm32"))]
+    app.insert_resource(bevy::render::render_asset::RenderAssetBytesPerFrame::new(
+        24 * 1024 * 1024,
+    ));
     app.run();
     Ok(())
 }
