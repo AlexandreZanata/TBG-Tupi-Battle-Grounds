@@ -66,11 +66,14 @@ SPECIES = {
                "thigh": (0.048, 0.026), "shin": (0.026, 0.014), "meta": (0.013, 0.011), "toe": 0.008,
                "arm": (0.034, 0.026, 0.019, 0.015)},
         features=["beak", "sail_crest", "beak_keel", "wing_fingers"], pattern="plain", toes=4, fingers=3,
+        # The lower collapse target keeps the pinching hip edge out of the Death pose.
+        lod2_triangles=1020,
         wings={"finger": 0.80, "rise": 56.0, "spar": 0.015, "chord": 0.060, "out": 0.05},
-        # Twenty-five closely packed blades leave an almost flat sheet: the LOD0 collapse tore a
-        # pocket into the deeper ribs of a thirteen-blade fan.
-        crest={"height": 0.60, "front": 0.62, "thick": 0.044, "blades": 25, "blade": 0.10,
-               "outline": ((80.0, 0.92), (40.0, 1.0), (14.0, 0.95))},
+        # Cranial spars bound the reconstructed soft-tissue profile.
+        crest={"height": 0.60, "front": 0.62, "rear": 0.02, "thick": 0.044,
+               "root_inset": 0.013, "root_blend": 0.019,
+               "outline": ((80.0, 0.92), (69.0, 0.968), (55.0, 0.993),
+                           (40.0, 1.0), (28.0, 0.984), (14.0, 0.95))},
         keel={"size": 0.50},
         feet={"splay": 0.8, "claws": 0.8},
         hide=Hide(coat="fur", strand_mm=5.0, fur_contrast=0.8,

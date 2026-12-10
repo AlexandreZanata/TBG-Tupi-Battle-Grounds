@@ -16,7 +16,7 @@ import numpy as np
 class Prim:
     """One anatomical mass. `bones` drive its skin weights (weights.py)."""
 
-    kind: str  # "cone", "ellipsoid" or "plane" (the solid on the side `axis` points to)
+    kind: str  # "cone", "ellipsoid", "plane" or "sheet"
     a: tuple
     b: tuple = (0.0, 0.0, 0.0)
     r1: float = 0.0
@@ -31,6 +31,8 @@ class Prim:
     group: str = "body"
     root: bool = False
     tags: dict = field(default_factory=dict)
+    outline: tuple = ()  # counterclockwise (Y, Z) polygon for a sagittal sheet
+    bevel: float = 0.0
 
 
 def _frame(axis, up):
@@ -44,8 +46,32 @@ def _frame(axis, up):
     return u, v, np.cross(u, v)
 
 
+def _sheet_distance(prim, points):
+    """A rounded extrusion with a continuous interior and no overlapping ribs."""
+    lateral = points[..., 1:]
+    outside = np.full(lateral.shape[:-1], np.inf)
+    inside = np.full_like(outside, -np.inf)
+    for a, b in zip(prim.outline, (*prim.outline[1:], prim.outline[0])):
+        delta = lateral - a
+        edge = np.subtract(b, a)
+        t = np.clip((delta @ edge) / (edge @ edge), 0.0, 1.0)
+        outside = np.minimum(outside, np.linalg.norm(delta - t[..., None] * edge, axis=-1))
+        signed = (edge[1] * delta[..., 0] - edge[0] * delta[..., 1]) / np.linalg.norm(edge)
+        inside = np.maximum(inside, signed)
+    profile = np.where(inside <= 0, inside, outside)
+    # A shallow camber replaces the exact planes that leave sliver triangles
+    # during quadric collapse and fold the corresponding bake rays.
+    depth = np.maximum(0.0, -profile)
+    camber = 0.65 * prim.bevel * depth / (depth + 4.0 * prim.bevel)
+    thickness = np.abs(points[..., 0]) - prim.r1 - camber
+    return (np.hypot(np.maximum(0.0, profile), np.maximum(0.0, thickness))
+            + np.minimum(0.0, np.maximum(profile, thickness)) - prim.bevel)
+
+
 def distance(prim, points):
     """Approximate signed distance of `points` (N, 3) to one primitive."""
+    if prim.kind == "sheet":
+        return _sheet_distance(prim, points)
     if prim.kind == "plane":
         normal = np.asarray(prim.axis, float)
         return -((points - np.asarray(prim.a)) @ (normal / np.linalg.norm(normal)))
@@ -75,6 +101,12 @@ def distance(prim, points):
 
 
 def bounds(prim):
+    if prim.kind == "sheet":
+        edge = np.asarray(prim.outline)
+        lo = np.r_[-prim.r1, edge.min(axis=0)]
+        hi = np.r_[prim.r1, edge.max(axis=0)]
+        pad = np.array((1.65, 1.0, 1.0)) * prim.bevel
+        return lo - pad, hi + pad
     if prim.kind == "plane":
         return np.full(3, -np.inf), np.full(3, np.inf)
     if prim.kind == "ellipsoid":

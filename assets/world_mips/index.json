@@ -6381,82 +6381,82 @@
   ]
  },
  "creatures/tupandactylus/lod0.glb": {
-  "file": "ae34a40fb2f94210de9bc565.png",
-  "recipe": "91cf691c077befea3bcfd6aa46d8ea9b28590b4d8a4834d015c43d4e0daebd28",
+  "file": "d57477f30da895e5d167ed23.png",
+  "recipe": "fdf7912b0a2bfc902e7709555887edcf75440a126d4f46af8dba42dd6bd29d39",
   "textures": [
    {
     "height": 1024,
     "index": 0,
     "role": "normal",
-    "stamp": 3610905633,
+    "stamp": 1224220681,
     "width": 1024
    },
    {
     "height": 512,
     "index": 1,
     "role": "orm",
-    "stamp": 3461825783,
+    "stamp": 2478069944,
     "width": 512
    },
    {
     "height": 1024,
     "index": 2,
     "role": "albedo",
-    "stamp": 3963732044,
+    "stamp": 1843210693,
     "width": 1024
    }
   ]
  },
  "creatures/tupandactylus/lod1.glb": {
-  "file": "2f03955c9f37221854f325d6.png",
-  "recipe": "a5c7ed07154e3995b987f08adb25eb5f2c3f515596ca697954c563c64916da11",
+  "file": "0ab5f34bb6383f6ca1efe6e0.png",
+  "recipe": "11c1b7bfec4ee6b2d10867f285b3d1340b70503b31e4cbf397350deea7e88f98",
   "textures": [
    {
     "height": 512,
     "index": 0,
     "role": "normal",
-    "stamp": 1145293042,
+    "stamp": 535812149,
     "width": 512
    },
    {
     "height": 256,
     "index": 1,
     "role": "orm",
-    "stamp": 4105860560,
+    "stamp": 876472447,
     "width": 256
    },
    {
     "height": 512,
     "index": 2,
     "role": "albedo",
-    "stamp": 855431933,
+    "stamp": 3130526902,
     "width": 512
    }
   ]
  },
  "creatures/tupandactylus/lod2.glb": {
-  "file": "631bacf993e2805f8f3e5e1f.png",
-  "recipe": "ef703f1f9e01ab716a53bb6ff54904086ac3c93762473e94eacfac15f758272b",
+  "file": "a0e70740991855ebc15c99cf.png",
+  "recipe": "944168bfb464b7322cc1aa366b1e0ad18100015af54d3106f4d2ef79505bb507",
   "textures": [
    {
     "height": 256,
     "index": 0,
     "role": "normal",
-    "stamp": 4212071135,
+    "stamp": 1208213079,
     "width": 256
    },
    {
     "height": 128,
     "index": 1,
     "role": "orm",
-    "stamp": 416150513,
+    "stamp": 2886533952,
     "width": 128
    },
    {
     "height": 256,
     "index": 2,
     "role": "albedo",
-    "stamp": 1836298959,
+    "stamp": 1568758060,
     "width": 256
    }
   ]

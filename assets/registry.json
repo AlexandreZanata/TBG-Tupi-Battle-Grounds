@@ -12650,31 +12650,31 @@
       },
       "lods": {
         "lod0": {
-          "bytes": 3182676,
+          "bytes": 2360280,
           "media_type": "model/gltf-binary",
           "path": "creatures/tupandactylus/lod0.glb",
-          "sha256": "ee91d0636dfb1e00a8561d02eedc58bc715205bb2d37ec7e41cb179a2c0ebaab",
-          "triangles": 6998
+          "sha256": "0492556818466c9fe0027f38374f9290867f4fe6096e8d87489312039c9090fd",
+          "triangles": 6992
         },
         "lod1": {
-          "bytes": 1149412,
+          "bytes": 936648,
           "media_type": "model/gltf-binary",
           "path": "creatures/tupandactylus/lod1.glb",
-          "sha256": "72f099343d202c2e794db567179902cc6ee24a02898ce0190141e16eb6f3fe31",
-          "triangles": 2998
+          "sha256": "6de828964d488c104563bda2b25601621108f84fd356deca0246bdef83e3f0c2",
+          "triangles": 3000
         },
         "lod2": {
-          "bytes": 509412,
+          "bytes": 456792,
           "media_type": "model/gltf-binary",
           "path": "creatures/tupandactylus/lod2.glb",
-          "sha256": "f15649ed8385f78c40a485ede7ee91b62fb22451277ea25f4201fc4a069d4ff5",
-          "triangles": 1100
+          "sha256": "35e31e8d03bdd9710a84564cce9f74f2d969481643378f9d688a4515af7bf8a2",
+          "triangles": 1020
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "creatures/tupandactylus/provenance.json",
-        "sha256": "e5d1669e9f8c679dd84b89d624d9e88269cdcabe2b7d2a47ea5054ccbd762467"
+        "sha256": "c2fd03a6ca35a01be96a2d05d48e00bfee564d6c580304f5273688d24abf3eb3"
       },
       "rig": "paleo_tupandactylus_v1",
       "type": "creature",
@@ -13641,6 +13641,6 @@
     }
   },
   "retired": [],
-  "revision": 1012,
+  "revision": 1015,
   "schema_version": 1
 }
