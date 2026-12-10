@@ -78,7 +78,7 @@ Com `texture.authoritative` a 1,5, o centroide de Davi em português mudou de
 A primeira rodada de 62 calibrações ficou abaixo do limiar proposto em 11
 pares da mesma região e idioma. Ajustei cinco perfis, documentei duas
 misturas de vozes padrão e repeti a rodada. Os 62 perfis finais passaram
-no limiar acústico proposto. A escuta em contexto segue com o dono.
+no limiar acústico proposto.
 [Medições do piloto](../evidence/media/origins-npc-dialogue/steering-pilot-metrics.json)
 [Medições do elenco](../evidence/media/origins-npc-dialogue/casting-measurements.json)
 
@@ -88,8 +88,8 @@ O dono orientou em 10 de dezembro de 2026 o uso da documentação aberta
 da Zyphra no GitHub como evidência para as vozes padrão. Os 12 embeddings
 usados são byte a byte iguais aos do checkout oficial sob licença MIT.
 Os pesos GGUF constam como Apache 2.0 no catálogo do modelo. A documentação
-consultada identifica os presets por estilo e ID. A liberação de cada
-clipe ainda depende da escuta do dono, ligada ao SHA-256 do arquivo.
+consultada identifica os presets por estilo e ID. A aprovação do dono
+abrange os arquivos de jogo identificados pelo SHA-256.
 [Proveniência e fontes](../audio/PROVENANCE.md)
 [Evidência das 12 vozes oficiais](../evidence/media/origins-npc-dialogue/upstream-voice-licensing.json)
 
@@ -162,4 +162,17 @@ em XDG descartável, com rede desativada. O arquivo `VERSION` identificou
 o canal candidato, `RELEASE` indicou `0.9.6.1`, `sha256sum -c --quiet
 SHA256SUMS` passou e o registro instalado coincidiu byte a byte com o
 do worktree. A verificação do empacotador encontrou zero clipes aprovados.
-O conteúdo de voz aguarda a escuta e a publicação da versão segue pendente.
+Esse ensaio ocorreu antes da aprovação das gravações.
+
+
+## Gravações aprovadas para a 0.9.6.1
+
+O dono aprovou todas as 1.760 gravações de jogo em 10 de dezembro de 2026.
+A conferência examinou 1.822 arquivos na playlist. O pacote recolheu 880
+falas em português do Brasil e 880 em inglês, somando 42.291.236 bytes
+de áudio Ogg. As 62 amostras de calibração fazem parte da playlist local.
+A ferramenta de publicação confrontou o texto e cada SHA-256 com o
+catálogo. O teste de empacotamento usa caminhos portáveis nos dois
+sistemas. A publicação segue pelo fluxo de tag como prévia oficial do
+GitHub. O mundo público informou a 0.9.6 durante a preparação da entrega.
+[Registro de aprovação](../evidence/media/origins-npc-dialogue/owner-voice-approval-0.9.6.1.json)

@@ -1,9 +1,8 @@
 # ADR-0074 — Native NPC spoken dialogue
 
-**Status** — Owner direction recorded on 2026-12-10. Casting and audio samples
-are proposed until the owner reviews them. The owner designated Zyphra's
-open-license GitHub documentation as the rights evidence for the supplied
-default presets.
+**Status** — Owner direction and recording approval recorded on 2026-12-10.
+The owner approved the 1,760 in-game recordings and designated Zyphra's
+open-license GitHub documentation as the rights evidence for the default presets.
 
 ## Decision
 
@@ -19,6 +18,10 @@ the isolated PR branch when the requested gates are met. Publication of
 Origins 0.9.6.1 and local installation are owner requests. Publication of
 spoken clips requires an explicit, digest-bound listening decision. The recorded licensing
 basis covers the shipped supplier presets and excludes personal references.
+Release 0.9.6.1 uses the tag-based GitHub prerelease workflow and an isolated
+local installation. The live deployment channel requires a separate compatible
+authority rollout under C025.
+[Recording approval](../evidence/media/origins-npc-dialogue/owner-voice-approval-0.9.6.1.json)
 
 ## Content and authority
 
