@@ -3089,31 +3089,31 @@
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
       "lods": {
         "lod0": {
-          "bytes": 1160768,
+          "bytes": 1184096,
           "media_type": "model/gltf-binary",
           "path": "environment/city_frontier_forge_a/lod0.glb",
-          "sha256": "6fd00e513f55aaf1b33b2641c00d07669f9af190f390d4ddf4ef1adde0bde2e8",
-          "triangles": 1680
+          "sha256": "b2671b8f40b100cf8c2c1ecc93996ef4465c688f3c5f2920375b588fcb274a0e",
+          "triangles": 1968
         },
         "lod1": {
-          "bytes": 432244,
+          "bytes": 453460,
           "media_type": "model/gltf-binary",
           "path": "environment/city_frontier_forge_a/lod1.glb",
-          "sha256": "382d545949abca5afb9da257d4f0835fd4fcbc97366618d60bc2fb57f139e813",
-          "triangles": 1356
+          "sha256": "3a043a0b84762f1b40e1adec4e829d7332223e341c7237fc618fbd03eb8d5186",
+          "triangles": 1612
         },
         "lod2": {
-          "bytes": 160332,
+          "bytes": 171256,
           "media_type": "model/gltf-binary",
           "path": "environment/city_frontier_forge_a/lod2.glb",
-          "sha256": "59f067c5fbe733b69ca35859432a8571da4f304fbe5aa133e19ea80e674677c4",
-          "triangles": 756
+          "sha256": "eb6d11a1291af1696ee5da83b94bad8ea05fe674f6e943ebbdb30c5dcd8a8843",
+          "triangles": 896
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "environment/city_frontier_forge_a/provenance.json",
-        "sha256": "2c78e6eff54d92ce18ca470faaab1430850bc944b168c73ec33f1ed4532fbf91"
+        "sha256": "c938c3affe41eecb557c5a661f88d5cf9ccfc6048206900bfcde1c9e073d1611"
       },
       "type": "environment",
       "visual_review": "pending"
@@ -3191,31 +3191,31 @@
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
       "lods": {
         "lod0": {
-          "bytes": 1144444,
+          "bytes": 1155148,
           "media_type": "model/gltf-binary",
           "path": "environment/city_mount_artisan_a/lod0.glb",
-          "sha256": "70a51dc5f8898f046a65231c6c75af1f5e98e662a617fa275ce402e34288aae7",
-          "triangles": 1304
+          "sha256": "301e4db73a93744a5d1a3cab7a3775261cfa142a12526f6866bdcf2746e22ea7",
+          "triangles": 1440
         },
         "lod1": {
-          "bytes": 414408,
+          "bytes": 422904,
           "media_type": "model/gltf-binary",
           "path": "environment/city_mount_artisan_a/lod1.glb",
-          "sha256": "cc800db8aaf7b86bc8c9dff01a015f5ab98ff7f5599527bfcd50bf8a303dae37",
-          "triangles": 1024
+          "sha256": "0aaf67733e7fa281377033db6b3ba85ec5481bddbb2a444672a75f485ec4e845",
+          "triangles": 1128
         },
         "lod2": {
-          "bytes": 155492,
+          "bytes": 163992,
           "media_type": "model/gltf-binary",
           "path": "environment/city_mount_artisan_a/lod2.glb",
-          "sha256": "d0f860b229743686e006c93fea983e7541be9829542a4da00e8fb0ae6f9ad1ff",
-          "triangles": 630
+          "sha256": "04a51e1497fe5b4942ee2fa49b2d762aeca1a7b8feff3bd7f6854390dff3da4b",
+          "triangles": 734
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "environment/city_mount_artisan_a/provenance.json",
-        "sha256": "fa2bc9fed9ea628355df1ecd046f60a8bde8d3371c1df5de9ae742e23aeae520"
+        "sha256": "f9d7d4cd92ce74aa676a46d91cfb9d9f4834aca65756d0c4add743710d4914f8"
       },
       "type": "environment",
       "visual_review": "pending"
@@ -4041,31 +4041,31 @@
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
       "lods": {
         "lod0": {
-          "bytes": 1197000,
+          "bytes": 1217080,
           "media_type": "model/gltf-binary",
           "path": "environment/city_weapon_workshop_a/lod0.glb",
-          "sha256": "8d2b1e44c9645ba6ef9994a1bb2d2bc88119bdfc5f7de09251f11d1f7215184e",
-          "triangles": 1822
+          "sha256": "94f683bfb1f986a022ba570a54e338874fd6389569a22482a231b4dead3aa746",
+          "triangles": 2048
         },
         "lod1": {
-          "bytes": 448508,
+          "bytes": 466684,
           "media_type": "model/gltf-binary",
           "path": "environment/city_weapon_workshop_a/lod1.glb",
-          "sha256": "4945ea085093a297661cc403340dce5141cbb361c3a8a2c8611381679f7b2b14",
-          "triangles": 1218
+          "sha256": "3b885d66d1c3d07420d2042f948ca9ff7945d8e17beb008bfaacde779d1faf45",
+          "triangles": 1416
         },
         "lod2": {
-          "bytes": 167968,
+          "bytes": 171664,
           "media_type": "model/gltf-binary",
           "path": "environment/city_weapon_workshop_a/lod2.glb",
-          "sha256": "258bf36578fd1d4c2ff6d5ca9fa6b45cceb32463e8c97577ac2625af76c90543",
-          "triangles": 676
+          "sha256": "8fc29759ebf6872c2991421602091ce7ff15a99d92d1a5b4fabd84a1b32d3e93",
+          "triangles": 716
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "environment/city_weapon_workshop_a/provenance.json",
-        "sha256": "429253f6f9f05451118cea580b83166820ebdb06a65cfb6543c27c350a7d9ac7"
+        "sha256": "f2ba0780efc2735b592c771d053754d41a55680439abff4a19c2660da9ee4731"
       },
       "type": "environment",
       "visual_review": "pending"
@@ -13641,6 +13641,6 @@
     }
   },
   "retired": [],
-  "revision": 1003,
+  "revision": 1006,
   "schema_version": 1
 }
