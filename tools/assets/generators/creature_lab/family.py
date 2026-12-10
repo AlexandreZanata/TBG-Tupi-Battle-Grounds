@@ -118,7 +118,7 @@ PALETTES = {
 LENGTHS = {
     "unenlagia": 2.5, "noasaurus": 1.85, "herrerasaurus": 4.5, "chilesaurus": 3.3,
     "talenkauen": 4.0, "skorpiovenator": 6.0, "maip": 9.5, "amargasaurus": 9.8,
-    "saltasaurus": 8.0, "brachytrachelopan": 9.9, "smilodon_populator": 2.0,
+    "saltasaurus": 8.0, "brachytrachelopan": 10.5, "smilodon_populator": 2.0,
     "thylacosmilus": 1.55, "macrauchenia": 2.55, "glyptodon": 3.3, "doedicurus": 3.2,
     "purussaurus": 10.0, "stupendemys": 3.3, "tupandactylus": 0.95,
     "protypotherium": 0.80, "borhyaena": 1.65,

@@ -41,16 +41,18 @@ SPECIES = {
         girth={"hip": (0.072, 0.13, 0.095), "belly": (0.075, 0.090, 0.022), "chest": (0.068, 0.088, 0.088),
                "back": 0.050, "neck": (0.046, 0.033, 0.029), "tail": (0.062, 0.006), "tail_aspect": (1.15, 0.82),
                "thigh": (0.076, 0.032), "shin": (0.034, 0.018), "meta": (0.016, 0.013), "toe": 0.008,
-               "arm": (0.022, 0.016, 0.012, 0.010)},
+               "arm": (0.024, 0.018, 0.014, 0.014)},
         features=["hand_claws", "teeth"], pattern="speckle", toes=3, fingers=4,
-        hand_claws={"sizes": (3.4,)},
+        # The enlarged manual ungual must read at game distance: on this small animal a thinner
+        # claw falls under the runtime voxel and meshes as a blunt stump.
+        hand_claws={"sizes": (6.0,)},
         hide=Hide()),
     # Herrerasaurus: long narrow rectangular skull on a level neck, forelimbs under half the
     # hindlimb but with big grasping claws, a long stiff tail.
     "herrerasaurus": animal(
-        "biped", trunk={"length": 0.98, "hip_dorsal": 0.15, "rise": 0.04, "glenoid_back": 0.09},
+        "biped", trunk={"length": 0.98, "hip_dorsal": 0.14, "rise": 0.04, "glenoid_back": 0.09},
         hind=leg(0.17, [(0.52, 26), (0.50, -34), (0.28, 16)], toe=0.20, ball_z=0.05, splay=0.0),
-        fore=arm(0.16, 0.24, [(0.27, -46), (0.21, 58), (0.18, 74)]),
+        fore=arm(0.16, 0.24, [(0.24, -46), (0.18, 58), (0.15, 74)]),
         neck=[(0.30, 34), (0.27, 12)],
         head={"length": 0.52, "pitch": -8, "depth": 0.20, "width": 0.14, "eye_radius": 0.024,
               "hinge_forward": 0.10, "jaw_short": 0.03, "chin": 0.30, "eye_forward": 0.26, "eye_up": 0.26,
@@ -61,7 +63,7 @@ SPECIES = {
                "thigh": (0.19, 0.085), "shin": (0.085, 0.046), "meta": (0.042, 0.036), "toe": 0.021,
                "arm": (0.062, 0.046, 0.034, 0.026)},
         features=["hand_claws", "teeth"], pattern="broken_bands", pupil="round", toes=3, fingers=3,
-        hand_claws={"sizes": (3.0, 2.8, 2.4)},
+        hand_claws={"sizes": (2.7, 2.5, 2.1)},
         hide=Hide()),
     # Skorpiovenator: stout abelisaurid. Short, deep, blunt skull whose roof is a mass of
     # rugosities with an inflated brow, but no horns; vestigial arms, heavy hindlimbs.
@@ -79,6 +81,8 @@ SPECIES = {
                "thigh": (0.38, 0.16), "shin": (0.165, 0.088), "meta": (0.080, 0.068), "toe": 0.040,
                "arm": (0.050, 0.038, 0.028, 0.022)},
         features=["masses", "feature_scales", "teeth"], pattern="broken_bands", pupil="slit", toes=3, fingers=4,
+        # The deep skull's blended skin covers the eyeball: paint the eye on that skin.
+        eye_surface=True,
         # The inflated, ornamented brow over each orbit and the hummocky nasal roof.
         masses=[{"at": "eye", "offset": (0.075, 0.02, 0.085), "radii": (0.070, 0.13, 0.050),
                  "bones": ("head",), "mirror": True, "cover": "scute"},
@@ -91,7 +95,7 @@ SPECIES = {
     "maip": animal(
         "biped", trunk={"length": 1.90, "hip_dorsal": 0.34, "rise": 0.10, "glenoid_back": 0.18},
         hind=leg(0.34, [(0.98, 26), (1.02, -34), (0.58, 16)], toe=0.42, ball_z=0.10, splay=0.0),
-        fore=arm(0.38, 0.50, [(0.56, -30), (0.50, 48), (0.36, 62)]),
+        fore=arm(0.38, 0.50, [(0.52, -42), (0.46, 72), (0.34, 84)]),
         neck=[(0.66, 54), (0.58, 30)],
         head={"length": 1.00, "pitch": -12, "depth": 0.33, "width": 0.20, "eye_radius": 0.036,
               "hinge_forward": 0.10, "jaw_short": 0.03, "chin": 0.30, "eye_forward": 0.24, "eye_up": 0.24,
@@ -103,9 +107,10 @@ SPECIES = {
                "arm": (0.16, 0.12, 0.090, 0.070)},
         features=["masses", "hand_claws", "teeth"], pattern="broken_bands", pupil="slit", toes=3, fingers=3,
         hand_claws={"sizes": (6.4, 5.2)},
-        # Low paired lacrimal ridges ahead of the eyes (inferred from megaraptoran relatives).
-        masses=[{"at": "eye", "offset": (0.062, 0.20, 0.004), "radii": (0.028, 0.20, 0.036),
-                 "bones": ("head",), "mirror": True, "cover": "scute"}],
+        # Low paired lacrimal ridges ahead of the eyes (inferred from megaraptoran relatives):
+        # short and tilted down with the snout so no front end stands up as a blade.
+        masses=[{"at": "eye", "offset": (0.058, 0.10, -0.004), "radii": (0.034, 0.11, 0.026),
+                 "axis": (0.0, -0.95, -0.30), "bones": ("head",), "mirror": True, "cover": "scute"}],
         hide=Hide()),
     # Giganotosaurus: giant carcharodontosaurid. A long, low skull with rugose nasals and a ridge
     # over each eye, small three-fingered arms (inferred from relatives) and massive hindlimbs.
@@ -124,10 +129,13 @@ SPECIES = {
                "arm": (0.11, 0.085, 0.062, 0.050)},
         features=["masses", "hand_claws", "teeth"], pattern="broken_bands", pupil="slit", toes=3, fingers=3,
         hand_claws={"sizes": (2.2, 2.0, 1.8)},
+        # The deep skull's blended skin covers the eyeball: paint the eye on that skin.
+        eye_surface=True,
         # The lacrimal ridge over each eye and the rugose nasal roof.
         # The ridge sits clear of the eyeball: its underside stays above the orbit.
-        masses=[{"at": "eye", "offset": (0.115, 0.10, 0.125), "radii": (0.050, 0.26, 0.055),
-                 "bones": ("head",), "mirror": True, "cover": "scute"},
+        # Shorter and tilted down with the skull so its front end does not stand up as a spur.
+        masses=[{"at": "eye", "offset": (0.11, 0.06, 0.12), "radii": (0.055, 0.18, 0.050),
+                 "axis": (0.0, -0.98, -0.18), "bones": ("head",), "mirror": True, "cover": "scute"},
                 {"at": "snout", "offset": (0.0, -0.58, 0.15), "radii": (0.11, 0.42, 0.060),
                  "bones": ("head",), "cover": "scute"}],
         hide=Hide()),

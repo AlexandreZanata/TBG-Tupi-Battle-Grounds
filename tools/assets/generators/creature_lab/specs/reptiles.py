@@ -42,9 +42,12 @@ SPECIES = {
                "back": 0.24, "neck": (0.19, 0.165, 0.145), "tail": (0.14, 0.030), "tail_aspect": (1.0, 1.0),
                "thigh": (0.165, 0.125), "shin": (0.125, 0.105), "meta": (0.105, 0.095), "toe": 0.048,
                "arm": (0.155, 0.125, 0.105, 0.095)},
-        features=["shell", "shell_horns"], cover="scale", pattern="plain", toes=4, fingers=4,
+        features=["shell", "masses", "shell_horns"], cover="scale", pattern="plain", toes=4, fingers=4,
         shell={"length": 2.40, "width": 1.90, "height": 0.62, "plastron": 0.14},
-        shell_horns={"length": 0.36, "spread": 0.17},
+        shell_horns={"length": 0.52, "spread": 0.21},
+        # Two forward lobes on the front rim leave a notch between them where the neck leaves the shell.
+        masses=[{"at": "mid", "offset": (0.40, 1.12, -0.03), "radii": (0.26, 0.30, 0.10),
+                 "bones": ("spine_01", "spine_02"), "mirror": True, "cover": "shell", "k": 0.03}],
         hide=Hide()),
     # Tupandactylus imperator: tapejarid pterosaur standing on all fours. The skull carries a
     # soft-tissue sail between a front spine and a rear prong; forelimbs outreach the hindlimbs,
@@ -54,8 +57,8 @@ SPECIES = {
         hind=leg(0.070, [(0.18, 22), (0.27, -30), (0.07, 20)], toe=0.07, ball_z=0.02, toe_z=0.012, splay=0.003),
         fore=leg(0.085, [(0.17, -30), (0.27, 12), (0.22, 4)], toe=0.05, ball_z=0.02, toe_z=0.012, splay=0.003),
         neck=[(0.17, 66), (0.16, 46)],
-        head={"length": 0.46, "pitch": -32, "depth": 0.125, "width": 0.070, "eye_radius": 0.013,
-              "hinge_forward": 0.10, "jaw_short": 0.06, "chin": 0.30, "eye_forward": 0.17, "eye_up": 0.12,
+        head={"length": 0.46, "pitch": -32, "depth": 0.125, "width": 0.115, "eye_radius": 0.021,
+              "hinge_forward": 0.10, "jaw_short": 0.06, "chin": 0.30, "eye_forward": 0.24, "eye_up": 0.04,
               "snout_tip": 0.20},
         tail=[(0.04, -10), (0.04, -20)],
         girth={"hip": (0.070, 0.10, 0.080), "belly": (0.075, 0.095, 0.010), "chest": (0.090, 0.11, 0.115),
@@ -66,10 +69,11 @@ SPECIES = {
         wings={"finger": 0.80, "rise": 56.0, "spar": 0.015, "chord": 0.060, "out": 0.05},
         # Twenty-five closely packed blades leave an almost flat sheet: the LOD0 collapse tore a
         # pocket into the deeper ribs of a thirteen-blade fan.
-        crest={"height": 0.60, "front": 0.62, "thick": 0.036, "blades": 25},
+        crest={"height": 0.60, "front": 0.62, "thick": 0.044, "blades": 25, "blade": 0.10,
+               "outline": ((80.0, 0.92), (40.0, 1.0), (14.0, 0.95))},
         keel={"size": 0.50},
         feet={"splay": 0.8, "claws": 0.8},
         hide=Hide(coat="fur", strand_mm=5.0, fur_contrast=0.8,
-                  crest=((0.90, 0.84, 0.66), (0.78, 0.26, 0.12), (0.16, 0.10, 0.08)),
+                  crest=((0.90, 0.84, 0.66), (0.78, 0.26, 0.12), (0.40, 0.25, 0.15)),
                   membrane=(0.30, 0.22, 0.17))),
 }

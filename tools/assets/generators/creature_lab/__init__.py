@@ -47,6 +47,43 @@ def _plug_lab_layers():
 
         paint_cover.creature_lab = True
         shading.paint_cover = paint_cover
+    if not getattr(paleo._landmarks, "creature_lab", False):
+        base_landmarks = paleo._landmarks
+
+        def landmarks(skeleton, body, spec, matrix, scale):
+            marks = base_landmarks(skeleton, body, spec, matrix, scale)
+            if spec.get("eye_surface"):
+                marks["eyes"] = _eyes_on_surface(skeleton, body, spec, marks["eyes"], scale)
+            return marks
+
+        landmarks.creature_lab = True
+        paleo._landmarks = landmarks
+
+
+def _eyes_on_surface(skeleton, body, spec, eyes, scale):
+    """Opt-in (`eye_surface=True`): move the painted eye out to the skin over a buried eyeball.
+
+    On a deep, wide skull the wide blends of the skull masses swell the skin past the eyeball,
+    so the eye paint (a sphere of `eye_radius` around the eyeball) never reaches the surface.
+    March the field outward from the eyeball and shift the paint so the skin sits where an
+    exposed eyeball's side would be (0.75 radius out).
+    """
+    import numpy as np
+
+    from generators.sculpt import sdf
+
+    radius, width = spec["head"]["eye_radius"], spec["head"]["width"]
+    steps = np.linspace(0.0, radius * 8.0, 801)
+    moved = []
+    for sign, (center, pupil) in zip((1.0, -1.0), eyes):
+        points = skeleton.eye + np.array((sign * width * 0.42, 0.0, 0.0)) + np.outer(steps * sign, (1.0, 0.0, 0.0))
+        field = np.full(len(points), 0.05)
+        for prim in body.prims:
+            merge = sdf.smooth_subtract if prim.subtract else sdf.smooth_union
+            field = merge(field, sdf.distance(prim, points), prim.k)
+        shift = max(0.0, steps[int(np.argmax(field > 0.0))] - radius * 0.75) * scale * sign
+        moved.append(((center[0] + shift, center[1], center[2]), (pupil[0] + shift, pupil[1], pupil[2])))
+    return moved
 
 
 def register():
