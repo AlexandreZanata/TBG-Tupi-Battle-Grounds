@@ -40,4 +40,4 @@ remaining check to its acceptance boundary.
 NPC speech track. Chronicles supplies the current bilingual quest states.
 The dialogue pipeline provides private review clips and a digest-bound
 publication path. The owner designated upstream open-license evidence for
-the default presets. Casting and listening approval are open.
+the default presets and approved all 1,760 in-game recordings for 0.9.6.1.

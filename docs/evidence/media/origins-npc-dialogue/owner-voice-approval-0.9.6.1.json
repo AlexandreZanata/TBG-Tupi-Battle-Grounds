@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "release": "0.9.6.1",
+  "approved_on": "2026-12-10",
+  "decision": "The project owner approved all 1,760 in-game recordings in the verified review playlist for publication on GitHub.",
+  "counts_by_locale": {
+    "en_us": 880,
+    "pt_br": 880
+  },
+  "calibration_recordings_included": 0,
+  "ogg_bytes": 42291236,
+  "approval_map_sha256": "9cbc7ad7530da129f77442203ae4352c0b22c8d920127a21b0a146ae586416a0",
+  "distribution_manifest_sha256": "fdece5e49681507a632f1ffcb15c1df8a2897c0427388bf81cc4e6b39cfd8bb6",
+  "rights_evidence": "upstream-voice-licensing.json"
+}

@@ -76,3 +76,10 @@ Each review receipt includes the exact local model hashes, speaker or
 embedding blend, runtime controls, generated seed, UTC timestamp, text and
 audio hashes and automatic clip measurements. The owner must approve the
 exact clip hash before packaging, separately from the rights decision.
+
+
+On 2026-12-10 the owner approved all 1,760 in-game recordings in the
+verified playlist for Origins 0.9.6.1. The distribution manifest records
+880 clips per locale with their approved file hashes. The calibration
+audio stays in the local review set.
+[Distribution approval](../evidence/media/origins-npc-dialogue/owner-voice-approval-0.9.6.1.json)

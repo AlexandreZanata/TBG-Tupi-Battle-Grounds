@@ -38,7 +38,7 @@ def approved_rows(review, approval, authored):
 def check_release(root, authored):
     if not root.exists():
         return 0
-    disk = {str(path.relative_to(root)) for path in root.rglob("*") if path.is_file()}
+    disk = {path.relative_to(root).as_posix() for path in root.rglob("*") if path.is_file()}
     if not disk:
         return 0
     asset_index = read(root / MANIFEST)
