@@ -11,6 +11,7 @@ mod outskirts;
 mod ranch;
 mod relief;
 mod rims;
+mod roadside;
 mod shores;
 mod terrain_features;
 mod wall_accents;
@@ -193,6 +194,7 @@ pub(super) fn build(region: &RegionDefinition, catalog: &Catalog) -> Layout {
         rims::dress(&mut builder);
         microhabitats::dress(&mut builder);
     }
+    roadside::dress(&mut builder);
     arena_floor::clear(&mut builder.layout, built);
     builder.layout
 }
