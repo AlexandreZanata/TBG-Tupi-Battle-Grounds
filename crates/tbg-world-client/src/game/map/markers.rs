@@ -7,7 +7,7 @@ use crate::game::{
     orders::{Order, Orders},
 };
 use bevy::prelude::*;
-use tbg_world_core::{Position, content::DefinitionKind};
+use tbg_world_core::{Position, RegionId, content::DefinitionKind};
 use tbg_world_protocol::EntityLife;
 
 const ACTORS: usize = 56;
@@ -122,11 +122,11 @@ pub(in crate::game) fn update(
         MapScale::Mini
     };
     let Some(local) = sketch else { return };
-    let shown = state.chart(&local);
+    let shown = &*local;
     let Some(id) = catalog.0.region_id(&shown.region) else {
         return;
     };
-    let Some(window) = window_bounds(active, &frame, shown, &catalog.0) else {
+    let Some(window) = window_bounds(&state, active, &frame, shown, &catalog.0) else {
         return;
     };
     let here = Some(id) == frame.region_id;
@@ -146,20 +146,33 @@ pub(in crate::game) fn update(
             .filter(|a| in_radar_disc(active, window, a.at)),
     );
     // ADR-0057 / ADR-0064: plot active/scheduled world events only where walked.
-    if let Some(events) = frame.world_events.as_deref() {
-        let shown_id = id.get() as u16;
-        for ev in &events.events {
-            if ev.region_id == shown_id && matches!(ev.state, 1 | 2) {
-                let at = Vec2::new(ev.x_cm as f32, ev.z_cm as f32) * 0.01;
-                if in_radar_disc(active, window, at) && fog.is_walked(at) {
-                    actors.push(Symbol {
-                        at,
-                        key: "world_event_center",
-                        angle: 0.,
-                        size: 22.,
-                        priority: 8,
-                    });
-                }
+    if let Some(events) = frame.world_events.as_deref()
+        && let Some(current) = catalog.0.region_by_id(id)
+    {
+        for event in &events.events {
+            let Some(event_region) = RegionId::new(u64::from(event.region_id)) else {
+                continue;
+            };
+            if !matches!(event.state, 1 | 2) || (active == MapScale::Mini && event_region != id) {
+                continue;
+            }
+            let Some(region) = catalog.0.region_by_id(event_region) else {
+                continue;
+            };
+            let local = Vec2::new(event.x_cm as f32, event.z_cm as f32) * 0.01;
+            let at = local + super::viewport::world_offset(region)
+                - super::viewport::world_offset(current);
+            let bounds = crate::game::world_layout::rect(region.bounds());
+            let discovery =
+                fog::FogView::from_frame(event_region, bounds, frame.discovery.as_deref());
+            if in_radar_disc(active, window, at) && discovery.is_walked(local) {
+                actors.push(Symbol {
+                    at,
+                    key: "world_event_center",
+                    angle: 0.,
+                    size: 22.,
+                    priority: 8,
+                });
             }
         }
     }
@@ -192,13 +205,46 @@ pub(in crate::game) fn update(
                 None
             }
         });
-    let goal = destination.map(|(p, gate)| Symbol {
-        at: Vec2::new(p.x_cm as f32, p.z_cm as f32) * 0.01,
-        key: if gate { "passage" } else { "trail" },
-        angle: 0.,
-        size: 19.,
-        priority: 8,
-    });
+    let remote_goal = if active == MapScale::Full
+        && let Some(here) = catalog.0.region_by_id(id)
+    {
+        catalog
+            .0
+            .regions()
+            .iter()
+            .filter(|region| region.key() != &local.region)
+            .find_map(|region| {
+                let (_, point, gate) = orders.travel_preview(catalog.0.region_id(region.key())?)?;
+                if gate {
+                    return None;
+                }
+                let at = super::viewport::meters(point) + super::viewport::world_offset(region)
+                    - super::viewport::world_offset(here);
+                window.contains(at).then_some((at, false))
+            })
+    } else {
+        None
+    };
+    let goal = remote_goal
+        .or_else(|| {
+            destination.map(|(point, crossing)| {
+                let portal = crossing
+                    && catalog.0.region_by_id(id).is_some_and(|region| {
+                        region
+                            .passages()
+                            .iter()
+                            .any(|passage| passage.is_portal() && passage.trigger().contains(point))
+                    });
+                (super::viewport::meters(point), portal)
+            })
+        })
+        .map(|(at, gate)| Symbol {
+            at,
+            key: if gate { "passage" } else { "trail" },
+            angle: 0.,
+            size: 19.,
+            priority: 8,
+        });
     for (mark, computed, mut node, mut image, transform, mut z) in &mut marks {
         if mark.scale != active {
             continue;

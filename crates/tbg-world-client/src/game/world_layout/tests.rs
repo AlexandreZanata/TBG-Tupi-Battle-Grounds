@@ -32,6 +32,33 @@ fn solid_props_never_stand_where_characters_walk() {
     }
 }
 
+/// ADR-0068 LB-07: only walk-through roads cut a trail past the edge.
+#[test]
+fn the_landscape_continues_roads_through_the_edge_and_closes_around_portals() {
+    use tbg_world_core::content::PassageKind;
+
+    let catalog = crate::game::catalog::load().unwrap();
+    let capital = catalog.region("capital").unwrap();
+    let layout = build(capital, &catalog);
+    for road in capital
+        .passages()
+        .iter()
+        .filter(|passage| passage.kind() == PassageKind::Road)
+    {
+        let (edge, inward) = road_edge(layout.bounds, rect(road.trigger()).center());
+        let tread = edge - inward * 8.;
+        assert!(layout.path_distance(tread) < 0.01);
+        assert!(layout.relief.valley(tread) > 0.9);
+    }
+
+    let arena = catalog.region("ancestral-arena").unwrap();
+    let layout = build(arena, &catalog);
+    let portal = arena.passages().first().unwrap();
+    let (edge, inward) = road_edge(layout.bounds, rect(portal.trigger()).center());
+    assert!(geometry::gates(arena, layout.bounds).is_empty());
+    assert!(layout.relief.valley(edge - inward * 10.) < 0.01);
+}
+
 #[test]
 fn wet_margin_follows_the_rendered_pond_on_oblique_shores() {
     let area = Rect::from_corners(Vec2::new(6.0, -38.0), Vec2::new(19.0, -34.2));

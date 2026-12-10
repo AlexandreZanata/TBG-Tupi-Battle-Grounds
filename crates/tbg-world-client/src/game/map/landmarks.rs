@@ -1,134 +1,193 @@
 //! Region-defined travel pins project clickable icons and localized labels onto each chart.
 
 use super::{
-    MapScale, MapSketch, TacticalMap, fog, icons::MapIcons, in_radar_disc, layout::Sheet,
-    window_bounds,
+    MapScale, MapSketch, TacticalMap, atlas_focus, fog,
+    icons::MapIcons,
+    in_radar_disc,
+    layout::Sheet,
+    places::{self, Landmark},
+    viewport, window_bounds,
 };
 use crate::frontier_ui::{self, DEEP};
 use crate::game::{GameCatalog, GameFrame, settings::SettingsState};
 use bevy::{prelude::*, ui::RelativeCursorPosition};
+use tbg_world_core::RegionId;
 
 #[derive(Component)]
 pub(in crate::game) struct PlacePin {
     pub scale: MapScale,
-    pub index: usize,
+    pub(super) region: RegionId,
+    pub(super) place: Landmark,
 }
 #[derive(Component)]
 pub(in crate::game) struct PlaceCaption;
 #[derive(Component)]
 pub(in crate::game) struct PlaceArt;
-/// The region whose pins are on each sheet: the compact one first, then the atlas.
+/// The minimap tracks one region. Open atlas tiles build their pins only as they are brought into view.
 #[derive(Resource, Default)]
-pub(in crate::game) struct PinRegion([Option<String>; 2]);
+pub(in crate::game) struct PinRegion {
+    mini: Option<RegionId>,
+    atlas: std::collections::BTreeSet<RegionId>,
+}
 
 impl PinRegion {
-    /// The sheet of this scale was built anew and has no pins.
-    pub(super) fn forget(&mut self, scale: MapScale) {
-        self.0[usize::from(scale == MapScale::Full)] = None;
+    pub(super) fn forget_atlas(&mut self) {
+        self.atlas.clear();
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 pub(in crate::game) fn populate(
     mut commands: Commands,
-    sketch: Option<Res<MapSketch>>,
+    frame: Res<GameFrame>,
+    catalog: Res<GameCatalog>,
     mut current: ResMut<PinRegion>,
     state: Res<TacticalMap>,
     icons: Res<MapIcons>,
     sheets: Query<(Entity, &Sheet)>,
     old: Query<(Entity, &PlacePin)>,
 ) {
-    let Some(sketch) = sketch else {
+    let scale = if state.open {
+        MapScale::Full
+    } else {
+        MapScale::Mini
+    };
+    let Some((sheet, _)) = sheets.iter().find(|(_, s)| s.0 == scale) else {
         return;
     };
-    for (sheet, scale) in &sheets {
-        let full = scale.0 == MapScale::Full;
-        if full != state.open {
-            continue;
-        }
-        let sketch = state.chart(&sketch);
-        let last = &mut current.0[usize::from(full)];
-        if last.as_deref() == Some(&sketch.region) {
-            continue;
+    if scale == MapScale::Mini {
+        let Some(id) = frame.region_id else { return };
+        if current.mini == Some(id) {
+            return;
         }
         for (entity, pin) in &old {
-            if pin.scale == scale.0 {
+            if pin.scale == scale {
                 commands.entity(entity).despawn();
             }
         }
-        *last = Some(sketch.region.clone());
-        for (index, place) in sketch.places.iter().enumerate() {
-            let tint = place.color();
-            let pin = commands
-                .spawn((
-                    PlacePin {
-                        scale: scale.0,
-                        index,
-                    },
-                    RelativeCursorPosition::default(),
-                    Node {
-                        position_type: PositionType::Absolute,
-                        left: px(0),
-                        top: px(0),
-                        align_items: AlignItems::Center,
-                        column_gap: px(3),
-                        padding: if full && !place.service {
-                            UiRect::right(px(4))
-                        } else {
-                            UiRect::ZERO
-                        },
-                        border_radius: frontier_ui::small_radius(),
-                        display: Display::None,
-                        ..default()
-                    },
-                    UiTransform::IDENTITY,
-                    ZIndex(3),
-                    ChildOf(sheet),
-                ))
-                .id();
-            if full && !place.service {
-                commands
-                    .entity(pin)
-                    .insert(BackgroundColor(DEEP.with_alpha(0.94)));
-            }
-            let size = if full { 24. } else { 17. };
-            commands.spawn((
-                PlaceArt,
-                icons.image(&place.data.icon),
-                Node {
-                    width: px(size),
-                    height: px(size),
-                    flex_shrink: 0.,
-                    ..default()
-                },
-                ChildOf(pin),
-            ));
-            if full {
-                commands.spawn((
-                    PlaceCaption,
-                    if place.service {
-                        Node {
-                            position_type: PositionType::Absolute,
-                            top: px(-18),
-                            padding: UiRect::horizontal(px(4)),
-                            ..default()
-                        }
-                    } else {
-                        Node::default()
-                    },
-                    BackgroundColor(if place.service { DEEP } else { Color::NONE }),
-                    if place.service {
-                        Visibility::Hidden
-                    } else {
-                        Visibility::Inherited
-                    },
-                    Text::new(""),
-                    TextLayout::default().with_no_wrap(),
-                    TextFont::from_font_size(12.),
-                    TextColor(tint),
-                    ChildOf(pin),
-                ));
+        current.mini = Some(id);
+        if let Some(region) = catalog.0.region_by_id(id) {
+            spawn_pins(
+                &mut commands,
+                sheet,
+                scale,
+                id,
+                places::landmarks(region),
+                &icons,
+            );
+        }
+        return;
+    }
+    let Some(window) = state
+        .viewport
+        .retained_bounds(atlas_focus(&frame, &catalog.0))
+    else {
+        return;
+    };
+    for region in catalog.0.regions() {
+        let Some(id) = catalog.0.region_id(region.key()) else {
+            continue;
+        };
+        let clip = window.intersect(viewport::world_bounds(region));
+        if clip.width() > 0. && clip.height() > 0. && !current.atlas.contains(&id) {
+            let local = crate::game::world_layout::rect(region.bounds());
+            if fog::FogView::from_frame(id, local, frame.discovery.as_deref()).has_survey() {
+                current.atlas.insert(id);
+                spawn_pins(
+                    &mut commands,
+                    sheet,
+                    scale,
+                    id,
+                    places::landmarks(region),
+                    &icons,
+                );
             }
         }
+    }
+}
+
+fn spawn_pins(
+    commands: &mut Commands,
+    sheet: Entity,
+    scale: MapScale,
+    region: RegionId,
+    places: Vec<Landmark>,
+    icons: &MapIcons,
+) {
+    let full = scale == MapScale::Full;
+    for place in places {
+        let tint = place.color();
+        let pin = commands
+            .spawn((
+                RelativeCursorPosition::default(),
+                Node {
+                    position_type: PositionType::Absolute,
+                    left: px(0),
+                    top: px(0),
+                    align_items: AlignItems::Center,
+                    column_gap: px(3),
+                    padding: if full && !place.service {
+                        UiRect::right(px(4))
+                    } else {
+                        UiRect::ZERO
+                    },
+                    border_radius: frontier_ui::small_radius(),
+                    display: Display::None,
+                    ..default()
+                },
+                UiTransform::IDENTITY,
+                ZIndex(3),
+                ChildOf(sheet),
+            ))
+            .id();
+        if full && !place.service {
+            commands
+                .entity(pin)
+                .insert(BackgroundColor(DEEP.with_alpha(0.94)));
+        }
+        let size = if full { 24. } else { 17. };
+        commands.spawn((
+            PlaceArt,
+            icons.image(&place.data.icon),
+            Node {
+                width: px(size),
+                height: px(size),
+                flex_shrink: 0.,
+                ..default()
+            },
+            ChildOf(pin),
+        ));
+        if full {
+            commands.spawn((
+                PlaceCaption,
+                if place.service {
+                    Node {
+                        position_type: PositionType::Absolute,
+                        top: px(-18),
+                        padding: UiRect::horizontal(px(4)),
+                        ..default()
+                    }
+                } else {
+                    Node::default()
+                },
+                BackgroundColor(if place.service { DEEP } else { Color::NONE }),
+                if place.service {
+                    Visibility::Hidden
+                } else {
+                    Visibility::Inherited
+                },
+                Text::new(""),
+                TextLayout::default().with_no_wrap(),
+                TextFont::from_font_size(12.),
+                TextColor(tint),
+                ChildOf(pin),
+            ));
+        }
+        commands.entity(pin).insert(PlacePin {
+            scale,
+            region,
+            place,
+        });
     }
 }
 
@@ -162,27 +221,40 @@ pub(in crate::game) fn update(
     } else {
         MapScale::Mini
     };
-    let sketch = state.chart(&sketch);
-    let Some(window) = window_bounds(scale, &frame, sketch, &catalog.0) else {
+    let Some(local_window) = window_bounds(&state, scale, &frame, &sketch, &catalog.0) else {
         return;
     };
-    let fog = catalog
-        .0
-        .region_id(&sketch.region)
-        .map(|rid| fog::FogView::from_frame(rid, sketch.bounds, frame.discovery.as_deref()));
+    let global_window = state
+        .viewport
+        .retained_bounds(atlas_focus(&frame, &catalog.0));
     let locale = settings.active_locale();
     for (pin, computed, children, mut node, mut transform, cursor, mut layer) in &mut pins {
         if pin.scale != scale {
             continue;
         }
-        let Some(place) = sketch.places.get(pin.index).filter(|p| {
-            in_radar_disc(scale, window, p.at) && fog.as_ref().is_none_or(|f| f.is_surveyed(p.at))
-        }) else {
+        let Some(region) = catalog.0.region_by_id(pin.region) else {
+            continue;
+        };
+        let window = if scale == MapScale::Full {
+            viewport::translate(
+                global_window.unwrap_or(local_window),
+                -viewport::world_offset(region),
+            )
+        } else {
+            local_window
+        };
+        let place = &pin.place;
+        let fog = fog::FogView::from_frame(
+            pin.region,
+            crate::game::world_layout::rect(region.bounds()),
+            frame.discovery.as_deref(),
+        );
+        if !in_radar_disc(scale, window, place.at) || !fog.is_surveyed(place.at) {
             if node.display != Display::None {
                 node.display = Display::None;
             }
             continue;
-        };
+        }
         let pos = (place.at - window.min) / window.size();
         if node.display != Display::Flex {
             node.display = Display::Flex;

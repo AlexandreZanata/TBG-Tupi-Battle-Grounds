@@ -1,5 +1,7 @@
 # ADR-0070: Ancestral Arena — Sanctioned Competitive Combat Without Crime, Loss or Wear
 
+> ADR-0076 moves the coliseum entrance to the western Explorer City portal. [Island routes](ADR-0076-continuous-island.md)
+
 - **Status:** Accepted (tuning values are Proposed until measured and reviewed)
 - **Date:** 2026-12-08
 - **Catalog revision:** `31` (`SEAMLESS_FRONTIER_REVISION`, shared with ADR-0068/0069)

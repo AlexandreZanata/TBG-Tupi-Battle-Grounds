@@ -4224,47 +4224,6 @@
       "text_sha256": "3eca9e667c5c502e60ac5feab8e0600148145b43f9ed1e58d925aa714fbcad73"
     },
     {
-      "cache_key": "154ef5a3b97b2b6dbef9309cd741e76a4232d99f427ba9f56f401cd913e48731",
-      "configuration": {
-        "condition_values": {
-          "speaking_rate": 11.99
-        },
-        "controls": {
-          "pitch.pitch": -1.4
-        },
-        "format": "wav",
-        "language": "en_us",
-        "seed": 3924362399,
-        "speaker_embedding_id": "default_3c00e421e684f949",
-        "speaker_mode": "embedding",
-        "stream": false,
-        "text": "The road leaves above the head of the river. You can't miss it."
-      },
-      "cue": "side_arena_q1_call--active",
-      "encoder": 1,
-      "file_sha256": "d329869bdedce60c6f37f0e9dd348693170bc11475d598a594f5f2f909cf0fec",
-      "generated_utc": "2026-12-10T15:02:29Z",
-      "gguf": {
-        "backbone-ptq.gguf": "66fceb6d73a8c30bde80249e4112bb308380ab7f3384fa11c8e4048115e4ceec",
-        "steer.gguf": "6e8e3f86e89a09801ce083b9286f43263ec696acfaff72e25aca537aa9efa90c",
-        "zac-keep2.gguf": "834e5b70b88294afc3c702a478487e0664dcc6b574c16fc6167d72444aabeafd"
-      },
-      "locale": "en_us",
-      "metrics": {
-        "bytes_per_voiced_second": 14.13,
-        "duration_s": 4.6134,
-        "peak_dbfs": -1.52
-      },
-      "model": "zonos3-mini-ggml",
-      "npc": "resident-arena-master",
-      "path": "en_us/resident-arena-master/side_arena_q1_call--active.ogg",
-      "spoken_sha256": "7840df656a7759cec94edb87f33b318fbb1a49e931c0f13bdf66221375c1cb0a",
-      "status": "owner_approved",
-      "take": 1,
-      "text": "The road leaves above the head of the river. You can't miss it.",
-      "text_sha256": "7840df656a7759cec94edb87f33b318fbb1a49e931c0f13bdf66221375c1cb0a"
-    },
-    {
       "cache_key": "de9802dbcaa4b2860c872ebee98b1a6976bcd89e96d1515ebf7e110dda011b66",
       "configuration": {
         "condition_values": {
@@ -8201,47 +8160,6 @@
       "text_sha256": "3eca9e667c5c502e60ac5feab8e0600148145b43f9ed1e58d925aa714fbcad73"
     },
     {
-      "cache_key": "e27d620b9aff4b7cc9967d68afd34dcbfa1dbca0bfeca42d41c3e6a72ba12e7a",
-      "configuration": {
-        "condition_values": {
-          "speaking_rate": 13.46
-        },
-        "controls": {
-          "pitch.pitch": 1.2
-        },
-        "format": "wav",
-        "language": "en_us",
-        "seed": 1462909876,
-        "speaker_embedding_id": "default_40a3ba1017bfb68a",
-        "speaker_mode": "embedding",
-        "stream": false,
-        "text": "The road leaves above the head of the river. You can't miss it."
-      },
-      "cue": "side_arena_q1_call--active",
-      "encoder": 1,
-      "file_sha256": "4886c688a65859020ba84d80c0dc773336b4ac811a31e25cf05c433642debfab",
-      "generated_utc": "2026-12-10T15:10:31Z",
-      "gguf": {
-        "backbone-ptq.gguf": "66fceb6d73a8c30bde80249e4112bb308380ab7f3384fa11c8e4048115e4ceec",
-        "steer.gguf": "6e8e3f86e89a09801ce083b9286f43263ec696acfaff72e25aca537aa9efa90c",
-        "zac-keep2.gguf": "834e5b70b88294afc3c702a478487e0664dcc6b574c16fc6167d72444aabeafd"
-      },
-      "locale": "en_us",
-      "metrics": {
-        "bytes_per_voiced_second": 15.75,
-        "duration_s": 4.1268,
-        "peak_dbfs": -1.47
-      },
-      "model": "zonos3-mini-ggml",
-      "npc": "resident-basalt-quarry",
-      "path": "en_us/resident-basalt-quarry/side_arena_q1_call--active.ogg",
-      "spoken_sha256": "7840df656a7759cec94edb87f33b318fbb1a49e931c0f13bdf66221375c1cb0a",
-      "status": "owner_approved",
-      "take": 1,
-      "text": "The road leaves above the head of the river. You can't miss it.",
-      "text_sha256": "7840df656a7759cec94edb87f33b318fbb1a49e931c0f13bdf66221375c1cb0a"
-    },
-    {
       "cache_key": "2ba53220cf5adba246c72b31f3ca8bac03e27c42c22bd0c8f086f5555b594009",
       "configuration": {
         "condition_values": {
@@ -8281,47 +8199,6 @@
       "take": 1,
       "text": "In the arena nobody loses goods, coins or mounts. Only pride.",
       "text_sha256": "010dd9a02e55ef2a85d104f0fd9495446ab517a2c49d0272eb400e116ec9493a"
-    },
-    {
-      "cache_key": "d71b48e0cc01af0a643379c02a5100edc2e003cde62bf96154652b6e9152c2d0",
-      "configuration": {
-        "condition_values": {
-          "speaking_rate": 13.46
-        },
-        "controls": {
-          "pitch.pitch": 1.2
-        },
-        "format": "wav",
-        "language": "en_us",
-        "seed": 2794054555,
-        "speaker_embedding_id": "default_40a3ba1017bfb68a",
-        "speaker_mode": "embedding",
-        "stream": false,
-        "text": "Listen: drums to the north. They say Oo-bee-rah-tahn has reopened the Ancestral Arena."
-      },
-      "cue": "side_arena_q1_call--offer",
-      "encoder": 1,
-      "file_sha256": "c1bf9ae914aefa6525e731ab7fd3fd0d57d3fb4d0718c8b17b9d253e6e5a5e4e",
-      "generated_utc": "2026-12-10T15:10:37Z",
-      "gguf": {
-        "backbone-ptq.gguf": "66fceb6d73a8c30bde80249e4112bb308380ab7f3384fa11c8e4048115e4ceec",
-        "steer.gguf": "6e8e3f86e89a09801ce083b9286f43263ec696acfaff72e25aca537aa9efa90c",
-        "zac-keep2.gguf": "834e5b70b88294afc3c702a478487e0664dcc6b574c16fc6167d72444aabeafd"
-      },
-      "locale": "en_us",
-      "metrics": {
-        "bytes_per_voiced_second": 14.63,
-        "duration_s": 6.0068,
-        "peak_dbfs": -1.46
-      },
-      "model": "zonos3-mini-ggml",
-      "npc": "resident-basalt-quarry",
-      "path": "en_us/resident-basalt-quarry/side_arena_q1_call--offer.ogg",
-      "spoken_sha256": "b617dcdffe0e046de81672f1f557bb16cb1016f43447765e0a013945d03058d4",
-      "status": "owner_approved",
-      "take": 1,
-      "text": "Listen: drums to the north. They say Ubiratã has reopened the Ancestral Arena.",
-      "text_sha256": "997a25401b088c9aa3161a18362ec67aadf3a0551e0cbc6b0be50ca235bf447a"
     },
     {
       "cache_key": "62bb18a16725c93367c206f09aed8852a447de2b374126eb3f7f3bf08183651f",
@@ -11440,47 +11317,6 @@
       "text_sha256": "a7804f10e760cc31f9eb990f4ff370887b25a8f3ac89f65b9b55caf53147af5d"
     },
     {
-      "cache_key": "c1a9820a1b49cf0f3c5938889b3611b5b42abc8c48caac71aaccef4ed4a630d5",
-      "configuration": {
-        "condition_values": {
-          "speaking_rate": 12.9
-        },
-        "controls": {
-          "pitch.pitch": -0.6
-        },
-        "format": "wav",
-        "language": "en_us",
-        "seed": 1131201741,
-        "speaker_embedding_id": "default_940eaff39a929da0",
-        "speaker_mode": "embedding",
-        "stream": false,
-        "text": "Celina knows the way to every portal. Talk to her."
-      },
-      "cue": "ch05_q01_atlas_commission--active",
-      "encoder": 1,
-      "file_sha256": "06494552e78e44ceef98138b0c5887f4e988722a65bfe669734a31bbbc482d71",
-      "generated_utc": "2026-12-10T15:12:58Z",
-      "gguf": {
-        "backbone-ptq.gguf": "66fceb6d73a8c30bde80249e4112bb308380ab7f3384fa11c8e4048115e4ceec",
-        "steer.gguf": "6e8e3f86e89a09801ce083b9286f43263ec696acfaff72e25aca537aa9efa90c",
-        "zac-keep2.gguf": "834e5b70b88294afc3c702a478487e0664dcc6b574c16fc6167d72444aabeafd"
-      },
-      "locale": "en_us",
-      "metrics": {
-        "bytes_per_voiced_second": 15.24,
-        "duration_s": 3.3868,
-        "peak_dbfs": -1.49
-      },
-      "model": "zonos3-mini-ggml",
-      "npc": "resident-expedition-center",
-      "path": "en_us/resident-expedition-center/ch05_q01_atlas_commission--active.ogg",
-      "spoken_sha256": "8c7b06703d0b9ad3261113907862aedcd4e9c30a894f9f5b35aa36dd37e53a8e",
-      "status": "owner_approved",
-      "take": 1,
-      "text": "Celina knows the way to every portal. Talk to her.",
-      "text_sha256": "8c7b06703d0b9ad3261113907862aedcd4e9c30a894f9f5b35aa36dd37e53a8e"
-    },
-    {
       "cache_key": "603385841225ac94675e1bf5c477fccc2b5d2afd4959ac544750d73d9002f3d2",
       "configuration": {
         "condition_values": {
@@ -13613,47 +13449,6 @@
       "text_sha256": "20d57c9e88b61d2f1a69840c911e79f8393d924b1c8acb024fb975dbe1c9e405"
     },
     {
-      "cache_key": "ffba4b0d4f430e18bf673497aac80564249e16d40b0e8a8d3afd1a6288c33802",
-      "configuration": {
-        "condition_values": {
-          "speaking_rate": 12.9
-        },
-        "controls": {
-          "pitch.pitch": -0.6
-        },
-        "format": "wav",
-        "language": "en_us",
-        "seed": 74484326,
-        "speaker_embedding_id": "default_940eaff39a929da0",
-        "speaker_mode": "embedding",
-        "stream": false,
-        "text": "The portal lies at the far east of the Primeval."
-      },
-      "cue": "ch05_q22_scorched--active",
-      "encoder": 1,
-      "file_sha256": "98748a0879fd4c4735a09f639b3646c3aaee400aeb8049e577db4656e0b29afb",
-      "generated_utc": "2026-12-10T15:17:03Z",
-      "gguf": {
-        "backbone-ptq.gguf": "66fceb6d73a8c30bde80249e4112bb308380ab7f3384fa11c8e4048115e4ceec",
-        "steer.gguf": "6e8e3f86e89a09801ce083b9286f43263ec696acfaff72e25aca537aa9efa90c",
-        "zac-keep2.gguf": "834e5b70b88294afc3c702a478487e0664dcc6b574c16fc6167d72444aabeafd"
-      },
-      "locale": "en_us",
-      "metrics": {
-        "bytes_per_voiced_second": 17.39,
-        "duration_s": 2.96,
-        "peak_dbfs": -1.72
-      },
-      "model": "zonos3-mini-ggml",
-      "npc": "resident-expedition-center",
-      "path": "en_us/resident-expedition-center/ch05_q22_scorched--active.ogg",
-      "spoken_sha256": "a3e4edb11d114b33639deafa0a61e2674b3491cfa1fc85e9ff344a81430367a4",
-      "status": "owner_approved",
-      "take": 1,
-      "text": "The portal lies at the far east of the Primeval.",
-      "text_sha256": "a3e4edb11d114b33639deafa0a61e2674b3491cfa1fc85e9ff344a81430367a4"
-    },
-    {
       "cache_key": "927214a972dc3b1092fe06d608e8405ef1ad881ec2184057a1321531fb271192",
       "configuration": {
         "condition_values": {
@@ -13941,47 +13736,6 @@
       "text_sha256": "399df08dfcd5f1f5363c084cb731f5ea62efbc261093453b357474a1901722f7"
     },
     {
-      "cache_key": "f3103c146aee55866682d1c355e8ea90ffa5f414dcf5bc3833c6e4e59ef94135",
-      "configuration": {
-        "condition_values": {
-          "speaking_rate": 12.9
-        },
-        "controls": {
-          "pitch.pitch": -0.6
-        },
-        "format": "wav",
-        "language": "en_us",
-        "seed": 4190865546,
-        "speaker_embedding_id": "default_940eaff39a929da0",
-        "speaker_mode": "embedding",
-        "stream": false,
-        "text": "The Highlands portal is in the north of the city. Do not stop to chat."
-      },
-      "cue": "ch05_q24_bandit_city--active",
-      "encoder": 1,
-      "file_sha256": "9cd756a12385aa5445cfbf46c69395b6e6b5f32c10a9739f87bd5a5493b24f5b",
-      "generated_utc": "2026-12-10T15:17:14Z",
-      "gguf": {
-        "backbone-ptq.gguf": "66fceb6d73a8c30bde80249e4112bb308380ab7f3384fa11c8e4048115e4ceec",
-        "steer.gguf": "6e8e3f86e89a09801ce083b9286f43263ec696acfaff72e25aca537aa9efa90c",
-        "zac-keep2.gguf": "834e5b70b88294afc3c702a478487e0664dcc6b574c16fc6167d72444aabeafd"
-      },
-      "locale": "en_us",
-      "metrics": {
-        "bytes_per_voiced_second": 14.77,
-        "duration_s": 4.8734,
-        "peak_dbfs": -3.5
-      },
-      "model": "zonos3-mini-ggml",
-      "npc": "resident-expedition-center",
-      "path": "en_us/resident-expedition-center/ch05_q24_bandit_city--active.ogg",
-      "spoken_sha256": "e2c47f6ba518888e4e0af8bf257f6f975525d8445e39d3001c403d95a3cdd268",
-      "status": "owner_approved",
-      "take": 1,
-      "text": "The Highlands portal is in the north of the city. Do not stop to chat.",
-      "text_sha256": "e2c47f6ba518888e4e0af8bf257f6f975525d8445e39d3001c403d95a3cdd268"
-    },
-    {
       "cache_key": "a7d3b101f27b199ab4aae7acf4fa89d8b0ce2edcf83e2de56da9a6a1554087b4",
       "configuration": {
         "condition_values": {
@@ -14103,47 +13857,6 @@
       "take": 1,
       "text": "You crossed Bandit City? You must be joking.",
       "text_sha256": "7376e5a223d4877c7766a82a5e487d1621583162baa3640ddf4506802f24f960"
-    },
-    {
-      "cache_key": "30956070fea85824cf014cbcf3228fb8bb046560c43e3e8cf99267b7058a0a28",
-      "configuration": {
-        "condition_values": {
-          "speaking_rate": 12.9
-        },
-        "controls": {
-          "pitch.pitch": -0.6
-        },
-        "format": "wav",
-        "language": "en_us",
-        "seed": 1326850753,
-        "speaker_embedding_id": "default_940eaff39a929da0",
-        "speaker_mode": "embedding",
-        "stream": false,
-        "text": "The portal is at the city's east edge, north of the forest gate."
-      },
-      "cue": "ch05_q25_sand_desert--active",
-      "encoder": 1,
-      "file_sha256": "2f739193415ba6c71b854434d9353cb9e9f035400519fd955deb5f2a71544288",
-      "generated_utc": "2026-12-10T15:17:20Z",
-      "gguf": {
-        "backbone-ptq.gguf": "66fceb6d73a8c30bde80249e4112bb308380ab7f3384fa11c8e4048115e4ceec",
-        "steer.gguf": "6e8e3f86e89a09801ce083b9286f43263ec696acfaff72e25aca537aa9efa90c",
-        "zac-keep2.gguf": "834e5b70b88294afc3c702a478487e0664dcc6b574c16fc6167d72444aabeafd"
-      },
-      "locale": "en_us",
-      "metrics": {
-        "bytes_per_voiced_second": 15.84,
-        "duration_s": 4.1734,
-        "peak_dbfs": -1.39
-      },
-      "model": "zonos3-mini-ggml",
-      "npc": "resident-expedition-center",
-      "path": "en_us/resident-expedition-center/ch05_q25_sand_desert--active.ogg",
-      "spoken_sha256": "d4fc53bc97b885a41eaef608a86337f4c777c61ebb2ea1a80987f6f0a0f78e79",
-      "status": "owner_approved",
-      "take": 1,
-      "text": "The portal is at the city's east edge, north of the forest gate.",
-      "text_sha256": "d4fc53bc97b885a41eaef608a86337f4c777c61ebb2ea1a80987f6f0a0f78e79"
     },
     {
       "cache_key": "d3ee57c199e3fb69407182164cf767213c76a611d5ea8d5c70b6d95bf8c960ed",
@@ -14269,47 +13982,6 @@
       "text_sha256": "f1d981d3ead47bab5f106140d7f25d8bed2f31ab802dce5d91013883e13597cd"
     },
     {
-      "cache_key": "c640b958edaf1d741cdab51f671ac4d7ca48e09ada5ff222d24b23a7672c96bc",
-      "configuration": {
-        "condition_values": {
-          "speaking_rate": 12.9
-        },
-        "controls": {
-          "pitch.pitch": -0.6
-        },
-        "format": "wav",
-        "language": "en_us",
-        "seed": 3776896695,
-        "speaker_embedding_id": "default_940eaff39a929da0",
-        "speaker_mode": "embedding",
-        "stream": false,
-        "text": "The oasis lies south-east of the portal, outside the red zone."
-      },
-      "cue": "ch05_q26_oasis--active",
-      "encoder": 1,
-      "file_sha256": "118273cce371f398f294f47148294096eb6c67148f752c523c6ef8c12d079948",
-      "generated_utc": "2026-12-10T15:17:24Z",
-      "gguf": {
-        "backbone-ptq.gguf": "66fceb6d73a8c30bde80249e4112bb308380ab7f3384fa11c8e4048115e4ceec",
-        "steer.gguf": "6e8e3f86e89a09801ce083b9286f43263ec696acfaff72e25aca537aa9efa90c",
-        "zac-keep2.gguf": "834e5b70b88294afc3c702a478487e0664dcc6b574c16fc6167d72444aabeafd"
-      },
-      "locale": "en_us",
-      "metrics": {
-        "bytes_per_voiced_second": 17.32,
-        "duration_s": 3.6934,
-        "peak_dbfs": -1.45
-      },
-      "model": "zonos3-mini-ggml",
-      "npc": "resident-expedition-center",
-      "path": "en_us/resident-expedition-center/ch05_q26_oasis--active.ogg",
-      "spoken_sha256": "65398dad2830689fbe9d62424f33dc468a87bf40bbdefab901efe760a4d9d586",
-      "status": "owner_approved",
-      "take": 1,
-      "text": "The oasis lies south-east of the portal, outside the red zone.",
-      "text_sha256": "65398dad2830689fbe9d62424f33dc468a87bf40bbdefab901efe760a4d9d586"
-    },
-    {
       "cache_key": "3bb0a341a4e4b2598ca7a01dcf93132f4fb2d1fca699a19c57cbac0900e630f4",
       "configuration": {
         "condition_values": {
@@ -14431,47 +14103,6 @@
       "take": 1,
       "text": "The oasis is on the map. Now caravans know where to drink.",
       "text_sha256": "b0383ae5fc3fe709393ab8d9e92745c21bf5310fcbf0e20f58e93759100205d5"
-    },
-    {
-      "cache_key": "011deb910bb812ea55da0339565ac2e250960d9a7c7c499658ba104e8959b90a",
-      "configuration": {
-        "condition_values": {
-          "speaking_rate": 12.9
-        },
-        "controls": {
-          "pitch.pitch": -0.6
-        },
-        "format": "wav",
-        "language": "en_us",
-        "seed": 2230454177,
-        "speaker_embedding_id": "default_940eaff39a929da0",
-        "speaker_mode": "embedding",
-        "stream": false,
-        "text": "Two birds, then the portal home."
-      },
-      "cue": "ch05_q27_dune_crossing--active",
-      "encoder": 1,
-      "file_sha256": "b5d6aa74d46ebb13fae6d5c6a058850ca2ccac3836e6bb8aa2f061210428ed8a",
-      "generated_utc": "2026-12-10T15:17:27Z",
-      "gguf": {
-        "backbone-ptq.gguf": "66fceb6d73a8c30bde80249e4112bb308380ab7f3384fa11c8e4048115e4ceec",
-        "steer.gguf": "6e8e3f86e89a09801ce083b9286f43263ec696acfaff72e25aca537aa9efa90c",
-        "zac-keep2.gguf": "834e5b70b88294afc3c702a478487e0664dcc6b574c16fc6167d72444aabeafd"
-      },
-      "locale": "en_us",
-      "metrics": {
-        "bytes_per_voiced_second": 15.24,
-        "duration_s": 2.2267,
-        "peak_dbfs": -1.56
-      },
-      "model": "zonos3-mini-ggml",
-      "npc": "resident-expedition-center",
-      "path": "en_us/resident-expedition-center/ch05_q27_dune_crossing--active.ogg",
-      "spoken_sha256": "78dea560f8dc014cbd35ac47ccb8d5f12129fe982b4bb6e4b9e42de571bf18df",
-      "status": "owner_approved",
-      "take": 1,
-      "text": "Two birds, then the portal home.",
-      "text_sha256": "78dea560f8dc014cbd35ac47ccb8d5f12129fe982b4bb6e4b9e42de571bf18df"
     },
     {
       "cache_key": "798154690595044e794cb8f77018aa33f86807a13fea6ccb0f99c4723e99e502",
@@ -14597,47 +14228,6 @@
       "text_sha256": "7017ae760de2f94bc51d211b005065d6601cfa68f5350648b9ff8364c8041ca5"
     },
     {
-      "cache_key": "f95a9d1926f9a951b158f9b63ea9fb0ab949652292d8d87b111283af11099543",
-      "configuration": {
-        "condition_values": {
-          "speaking_rate": 12.9
-        },
-        "controls": {
-          "pitch.pitch": -0.6
-        },
-        "format": "wav",
-        "language": "en_us",
-        "seed": 2693115049,
-        "speaker_embedding_id": "default_940eaff39a929da0",
-        "speaker_mode": "embedding",
-        "stream": false,
-        "text": "The portal is at the city's east edge, south of the forest gate."
-      },
-      "cue": "ch05_q28_frozen_desert--active",
-      "encoder": 1,
-      "file_sha256": "6bbca56165d69b231d211f6c5fd75827eb26b4365fa22f367e4d5f96f11067c6",
-      "generated_utc": "2026-12-10T15:17:31Z",
-      "gguf": {
-        "backbone-ptq.gguf": "66fceb6d73a8c30bde80249e4112bb308380ab7f3384fa11c8e4048115e4ceec",
-        "steer.gguf": "6e8e3f86e89a09801ce083b9286f43263ec696acfaff72e25aca537aa9efa90c",
-        "zac-keep2.gguf": "834e5b70b88294afc3c702a478487e0664dcc6b574c16fc6167d72444aabeafd"
-      },
-      "locale": "en_us",
-      "metrics": {
-        "bytes_per_voiced_second": 16.75,
-        "duration_s": 3.9468,
-        "peak_dbfs": -1.17
-      },
-      "model": "zonos3-mini-ggml",
-      "npc": "resident-expedition-center",
-      "path": "en_us/resident-expedition-center/ch05_q28_frozen_desert--active.ogg",
-      "spoken_sha256": "1dfa85d88140efa629618955496bc3672477b6de6dc0d5cfb57f67f8200cb7cb",
-      "status": "owner_approved",
-      "take": 1,
-      "text": "The portal is at the city's east edge, south of the forest gate.",
-      "text_sha256": "1dfa85d88140efa629618955496bc3672477b6de6dc0d5cfb57f67f8200cb7cb"
-    },
-    {
       "cache_key": "f8715fdacff746e2cf20a4e2b650bd52bc3ec442927b90769a7ba866ab8ed711",
       "configuration": {
         "condition_values": {
@@ -14679,47 +14269,6 @@
       "text_sha256": "5733e2f570bb54cced802ac084684ccabd4252cdccff80deef2b113b3c7ced0d"
     },
     {
-      "cache_key": "74411e78d026dabd726bdbc075d0f425a5d18be56ad8cd32620220cb2c31b4ab",
-      "configuration": {
-        "condition_values": {
-          "speaking_rate": 12.9
-        },
-        "controls": {
-          "pitch.pitch": -0.6
-        },
-        "format": "wav",
-        "language": "en_us",
-        "seed": 235050809,
-        "speaker_embedding_id": "default_940eaff39a929da0",
-        "speaker_mode": "embedding",
-        "stream": false,
-        "text": "On the ice there is no law and no shelter. Only the portal home."
-      },
-      "cue": "ch05_q28_frozen_desert--offer",
-      "encoder": 1,
-      "file_sha256": "6532312abfefc9a30819c8fa889bf9de39228691b4be9d056275bccd864a05bf",
-      "generated_utc": "2026-12-10T15:17:33Z",
-      "gguf": {
-        "backbone-ptq.gguf": "66fceb6d73a8c30bde80249e4112bb308380ab7f3384fa11c8e4048115e4ceec",
-        "steer.gguf": "6e8e3f86e89a09801ce083b9286f43263ec696acfaff72e25aca537aa9efa90c",
-        "zac-keep2.gguf": "834e5b70b88294afc3c702a478487e0664dcc6b574c16fc6167d72444aabeafd"
-      },
-      "locale": "en_us",
-      "metrics": {
-        "bytes_per_voiced_second": 14.81,
-        "duration_s": 4.4467,
-        "peak_dbfs": -1.66
-      },
-      "model": "zonos3-mini-ggml",
-      "npc": "resident-expedition-center",
-      "path": "en_us/resident-expedition-center/ch05_q28_frozen_desert--offer.ogg",
-      "spoken_sha256": "333d1b53883ed305f723c7dc9658c91c29a8070f310cef69b5288ec592b9bd4f",
-      "status": "owner_approved",
-      "take": 1,
-      "text": "On the ice there is no law and no shelter. Only the portal home.",
-      "text_sha256": "333d1b53883ed305f723c7dc9658c91c29a8070f310cef69b5288ec592b9bd4f"
-    },
-    {
       "cache_key": "c785234fc7216ac8e6417340c604c973885412a7a28bd7d33b2de6419720863d",
       "configuration": {
         "condition_values": {
@@ -14759,47 +14308,6 @@
       "take": 1,
       "text": "You came back from the ice! Take the chart, you earned it.",
       "text_sha256": "498d13ec90dd4859c616733bfa5d74380ed824e742e64cdf16a5e10e60b31531"
-    },
-    {
-      "cache_key": "0e01ad0ac970f640e8bd82810edecb55de9b5332125eb128865100945955c1e8",
-      "configuration": {
-        "condition_values": {
-          "speaking_rate": 12.9
-        },
-        "controls": {
-          "pitch.pitch": -0.6
-        },
-        "format": "wav",
-        "language": "en_us",
-        "seed": 60254426,
-        "speaker_embedding_id": "default_940eaff39a929da0",
-        "speaker_mode": "embedding",
-        "stream": false,
-        "text": "The shelf lies north of the portal. Do not go east."
-      },
-      "cue": "ch05_q29_glacier_shelf--active",
-      "encoder": 1,
-      "file_sha256": "4ce1d30237b324cdbcfdb81e082d554bcbd891abfad914ffb1b420f6f01c1fa1",
-      "generated_utc": "2026-12-10T15:17:36Z",
-      "gguf": {
-        "backbone-ptq.gguf": "66fceb6d73a8c30bde80249e4112bb308380ab7f3384fa11c8e4048115e4ceec",
-        "steer.gguf": "6e8e3f86e89a09801ce083b9286f43263ec696acfaff72e25aca537aa9efa90c",
-        "zac-keep2.gguf": "834e5b70b88294afc3c702a478487e0664dcc6b574c16fc6167d72444aabeafd"
-      },
-      "locale": "en_us",
-      "metrics": {
-        "bytes_per_voiced_second": 15.55,
-        "duration_s": 3.5,
-        "peak_dbfs": -1.46
-      },
-      "model": "zonos3-mini-ggml",
-      "npc": "resident-expedition-center",
-      "path": "en_us/resident-expedition-center/ch05_q29_glacier_shelf--active.ogg",
-      "spoken_sha256": "d0a935d4974035fa4107b1132825ab70853ad1288ade455fdc5a611d2951fcbd",
-      "status": "owner_approved",
-      "take": 1,
-      "text": "The shelf lies north of the portal. Do not go east.",
-      "text_sha256": "d0a935d4974035fa4107b1132825ab70853ad1288ade455fdc5a611d2951fcbd"
     },
     {
       "cache_key": "10b9b5dfe2d95a41870f57817257d391afd0fe23b653f11ce5acb5e55aa35d2d",
@@ -17749,47 +17257,6 @@
       "text_sha256": "e7277b2fc61d6698ef18bd2969027015355130677ac46d9dbaf54b39bc4f6d20"
     },
     {
-      "cache_key": "773fd9f459b15cae544adcdf72182048b540ec30d3f339014c3245ddffbb6b3f",
-      "configuration": {
-        "condition_values": {
-          "speaking_rate": 12.32
-        },
-        "controls": {
-          "pitch.pitch": -0.8
-        },
-        "format": "wav",
-        "language": "en_us",
-        "seed": 222395469,
-        "speaker_embedding_id": "default_940eaff39a929da0",
-        "speaker_mode": "embedding",
-        "stream": false,
-        "text": "Celina knows the way to every portal. Talk to her."
-      },
-      "cue": "ch05_q01_atlas_commission--active",
-      "encoder": 1,
-      "file_sha256": "1aac0560dd91f15e6cbd927113d47c82e7804463fa7b36c794160346480fd6a5",
-      "generated_utc": "2026-12-10T15:19:50Z",
-      "gguf": {
-        "backbone-ptq.gguf": "66fceb6d73a8c30bde80249e4112bb308380ab7f3384fa11c8e4048115e4ceec",
-        "steer.gguf": "6e8e3f86e89a09801ce083b9286f43263ec696acfaff72e25aca537aa9efa90c",
-        "zac-keep2.gguf": "834e5b70b88294afc3c702a478487e0664dcc6b574c16fc6167d72444aabeafd"
-      },
-      "locale": "en_us",
-      "metrics": {
-        "bytes_per_voiced_second": 15.72,
-        "duration_s": 3.32,
-        "peak_dbfs": -2.94
-      },
-      "model": "zonos3-mini-ggml",
-      "npc": "resident-explorer-lodge",
-      "path": "en_us/resident-explorer-lodge/ch05_q01_atlas_commission--active.ogg",
-      "spoken_sha256": "8c7b06703d0b9ad3261113907862aedcd4e9c30a894f9f5b35aa36dd37e53a8e",
-      "status": "owner_approved",
-      "take": 1,
-      "text": "Celina knows the way to every portal. Talk to her.",
-      "text_sha256": "8c7b06703d0b9ad3261113907862aedcd4e9c30a894f9f5b35aa36dd37e53a8e"
-    },
-    {
       "cache_key": "6c69008ef1a26642961a3e735699c38cd3cd96cf0b34c10a0f6fc86df892775d",
       "configuration": {
         "condition_values": {
@@ -19509,129 +18976,6 @@
       "take": 1,
       "text": "Five fewer on the board. Here is your payment.",
       "text_sha256": "67377fb8960d53b152296dc19700b9d3c35d7f20fe41dba939d082a8e099c2ff"
-    },
-    {
-      "cache_key": "a1b2693806a72105cd34c7594a3e590c450fdff50fc34925a06aa4ff830f3c32",
-      "configuration": {
-        "condition_values": {
-          "speaking_rate": 12.32
-        },
-        "controls": {
-          "pitch.pitch": -0.8
-        },
-        "format": "wav",
-        "language": "en_us",
-        "seed": 2640081351,
-        "speaker_embedding_id": "default_940eaff39a929da0",
-        "speaker_mode": "embedding",
-        "stream": false,
-        "text": "The road is to the west; the three portals are to the east."
-      },
-      "cue": "side_joana_city_gates--active",
-      "encoder": 1,
-      "file_sha256": "d08967d75a2f3b65835637b5726ad4ea8ad0b77f8b21c00b88fe221049906c5a",
-      "generated_utc": "2026-12-10T15:23:22Z",
-      "gguf": {
-        "backbone-ptq.gguf": "66fceb6d73a8c30bde80249e4112bb308380ab7f3384fa11c8e4048115e4ceec",
-        "steer.gguf": "6e8e3f86e89a09801ce083b9286f43263ec696acfaff72e25aca537aa9efa90c",
-        "zac-keep2.gguf": "834e5b70b88294afc3c702a478487e0664dcc6b574c16fc6167d72444aabeafd"
-      },
-      "locale": "en_us",
-      "metrics": {
-        "bytes_per_voiced_second": 15.53,
-        "duration_s": 3.98,
-        "peak_dbfs": -3.26
-      },
-      "model": "zonos3-mini-ggml",
-      "npc": "resident-explorer-lodge",
-      "path": "en_us/resident-explorer-lodge/side_joana_city_gates--active.ogg",
-      "spoken_sha256": "39d8cb7bd78dc5141027994ccfcc7718d6fc87b49d8d54fc4dee73fe82d8b6d6",
-      "status": "owner_approved",
-      "take": 1,
-      "text": "The road is to the west; the three portals are to the east.",
-      "text_sha256": "39d8cb7bd78dc5141027994ccfcc7718d6fc87b49d8d54fc4dee73fe82d8b6d6"
-    },
-    {
-      "cache_key": "952b7ed7ec4b7fe4fecf83ec78a10a15d66828521dbe72b2efeebe91abe888df",
-      "configuration": {
-        "condition_values": {
-          "speaking_rate": 12.32
-        },
-        "controls": {
-          "pitch.pitch": -0.8
-        },
-        "format": "wav",
-        "language": "en_us",
-        "seed": 764254074,
-        "speaker_embedding_id": "default_940eaff39a929da0",
-        "speaker_mode": "embedding",
-        "stream": false,
-        "text": "The desert portals lead to dangerous places. Go prepared."
-      },
-      "cue": "side_joana_city_gates--done",
-      "encoder": 1,
-      "file_sha256": "1688f78b2287b8be4116876dba3ab296e34b8ec7d683eca4cc946e2578ac2cff",
-      "generated_utc": "2026-12-10T15:23:24Z",
-      "gguf": {
-        "backbone-ptq.gguf": "66fceb6d73a8c30bde80249e4112bb308380ab7f3384fa11c8e4048115e4ceec",
-        "steer.gguf": "6e8e3f86e89a09801ce083b9286f43263ec696acfaff72e25aca537aa9efa90c",
-        "zac-keep2.gguf": "834e5b70b88294afc3c702a478487e0664dcc6b574c16fc6167d72444aabeafd"
-      },
-      "locale": "en_us",
-      "metrics": {
-        "bytes_per_voiced_second": 18.75,
-        "duration_s": 3.1667,
-        "peak_dbfs": -1.2
-      },
-      "model": "zonos3-mini-ggml",
-      "npc": "resident-explorer-lodge",
-      "path": "en_us/resident-explorer-lodge/side_joana_city_gates--done.ogg",
-      "spoken_sha256": "6f463cbffc3700fb7d4fd1566fc13edc8b2f0f4ca07e6d2f5f503e18640b72fa",
-      "status": "owner_approved",
-      "take": 1,
-      "text": "The desert portals lead to dangerous places. Go prepared.",
-      "text_sha256": "6f463cbffc3700fb7d4fd1566fc13edc8b2f0f4ca07e6d2f5f503e18640b72fa"
-    },
-    {
-      "cache_key": "df721fbf900c8831b45c4b54794993b20f4cf01ba84ea60ab4d7c4862fc57475",
-      "configuration": {
-        "condition_values": {
-          "speaking_rate": 12.32
-        },
-        "controls": {
-          "pitch.pitch": -0.8
-        },
-        "format": "wav",
-        "language": "en_us",
-        "seed": 1885974677,
-        "speaker_embedding_id": "default_940eaff39a929da0",
-        "speaker_mode": "embedding",
-        "stream": false,
-        "text": "Four exits, four worlds. Know them all before you choose one."
-      },
-      "cue": "side_joana_city_gates--offer",
-      "encoder": 1,
-      "file_sha256": "ceb970cc72d7637518216853e193726ff8cdc4694fc9676e1f1948f04185054e",
-      "generated_utc": "2026-12-10T15:23:25Z",
-      "gguf": {
-        "backbone-ptq.gguf": "66fceb6d73a8c30bde80249e4112bb308380ab7f3384fa11c8e4048115e4ceec",
-        "steer.gguf": "6e8e3f86e89a09801ce083b9286f43263ec696acfaff72e25aca537aa9efa90c",
-        "zac-keep2.gguf": "834e5b70b88294afc3c702a478487e0664dcc6b574c16fc6167d72444aabeafd"
-      },
-      "locale": "en_us",
-      "metrics": {
-        "bytes_per_voiced_second": 14.32,
-        "duration_s": 4.3667,
-        "peak_dbfs": -1.23
-      },
-      "model": "zonos3-mini-ggml",
-      "npc": "resident-explorer-lodge",
-      "path": "en_us/resident-explorer-lodge/side_joana_city_gates--offer.ogg",
-      "spoken_sha256": "3a5f795483405f99dadd4212f91b4dc82a77efce2afd84145e3f6f980bbb3225",
-      "status": "owner_approved",
-      "take": 1,
-      "text": "Four exits, four worlds. Know them all before you choose one.",
-      "text_sha256": "3a5f795483405f99dadd4212f91b4dc82a77efce2afd84145e3f6f980bbb3225"
     },
     {
       "cache_key": "01774dafc662e9b6e640255461a0500afcdd634dbc519754490cf1741d2552f1",
@@ -40286,47 +39630,6 @@
       "text_sha256": "f648bdbfd76b7bcd41a46e5d63ad0f2679c699da1d94df0e9b8d7ed3048cc7c2"
     },
     {
-      "cache_key": "a9c5a4cd1f22e276cb6dbab82177a4c2e82e7ea8a5a3ee0891b2cb228ae19dec",
-      "configuration": {
-        "condition_values": {
-          "speaking_rate": 11.99
-        },
-        "controls": {
-          "pitch.pitch": -1.4
-        },
-        "format": "wav",
-        "language": "pt_br",
-        "seed": 3572603037,
-        "speaker_embedding_id": "default_4562e98e005b69cc",
-        "speaker_mode": "embedding",
-        "stream": false,
-        "text": "A estrada sai acima da cabeceira do rio. Não tem erro."
-      },
-      "cue": "side_arena_q1_call--active",
-      "encoder": 1,
-      "file_sha256": "98d7ef746e03d7c9de1b5496facf6db521ddcda532cefceba3ea4b898703fd58",
-      "generated_utc": "2026-12-10T15:02:27Z",
-      "gguf": {
-        "backbone-ptq.gguf": "66fceb6d73a8c30bde80249e4112bb308380ab7f3384fa11c8e4048115e4ceec",
-        "steer.gguf": "6e8e3f86e89a09801ce083b9286f43263ec696acfaff72e25aca537aa9efa90c",
-        "zac-keep2.gguf": "834e5b70b88294afc3c702a478487e0664dcc6b574c16fc6167d72444aabeafd"
-      },
-      "locale": "pt_br",
-      "metrics": {
-        "bytes_per_voiced_second": 14.47,
-        "duration_s": 3.9334,
-        "peak_dbfs": -1.67
-      },
-      "model": "zonos3-mini-ggml",
-      "npc": "resident-arena-master",
-      "path": "pt_br/resident-arena-master/side_arena_q1_call--active.ogg",
-      "spoken_sha256": "34ebc6fe0eaa0a949c96d50057d8061e3bfabf1870b21a68abfa8faf6e618b51",
-      "status": "owner_approved",
-      "take": 1,
-      "text": "A estrada sai acima da cabeceira do rio. Não tem erro.",
-      "text_sha256": "34ebc6fe0eaa0a949c96d50057d8061e3bfabf1870b21a68abfa8faf6e618b51"
-    },
-    {
       "cache_key": "ae3561b3fa8894787111a1c5d4ef96aca6b196ea13c4e6cee4f90f0818b368d7",
       "configuration": {
         "condition_values": {
@@ -44263,47 +43566,6 @@
       "text_sha256": "f648bdbfd76b7bcd41a46e5d63ad0f2679c699da1d94df0e9b8d7ed3048cc7c2"
     },
     {
-      "cache_key": "042b3510b1d1e006968b7f2c49e1054587bd68b33b8dea581b59e07e66a90f07",
-      "configuration": {
-        "condition_values": {
-          "speaking_rate": 13.46
-        },
-        "controls": {
-          "pitch.pitch": 1.2
-        },
-        "format": "wav",
-        "language": "pt_br",
-        "seed": 2790005713,
-        "speaker_embedding_id": "default_e11f53895cad62fa",
-        "speaker_mode": "embedding",
-        "stream": false,
-        "text": "A estrada sai acima da cabeceira do rio. Não tem erro."
-      },
-      "cue": "side_arena_q1_call--active",
-      "encoder": 1,
-      "file_sha256": "8f9e236e84952140af953137c7c009d63e9a32a4fe7f52ff62c01363176ddedd",
-      "generated_utc": "2026-12-10T15:10:30Z",
-      "gguf": {
-        "backbone-ptq.gguf": "66fceb6d73a8c30bde80249e4112bb308380ab7f3384fa11c8e4048115e4ceec",
-        "steer.gguf": "6e8e3f86e89a09801ce083b9286f43263ec696acfaff72e25aca537aa9efa90c",
-        "zac-keep2.gguf": "834e5b70b88294afc3c702a478487e0664dcc6b574c16fc6167d72444aabeafd"
-      },
-      "locale": "pt_br",
-      "metrics": {
-        "bytes_per_voiced_second": 15.62,
-        "duration_s": 3.66,
-        "peak_dbfs": -2.11
-      },
-      "model": "zonos3-mini-ggml",
-      "npc": "resident-basalt-quarry",
-      "path": "pt_br/resident-basalt-quarry/side_arena_q1_call--active.ogg",
-      "spoken_sha256": "34ebc6fe0eaa0a949c96d50057d8061e3bfabf1870b21a68abfa8faf6e618b51",
-      "status": "owner_approved",
-      "take": 1,
-      "text": "A estrada sai acima da cabeceira do rio. Não tem erro.",
-      "text_sha256": "34ebc6fe0eaa0a949c96d50057d8061e3bfabf1870b21a68abfa8faf6e618b51"
-    },
-    {
       "cache_key": "1735197a935481a60c5d66380fba2c4211a3b682f55a1776b109390a604b1aca",
       "configuration": {
         "condition_values": {
@@ -44343,47 +43605,6 @@
       "take": 1,
       "text": "Na arena ninguém perde bens, moedas nem montaria. Só o orgulho.",
       "text_sha256": "16718403451ac7adfd5c579af00b130cfb7c73d11ffe3305601d3e3572948656"
-    },
-    {
-      "cache_key": "cb0ef2355ed0c32e1b487706145cc2b9a202401a9e954b1fa6a9b3cec08344dd",
-      "configuration": {
-        "condition_values": {
-          "speaking_rate": 13.46
-        },
-        "controls": {
-          "pitch.pitch": 1.2
-        },
-        "format": "wav",
-        "language": "pt_br",
-        "seed": 2012034153,
-        "speaker_embedding_id": "default_e11f53895cad62fa",
-        "speaker_mode": "embedding",
-        "stream": false,
-        "text": "Escute: tambores ao norte. Dizem que Ubiratã reabriu a Arena dos Ancestrais."
-      },
-      "cue": "side_arena_q1_call--offer",
-      "encoder": 1,
-      "file_sha256": "b2015cb6daf6b45e7c89f114c3449a37b9f2807f94812a7a223b6be930f4ba98",
-      "generated_utc": "2026-12-10T15:10:35Z",
-      "gguf": {
-        "backbone-ptq.gguf": "66fceb6d73a8c30bde80249e4112bb308380ab7f3384fa11c8e4048115e4ceec",
-        "steer.gguf": "6e8e3f86e89a09801ce083b9286f43263ec696acfaff72e25aca537aa9efa90c",
-        "zac-keep2.gguf": "834e5b70b88294afc3c702a478487e0664dcc6b574c16fc6167d72444aabeafd"
-      },
-      "locale": "pt_br",
-      "metrics": {
-        "bytes_per_voiced_second": 15.65,
-        "duration_s": 5.18,
-        "peak_dbfs": -3.05
-      },
-      "model": "zonos3-mini-ggml",
-      "npc": "resident-basalt-quarry",
-      "path": "pt_br/resident-basalt-quarry/side_arena_q1_call--offer.ogg",
-      "spoken_sha256": "f873ded560e4ef1a2277aa875b800f40bbf8061bc51bb976f1d0906f16e7a7c2",
-      "status": "owner_approved",
-      "take": 1,
-      "text": "Escute: tambores ao norte. Dizem que Ubiratã reabriu a Arena dos Ancestrais.",
-      "text_sha256": "f873ded560e4ef1a2277aa875b800f40bbf8061bc51bb976f1d0906f16e7a7c2"
     },
     {
       "cache_key": "9614225f49468e227662fef2db1022d9e8a1e78bd0a8063e96928596924e126e",
@@ -47566,47 +46787,6 @@
       "text_sha256": "474f87e302aae045005cb1dea27c8e3fdb3c99633cb1e834e6e9a87c6f2feef0"
     },
     {
-      "cache_key": "0c1519d8c5bc3cd1514b19d2bfd9a532337763510d7852f409fda9de3d214f20",
-      "configuration": {
-        "condition_values": {
-          "speaking_rate": 16.3
-        },
-        "controls": {
-          "pitch.pitch": -1.9
-        },
-        "format": "wav",
-        "language": "pt_br",
-        "seed": 2168097398,
-        "speaker_embedding_id": "default_e11f53895cad62fa",
-        "speaker_mode": "embedding",
-        "stream": false,
-        "text": "Celina sabe o caminho de cada portal. Converse com ela."
-      },
-      "cue": "ch05_q01_atlas_commission--active",
-      "encoder": 1,
-      "file_sha256": "b4edc5b421cdaab4bea6bb01b6e11e830ffacf45741b72a5a7dcce55b59d3c67",
-      "generated_utc": "2026-12-10T15:12:57Z",
-      "gguf": {
-        "backbone-ptq.gguf": "66fceb6d73a8c30bde80249e4112bb308380ab7f3384fa11c8e4048115e4ceec",
-        "steer.gguf": "6e8e3f86e89a09801ce083b9286f43263ec696acfaff72e25aca537aa9efa90c",
-        "zac-keep2.gguf": "834e5b70b88294afc3c702a478487e0664dcc6b574c16fc6167d72444aabeafd"
-      },
-      "locale": "pt_br",
-      "metrics": {
-        "bytes_per_voiced_second": 19.37,
-        "duration_s": 2.9467,
-        "peak_dbfs": -2.27
-      },
-      "model": "zonos3-mini-ggml",
-      "npc": "resident-expedition-center",
-      "path": "pt_br/resident-expedition-center/ch05_q01_atlas_commission--active.ogg",
-      "spoken_sha256": "d6a0d914c43acf16658a681a7587c10694db64153011b86984d8ea52cb74d480",
-      "status": "owner_approved",
-      "take": 1,
-      "text": "Celina sabe o caminho de cada portal. Converse com ela.",
-      "text_sha256": "d6a0d914c43acf16658a681a7587c10694db64153011b86984d8ea52cb74d480"
-    },
-    {
       "cache_key": "e45e37c2373ac3d9db013d6c8086a8a5f9b251ab9e71eabf075a01324617cb34",
       "configuration": {
         "condition_values": {
@@ -49739,47 +48919,6 @@
       "text_sha256": "f611ad024c409e1107327d143a04a78ed7e54bb13465b5fee157c1c25d1cb0e1"
     },
     {
-      "cache_key": "f5a5b57fa1e03c3a1c5922b8d2ba5828c9f7acaf2bbb734e78320da462fcdf7d",
-      "configuration": {
-        "condition_values": {
-          "speaking_rate": 16.3
-        },
-        "controls": {
-          "pitch.pitch": -1.9
-        },
-        "format": "wav",
-        "language": "pt_br",
-        "seed": 1296777019,
-        "speaker_embedding_id": "default_e11f53895cad62fa",
-        "speaker_mode": "embedding",
-        "stream": false,
-        "text": "O portal fica no extremo leste da Primordial."
-      },
-      "cue": "ch05_q22_scorched--active",
-      "encoder": 1,
-      "file_sha256": "1f04e9e74ec39f1500cf65292e136de2bd7e0e51a3777e301ac92d8656e51894",
-      "generated_utc": "2026-12-10T15:17:03Z",
-      "gguf": {
-        "backbone-ptq.gguf": "66fceb6d73a8c30bde80249e4112bb308380ab7f3384fa11c8e4048115e4ceec",
-        "steer.gguf": "6e8e3f86e89a09801ce083b9286f43263ec696acfaff72e25aca537aa9efa90c",
-        "zac-keep2.gguf": "834e5b70b88294afc3c702a478487e0664dcc6b574c16fc6167d72444aabeafd"
-      },
-      "locale": "pt_br",
-      "metrics": {
-        "bytes_per_voiced_second": 19.57,
-        "duration_s": 2.4334,
-        "peak_dbfs": -2.38
-      },
-      "model": "zonos3-mini-ggml",
-      "npc": "resident-expedition-center",
-      "path": "pt_br/resident-expedition-center/ch05_q22_scorched--active.ogg",
-      "spoken_sha256": "98677556b1417e7be6ba496e6c2d5ea1ff6a7e172996a5a1fdb993317b01d147",
-      "status": "owner_approved",
-      "take": 1,
-      "text": "O portal fica no extremo leste da Primordial.",
-      "text_sha256": "98677556b1417e7be6ba496e6c2d5ea1ff6a7e172996a5a1fdb993317b01d147"
-    },
-    {
       "cache_key": "4e232189530001dfad84cf68d70551bcd255d07079f78bd0f6920be241022936",
       "configuration": {
         "condition_values": {
@@ -50067,47 +49206,6 @@
       "text_sha256": "51cbcf84e5bdc4cacadb9a5f7bfc19d3a080c02ed0c24ee2bac10ae827589cfc"
     },
     {
-      "cache_key": "5e5c339259e0b319d029aa0e1bdac0dfa217648d862a1d6a2172b709319a21cd",
-      "configuration": {
-        "condition_values": {
-          "speaking_rate": 16.3
-        },
-        "controls": {
-          "pitch.pitch": -1.9
-        },
-        "format": "wav",
-        "language": "pt_br",
-        "seed": 1320882747,
-        "speaker_embedding_id": "default_e11f53895cad62fa",
-        "speaker_mode": "embedding",
-        "stream": false,
-        "text": "O portal das Terras Altas fica no norte da cidade. Não pare para conversar."
-      },
-      "cue": "ch05_q24_bandit_city--active",
-      "encoder": 1,
-      "file_sha256": "1e7c8415425722841fbb08e0bd1f08cd4299f48d3ee5bbc3e04a1bd8eae1f481",
-      "generated_utc": "2026-12-10T15:17:13Z",
-      "gguf": {
-        "backbone-ptq.gguf": "66fceb6d73a8c30bde80249e4112bb308380ab7f3384fa11c8e4048115e4ceec",
-        "steer.gguf": "6e8e3f86e89a09801ce083b9286f43263ec696acfaff72e25aca537aa9efa90c",
-        "zac-keep2.gguf": "834e5b70b88294afc3c702a478487e0664dcc6b574c16fc6167d72444aabeafd"
-      },
-      "locale": "pt_br",
-      "metrics": {
-        "bytes_per_voiced_second": 18.27,
-        "duration_s": 4.2934,
-        "peak_dbfs": -1.13
-      },
-      "model": "zonos3-mini-ggml",
-      "npc": "resident-expedition-center",
-      "path": "pt_br/resident-expedition-center/ch05_q24_bandit_city--active.ogg",
-      "spoken_sha256": "da09c11e64c3484c4a899946f4013ee902e7194db58a2f13c8f4a0a635b9ebdc",
-      "status": "owner_approved",
-      "take": 1,
-      "text": "O portal das Terras Altas fica no norte da cidade. Não pare para conversar.",
-      "text_sha256": "da09c11e64c3484c4a899946f4013ee902e7194db58a2f13c8f4a0a635b9ebdc"
-    },
-    {
       "cache_key": "aa2556d489e9fd47b1cd4638d4d3f401cafe61eade74a53b05c979affa8d3031",
       "configuration": {
         "condition_values": {
@@ -50229,47 +49327,6 @@
       "take": 1,
       "text": "Você atravessou a Cidade dos Bandidos? Só pode estar brincando.",
       "text_sha256": "bc8cff823d30df99effbb91584b3f791b77e62a133bf3b4de4e291e7ac6683c2"
-    },
-    {
-      "cache_key": "6ad481b83df81b11c9db2c102bb192bf27fbb6c8f4c6b1f7022bfbbd57f5b9ef",
-      "configuration": {
-        "condition_values": {
-          "speaking_rate": 16.3
-        },
-        "controls": {
-          "pitch.pitch": -1.9
-        },
-        "format": "wav",
-        "language": "pt_br",
-        "seed": 1069458686,
-        "speaker_embedding_id": "default_e11f53895cad62fa",
-        "speaker_mode": "embedding",
-        "stream": false,
-        "text": "O portal fica no canto leste da cidade, ao norte do portão da floresta."
-      },
-      "cue": "ch05_q25_sand_desert--active",
-      "encoder": 1,
-      "file_sha256": "4d8159e2d10294c973647ec6fd24a2f5a71e33ec5d5de7040389ff8d6544cad5",
-      "generated_utc": "2026-12-10T15:17:19Z",
-      "gguf": {
-        "backbone-ptq.gguf": "66fceb6d73a8c30bde80249e4112bb308380ab7f3384fa11c8e4048115e4ceec",
-        "steer.gguf": "6e8e3f86e89a09801ce083b9286f43263ec696acfaff72e25aca537aa9efa90c",
-        "zac-keep2.gguf": "834e5b70b88294afc3c702a478487e0664dcc6b574c16fc6167d72444aabeafd"
-      },
-      "locale": "pt_br",
-      "metrics": {
-        "bytes_per_voiced_second": 19.25,
-        "duration_s": 3.8734,
-        "peak_dbfs": -2.61
-      },
-      "model": "zonos3-mini-ggml",
-      "npc": "resident-expedition-center",
-      "path": "pt_br/resident-expedition-center/ch05_q25_sand_desert--active.ogg",
-      "spoken_sha256": "ed680804d5784456e1ff4bf792abe7c356c41827ae1cbc44fe2c8b274281a2cb",
-      "status": "owner_approved",
-      "take": 1,
-      "text": "O portal fica no canto leste da cidade, ao norte do portão da floresta.",
-      "text_sha256": "ed680804d5784456e1ff4bf792abe7c356c41827ae1cbc44fe2c8b274281a2cb"
     },
     {
       "cache_key": "f89ef46455cdd8e5a014ab6b0bb060f05394db157dadf52f56ffceefe6f4e62e",
@@ -50395,47 +49452,6 @@
       "text_sha256": "10fab11cb9fbd288c48f6fe0e36942851bf49842024a222458a411de7dd47450"
     },
     {
-      "cache_key": "537d3b15e93e930c97393f482a75f4db1c0c3c9c5aee05b4a533636b0867d923",
-      "configuration": {
-        "condition_values": {
-          "speaking_rate": 16.3
-        },
-        "controls": {
-          "pitch.pitch": -1.9
-        },
-        "format": "wav",
-        "language": "pt_br",
-        "seed": 678810104,
-        "speaker_embedding_id": "default_e11f53895cad62fa",
-        "speaker_mode": "embedding",
-        "stream": false,
-        "text": "O oásis fica a sudeste do portal, fora da zona vermelha."
-      },
-      "cue": "ch05_q26_oasis--active",
-      "encoder": 1,
-      "file_sha256": "080974f680ab94b0b832a619d850f8d53d03a5015fb2e3d48e1be71b8b6c80cb",
-      "generated_utc": "2026-12-10T15:17:23Z",
-      "gguf": {
-        "backbone-ptq.gguf": "66fceb6d73a8c30bde80249e4112bb308380ab7f3384fa11c8e4048115e4ceec",
-        "steer.gguf": "6e8e3f86e89a09801ce083b9286f43263ec696acfaff72e25aca537aa9efa90c",
-        "zac-keep2.gguf": "834e5b70b88294afc3c702a478487e0664dcc6b574c16fc6167d72444aabeafd"
-      },
-      "locale": "pt_br",
-      "metrics": {
-        "bytes_per_voiced_second": 19.93,
-        "duration_s": 2.9934,
-        "peak_dbfs": -1.02
-      },
-      "model": "zonos3-mini-ggml",
-      "npc": "resident-expedition-center",
-      "path": "pt_br/resident-expedition-center/ch05_q26_oasis--active.ogg",
-      "spoken_sha256": "72b1651ca331f4c4660ab58f6d4bc6b80ef05f3d4e41fee36cecc2e11186a8dd",
-      "status": "owner_approved",
-      "take": 1,
-      "text": "O oásis fica a sudeste do portal, fora da zona vermelha.",
-      "text_sha256": "72b1651ca331f4c4660ab58f6d4bc6b80ef05f3d4e41fee36cecc2e11186a8dd"
-    },
-    {
       "cache_key": "b92af975ed718319fb3caf3394da22eacb2da395689114f0d7158df756576f7c",
       "configuration": {
         "condition_values": {
@@ -50557,47 +49573,6 @@
       "take": 1,
       "text": "Oásis no mapa. Agora as caravanas sabem onde beber.",
       "text_sha256": "7510c69c8e13f80a40508d3d2057065cf2940ec620b7ce8c17f9e0e498f97db2"
-    },
-    {
-      "cache_key": "9c8fa26d3a05697d7d9c13608873a5f20498e9e2a29184cd0b61ebb3c4b74e30",
-      "configuration": {
-        "condition_values": {
-          "speaking_rate": 16.3
-        },
-        "controls": {
-          "pitch.pitch": -1.9
-        },
-        "format": "wav",
-        "language": "pt_br",
-        "seed": 959283157,
-        "speaker_embedding_id": "default_e11f53895cad62fa",
-        "speaker_mode": "embedding",
-        "stream": false,
-        "text": "Duas aves e depois o portal de volta."
-      },
-      "cue": "ch05_q27_dune_crossing--active",
-      "encoder": 1,
-      "file_sha256": "66add2667ed0c38ad8bc8d75a23ea51035d458b56291f015e06ffd0243e23e68",
-      "generated_utc": "2026-12-10T15:17:27Z",
-      "gguf": {
-        "backbone-ptq.gguf": "66fceb6d73a8c30bde80249e4112bb308380ab7f3384fa11c8e4048115e4ceec",
-        "steer.gguf": "6e8e3f86e89a09801ce083b9286f43263ec696acfaff72e25aca537aa9efa90c",
-        "zac-keep2.gguf": "834e5b70b88294afc3c702a478487e0664dcc6b574c16fc6167d72444aabeafd"
-      },
-      "locale": "pt_br",
-      "metrics": {
-        "bytes_per_voiced_second": 21.26,
-        "duration_s": 1.9,
-        "peak_dbfs": -1.48
-      },
-      "model": "zonos3-mini-ggml",
-      "npc": "resident-expedition-center",
-      "path": "pt_br/resident-expedition-center/ch05_q27_dune_crossing--active.ogg",
-      "spoken_sha256": "7cb554cfdc812eaa908ab010f24dfde5d889b3b9ec91f020e64e23c3928ad6db",
-      "status": "owner_approved",
-      "take": 1,
-      "text": "Duas aves e depois o portal de volta.",
-      "text_sha256": "7cb554cfdc812eaa908ab010f24dfde5d889b3b9ec91f020e64e23c3928ad6db"
     },
     {
       "cache_key": "28b18d69973906db171560bfe6dd04029c585018a55edbce558e8c02fed85822",
@@ -50723,47 +49698,6 @@
       "text_sha256": "c012a13c33851b13716e89fe47975209907bc093eb7ae7f2f7c7b54dc5f28d9a"
     },
     {
-      "cache_key": "bab39da33bef2629cdf2633cee848dc3af3fac4a2c653d2abb677b5e46867110",
-      "configuration": {
-        "condition_values": {
-          "speaking_rate": 16.3
-        },
-        "controls": {
-          "pitch.pitch": -1.9
-        },
-        "format": "wav",
-        "language": "pt_br",
-        "seed": 1518987561,
-        "speaker_embedding_id": "default_e11f53895cad62fa",
-        "speaker_mode": "embedding",
-        "stream": false,
-        "text": "O portal fica no canto leste da cidade, ao sul do portão da floresta."
-      },
-      "cue": "ch05_q28_frozen_desert--active",
-      "encoder": 1,
-      "file_sha256": "eecab1b033c03e8c8500cb61f16e5671dbbdd36d0558fd4c3723e94156e262a5",
-      "generated_utc": "2026-12-10T15:17:30Z",
-      "gguf": {
-        "backbone-ptq.gguf": "66fceb6d73a8c30bde80249e4112bb308380ab7f3384fa11c8e4048115e4ceec",
-        "steer.gguf": "6e8e3f86e89a09801ce083b9286f43263ec696acfaff72e25aca537aa9efa90c",
-        "zac-keep2.gguf": "834e5b70b88294afc3c702a478487e0664dcc6b574c16fc6167d72444aabeafd"
-      },
-      "locale": "pt_br",
-      "metrics": {
-        "bytes_per_voiced_second": 19.77,
-        "duration_s": 3.6734,
-        "peak_dbfs": -1.16
-      },
-      "model": "zonos3-mini-ggml",
-      "npc": "resident-expedition-center",
-      "path": "pt_br/resident-expedition-center/ch05_q28_frozen_desert--active.ogg",
-      "spoken_sha256": "517539b4108735ed6a8ad364d6887e5d4186354cff2fc6e17dbbf1efa471ac5d",
-      "status": "owner_approved",
-      "take": 1,
-      "text": "O portal fica no canto leste da cidade, ao sul do portão da floresta.",
-      "text_sha256": "517539b4108735ed6a8ad364d6887e5d4186354cff2fc6e17dbbf1efa471ac5d"
-    },
-    {
       "cache_key": "462f37ee0954acbc82f55ac191eec6564723c0bdc19354d6b5630762ea88ea7f",
       "configuration": {
         "condition_values": {
@@ -50805,47 +49739,6 @@
       "text_sha256": "d59dddb2bc79a3290eea1885c30cc67b5503d5c6aadbe2d1839ac9be75c81e1a"
     },
     {
-      "cache_key": "d23e56ea9f24a422aea5167c09c823b3b06ee1522012967509f8a6026807bf2e",
-      "configuration": {
-        "condition_values": {
-          "speaking_rate": 16.3
-        },
-        "controls": {
-          "pitch.pitch": -1.9
-        },
-        "format": "wav",
-        "language": "pt_br",
-        "seed": 1298504589,
-        "speaker_embedding_id": "default_e11f53895cad62fa",
-        "speaker_mode": "embedding",
-        "stream": false,
-        "text": "No gelo não há lei nem abrigo. Só o portal de volta."
-      },
-      "cue": "ch05_q28_frozen_desert--offer",
-      "encoder": 1,
-      "file_sha256": "7ae2b4d4ddaf26d56fa3fedb6db843202c00dce2c1a4f24ba514736c8ab24c95",
-      "generated_utc": "2026-12-10T15:17:32Z",
-      "gguf": {
-        "backbone-ptq.gguf": "66fceb6d73a8c30bde80249e4112bb308380ab7f3384fa11c8e4048115e4ceec",
-        "steer.gguf": "6e8e3f86e89a09801ce083b9286f43263ec696acfaff72e25aca537aa9efa90c",
-        "zac-keep2.gguf": "834e5b70b88294afc3c702a478487e0664dcc6b574c16fc6167d72444aabeafd"
-      },
-      "locale": "pt_br",
-      "metrics": {
-        "bytes_per_voiced_second": 19.93,
-        "duration_s": 2.9668,
-        "peak_dbfs": -1.69
-      },
-      "model": "zonos3-mini-ggml",
-      "npc": "resident-expedition-center",
-      "path": "pt_br/resident-expedition-center/ch05_q28_frozen_desert--offer.ogg",
-      "spoken_sha256": "517b2850de9dc7dbc743881e998e5bef586448589afa17f7c034dd96a80d9007",
-      "status": "owner_approved",
-      "take": 1,
-      "text": "No gelo não há lei nem abrigo. Só o portal de volta.",
-      "text_sha256": "517b2850de9dc7dbc743881e998e5bef586448589afa17f7c034dd96a80d9007"
-    },
-    {
       "cache_key": "56ef44dcb9d63529a522f1c8ba286eaa01d2cf1d3181c07dff215fc443db3289",
       "configuration": {
         "condition_values": {
@@ -50885,47 +49778,6 @@
       "take": 1,
       "text": "Você voltou do gelo! Leve a carta, você mereceu.",
       "text_sha256": "e449b7d73dc4231f088fb7b3756974cf556bb84c0b99a4297b0083a7e4d44d89"
-    },
-    {
-      "cache_key": "b8f70edf06a21a3003f71d0d32d53f6f64322f6e622674740d27bc5c81971801",
-      "configuration": {
-        "condition_values": {
-          "speaking_rate": 16.3
-        },
-        "controls": {
-          "pitch.pitch": -1.9
-        },
-        "format": "wav",
-        "language": "pt_br",
-        "seed": 1061594181,
-        "speaker_embedding_id": "default_e11f53895cad62fa",
-        "speaker_mode": "embedding",
-        "stream": false,
-        "text": "A plataforma fica ao norte do portal. Não vá para o leste."
-      },
-      "cue": "ch05_q29_glacier_shelf--active",
-      "encoder": 1,
-      "file_sha256": "f75aec856803f32949651c77ebde73c66ae8f21c94a2b88fad1ea6cbecb8e3c6",
-      "generated_utc": "2026-12-10T15:17:35Z",
-      "gguf": {
-        "backbone-ptq.gguf": "66fceb6d73a8c30bde80249e4112bb308380ab7f3384fa11c8e4048115e4ceec",
-        "steer.gguf": "6e8e3f86e89a09801ce083b9286f43263ec696acfaff72e25aca537aa9efa90c",
-        "zac-keep2.gguf": "834e5b70b88294afc3c702a478487e0664dcc6b574c16fc6167d72444aabeafd"
-      },
-      "locale": "pt_br",
-      "metrics": {
-        "bytes_per_voiced_second": 19.11,
-        "duration_s": 3.24,
-        "peak_dbfs": -1.25
-      },
-      "model": "zonos3-mini-ggml",
-      "npc": "resident-expedition-center",
-      "path": "pt_br/resident-expedition-center/ch05_q29_glacier_shelf--active.ogg",
-      "spoken_sha256": "4d0a76d91b4e5954442bb3a7964e29bcd8ffb5e8dfd2da9aa1eefa641512c8bc",
-      "status": "owner_approved",
-      "take": 1,
-      "text": "A plataforma fica ao norte do portal. Não vá para o leste.",
-      "text_sha256": "4d0a76d91b4e5954442bb3a7964e29bcd8ffb5e8dfd2da9aa1eefa641512c8bc"
     },
     {
       "cache_key": "3b4c07d8927521981c70e7153c620698997da0771477fe693593ba8f0f3f16aa",
@@ -53874,47 +52726,6 @@
       "text_sha256": "d6d21d3d7b58c318262c25eb709dec71a0da357022a90b0078403484ce085102"
     },
     {
-      "cache_key": "eef17a7582f063b22f494c8d35767e14c9f54304477da7f18bca1513936f7fdc",
-      "configuration": {
-        "condition_values": {
-          "speaking_rate": 12.32
-        },
-        "controls": {
-          "pitch.pitch": -0.8
-        },
-        "format": "wav",
-        "language": "pt_br",
-        "seed": 2138395331,
-        "speaker_embedding_id": "default_e11f53895cad62fa",
-        "speaker_mode": "embedding",
-        "stream": false,
-        "text": "Celina sabe o caminho de cada portal. Converse com ela."
-      },
-      "cue": "ch05_q01_atlas_commission--active",
-      "encoder": 1,
-      "file_sha256": "1ba01db98ad09351e5178cc44ce7d58e581dcc8d56252ab2ca43aba8f187a5b1",
-      "generated_utc": "2026-12-10T15:19:50Z",
-      "gguf": {
-        "backbone-ptq.gguf": "66fceb6d73a8c30bde80249e4112bb308380ab7f3384fa11c8e4048115e4ceec",
-        "steer.gguf": "6e8e3f86e89a09801ce083b9286f43263ec696acfaff72e25aca537aa9efa90c",
-        "zac-keep2.gguf": "834e5b70b88294afc3c702a478487e0664dcc6b574c16fc6167d72444aabeafd"
-      },
-      "locale": "pt_br",
-      "metrics": {
-        "bytes_per_voiced_second": 15.11,
-        "duration_s": 3.7468,
-        "peak_dbfs": -1.4
-      },
-      "model": "zonos3-mini-ggml",
-      "npc": "resident-explorer-lodge",
-      "path": "pt_br/resident-explorer-lodge/ch05_q01_atlas_commission--active.ogg",
-      "spoken_sha256": "d6a0d914c43acf16658a681a7587c10694db64153011b86984d8ea52cb74d480",
-      "status": "owner_approved",
-      "take": 1,
-      "text": "Celina sabe o caminho de cada portal. Converse com ela.",
-      "text_sha256": "d6a0d914c43acf16658a681a7587c10694db64153011b86984d8ea52cb74d480"
-    },
-    {
       "cache_key": "52f79c6b343aefabc6f049014ed7ea31933b997abe6cace3bc93d582ebd9a7ad",
       "configuration": {
         "condition_values": {
@@ -55634,129 +54445,6 @@
       "take": 1,
       "text": "Cinco a menos no quadro. Aqui está o pagamento.",
       "text_sha256": "833d3e6e0b52cc66fbb4b9f0c45273a270ba74d6fcf1d60387b728f32663f54c"
-    },
-    {
-      "cache_key": "0b01b73a9b3683c22bf2bcca9f2d6911e67cc8c9e3f8f7cb7c258fefbc83a34d",
-      "configuration": {
-        "condition_values": {
-          "speaking_rate": 12.32
-        },
-        "controls": {
-          "pitch.pitch": -0.8
-        },
-        "format": "wav",
-        "language": "pt_br",
-        "seed": 3589070563,
-        "speaker_embedding_id": "default_e11f53895cad62fa",
-        "speaker_mode": "embedding",
-        "stream": false,
-        "text": "A estrada fica a oeste; os três portais, a leste."
-      },
-      "cue": "side_joana_city_gates--active",
-      "encoder": 1,
-      "file_sha256": "2825cd3ba8e9acf1841a6524330f6772344c4812cd5496cb5f9319dae727d58e",
-      "generated_utc": "2026-12-10T15:23:22Z",
-      "gguf": {
-        "backbone-ptq.gguf": "66fceb6d73a8c30bde80249e4112bb308380ab7f3384fa11c8e4048115e4ceec",
-        "steer.gguf": "6e8e3f86e89a09801ce083b9286f43263ec696acfaff72e25aca537aa9efa90c",
-        "zac-keep2.gguf": "834e5b70b88294afc3c702a478487e0664dcc6b574c16fc6167d72444aabeafd"
-      },
-      "locale": "pt_br",
-      "metrics": {
-        "bytes_per_voiced_second": 14.62,
-        "duration_s": 3.5534,
-        "peak_dbfs": -1.57
-      },
-      "model": "zonos3-mini-ggml",
-      "npc": "resident-explorer-lodge",
-      "path": "pt_br/resident-explorer-lodge/side_joana_city_gates--active.ogg",
-      "spoken_sha256": "42303c2758b8a6cba789fa3b9291e3d1ed3e32c1ff9cb3267bc56ed87d4b9b3a",
-      "status": "owner_approved",
-      "take": 1,
-      "text": "A estrada fica a oeste; os três portais, a leste.",
-      "text_sha256": "42303c2758b8a6cba789fa3b9291e3d1ed3e32c1ff9cb3267bc56ed87d4b9b3a"
-    },
-    {
-      "cache_key": "f38c3ceb35df1f0ddbaaf52193f7c031ebc38e6ec74c0fd0076ad6172fadfb57",
-      "configuration": {
-        "condition_values": {
-          "speaking_rate": 12.32
-        },
-        "controls": {
-          "pitch.pitch": -0.8
-        },
-        "format": "wav",
-        "language": "pt_br",
-        "seed": 1381762302,
-        "speaker_embedding_id": "default_e11f53895cad62fa",
-        "speaker_mode": "embedding",
-        "stream": false,
-        "text": "Os portais dos desertos levam a lugares perigosos. Vá preparado."
-      },
-      "cue": "side_joana_city_gates--done",
-      "encoder": 1,
-      "file_sha256": "610618ab96a1987f630d823721d9e689ea1fcb68e57c89f906dc3aaae23bb096",
-      "generated_utc": "2026-12-10T15:23:23Z",
-      "gguf": {
-        "backbone-ptq.gguf": "66fceb6d73a8c30bde80249e4112bb308380ab7f3384fa11c8e4048115e4ceec",
-        "steer.gguf": "6e8e3f86e89a09801ce083b9286f43263ec696acfaff72e25aca537aa9efa90c",
-        "zac-keep2.gguf": "834e5b70b88294afc3c702a478487e0664dcc6b574c16fc6167d72444aabeafd"
-      },
-      "locale": "pt_br",
-      "metrics": {
-        "bytes_per_voiced_second": 14.01,
-        "duration_s": 4.78,
-        "peak_dbfs": -1.33
-      },
-      "model": "zonos3-mini-ggml",
-      "npc": "resident-explorer-lodge",
-      "path": "pt_br/resident-explorer-lodge/side_joana_city_gates--done.ogg",
-      "spoken_sha256": "0949864f01babd38bda6d11c59e517d0a4639452b34cfd26520094db2b6bbe6e",
-      "status": "owner_approved",
-      "take": 1,
-      "text": "Os portais dos desertos levam a lugares perigosos. Vá preparado.",
-      "text_sha256": "0949864f01babd38bda6d11c59e517d0a4639452b34cfd26520094db2b6bbe6e"
-    },
-    {
-      "cache_key": "719e4325f5b4b469f0add55916e3e835d2dc1f9e8b0df70b7db1462c544182e7",
-      "configuration": {
-        "condition_values": {
-          "speaking_rate": 12.32
-        },
-        "controls": {
-          "pitch.pitch": -0.8
-        },
-        "format": "wav",
-        "language": "pt_br",
-        "seed": 2807489905,
-        "speaker_embedding_id": "default_e11f53895cad62fa",
-        "speaker_mode": "embedding",
-        "stream": false,
-        "text": "Quatro saídas, quatro mundos. Conheça todas antes de escolher uma."
-      },
-      "cue": "side_joana_city_gates--offer",
-      "encoder": 1,
-      "file_sha256": "7d56584c6cb2e38cc5c7d380f512ab078ee33e6c153846372c975dc42e9974c7",
-      "generated_utc": "2026-12-10T15:23:24Z",
-      "gguf": {
-        "backbone-ptq.gguf": "66fceb6d73a8c30bde80249e4112bb308380ab7f3384fa11c8e4048115e4ceec",
-        "steer.gguf": "6e8e3f86e89a09801ce083b9286f43263ec696acfaff72e25aca537aa9efa90c",
-        "zac-keep2.gguf": "834e5b70b88294afc3c702a478487e0664dcc6b574c16fc6167d72444aabeafd"
-      },
-      "locale": "pt_br",
-      "metrics": {
-        "bytes_per_voiced_second": 14.85,
-        "duration_s": 4.8068,
-        "peak_dbfs": -1.66
-      },
-      "model": "zonos3-mini-ggml",
-      "npc": "resident-explorer-lodge",
-      "path": "pt_br/resident-explorer-lodge/side_joana_city_gates--offer.ogg",
-      "spoken_sha256": "76d3d5c2642e6f75ecab163166cdcd6700f3eb87cb2f633bd0ff38647812f93a",
-      "status": "owner_approved",
-      "take": 1,
-      "text": "Quatro saídas, quatro mundos. Conheça todas antes de escolher uma.",
-      "text_sha256": "76d3d5c2642e6f75ecab163166cdcd6700f3eb87cb2f633bd0ff38647812f93a"
     },
     {
       "cache_key": "0f2180395c6be6717a26ae6ed02cf96701a548dfa20801645fd9c774ccef6f98",

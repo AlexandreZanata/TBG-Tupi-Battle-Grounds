@@ -7,6 +7,8 @@ use bevy::prelude::*;
 use tbg_world_core::{DISCOVERY_CELL_CM, RegionId};
 use tbg_world_protocol::{DiscoveryView, RegionDiscovery};
 
+pub(super) const ATLAS_UNKNOWN: Color = Color::srgb_u8(22, 27, 24);
+
 /// Read-only view over one region's authoritative discovery state.
 pub(super) struct FogView<'a> {
     region_id: u16,
@@ -54,6 +56,10 @@ impl<'a> FogView<'a> {
 
     pub(super) fn is_charted(&self) -> bool {
         self.charted
+    }
+
+    pub(super) fn has_survey(&self) -> bool {
+        self.charted || self.bits.iter().any(|bits| *bits != 0)
     }
 
     fn bit(&self, col: i32, row: i32) -> bool {
@@ -185,13 +191,8 @@ pub(super) fn composite(
                 let sb = (f32::from(bb) * 0.38 + luma * 0.40 - 4.0 + hatch).clamp(0.0, 255.0);
                 (sr, sg, sb)
             } else {
-                // Unvisited & uncharted: deep cartographic ink fog with faint 40 px survey grid.
-                let grid = x % 40 == 0 || y % 40 == 0;
-                if grid {
-                    (33.0, 41.0, 36.0)
-                } else {
-                    (22.0, 27.0, 24.0)
-                }
+                // Match the atlas backing so unseen land reveals no rectangular tile outlines.
+                (22.0, 27.0, 24.0)
             };
 
             out[i] = (ur + (f32::from(br) - ur) * walk_blend) as u8;

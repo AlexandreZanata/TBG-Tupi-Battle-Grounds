@@ -1,5 +1,7 @@
 # ADR-0065: World Expansion — Square Explorer City, Beginners' City, Five Trail Forests, Scorched Badlands, and Portal-Only Deserts
 
+> ADR-0076 supersedes the portal network and connects both deserts by road. [Island routes](ADR-0076-continuous-island.md)
+
 - **Status:** Accepted (Proposed tuning values subject to owner review)
 - **Date:** 2026-12-07
 - **Catalog revision:** `28` (`WORLD_EXPANSION_REVISION`)

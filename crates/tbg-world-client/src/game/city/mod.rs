@@ -97,7 +97,7 @@ impl ServiceContext {
             return Handler::Restricted;
         }
         match (service.id.as_str(), cap.id.as_str()) {
-            ("explorer_bank", "bank") => Handler::Bank,
+            (_, "bank") => Handler::Bank,
             ("mount_stable", "mounts") => Handler::Stable,
             ("mount_stable", "saddles" | "armor") => Handler::Gear,
             (_, "recovery") => Handler::Recovery,

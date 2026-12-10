@@ -125,6 +125,11 @@ jobs:
         run: cargo test --locked --release -p tbg-origins-updater
       - name: Exercise native account navigation and session storage on Windows
         run: "cargo test --locked --release -p tbg-world-client --lib launcher::"
+      - name: Test the atlas and road routing on Windows
+        run: |
+          cargo test --locked --release -p tbg-world-client --lib game::map::
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cargo test --locked --release -p tbg-world-client --lib game::orders::tests::
       - name: Inspect native launcher clicks on the available Windows desktop
         id: launcher-visual
         continue-on-error: true

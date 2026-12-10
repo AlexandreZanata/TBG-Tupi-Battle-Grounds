@@ -1,6 +1,10 @@
 {
   "schema_version": 1,
   "id": "capital",
+  "world_origin": {
+    "x_cm": 0,
+    "z_cm": 0
+  },
   "online_id": 1,
   "pt_br": "Cidade dos Exploradores",
   "en_us": "Explorer City",
@@ -462,45 +466,17 @@
       ]
     },
     {
-      "id": "sand-desert-gate",
-      "icon": "passage",
-      "pt_br": "Portal do Deserto de Areia",
-      "en_us": "Sand Desert Portal",
-      "x_cm": 9400,
-      "z_cm": -3800,
-      "radius_cm": 260,
-      "ink": [
-        224,
-        184,
-        96
-      ]
-    },
-    {
-      "id": "frozen-desert-gate",
-      "icon": "passage",
-      "pt_br": "Portal do Deserto Congelado",
-      "en_us": "Frozen Desert Portal",
-      "x_cm": 9400,
-      "z_cm": 3800,
-      "radius_cm": 260,
-      "ink": [
-        144,
-        216,
-        240
-      ]
-    },
-    {
       "id": "beginners-road",
       "icon": "trail",
       "pt_br": "Estrada dos Iniciantes",
-      "en_us": "Beginners' Road",
+      "en_us": "Beginners’ Road",
       "x_cm": -7500,
       "z_cm": 0,
-      "radius_cm": 320,
+      "radius_cm": 260,
       "ink": [
-        134,
-        212,
-        134
+        213,
+        187,
+        135
       ]
     },
     {
@@ -533,16 +509,44 @@
     },
     {
       "id": "forest-gate",
-      "icon": "passage",
-      "pt_br": "Portal da Floresta",
-      "en_us": "Forest Portal",
+      "icon": "trail",
+      "pt_br": "Portão da Floresta Exterior",
+      "en_us": "Outer Forest Gate",
       "x_cm": 9400,
       "z_cm": 0,
       "radius_cm": 260,
       "ink": [
-        110,
-        215,
-        224
+        213,
+        187,
+        135
+      ]
+    },
+    {
+      "id": "arena-portal",
+      "icon": "passage",
+      "pt_br": "Portal do Coliseu de Duelos",
+      "en_us": "Duel Coliseum Portal",
+      "x_cm": -7200,
+      "z_cm": -3800,
+      "radius_cm": 260,
+      "ink": [
+        120,
+        218,
+        233
+      ]
+    },
+    {
+      "id": "frozen-portal",
+      "icon": "passage",
+      "pt_br": "Portal do Deserto Congelado",
+      "en_us": "Frozen Desert Portal",
+      "x_cm": 9400,
+      "z_cm": 3800,
+      "radius_cm": 260,
+      "ink": [
+        120,
+        218,
+        233
       ]
     }
   ],
@@ -1120,13 +1124,13 @@
       }
     },
     {
-      "id": "sand-return-arrival",
+      "id": "arena-return-arrival",
       "role": "arrival",
       "bounds": {
-        "min_x_cm": 8450,
-        "min_z_cm": -4000,
-        "max_x_cm": 8850,
-        "max_z_cm": -3600
+        "min_x_cm": -6570,
+        "min_z_cm": -4040,
+        "max_x_cm": -6170,
+        "max_z_cm": -3560
       }
     },
     {
@@ -1173,7 +1177,7 @@
   "passages": [
     {
       "id": "forest-gate",
-      "kind": "portal",
+      "kind": "road",
       "preserve_arrival_lane": true,
       "trigger": {
         "min_x_cm": 9250,
@@ -1183,32 +1187,6 @@
       },
       "destination_region": "outer-forest",
       "destination_pad": "forest-arrival"
-    },
-    {
-      "id": "sand-desert-gate",
-      "kind": "portal",
-      "preserve_arrival_lane": true,
-      "trigger": {
-        "min_x_cm": 9250,
-        "min_z_cm": -4150,
-        "max_x_cm": 9550,
-        "max_z_cm": -3450
-      },
-      "destination_region": "sand-desert",
-      "destination_pad": "desert-arrival"
-    },
-    {
-      "id": "frozen-desert-gate",
-      "kind": "portal",
-      "preserve_arrival_lane": true,
-      "trigger": {
-        "min_x_cm": 9250,
-        "min_z_cm": 3450,
-        "max_x_cm": 9550,
-        "max_z_cm": 4150
-      },
-      "destination_region": "frozen-desert",
-      "destination_pad": "glacier-arrival"
     },
     {
       "id": "beginners-road",
@@ -1222,6 +1200,32 @@
       },
       "destination_region": "beginners-city",
       "destination_pad": "explorer-road-arrival"
+    },
+    {
+      "id": "arena-portal",
+      "kind": "portal",
+      "trigger": {
+        "min_x_cm": -7360,
+        "min_z_cm": -4090,
+        "max_x_cm": -7040,
+        "max_z_cm": -3510
+      },
+      "destination_region": "ancestral-arena",
+      "destination_pad": "basin-arrival",
+      "preserve_arrival_lane": true
+    },
+    {
+      "id": "frozen-portal",
+      "kind": "portal",
+      "trigger": {
+        "min_x_cm": 9240,
+        "min_z_cm": 3500,
+        "max_x_cm": 9560,
+        "max_z_cm": 4100
+      },
+      "destination_region": "frozen-desert",
+      "destination_pad": "glacier-arrival",
+      "preserve_arrival_lane": true
     }
   ],
   "species": [

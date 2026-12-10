@@ -5,19 +5,29 @@
 
 use super::{
     MapScale, TacticalMap,
+    fog::FogView,
     icons::MapIcons,
     landmarks::PinRegion,
-    layout::{self, Caption, MapRoot, Readout, SectorAction, label},
-    legend,
+    layout::{self, AtlasAction, Caption, MapRoot, Readout, Sheet, label},
+    legend, viewport,
 };
 use crate::{
     frontier_ui::{self, BORDER, BRONZE, CARD, GOLD_BRIGHT, SCRIM, SECONDARY, SURFACE},
     game::{
-        hud::viewport::{self, HudDock},
+        GameCatalog, GameFrame,
+        hud::viewport::{self as hud_viewport, HudDock},
         settings::SettingsState,
     },
 };
-use bevy::{prelude::*, ui::RelativeCursorPosition, window::PrimaryWindow};
+use bevy::{
+    prelude::*,
+    ui::{FocusPolicy, RelativeCursorPosition},
+    window::PrimaryWindow,
+};
+use tbg_world_core::RegionId;
+
+#[derive(Component)]
+pub(in crate::game) struct AtlasTile(RegionId);
 
 /// The title font, held from startup so the atlas opens complete on its first frame.
 #[derive(Resource)]
@@ -29,6 +39,7 @@ pub(in crate::game) fn sync(
     mut commands: Commands,
     state: Res<TacticalMap>,
     settings: Res<SettingsState>,
+    catalog: Option<Res<GameCatalog>>,
     icons: Res<MapIcons>,
     title: Res<TitleFont>,
     window: Single<&Window, With<PrimaryWindow>>,
@@ -42,10 +53,17 @@ pub(in crate::game) fn sync(
         }
     } else if atlas.next().is_none() {
         // A new sheet has no pins: the next `landmarks::populate` places them.
-        pins.forget(MapScale::Full);
+        pins.forget_atlas();
         // The viewport system writes dock transforms when the HUD scale changes, not on spawn.
-        let dock = HudDock::ModalCentre.transform(viewport::scale(&window));
-        spawn(&mut commands, &icons, &title.0, dock, &settings);
+        let dock = HudDock::ModalCentre.transform(hud_viewport::scale(&window));
+        spawn(
+            &mut commands,
+            &icons,
+            &title.0,
+            dock,
+            &settings,
+            catalog.as_deref(),
+        );
     }
 }
 
@@ -55,6 +73,7 @@ fn spawn(
     title: &Handle<Font>,
     dock: UiTransform,
     settings: &SettingsState,
+    catalog: Option<&GameCatalog>,
 ) {
     let overlay = commands
         .spawn((
@@ -102,7 +121,24 @@ fn spawn(
             ChildOf(panel),
         ))
         .id();
-    layout::chart(commands, row, MapScale::Full, icons);
+    let sheet = layout::chart(commands, row, MapScale::Full, icons);
+    if let Some(catalog) = catalog {
+        for region in catalog.0.regions() {
+            if let Some(id) = catalog.0.region_id(region.key()) {
+                commands.spawn((
+                    AtlasTile(id),
+                    FocusPolicy::Pass,
+                    ImageNode::default(),
+                    Node {
+                        position_type: PositionType::Absolute,
+                        display: Display::None,
+                        ..default()
+                    },
+                    ChildOf(sheet),
+                ));
+            }
+        }
+    }
     let side = commands
         .spawn((
             Node {
@@ -119,13 +155,20 @@ fn spawn(
             ChildOf(row),
         ))
         .id();
-    sector_controls(commands, side);
+    atlas_controls(commands, side);
     legend::setup(commands, side, icons, settings.active_locale());
-    let hint = label(commands, panel, "", 14., GOLD_BRIGHT);
-    commands.entity(hint).insert(Readout(Caption::Hint));
+    let hint = label(commands, panel, "", 13., GOLD_BRIGHT);
+    commands.entity(hint).insert((
+        Readout(Caption::Hint),
+        TextLayout::default(),
+        Node {
+            width: px(650.),
+            ..default()
+        },
+    ));
 }
 
-fn sector_controls(commands: &mut Commands, parent: Entity) {
+fn atlas_controls(commands: &mut Commands, parent: Entity) {
     let row = commands
         .spawn((
             Node {
@@ -138,11 +181,11 @@ fn sector_controls(commands: &mut Commands, parent: Entity) {
         ))
         .id();
     for (action, text) in [
-        (SectorAction::Previous, "‹"),
-        (SectorAction::Travel, ""),
-        (SectorAction::Next, "›"),
+        (AtlasAction::ZoomOut, "−"),
+        (AtlasAction::Recenter, ""),
+        (AtlasAction::ZoomIn, "+"),
     ] {
-        let travel = matches!(action, SectorAction::Travel);
+        let recenter = matches!(action, AtlasAction::Recenter);
         let button = commands
             .spawn((
                 action,
@@ -150,7 +193,7 @@ fn sector_controls(commands: &mut Commands, parent: Entity) {
                 Node {
                     min_width: px(26),
                     height: px(32),
-                    flex_grow: if travel { 1. } else { 0. },
+                    flex_grow: if recenter { 1. } else { 0. },
                     justify_content: JustifyContent::Center,
                     align_items: AlignItems::Center,
                     border: UiRect::all(px(1)),
@@ -166,18 +209,16 @@ fn sector_controls(commands: &mut Commands, parent: Entity) {
             commands,
             button,
             text,
-            if travel { 14. } else { 19. },
+            if recenter { 14. } else { 19. },
             GOLD_BRIGHT,
         );
-        if travel {
-            commands
-                .entity(caption)
-                .insert(Readout(Caption::SectorTravel));
+        if recenter {
+            commands.entity(caption).insert(Readout(Caption::Recenter));
         }
     }
     let preference = commands
         .spawn((
-            SectorAction::Button,
+            AtlasAction::Button,
             RelativeCursorPosition::default(),
             Node {
                 width: percent(100),
@@ -190,16 +231,95 @@ fn sector_controls(commands: &mut Commands, parent: Entity) {
         .id();
     let text = label(commands, preference, "", 13., GOLD_BRIGHT);
     commands.entity(text).insert(Readout(Caption::RouteButton));
-    // The fauna list of a sector is long: it wraps inside the side panel instead of running past it.
+    // The fauna list of a region is long: it wraps inside the side panel instead of running past it.
     let info = label(commands, parent, "", 13., SECONDARY);
     commands.entity(info).insert((
-        Readout(Caption::SectorInfo),
+        Readout(Caption::RegionInfo),
         TextLayout::default(),
         Node {
             width: percent(100),
             ..default()
         },
     ));
+}
+
+pub(super) fn paint_tiles(
+    tiles: &mut Query<(&AtlasTile, &mut Node, &mut ImageNode), (Without<MapRoot>, Without<Sheet>)>,
+    state: &mut TacticalMap,
+    local: &super::MapSketch,
+    frame: &GameFrame,
+    catalog: &GameCatalog,
+    images: &mut Assets<Image>,
+) {
+    let Some(window) = state
+        .viewport
+        .retained_bounds(super::atlas_focus(frame, &catalog.0))
+    else {
+        return;
+    };
+    let scale = MapScale::Full.extent() / window.width();
+    let mut built_remote = false;
+    for (tile, mut node, mut image) in tiles {
+        let Some(region) = catalog.0.region_by_id(tile.0) else {
+            continue;
+        };
+        let bounds = viewport::world_bounds(region);
+        let clip = window.intersect(bounds);
+        let fog = FogView::from_frame(
+            tile.0,
+            crate::game::world_layout::rect(region.bounds()),
+            frame.discovery.as_deref(),
+        );
+        if clip.width() <= 0. || clip.height() <= 0. || !fog.has_survey() {
+            if node.display != Display::None {
+                node.display = Display::None;
+            }
+            continue;
+        }
+        let chart = if region.key() == local.region {
+            local
+        } else {
+            use std::collections::btree_map::Entry;
+            let chart = match state.charts.entry(tile.0) {
+                Entry::Occupied(chart) => chart.into_mut(),
+                Entry::Vacant(_) if built_remote => continue,
+                Entry::Vacant(slot) => {
+                    // A wide zoom may uncover many purchased maps at once. Generate at most one per frame.
+                    built_remote = true;
+                    let layout = crate::game::world_layout::build(region, &catalog.0);
+                    slot.insert(super::MapSketch::new(&layout, region))
+                }
+            };
+            chart.upload(images);
+            chart.apply_fog(images, &fog);
+            chart
+        };
+        let corner = (clip.min - window.min) * scale;
+        let size = clip.size() * scale;
+        let rect = Some(Rect::from_corners(
+            (clip.min - bounds.min) * super::chart::PIXELS_PER_M,
+            (clip.max - bounds.min) * super::chart::PIXELS_PER_M,
+        ));
+        if image.rect != rect || image.image != chart.handle {
+            image.image = chart.handle.clone();
+            image.rect = rect;
+        }
+        if (node.display, node.left, node.top, node.width, node.height)
+            != (
+                Display::Flex,
+                px(corner.x),
+                px(corner.y),
+                px(size.x),
+                px(size.y),
+            )
+        {
+            node.display = Display::Flex;
+            node.left = px(corner.x);
+            node.top = px(corner.y);
+            node.width = px(size.x);
+            node.height = px(size.y);
+        }
+    }
 }
 
 #[cfg(test)]
@@ -260,12 +380,12 @@ mod tests {
                 .any(|(_, text)| text.0 == "Zona Segura (Cidade / Santuário)")
         );
 
-        // The sector line names every species of the sector: it must wrap, never run off the panel.
+        // The region line names every species of the region: it must wrap, never run off the panel.
         let mut info = world.query::<(&Readout, &TextLayout, &Node)>();
         let (_, layout, node) = info
             .iter(&world)
-            .find(|(readout, ..)| matches!(readout.0, Caption::SectorInfo))
-            .expect("the sector line is in the atlas");
+            .find(|(readout, ..)| matches!(readout.0, Caption::RegionInfo))
+            .expect("the region line is in the atlas");
         assert_ne!(layout.linebreak, LineBreak::NoWrap);
         assert_eq!(node.width, percent(100));
 

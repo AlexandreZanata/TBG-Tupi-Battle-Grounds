@@ -1,7 +1,7 @@
 //! Region passage fencing, resumption, and cross-region character transfers (`C017`).
 
 use crate::content::PassageDefinition;
-use crate::entity::{Character, Entity, EntityKind};
+use crate::entity::{Character, Entity, EntityKind, Riding};
 use crate::{
     CharacterRevision, ControlLease, Direction, EntityHandle, Facing, MovePose, Position, Tick,
     WorldError,
@@ -23,7 +23,11 @@ impl RegionState {
         self.definition
             .passages()
             .get(entry.passage)
-            .filter(|passage| passage.trigger().contains(entity.pose.position))
+            .filter(|passage| {
+                actor.riding.moving()
+                    && (!passage.is_portal() || !matches!(actor.riding, Riding::OnFoot { .. }))
+                    && passage.trigger().contains(entity.pose.position)
+            })
             .ok_or(WorldError::InvalidPassage)
     }
 
@@ -59,6 +63,20 @@ impl RegionState {
         self.stash_body(source);
         let entity = self.entity(source)?;
         let actor = entity.character()?;
+        let walking = self.definition.passages().iter().any(|passage| {
+            !passage.is_portal()
+                && passage.destination_region() == destination.definition.key()
+                && passage.trigger().contains(entity.pose.position)
+        });
+        let companion = match actor.riding {
+            Riding::OnFoot { mount } if walking => self.entity(mount).ok().cloned(),
+            _ => None,
+        };
+        let facing = if walking {
+            entity.pose.facing
+        } else {
+            Facing::North
+        };
         // A defeat whose respawn is due returns home across regions, PvE or PvP (C012-I06).
         let pvp_defeat = self.is_pvp_defeat(source);
         let returning_home = self.respawn_plan(source).is_some()
@@ -103,6 +121,16 @@ impl RegionState {
         let mut actor = Character::new(character, revision);
         actor.replace_control(lease);
         actor.inherit_loadout(self.entity(source)?.character()?);
+        if matches!(
+            self.entity(source)?.character()?.riding,
+            Riding::OnFoot { .. }
+        ) && walking
+        {
+            actor.riding = Riding::Unmounted;
+            if let (Some(mount), Some(instance)) = (&companion, actor.ridden_instance()) {
+                actor.mount_health.entry(instance).or_default().hp = Some(mount.vitals.hp);
+            }
+        }
         if returning_home {
             // ECO06: a new life starts with the explorer's full health; dinosaurs keep theirs.
             actor.life = actor.life.wrapping_add(1);
@@ -125,10 +153,7 @@ impl RegionState {
             Entity {
                 handle: arrival,
                 kind: EntityKind::Character(actor),
-                pose: MovePose {
-                    position,
-                    facing: Facing::North,
-                },
+                pose: MovePose { position, facing },
                 content_key,
                 profile,
                 vitals,
@@ -148,7 +173,51 @@ impl RegionState {
             // The arrival starts from a fresh character: armor, natural attack, walking step
             // and public level come back from the ridden individual or the outfit.
             destination.refresh_mount(arrival, super::mount_individual::HpPolicy::Keep);
+            if let Some(companion) = companion {
+                destination.park_at_road_arrival(arrival, &companion);
+            }
         }
         Ok((arrival, lease))
+    }
+
+    /// Recreate the existing parked companion beside the walking owner, subject to
+    /// the destination's ordinary geometry and entity budget. Its HP is already saved
+    /// in the actor's mount pool if it must wait in the roster.
+    fn park_at_road_arrival(&mut self, handle: EntityHandle, companion: &Entity) {
+        let (Ok(rider), Some(rules)) = (self.entity(handle), self.rider.as_ref()) else {
+            return;
+        };
+        if companion.vitals.hp == 0 {
+            return;
+        }
+        let pose = rider.pose;
+        let extent = companion.profile.half_extent_cm();
+        let offset = crate::collision::dismount_clearance_cm(
+            rules.offset_cm,
+            extent,
+            rider.profile.half_extent_cm(),
+        );
+        let Some(at) = self.landing(handle, pose, extent, offset) else {
+            return;
+        };
+        let Ok(mount) = self.spawn(
+            EntityKind::ParkedMount,
+            at,
+            &companion.content_key,
+            companion.profile,
+            companion.vitals.max_hp,
+        ) else {
+            return;
+        };
+        if let Ok(parked) = self.entity_mut(mount) {
+            parked.pose.facing = pose.facing;
+            parked.vitals.hp = companion.vitals.hp;
+        }
+        if let Ok(actor) = self
+            .entity_mut(handle)
+            .and_then(|entity| entity.character_mut())
+        {
+            actor.riding = Riding::OnFoot { mount };
+        }
     }
 }

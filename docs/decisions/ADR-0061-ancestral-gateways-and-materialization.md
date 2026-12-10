@@ -1,5 +1,7 @@
 # ADR-0061: Ancestral gateways on every passage and the Ancestral Materialization
 
+> ADR-0076 applies these effects to the two portal pairs. Ordinary trail gates have static architecture. [Island routes](ADR-0076-continuous-island.md)
+
 - **Status:** Proposed. Nothing is deployed. The change is presentation only: no content, catalog
   revision, wire, protocol, server or migration change.
 - **Date:** 2026-12-06

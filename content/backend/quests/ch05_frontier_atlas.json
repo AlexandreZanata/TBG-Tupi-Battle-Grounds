@@ -72,8 +72,8 @@
           "en_us": "Fourteen regions, and nobody has a map of them all. You will be the first."
         },
         "active": {
-          "pt_br": "Celina sabe o caminho de cada portal. Converse com ela.",
-          "en_us": "Celina knows the way to every portal. Talk to her."
+          "pt_br": "Celina conhece as trilhas da ilha. Converse com ela.",
+          "en_us": "Celina knows the island trails. Talk to her."
         },
         "ready": {
           "pt_br": "Um atlas inteiro? Gosto de gente ambiciosa. Vamos traçar a rota.",
@@ -862,8 +862,8 @@
               "target": "highlands-gate",
               "count": 1,
               "text": {
-                "pt_br": "Atravesse a Subida às Terras Altas, a leste",
-                "en_us": "Cross the Climb to the Highlands to the east"
+                "pt_br": "Siga pelo Portão das Terras Altas",
+                "en_us": "Follow the trail through the Highlands Gate"
               },
               "region": "river-basin",
               "waypoint": {
@@ -1382,8 +1382,8 @@
               "target": "east-gate",
               "count": 1,
               "text": {
-                "pt_br": "Atravesse o portal leste da Mata do Broto",
-                "en_us": "Go through the Sproutwood's east portal"
+                "pt_br": "Atravesse o portão de saída da Mata do Broto",
+                "en_us": "Go through the Sproutwood's trail gate"
               },
               "region": "trail-forest-1",
               "waypoint": {
@@ -1586,8 +1586,8 @@
               "target": "east-gate",
               "count": 1,
               "text": {
-                "pt_br": "Atravesse o portal leste do Bosque da Neblina",
-                "en_us": "Go through the Mistbark Grove's east portal"
+                "pt_br": "Atravesse o portão de saída do Bosque da Neblina",
+                "en_us": "Go through the Mistbark Grove's trail gate"
               },
               "region": "trail-forest-2",
               "waypoint": {
@@ -1807,8 +1807,8 @@
               "target": "east-gate",
               "count": 1,
               "text": {
-                "pt_br": "Atravesse o portal leste da Selva dos Cipós",
-                "en_us": "Go through the Vinecanopy's east portal"
+                "pt_br": "Atravesse o portão de saída da Selva dos Cipós",
+                "en_us": "Go through the Vinecanopy's trail gate"
               },
               "region": "trail-forest-3",
               "waypoint": {
@@ -2028,8 +2028,8 @@
               "target": "east-gate",
               "count": 1,
               "text": {
-                "pt_br": "Atravesse o portal leste da Mata da Presa",
-                "en_us": "Go through the Fangshade's east portal"
+                "pt_br": "Atravesse o portão de saída da Mata da Presa",
+                "en_us": "Go through the Fangshade's trail gate"
               },
               "region": "trail-forest-4",
               "waypoint": {
@@ -2222,8 +2222,8 @@
               "target": "east-gate",
               "count": 1,
               "text": {
-                "pt_br": "Atravesse o Portal da Terra Arrasada",
-                "en_us": "Go through the Scorched Badlands portal"
+                "pt_br": "Atravesse o Portão da Terra Arrasada",
+                "en_us": "Go through the Scorched Badlands Gate"
               },
               "region": "trail-forest-5",
               "waypoint": {
@@ -2258,8 +2258,8 @@
           "en_us": "You have crossed all five woods. Now set foot on the Scorched Badlands."
         },
         "active": {
-          "pt_br": "O portal fica no extremo leste da Primordial.",
-          "en_us": "The portal lies at the far east of the Primeval."
+          "pt_br": "A trilha para a Terra Arrasada sai a oeste da Primordial.",
+          "en_us": "The Scorched Badlands trail leaves the Primeval from the west."
         },
         "ready": {
           "pt_br": "O fim da grande trilha! Seu nome vai para a parede da Central.",
@@ -2372,8 +2372,8 @@
         "en_us": "Bandit City"
       },
       "summary": {
-        "pt_br": "Entre na Cidade dos Bandidos pela Terra Arrasada e saia pelo portal das Terras Altas.",
-        "en_us": "Enter Bandit City from the Scorched Badlands and leave through the Highlands portal."
+        "pt_br": "Entre na Cidade dos Bandidos pela Terra Arrasada e saia pelo portão das Terras Altas.",
+        "en_us": "Enter Bandit City from the Scorched Badlands and leave through the Highlands Gate."
       },
       "giver": "resident-expedition-center",
       "turn_in": "resident-expedition-center",
@@ -2400,8 +2400,8 @@
               "target": "bandit-city-gate",
               "count": 1,
               "text": {
-                "pt_br": "Atravesse o Portal da Cidade dos Bandidos",
-                "en_us": "Go through the Bandit City portal"
+                "pt_br": "Atravesse o Portão da Cidade dos Bandidos",
+                "en_us": "Go through the Bandit City Gate"
               },
               "region": "scorched-lands",
               "waypoint": {
@@ -2443,8 +2443,8 @@
               "target": "highlands-gate",
               "count": 1,
               "text": {
-                "pt_br": "Saia pelo Portal das Terras Altas",
-                "en_us": "Leave through the Highlands portal"
+                "pt_br": "Saia pelo Portão das Terras Altas",
+                "en_us": "Leave through the Highlands Gate"
               },
               "region": "bandit-city",
               "waypoint": {
@@ -2463,8 +2463,8 @@
           "en_us": "Three gangs share that city. Go in, cross it and get out alive. Nothing more."
         },
         "active": {
-          "pt_br": "O portal das Terras Altas fica no norte da cidade. Não pare para conversar.",
-          "en_us": "The Highlands portal is in the north of the city. Do not stop to chat."
+          "pt_br": "O portão das Terras Altas fica no norte da cidade. Não pare para conversar.",
+          "en_us": "The Highlands Gate is in the north of the city. Do not stop to chat."
         },
         "ready": {
           "pt_br": "Você atravessou a Cidade dos Bandidos? Só pode estar brincando.",
@@ -2498,15 +2498,15 @@
         "en_us": "The Sunscorch Dunes"
       },
       "summary": {
-        "pt_br": "O portal nordeste da cidade leva ao Deserto de Areia. Mapeie as dunas.",
-        "en_us": "The city's north-eastern portal leads to the Sunscorch Dunes. Map the dunes."
+        "pt_br": "A trilha sul da Terra Arrasada leva ao Deserto de Areia. Mapeie as dunas.",
+        "en_us": "The southern trail from the Scorched Badlands leads to the Sunscorch Dunes. Map the dunes."
       },
       "giver": "resident-expedition-center",
       "turn_in": "resident-expedition-center",
       "region": "sand-desert",
       "difficulty": "normal",
       "recommended_level": 7,
-      "risk": "wild",
+      "risk": "lawless",
       "requires": [
         "ch05_q02_old_road"
       ],
@@ -2515,8 +2515,8 @@
           "id": "s1",
           "mode": "all",
           "title": {
-            "pt_br": "Atravesse o portal",
-            "en_us": "Go through the portal"
+            "pt_br": "Siga o caminho do deserto",
+            "en_us": "Take the desert road"
           },
           "objectives": [
             {
@@ -2525,12 +2525,12 @@
               "target": "sand-desert-gate",
               "count": 1,
               "text": {
-                "pt_br": "Chegue ao Portal do Deserto de Areia",
-                "en_us": "Reach the Sunscorch Dunes portal"
+                "pt_br": "Siga pelo Portão do Deserto de Areia",
+                "en_us": "Follow the road at the Sand Desert Gate"
               },
-              "region": "capital",
+              "region": "scorched-lands",
               "waypoint": {
-                "region": "capital",
+                "region": "scorched-lands",
                 "at": {
                   "place": "sand-desert-gate"
                 }
@@ -2542,12 +2542,12 @@
               "target": "sand-desert-gate",
               "count": 1,
               "text": {
-                "pt_br": "Atravesse para o deserto",
-                "en_us": "Cross into the desert"
+                "pt_br": "Siga pelo Portão do Deserto de Areia",
+                "en_us": "Follow the road at the Sand Desert Gate"
               },
-              "region": "capital",
+              "region": "scorched-lands",
               "waypoint": {
-                "region": "capital",
+                "region": "scorched-lands",
                 "at": {
                   "passage": "sand-desert-gate"
                 }
@@ -2565,7 +2565,7 @@
               "waypoint": {
                 "region": "sand-desert",
                 "at": {
-                  "place": "capital-portal"
+                  "place": "scorched-road"
                 }
               }
             }
@@ -2578,8 +2578,8 @@
           "en_us": "Sand, sun and raiders. The desert does not forgive those who go without water."
         },
         "active": {
-          "pt_br": "O portal fica no canto leste da cidade, ao norte do portão da floresta.",
-          "en_us": "The portal is at the city's east edge, north of the forest gate."
+          "pt_br": "O portão fica na saída sul da Terra Arrasada.",
+          "en_us": "The gate is on the southern edge of the Scorched Badlands."
         },
         "ready": {
           "pt_br": "Dunas registradas. Leve a carta.",
@@ -2677,8 +2677,8 @@
           "en_us": "The desert's only well has become a battleground."
         },
         "active": {
-          "pt_br": "O oásis fica a sudeste do portal, fora da zona vermelha.",
-          "en_us": "The oasis lies south-east of the portal, outside the red zone."
+          "pt_br": "O oásis fica a ao sul da entrada, fora da zona vermelha.",
+          "en_us": "The oasis lies south of the entrance, outside the red zone."
         },
         "ready": {
           "pt_br": "Oásis no mapa. Agora as caravanas sabem onde beber.",
@@ -2709,8 +2709,8 @@
         "en_us": "The Dune Crossing"
       },
       "summary": {
-        "pt_br": "Antes de voltar, afaste as aves do terror do oásis e retorne à cidade pelo portal.",
-        "en_us": "Before heading back, drive the terror birds from the oasis and return to the city through the portal."
+        "pt_br": "Antes de voltar, afaste as aves do terror do oásis e pegue a trilha de volta pela Terra Arrasada.",
+        "en_us": "Before heading back, drive the terror birds from the oasis and take the road back through the Scorched Badlands."
       },
       "giver": "resident-expedition-center",
       "turn_in": "resident-expedition-center",
@@ -2760,17 +2760,17 @@
             {
               "id": "o_back",
               "kind": "use_passage",
-              "target": "capital-portal",
+              "target": "scorched-road",
               "count": 1,
               "text": {
-                "pt_br": "Volte pelo Portal da Cidade dos Exploradores",
-                "en_us": "Return through the Explorer City portal"
+                "pt_br": "Volte pela saída para a Terra Arrasada",
+                "en_us": "Take the road back to the Scorched Badlands"
               },
               "region": "sand-desert",
               "waypoint": {
                 "region": "sand-desert",
                 "at": {
-                  "passage": "capital-portal"
+                  "passage": "scorched-road"
                 }
               }
             }
@@ -2783,8 +2783,8 @@
           "en_us": "Desert terror birds are leaner and meaner."
         },
         "active": {
-          "pt_br": "Duas aves e depois o portal de volta.",
-          "en_us": "Two birds, then the portal home."
+          "pt_br": "Duas aves e depois a trilha de volta.",
+          "en_us": "Two birds, then the trail home."
         },
         "ready": {
           "pt_br": "O deserto está no atlas. Bom trabalho.",
@@ -2815,8 +2815,8 @@
         "en_us": "The Frostbite Wastes"
       },
       "summary": {
-        "pt_br": "O portal sudeste da cidade leva ao Deserto Congelado, todo ele zona vermelha.",
-        "en_us": "The city's south-eastern portal leads to the Frostbite Wastes, a red zone from end to end."
+        "pt_br": "O passo ao sul da Cidade dos Bandidos leva ao Deserto Congelado.",
+        "en_us": "The pass south of Bandit City leads to the Frostbite Wastes."
       },
       "giver": "resident-expedition-center",
       "turn_in": "resident-expedition-center",
@@ -2842,12 +2842,12 @@
               "target": "frozen-desert-gate",
               "count": 1,
               "text": {
-                "pt_br": "Chegue ao Portal do Deserto Congelado",
-                "en_us": "Reach the Frostbite Wastes portal"
+                "pt_br": "Siga pelo Passo do Deserto Congelado",
+                "en_us": "Follow the Frozen Desert Pass"
               },
-              "region": "capital",
+              "region": "bandit-city",
               "waypoint": {
-                "region": "capital",
+                "region": "bandit-city",
                 "at": {
                   "place": "frozen-desert-gate"
                 }
@@ -2859,12 +2859,12 @@
               "target": "frozen-desert-gate",
               "count": 1,
               "text": {
-                "pt_br": "Atravesse para o gelo",
-                "en_us": "Cross into the ice"
+                "pt_br": "Siga pelo Passo do Deserto Congelado",
+                "en_us": "Follow the Frozen Desert Pass"
               },
-              "region": "capital",
+              "region": "bandit-city",
               "waypoint": {
-                "region": "capital",
+                "region": "bandit-city",
                 "at": {
                   "passage": "frozen-desert-gate"
                 }
@@ -2882,7 +2882,7 @@
               "waypoint": {
                 "region": "frozen-desert",
                 "at": {
-                  "place": "capital-portal"
+                  "place": "bandit-road"
                 }
               }
             }
@@ -2891,12 +2891,12 @@
       ],
       "dialogue": {
         "offer": {
-          "pt_br": "No gelo não há lei nem abrigo. Só o portal de volta.",
-          "en_us": "On the ice there is no law and no shelter. Only the portal home."
+          "pt_br": "No gelo, procure abrigo perto dos caminhos de volta.",
+          "en_us": "On the ice, look for shelter near the routes home."
         },
         "active": {
-          "pt_br": "O portal fica no canto leste da cidade, ao sul do portão da floresta.",
-          "en_us": "The portal is at the city's east edge, south of the forest gate."
+          "pt_br": "O passo do gelo começa na saída sul da Cidade dos Bandidos.",
+          "en_us": "The pass starts at the southern exit of Bandit City."
         },
         "ready": {
           "pt_br": "Você voltou do gelo! Leve a carta, você mereceu.",
@@ -2994,8 +2994,8 @@
           "en_us": "Luzia swears the ice megatheria are another species. Let us find out."
         },
         "active": {
-          "pt_br": "A plataforma fica ao norte do portal. Não vá para o leste.",
-          "en_us": "The shelf lies north of the portal. Do not go east."
+          "pt_br": "Procure a plataforma no lado noroeste da região.",
+          "en_us": "Look for the shelf in the northwest of the region."
         },
         "ready": {
           "pt_br": "Mesma espécie, só que mais peluda. Luzia vai rir.",

@@ -8,7 +8,7 @@ mod skirt_mesh;
 mod water_mesh;
 
 use bevy::prelude::*;
-use tbg_world_core::RegionId;
+use tbg_world_core::{RegionId, content::PassageKind};
 
 use super::{
     GameCatalog, GameFrame,
@@ -122,43 +122,29 @@ pub(super) fn update(
         &layout,
         root,
     );
-    let passage = materials.add(StandardMaterial {
-        base_color: Color::srgba(0.25, 0.81, 0.90, 0.55),
-        alpha_mode: AlphaMode::Blend,
-        unlit: true,
-        ..default()
-    });
     for crossing in region.passages() {
-        // ADR-0065: Direct road crossings (e.g. Explorer City <-> Beginners' City) are open roads,
-        // never portal monuments and never glowing blue squares.
-        if crossing.kind() == tbg_world_core::content::PassageKind::Road {
-            continue;
-        }
-        if let Some(preset) = super::gateway::style(region, crossing) {
-            super::gateway::dress(
+        match crossing.kind() {
+            PassageKind::Road => super::gateway::dress_road(
                 &mut commands,
                 &mut layout,
                 root,
-                preset,
+                region,
                 crossing,
                 &catalog.0,
-            );
-            continue;
-        }
-        let passage_area = world_layout::rect(crossing.trigger());
-        let center = passage_area.center();
-        commands.spawn((
-            Mesh3d(
-                meshes.add(
-                    Plane3d::default()
-                        .mesh()
-                        .size(passage_area.width(), passage_area.height()),
-                ),
             ),
-            MeshMaterial3d(passage.clone()),
-            Transform::from_xyz(center.x, 0.02, center.y),
-            ChildOf(root),
-        ));
+            PassageKind::Portal => {
+                if let Some(preset) = super::gateway::style(region, crossing) {
+                    super::gateway::dress(
+                        &mut commands,
+                        &mut layout,
+                        root,
+                        preset,
+                        crossing,
+                        &catalog.0,
+                    );
+                }
+            }
+        }
     }
     dressing.pristine = std::mem::take(&mut layout.placements);
     commands.insert_resource(super::map::MapSketch::new(&layout, region));

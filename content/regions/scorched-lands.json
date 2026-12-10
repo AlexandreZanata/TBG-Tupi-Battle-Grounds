@@ -1,6 +1,10 @@
 {
   "schema_version": 1,
   "id": "scorched-lands",
+  "world_origin": {
+    "x_cm": 17400,
+    "z_cm": 24200
+  },
   "online_id": 11,
   "biome": "scorched",
   "pt_br": "Terra Arrasada",
@@ -47,16 +51,16 @@
   "map_places": [
     {
       "id": "primeval-gate",
-      "icon": "passage",
-      "pt_br": "Portal da Floresta Primordial",
-      "en_us": "Primeval Canopy Portal",
-      "x_cm": -5200,
-      "z_cm": 0,
+      "icon": "trail",
+      "pt_br": "Portão da Floresta Primordial",
+      "en_us": "Primeval Forest Gate",
+      "x_cm": 5260,
+      "z_cm": 500,
       "radius_cm": 260,
       "ink": [
-        224,
-        124,
-        68
+        213,
+        187,
+        135
       ]
     },
     {
@@ -89,16 +93,16 @@
     },
     {
       "id": "bandit-city-gate",
-      "icon": "passage",
-      "pt_br": "Portal da Cidade dos Bandidos",
-      "en_us": "Bandit City Portal",
-      "x_cm": 5200,
+      "icon": "trail",
+      "pt_br": "Portão da Cidade dos Bandidos",
+      "en_us": "Bandit City Gate",
+      "x_cm": -5260,
       "z_cm": 0,
       "radius_cm": 260,
       "ink": [
-        224,
-        92,
-        68
+        213,
+        187,
+        135
       ]
     },
     {
@@ -142,6 +146,20 @@
         104,
         72
       ]
+    },
+    {
+      "id": "sand-desert-gate",
+      "icon": "trail",
+      "pt_br": "Portão do Deserto de Areia",
+      "en_us": "Sand Desert Gate",
+      "x_cm": 5000,
+      "z_cm": 4660,
+      "radius_cm": 260,
+      "ink": [
+        213,
+        187,
+        135
+      ]
     }
   ],
   "default_spawn_pad": "west-arrival",
@@ -184,10 +202,10 @@
       "id": "west-arrival",
       "role": "arrival",
       "bounds": {
-        "min_x_cm": -4550,
-        "min_z_cm": -200,
-        "max_x_cm": -4150,
-        "max_z_cm": 200
+        "min_x_cm": 4390,
+        "min_z_cm": 230,
+        "max_x_cm": 4770,
+        "max_z_cm": 770
       }
     },
     {
@@ -214,10 +232,10 @@
       "id": "bandit-arrival",
       "role": "arrival",
       "bounds": {
-        "min_x_cm": 4150,
-        "min_z_cm": -200,
-        "max_x_cm": 4550,
-        "max_z_cm": 200
+        "min_x_cm": -4770,
+        "min_z_cm": -270,
+        "max_x_cm": -4390,
+        "max_z_cm": 270
       }
     },
     {
@@ -249,34 +267,57 @@
         "max_x_cm": -420,
         "max_z_cm": 4380
       }
+    },
+    {
+      "id": "sand-road-arrival",
+      "role": "arrival",
+      "bounds": {
+        "min_x_cm": 4730,
+        "min_z_cm": 3790,
+        "max_x_cm": 5270,
+        "max_z_cm": 4170
+      }
     }
   ],
   "passages": [
     {
       "id": "primeval-gate",
-      "kind": "portal",
-      "preserve_arrival_lane": true,
+      "kind": "road",
       "trigger": {
-        "min_x_cm": -5350,
-        "min_z_cm": -350,
-        "max_x_cm": -5050,
-        "max_z_cm": 350
+        "min_x_cm": 5100,
+        "min_z_cm": 160,
+        "max_x_cm": 5420,
+        "max_z_cm": 840
       },
       "destination_region": "trail-forest-5",
-      "destination_pad": "east-arrival"
+      "destination_pad": "east-arrival",
+      "preserve_arrival_lane": true
     },
     {
       "id": "bandit-city-gate",
-      "kind": "portal",
-      "preserve_arrival_lane": true,
+      "kind": "road",
       "trigger": {
-        "min_x_cm": 5050,
-        "min_z_cm": -350,
-        "max_x_cm": 5350,
-        "max_z_cm": 350
+        "min_x_cm": -5420,
+        "min_z_cm": -340,
+        "max_x_cm": -5100,
+        "max_z_cm": 340
       },
       "destination_region": "bandit-city",
-      "destination_pad": "scorched-arrival"
+      "destination_pad": "scorched-arrival",
+      "preserve_arrival_lane": true
+    },
+    {
+      "id": "sand-desert-gate",
+      "kind": "road",
+      "trigger": {
+        "min_x_cm": 4660,
+        "min_z_cm": 4500,
+        "max_x_cm": 5340,
+        "max_z_cm": 4820
+      },
+      "destination_region": "sand-desert",
+      "destination_pad": "desert-arrival",
+      "preserve_arrival_lane": true
     }
   ],
   "species": [

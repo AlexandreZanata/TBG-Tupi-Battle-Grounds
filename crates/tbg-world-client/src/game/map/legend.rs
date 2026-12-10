@@ -34,8 +34,8 @@ pub(super) fn setup(commands: &mut Commands, parent: Entity, icons: &MapIcons, l
         ("creature", "Criatura", "Creature"),
         ("elite", "Elite", "Elite"),
         ("target", "Alvo", "Target"),
-        ("passage", "Passagem entre setores", "Sector passage"),
-        ("trail", "Destino / marco", "Destination / waypoint"),
+        ("passage", "Portal", "Portal"),
+        ("trail", "Trilha / destino", "Trail / destination"),
     ] {
         let row = commands
             .spawn((

@@ -85,19 +85,42 @@ pub(super) fn observe(
     roots: Query<(&AvatarTarget, Option<&Equipped>)>,
     parts: Query<Part>,
 ) {
-    let cover = matches!(
-        frame.status,
-        ClientStatus::Connecting | ClientStatus::AwaitingRegion | ClientStatus::AwaitingBaseline
-    );
-    if tracker.cover != cover {
-        tracker.cover = cover;
-    }
     let dt = time.delta_secs();
-    let notice = frame
-        .passage
-        .map(|n| (n.phase, n.destination_region_id, frame.passage_notice_seq));
-    let news = (notice.map(|n| n.2), frame.arrival.map(|a| a.seq));
+    let is_portal = |from: Option<tbg_world_core::RegionId>, to| {
+        from.and_then(|id| catalog.0.region_by_id(id))
+            .zip(catalog.0.region_by_id(to))
+            .is_some_and(|(source, destination)| {
+                source.passages().iter().any(|passage| {
+                    passage.is_portal() && passage.destination_region() == destination.key()
+                })
+            })
+    };
+    let notice = frame.passage.and_then(|n| {
+        let to = tbg_world_core::RegionId::new(n.destination_region_id)?;
+        is_portal(frame.region_id, to).then_some((
+            n.phase,
+            n.destination_region_id,
+            frame.passage_notice_seq,
+        ))
+    });
+    let waiting_on_road = frame.status == ClientStatus::AwaitingBaseline
+        && frame
+            .arrival
+            .is_some_and(|a| a.after_pending && a.from.is_some() && !is_portal(a.from, a.to));
+    let cover = !waiting_on_road
+        && matches!(
+            frame.status,
+            ClientStatus::Connecting
+                | ClientStatus::AwaitingRegion
+                | ClientStatus::AwaitingBaseline
+        );
+    tracker.cover = cover;
+    let arrival = frame
+        .arrival
+        .filter(|a| a.from.is_none() || is_portal(a.from, a.to));
+    let news = (notice.map(|n| n.2), arrival.map(|a| a.seq));
     if tracker.machine.rests(frame.status, news.0, news.1) {
+        hold.0 = waiting_on_road;
         // Nobody is crossing: only the fire guard of the last crossing still runs down.
         if tracker.post_grace_s > 0.0 {
             tracker.post_grace_s = (tracker.post_grace_s - dt).max(0.0);
@@ -112,7 +135,7 @@ pub(super) fn observe(
     let seen = Observed {
         status: frame.status,
         notice,
-        arrival: frame.arrival,
+        arrival,
         local_in_scene: local.is_some(),
         local_ready: ready,
     };
@@ -141,7 +164,7 @@ pub(super) fn observe(
         .and_then(|id| catalog.0.region_by_id(id))
         .map_or("", |region| region.key());
     tracker.palette = dissolve::palette(gateway::biome(key));
-    let holds = tracker.machine.holds_scene();
+    let holds = waiting_on_road || tracker.machine.holds_scene();
     if hold.0 != holds {
         hold.0 = holds;
     }

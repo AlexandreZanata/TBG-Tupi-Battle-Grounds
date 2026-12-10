@@ -1,6 +1,10 @@
 {
   "schema_version": 1,
   "id": "frozen-desert",
+  "world_origin": {
+    "x_cm": 5100,
+    "z_cm": 35900
+  },
   "online_id": 13,
   "biome": "frozen_desert",
   "pt_br": "Deserto Congelado",
@@ -45,20 +49,6 @@
     ]
   },
   "map_places": [
-    {
-      "id": "capital-portal",
-      "icon": "passage",
-      "pt_br": "Portal da Cidade dos Exploradores",
-      "en_us": "Explorer City Portal",
-      "x_cm": -5200,
-      "z_cm": 0,
-      "radius_cm": 260,
-      "ink": [
-        142,
-        214,
-        242
-      ]
-    },
     {
       "id": "frozen-glacier-shelf",
       "icon": "den",
@@ -113,6 +103,34 @@
         222,
         104,
         72
+      ]
+    },
+    {
+      "id": "bandit-road",
+      "icon": "trail",
+      "pt_br": "Portão da Cidade dos Bandidos",
+      "en_us": "Bandit City Gate",
+      "x_cm": -2800,
+      "z_cm": -4660,
+      "radius_cm": 260,
+      "ink": [
+        213,
+        187,
+        135
+      ]
+    },
+    {
+      "id": "capital-portal",
+      "icon": "passage",
+      "pt_br": "Portal dos Exploradores",
+      "en_us": "Explorer City Portal",
+      "x_cm": -5200,
+      "z_cm": 0,
+      "radius_cm": 260,
+      "ink": [
+        120,
+        218,
+        233
       ]
     }
   ],
@@ -201,21 +219,44 @@
         "max_x_cm": 5130,
         "max_z_cm": 4530
       }
+    },
+    {
+      "id": "bandit-road-arrival",
+      "role": "arrival",
+      "bounds": {
+        "min_x_cm": -3070,
+        "min_z_cm": -4170,
+        "max_x_cm": -2530,
+        "max_z_cm": -3790
+      }
     }
   ],
   "passages": [
     {
+      "id": "bandit-road",
+      "kind": "road",
+      "trigger": {
+        "min_x_cm": -3140,
+        "min_z_cm": -4820,
+        "max_x_cm": -2460,
+        "max_z_cm": -4500
+      },
+      "destination_region": "bandit-city",
+      "destination_pad": "frozen-road-arrival",
+      "preserve_arrival_lane": true
+    },
+    {
       "id": "capital-portal",
       "kind": "portal",
-      "preserve_arrival_lane": true,
       "trigger": {
-        "min_x_cm": -5350,
-        "min_z_cm": -350,
-        "max_x_cm": -5050,
-        "max_z_cm": 350
+        "min_x_cm": -5370,
+        "min_z_cm": -290,
+        "max_x_cm": -5030,
+        "max_z_cm": 290
       },
       "destination_region": "capital",
-      "destination_pad": "frozen-return-arrival"
+      "destination_pad": "frozen-return-arrival",
+      "preserve_arrival_lane": true
     }
   ],
   "species": [

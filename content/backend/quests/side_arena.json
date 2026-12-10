@@ -8,8 +8,8 @@
         "en_us": "The Call of the Arena"
       },
       "summary": {
-        "pt_br": "Bruna ouviu os tambores do coliseu ao norte do rio. O Mestre da Arena procura novos combatentes.",
-        "en_us": "Bruna heard the coliseum drums north of the river. The Arena Master is looking for new fighters."
+        "pt_br": "Bruna ouviu falar dos duelos no Coliseu. O Mestre da Arena procura combatentes.",
+        "en_us": "Bruna heard about coliseum duels. The Arena Master is looking for fighters."
       },
       "giver": "resident-basalt-quarry",
       "turn_in": "resident-arena-master",
@@ -26,24 +26,24 @@
           "id": "s1",
           "mode": "all",
           "title": {
-            "pt_br": "Siga a estrada da arena",
-            "en_us": "Follow the arena road"
+            "pt_br": "Viaje ao Coliseu de Duelos",
+            "en_us": "Travel to the Duel Coliseum"
           },
           "objectives": [
             {
               "id": "o_road",
               "kind": "use_passage",
-              "target": "arena-road",
+              "target": "arena-portal",
               "count": 1,
               "text": {
-                "pt_br": "Siga a estrada ao norte da cabeceira do rio",
-                "en_us": "Take the road north of the river's head"
+                "pt_br": "Use o portal no lado oeste da Cidade dos Exploradores",
+                "en_us": "Use the portal on the west side of Explorer City"
               },
-              "region": "river-basin",
+              "region": "capital",
               "waypoint": {
-                "region": "river-basin",
+                "region": "capital",
                 "at": {
-                  "passage": "arena-road"
+                  "passage": "arena-portal"
                 }
               }
             }
@@ -79,12 +79,12 @@
       ],
       "dialogue": {
         "offer": {
-          "pt_br": "Escute: tambores ao norte. Dizem que Ubiratã reabriu a Arena dos Ancestrais.",
-          "en_us": "Listen: drums to the north. They say Ubiratã has reopened the Ancestral Arena."
+          "pt_br": "Dizem que Ubiratã reabriu o Coliseu e procura novos duelistas.",
+          "en_us": "Word is Ubiratã has reopened the Coliseum and seeks new duelists."
         },
         "active": {
-          "pt_br": "A estrada sai acima da cabeceira do rio. Não tem erro.",
-          "en_us": "The road leaves above the head of the river. You can't miss it."
+          "pt_br": "O portal do Coliseu fica no lado oeste da Cidade dos Exploradores.",
+          "en_us": "The Coliseum portal is on the west side of Explorer City."
         },
         "ready": {
           "pt_br": "Bem-vindo à Arena dos Ancestrais. Aqui se luta por honra, não por saque.",

@@ -120,10 +120,9 @@ pub(in crate::game) fn draw(
     }
     let (mut used_marks, mut used_dots) = (0, 0);
     let view = sketch.as_deref().and_then(|sketch| {
-        let shown = state.chart(sketch);
-        let here = catalog.0.region_id(&shown.region) == frame.region_id
+        let here = catalog.0.region_id(&sketch.region) == frame.region_id
             && marks.region == frame.region_id;
-        let window = window_bounds(scale, &frame, shown, &catalog.0).filter(|_| here)?;
+        let window = window_bounds(&state, scale, &frame, sketch, &catalog.0).filter(|_| here)?;
         let parent = sheets.iter().find(|(_, s)| s.0 == scale)?.0;
         Some((window, parent))
     });

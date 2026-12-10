@@ -100,10 +100,10 @@ fn c007_c014_catalog_loads_with_exact_digest_and_public_ordinals() {
     // ordinal (ADR-0070).
     // Revision 32 adds the thirty Creature Lab expansion species at ordinals 53..=82 (ADR-0071).
     // Revision 33 appends six titan coats at ordinals 83..=88 (ADR-0073).
-    // Revision 34 adds voice casting metadata without changing existing ordinals (ADR-0074).
+    // Revisions 34 and 35 add voices and the island atlas, preserving public ordinals.
     assert_eq!(
         catalog.revision(),
-        tbg_world_core::content::NPC_VOICE_REVISION
+        tbg_world_core::content::CONTINUOUS_ISLAND_REVISION
     );
     assert!(
         catalog
@@ -342,10 +342,9 @@ fn c005_i01_i02_i06_static_geometry_and_the_return_route_are_walkable() {
         let b = trigger.max();
         let portal = Position::new((a.x_cm + b.x_cm) / 2, (a.z_cm + b.z_cm) / 2);
         let arrival = region.default_spawn_position();
-        // Arrival and first passage share one axis: a row (most regions) or, for the
-        // Ancestral Arena's south road, a column (ADR-0070).
-        assert!(arrival.z_cm == portal.z_cm || arrival.x_cm == portal.x_cm);
-        assert!(region.sweep_axis(arrival, portal, extent));
+        let nav = tbg_world_core::navigation::NavGrid::build(region, extent);
+        let route = nav.route(region, arrival, portal).expect("walkable trail");
+        assert!(route.last().is_some_and(|at| trigger.contains(*at)));
 
         let destination = catalog.region(passage.destination_region()).unwrap();
         let spawn = destination

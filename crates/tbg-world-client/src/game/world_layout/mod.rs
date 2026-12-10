@@ -22,7 +22,7 @@ mod tests;
 use bevy::prelude::*;
 use tbg_world_core::{
     SimulationRng,
-    content::{Catalog, RegionDefinition},
+    content::{Catalog, PassageKind, RegionDefinition},
 };
 
 use crate::scenery::statics::Placement;
@@ -31,9 +31,11 @@ use geometry::{meters, paths};
 use shores::shores;
 use terrain_features::{obstacles, structures};
 
+const ROAD_BEYOND_EDGE_M: f32 = 12.0;
+
 pub(in crate::game) use arena_floor::ArenaFloor;
 pub(in crate::game) use geometry::{
-    pond_rim_offset, pond_signed_distance, rect, rect_distance, smoothstep,
+    pond_rim_offset, pond_signed_distance, rect, rect_distance, road_edge, smoothstep,
 };
 pub(in crate::game) use microhabitats::{MicroHabitat, Theme};
 
@@ -138,8 +140,21 @@ pub(super) fn build(region: &RegionDefinition, catalog: &Catalog) -> Layout {
         .or_else(|| {
             (region.key() == "capital").then(|| (meters(region.default_spawn_position()), 7.0))
         });
-    let routes = paths(region, catalog);
+    let mut routes = paths(region, catalog);
     let pads = geometry::pads(region);
+    let border_roads: Vec<_> = region
+        .passages()
+        .iter()
+        .filter(|passage| passage.kind() == PassageKind::Road)
+        .map(|passage| rect(passage.trigger()))
+        .collect();
+    // Extend the visible tread beyond the transfer trigger into the existing scenery skirt.
+    // This is a terrain mark; the server still owns the actual walkable region.
+    for road in &border_roads {
+        let at = road.center();
+        let (edge, inward) = road_edge(bounds, at);
+        routes.push(vec![at, edge - inward * ROAD_BEYOND_EDGE_M]);
+    }
     let arena = ArenaFloor::of(region);
     let mut flats = relief::flats(region, &water, plaza, &expansion_plots);
     flats.extend(arena.as_ref().map(ArenaFloor::flat));
@@ -150,7 +165,7 @@ pub(super) fn build(region: &RegionDefinition, catalog: &Catalog) -> Layout {
         skirt: landscape.skirt,
         paths: &routes,
         flats,
-        passages: &pads,
+        passages: &border_roads,
     });
     let mut builder = Builder {
         layout: Layout {

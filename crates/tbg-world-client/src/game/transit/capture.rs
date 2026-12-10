@@ -14,7 +14,10 @@ use super::{
     machine::{Kind, Phase},
     observers::{Arriving, Departing},
 };
-use crate::game::orders::{Order, Orders};
+use crate::game::{
+    GameCatalog,
+    orders::{Order, Orders},
+};
 
 #[derive(Resource)]
 struct TransitCapture {
@@ -67,6 +70,7 @@ fn run(
     mut commands: Commands,
     time: Res<Time<Real>>,
     tracker: Res<Tracker>,
+    catalog: Res<GameCatalog>,
     departing: Query<&Departing>,
     arriving: Query<&Arriving>,
     mut orders: ResMut<Orders>,
@@ -77,9 +81,20 @@ fn run(
     let m = &tracker.machine;
     if cap.auto_cross && !cap.cross_sent && now >= 2.2 && m.phase() == Phase::Idle {
         cap.cross_sent = true;
-        // Walk directly into capital/forest-gate trigger center (8450, 0).
-        orders.give(Order::MoveTo(tbg_world_core::Position::new(8450, 0)));
-        info!("Transit capture walking into capital/forest-gate");
+        if let Some(portal) = catalog.0.region("capital").and_then(|city| {
+            city.passages()
+                .iter()
+                .find(|p| p.is_portal() && p.destination_region() == "ancestral-arena")
+        }) {
+            let trigger = portal.trigger();
+            let low = trigger.min();
+            let high = trigger.max();
+            orders.give(Order::MoveTo(tbg_world_core::Position::new(
+                low.x_cm.midpoint(high.x_cm),
+                low.z_cm.midpoint(high.z_cm),
+            )));
+            info!("Transit capture walking into the Duel Coliseum portal");
+        }
     }
     if !cap.admission
         && m.kind() == Kind::Admission

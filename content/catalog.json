@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 34,
+  "revision": 35,
   "entries": [
     {
       "path": "appearance/catalog.json",
@@ -60,91 +60,91 @@
       "path": "regions/ancestral-arena.json",
       "kind": "region",
       "id": "ancestral-arena",
-      "sha256": "82c6c1e605baff8c7034c7274640f9f0f64d26863620fe07602785ce45d8a402"
+      "sha256": "019d6d6b999c9d15be5decbc980cda66135d6aa8d526772c0479df4525e96407"
     },
     {
       "path": "regions/ancient-highlands.json",
       "kind": "region",
       "id": "ancient-highlands",
-      "sha256": "5a333150ba2e0879b9786e40ddf9d4b5f211110a8ca90b68d93bb420d5cf5ad5"
+      "sha256": "9fd23c424f991f7c5bd37fd6d5a1157d03ef231de5b35a6d69d8bde8cd25aa26"
     },
     {
       "path": "regions/bandit-city.json",
       "kind": "region",
       "id": "bandit-city",
-      "sha256": "3a0a6e1fe23f9ca56a30c51d25ef4935db935b95dc36a82b8087b019901f2190"
+      "sha256": "09b965874082abce8fbe5bcee2a786735242ca338f81bedd65567396b71318e8"
     },
     {
       "path": "regions/beginners-city.json",
       "kind": "region",
       "id": "beginners-city",
-      "sha256": "bd9b264ce82427409701e9c8aa6012b2682691d5bdbc4f4082b28327d59ad1cd"
+      "sha256": "8c821e14a903d364d01e27437c2d0389b60f0d69bf560c1cef692d93fbbfc9aa"
     },
     {
       "path": "regions/capital.json",
       "kind": "region",
       "id": "capital",
-      "sha256": "5f61f292b7ae09fd0c60b61ff5591656ef22e62c8c0a1b413dd1cfef27eafb70"
+      "sha256": "69f15d35d6c2e37a037fd7bef4d2b15d64bd89d62260cb41cab6316a2cec9ffc"
     },
     {
       "path": "regions/frozen-desert.json",
       "kind": "region",
       "id": "frozen-desert",
-      "sha256": "2670a4eb3ae45cb34d7ed4f378f8d837488dd24f29d7bec7b295813f093d9c30"
+      "sha256": "78a3d99c0f1dc97d0e336972bb5312238654d45954bb4d6decbaabceb28a92ce"
     },
     {
       "path": "regions/outer-forest.json",
       "kind": "region",
       "id": "outer-forest",
-      "sha256": "f76059df7d6e2f37e6867ecfd679e47162b1d5973bd34a01ea3aed3f181eca3e"
+      "sha256": "65721781795e97f8eb6e218e0afcb425cb2810a80c959e0819c4b6ad1a66a41d"
     },
     {
       "path": "regions/river-basin.json",
       "kind": "region",
       "id": "river-basin",
-      "sha256": "c3dea192646d92bcf1ea770471dc9bfc17696fb6dd977950f09f18a15c5ff34c"
+      "sha256": "afae747736cf2a81feda127ed3e6fc646d55d01f8a0559998b4eed86cb85df2f"
     },
     {
       "path": "regions/sand-desert.json",
       "kind": "region",
       "id": "sand-desert",
-      "sha256": "e60210ccf56967c9128f2d288727107fd58923939c24f8fc7a8c88c4bc788172"
+      "sha256": "6175e37e719047be2778937ecca9ec66d0cd32727e2feda03cb5915277c8eb98"
     },
     {
       "path": "regions/scorched-lands.json",
       "kind": "region",
       "id": "scorched-lands",
-      "sha256": "67c9bafd7c5a82415e372853700b4f67bf045c02bb2d6f2d045dd0d425cbd151"
+      "sha256": "e9e5c34dff3e317ce019f6882d47e22dfc2911ef4b2183acf3d0183816f57b1b"
     },
     {
       "path": "regions/trail-forest-1.json",
       "kind": "region",
       "id": "trail-forest-1",
-      "sha256": "572e6355c85931c28feb5478d82f4f46945258fbbcc3ac92a74a07b2837b9481"
+      "sha256": "0bcfc4d0bf266b3c5833d2edaaae87831164f54b141be88609eec3391c1a6fe7"
     },
     {
       "path": "regions/trail-forest-2.json",
       "kind": "region",
       "id": "trail-forest-2",
-      "sha256": "520caf7ed473ee78f60958b3f3ab81b232def0566e5ce253d2dfe1a757f5caf5"
+      "sha256": "b01bf403b681d1159d2682749c92639080de0274b7782f5e590545835da74e2d"
     },
     {
       "path": "regions/trail-forest-3.json",
       "kind": "region",
       "id": "trail-forest-3",
-      "sha256": "48373e4f2708250de89cfdfc41e12dd151e0f7857363c3f6f854478b760b3e50"
+      "sha256": "4a26a2d4fca25c2a9e099c3a89bc77c6e925752485572061f2a0d7b659ae319d"
     },
     {
       "path": "regions/trail-forest-4.json",
       "kind": "region",
       "id": "trail-forest-4",
-      "sha256": "c889b43aeb0f23757f461647c729996d8c6ae699bd0f630af4da07c40a5bec62"
+      "sha256": "1394c5d6863502aaeed3e21e42743b4ebdf7d580c9cf846c5551f41f79938a82"
     },
     {
       "path": "regions/trail-forest-5.json",
       "kind": "region",
       "id": "trail-forest-5",
-      "sha256": "87c90babde76173dee941f40242e6c47668b92bf376ce769173570a1cca5cae7"
+      "sha256": "21fef075801aca4e091298f9e991dfce115951f92bc4a21deba68f3b48bba228"
     },
     {
       "path": "rewards/forest-encounter-reward.json",

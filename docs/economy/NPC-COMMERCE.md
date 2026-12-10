@@ -205,6 +205,10 @@ Implemented and integrated (ADR-0050); values in [`GAME-DESIGN.md`](../GAME-DESI
 - **Orders.** `merchant.orders[]` hold a request (a good the merchant does not trade), `reward_coins` and/or `reward_items` (taken from the shelf), `lots_per_cycle`, `lots_per_character` and `cycle_hours`. A delivery settles in the commerce lock order: stock rows, `merchant_order_cycles`, then the wallet. It writes receipt kind `order` with the cycle, so the per-character count comes from receipts. **ECO07-A3** refuses an order whose rewards are worth more than its request.
 - **Counters.** The Serraria, Pedreira and Mina stand in sanctuaries in their regions; the Curtume, Oficina de Fibras and Zélia's farm counter are in the capital. Their tabs are *Comprar*, *Vender*, *Trocar* and *Encomendas*. The map shows their icons, and the panel shows the NPC portrait, the place title, each good's rate (`+30/h`), lots left, the player's lots and the time to the cycle's end.
 
+## Field provisions
+
+The Forest Sawmill, Basalt Quarry, Highland Iron Mine and Vinewood Field Post sell healing herbs, restorative tonics and mount healing balm. The supply shelves use the apothecary's prices with smaller capacities and gradual restocking. Stocks and restocking rates are provisional until measured. The field post offers purchases and access to the character's existing personal vault. The productive establishments also retain their regional trades and supply orders. See the [personal vault contract](../contracts/C016-outpost-vault.md).
+
 ## Dinosaur commerce (ADR-0052)
 
 Implemented and integrated ([ADR-0052](../decisions/ADR-0052-dinosaur-commerce.md)). Values are in [`GAME-DESIGN.md`](../GAME-DESIGN.md#proposed--dinosaur-commerce-adr-0052).

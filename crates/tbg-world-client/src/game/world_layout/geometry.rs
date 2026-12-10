@@ -3,7 +3,7 @@
 use bevy::prelude::*;
 use tbg_world_core::{
     Position,
-    content::{Bounds, Catalog, RegionDefinition, StructureKind},
+    content::{Bounds, Catalog, PassageKind, RegionDefinition, StructureKind},
     navigation::NavGrid,
 };
 
@@ -100,25 +100,27 @@ pub(super) fn pads(region: &RegionDefinition) -> Vec<Rect> {
         .collect()
 }
 
-/// Where each passage meets the edge of the walkable bounds.
+/// Where each walk-through road meets the edge. Interior portals do not open the border.
 pub(super) fn gates(region: &RegionDefinition, bounds: Rect) -> Vec<Vec2> {
     region
         .passages()
         .iter()
-        .map(|passage| {
-            let at = meters(center(passage.trigger()));
-            let to_edges = [
-                (at.x - bounds.min.x, Vec2::new(bounds.min.x, at.y)),
-                (bounds.max.x - at.x, Vec2::new(bounds.max.x, at.y)),
-                (at.y - bounds.min.y, Vec2::new(at.x, bounds.min.y)),
-                (bounds.max.y - at.y, Vec2::new(at.x, bounds.max.y)),
-            ];
-            to_edges
-                .into_iter()
-                .min_by(|a, b| a.0.total_cmp(&b.0))
-                .map_or(at, |(_, edge)| edge)
-        })
+        .filter(|passage| passage.kind() == PassageKind::Road)
+        .map(|passage| road_edge(bounds, rect(passage.trigger()).center()).0)
         .collect()
+}
+
+/// The nearest edge to an authored crossing, and the direction back into the region.
+pub(in crate::game) fn road_edge(bounds: Rect, at: Vec2) -> (Vec2, Vec2) {
+    [
+        (Vec2::new(bounds.min.x, at.y), Vec2::X),
+        (Vec2::new(bounds.max.x, at.y), Vec2::NEG_X),
+        (Vec2::new(at.x, bounds.min.y), Vec2::Y),
+        (Vec2::new(at.x, bounds.max.y), Vec2::NEG_Y),
+    ]
+    .into_iter()
+    .min_by(|(a, _), (b, _)| a.distance_squared(at).total_cmp(&b.distance_squared(at)))
+    .expect("four boundaries")
 }
 
 fn center(bounds: Bounds) -> Position {

@@ -1,5 +1,6 @@
 //! Server-owned carriage limits and the authored personal-vault interaction footprint.
 use super::RegionState;
+use crate::content::ServiceAvailability;
 use crate::{ControlLease, EntityHandle, NO_WEAPON, WorldError};
 
 impl RegionState {
@@ -10,11 +11,8 @@ impl RegionState {
     }
 
     pub fn vault_in_reach(&self, lease: ControlLease) -> bool {
-        if self.definition.key() != "capital" {
-            return false;
-        }
         // Migration and development tools may serve the previous outpost catalogue.
-        if self.definition.settlement_services().is_empty() {
+        if self.definition.key() == "capital" && self.definition.settlement_services().is_empty() {
             let Ok(entity) = self.entity(lease.entity()) else {
                 return false;
             };
@@ -30,8 +28,17 @@ impl RegionState {
                     .find(|p| p.id == "outpost-vault")
                     .is_some_and(|p| p.in_radius(entity.pose.position));
         }
-        self.counter_in_reach(lease)
-            .is_some_and(|service| service.id == "explorer_bank" && service.offers("bank"))
+        let Some(service) = self.counter_in_reach(lease) else {
+            return false;
+        };
+        let Ok(standing) = self.standing(lease.entity()) else {
+            return false;
+        };
+        service.capabilities.iter().any(|capability| {
+            capability.id == "bank"
+                && capability.availability == ServiceAvailability::Available
+                && capability.admits(standing.reputation)
+        })
     }
 
     pub(crate) fn set_carried_weapons(

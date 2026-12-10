@@ -127,6 +127,9 @@ pub struct RegionSource {
     #[serde(default)]
     pub(in crate::content) biome: RegionBiome,
     pub(in crate::content) bounds: Bounds,
+    /// Placement of this sector in the island atlas, in centimeters.
+    #[serde(default)]
+    pub(in crate::content) world_origin: WorldOrigin,
     #[serde(
         default,
         deserialize_with = "limited_vec::<_, _, {super::MAX_SAFE_ZONES}>"
@@ -193,6 +196,13 @@ pub struct RegionSource {
     pub(in crate::content) arena: Option<super::ArenaDefinition>,
 }
 
+#[derive(Clone, Copy, Debug, Default, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(in crate::content) struct WorldOrigin {
+    x_cm: i32,
+    z_cm: i32,
+}
+
 /// Region geometry whose references and required spawns passed catalog validation.
 #[derive(Clone, Debug)]
 pub struct RegionDefinition {
@@ -223,6 +233,10 @@ impl RegionDefinition {
     }
     pub fn bounds(&self) -> Bounds {
         self.source.bounds
+    }
+    pub fn world_origin(&self) -> Position {
+        let origin = self.source.world_origin;
+        Position::new(origin.x_cm, origin.z_cm)
     }
     pub fn obstacles(&self) -> &[Bounds] {
         &self.source.obstacles
@@ -382,6 +396,9 @@ impl PassageDefinition {
     }
     pub fn kind(&self) -> PassageKind {
         self.kind
+    }
+    pub fn is_portal(&self) -> bool {
+        self.kind == PassageKind::Portal
     }
     /// Project the crossing's transverse fraction onto the usable destination pad.
     /// Older passages keep their centre spawn.

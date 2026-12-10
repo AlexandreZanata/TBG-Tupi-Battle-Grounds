@@ -648,47 +648,8 @@
   "placements": [
     {
       "region": "capital",
-      "passage": "forest-gate",
+      "passage": "arena-portal",
       "look": "city",
-      "road_entry_yaw_degrees": -90.0,
-      "front_yaw_degrees": -72.0,
-      "before_trigger_m": 1.45,
-      "scale": [
-        1.15,
-        1.0,
-        1.0
-      ]
-    },
-    {
-      "region": "capital",
-      "passage": "sand-desert-gate",
-      "look": "city",
-      "road_entry_yaw_degrees": -90.0,
-      "front_yaw_degrees": -90.0,
-      "before_trigger_m": 1.45,
-      "scale": [
-        1.0,
-        1.0,
-        1.0
-      ]
-    },
-    {
-      "region": "capital",
-      "passage": "frozen-desert-gate",
-      "look": "city",
-      "road_entry_yaw_degrees": -90.0,
-      "front_yaw_degrees": -90.0,
-      "before_trigger_m": 1.45,
-      "scale": [
-        1.0,
-        1.0,
-        1.0
-      ]
-    },
-    {
-      "region": "outer-forest",
-      "passage": "capital-gate",
-      "look": "forest",
       "road_entry_yaw_degrees": 90.0,
       "front_yaw_degrees": 90.0,
       "before_trigger_m": 1.45,
@@ -699,219 +660,24 @@
       ]
     },
     {
-      "region": "outer-forest",
-      "passage": "basin-gate",
-      "look": "forest",
+      "region": "capital",
+      "passage": "frozen-portal",
+      "look": "city",
+      "road_entry_yaw_degrees": -90.0,
+      "front_yaw_degrees": -90.0,
+      "before_trigger_m": 1.45,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "region": "ancestral-arena",
+      "passage": "capital-portal",
+      "look": "highlands",
       "road_entry_yaw_degrees": 0.0,
       "front_yaw_degrees": 0.0,
-      "before_trigger_m": 1.45,
-      "scale": [
-        1.0,
-        1.0,
-        1.0
-      ]
-    },
-    {
-      "region": "outer-forest",
-      "passage": "trail-1-gate",
-      "look": "forest",
-      "road_entry_yaw_degrees": -90.0,
-      "front_yaw_degrees": -90.0,
-      "before_trigger_m": 1.45,
-      "scale": [
-        1.0,
-        1.0,
-        1.0
-      ]
-    },
-    {
-      "region": "river-basin",
-      "passage": "forest-gate",
-      "look": "basin",
-      "road_entry_yaw_degrees": 90.0,
-      "front_yaw_degrees": 90.0,
-      "before_trigger_m": 1.45,
-      "scale": [
-        1.0,
-        1.0,
-        1.0
-      ]
-    },
-    {
-      "region": "river-basin",
-      "passage": "highlands-gate",
-      "look": "basin",
-      "road_entry_yaw_degrees": -90.0,
-      "front_yaw_degrees": -90.0,
-      "before_trigger_m": 1.45,
-      "scale": [
-        1.0,
-        1.0,
-        1.0
-      ]
-    },
-    {
-      "region": "ancient-highlands",
-      "passage": "basin-gate",
-      "look": "highlands",
-      "road_entry_yaw_degrees": 90.0,
-      "front_yaw_degrees": 90.0,
-      "before_trigger_m": 1.45,
-      "scale": [
-        1.0,
-        1.0,
-        1.0
-      ]
-    },
-    {
-      "region": "trail-forest-1",
-      "passage": "west-gate",
-      "look": "forest",
-      "road_entry_yaw_degrees": 90.0,
-      "front_yaw_degrees": 90.0,
-      "before_trigger_m": 1.45,
-      "scale": [
-        1.0,
-        1.0,
-        1.0
-      ]
-    },
-    {
-      "region": "trail-forest-1",
-      "passage": "east-gate",
-      "look": "forest",
-      "road_entry_yaw_degrees": -90.0,
-      "front_yaw_degrees": -90.0,
-      "before_trigger_m": 1.45,
-      "scale": [
-        1.0,
-        1.0,
-        1.0
-      ]
-    },
-    {
-      "region": "trail-forest-2",
-      "passage": "west-gate",
-      "look": "forest",
-      "road_entry_yaw_degrees": 90.0,
-      "front_yaw_degrees": 90.0,
-      "before_trigger_m": 1.45,
-      "scale": [
-        1.0,
-        1.0,
-        1.0
-      ]
-    },
-    {
-      "region": "trail-forest-2",
-      "passage": "east-gate",
-      "look": "forest",
-      "road_entry_yaw_degrees": -90.0,
-      "front_yaw_degrees": -90.0,
-      "before_trigger_m": 1.45,
-      "scale": [
-        1.0,
-        1.0,
-        1.0
-      ]
-    },
-    {
-      "region": "trail-forest-3",
-      "passage": "west-gate",
-      "look": "forest",
-      "road_entry_yaw_degrees": 90.0,
-      "front_yaw_degrees": 90.0,
-      "before_trigger_m": 1.45,
-      "scale": [
-        1.0,
-        1.0,
-        1.0
-      ]
-    },
-    {
-      "region": "trail-forest-3",
-      "passage": "east-gate",
-      "look": "forest",
-      "road_entry_yaw_degrees": -90.0,
-      "front_yaw_degrees": -90.0,
-      "before_trigger_m": 1.45,
-      "scale": [
-        1.0,
-        1.0,
-        1.0
-      ]
-    },
-    {
-      "region": "trail-forest-4",
-      "passage": "west-gate",
-      "look": "forest",
-      "road_entry_yaw_degrees": 90.0,
-      "front_yaw_degrees": 90.0,
-      "before_trigger_m": 1.45,
-      "scale": [
-        1.0,
-        1.0,
-        1.0
-      ]
-    },
-    {
-      "region": "trail-forest-4",
-      "passage": "east-gate",
-      "look": "forest",
-      "road_entry_yaw_degrees": -90.0,
-      "front_yaw_degrees": -90.0,
-      "before_trigger_m": 1.45,
-      "scale": [
-        1.0,
-        1.0,
-        1.0
-      ]
-    },
-    {
-      "region": "trail-forest-5",
-      "passage": "west-gate",
-      "look": "forest",
-      "road_entry_yaw_degrees": 90.0,
-      "front_yaw_degrees": 90.0,
-      "before_trigger_m": 1.45,
-      "scale": [
-        1.0,
-        1.0,
-        1.0
-      ]
-    },
-    {
-      "region": "trail-forest-5",
-      "passage": "east-gate",
-      "look": "forest",
-      "road_entry_yaw_degrees": -90.0,
-      "front_yaw_degrees": -90.0,
-      "before_trigger_m": 1.45,
-      "scale": [
-        1.0,
-        1.0,
-        1.0
-      ]
-    },
-    {
-      "region": "scorched-lands",
-      "passage": "primeval-gate",
-      "look": "scorched",
-      "road_entry_yaw_degrees": 90.0,
-      "front_yaw_degrees": 90.0,
-      "before_trigger_m": 1.45,
-      "scale": [
-        1.0,
-        1.0,
-        1.0
-      ]
-    },
-    {
-      "region": "sand-desert",
-      "passage": "capital-portal",
-      "look": "sand",
-      "road_entry_yaw_degrees": 90.0,
-      "front_yaw_degrees": 90.0,
       "before_trigger_m": 1.45,
       "scale": [
         1.0,
@@ -931,58 +697,340 @@
         1.0,
         1.0
       ]
-    },
-    {
-      "region": "scorched-lands",
-      "passage": "bandit-city-gate",
-      "look": "scorched",
-      "road_entry_yaw_degrees": -90.0,
-      "front_yaw_degrees": -90.0,
-      "before_trigger_m": 1.45,
-      "scale": [
-        1.0,
-        1.0,
-        1.0
+    }
+  ],
+  "road_looks": {
+    "city": {
+      "pieces": [
+        {
+          "asset": "outlaw_gate",
+          "offset_m": [
+            -4.95,
+            0.0
+          ],
+          "yaw_degrees": 0.0,
+          "scale": [
+            1.1,
+            1.3,
+            1.0
+          ]
+        },
+        {
+          "asset": "outlaw_gate_m",
+          "offset_m": [
+            4.95,
+            0.0
+          ],
+          "yaw_degrees": 0.0,
+          "scale": [
+            1.1,
+            1.3,
+            1.0
+          ]
+        },
+        {
+          "asset": "outpost_gate_post_a",
+          "offset_m": [
+            5.8,
+            3.65
+          ],
+          "yaw_degrees": 0.0,
+          "scale": [
+            4.15,
+            1.35,
+            1.45
+          ],
+          "plaque": [
+            0.53,
+            1.68,
+            0.05
+          ]
+        }
       ]
     },
-    {
-      "region": "ancient-highlands",
-      "passage": "bandit-city-gate",
-      "look": "highlands",
-      "road_entry_yaw_degrees": 180.0,
-      "front_yaw_degrees": 180.0,
-      "before_trigger_m": 1.45,
-      "scale": [
-        1.0,
-        1.0,
-        1.0
+    "forest": {
+      "pieces": [
+        {
+          "asset": "gateway_forest_roots",
+          "offset_m": [
+            0.0,
+            0.0
+          ],
+          "yaw_degrees": 0.0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "plaque": [
+            5.66,
+            1.39,
+            1.3
+          ]
+        }
       ]
     },
-    {
-      "region": "bandit-city",
-      "passage": "scorched-gate",
-      "look": "scorched",
-      "road_entry_yaw_degrees": 90.0,
-      "front_yaw_degrees": 90.0,
-      "before_trigger_m": 1.45,
-      "scale": [
-        1.0,
-        1.0,
-        1.0
+    "basin": {
+      "pieces": [
+        {
+          "asset": "gateway_basin_basalt",
+          "offset_m": [
+            0.0,
+            0.0
+          ],
+          "yaw_degrees": 0.0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "plaque": [
+            5.66,
+            1.39,
+            1.3
+          ]
+        }
       ]
     },
-    {
-      "region": "bandit-city",
-      "passage": "highlands-gate",
-      "look": "scorched",
-      "road_entry_yaw_degrees": 0.0,
-      "front_yaw_degrees": 0.0,
-      "before_trigger_m": 1.45,
-      "scale": [
-        1.0,
-        1.0,
-        1.0
+    "highlands": {
+      "pieces": [
+        {
+          "asset": "gateway_highlands_monolith",
+          "offset_m": [
+            0.0,
+            0.0
+          ],
+          "yaw_degrees": 0.0,
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "plaque": [
+            5.66,
+            1.39,
+            1.3
+          ]
+        }
+      ]
+    },
+    "scorched": {
+      "pieces": [
+        {
+          "asset": "rock_scorched_basalt_a",
+          "offset_m": [
+            -8.9,
+            0.1
+          ],
+          "yaw_degrees": 36.0,
+          "scale": [
+            1.18,
+            2.16,
+            1.05
+          ]
+        },
+        {
+          "asset": "rock_scorched_basalt_a",
+          "offset_m": [
+            8.2,
+            -0.6
+          ],
+          "yaw_degrees": -62.0,
+          "scale": [
+            1.1,
+            1.95,
+            1.0
+          ]
+        },
+        {
+          "asset": "outpost_gate_post_a",
+          "offset_m": [
+            5.8,
+            3.65
+          ],
+          "yaw_degrees": 0.0,
+          "scale": [
+            4.15,
+            1.35,
+            1.45
+          ],
+          "plaque": [
+            0.53,
+            1.68,
+            0.05
+          ]
+        }
+      ]
+    },
+    "sand": {
+      "pieces": [
+        {
+          "asset": "rock_desert_hoodoo_a",
+          "offset_m": [
+            -7.9,
+            0.2
+          ],
+          "yaw_degrees": 26.0,
+          "scale": [
+            1.2,
+            1.68,
+            1.1
+          ]
+        },
+        {
+          "asset": "rock_desert_hoodoo_a",
+          "offset_m": [
+            8.0,
+            -0.45
+          ],
+          "yaw_degrees": -65.0,
+          "scale": [
+            1.15,
+            1.45,
+            1.1
+          ]
+        },
+        {
+          "asset": "outpost_gate_post_a",
+          "offset_m": [
+            5.8,
+            3.65
+          ],
+          "yaw_degrees": 0.0,
+          "scale": [
+            4.15,
+            1.35,
+            1.45
+          ],
+          "plaque": [
+            0.53,
+            1.68,
+            0.05
+          ]
+        }
+      ]
+    },
+    "frozen": {
+      "pieces": [
+        {
+          "asset": "flora_pityophyllum_a",
+          "offset_m": [
+            -7.2,
+            0.2
+          ],
+          "yaw_degrees": 45.0,
+          "scale": [
+            1.1,
+            1.0,
+            1.1
+          ]
+        },
+        {
+          "asset": "flora_pityophyllum_b",
+          "offset_m": [
+            7.6,
+            -0.5
+          ],
+          "yaw_degrees": -38.0,
+          "scale": [
+            1.1,
+            1.96,
+            1.1
+          ]
+        },
+        {
+          "asset": "rock_frozen_snowcap_a",
+          "offset_m": [
+            -6.55,
+            0.95
+          ],
+          "yaw_degrees": -15.0,
+          "scale": [
+            1.1,
+            1.45,
+            1.1
+          ]
+        },
+        {
+          "asset": "rock_frozen_snowcap_a",
+          "offset_m": [
+            7.7,
+            0.8
+          ],
+          "yaw_degrees": 113.0,
+          "scale": [
+            1.15,
+            1.52,
+            1.15
+          ]
+        },
+        {
+          "asset": "outpost_gate_post_a",
+          "offset_m": [
+            5.8,
+            3.65
+          ],
+          "yaw_degrees": 0.0,
+          "scale": [
+            4.15,
+            1.35,
+            1.45
+          ],
+          "plaque": [
+            0.53,
+            1.68,
+            0.05
+          ]
+        }
+      ]
+    },
+    "outlaw": {
+      "pieces": [
+        {
+          "asset": "outlaw_gate",
+          "offset_m": [
+            -4.95,
+            0.0
+          ],
+          "yaw_degrees": 0.0,
+          "scale": [
+            1.1,
+            1.3,
+            1.0
+          ]
+        },
+        {
+          "asset": "outlaw_gate_m",
+          "offset_m": [
+            4.95,
+            0.0
+          ],
+          "yaw_degrees": 0.0,
+          "scale": [
+            1.1,
+            1.3,
+            1.0
+          ]
+        },
+        {
+          "asset": "outpost_gate_post_a",
+          "offset_m": [
+            5.8,
+            3.65
+          ],
+          "yaw_degrees": 0.0,
+          "scale": [
+            4.15,
+            1.35,
+            1.45
+          ],
+          "plaque": [
+            0.53,
+            1.68,
+            0.05
+          ]
+        }
       ]
     }
-  ]
+  }
 }

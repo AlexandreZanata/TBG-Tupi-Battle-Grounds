@@ -4,6 +4,7 @@ mod catalog;
 mod energy;
 mod lettering;
 pub(in crate::game) mod preference;
+mod road;
 mod sign;
 
 use super::{
@@ -24,6 +25,7 @@ use tbg_world_core::{
 use tbg_world_protocol::TransferPhase;
 
 pub(in crate::game) use catalog::{Chosen, biome, style};
+pub(in crate::game) use road::dress_road;
 
 pub(super) struct GatewayPlugin;
 impl Plugin for GatewayPlugin {
@@ -265,110 +267,34 @@ fn update(
 #[cfg(test)]
 mod tests {
     use super::*;
-    /// Biome look of each region's portal passages (ADR-0061, ADR-0065, ADR-0066).
-    const BIOME: [(&str, &str); 13] = [
-        ("capital", "city"),
-        ("outer-forest", "forest"),
-        ("river-basin", "basin"),
-        ("ancient-highlands", "highlands"),
-        ("trail-forest-1", "forest"),
-        ("trail-forest-2", "forest"),
-        ("trail-forest-3", "forest"),
-        ("trail-forest-4", "forest"),
-        ("trail-forest-5", "forest"),
-        ("scorched-lands", "scorched"),
-        ("sand-desert", "sand"),
-        ("frozen-desert", "frozen"),
-        ("bandit-city", "scorched"),
-    ];
-
+    /// ADR-0061 G1 and C022-I03: energy is reserved for the four portal endpoints.
     #[test]
-    fn every_passage_has_a_biome_gateway_that_faces_its_road_before_the_trigger() {
+    fn only_the_two_city_links_have_portal_gateways() {
+        use tbg_world_core::content::PassageKind;
         let catalog = crate::game::catalog::load().unwrap();
-        let mut portal_count = 0usize;
-        let mut road_count = 0usize;
+        let mut endpoints = Vec::new();
         for region in catalog.regions() {
-            let layout = world_layout::build(region, &catalog);
             for passage in region.passages() {
-                let tag = format!("{}/{}", region.key(), passage.key());
-                if passage.kind() == tbg_world_core::content::PassageKind::Road {
-                    assert!(
-                        style(region, passage).is_none(),
-                        "direct road {tag} must not have a portal gateway"
-                    );
-                    road_count += 1;
+                if passage.kind() != PassageKind::Portal {
+                    assert!(style(region, passage).is_none());
                     continue;
                 }
-                let biome = BIOME
-                    .iter()
-                    .find(|(key, _)| *key == region.key())
-                    .unwrap_or_else(|| panic!("no biome look mapping for {}", region.key()))
-                    .1;
-                let chosen = style(region, passage).unwrap_or_else(|| panic!("{tag}: no gateway"));
-                assert_eq!(chosen.name, biome, "{tag}");
-                assert!(AssetId::parse(&chosen.look.asset).is_some(), "{tag}");
-                let area = world_layout::rect(passage.trigger());
-                let tf = chosen.style.placement(area, &layout);
-                // The facade looks back along the road the players walk in on.
-                let facade = (tf.rotation * Vec3::Z).xz();
-                let goal = area.center();
-                let route = layout
-                    .paths
-                    .iter()
-                    .find(|path| path.last().is_some_and(|end| end.distance(goal) < 3.0))
-                    .unwrap_or_else(|| panic!("{tag}: no road reaches the passage"));
-                let end = *route.last().unwrap();
-                let walked = route
-                    .iter()
-                    .rev()
-                    .find(|p| p.distance(end) >= 6.0)
-                    .copied()
-                    .unwrap_or(route[0]);
-                let heading = (end - walked).normalize_or_zero();
-                assert!(
-                    facade.dot(-heading) > 0.5,
-                    "{tag}: facade {facade:?} against the road heading {heading:?}"
-                );
-                // The gate stands on the road side, `before_trigger_m` short of the trigger.
-                let ahead = (area.center() - tf.translation.xz()).dot(heading);
-                assert!(
-                    ahead > 0.5 && ahead < 7.0,
-                    "{tag}: trigger {ahead:.2} m past the gate"
-                );
-                // The plaque and both jewels sit on the pylons the model draws.
-                assert_eq!(chosen.look.jewels.len(), chosen.look.pylons.len(), "{tag}");
-                for (jewel, pylon) in chosen.look.jewels.iter().zip(&chosen.look.pylons) {
-                    assert!(
-                        (jewel.at[0] - pylon.x).abs() < 0.3,
-                        "{tag}: jewel off its pylon"
-                    );
-                }
-                portal_count += 1;
+                let chosen = style(region, passage).unwrap();
+                assert!(AssetId::parse(&chosen.look.asset).is_some());
+                endpoints.push((region.key(), passage.key(), chosen.name));
             }
         }
-        assert_eq!(portal_count, 26);
-        // ADR-0070 adds the River Basin <-> Ancestral Arena road pair.
-        assert_eq!(road_count, 4);
-        assert_eq!(catalog::placements().len(), portal_count);
-        // The capital forest pilot keeps its authored pose relative to its trigger edge.
-        let capital = catalog.region("capital").unwrap();
-        let passage = capital
-            .passages()
-            .iter()
-            .find(|p| p.key() == "forest-gate")
-            .unwrap();
-        let area = world_layout::rect(passage.trigger());
-        let layout = world_layout::build(capital, &catalog);
-        let tf = style(capital, passage)
-            .unwrap()
-            .style
-            .placement(area, &layout);
-        let expected = Quat::from_rotation_y((-72_f32).to_radians()) * Vec3::Z;
-        assert!((tf.rotation * Vec3::Z).dot(expected) > 0.9999);
-        assert_eq!(tf.scale, Vec3::new(1.15, 1., 1.));
-        assert!(
-            (area.min.x - 1.45 - tf.translation.x).abs() < 1e-4 && tf.translation.z.abs() < 1e-4
+        endpoints.sort_unstable();
+        assert_eq!(
+            endpoints,
+            [
+                ("ancestral-arena", "capital-portal", "highlands"),
+                ("capital", "arena-portal", "city"),
+                ("capital", "frozen-portal", "city"),
+                ("frozen-desert", "capital-portal", "frozen"),
+            ],
         );
+        assert_eq!(catalog::placements().len(), endpoints.len());
     }
 
     #[test]

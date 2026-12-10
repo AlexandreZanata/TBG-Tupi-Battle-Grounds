@@ -1,6 +1,10 @@
 {
   "schema_version": 1,
   "id": "trail-forest-3",
+  "world_origin": {
+    "x_cm": 40600,
+    "z_cm": 13800
+  },
   "online_id": 8,
   "biome": "frontier",
   "pt_br": "Selva dos Cipós",
@@ -12,7 +16,14 @@
     "max_z_cm": 5200
   },
   "default_risk": "yellow",
-  "safe_zones": [],
+  "safe_zones": [
+    {
+      "min_x_cm": -3400,
+      "min_z_cm": 3040,
+      "max_x_cm": -2310,
+      "max_z_cm": 4360
+    }
+  ],
   "arrival_sanctuaries": [
     {
       "min_x_cm": -4870,
@@ -31,7 +42,19 @@
     {
       "min_x_cm": 400,
       "min_z_cm": -4600,
+      "max_x_cm": 2259,
+      "max_z_cm": 4600
+    },
+    {
+      "min_x_cm": 2941,
+      "min_z_cm": -4600,
       "max_x_cm": 4400,
+      "max_z_cm": 4600
+    },
+    {
+      "min_x_cm": 2260,
+      "min_z_cm": -4499,
+      "max_x_cm": 2940,
       "max_z_cm": 4600
     }
   ],
@@ -59,31 +82,45 @@
   },
   "map_places": [
     {
-      "id": "west-gate",
-      "icon": "passage",
-      "pt_br": "Trilha do Bosque da Neblina",
-      "en_us": "Back to Mistbark Grove",
-      "x_cm": -5200,
-      "z_cm": 0,
+      "id": "cipo-field-post",
+      "icon": "explorer_bank",
+      "pt_br": "Posto dos Cipós",
+      "en_us": "Vinewood Field Post",
+      "x_cm": -3200,
+      "z_cm": 3700,
       "radius_cm": 260,
       "ink": [
-        118,
-        214,
-        198
+        231,
+        188,
+        103
+      ]
+    },
+    {
+      "id": "west-gate",
+      "icon": "trail",
+      "pt_br": "Portão do Bosque da Neblina",
+      "en_us": "Mistwood Gate",
+      "x_cm": 2600,
+      "z_cm": -4660,
+      "radius_cm": 260,
+      "ink": [
+        213,
+        187,
+        135
       ]
     },
     {
       "id": "east-gate",
-      "icon": "passage",
-      "pt_br": "Trilha da Mata da Presa",
-      "en_us": "Fangshade Deepwood Gate",
-      "x_cm": 5200,
-      "z_cm": 0,
+      "icon": "trail",
+      "pt_br": "Portão da Mata da Presa",
+      "en_us": "Fangwood Gate",
+      "x_cm": -1600,
+      "z_cm": 4660,
       "radius_cm": 260,
       "ink": [
-        118,
-        214,
-        198
+        213,
+        187,
+        135
       ]
     },
     {
@@ -225,20 +262,20 @@
       "id": "west-arrival",
       "role": "arrival",
       "bounds": {
-        "min_x_cm": -4550,
-        "min_z_cm": -200,
-        "max_x_cm": -4150,
-        "max_z_cm": 200
+        "min_x_cm": 2330,
+        "min_z_cm": -4170,
+        "max_x_cm": 2870,
+        "max_z_cm": -3790
       }
     },
     {
       "id": "east-arrival",
       "role": "arrival",
       "bounds": {
-        "min_x_cm": 4150,
-        "min_z_cm": -200,
-        "max_x_cm": 4550,
-        "max_z_cm": 200
+        "min_x_cm": -1870,
+        "min_z_cm": 3790,
+        "max_x_cm": -1330,
+        "max_z_cm": 4170
       }
     },
     {
@@ -315,29 +352,29 @@
   "passages": [
     {
       "id": "west-gate",
-      "kind": "portal",
-      "preserve_arrival_lane": true,
+      "kind": "road",
       "trigger": {
-        "min_x_cm": -5350,
-        "min_z_cm": -350,
-        "max_x_cm": -5050,
-        "max_z_cm": 350
+        "min_x_cm": 2260,
+        "min_z_cm": -4820,
+        "max_x_cm": 2940,
+        "max_z_cm": -4500
       },
       "destination_region": "trail-forest-2",
-      "destination_pad": "east-arrival"
+      "destination_pad": "east-arrival",
+      "preserve_arrival_lane": true
     },
     {
       "id": "east-gate",
-      "kind": "portal",
-      "preserve_arrival_lane": true,
+      "kind": "road",
       "trigger": {
-        "min_x_cm": 5050,
-        "min_z_cm": -350,
-        "max_x_cm": 5350,
-        "max_z_cm": 350
+        "min_x_cm": -1940,
+        "min_z_cm": 4500,
+        "max_x_cm": -1260,
+        "max_z_cm": 4820
       },
       "destination_region": "trail-forest-4",
-      "destination_pad": "west-arrival"
+      "destination_pad": "west-arrival",
+      "preserve_arrival_lane": true
     }
   ],
   "species": [
@@ -753,5 +790,67 @@
       ]
     }
   ],
-  "structures": []
+  "structures": [
+    {
+      "id": "cipo-field-post",
+      "asset_id": "outpost_vault_a",
+      "kind": "building",
+      "x_cm": -3700,
+      "z_cm": 3700,
+      "yaw_deg": -90,
+      "footprint": {
+        "min_x_cm": -3870,
+        "min_z_cm": 3420,
+        "max_x_cm": -3530,
+        "max_z_cm": 3980
+      }
+    }
+  ],
+  "settlement_services": [
+    {
+      "id": "cipo_field_post",
+      "structure_id": "cipo-field-post",
+      "marker_id": "cipo-field-post",
+      "sector": "commerce",
+      "description": {
+        "pt_br": "Reabasteça a expedição e acesse seu cofre pessoal com Luzia.",
+        "en_us": "Restock the expedition and use your personal vault with Luzia."
+      },
+      "npc": {
+        "id": "resident-cipo-post",
+        "name": "Luzia",
+        "role": {
+          "pt_br": "Encarregada do posto",
+          "en_us": "Field post steward"
+        },
+        "model": "farmer_storekeeper",
+        "animation": "idle",
+        "x_cm": -3280,
+        "z_cm": 3580,
+        "yaw_deg": 90,
+        "gender": "female",
+        "age_band": "adult",
+        "temperament": "practical",
+        "voice_profile_id": "resident-cipo-post"
+      },
+      "capabilities": [
+        {
+          "id": "buy",
+          "label": {
+            "pt_br": "Comprar provisões",
+            "en_us": "Buy provisions"
+          },
+          "availability": "available"
+        },
+        {
+          "id": "bank",
+          "label": {
+            "pt_br": "Cofre pessoal",
+            "en_us": "Personal vault"
+          },
+          "availability": "available"
+        }
+      ]
+    }
+  ]
 }

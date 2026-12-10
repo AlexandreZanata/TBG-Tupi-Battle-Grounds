@@ -151,20 +151,31 @@ pub(super) fn paint(
             ([174, 145, 98], (r + 0.25 - at.distance(c)) * 2.)
         });
     }
-    for path in &layout.paths {
-        for leg in path.windows(2) {
-            let delta = leg[1] - leg[0];
-            art.layer(Rect::from_corners(leg[0], leg[1]).inflate(1.25), |at| {
-                let t = ((at - leg[0]).dot(delta) / delta.length_squared().max(1e-6)).clamp(0., 1.);
-                let d = at.distance(leg[0] + delta * t);
-                let col = if d < 0.66 {
-                    [202, 174, 125]
-                } else {
-                    [146, 127, 92]
-                };
-                (col, (1.25 - d) * 3.)
-            });
-        }
+    let paths = layout
+        .paths
+        .iter()
+        .flat_map(|path| path.windows(2).map(|leg| (leg[0], leg[1])));
+    let roads = region
+        .passages()
+        .iter()
+        .filter(|passage| !passage.is_portal())
+        .map(|passage| {
+            let from = crate::game::world_layout::rect(passage.trigger()).center();
+            let (edge, _) = crate::game::world_layout::road_edge(layout.bounds, from);
+            (from, edge)
+        });
+    for (from, to) in paths.chain(roads) {
+        let delta = to - from;
+        art.layer(Rect::from_corners(from, to).inflate(1.25), |at| {
+            let t = ((at - from).dot(delta) / delta.length_squared().max(1e-6)).clamp(0., 1.);
+            let d = at.distance(from + delta * t);
+            let col = if d < 0.66 {
+                [202, 174, 125]
+            } else {
+                [146, 127, 92]
+            };
+            (col, (1.25 - d) * 3.)
+        });
     }
     for &water in &layout.water {
         art.layer(water.inflate(0.7), |at| {

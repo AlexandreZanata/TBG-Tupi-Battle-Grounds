@@ -215,5 +215,5 @@ It lists aggregates only, never a player's balance.
 ## Known limits
 
 - **`--role worker` / `--role gateway` backend** (not part of the live release): it keeps its own in-memory ledger for NPC shops, crafting, trade, market and mail. It must move to this core before any of those systems goes live.
-- **Bank balance on the HUD:** it is shown only in the Explorer Bank.
+- **Bank balance on the HUD.** Open the personal vault at the Explorer Bank or a field counter that offers vault access.
 - **Reservations, transfers, burns, budgets and fees:** implemented and tested, but no gameplay uses them yet. Merchant trades use treasury settlements instead (ECO02, [NPC Commerce](NPC-COMMERCE.md)).

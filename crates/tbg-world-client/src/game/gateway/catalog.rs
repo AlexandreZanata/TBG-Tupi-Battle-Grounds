@@ -1,16 +1,17 @@
 //! Declarative gateway presentation: a few biome looks and where each passage places one (ADR-0061).
 
-use super::world_layout::Layout;
+use super::{road::RoadLook, world_layout::Layout};
 use bevy::prelude::*;
 use serde::Deserialize;
 use std::{collections::BTreeMap, sync::LazyLock};
-use tbg_world_core::content::{PassageDefinition, RegionDefinition};
+use tbg_world_core::content::{PassageDefinition, PassageKind, RegionDefinition};
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct File {
     looks: BTreeMap<String, Look>,
     placements: Vec<Style>,
+    road_looks: BTreeMap<String, RoadLook>,
 }
 
 /// What one biome's portal is: its model, the solid parts a mount must pass between, and how
@@ -157,6 +158,9 @@ pub(in crate::game) fn style(
     region: &RegionDefinition,
     passage: &PassageDefinition,
 ) -> Option<Chosen> {
+    if passage.kind() != PassageKind::Portal {
+        return None;
+    }
     let style = CATALOG
         .placements
         .iter()
@@ -167,6 +171,10 @@ pub(in crate::game) fn style(
         style,
         look,
     })
+}
+
+pub(super) fn road_look(name: &str) -> Option<&'static RoadLook> {
+    CATALOG.road_looks.get(name)
 }
 
 impl Style {

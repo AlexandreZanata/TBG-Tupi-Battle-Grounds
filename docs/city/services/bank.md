@@ -1,6 +1,6 @@
 # Explorer Bank
 
-`explorer_bank` serves the commerce district. The vault opens a private view of carried and stored material stacks, weapons and Tupi Coins. The server applies revision-checked deposits and withdrawals.
+`explorer_bank` serves the commerce district. The Forest Sawmill, Basalt Quarry, Highland Iron Mine and Vinewood Field Post also open the character's personal vault. The vault opens a private view of carried and stored material stacks, weapons and Tupi Coins. The server applies revision-checked deposits and withdrawals.
 
 ## Command and response
 
@@ -8,7 +8,7 @@ Keep the existing view, deposit and withdraw commands. Add generic item-instance
 
 ## Authority and permissions
 
-Authorize the depositor’s living lease within the bank circle. Verify carriage and storage capacity, actual balance and item ownership. Preserve a legal equipped weapon after changing its carriage mask.
+Authorize the character's living lease within reach of an available bank counter and apply the existing rules for each reputation. Verify carriage and storage capacity, actual balance and item ownership. Preserve a legal equipped weapon after changing its carriage mask. See the [personal vault contract](../../contracts/C016-outpost-vault.md).
 
 ## Persistence and acceptance
 

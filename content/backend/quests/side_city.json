@@ -1143,24 +1143,24 @@
             {
               "id": "o_sand",
               "kind": "reach_location",
-              "target": "sand-desert-gate",
+              "target": "arena-portal",
               "count": 1,
               "text": {
-                "pt_br": "Chegue ao Portal do Deserto de Areia",
-                "en_us": "Reach the Sunscorch Dunes portal"
+                "pt_br": "Chegue ao Portal do Coliseu de Duelos",
+                "en_us": "Reach the Duel Coliseum Portal"
               },
               "region": "capital",
               "waypoint": {
                 "region": "capital",
                 "at": {
-                  "place": "sand-desert-gate"
+                  "place": "arena-portal"
                 }
               }
             },
             {
               "id": "o_frozen",
               "kind": "reach_location",
-              "target": "frozen-desert-gate",
+              "target": "frozen-portal",
               "count": 1,
               "text": {
                 "pt_br": "Chegue ao Portal do Deserto Congelado",
@@ -1170,7 +1170,7 @@
               "waypoint": {
                 "region": "capital",
                 "at": {
-                  "place": "frozen-desert-gate"
+                  "place": "frozen-portal"
                 }
               }
             }
@@ -1179,20 +1179,20 @@
       ],
       "dialogue": {
         "offer": {
-          "pt_br": "Quatro saídas, quatro mundos. Conheça todas antes de escolher uma.",
-          "en_us": "Four exits, four worlds. Know them all before you choose one."
+          "pt_br": "Conheça as duas estradas e os dois portais da cidade.",
+          "en_us": "Learn the city’s two roads and two portals."
         },
         "active": {
-          "pt_br": "A estrada fica a oeste; os três portais, a leste.",
-          "en_us": "The road is to the west; the three portals are to the east."
+          "pt_br": "O Coliseu fica a oeste. O portal para o gelo fica a leste.",
+          "en_us": "The Coliseum portal is on the west side. The frozen portal is on the east."
         },
         "ready": {
           "pt_br": "Agora você não se perde nem de olhos fechados.",
           "en_us": "Now you could not get lost even with your eyes shut."
         },
         "done": {
-          "pt_br": "Os portais dos desertos levam a lugares perigosos. Vá preparado.",
-          "en_us": "The desert portals lead to dangerous places. Go prepared."
+          "pt_br": "As estradas da ilha estão abertas. Prepare-se antes de seguir rumo às regiões mais distantes.",
+          "en_us": "The island roads are open. Prepare before travelling farther into the frontier."
         }
       },
       "rewards": {

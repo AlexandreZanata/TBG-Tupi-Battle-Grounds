@@ -8,7 +8,6 @@ use bevy::{
     prelude::*,
     render::view::screenshot::{Screenshot, save_to_disk},
 };
-use tbg_world_core::RegionId;
 use tbg_world_protocol::{
     CaravanAction, ChatAction, ChatChannel, ClanAction, PartyAction, WorldEventAction,
 };
@@ -79,7 +78,6 @@ pub(super) fn run(
     frame: Res<GameFrame>,
     assets: Res<AssetCatalog>,
     catalog: Res<GameCatalog>,
-    mut images: ResMut<Assets<Image>>,
     mut map: ResMut<TacticalMap>,
     mut ui: ResMut<LawlessUiState>,
     mut session: ResMut<Session>,
@@ -146,10 +144,8 @@ pub(super) fn run(
             }
         }
         Stage::ShowMapRed => {
-            if let Some(local) = frame.region_id
-                && let Some(highlands) = RegionId::new(4)
-            {
-                map.show(highlands, local, &catalog.0, &mut images);
+            if let Some(highlands) = catalog.0.region("ancient-highlands") {
+                map.focus_region(highlands);
             }
             cap.enter(Stage::CaptureMapRed, now);
         }

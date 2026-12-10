@@ -1,0 +1,25 @@
+{
+  "shops": [
+    {
+      "id": "cipo_provisions",
+      "name": "Luzia, Cipó Field Post",
+      "region_id": "trail-forest-3",
+      "price_revision": 1,
+      "merchant": {
+        "service_id": "cipo_field_post",
+        "owner_type": "system",
+        "owner_id": null,
+        "currency_key": "reward_token",
+        "pricing_mode": "catalog",
+        "stock_mode": "shared",
+        "initial_treasury": 0,
+        "trades": [
+          { "id": "trade_healing_herb", "item_id": "healing_herb", "merchant_sell_price": 15, "initial_stock": 12, "maximum_stock": 12, "production": { "per_hour": 6, "capacity": 12 } },
+          { "id": "trade_stamina_tonic", "item_id": "stamina_tonic", "merchant_sell_price": 32, "initial_stock": 6, "maximum_stock": 6, "production": { "per_hour": 3, "capacity": 6 } },
+          { "id": "trade_mount_healing_balm", "item_id": "mount_healing_balm", "merchant_sell_price": 40, "initial_stock": 6, "maximum_stock": 6, "production": { "per_hour": 3, "capacity": 6 } }
+        ],
+        "barters": []
+      }
+    }
+  ]
+}

@@ -15,6 +15,7 @@ mod places;
 mod presentation;
 mod radar;
 mod route;
+mod viewport;
 mod zones;
 
 use crate::game::{GameFrame, world_layout::Layout};
@@ -102,8 +103,8 @@ pub(in crate::game) struct GameplayHud;
 pub(in crate::game) struct TacticalMap {
     pub open: bool,
     consumed: bool,
-    preview: Option<usize>,
-    charts: Vec<MapSketch>,
+    viewport: viewport::AtlasViewport,
+    charts: std::collections::BTreeMap<RegionId, MapSketch>,
 }
 
 #[derive(Resource)]
@@ -164,13 +165,18 @@ impl MapSketch {
 }
 
 fn window_bounds(
+    state: &TacticalMap,
     scale: MapScale,
     frame: &GameFrame,
     sketch: &MapSketch,
     catalog: &Catalog,
 ) -> Option<Rect> {
     if scale == MapScale::Full {
-        return Some(sketch.bounds);
+        let region = catalog.region(&sketch.region)?;
+        let bounds = state
+            .viewport
+            .retained_bounds(atlas_focus(frame, catalog))?;
+        return Some(viewport::translate(bounds, -viewport::world_offset(region)));
     }
     if frame
         .region_id
@@ -187,48 +193,17 @@ fn window_bounds(
     Some(Rect::from_corners(low, low + span))
 }
 
+fn atlas_focus(frame: &GameFrame, catalog: &Catalog) -> Option<Vec2> {
+    let region = catalog.region_by_id(frame.region_id?)?;
+    let local = frame.entities.iter().find(|actor| actor.local)?;
+    Some(viewport::world_offset(region) + Vec2::new(local.draw_x_cm, local.draw_z_cm) * 0.01)
+}
+
 impl TacticalMap {
-    fn chart<'a>(&'a self, local: &'a MapSketch) -> &'a MapSketch {
-        if self.open {
-            self.preview
-                .and_then(|index| self.charts.get(index))
-                .unwrap_or(local)
-        } else {
-            local
-        }
-    }
-
-    fn chart_mut<'a>(&'a mut self, local: &'a mut MapSketch) -> &'a mut MapSketch {
-        if self.open
-            && let Some(index) = self.preview
-            && index < self.charts.len()
-        {
-            return &mut self.charts[index];
-        }
-        local
-    }
-
-    pub(in crate::game) fn show(
-        &mut self,
-        id: RegionId,
-        local: RegionId,
-        catalog: &Catalog,
-        images: &mut Assets<Image>,
-    ) {
-        self.preview = if id == local {
-            None
-        } else {
-            catalog.region_by_id(id).map(|region| {
-                if let Some(index) = self.charts.iter().position(|s| s.region == region.key()) {
-                    return index;
-                }
-                let layout = crate::game::world_layout::build(region, catalog);
-                let mut sketch = MapSketch::new(&layout, region);
-                sketch.upload(images);
-                self.charts.push(sketch);
-                self.charts.len() - 1
-            })
-        };
+    #[cfg(not(target_arch = "wasm32"))]
+    pub(in crate::game) fn focus_region(&mut self, region: &RegionDefinition) {
+        self.viewport
+            .recenter(viewport::world_bounds(region).center());
     }
 
     pub(in crate::game) fn captures_input(&self) -> bool {

@@ -1,12 +1,16 @@
-//! Project the movement pilot onto either chart and preview arrival-to-exit legs in future sectors.
+//! Project the movement pilot onto the minimap and atlas, including future legs in world coordinates.
 
-use super::{MapScale, MapSketch, TacticalMap, layout::Sheet, window_bounds};
+use super::{
+    MapScale, MapSketch, TacticalMap,
+    layout::Sheet,
+    viewport::{meters, world_offset},
+    window_bounds,
+};
 use crate::game::{
     GameCatalog, GameFrame,
     orders::{Order, Orders},
 };
 use bevy::prelude::*;
-use tbg_world_core::Position;
 
 #[derive(Component)]
 pub(in crate::game) struct RouteLeg;
@@ -14,10 +18,6 @@ pub(in crate::game) struct RouteLeg;
 pub(in crate::game) struct RoutePool([Vec<Entity>; 2]);
 
 const BASE_WIDTH: f32 = 32.;
-
-fn meters(p: Position) -> Vec2 {
-    Vec2::new(p.x_cm as f32, p.z_cm as f32) * 0.01
-}
 
 #[allow(clippy::too_many_arguments)]
 pub(in crate::game) fn draw(
@@ -49,9 +49,8 @@ pub(in crate::game) fn draw(
     {
         let start = Vec2::new(local.draw_x_cm, local.draw_z_cm) * 0.01;
         let pilot = orders.pilot_route();
-        let shown = state.chart(&sketch);
-        if let Some(id) = catalog.0.region_id(&shown.region)
-            && let Some(bounds) = window_bounds(scale, &frame, shown, &catalog.0)
+        if let Some(here) = frame.region_id.and_then(|id| catalog.0.region_by_id(id))
+            && let Some(bounds) = window_bounds(&state, scale, &frame, &sketch, &catalog.0)
             && let Some((parent, _)) = sheets.iter().find(|(_, s)| s.0 == scale)
         {
             let mut put = |from: Vec2, to: Vec2| {
@@ -95,27 +94,44 @@ pub(in crate::game) fn draw(
                 }
                 used += 1;
             };
-            if Some(id) == frame.region_id {
-                let mut at = start;
-                for p in pilot {
-                    let end = meters(*p);
-                    put(at, end);
-                    at = end;
-                }
-                if pilot.is_empty() {
-                    put(at, meters(goal));
-                }
-            } else if let Some((Some(entry), target, _)) = orders.travel_preview(id) {
-                // Remote wildlife and obstruction detours are planned only after the destination snapshot.
-                // A dashed guide distinguishes the intended corridor from the current pilot path.
-                let from = meters(entry);
-                let to = meters(target);
-                let length_px = from.distance(to) * scale.extent() / bounds.size().max_element();
-                let count = (length_px / 12.).ceil() as usize;
-                for dash in 0..count {
-                    let t = dash as f32 / count as f32;
-                    let end = (dash as f32 + 0.58) / count as f32;
-                    put(from.lerp(to, t), from.lerp(to, end));
+            let mut at = start;
+            for point in pilot {
+                let end = meters(*point);
+                put(at, end);
+                at = end;
+            }
+            if pilot.is_empty() {
+                put(at, meters(goal));
+            }
+            if scale == MapScale::Full {
+                for region in catalog
+                    .0
+                    .regions()
+                    .iter()
+                    .filter(|region| region.key() != here.key())
+                {
+                    let Some((Some(entry), target, _)) = catalog
+                        .0
+                        .region_id(region.key())
+                        .and_then(|id| orders.travel_preview(id))
+                    else {
+                        continue;
+                    };
+                    let offset = world_offset(region) - world_offset(here);
+                    let Some((from, to)) =
+                        clip(bounds, meters(entry) + offset, meters(target) + offset)
+                    else {
+                        continue;
+                    };
+                    // Future obstructions are resolved once the server admits the next view.
+                    let length_px =
+                        from.distance(to) * scale.extent() / bounds.size().max_element();
+                    let count = (length_px / 12.).ceil() as usize;
+                    for dash in 0..count {
+                        let t = dash as f32 / count as f32;
+                        let end = (dash as f32 + 0.58) / count as f32;
+                        put(from.lerp(to, t), from.lerp(to, end));
+                    }
                 }
             }
         }
