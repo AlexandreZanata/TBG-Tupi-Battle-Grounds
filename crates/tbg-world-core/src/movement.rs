@@ -178,7 +178,9 @@ pub fn step_movement(
     profile: MoveProfile,
     direction: Direction,
 ) -> MovePose {
-    step_movement_with(pose, profile, direction, |from, to, half_extent| {
+    let (x_step, z_step) = movement_offsets(profile, direction);
+    let x_step = region.clamp_road_step(pose.position, x_step, profile.half_extent_cm());
+    integrate_offsets(pose, profile, x_step, z_step, |from, to, half_extent| {
         region.sweep_axis(from, to, half_extent)
     })
 }

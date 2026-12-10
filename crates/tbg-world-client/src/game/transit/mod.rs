@@ -32,6 +32,17 @@ pub(in crate::game) use observers::{Crossings, arrive, depart};
 pub(in crate::game) use sounds::Sounds;
 #[cfg(all(test, not(target_arch = "wasm32")))]
 pub(in crate::game) use sounds::Stage;
+use tbg_world_core::{RegionId, content::Catalog};
+
+pub(super) fn is_portal(catalog: &Catalog, from: Option<RegionId>, to: RegionId) -> bool {
+    from.and_then(|id| catalog.region_by_id(id))
+        .zip(catalog.region_by_id(to))
+        .is_some_and(|(source, destination)| {
+            source.passages().iter().any(|passage| {
+                passage.is_portal() && passage.destination_region() == destination.key()
+            })
+        })
+}
 
 pub(super) struct TransitPlugin;
 
@@ -91,6 +102,8 @@ pub(in crate::game) struct Tracker {
     palette: u8,
     /// The session has no baseline of a region yet: the world behind is not worth showing.
     cover: bool,
+    /// An uncovered road handoff keeps the camera and pointer in play while the old scene holds.
+    road_wait: bool,
     /// Seconds left of the guard that keeps a click held through the crossing from firing the
     /// weapon the moment the traveller is whole again.
     pub(super) post_grace_s: f32,
@@ -99,7 +112,7 @@ pub(in crate::game) struct Tracker {
 impl Tracker {
     /// True while a portal crossing or login admission is actively running or awaiting baseline.
     pub(in crate::game) fn in_flight(&self) -> bool {
-        self.cover || self.machine.active()
+        self.cover || self.road_wait || self.machine.active()
     }
 
     /// True while active transit or the brief post-materialization guard must block weapon fire.

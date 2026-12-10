@@ -15105,6 +15105,210 @@
    }
   ]
  },
+ "environment/explorer_road_gate_east/lod0.glb": {
+  "file": "b8e8acaccdce78929065d444.png",
+  "recipe": "743e5452d1f5fb90b808b344ac2d84c4c22f80d961c9fe7bd02e59f3762a7e93",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "emissive",
+    "stamp": 1837432150,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "normal",
+    "stamp": 1362384827,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "orm",
+    "stamp": 4148411145,
+    "width": 512
+   },
+   {
+    "height": 1024,
+    "index": 3,
+    "role": "albedo",
+    "stamp": 476442093,
+    "width": 1024
+   }
+  ]
+ },
+ "environment/explorer_road_gate_east/lod1.glb": {
+  "file": "6ca912e30530a14d57722b85.png",
+  "recipe": "aacde68b69c8f6e3aebc29949f5ec0f1cbb1053d5716001ed3d06e2e59656d91",
+  "textures": [
+   {
+    "height": 256,
+    "index": 0,
+    "role": "emissive",
+    "stamp": 783324747,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "normal",
+    "stamp": 4240018941,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 2,
+    "role": "orm",
+    "stamp": 3833822765,
+    "width": 256
+   },
+   {
+    "height": 512,
+    "index": 3,
+    "role": "albedo",
+    "stamp": 2220672466,
+    "width": 512
+   }
+  ]
+ },
+ "environment/explorer_road_gate_east/lod2.glb": {
+  "file": "c42b234caa3ccdf6a22170eb.png",
+  "recipe": "e626d985b427aed088e0efe26b69c583fcceff6acaa86e8c3c4e0a3966154c88",
+  "textures": [
+   {
+    "height": 128,
+    "index": 0,
+    "role": "emissive",
+    "stamp": 643804408,
+    "width": 128
+   },
+   {
+    "height": 128,
+    "index": 1,
+    "role": "normal",
+    "stamp": 3488907264,
+    "width": 128
+   },
+   {
+    "height": 128,
+    "index": 2,
+    "role": "orm",
+    "stamp": 867104056,
+    "width": 128
+   },
+   {
+    "height": 256,
+    "index": 3,
+    "role": "albedo",
+    "stamp": 4138635284,
+    "width": 256
+   }
+  ]
+ },
+ "environment/explorer_road_gate_west/lod0.glb": {
+  "file": "b8e8acaccdce78929065d444.png",
+  "recipe": "743e5452d1f5fb90b808b344ac2d84c4c22f80d961c9fe7bd02e59f3762a7e93",
+  "textures": [
+   {
+    "height": 512,
+    "index": 0,
+    "role": "emissive",
+    "stamp": 1837432150,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 1,
+    "role": "normal",
+    "stamp": 1362384827,
+    "width": 512
+   },
+   {
+    "height": 512,
+    "index": 2,
+    "role": "orm",
+    "stamp": 4148411145,
+    "width": 512
+   },
+   {
+    "height": 1024,
+    "index": 3,
+    "role": "albedo",
+    "stamp": 476442093,
+    "width": 1024
+   }
+  ]
+ },
+ "environment/explorer_road_gate_west/lod1.glb": {
+  "file": "6ca912e30530a14d57722b85.png",
+  "recipe": "aacde68b69c8f6e3aebc29949f5ec0f1cbb1053d5716001ed3d06e2e59656d91",
+  "textures": [
+   {
+    "height": 256,
+    "index": 0,
+    "role": "emissive",
+    "stamp": 783324747,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 1,
+    "role": "normal",
+    "stamp": 4240018941,
+    "width": 256
+   },
+   {
+    "height": 256,
+    "index": 2,
+    "role": "orm",
+    "stamp": 3833822765,
+    "width": 256
+   },
+   {
+    "height": 512,
+    "index": 3,
+    "role": "albedo",
+    "stamp": 2220672466,
+    "width": 512
+   }
+  ]
+ },
+ "environment/explorer_road_gate_west/lod2.glb": {
+  "file": "c42b234caa3ccdf6a22170eb.png",
+  "recipe": "e626d985b427aed088e0efe26b69c583fcceff6acaa86e8c3c4e0a3966154c88",
+  "textures": [
+   {
+    "height": 128,
+    "index": 0,
+    "role": "emissive",
+    "stamp": 643804408,
+    "width": 128
+   },
+   {
+    "height": 128,
+    "index": 1,
+    "role": "normal",
+    "stamp": 3488907264,
+    "width": 128
+   },
+   {
+    "height": 128,
+    "index": 2,
+    "role": "orm",
+    "stamp": 867104056,
+    "width": 128
+   },
+   {
+    "height": 256,
+    "index": 3,
+    "role": "albedo",
+    "stamp": 4138635284,
+    "width": 256
+   }
+  ]
+ },
  "environment/flora_archaefructus_a/lod0.glb": {
   "file": "2a9b586d281061fbd9f5119a.png",
   "recipe": "c1b1572b9374408b4345286a6ea546fc374f0ef1992ec29995bf92018f6f9de0",

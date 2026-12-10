@@ -247,20 +247,9 @@ impl Owner {
             let Ok(destination) = self.world.passage_destination(entry) else {
                 continue;
             };
-            // ADR-0067: the passage whose trigger holds the explorer feeds `use_passage`
-            // once the destination region is observed.
-            let crossing = self
-                .world
-                .region(resident.handle.region)
-                .and_then(|region| {
-                    let at = region.entity_view(resident.handle).ok()?.pose.position;
-                    region
-                        .definition()
-                        .passages()
-                        .iter()
-                        .find(|p| p.trigger().contains(at))
-                        .map(|p| p.key().to_string())
-                });
+            // ADR-0067: the path that produced the candidate feeds `use_passage` once the
+            // destination region is observed.
+            let crossing = self.world.passage_key(entry).map(str::to_owned);
             if ready {
                 resident.transfer =
                     Handoff::start(&mut self.world, &self.db, resident, entry, destination, now);

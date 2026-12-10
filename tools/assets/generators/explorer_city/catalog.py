@@ -43,5 +43,6 @@ TITAN_PENS = (
     "ranch_pen_tyrannosaurus",
     "ranch_pen_brontosaurus",
 )
-DESIGNS = BUILDINGS + EXTRAS + COUNTERS + SIGNS + BIOME_GATEWAYS + TITAN_PENS
+ROAD_GATES = ("explorer_road_gate_east", "explorer_road_gate_west")
+DESIGNS = BUILDINGS + EXTRAS + COUNTERS + SIGNS + BIOME_GATEWAYS + TITAN_PENS + ROAD_GATES
 TEMPLATE = "env_explorer_city_v1"

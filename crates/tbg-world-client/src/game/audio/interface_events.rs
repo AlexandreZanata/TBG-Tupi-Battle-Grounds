@@ -30,6 +30,7 @@ pub(super) struct Gains {
 /// Play the interface cues of this frame and report what was gained.
 pub(super) fn scan(
     frame: &GameFrame,
+    catalog: &crate::game::GameCatalog,
     bag: Option<&HunterBagState>,
     memory: &mut InterfaceMemory,
     emitter: &mut Emitter<'_, '_>,
@@ -58,9 +59,12 @@ pub(super) fn scan(
     let gained_xp = frame.experience > memory.experience;
     let gained_loot = matches!((memory.carried, carried), (Some(a), Some(b)) if b > a);
     let passage = frame.passage_notice_seq != memory.passage_seq
-        && frame
-            .passage
-            .is_some_and(|notice| notice.phase == TransferPhase::Pending);
+        && frame.passage.is_some_and(|notice| {
+            notice.phase == TransferPhase::Pending
+                && tbg_world_core::RegionId::new(notice.destination_region_id).is_some_and(|to| {
+                    crate::game::transit::is_portal(&catalog.0, frame.region_id, to)
+                })
+        });
     memory.wallet = frame.wallet_balance.or(memory.wallet);
     memory.experience = frame.experience;
     memory.carried = carried.or(memory.carried);

@@ -10,10 +10,25 @@ use crate::{
 use super::{CharacterReservation, PassageEntry, RegionState};
 
 impl RegionState {
+    pub(super) fn resolve_passage_entries(&mut self, entries: &mut Vec<PassageEntry>) {
+        entries.retain(|entry| {
+            let Ok((passage, _)) = self.passage_for(*entry) else {
+                return false;
+            };
+            if self.definition.road_seam_goal(passage).is_some()
+                && let Ok(actor) = self.current_actor(entry.lease)
+            {
+                // A refused crossing leaves the explorer on the seam. Wait for fresh
+                // steering before requesting another transfer.
+                actor.held_direction = Direction::NEUTRAL;
+            }
+            true
+        });
+    }
     pub(crate) fn passage_for(
         &self,
         entry: PassageEntry,
-    ) -> Result<&PassageDefinition, WorldError> {
+    ) -> Result<(&PassageDefinition, &Entity), WorldError> {
         let entity = self.entity(entry.lease.entity())?;
         let actor = entity.character()?;
         actor.verify(entry.lease)?;
@@ -26,8 +41,13 @@ impl RegionState {
             .filter(|passage| {
                 actor.riding.moving()
                     && (!passage.is_portal() || !matches!(actor.riding, Riding::OnFoot { .. }))
-                    && passage.trigger().contains(entity.pose.position)
+                    && self.definition.at_passage(
+                        passage,
+                        entity.pose.position,
+                        entity.profile.half_extent_cm(),
+                    )
             })
+            .map(|passage| (passage, entity))
             .ok_or(WorldError::InvalidPassage)
     }
 
@@ -66,7 +86,11 @@ impl RegionState {
         let walking = self.definition.passages().iter().any(|passage| {
             !passage.is_portal()
                 && passage.destination_region() == destination.definition.key()
-                && passage.trigger().contains(entity.pose.position)
+                && self.definition.at_passage(
+                    passage,
+                    entity.pose.position,
+                    entity.profile.half_extent_cm(),
+                )
         });
         let companion = match actor.riding {
             Riding::OnFoot { mount } if walking => self.entity(mount).ok().cloned(),

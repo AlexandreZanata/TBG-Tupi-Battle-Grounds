@@ -2,9 +2,52 @@
 
 use std::collections::{BTreeMap, VecDeque};
 use tbg_world_core::{
-    Position, RegionId,
-    content::{Bounds, Catalog, PassageDefinition},
+    Direction, MoveProfile, Position, RegionId,
+    content::{Bounds, Catalog, PassageDefinition, RegionDefinition},
+    navigation::arrive_cm,
 };
+
+#[derive(Clone, Copy, Debug)]
+struct RoadSeam {
+    point: Position,
+    outward: (i32, i32),
+}
+
+impl RoadSeam {
+    fn new(region: &RegionDefinition, passage: &PassageDefinition) -> Option<Self> {
+        let point = region.road_seam_goal(passage)?;
+        let bounds = region.bounds();
+        let outward = (
+            i32::from(point.x_cm == bounds.max().x_cm) - i32::from(point.x_cm == bounds.min().x_cm),
+            i32::from(point.z_cm == bounds.max().z_cm) - i32::from(point.z_cm == bounds.min().z_cm),
+        );
+        Some(Self { point, outward })
+    }
+
+    fn approach(self, region: &RegionDefinition, from: Position, profile: MoveProfile) -> Approach {
+        let (x, z) = self.outward;
+        let inset = profile.half_extent_cm();
+        let dx = self.point.x_cm - from.x_cm;
+        let dz = self.point.z_cm - from.z_cm;
+        let forward = dx * x + dz * z;
+        let edge = Position::new(from.x_cm + forward * x, from.z_cm + forward * z);
+        if forward <= inset + arrive_cm(profile) && region.sweep_axis(from, edge, inset) {
+            // The pilot stops at the last interior point. Keep walking through the real seam.
+            return Approach::Steer(Direction::toward(Position::new(0, 0), Position::new(x, z)));
+        }
+        if forward < inset {
+            // A manual approach may already be in the opening but off the route's center.
+            return Approach::Steer(Direction::toward(
+                Position::new(0, 0),
+                Position::new(-x, -z),
+            ));
+        }
+        Approach::MoveTo(Position::new(
+            self.point.x_cm - x * inset,
+            self.point.z_cm - z * inset,
+        ))
+    }
+}
 
 #[derive(Clone, Copy, Debug)]
 struct Crossing {
@@ -12,23 +55,61 @@ struct Crossing {
     next: RegionId,
     trigger: Bounds,
     arrival: Position,
+    road: bool,
+    seam: Option<RoadSeam>,
 }
 
 impl Crossing {
     fn new(catalog: &Catalog, source: RegionId, gate: &PassageDefinition) -> Option<Self> {
+        let from = catalog.region_by_id(source)?;
         let region = catalog.region(gate.destination_region())?;
         Some(Self {
             source,
             next: catalog.region_id(region.key())?,
             trigger: gate.trigger(),
             arrival: region.spawn_pad_position(gate.destination_pad())?,
+            road: !gate.is_portal(),
+            seam: RoadSeam::new(from, gate),
         })
     }
 
-    fn center(self) -> Position {
+    fn goal(self) -> Position {
+        self.seam
+            .map_or_else(|| self.trigger_center(), |seam| seam.point)
+    }
+
+    fn trigger_center(self) -> Position {
         let low = self.trigger.min();
         let high = self.trigger.max();
         Position::new(low.x_cm.midpoint(high.x_cm), low.z_cm.midpoint(high.z_cm))
+    }
+
+    fn exit_point(
+        self,
+        region: &RegionDefinition,
+        from: Position,
+        profile: MoveProfile,
+    ) -> Option<Position> {
+        let low = self.trigger.min();
+        let high = self.trigger.max();
+        // Leave enough space for the pilot's arrival tolerance to stay outside the trigger.
+        let margin = profile.step_cm() + 1;
+        [
+            Position::new(low.x_cm.saturating_sub(margin), from.z_cm),
+            Position::new(high.x_cm.saturating_add(margin), from.z_cm),
+            Position::new(from.x_cm, low.z_cm.saturating_sub(margin)),
+            Position::new(from.x_cm, high.z_cm.saturating_add(margin)),
+        ]
+        .into_iter()
+        .filter(|&at| {
+            !self.trigger.contains(at)
+                && region.sweep_axis(from, at, profile.half_extent_cm())
+                && !region
+                    .passages()
+                    .iter()
+                    .any(|passage| passage.trigger().contains(at))
+        })
+        .min_by_key(|at| from.x_cm.abs_diff(at.x_cm) + from.z_cm.abs_diff(at.z_cm))
     }
 }
 
@@ -58,10 +139,24 @@ pub(super) fn connected_sectors(catalog: &Catalog, start: RegionId) -> Vec<Regio
     connections(catalog, start).into_keys().collect()
 }
 
+enum RoadEntry {
+    New,
+    Leaving(Position),
+    Entering,
+}
+
+pub(super) enum Approach {
+    MoveTo(Position),
+    Steer(Direction),
+    Wait,
+    NoExit,
+}
+
 pub(super) struct Itinerary {
     crossings: VecDeque<Crossing>,
     destination: RegionId,
     point: Position,
+    road_entry: RoadEntry,
 }
 
 impl Itinerary {
@@ -92,6 +187,7 @@ impl Itinerary {
             crossings,
             destination,
             point,
+            road_entry: RoadEntry::New,
         })
     }
 
@@ -105,19 +201,54 @@ impl Itinerary {
         self.crossings
             .front()
             .copied()
-            .map_or(self.point, Crossing::center)
+            .map_or(self.point, Crossing::goal)
     }
 
-    pub(super) fn waiting_inside(&self, at: Position) -> bool {
-        self.crossings
-            .front()
-            .is_some_and(|c| c.trigger.contains(at))
+    pub(super) fn approach(
+        &mut self,
+        region: &RegionDefinition,
+        profile: MoveProfile,
+        from: Position,
+        baseline: Position,
+    ) -> Approach {
+        let Some(crossing) = self.crossings.front().copied() else {
+            return Approach::MoveTo(self.point);
+        };
+        if let Some(seam) = crossing.seam {
+            return seam.approach(region, from, profile);
+        }
+        if crossing.road && matches!(self.road_entry, RoadEntry::New) {
+            self.road_entry = if crossing.trigger.contains(baseline) {
+                let Some(exit) = crossing.exit_point(region, baseline, profile) else {
+                    return Approach::NoExit;
+                };
+                RoadEntry::Leaving(exit)
+            } else {
+                RoadEntry::Entering
+            };
+        }
+        if let RoadEntry::Leaving(exit) = self.road_entry {
+            if crossing.trigger.contains(from) {
+                return Approach::MoveTo(exit);
+            }
+            // The server must observe an exit before it can recognize a new entry.
+            if crossing.trigger.contains(baseline) {
+                return Approach::Wait;
+            }
+            self.road_entry = RoadEntry::Entering;
+        }
+        if crossing.trigger.contains(from) {
+            Approach::Wait
+        } else {
+            Approach::MoveTo(crossing.trigger_center())
+        }
     }
 
     /// A confirmed jump into an unrelated region invalidates the old itinerary.
     pub(super) fn enter(&mut self, actual: RegionId) -> bool {
         if self.crossings.front().is_some_and(|c| c.next == actual) {
             self.crossings.pop_front();
+            self.road_entry = RoadEntry::New;
         }
         self.current() == actual
     }
@@ -127,7 +258,7 @@ impl Itinerary {
         let mut entry = None;
         for crossing in &self.crossings {
             if crossing.source == region {
-                return Some((entry, crossing.center(), true));
+                return Some((entry, crossing.goal(), true));
             }
             entry = Some(crossing.arrival);
         }

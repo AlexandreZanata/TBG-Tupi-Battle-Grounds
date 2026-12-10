@@ -128,18 +128,6 @@
   },
   "obstacles": [
     {
-      "min_x_cm": 4300,
-      "min_z_cm": -580,
-      "max_x_cm": 4460,
-      "max_z_cm": -420
-    },
-    {
-      "min_x_cm": 4300,
-      "min_z_cm": 420,
-      "max_x_cm": 4460,
-      "max_z_cm": 580
-    },
-    {
       "min_x_cm": -1400,
       "min_z_cm": -2900,
       "max_x_cm": -600,
@@ -311,24 +299,6 @@
     }
   ],
   "structures": [
-    {
-      "id": "bc_gate_post_n",
-      "asset_id": "outpost_gate_post_a",
-      "kind": "gate",
-      "x_cm": 4380,
-      "z_cm": -500,
-      "yaw_deg": -90,
-      "scale_pct": 100
-    },
-    {
-      "id": "bc_gate_post_s",
-      "asset_id": "outpost_gate_post_a",
-      "kind": "gate",
-      "x_cm": 4380,
-      "z_cm": 500,
-      "yaw_deg": -90,
-      "scale_pct": 100
-    },
     {
       "id": "bc_lodge",
       "asset_id": "outpost_lodge_a",

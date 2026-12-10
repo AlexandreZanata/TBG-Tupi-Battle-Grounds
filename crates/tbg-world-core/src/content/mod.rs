@@ -129,6 +129,8 @@ pub const RANCH_TITAN_REVISION: u32 = 33;
 pub const NPC_VOICE_REVISION: u32 = 34;
 /// ADR-0076: two portal destinations and one connected island atlas.
 pub const CONTINUOUS_ISLAND_REVISION: u32 = 35;
+/// ADR-0076: the Explorer City gates leave the full road open on both sides.
+pub const CONTINUOUS_CITY_ROADS_REVISION: u32 = 36;
 
 const SCHEMA_VERSION: u16 = 1;
 pub const MAX_MANIFEST_ENTRIES: usize = 64;

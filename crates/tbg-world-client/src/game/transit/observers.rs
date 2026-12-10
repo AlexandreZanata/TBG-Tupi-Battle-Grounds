@@ -292,7 +292,7 @@ mod tests {
     }
 
     #[test]
-    fn every_passage_sets_travellers_down_on_a_pad_of_its_destination() {
+    fn only_portals_produce_materialization_pads() {
         let catalog = GameCatalog(std::sync::Arc::new(crate::game::catalog::load().unwrap()));
         let mut pads = 0;
         for region in catalog.0.regions() {
@@ -303,7 +303,9 @@ mod tests {
                 .regions()
                 .iter()
                 .flat_map(|other| other.passages())
-                .filter(|passage| passage.destination_region() == region.key())
+                .filter(|passage| {
+                    passage.is_portal() && passage.destination_region() == region.key()
+                })
                 .count();
             assert_eq!(found.len(), entering, "{}", region.key());
             pads += found.len();

@@ -287,8 +287,8 @@ fn adr0062_c011_i09_running_against_a_wall_still_spends_stamina() {
     let catalog = Catalog::shipped().unwrap();
     let forest = catalog.region("outer-forest").unwrap();
     let extent = catalog.mount().footprint_half_extent_cm();
-    // Stand right against the west boundary of Outer Forest.
-    let west_edge = Position::new(forest.bounds().min().x_cm + extent, 0);
+    // Stand right against the west boundary of Outer Forest, away from the road.
+    let west_edge = Position::new(forest.bounds().min().x_cm + extent, 1000);
     assert!(forest.is_walkable(west_edge, extent));
     let mut rig = Rig::in_region(FOREST, west_edge);
     let rules = *rig.catalog.mount().running().unwrap();

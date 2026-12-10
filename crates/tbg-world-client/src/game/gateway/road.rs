@@ -37,7 +37,7 @@ pub(in crate::game) fn dress_road(
     passage: &PassageDefinition,
     catalog: &Catalog,
 ) {
-    let Some(look) = catalog::road_look(theme(region)) else {
+    let Some(look) = catalog::road_look(theme(region, passage)) else {
         return;
     };
     let Some(destination) = catalog.region_id(passage.destination_region()) else {
@@ -85,12 +85,15 @@ fn pose(layout: &Layout, passage: &PassageDefinition) -> Transform {
         .with_rotation(Quat::from_rotation_y(inward.x.atan2(inward.y)))
 }
 
-fn theme(region: &RegionDefinition) -> &'static str {
-    match region.key() {
-        "capital" | "beginners-city" => "city",
-        "river-basin" => "basin",
-        "ancient-highlands" => "highlands",
-        "bandit-city" => "outlaw",
+fn theme(region: &RegionDefinition, passage: &PassageDefinition) -> &'static str {
+    match (region.key(), passage.destination_region()) {
+        ("capital", "outer-forest") => "explorer-east",
+        ("capital", "beginners-city") => "explorer-west",
+        ("beginners-city" | "outer-forest", "capital") => "explorer-return",
+        ("capital" | "beginners-city", _) => "city",
+        ("river-basin", _) => "basin",
+        ("ancient-highlands", _) => "highlands",
+        ("bandit-city", _) => "outlaw",
         _ => match region.biome() {
             RegionBiome::Frontier => "forest",
             RegionBiome::Scorched => "scorched",
@@ -118,7 +121,8 @@ mod tests {
                 .filter(|p| p.kind() == PassageKind::Road);
             for road in roads {
                 let tag = format!("{}/{}", region.key(), road.key());
-                let look = catalog::road_look(theme(region)).unwrap_or_else(|| panic!("{tag}"));
+                let look =
+                    catalog::road_look(theme(region, road)).unwrap_or_else(|| panic!("{tag}"));
                 assert_eq!(
                     look.pieces
                         .iter()
@@ -141,6 +145,35 @@ mod tests {
                 assert!(facade.dot(into_region) > 1.4, "{tag}");
                 assert!(layout.bounds.contains(tf.translation.xz()), "{tag}");
             }
+        }
+    }
+
+    /// C022-I03: the two roads have unique capital landmarks and an open return approach.
+    #[test]
+    fn capital_routes_use_dedicated_gate_meshes_and_open_return_signs() {
+        let catalog = crate::game::catalog::load().unwrap();
+        let capital = catalog.region("capital").unwrap();
+        for (destination, asset) in [
+            ("outer-forest", "explorer_road_gate_east"),
+            ("beginners-city", "explorer_road_gate_west"),
+        ] {
+            let outgoing = capital
+                .passages()
+                .iter()
+                .find(|road| road.destination_region() == destination)
+                .unwrap();
+            let outbound = catalog::road_look(theme(capital, outgoing)).unwrap();
+            assert_eq!(outbound.pieces[0].asset, asset);
+            assert_eq!(outbound.pieces[0].scale, [1.0; 3]);
+            let neighbor = catalog.region(destination).unwrap();
+            let incoming = neighbor
+                .passages()
+                .iter()
+                .find(|road| road.destination_region() == "capital")
+                .unwrap();
+            let inbound = catalog::road_look(theme(neighbor, incoming)).unwrap();
+            assert_eq!(inbound.pieces.len(), 1);
+            assert!(inbound.pieces[0].offset_m[0].abs() > 7.0);
         }
     }
 }

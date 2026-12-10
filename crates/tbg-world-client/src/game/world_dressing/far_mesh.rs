@@ -3,6 +3,7 @@
 
 use bevy::prelude::*;
 
+use super::seam::Cut;
 use crate::game::{landscape::far, world_layout::Layout};
 
 /// ADR-0068 MID layer: the far clusters as a few merged sector meshes with one material.
@@ -12,9 +13,11 @@ pub(super) fn spawn_far(
     materials: &mut Assets<StandardMaterial>,
     key: &str,
     layout: &Layout,
+    cut: Cut,
     root: Entity,
 ) {
-    let placed = far::place(key, &layout.relief, &layout.landscape.far.clusters);
+    let mut placed = far::place(key, &layout.relief, &layout.landscape.far.clusters);
+    placed.retain(|part| cut.contains(part.at.x));
     let material = materials.add(far::material());
     let sectors = far::meshes(&layout.relief, &placed);
     debug!(

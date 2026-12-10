@@ -9,7 +9,7 @@ use std::collections::BTreeSet;
 
 use super::definition::{
     AttackDefinition, CreatureDefinition, MountDefinition, RegionDefinition, RegionSource,
-    RewardDefinition,
+    RewardDefinition, bind_explorer_roads,
 };
 use super::validate_fauna::validate_fauna;
 use super::{CatalogError, CatalogErrorClass as Error};
@@ -74,6 +74,11 @@ pub(super) fn validate_definitions(
         }
         validate_passage_destinations(region, &regions)?;
     }
+    bind_explorer_roads(
+        &mut regions,
+        largest_extent,
+        mount.footprint_half_extent_cm(),
+    );
     validate_creature_habitat(creature, attack, &regions)?;
     let mut keys = BTreeSet::from([creature.key(), mount.key()]);
     for stage in &mount.evolution {

@@ -17,6 +17,7 @@ from . import (
     ranch_hall,
     ranch_pens,
     ranch_yards,
+    road_gates,
     signs,
     surfaces,
     tailoring,
@@ -72,6 +73,8 @@ MODELS = {
     "gateway_scorched_obsidian": gateways.gateway_scorched_obsidian,
     "gateway_sand_sandstone": gateways.gateway_sand_sandstone,
     "gateway_frozen_glacier": gateways.gateway_frozen_glacier,
+    "explorer_road_gate_east": road_gates.east,
+    "explorer_road_gate_west": road_gates.west,
 }
 
 

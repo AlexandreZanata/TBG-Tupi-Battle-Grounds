@@ -246,7 +246,13 @@ fn drive(world: &mut AudioWorld, sink: &mut PlaySink<'_>) {
     if let Some(stages) = world.stages.as_deref_mut() {
         Portal::stages(stages, &mut emitter);
     }
-    let gains = interface_events::scan(frame, world.bag.as_deref(), interface, &mut emitter);
+    let gains = interface_events::scan(
+        frame,
+        &world.catalog,
+        world.bag.as_deref(),
+        interface,
+        &mut emitter,
+    );
     if gains.experience {
         spoken.push("victory");
     }

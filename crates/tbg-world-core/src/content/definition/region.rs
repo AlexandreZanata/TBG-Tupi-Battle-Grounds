@@ -209,6 +209,7 @@ pub struct RegionDefinition {
     pub(in crate::content) source: RegionSource,
     pub(in crate::content) default_spawn_position: Position,
     pub(in crate::content) arrival_positions: Vec<Position>,
+    pub(in crate::content) road_seams: Vec<super::road::RoadSeam>,
 }
 
 impl RegionDefinition {
@@ -334,6 +335,7 @@ impl RegionDefinition {
         self.passages()
             .iter()
             .any(|passage| passage.trigger().contains(at))
+            || self.near_road_edge(at)
             || self.stable().is_some_and(|stable| stable.contains(at))
             || self.arrival_positions_slice().iter().any(near_pad)
     }
@@ -343,7 +345,9 @@ impl RegionDefinition {
             return false;
         }
         let swept = Area::swept(from, to, half_extent_cm);
-        self.source.bounds.wide().contains(swept) && self.source.clear_of_obstacles(swept)
+        (self.source.bounds.wide().contains(swept)
+            || self.overlaps_road_edge(from, to, half_extent_cm))
+            && self.source.clear_of_obstacles(swept)
     }
 }
 

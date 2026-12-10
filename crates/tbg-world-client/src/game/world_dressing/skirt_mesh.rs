@@ -8,6 +8,7 @@ use super::super::{
     landscape::skirt,
     world_layout::{Layout, rect_distance, smoothstep},
 };
+use super::seam::Cut;
 use crate::scenery::ground::fractal;
 
 /// The skirt pieces around the chunk-aligned fine ground `inner`. `painted` is the vertex
@@ -15,6 +16,7 @@ use crate::scenery::ground::fractal;
 pub(super) fn pieces(
     layout: &Layout,
     inner: Rect,
+    cut: Cut,
     layered: bool,
     rock: Vec3,
     biome: tbg_world_core::content::RegionBiome,
@@ -24,7 +26,8 @@ pub(super) fn pieces(
     skirt::meshes(
         inner,
         layout.landscape.skirt.reach_m,
-        |at| layout.height(at),
+        cut.range(),
+        |at| cut.height(layout, at),
         |at, _| skirt::Surface {
             color: if layered {
                 open_splat(at)

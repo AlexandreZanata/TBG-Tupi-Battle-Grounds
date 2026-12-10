@@ -158,6 +158,7 @@ pub fn sweep_and_slide(
     let origin = pose.position;
 
     let try_step = |step_x: i32, step_z: i32| -> Option<Position> {
+        let step_x = region.clamp_road_step(origin, step_x, extent);
         let mid_x = origin.x_cm.checked_add(step_x)?;
         let mid = Position::new(mid_x, origin.z_cm);
         if !region.sweep_axis(origin, mid, extent) {

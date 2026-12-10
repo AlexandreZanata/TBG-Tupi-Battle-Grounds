@@ -1,6 +1,7 @@
 //! Frontier look of the world camera: colour grade, sharpening and contact shade.
 
 use bevy::{
+    core_pipeline::prepass::NormalPrepass,
     ecs::system::EntityCommands,
     pbr::{ScreenSpaceAmbientOcclusion, ScreenSpaceAmbientOcclusionQualityLevel},
     prelude::*,
@@ -41,20 +42,19 @@ pub(super) fn configure(camera: &mut EntityCommands) {
     ));
 }
 
-/// `temporal` is the native path whose depth, normal and history buffers can carry occlusion.
-pub(super) fn contact_shade(camera: &mut EntityCommands, temporal: bool, shade: ContactShade) {
-    camera.remove::<ScreenSpaceAmbientOcclusion>();
+pub(super) fn contact_shade(camera: &mut EntityCommands, shade: ContactShade) {
     // Compute-based occlusion relies on the temporal history to hide its sampling noise,
     // which lets two slices of two samples stand in for the costlier default on High.
     let quality_level = match shade {
-        ContactShade::Off => return,
+        ContactShade::Off => {
+            camera.remove::<(ScreenSpaceAmbientOcclusion, NormalPrepass)>();
+            return;
+        }
         ContactShade::Medium => ScreenSpaceAmbientOcclusionQualityLevel::Medium,
         ContactShade::High => ScreenSpaceAmbientOcclusionQualityLevel::High,
     };
-    if temporal {
-        camera.insert(ScreenSpaceAmbientOcclusion {
-            quality_level,
-            ..default()
-        });
-    }
+    camera.insert(ScreenSpaceAmbientOcclusion {
+        quality_level,
+        ..default()
+    });
 }

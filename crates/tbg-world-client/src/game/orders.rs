@@ -147,13 +147,28 @@ impl Orders {
             if let Some(actual) = catalog.0.region_id(region.key()) {
                 self.enter_region(actual);
             }
-            if self
+            let baseline = sync.local_baseline_position().unwrap_or(from);
+            match self
                 .travel
-                .as_ref()
-                .is_some_and(|plan| plan.waiting_inside(from))
+                .as_mut()
+                .map(|plan| plan.approach(region, profile, from, baseline))
             {
-                self.pilot.idle();
-                return (0, 0);
+                Some(travel::Approach::MoveTo(point)) if self.order != Order::MoveTo(point) => {
+                    self.set_leg(Order::MoveTo(point));
+                }
+                Some(travel::Approach::Steer(direction)) => {
+                    self.pilot.idle();
+                    return direction.components();
+                }
+                Some(travel::Approach::Wait) => {
+                    self.pilot.idle();
+                    return (0, 0);
+                }
+                Some(travel::Approach::NoExit) => {
+                    self.cancel();
+                    return (0, 0);
+                }
+                _ => {}
             }
         }
         let Some(goal) = self.goal(sync, catalog, bodies, profile) else {
@@ -510,16 +525,35 @@ mod tests {
         let catalog = GameCatalog(Arc::new(fixture_catalog()));
         let home = catalog.0.region_id("capital").unwrap();
         let forest = catalog.0.region_id("outer-forest").unwrap();
-        let goal = catalog.0.region_by_id(forest).unwrap().map_places()[0].position();
+        let home_definition = catalog.0.region_by_id(home).unwrap();
+        let forest_definition = catalog.0.region_by_id(forest).unwrap();
+        let gate = home_definition
+            .passages()
+            .iter()
+            .find(|gate| !gate.is_portal() && gate.destination_region() == forest_definition.key())
+            .unwrap();
+        let goal = forest_definition.map_places()[0].position();
         let bodies = Bodies::default();
         let mut orders = Orders::default();
         assert!(orders.travel_to(&catalog.0, home, forest, goal, None));
-        let gate = orders.travel_preview(home).unwrap().1;
-        let mut player = row(1, 1, gate.x_cm);
-        player.z_cm = gate.z_cm;
+        let seam = home_definition.road_seam_goal(gate).unwrap();
+        assert_eq!(orders.travel_preview(home).unwrap().1, seam);
+        let mut player = row(1, 1, gate.trigger().min().x_cm - 100);
+        player.z_cm = seam.z_cm;
         let mut sync = start(&catalog.0, &[player]);
-        assert_eq!(orders.steering(&sync, &catalog, &bodies), (0, 0));
-        assert_eq!(orders.order, Order::MoveTo(gate));
+        assert_ne!(orders.steering(&sync, &catalog, &bodies), (0, 0));
+        let (_, profile) = sync.movement_context(&catalog.0).unwrap();
+        let near = seam.x_cm - profile.half_extent_cm() - arrive_cm(profile);
+        let approach = orders.order;
+        player.x_cm = near;
+        sync.receive(
+            &catalog.0,
+            ServerMsg::Snapshot(snapshot(1, 2, 1, &[player])),
+            ms(50),
+        )
+        .unwrap();
+        assert_eq!(orders.steering(&sync, &catalog, &bodies), (127, 0));
+        assert_eq!(orders.order, approach);
         sync.receive(
             &catalog.0,
             ServerMsg::RegionBegin(RegionBegin {
@@ -533,8 +567,10 @@ mod tests {
         )
         .unwrap();
         assert_eq!(orders.steering(&sync, &catalog, &bodies), (0, 0));
-        assert_eq!(orders.order, Order::MoveTo(gate));
-        let arrival = orders.travel_preview(forest).unwrap().0.unwrap();
+        assert_eq!(orders.order, approach);
+        let arrival = forest_definition
+            .spawn_pad_position(gate.destination_pad())
+            .unwrap();
         let mut entered = row(1, 2, arrival.x_cm);
         entered.z_cm = arrival.z_cm;
         sync.receive(
@@ -550,6 +586,51 @@ mod tests {
         assert_eq!(orders.order, Order::Idle);
         assert!(orders.pilot_route().is_empty());
         assert!(orders.travel_preview(forest).is_none());
+    }
+
+    #[test]
+    fn atlas_road_route_started_inside_the_old_trigger_keeps_walking_outward() {
+        // C017-I01: the region seam now governs crossing, including from inside the landmark.
+        let catalog = GameCatalog(Arc::new(fixture_catalog()));
+        let home = catalog.0.region("capital").unwrap();
+        let forest = catalog.0.region("outer-forest").unwrap();
+        let gate = home
+            .passages()
+            .iter()
+            .find(|p| p.destination_region() == forest.key())
+            .unwrap();
+        let home_id = catalog.0.region_id(home.key()).unwrap();
+        let forest_id = catalog.0.region_id(forest.key()).unwrap();
+        let mut orders = Orders::default();
+        let bodies = Bodies::default();
+        assert!(orders.travel_to(
+            &catalog.0,
+            home_id,
+            forest_id,
+            forest.default_spawn_position(),
+            None
+        ));
+        let entrance = orders.travel_preview(home_id).unwrap().1;
+        let min_x = gate.trigger().min().x_cm;
+        let max_x = gate.trigger().max().x_cm;
+        let mut player = row(1, 1, min_x.midpoint(max_x));
+        player.z_cm = entrance.z_cm;
+        let mut sync = start(&catalog.0, &[player]);
+        assert!(orders.steering(&sync, &catalog, &bodies).0 > 0);
+        let Order::MoveTo(approach) = orders.order else {
+            panic!("the route should still be walking to the seam")
+        };
+        assert!(approach.x_cm > max_x);
+        player.x_cm = entrance.x_cm;
+        player.z_cm += 200;
+        sync.receive(
+            &catalog.0,
+            ServerMsg::Snapshot(snapshot(1, 2, 1, &[player])),
+            ms(50),
+        )
+        .unwrap();
+        assert_eq!(orders.steering(&sync, &catalog, &bodies), (127, 0));
+        assert_eq!(orders.order, Order::MoveTo(approach));
     }
 
     #[test]
@@ -573,15 +654,19 @@ mod tests {
         let mut orders = Orders::default();
         assert!(orders.travel_to(&catalog, ids[0], ids[3], final_point, None));
         for pair in ids.windows(2) {
-            let gate = catalog
-                .region_by_id(pair[0])
-                .unwrap()
+            let source = catalog.region_by_id(pair[0]).unwrap();
+            let gate = source
                 .passages()
                 .iter()
                 .find(|p| p.destination_region() == catalog.region_by_id(pair[1]).unwrap().key())
                 .unwrap();
             let (_, at, exit) = orders.travel_preview(pair[0]).unwrap();
-            assert!(exit && gate.trigger().contains(at));
+            assert!(exit);
+            assert!(
+                source
+                    .road_seam_goal(gate)
+                    .map_or_else(|| gate.trigger().contains(at), |seam| seam == at)
+            );
             assert_eq!(orders.order, Order::MoveTo(at));
             orders.enter_region(pair[1]);
         }
@@ -627,7 +712,7 @@ mod tests {
             city_definition
                 .passages()
                 .iter()
-                .any(|p| !p.is_portal() && p.trigger().contains(road_goal))
+                .any(|p| city_definition.road_seam_goal(p) == Some(road_goal))
         );
         assert!(!orders.travel_to(&catalog, city, arena, goal, None));
         assert!(orders.travel_to(&catalog, city, city, goal, Some(arena_gate)));

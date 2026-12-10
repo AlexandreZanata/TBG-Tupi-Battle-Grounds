@@ -57,6 +57,13 @@ snapshot under [C007](C007-wire-protocol.md) and
 | `C017-I07` | At the owner boundary remove the source entity and route, consume the destination reservation, and establish one destination owner and entity before publishing the new route. Fence stale source work and reset the active recipient's view through an advanced epoch. |
 | `C017-I08` | Reconnect to the same character only after the route is known. Session replacement uses C010 lease fencing. A receipt replay cannot move a character that has since travelled or progressed. |
 
+For [ADR-0076](../decisions/ADR-0076-continuous-island.md) city roads, a
+validated shared boundary satisfies the source trigger in C017-I01. Its matching
+walkable position satisfies the pad reservation in C017-I02. Region-local
+coordinates may change across the operation while the durable world position
+stays the same. The existing publication fence, admission checks and recovery
+rules still apply.
+
 ## Limits and open decisions
 
 Allow one logical location operation per character. An indeterminate

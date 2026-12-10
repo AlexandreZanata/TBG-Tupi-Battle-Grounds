@@ -56,11 +56,11 @@ async fn c029_climate_survives_restart_and_follows_the_established_region() {
     drop(issuer);
 
     let capital = catalog.region("capital").unwrap();
-    let trigger_edge = capital.passages()[0].trigger().min().x_cm;
+    let road = capital.road_seam_goal(&capital.passages()[0]).unwrap();
     fixture
         .place(
             number(traveller.character),
-            Position::new(trigger_edge - catalog.mount().step_cm(), 0),
+            Position::new(road.x_cm - catalog.mount().step_cm(), road.z_cm),
         )
         .await;
 

@@ -69,6 +69,7 @@ pub(super) fn validate_region(
         source: region,
         default_spawn_position,
         arrival_positions,
+        road_seams: Vec::new(),
     };
     super::super::farmers::validate(&region)?;
     super::super::settlement::validate(&region)?;

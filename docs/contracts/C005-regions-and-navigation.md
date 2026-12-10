@@ -91,6 +91,15 @@ up on the field (a stored position there resolves to the nearest preparation poi
 only entrants stand on it (`ARENA-I10`, `ARENA-I13`). `MAX_OBSTACLES` is 192 so the
 coliseum rings fit as axis-aligned rectangles.
 
+## ADR-0076 amendment (continuous city roads)
+
+For C005-I02 and C005-I03, the reciprocal roads between Explorer City,
+Beginners' City and Outer Forest may use their validated, aligned boundary as
+the passage trigger. Outward movement integrates to that edge. The receiving
+owner admits the explorer at the coincident world position and preserves
+facing. The local collision footprint may straddle the edge within the
+validated road opening. Portals continue to use authored arrival pads.
+
 ## Acceptance and evidence
 
 P06 fixtures load capital and outer forest, reject invalid references and

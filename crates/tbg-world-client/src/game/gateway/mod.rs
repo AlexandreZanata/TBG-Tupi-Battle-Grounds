@@ -67,19 +67,12 @@ struct Gateway {
     state: State,
 }
 
-#[allow(clippy::too_many_arguments)]
-pub(in crate::game) fn dress(
-    commands: &mut Commands,
+pub(in crate::game) fn dress_portal_model(
     layout: &mut Layout,
-    root: Entity,
     chosen: Chosen,
     passage: &PassageDefinition,
-    catalog: &Catalog,
 ) {
     let Some(id) = AssetId::parse(&chosen.look.asset) else {
-        return;
-    };
-    let Some(destination) = catalog.region_id(passage.destination_region()) else {
         return;
     };
     let area = world_layout::rect(passage.trigger());
@@ -92,6 +85,21 @@ pub(in crate::game) fn dress(
             visible_until: None,
         },
     });
+}
+
+pub(in crate::game) fn dress_portal_effect(
+    commands: &mut Commands,
+    layout: &Layout,
+    root: Entity,
+    chosen: Chosen,
+    passage: &PassageDefinition,
+    catalog: &Catalog,
+) {
+    let Some(destination) = catalog.region_id(passage.destination_region()) else {
+        return;
+    };
+    let area = world_layout::rect(passage.trigger());
+    let transform = chosen.style.placement(area, layout);
     commands.spawn((
         Name::new("Ancestral Transit Gateway"),
         Gateway {

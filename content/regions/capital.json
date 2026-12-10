@@ -992,18 +992,6 @@
       "max_z_cm": 1325
     },
     {
-      "min_x_cm": -7275,
-      "min_z_cm": -635,
-      "max_x_cm": -7125,
-      "max_z_cm": -485
-    },
-    {
-      "min_x_cm": -7275,
-      "min_z_cm": 485,
-      "max_x_cm": -7125,
-      "max_z_cm": 635
-    },
-    {
       "min_x_cm": 4045,
       "min_z_cm": -815,
       "max_x_cm": 4155,
@@ -2357,24 +2345,6 @@
       "kind": "prop",
       "x_cm": -5600,
       "z_cm": 1250,
-      "yaw_deg": 90,
-      "scale_pct": 100
-    },
-    {
-      "id": "beginners_road_post_n",
-      "asset_id": "outpost_gate_post_a",
-      "kind": "gate",
-      "x_cm": -7200,
-      "z_cm": -560,
-      "yaw_deg": 90,
-      "scale_pct": 100
-    },
-    {
-      "id": "beginners_road_post_s",
-      "asset_id": "outpost_gate_post_a",
-      "kind": "gate",
-      "x_cm": -7200,
-      "z_cm": 560,
       "yaw_deg": 90,
       "scale_pct": 100
     },

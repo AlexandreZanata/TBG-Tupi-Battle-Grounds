@@ -22,23 +22,48 @@ impl WorldState {
         let source = self
             .region(handle.region)
             .ok_or(WorldError::UnknownRegion)?;
-        let passage = source.passage_for(entry)?;
-        let at = source.entity_view(handle)?.pose.position;
-        let extent = self.mount.movement.half_extent_cm();
+        let (passage, entity) = source.passage_for(entry)?;
+        let at = entity.pose.position;
         let destination = self
             .regions()
             .find(|region| region.definition().key() == passage.destination_region())
             .ok_or(WorldError::InvalidPassage)?;
-        let position = destination
-            .definition()
-            .spawn_pad_bounds(passage.destination_pad())
-            .map(|pad| passage.arrival(at, pad, extent))
-            .filter(|position| destination.definition().is_walkable(*position, extent))
-            .ok_or(WorldError::InvalidPosition)?;
+        let dest = destination.definition();
+        let (position, extent) = if source.definition().road_seam_goal(passage).is_some() {
+            let from = source.definition().world_origin();
+            let to = dest.world_origin();
+            let local = |value: i32, from: i32, to: i32| {
+                i32::try_from(i64::from(value) + i64::from(from) - i64::from(to))
+                    .map_err(|_| WorldError::InvalidPosition)
+            };
+            let point = Position::new(
+                local(at.x_cm, from.x_cm, to.x_cm)?,
+                local(at.z_cm, from.z_cm, to.z_cm)?,
+            );
+            (point, entity.profile.half_extent_cm())
+        } else {
+            let extent = self.mount.movement.half_extent_cm();
+            let pad = dest
+                .spawn_pad_bounds(passage.destination_pad())
+                .ok_or(WorldError::InvalidPosition)?;
+            (passage.arrival(at, pad, extent), extent)
+        };
+        if !dest.is_walkable(position, extent) {
+            return Err(WorldError::InvalidPosition);
+        }
         Ok(PassageDestination {
             region: destination.id(),
             position,
         })
+    }
+
+    /// The authoritative passage key for a candidate before the source is fenced.
+    pub fn passage_key(&self, entry: PassageEntry) -> Option<&str> {
+        let region = self.region(entry.lease.entity().region)?;
+        region
+            .passage_for(entry)
+            .ok()
+            .map(|(passage, _)| passage.key())
     }
 
     pub fn fence_passage(&mut self, entry: PassageEntry) -> Result<(), WorldError> {

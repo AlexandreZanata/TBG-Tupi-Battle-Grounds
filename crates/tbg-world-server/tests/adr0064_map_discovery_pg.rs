@@ -1,6 +1,6 @@
 //! ADR-0064 authoritative map discovery and Explorer City survey chart purchases on disposable
 //! PostgreSQL through the real server and wire client (`C005`, `C015`, `C016`):
-//! - Login reveals a 20 m walked circle around the explorer's spawn and persists it across restart.
+//! - Login reveals the authoritative survey circle and persists it across restart.
 //! - Buying a chart away from Joana (`explorer_lodge`) is rejected.
 //! - Buying a regional chart with resources (`wood` + `plant_fiber`) deducts exact goods atomically,
 //!   records an immutable receipt, replays idempotently at the same revision, rejects conflicts, and
@@ -16,6 +16,7 @@ mod city_support;
 use std::time::Duration;
 
 use city_support::*;
+use tbg_world_core::DISCOVERY_RADIUS_CM;
 use tbg_world_protocol::{
     ChartPayment, DiscoveryAction, DiscoveryResult, DiscoveryView, IntentKind, ResultCode,
 };
@@ -85,6 +86,7 @@ async fn adr0064_c015_c016_walked_fog_and_durable_chart_purchases() {
     .await;
     assert_eq!(first.result, DiscoveryResult::Ready);
     assert_eq!(first.revision, 1);
+    assert_eq!(first.reveal_radius_cm, DISCOVERY_RADIUS_CM as u16);
     let forest = first.regions.iter().find(|r| r.region_id == 2).unwrap();
     assert!(!forest.charted);
     assert!(forest.visited_bits.iter().all(|&b| b == 0));

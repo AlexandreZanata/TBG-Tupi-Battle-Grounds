@@ -86,15 +86,7 @@ pub(super) fn observe(
     parts: Query<Part>,
 ) {
     let dt = time.delta_secs();
-    let is_portal = |from: Option<tbg_world_core::RegionId>, to| {
-        from.and_then(|id| catalog.0.region_by_id(id))
-            .zip(catalog.0.region_by_id(to))
-            .is_some_and(|(source, destination)| {
-                source.passages().iter().any(|passage| {
-                    passage.is_portal() && passage.destination_region() == destination.key()
-                })
-            })
-    };
+    let is_portal = |from, to| super::is_portal(&catalog.0, from, to);
     let notice = frame.passage.and_then(|n| {
         let to = tbg_world_core::RegionId::new(n.destination_region_id)?;
         is_portal(frame.region_id, to).then_some((
@@ -115,6 +107,7 @@ pub(super) fn observe(
                 | ClientStatus::AwaitingBaseline
         );
     tracker.cover = cover;
+    tracker.road_wait = waiting_on_road;
     let arrival = frame
         .arrival
         .filter(|a| a.from.is_none() || is_portal(a.from, a.to));

@@ -8,8 +8,8 @@ use crate::{
 
 /// Side length of one discovery cell in centimeters (`8 m`, ADR-0064 Proposed).
 pub const DISCOVERY_CELL_CM: i32 = 800;
-/// Radius revealed around an explorer as they walk (`20 m`, ADR-0064 Proposed).
-pub const DISCOVERY_RADIUS_CM: i32 = 2_000;
+/// A radius of 28.28 m roughly doubles the area of the original 20 m circle.
+pub const DISCOVERY_RADIUS_CM: i32 = 2_828;
 /// Hard ceiling on packed bitset bytes per region (`512` bytes = `4,096` cells = `512 m × 512 m`).
 pub const MAX_DISCOVERY_BYTES: usize = 512;
 /// Hard ceiling on regions tracked in one `DiscoveryView` frame.
@@ -322,7 +322,7 @@ mod tests {
         assert!(!grid.is_walked(origin));
         assert!(!grid.is_surveyed(origin));
 
-        // First reveal mutates cells within 20 m; repeating at the same spot returns false.
+        // Repeating the reveal at the same position cannot uncover any new cells.
         assert!(grid.reveal_circle(origin, DISCOVERY_RADIUS_CM));
         assert!(!grid.reveal_circle(origin, DISCOVERY_RADIUS_CM));
         assert!(grid.is_walked(origin));
@@ -334,6 +334,36 @@ mod tests {
         grid.set_charted(true);
         assert!(grid.is_surveyed(Position::new(3_500, 0)));
         assert!(!grid.is_walked(Position::new(3_500, 0)));
+    }
+
+    #[test]
+    fn adr0064_c005_larger_radius_keeps_saved_exploration_and_chart_ownership() {
+        let catalog = Catalog::shipped().unwrap();
+        let bounds = catalog.region("outer-forest").unwrap().bounds();
+        let origin = Position::new(0, 0);
+        let previous_trail = Position::new(-2_200, -4_200);
+        let outer_ring = Position::new(2_600, -200);
+        let still_hidden = Position::new(3_400, -200);
+        let mut saved = DiscoveryGrid::for_bounds(bounds);
+        saved.reveal_circle(previous_trail, 2_000);
+        saved.reveal_circle(origin, 2_000);
+        saved.set_charted(true);
+        assert!(!saved.is_walked(outer_ring));
+
+        let mut restored = DiscoveryGrid::from_stored(
+            bounds,
+            saved.cols(),
+            saved.rows(),
+            saved.bits(),
+            saved.charted(),
+        );
+        assert_eq!(restored.bits(), saved.bits());
+        assert!(restored.charted());
+        assert!(restored.reveal_circle(origin, DISCOVERY_RADIUS_CM));
+        assert!(restored.is_walked(previous_trail));
+        assert!(restored.is_walked(outer_ring));
+        assert!(!restored.is_walked(still_hidden));
+        assert!(!restored.reveal_circle(origin, DISCOVERY_RADIUS_CM));
     }
 
     #[test]

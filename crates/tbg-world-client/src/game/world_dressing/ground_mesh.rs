@@ -9,6 +9,7 @@ use super::super::{
     terrain::{Terrain, TerrainMaterial},
     world_layout::{Layout, pond_signed_distance, rect_distance, smoothstep},
 };
+use super::seam::Cut;
 use crate::scenery::ground::{fractal, linear, noise};
 
 /// Graphic chunk edge; unrelated to the server's 32 m AOI cells.
@@ -45,6 +46,7 @@ pub(super) fn spawn_ground(
     ground: &Ground,
     biome: tbg_world_core::content::RegionBiome,
     layout: &Layout,
+    cut: Cut,
     root: Entity,
 ) -> Vec<Entity> {
     let palette = Palette::for_biome(biome);
@@ -53,6 +55,7 @@ pub(super) fn spawn_ground(
     let first = (min / CHUNK_M).floor().as_ivec2();
     let last = (max / CHUNK_M).ceil().as_ivec2();
     let layered = matches!(ground, Ground::Layered(_));
+    let [low, high] = cut.range();
     let mut chunks = Vec::new();
     let mut attach = |commands: &mut Commands, mesh: Handle<Mesh>, name: String, shadow: bool| {
         let mut chunk = commands.spawn((
@@ -73,10 +76,17 @@ pub(super) fn spawn_ground(
     for z in first.y..last.y {
         for x in first.x..last.x {
             let origin = Vec2::new(x as f32, z as f32) * CHUNK_M;
+            let start = origin.x.max(low);
+            let end = (origin.x + CHUNK_M).min(high);
+            if end <= start {
+                continue;
+            }
             let mesh = meshes.add(chunk_mesh(
                 layout,
                 &palette,
-                origin,
+                Vec2::new(start, origin.y),
+                (end - start).round() as u32,
+                cut,
                 layered,
                 super::skirt_mesh::rock_sign(biome),
             ));
@@ -84,10 +94,15 @@ pub(super) fn spawn_ground(
         }
     }
     // ADR-0068 MID layer: the skirt continues the same ground out to the fog.
-    let inner = Rect::from_corners(first.as_vec2() * CHUNK_M, last.as_vec2() * CHUNK_M);
-    let pieces = super::skirt_mesh::pieces(layout, inner, layered, palette.rock, biome, |at| {
-        paint(layout, &palette, at)
-    });
+    let (min, max) = (first.as_vec2() * CHUNK_M, last.as_vec2() * CHUNK_M);
+    let inner = Rect::from_corners(
+        Vec2::new(min.x.max(low), min.y),
+        Vec2::new(max.x.min(high), max.y),
+    );
+    let pieces =
+        super::skirt_mesh::pieces(layout, inner, cut, layered, palette.rock, biome, |at| {
+            paint(layout, &palette, at)
+        });
     for (index, piece) in pieces.into_iter().enumerate() {
         attach(
             commands,
@@ -279,20 +294,18 @@ fn paint(layout: &Layout, palette: &Palette, at: Vec2) -> [f32; 4] {
     [color.x, color.y, color.z, 1.0]
 }
 
-fn normal_at(layout: &Layout, at: Vec2) -> Vec3 {
-    layout.relief.normal(at)
-}
-
 fn chunk_mesh(
     layout: &Layout,
     palette: &Palette,
     origin: Vec2,
+    columns: u32,
+    cut: Cut,
     layered: bool,
     rock_sign: f32,
 ) -> Mesh {
-    let cells = (CHUNK_M / STEP_M).round() as u32;
-    let side = cells + 1;
-    let count = (side * side) as usize;
+    let rows = (CHUNK_M / STEP_M).round() as u32;
+    let width = columns + 1;
+    let count = (width * (rows + 1)) as usize;
     let (mut positions, mut normals, mut colors) = (
         Vec::with_capacity(count),
         Vec::with_capacity(count),
@@ -300,11 +313,11 @@ fn chunk_mesh(
     );
     let mut fabric = Vec::with_capacity(count);
     let mut variation = Vec::with_capacity(count);
-    for row in 0..side {
-        for column in 0..side {
+    for row in 0..=rows {
+        for column in 0..=columns {
             let at = origin + Vec2::new(column as f32, row as f32) * STEP_M;
-            positions.push([at.x, layout.height(at), at.y]);
-            normals.push(normal_at(layout, at).to_array());
+            positions.push([at.x, cut.height(layout, at), at.y]);
+            normals.push(cut.normal(layout, at).to_array());
             let biome = layout.ground_biome(at);
             let contact = layout
                 .solids
@@ -329,11 +342,11 @@ fn chunk_mesh(
             });
         }
     }
-    let mut indices = Vec::with_capacity((cells * cells * 6) as usize);
-    for row in 0..cells {
-        for column in 0..cells {
-            let a = row * side + column;
-            let (b, c, d) = (a + 1, a + side, a + side + 1);
+    let mut indices = Vec::with_capacity((columns * rows * 6) as usize);
+    for row in 0..rows {
+        for column in 0..columns {
+            let a = row * width + column;
+            let (b, c, d) = (a + 1, a + width, a + width + 1);
             indices.extend_from_slice(&[a, c, b, b, c, d]);
         }
     }

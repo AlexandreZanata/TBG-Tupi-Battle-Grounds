@@ -59,6 +59,19 @@ pub(super) fn update(
     mut viewport: viewport::HudViewport,
 ) {
     viewport.resize();
+    if frame.status == super::ClientStatus::AwaitingBaseline
+        && frame.arrival.is_some_and(|arrival| {
+            super::road_crossing::presentation_offset(
+                &gameplay.0,
+                Some(arrival),
+                arrival.from,
+                frame.region_id,
+            )
+            .is_some()
+        })
+    {
+        return;
+    }
     let locale = settings.active_locale();
     update_crest(
         &frame,
