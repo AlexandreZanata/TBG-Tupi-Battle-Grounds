@@ -7,7 +7,7 @@ process. Nothing here touches production assets, templates or the published
 registry, and nothing is patched unless `register()` runs.
 """
 
-from . import family, species
+from . import family
 
 
 def _plug_lab_layers():
@@ -91,6 +91,10 @@ def register():
     from generators import paleo_family
     from generators.paleo import variants
     from generators.paleo.species import SPECIES as paleo_species
+
+    # The sculpt specs need numpy (Blender ships it); the factory's registry check imports
+    # this package for its templates on a bare interpreter, so they load only when a build runs.
+    from . import species
 
     # paleo.build reads clip sets from paleo_family.CORE_CLIPS; the lab adds
     # its Rest clip there for this (already isolated) build process only.
