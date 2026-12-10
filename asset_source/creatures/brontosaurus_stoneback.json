@@ -14,5 +14,11 @@
     "light_g": 0.583,
     "light_b": 0.497
   },
-  "placeholder": false
+  "placeholder": false,
+  "definitions": [
+    {
+      "kind": "mount",
+      "id": "brontosaurus-stoneback"
+    }
+  ]
 }

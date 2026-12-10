@@ -14,5 +14,11 @@
     "light_g": 0.57,
     "light_b": 0.413
   },
-  "placeholder": false
+  "placeholder": false,
+  "definitions": [
+    {
+      "kind": "mount",
+      "id": "brontosaurus-clay"
+    }
+  ]
 }

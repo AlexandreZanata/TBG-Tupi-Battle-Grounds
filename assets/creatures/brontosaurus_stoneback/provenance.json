@@ -40,7 +40,7 @@
   "license": "LicenseRef-TBG-Visible-Attribution-1.0",
   "recipe": {
     "path": "asset_source/creatures/brontosaurus_stoneback.json",
-    "sha256": "4c90695cb102734e30e596a8794a7b93d5ed1cf815a048f142b7b8d0526eeb0b"
+    "sha256": "c6ee0ee1f177960e233b546aabe9b47ea4b602d93995afd5175a09281bdd02d3"
   },
   "schema_version": 1,
   "seed": 4102,

@@ -40,7 +40,7 @@
   "license": "LicenseRef-TBG-Visible-Attribution-1.0",
   "recipe": {
     "path": "asset_source/creatures/brontosaurus_fern.json",
-    "sha256": "cdd92321aff42e444cdd4d488a5eeb9163cfd9c3a49d52995e0b14bfc8da1a17"
+    "sha256": "803bbfd13dcc7fb01b93cb104dd1874c3d9621c74505b05e71f148f7132e02d9"
   },
   "schema_version": 1,
   "seed": 4102,

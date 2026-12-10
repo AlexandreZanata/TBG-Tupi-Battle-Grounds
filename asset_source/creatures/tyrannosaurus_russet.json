@@ -14,5 +14,11 @@
     "light_g": 0.53,
     "light_b": 0.34
   },
-  "placeholder": false
+  "placeholder": false,
+  "definitions": [
+    {
+      "kind": "mount",
+      "id": "tyrannosaurus-russet"
+    }
+  ]
 }

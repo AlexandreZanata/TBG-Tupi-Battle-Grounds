@@ -34,7 +34,7 @@
   "license": "LicenseRef-TBG-Visible-Attribution-1.0",
   "recipe": {
     "path": "asset_source/creatures/carnotaurus_forest.json",
-    "sha256": "b5994dda6cbcf7cf30c7600984b332deb55fee2dde98d9507def92ea89c0fd81"
+    "sha256": "2fd3e860f7dc7e76e4c18947bef63ef66fc16badf89901e5a65d1098fea7ccf3"
   },
   "schema_version": 1,
   "seed": 3102,

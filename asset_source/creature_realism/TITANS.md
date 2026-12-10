@@ -131,3 +131,9 @@ The matched studio frames cover profile, head, open mouth, both distant
 mount LODs and the authored seated pose. The native capture shows the
 additional runtime IK applied to the boots and support hand.
 [Brontosaurus studio comparison](../../docs/evidence/media/origins-titan-mounts/brontosaurus-studio-comparison.jpg) · [Tyrannosaurus studio comparison](../../docs/evidence/media/origins-titan-mounts/tyrannosaurus-studio-comparison.jpg)
+
+The wild before and after plate shows the original accessory-only
+Brontosaurus LOD2 beside the restored silhouette. The shaded and neutral
+clay plates come from the editable high-poly masters. The exported
+Tyrannosaurus still shows a small reddish mark behind the eye in the
+close-up. [Wild comparison](../../docs/evidence/media/origins-titan-mounts/titans-wild-studio.jpg) · [High-poly and clay studies](../../docs/evidence/media/origins-titan-mounts/titans-sculpt-studio.jpg)

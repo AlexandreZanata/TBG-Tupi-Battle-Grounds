@@ -40,7 +40,7 @@
   "license": "LicenseRef-TBG-Visible-Attribution-1.0",
   "recipe": {
     "path": "asset_source/creatures/tyrannosaurus_russet.json",
-    "sha256": "f7328223305747ac2742cbed3b38142854a838ea74beb1dc030025aac72a8194"
+    "sha256": "09680dd9d4dba08a13538b9f5c7156a4e49ddf36be210909ba1d699de075edb6"
   },
   "schema_version": 1,
   "seed": 4202,

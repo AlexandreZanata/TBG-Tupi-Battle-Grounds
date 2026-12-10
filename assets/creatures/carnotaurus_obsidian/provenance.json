@@ -34,7 +34,7 @@
   "license": "LicenseRef-TBG-Visible-Attribution-1.0",
   "recipe": {
     "path": "asset_source/creatures/carnotaurus_obsidian.json",
-    "sha256": "44a9a134d6f7c28a5f3a421215359dba7e7cc85e17b6428d48b68a4fcc2e0c32"
+    "sha256": "076468f7d922cf21ab44a6ff138290b6a47784245082f738bd7c2aba0984927a"
   },
   "schema_version": 1,
   "seed": 3103,

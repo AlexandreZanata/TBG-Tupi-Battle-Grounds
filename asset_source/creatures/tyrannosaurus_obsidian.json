@@ -14,5 +14,11 @@
     "light_g": 0.442,
     "light_b": 0.422
   },
-  "placeholder": false
+  "placeholder": false,
+  "definitions": [
+    {
+      "kind": "mount",
+      "id": "tyrannosaurus-obsidian"
+    }
+  ]
 }

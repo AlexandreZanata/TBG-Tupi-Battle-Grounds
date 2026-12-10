@@ -40,7 +40,7 @@
   "license": "LicenseRef-TBG-Visible-Attribution-1.0",
   "recipe": {
     "path": "asset_source/creatures/brontosaurus_clay.json",
-    "sha256": "cb8c770aafce21aba2ecb0a2389d60c71569318739b853943a238380a4403952"
+    "sha256": "4be438ae9f4002e40c65a10f6acd308ae314973a216695074165b83c7668d903"
   },
   "schema_version": 1,
   "seed": 4102,

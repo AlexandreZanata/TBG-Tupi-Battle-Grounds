@@ -40,7 +40,7 @@
   "license": "LicenseRef-TBG-Visible-Attribution-1.0",
   "recipe": {
     "path": "asset_source/creatures/tyrannosaurus_forest.json",
-    "sha256": "b5cd31639c6561eb9628255b76bc60b04677cad0a5396b7f3fa573db7362dd55"
+    "sha256": "6d1812ef642612b07b97e2ab278ab02fb34d7975c8f7a3736b2c2a07f428c2fc"
   },
   "schema_version": 1,
   "seed": 4202,

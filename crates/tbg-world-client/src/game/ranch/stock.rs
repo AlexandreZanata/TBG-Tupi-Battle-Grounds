@@ -232,3 +232,58 @@ pub(in crate::game) fn sheet(
     }
     ui.label(stats, format!("{:.1} m/s", speed(offer)), 13., PAPER);
 }
+
+#[cfg(test)]
+mod tests {
+    use std::{fs::File, io::Read, path::Path};
+
+    use super::*;
+    use crate::assets::Registry;
+
+    #[test]
+    fn ranch_a1_all_offered_mount_forms_resolve_to_shipped_models() {
+        let catalog = Catalog::shipped().unwrap();
+        let registry = Registry::parse(include_bytes!(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../assets/registry.json"
+        )))
+        .unwrap();
+        let ranches: serde_json::Value = serde_json::from_str(include_str!(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../content/backend/ranch/grand_ranch.json"
+        )))
+        .unwrap();
+        let asset_root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets");
+        for ranch in ranches["ranches"].as_array().unwrap() {
+            for family in ranch["families"].as_array().unwrap() {
+                if family["status"] != "open" {
+                    continue;
+                }
+                for coat in family["coats"].as_array().unwrap() {
+                    let coat = coat.as_str().unwrap();
+                    let forms = std::iter::once(coat)
+                        .chain(line_forms(&catalog, coat).iter().map(|stage| stage.key()));
+                    for form in forms {
+                        let id = registry
+                            .presenting("mount", form)
+                            .unwrap_or_else(|| panic!("RANCH-A1: {form} has no mount model"));
+                        let asset = registry.get(id).unwrap();
+                        assert!(!asset.placeholder, "RANCH-A1: {form} uses a placeholder");
+                        for socket in ["rider", "saddle"] {
+                            assert!(asset.sockets.contains_key(socket), "{form} needs {socket}");
+                        }
+                        for lod in &asset.lods {
+                            let path = asset_root.join(&lod.path);
+                            let mut file = File::open(&path).unwrap_or_else(|error| {
+                                panic!("{form} {}: {error}", path.display())
+                            });
+                            let mut magic = [0; 4];
+                            file.read_exact(&mut magic).unwrap();
+                            assert_eq!(&magic, b"glTF", "{form} {}", path.display());
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

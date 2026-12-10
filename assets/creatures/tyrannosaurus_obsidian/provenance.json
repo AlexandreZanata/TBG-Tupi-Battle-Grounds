@@ -40,7 +40,7 @@
   "license": "LicenseRef-TBG-Visible-Attribution-1.0",
   "recipe": {
     "path": "asset_source/creatures/tyrannosaurus_obsidian.json",
-    "sha256": "e9aa0db1bf4f4a61a8d966230b3602ecba810b2d0cce7fb0772e0142d6e79ff9"
+    "sha256": "e9d9d9ac2480dd7687d995f3514eac0a7d59d1ff1671a9291df525a8754a05d2"
   },
   "schema_version": 1,
   "seed": 4202,

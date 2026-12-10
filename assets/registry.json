@@ -2245,7 +2245,12 @@
         "turn_right": "TurnRight",
         "walk": "Walk"
       },
-      "definitions": [],
+      "definitions": [
+        {
+          "id": "brontosaurus-clay",
+          "kind": "mount"
+        }
+      ],
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
       "locomotion_mm_per_s": {
         "fast_walk": 2700,
@@ -2277,7 +2282,7 @@
       "placeholder": false,
       "provenance": {
         "path": "creatures/brontosaurus_clay/provenance.json",
-        "sha256": "b589e047adb3844821aa8c16a7810026adecf32b9fff0f7df61c4dc825c58e1b"
+        "sha256": "8aeef9f66b59457b15e5d29c55aa2ac38d6c4ea24a31d839bc8ea7f7cf894bed"
       },
       "rig": "brontosaurus_mount_v1",
       "sockets": {
@@ -2310,7 +2315,12 @@
         "turn_right": "TurnRight",
         "walk": "Walk"
       },
-      "definitions": [],
+      "definitions": [
+        {
+          "id": "brontosaurus-fern",
+          "kind": "mount"
+        }
+      ],
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
       "locomotion_mm_per_s": {
         "fast_walk": 2700,
@@ -2342,7 +2352,7 @@
       "placeholder": false,
       "provenance": {
         "path": "creatures/brontosaurus_fern/provenance.json",
-        "sha256": "5a8b75d3acf017ce4ca609a5afacdeb40e16f9388fb7bbca577d6a7f06c454c7"
+        "sha256": "54e282d6c8fc99c33b8d07205f1f159078954221a64a000477751afe876d22fa"
       },
       "rig": "brontosaurus_mount_v1",
       "sockets": {
@@ -2478,7 +2488,12 @@
         "turn_right": "TurnRight",
         "walk": "Walk"
       },
-      "definitions": [],
+      "definitions": [
+        {
+          "id": "brontosaurus-stoneback",
+          "kind": "mount"
+        }
+      ],
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
       "locomotion_mm_per_s": {
         "fast_walk": 2700,
@@ -2510,7 +2525,7 @@
       "placeholder": false,
       "provenance": {
         "path": "creatures/brontosaurus_stoneback/provenance.json",
-        "sha256": "4dfcd909ebf729d0ce758d6fec066f4a935b3a716780c99ba5874fdb8c4e2897"
+        "sha256": "b838fa4fd4521f9e4f51a1cfaac0312c9cf2840a36d13d19411f2a3a13217ac5"
       },
       "rig": "brontosaurus_mount_v1",
       "sockets": {
@@ -2773,7 +2788,12 @@
         "run": "Run",
         "walk": "Walk"
       },
-      "definitions": [],
+      "definitions": [
+        {
+          "id": "carnotaurus-crimson",
+          "kind": "mount"
+        }
+      ],
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
       "locomotion_mm_per_s": {
         "run": 2750,
@@ -2805,7 +2825,7 @@
       "placeholder": false,
       "provenance": {
         "path": "creatures/carnotaurus_crimson/provenance.json",
-        "sha256": "fbf9d4f82245bdc363c8c9f288fc78d98a4da12fa1561b7122ba7be60ac503ce"
+        "sha256": "8dfe3205d1bb6a5f9d38523cb038d856f340c520600320472895e27017bff16d"
       },
       "rig": "carnotaurus_heavy_v1",
       "sockets": {
@@ -2825,7 +2845,12 @@
         "run": "Run",
         "walk": "Walk"
       },
-      "definitions": [],
+      "definitions": [
+        {
+          "id": "carnotaurus-forest",
+          "kind": "mount"
+        }
+      ],
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
       "locomotion_mm_per_s": {
         "run": 2750,
@@ -2857,7 +2882,7 @@
       "placeholder": false,
       "provenance": {
         "path": "creatures/carnotaurus_forest/provenance.json",
-        "sha256": "652c98262ea37f329d9a0334c0064b22669e39a00017ebc7ebd3f1c4aaece960"
+        "sha256": "d85027544fb79ee8d3979c7dbce91cd33466a3d015dbf1d2dd9a515f93dd56d8"
       },
       "rig": "carnotaurus_heavy_v1",
       "sockets": {
@@ -2877,7 +2902,12 @@
         "run": "Run",
         "walk": "Walk"
       },
-      "definitions": [],
+      "definitions": [
+        {
+          "id": "carnotaurus-obsidian",
+          "kind": "mount"
+        }
+      ],
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
       "locomotion_mm_per_s": {
         "run": 2750,
@@ -2909,7 +2939,7 @@
       "placeholder": false,
       "provenance": {
         "path": "creatures/carnotaurus_obsidian/provenance.json",
-        "sha256": "a48db6622f46e93a94bf38be3950f1969de42b6889066c4cf40ed7bba0210dac"
+        "sha256": "63cb4b696d5c6d65c5c5fd3a044f96cbb3cd58002c1f263c1906d6df40bbe3b0"
       },
       "rig": "carnotaurus_heavy_v1",
       "sockets": {
@@ -12968,7 +12998,12 @@
         "turn_right": "TurnRight",
         "walk": "Walk"
       },
-      "definitions": [],
+      "definitions": [
+        {
+          "id": "tyrannosaurus-forest",
+          "kind": "mount"
+        }
+      ],
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
       "locomotion_mm_per_s": {
         "charge": 4800,
@@ -13001,7 +13036,7 @@
       "placeholder": false,
       "provenance": {
         "path": "creatures/tyrannosaurus_forest/provenance.json",
-        "sha256": "1901586709d00055782898d2da1c0346a89ff6d8708df1e1d28b613c8abbb5c2"
+        "sha256": "561b2ca26390eec5f44d0f621bb048c2af23f977d77ad15fde9a50ef419d1289"
       },
       "rig": "tyrannosaurus_mount_v1",
       "sockets": {
@@ -13109,7 +13144,12 @@
         "turn_right": "TurnRight",
         "walk": "Walk"
       },
-      "definitions": [],
+      "definitions": [
+        {
+          "id": "tyrannosaurus-obsidian",
+          "kind": "mount"
+        }
+      ],
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
       "locomotion_mm_per_s": {
         "charge": 4800,
@@ -13142,7 +13182,7 @@
       "placeholder": false,
       "provenance": {
         "path": "creatures/tyrannosaurus_obsidian/provenance.json",
-        "sha256": "9eb15f7674423e5878f4557471a6f35e02631cf313906f4fd78a1739a00a5071"
+        "sha256": "a87149a6679bc522b8458f00c0b92e268c7d3ca8d07460f91e9f9a7c2b3b7871"
       },
       "rig": "tyrannosaurus_mount_v1",
       "sockets": {
@@ -13255,7 +13295,12 @@
         "turn_right": "TurnRight",
         "walk": "Walk"
       },
-      "definitions": [],
+      "definitions": [
+        {
+          "id": "tyrannosaurus-russet",
+          "kind": "mount"
+        }
+      ],
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
       "locomotion_mm_per_s": {
         "charge": 4800,
@@ -13288,7 +13333,7 @@
       "placeholder": false,
       "provenance": {
         "path": "creatures/tyrannosaurus_russet/provenance.json",
-        "sha256": "f1c3cb448e7c6b7ae8f4441ed97d1adb404fdb7ac61a0cf58b7b3fed1ff82070"
+        "sha256": "77d19667a3ea1aaf9a692be00c9416cd6b1f4aee67788f837331ce5e57faab27"
       },
       "rig": "tyrannosaurus_mount_v1",
       "sockets": {
@@ -14108,6 +14153,6 @@
     }
   },
   "retired": [],
-  "revision": 1044,
+  "revision": 1045,
   "schema_version": 1
 }
