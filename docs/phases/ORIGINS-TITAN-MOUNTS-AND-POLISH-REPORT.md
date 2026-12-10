@@ -175,14 +175,16 @@ O PostgreSQL registrou `brontosaurus-clay|1800`.
 [Confirmação do Brontossauro](../evidence/media/origins-mounts-polish-ranch/installed-brontosaurus-confirmation.jpg)
 [Recibo do Brontossauro](../evidence/media/origins-mounts-polish-ranch/installed-brontosaurus-receipt.jpg)
 
-Em uma terceira sessão, o servidor do fixture admitiu um Brontossauro
-Samambaia previamente registrado no plantel. No cliente instalado, o
-cavaleiro correu pela Cidade dos Exploradores com a estamina em 88%,
-desmontou, deixou o animal estacionado e remontou. O HUD exibiu 280/280
-de vida da montaria antes e depois. A sessão confirma corrida e remonta
-com um indivíduo do plantel. A caminhada em passo normal e o encaixe dos
-pés no terreno ainda precisam de uma captura em movimento.
-[Corrida, desembarque e remonta no Linux](../evidence/media/origins-mounts-polish-ranch/installed-brontosaurus-ride.jpg)
+Em duas sessões separadas, o servidor do fixture admitiu um Brontossauro
+Samambaia e um T-Rex Floresta previamente registrados no plantel. No
+cliente instalado, o cavaleiro correu pela Cidade dos Exploradores,
+desmontou, deixou o animal estacionado e remontou em cada sessão. A corrida
+consumiu estamina nas duas montarias e o Brontossauro chegou a 88% na
+captura. O HUD exibiu 280/280 de vida no Brontossauro e 220/220 no T-Rex
+antes e depois. A caminhada em passo normal e o encaixe dos pés no terreno
+ainda precisam de uma captura em movimento.
+[Corrida e remonta do Brontossauro](../evidence/media/origins-mounts-polish-ranch/installed-brontosaurus-ride.jpg)
+[Corrida e remonta do T-Rex](../evidence/media/origins-mounts-polish-ranch/installed-tyrannosaurus-ride.jpg)
 
 O empacotador de release foi exercitado com o binário de desenvolvimento.
 `GZIP=-1 packaging/linux/package.sh <binário-Linux> <diretório-do-pacote>`
