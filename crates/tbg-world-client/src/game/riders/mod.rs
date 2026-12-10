@@ -5,12 +5,14 @@ mod aim;
 mod customize;
 mod equip;
 mod pose;
+mod preview;
 mod transition;
 
 pub(super) use aim::aim_upper_body;
 pub(super) use customize::{MountStyleTarget, customize};
 pub(super) use equip::equip;
 pub(super) use pose::pose;
+pub(crate) use preview::{install_preview_pose, preview_pose};
 
 use bevy::prelude::*;
 

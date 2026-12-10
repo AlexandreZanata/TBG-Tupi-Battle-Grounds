@@ -10,7 +10,7 @@ use crate::{
         AnimationRequest, AssetCatalog, AssetId, AttachedTo, Registry, attach_equipment,
         spawn_asset,
     },
-    game::{starter_seat, starter_steed},
+    game::{preview_pose, starter_seat, starter_steed},
 };
 
 /// The offered mount definition and the weapon in the rider's hand as `(model, socket)`.
@@ -25,6 +25,7 @@ pub struct Steed {
 pub(super) struct Ridden {
     mount_key: &'static str,
     seat_offset: Vec3,
+    saddle: Entity,
 }
 
 /// The portrait sits on a [`Ridden`] dinosaur; its transform is the seat's, not the stage's.
@@ -45,7 +46,7 @@ pub(super) fn ride(
     mut commands: Commands,
     view: Res<super::PortraitLook>,
     catalog: Res<AssetCatalog>,
-    ridden: Query<(Entity, &Ridden)>,
+    ridden: Query<(Entity, &Ridden, &crate::assets::AssetInstance)>,
     mut portrait: Query<
         (Entity, Has<Seated>, Option<&BodyMetrics>, &mut Transform),
         With<Portrait>,
@@ -54,9 +55,9 @@ pub(super) fn ride(
 ) {
     let want = view.steed.as_ref();
     let mut kept = None;
-    for (entity, steed) in &ridden {
+    for (entity, steed, asset) in &ridden {
         if want.is_some_and(|want| want.mount_key == steed.mount_key) {
-            kept = Some((entity, steed.seat_offset));
+            kept = Some((entity, steed.saddle, steed.seat_offset, &asset.id));
         } else {
             commands.entity(entity).despawn();
         }
@@ -64,7 +65,7 @@ pub(super) fn ride(
     let Some(want) = want else {
         return;
     };
-    let Some((mount, offset)) =
+    let Some((mount, saddle, offset, model)) =
         kept.or_else(|| saddle_up(&mut commands, catalog.registry()?, want))
     else {
         return;
@@ -81,28 +82,33 @@ pub(super) fn ride(
         transform.set_if_neq(fitted);
     } else {
         seat(&mut commands, mount, rider, fitted);
+        preview_pose(&mut commands, rider, model, saddle);
     }
     hold(&mut commands, rider, want.weapon, &held);
 }
 
-fn saddle_up(commands: &mut Commands, registry: &Registry, want: &Steed) -> Option<(Entity, Vec3)> {
+fn saddle_up<'a>(
+    commands: &mut Commands,
+    registry: &'a Registry,
+    want: &Steed,
+) -> Option<(Entity, Entity, Vec3, &'a AssetId)> {
     let (model, saddle, seat_offset) = starter_steed(registry, want.mount_key)?;
+    let saddle_id = AssetId::parse(saddle)?;
     let mount = spawn_asset(commands, model.clone(), Transform::IDENTITY);
+    let saddle = spawn_asset(commands, saddle_id, Transform::IDENTITY);
+    commands.entity(saddle).insert(AttachedTo {
+        owner: mount,
+        socket: "saddle".to_owned(),
+    });
     commands.entity(mount).insert((
         Ridden {
             mount_key: want.mount_key,
             seat_offset,
+            saddle,
         },
         AnimationRequest::looping("idle"),
     ));
-    if let Some(saddle) = AssetId::parse(saddle) {
-        let saddle = spawn_asset(commands, saddle, Transform::IDENTITY);
-        commands.entity(saddle).insert(AttachedTo {
-            owner: mount,
-            socket: "saddle".to_owned(),
-        });
-    }
-    Some((mount, seat_offset))
+    Some((mount, saddle, seat_offset, model))
 }
 
 /// The rider on the mount's rider socket at the play seat, in the riding idle.
