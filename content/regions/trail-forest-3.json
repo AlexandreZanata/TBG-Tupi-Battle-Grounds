@@ -18,10 +18,10 @@
   "default_risk": "yellow",
   "safe_zones": [
     {
-      "min_x_cm": -660,
-      "min_z_cm": 990,
-      "max_x_cm": 660,
-      "max_z_cm": 2080
+      "min_x_cm": -3400,
+      "min_z_cm": 3040,
+      "max_x_cm": -2310,
+      "max_z_cm": 4360
     }
   ],
   "arrival_sanctuaries": [
@@ -86,8 +86,8 @@
       "icon": "explorer_bank",
       "pt_br": "Posto dos Cipós",
       "en_us": "Vinewood Field Post",
-      "x_cm": 0,
-      "z_cm": 1390,
+      "x_cm": -3200,
+      "z_cm": 3700,
       "radius_cm": 260,
       "ink": [
         231,
@@ -224,12 +224,6 @@
   ],
   "default_spawn_pad": "west-arrival",
   "obstacles": [
-    {
-      "min_x_cm": -280,
-      "min_z_cm": 1610,
-      "max_x_cm": 280,
-      "max_z_cm": 1950
-    },
     {
       "min_x_cm": -4000,
       "min_z_cm": -4000,
@@ -801,14 +795,14 @@
       "id": "cipo-field-post",
       "asset_id": "outpost_vault_a",
       "kind": "building",
-      "x_cm": 0,
-      "z_cm": 1780,
-      "yaw_deg": 0,
+      "x_cm": -3700,
+      "z_cm": 3700,
+      "yaw_deg": -90,
       "footprint": {
-        "min_x_cm": -280,
-        "min_z_cm": 1610,
-        "max_x_cm": 280,
-        "max_z_cm": 1950
+        "min_x_cm": -3870,
+        "min_z_cm": 3420,
+        "max_x_cm": -3530,
+        "max_z_cm": 3980
       }
     }
   ],
@@ -831,9 +825,9 @@
         },
         "model": "farmer_storekeeper",
         "animation": "idle",
-        "x_cm": 120,
-        "z_cm": 1460,
-        "yaw_deg": 180,
+        "x_cm": -3280,
+        "z_cm": 3580,
+        "yaw_deg": 90,
         "gender": "female",
         "age_band": "adult",
         "temperament": "practical",
