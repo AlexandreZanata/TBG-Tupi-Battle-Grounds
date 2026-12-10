@@ -174,6 +174,8 @@ fn scenario_11_rolling_deploy_fencing_miniboss_preservation_and_crash_recovery()
         engine.deploy.ownership["outer-forest"].owner_slot,
         WorkerSlot::B
     );
+    // Every region with backend creatures is owned, so the ADR-0069/0071 hunting grounds and trail
+    // forests that now hold species are recovered with the original six.
     assert_eq!(
         recovered,
         vec![
@@ -181,8 +183,16 @@ fn scenario_11_rolling_deploy_fencing_miniboss_preservation_and_crash_recovery()
             ("bandit-city".into(), WorkerSlot::A, 1),
             ("beginners-city".into(), WorkerSlot::A, 1),
             ("capital".into(), WorkerSlot::A, 2),
+            ("frozen-desert".into(), WorkerSlot::A, 1),
             ("outer-forest".into(), WorkerSlot::B, 2),
             ("river-basin".into(), WorkerSlot::A, 1),
+            ("sand-desert".into(), WorkerSlot::A, 1),
+            ("scorched-lands".into(), WorkerSlot::A, 1),
+            ("trail-forest-1".into(), WorkerSlot::A, 1),
+            ("trail-forest-2".into(), WorkerSlot::A, 1),
+            ("trail-forest-3".into(), WorkerSlot::A, 1),
+            ("trail-forest-4".into(), WorkerSlot::A, 1),
+            ("trail-forest-5".into(), WorkerSlot::A, 1),
         ]
     );
 
