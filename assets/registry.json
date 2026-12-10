@@ -3055,18 +3055,18 @@
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
       "lods": {
         "lod0": {
-          "bytes": 1464888,
+          "bytes": 1491444,
           "media_type": "model/gltf-binary",
           "path": "environment/city_frontier_apothecary_a/lod0.glb",
-          "sha256": "dc63f8c62e3e3be80f15cb4252f7160d01b7a9e933199826e4908a27e439ec81",
-          "triangles": 6836
+          "sha256": "9f2f6ed866665d472f7d10d79b0a98be6354846ab9150f73aa42235f26004f5a",
+          "triangles": 7350
         },
         "lod1": {
-          "bytes": 591572,
+          "bytes": 615080,
           "media_type": "model/gltf-binary",
           "path": "environment/city_frontier_apothecary_a/lod1.glb",
-          "sha256": "9fa8d41cda3abe5c759a615f865e7f4736bf1f4d9cdf78e8b24c45e940b781eb",
-          "triangles": 4116
+          "sha256": "f22ff7431fe60d2d2cbc2e4f6f346aadbceec6d2c2c1bf6c355c040f09cd044c",
+          "triangles": 4522
         },
         "lod2": {
           "bytes": 233000,
@@ -3079,7 +3079,7 @@
       "placeholder": false,
       "provenance": {
         "path": "environment/city_frontier_apothecary_a/provenance.json",
-        "sha256": "4cd5669ba3c88cf62bebb8dc627d01acb7b174c489462090ac399bca26ef60b1"
+        "sha256": "f85a1e45f2471c99d5c235db41b3463d293892bd3e560d8090eb83165240460c"
       },
       "type": "environment",
       "visual_review": "pending"
@@ -3225,31 +3225,31 @@
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
       "lods": {
         "lod0": {
-          "bytes": 1344632,
+          "bytes": 1398108,
           "media_type": "model/gltf-binary",
           "path": "environment/city_player_market_a/lod0.glb",
-          "sha256": "bb7d640ef8e3151d22fbd1e8bbac384a79178d09f49955ea20c9fc2967a56733",
-          "triangles": 3476
+          "sha256": "cea2b7df347c6b45273d3a981e4bfecbe2a5a066799797994c06577c42f6c0e1",
+          "triangles": 4228
         },
         "lod1": {
-          "bytes": 542236,
+          "bytes": 574204,
           "media_type": "model/gltf-binary",
           "path": "environment/city_player_market_a/lod1.glb",
-          "sha256": "4c257a128d42d57120e40b20e6c90a663ad53cd8da735f620c742ec80218f119",
-          "triangles": 2216
+          "sha256": "3b923f9aa65b31f880a29c1e64f508b13e7ff5abfc55eb8716bb14ae52664683",
+          "triangles": 2616
         },
         "lod2": {
-          "bytes": 185376,
+          "bytes": 216196,
           "media_type": "model/gltf-binary",
           "path": "environment/city_player_market_a/lod2.glb",
-          "sha256": "908817100526d6bf2a7eade559ef1f523ce4aeed772f0d4fed93e61178ecb044",
-          "triangles": 906
+          "sha256": "f304d064569b515512e5a7a72c49cea15269d8481368c3cda415f621a517fa2a",
+          "triangles": 1242
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "environment/city_player_market_a/provenance.json",
-        "sha256": "891be859456f6cc83d8a36e18d6bae1572ece00aabbf0d3f1556f5e63080b6e2"
+        "sha256": "25fa77c56dfbc16d86f97ad0e8d0a444e6c8be4351e7c8f3f2ab807a87c2a280"
       },
       "type": "environment",
       "visual_review": "pending"
@@ -3769,31 +3769,31 @@
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
       "lods": {
         "lod0": {
-          "bytes": 1382540,
+          "bytes": 1403800,
           "media_type": "model/gltf-binary",
           "path": "environment/city_resource_market_a/lod0.glb",
-          "sha256": "e96662702433ea9b91d73d5e15975ff7f2c77b429016f6ac5cdde44985dedab4",
-          "triangles": 4616
+          "sha256": "b6b95c562f826497c7d9e159ab4abc82b55ae3d97f43ac5ff1122dfd4c6af8da",
+          "triangles": 4880
         },
         "lod1": {
-          "bytes": 609656,
+          "bytes": 626796,
           "media_type": "model/gltf-binary",
           "path": "environment/city_resource_market_a/lod1.glb",
-          "sha256": "f6572ac3ad3c5188eb938375cdcf181e7fcbf59823e8cfdfe0122d889a250952",
-          "triangles": 3412
+          "sha256": "d367c9be62ee4d84c5ba6899153ad11772c0ed7f17dafd5fcf5d5a2adf6444f9",
+          "triangles": 3596
         },
         "lod2": {
-          "bytes": 238200,
+          "bytes": 246888,
           "media_type": "model/gltf-binary",
           "path": "environment/city_resource_market_a/lod2.glb",
-          "sha256": "f107c6f0db9155a8cfaaec133b7efb97ea637799cbb2d7b1920baa60e19cf0df",
-          "triangles": 1796
+          "sha256": "d637a60b2058c0ef98d60dc7e6581d159ec8708b34a6995255460c5bccbaa635",
+          "triangles": 1884
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "environment/city_resource_market_a/provenance.json",
-        "sha256": "50dc0a9a08319ca3521cbc4d232bc7d407bf4dd13a6c965a82a05a06d3960519"
+        "sha256": "ea8415283ad0f6907be932aa58d1ee9b1b040ad0eb3929539e1dfe1de22cd9d3"
       },
       "type": "environment",
       "visual_review": "pending"
@@ -10262,31 +10262,31 @@
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
       "lods": {
         "lod0": {
-          "bytes": 3663352,
+          "bytes": 3685912,
           "media_type": "model/gltf-binary",
           "path": "environment/outpost_lodge_a/lod0.glb",
-          "sha256": "dc03c21fbc5f884398fe84880499ae706de862c80bc12a4e8992622c24dbc2e5",
-          "triangles": 8408
+          "sha256": "75cb41240d957b4314f4b5df1bfccefc8cc9267d8e196f2aeb39073ee40ee3f2",
+          "triangles": 8728
         },
         "lod1": {
           "bytes": 696064,
           "media_type": "model/gltf-binary",
           "path": "environment/outpost_lodge_a/lod1.glb",
-          "sha256": "76290f19927d2ee01deb69227b18a8fd392347675aba0ef44c7cfa125360de85",
+          "sha256": "a99eb2e715f11944e93c4e72072a1a3967fca1fead81a0bba3a7ab237bdce2f7",
           "triangles": 4000
         },
         "lod2": {
           "bytes": 250344,
           "media_type": "model/gltf-binary",
           "path": "environment/outpost_lodge_a/lod2.glb",
-          "sha256": "92a5f0cf6deeea42f8cf69d3970bdf334f3e03d872525cd98d6f35befe53b47c",
+          "sha256": "059878169b654b754344bfcc699fd8d77ade6f5be6ebc38e6237944347014be0",
           "triangles": 1540
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "environment/outpost_lodge_a/provenance.json",
-        "sha256": "096a569885c47b45548af698cfdada094b3c80848acecaf74531467a32b84a9f"
+        "sha256": "d9053b838cb3840f183c7586a542e771b91ceb65350b8225749a9a4214d645fc"
       },
       "type": "environment",
       "visual_review": "pending"
@@ -10316,31 +10316,31 @@
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
       "lods": {
         "lod0": {
-          "bytes": 3298144,
+          "bytes": 3319144,
           "media_type": "model/gltf-binary",
           "path": "environment/outpost_stable_a/lod0.glb",
-          "sha256": "080eece4383b8f25b2f9d081b0a5eb52d4e2202ceb4331448e205f08fc5514aa",
-          "triangles": 3582
+          "sha256": "a907dcdeb901d70e5762dd1a46728535313dbeab6cc05fee5978ee6b169f207f",
+          "triangles": 3882
         },
         "lod1": {
-          "bytes": 548196,
+          "bytes": 564588,
           "media_type": "model/gltf-binary",
           "path": "environment/outpost_stable_a/lod1.glb",
-          "sha256": "e79b7a948a244b0415e96ca4ea53e310b254b4457b36ff178e50fdb7740d2019",
-          "triangles": 2214
+          "sha256": "a746e8acd646107c723a51a31a47146ed0e4c3c45be4f2382ad62aaa6fbea7af",
+          "triangles": 2402
         },
         "lod2": {
-          "bytes": 213440,
+          "bytes": 217616,
           "media_type": "model/gltf-binary",
           "path": "environment/outpost_stable_a/lod2.glb",
-          "sha256": "9fdc429d93a2fbd1821a0f345e20a3a52620767f0349971f7443c38dc4bb90d1",
-          "triangles": 1064
+          "sha256": "8267d9d0b53b2c56994979d93849cc5775b87a53dee3383f4d1bde99a79e4150",
+          "triangles": 1160
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "environment/outpost_stable_a/provenance.json",
-        "sha256": "0984ffa5ba65ed9ab8809b85817ceabf7e9a1484dede32b517ad3986e3ca94e5"
+        "sha256": "643244ed977ef823748c361360cf1a0259b13d0338aefe89e6e3c692a835b0b4"
       },
       "type": "environment",
       "visual_review": "pending"
@@ -10350,31 +10350,31 @@
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
       "lods": {
         "lod0": {
-          "bytes": 1293560,
+          "bytes": 1307384,
           "media_type": "model/gltf-binary",
           "path": "environment/outpost_vault_a/lod0.glb",
-          "sha256": "26ab895637ad912e7b942b3630ccf1b63a0f448158543c4e52f5639972fb4fb1",
-          "triangles": 2976
+          "sha256": "2a862af39bb55f6a884f75004c293ffb66ffa8cfb86bc5a1642c798b16436f33",
+          "triangles": 3168
         },
         "lod1": {
-          "bytes": 524488,
+          "bytes": 531760,
           "media_type": "model/gltf-binary",
           "path": "environment/outpost_vault_a/lod1.glb",
-          "sha256": "87ae57b48a9c0f03b4208c824cc2c5b7e9bfcf3b36b6093e7ee32cb44f22c98c",
-          "triangles": 1840
+          "sha256": "2e831a0fa1416fcf418099342a4f28098f59e5fb2f1e5126fe60213e9fd63b9d",
+          "triangles": 1964
         },
         "lod2": {
-          "bytes": 194484,
+          "bytes": 199524,
           "media_type": "model/gltf-binary",
           "path": "environment/outpost_vault_a/lod2.glb",
-          "sha256": "fd3c3773a1821e917b320f16d866c16787f8c49af576bee043e7f9112cf50b55",
-          "triangles": 892
+          "sha256": "c2e0c858fa511a8c68eeb9faca9ee48bd7b8bef4524cef91b5f401123462ca45",
+          "triangles": 948
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "environment/outpost_vault_a/provenance.json",
-        "sha256": "47facec6e039dda9d777b20c584a07ad5010bbb4725397bee77b524f116541be"
+        "sha256": "ff5bc973848caeb85f4e1f27354ea70e1211c92e9fdb61b2de9da5335cdf27c3"
       },
       "type": "environment",
       "visual_review": "pending"
@@ -13641,6 +13641,6 @@
     }
   },
   "retired": [],
-  "revision": 1006,
+  "revision": 1012,
   "schema_version": 1
 }
