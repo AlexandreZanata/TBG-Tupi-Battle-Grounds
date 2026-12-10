@@ -305,20 +305,21 @@ fn defensive_toxodon_closes_ranged_gap_strikes_and_loses_detached_attacker() {
 }
 
 #[test]
-fn three_mounted_gate_lanes_admit_distinct_forest_arrivals() {
+fn c017_three_mounted_explorers_keep_their_lanes_on_the_forest_road() {
     use tbg_world_core::Direction;
     let catalog = Catalog::shipped().unwrap();
-    let capital = catalog.region_id("capital").unwrap();
+    let capital = catalog.region("capital").unwrap();
+    let capital_id = catalog.region_id("capital").unwrap();
+    let forest = catalog.region("outer-forest").unwrap();
     let mut world = regions::world(&catalog, 1, 20);
-    let mut arrived = Vec::new();
-    let forest_trigger = catalog.region("capital").unwrap().passages()[0].trigger();
-    let entry_x = forest_trigger.min().x_cm - 2;
+    let edge = capital.road_seam_goal(&capital.passages()[0]).unwrap();
+    let destination_x = edge.x_cm + capital.world_origin().x_cm - forest.world_origin().x_cm;
     for (i, lane) in [-330, 0, 330].into_iter().enumerate() {
         let lease = join(
             &mut world,
-            capital,
+            capital_id,
             1 + i as u64,
-            Position::new(entry_x, lane),
+            Position::new(edge.x_cm - 2, lane),
         );
         world
             .enqueue_movement(
@@ -327,7 +328,7 @@ fn three_mounted_gate_lanes_admit_distinct_forest_arrivals() {
                 Direction::new(1, 0).unwrap(),
             )
             .unwrap();
-        let updates = world.step(capital, Tick::new(i as u64 + 1)).unwrap();
+        let updates = world.step(capital_id, Tick::new(i as u64 + 1)).unwrap();
         let entry = updates
             .passage_entries
             .into_iter()
@@ -335,13 +336,8 @@ fn three_mounted_gate_lanes_admit_distinct_forest_arrivals() {
             .unwrap();
         let dest = world.passage_destination(entry).unwrap();
         assert_eq!(dest.region, catalog.region_id("outer-forest").unwrap());
-        assert_eq!(dest.position.x_cm, -3000);
-        arrived.push(dest.position.z_cm);
+        assert_eq!(dest.position, Position::new(destination_x, lane));
     }
-    assert!(
-        arrived[0] < -250 && arrived[1] == 0 && arrived[2] > 250,
-        "{arrived:?}"
-    );
 }
 
 #[test]

@@ -63,6 +63,17 @@ impl LocalMotion {
         }
     }
 
+    /// Keep the current picture and stride when authority changes local coordinate frames.
+    pub(super) fn rebase(&mut self, shift: Position) {
+        for pose in [&mut self.baseline, &mut self.predicted] {
+            pose.position = Position::new(
+                pose.position.x_cm + shift.x_cm,
+                pose.position.z_cm + shift.z_cm,
+            );
+        }
+        self.from += Vec2::new(shift.x_cm as f32, shift.z_cm as f32);
+    }
+
     /// The drawn position `alpha` of the way through the current fixed step.
     pub(super) fn shown(&self, alpha: f32, now: Duration) -> (f32, f32) {
         let at = self
@@ -401,6 +412,9 @@ impl ClientSync {
     /// whether or not this step samples a new one (C009-I04).
     pub(in crate::game) fn begin_step(&mut self, catalog: &Catalog) {
         self.step += 1;
+        if self.status == ClientStatus::AwaitingBaseline {
+            return;
+        }
         let Some(baseline) = self.motion.as_ref().map(|motion| motion.baseline) else {
             return;
         };

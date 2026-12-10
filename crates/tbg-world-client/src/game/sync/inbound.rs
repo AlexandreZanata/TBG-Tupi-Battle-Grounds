@@ -36,12 +36,17 @@ impl ClientSync {
             Err(WireError::StaleView) => return Ok(()),
             Err(_) => return Err(SyncError::UnexpectedControl),
         }
-        // ADR-0061: remember how this region began before the passage notice is cleared below.
+        // Remember how this region began before the passage notice is cleared below.
+        let mut seam_offset = None;
         if let Some(to) = RegionId::new(begin.region_id) {
             let after_pending = self.passage.is_some_and(|notice| {
                 notice.phase == TransferPhase::Pending
                     && notice.destination_region_id == begin.region_id
             });
+            if after_pending {
+                seam_offset =
+                    from.and_then(|from| super::super::road_crossing::offset(catalog, from, to));
+            }
             if from != Some(to) || after_pending {
                 let seq = self
                     .arrival
@@ -79,7 +84,10 @@ impl ClientSync {
         self.stamina = None;
         self.lead = Default::default();
         self.still = false;
-        self.motion = None;
+        self.motion = self.motion.zip(seam_offset).map(|(mut motion, shift)| {
+            motion.rebase(shift);
+            motion
+        });
         self.tracks.clear();
         self.anchor = None;
         self.server_tick = None;

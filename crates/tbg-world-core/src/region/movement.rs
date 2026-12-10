@@ -202,6 +202,10 @@ impl RegionState {
                     allow_escape,
                 )
             };
+            let road = lease.and_then(|_| {
+                self.definition
+                    .outbound_road_at(next_pose.position, profile, direction)
+            });
             if let Ok(entity) = self.entity_mut(handle) {
                 entity.pose = next_pose;
             }
@@ -210,12 +214,15 @@ impl RegionState {
             let Some(lease) = lease else {
                 continue;
             };
-            if old_position != next_pose.position
+            if let Some(passage) = road {
+                entries.push(PassageEntry { lease, passage });
+            } else if old_position != next_pose.position
                 && let Some(passage) = self.definition.passages().iter().position(|passage| {
                     let trigger = passage.trigger();
                     (!passage.is_portal() || matches!(riding, Riding::Mounted | Riding::Unmounted))
                         && !trigger.contains(old_position)
                         && trigger.contains(next_pose.position)
+                        && self.definition.road_seam_goal(passage).is_none()
                 })
             {
                 entries.push(PassageEntry { lease, passage });

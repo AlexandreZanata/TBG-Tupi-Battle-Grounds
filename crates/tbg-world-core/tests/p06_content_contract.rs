@@ -100,10 +100,11 @@ fn c007_c014_catalog_loads_with_exact_digest_and_public_ordinals() {
     // ordinal (ADR-0070).
     // Revision 32 adds the thirty Creature Lab expansion species at ordinals 53..=82 (ADR-0071).
     // Revision 33 appends six titan coats at ordinals 83..=88 (ADR-0073).
-    // Revisions 34 and 35 add voices and the island atlas, preserving public ordinals.
+    // Revisions 34 through 36 add voices, the island atlas and continuous city roads,
+    // preserving public ordinals.
     assert_eq!(
         catalog.revision(),
-        tbg_world_core::content::CONTINUOUS_ISLAND_REVISION
+        tbg_world_core::content::CONTINUOUS_CITY_ROADS_REVISION
     );
     assert!(
         catalog
@@ -359,8 +360,8 @@ fn c005_i01_i02_i06_static_geometry_and_the_return_route_are_walkable() {
         );
     }
     let capital = catalog.region("capital").unwrap();
-    assert!(capital.is_walkable(Position::new(9960, 0), extent));
-    assert!(!capital.is_walkable(Position::new(9961, 0), extent));
+    assert!(capital.is_walkable(Position::new(9960, 1000), extent));
+    assert!(!capital.is_walkable(Position::new(9961, 1000), extent));
     assert!(capital.is_walkable(Position::new(-1721, -1620), extent));
     assert!(!capital.is_walkable(Position::new(-1720, -1620), extent));
     assert!(!capital.sweep_axis(

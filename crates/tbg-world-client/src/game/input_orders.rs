@@ -16,6 +16,7 @@ pub(super) fn send_movement(
     market: Res<super::market::MarketUi>,
     workshop: Res<super::workshop::WorkshopUi>,
     lawless: Res<super::lawless_ui::LawlessUiState>,
+    atlas: Res<super::map::TacticalMap>,
     look: Res<super::camera_mode::Look>,
     settings: Res<super::settings::SettingsState>,
     window: Query<&Window, With<PrimaryWindow>>,
@@ -33,7 +34,8 @@ pub(super) fn send_movement(
     let now = session.frame_time(&time);
     // One fixed update is one local prediction step, sampled or not (C009-I04).
     session.sync.begin_step(&catalog.0);
-    let active_keys = focused && !settings.open && !lawless.captures_input();
+    let active_keys =
+        focused && !settings.open && !lawless.captures_input() && !atlas.captures_input();
     let keyed = look.steering(input::direction(&keys, active_keys));
     if keyed != (0, 0) && !matches!(orders.order, orders::Order::Engage(_)) {
         orders.cancel();

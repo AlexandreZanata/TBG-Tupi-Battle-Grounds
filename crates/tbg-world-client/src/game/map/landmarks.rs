@@ -146,7 +146,7 @@ fn spawn_pins(
                 .insert(BackgroundColor(DEEP.with_alpha(0.94)));
         }
         let size = if full { 24. } else { 17. };
-        commands.spawn((
+        let mut art = commands.spawn((
             PlaceArt,
             icons.image(&place.data.icon),
             Node {
@@ -158,6 +158,7 @@ fn spawn_pins(
             ChildOf(pin),
         ));
         if full {
+            art.insert(RelativeCursorPosition::default());
             commands.spawn((
                 PlaceCaption,
                 if place.service {

@@ -700,6 +700,39 @@
     }
   ],
   "road_looks": {
+    "explorer-east": {
+      "pieces": [
+        {
+          "asset": "explorer_road_gate_east",
+          "offset_m": [0.0, 0.0],
+          "yaw_degrees": 0.0,
+          "scale": [1.0, 1.0, 1.0],
+          "plaque": [0.0, 9.5, 1.15]
+        }
+      ]
+    },
+    "explorer-west": {
+      "pieces": [
+        {
+          "asset": "explorer_road_gate_west",
+          "offset_m": [0.0, 0.0],
+          "yaw_degrees": 0.0,
+          "scale": [1.0, 1.0, 1.0],
+          "plaque": [0.0, 9.5, 1.15]
+        }
+      ]
+    },
+    "explorer-return": {
+      "pieces": [
+        {
+          "asset": "outpost_gate_post_a",
+          "offset_m": [8.6, 1.6],
+          "yaw_degrees": 0.0,
+          "scale": [4.15, 1.35, 1.45],
+          "plaque": [0.53, 1.68, 0.05]
+        }
+      ]
+    },
     "city": {
       "pieces": [
         {

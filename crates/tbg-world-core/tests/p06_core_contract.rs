@@ -6,8 +6,9 @@ mod regions;
 use tbg_world_core::content::{Catalog, DefinitionKind, FARMER_IDS};
 use tbg_world_core::{
     CELL_SIDE_CM, Cell, CharacterId, CharacterRevision, ClientSeq, Direction, ENTER_RADIUS_CM,
-    EXIT_RADIUS_CM, Facing, MovePose, MoveProfile, Position, RegionId, SimulationRng,
-    TICK_DURATION_MS, TICKS_PER_SECOND, Tick, WorldError, WorldId, WorldState, step_movement,
+    EXIT_RADIUS_CM, Facing, MountIndividual, MovePose, MoveProfile, Position, RegionId,
+    RosterEntry, SimulationRng, TICK_DURATION_MS, TICKS_PER_SECOND, Tick, WorldError, WorldId,
+    WorldState, genetics::CreatureGenetics, step_movement,
 };
 
 fn catalog() -> Catalog {
@@ -585,8 +586,9 @@ fn c017_i01_i07_authoritative_passage_keeps_one_owner_and_the_connection_generat
     let character = CharacterId::FIRST;
     let revision = CharacterRevision::FIRST;
     let capital = world.region(CAPITAL).unwrap().definition();
-    let trigger = capital.passages()[0].trigger();
-    let start = Position::new(trigger.min().x_cm - 1, 0);
+    let passage = &capital.passages()[0];
+    let seam = capital.road_seam_goal(passage).unwrap();
+    let start = Position::new(seam.x_cm - 1, seam.z_cm + 70);
     let source = world
         .spawn_character(CAPITAL, character, revision, start)
         .unwrap();
@@ -599,6 +601,11 @@ fn c017_i01_i07_authoritative_passage_keeps_one_owner_and_the_connection_generat
     let passage = step.passage_entries[0];
     let destination = world.passage_destination(passage).unwrap();
     assert_eq!(destination.region, forest());
+    let forest_origin = world.region(forest()).unwrap().definition().world_origin();
+    assert_eq!(
+        destination.position,
+        Position::new(seam.x_cm - forest_origin.x_cm, start.z_cm)
+    );
     let reserved = world
         .reserve_character(destination.region, character)
         .unwrap();
@@ -669,4 +676,164 @@ fn c017_i01_i07_authoritative_passage_keeps_one_owner_and_the_connection_generat
     world
         .enqueue_movement(rebound, ClientSeq::new(2).unwrap(), direction(1, 0))
         .unwrap();
+}
+
+#[test]
+fn c005_c017_city_road_seams_accept_the_largest_mount_in_both_directions() {
+    let catalog = catalog();
+    let titan = catalog
+        .mount()
+        .stable_mounts()
+        .iter()
+        .find(|mount| mount.key() == "brontosaurus-mount")
+        .unwrap();
+    let extent = titan.footprint_half_extent_cm();
+    let base_extent = catalog.mount().footprint_half_extent_cm();
+    let rider_extent = catalog.mount().rider().footprint_half_extent_cm();
+    let body = MoveProfile::new(11, extent).unwrap();
+    let roads = [
+        ("capital", "outer-forest", 1),
+        ("outer-forest", "capital", -1),
+        ("capital", "beginners-city", -1),
+        ("beginners-city", "capital", 1),
+    ];
+    for (source, destination, toward) in roads {
+        let source_id = catalog.region_id(source).unwrap();
+        let dest_id = catalog.region_id(destination).unwrap();
+        let region = catalog.region(source).unwrap();
+        let dest = catalog.region(destination).unwrap();
+        let road = region
+            .passages()
+            .iter()
+            .find(|p| p.destination_region() == destination)
+            .unwrap();
+        let seam = region.road_seam_goal(road).unwrap();
+        let admission_limit = Position::new(seam.x_cm, seam.z_cm + 650 - base_extent);
+        assert!(region.is_walkable(admission_limit, rider_extent));
+        assert!(region.is_walkable(admission_limit, base_extent));
+        let unsafe_for_login = Position::new(admission_limit.x_cm, admission_limit.z_cm + 1);
+        assert!(!region.is_walkable(unsafe_for_login, rider_extent));
+        let at = Position::new(seam.x_cm, seam.z_cm + 500);
+        let approach = Position::new(seam.x_cm - i32::from(toward), at.z_cm);
+        assert!(region.is_walkable(at, extent));
+        assert!(!region.is_walkable(Position::new(at.x_cm + i32::from(toward), at.z_cm), extent));
+        assert!(!region.is_walkable(Position::new(at.x_cm, seam.z_cm + 750), extent));
+        let pose = MovePose {
+            position: approach,
+            facing: Facing::North,
+        };
+        assert_eq!(
+            step_movement(region, pose, body, direction(toward, 0)).position,
+            at
+        );
+
+        // Enter far enough from the seam to walk beneath the gate, at a lateral offset.
+        let gate_approach = Position::new(seam.x_cm - 1_100 * i32::from(toward), at.z_cm);
+        assert!(
+            region.sweep_axis(gate_approach, at, extent),
+            "{source} to {destination}"
+        );
+        let mut world = world();
+        let character = CharacterId::FIRST;
+        let reserved = world.reserve_character(source_id, character).unwrap();
+        let handle = world
+            .spawn_reserved_with_roster(
+                reserved,
+                CharacterRevision::FIRST,
+                gate_approach,
+                0,
+                &[],
+                &[RosterEntry {
+                    coat: titan.key().to_owned(),
+                    individual: MountIndividual {
+                        instance: 1,
+                        genetics: CreatureGenetics::new(60, 55, 50, 45).unwrap(),
+                        generation_version: 1,
+                        saddled: true,
+                    },
+                    experience: 0,
+                    primary: true,
+                }],
+            )
+            .unwrap();
+        let mounted = world
+            .region(source_id)
+            .unwrap()
+            .entity_view(handle)
+            .unwrap();
+        assert_eq!(mounted.content.key, titan.key());
+        assert_eq!(mounted.content.kind, DefinitionKind::Mount);
+        let lease = world.attach_control(handle).unwrap();
+        world
+            .enqueue_movement(lease, ClientSeq::FIRST, direction(toward, 0))
+            .unwrap();
+        let entry = (1..=160)
+            .find_map(|tick| {
+                world
+                    .step(source_id, Tick::new(tick))
+                    .unwrap()
+                    .passage_entries
+                    .into_iter()
+                    .next()
+            })
+            .unwrap_or_else(|| {
+                panic!("Brontosaurus could not cross from {source} to {destination}")
+            });
+        let before = world
+            .region(source_id)
+            .unwrap()
+            .entity_view(handle)
+            .unwrap()
+            .pose;
+        assert_eq!(before.position, at);
+        assert_eq!(world.passage_key(entry), Some(road.key()));
+        let next = world.passage_destination(entry).unwrap();
+        assert_eq!(next.region, dest_id);
+        let origin = region.world_origin();
+        let dest_origin = dest.world_origin();
+        assert_eq!(next.position.x_cm + dest_origin.x_cm, at.x_cm + origin.x_cm);
+        assert_eq!(next.position.z_cm + dest_origin.z_cm, at.z_cm + origin.z_cm);
+        assert!(dest.is_walkable(next.position, extent));
+
+        let reserved = world.reserve_character(dest_id, character).unwrap();
+        world.fence_passage(entry).unwrap();
+        let (arrival, rebound) = world
+            .move_reserved_character(
+                handle,
+                reserved,
+                CharacterRevision::FIRST.checked_next().unwrap(),
+                next.position,
+            )
+            .unwrap();
+        let presented = world.region(dest_id).unwrap().entity_view(arrival).unwrap();
+        assert_eq!(presented.content.key, titan.key());
+        assert_eq!(presented.content.kind, DefinitionKind::Mount);
+        assert_eq!(presented.pose.position, next.position);
+        assert_eq!(presented.pose.facing, before.facing);
+        world
+            .enqueue_movement(
+                rebound.unwrap(),
+                ClientSeq::new(2).unwrap(),
+                direction(toward, 0),
+            )
+            .unwrap();
+        assert!(
+            world
+                .step(dest_id, Tick::new(1))
+                .unwrap()
+                .passage_entries
+                .is_empty()
+        );
+        let continued = world
+            .region(dest_id)
+            .unwrap()
+            .entity_view(arrival)
+            .unwrap()
+            .pose;
+        assert_eq!(continued.position.z_cm, next.position.z_cm);
+        assert_eq!(
+            (continued.position.x_cm - next.position.x_cm).signum(),
+            i32::from(toward)
+        );
+    }
 }

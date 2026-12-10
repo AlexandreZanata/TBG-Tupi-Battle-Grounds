@@ -187,6 +187,16 @@ fn alert_message(
     locale: i18n::Locale,
 ) -> Option<String> {
     if let Some(notice) = frame.passage {
+        if notice.phase == TransferPhase::Pending
+            && frame
+                .region_id
+                .zip(RegionId::new(notice.destination_region_id))
+                .is_some_and(|(from, to)| {
+                    crate::game::road_crossing::offset(&gameplay.0, from, to).is_some()
+                })
+        {
+            return None;
+        }
         return Some(match notice.phase {
             TransferPhase::Pending => {
                 let dest = RegionId::new(notice.destination_region_id)

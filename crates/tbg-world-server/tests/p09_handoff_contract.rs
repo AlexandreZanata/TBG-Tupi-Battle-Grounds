@@ -6,7 +6,7 @@ use futures_util::{SinkExt, StreamExt};
 use tbg_world_core::{CharacterId, Position, RegionId, content::Catalog};
 use tbg_world_protocol::{
     ClientMsg, EntityRow, Hello, Intent, IntentKind, ProtocolErrorCode, RegionBegin, ResultCode,
-    ServerMsg, Snapshot, TransferPhase, Welcome, decode_server, encode_client,
+    ServerDecoder, ServerMsg, Snapshot, TransferPhase, Welcome, encode_client,
 };
 use tbg_world_server::{
     ServerConfig, load_catalog,
@@ -24,7 +24,10 @@ use tokio_postgres::{Client, NoTls};
 use tokio_tungstenite::{MaybeTlsStream, WebSocketStream, connect_async, tungstenite::Message};
 
 const DEADLINE: Duration = Duration::from_secs(7);
-type Socket = WebSocketStream<MaybeTlsStream<TcpStream>>;
+struct Socket {
+    stream: WebSocketStream<MaybeTlsStream<TcpStream>>,
+    decoder: ServerDecoder,
+}
 
 struct Fixture {
     runtime: DatabaseConfig,
@@ -49,6 +52,9 @@ impl Fixture {
         .await
         .expect("prior fixture leases released")
         .unwrap();
+        Database::prepare_hunting(&migration, content_root())
+            .await
+            .unwrap();
         let (sql, connection) = timeout(DEADLINE, tokio_postgres::connect(&migration_url, NoTls))
             .await
             .expect("disposable PostgreSQL connection deadline")
@@ -206,13 +212,18 @@ async fn c017_i01_i02_i03_i07_i08_live_round_trip_preserves_one_session_and_owne
         .issue_credential(&traveller_token, Duration::from_secs(60))
         .await
         .unwrap();
-    issuer
+    let observer_character = issuer
         .issue_credential(&observer_token, Duration::from_secs(60))
         .await
         .unwrap();
     drop(issuer);
     let capital = catalog.region("capital").unwrap();
-    let boundary = capital.passages()[0].trigger().min().x_cm;
+    let road = capital
+        .passages()
+        .iter()
+        .find(|passage| passage.destination_region() == "outer-forest")
+        .unwrap();
+    let boundary = capital.road_seam_goal(road).unwrap().x_cm;
     let stride = catalog.mount().step_cm();
     fixture
         .sql
@@ -226,6 +237,19 @@ async fn c017_i01_i02_i03_i07_i08_live_round_trip_preserves_one_session_and_owne
         )
         .await
         .unwrap();
+    fixture
+        .sql
+        .execute(
+            "UPDATE tbg_origins.character_locations SET x_cm = $2, z_cm = 400
+             WHERE world_id = 1 AND character_id = $1",
+            &[
+                &i64::try_from(observer_character.character.get()).unwrap(),
+                &(boundary - 1600),
+            ],
+        )
+        .await
+        .unwrap();
+    let forest_origin = catalog.region("outer-forest").unwrap().world_origin();
     let digest = catalog.digest();
     let server = start(config(), &fixture.runtime, catalog).await.unwrap();
     let address = server.gameplay_addr;
@@ -266,6 +290,10 @@ async fn c017_i01_i02_i03_i07_i08_live_round_trip_preserves_one_session_and_owne
     let forest_view =
         next_snapshot(&mut traveller_socket, destination.region_epoch, |_| true).await;
     let forest_position = position(&forest_view, destination);
+    assert_eq!(
+        forest_position,
+        Position::new(boundary - forest_origin.x_cm, 0)
+    );
     let removed = next_snapshot(&mut observer, 1, |snapshot| !visible(snapshot, source)).await;
     assert!(!visible(&removed, source));
     assert_eq!(
@@ -291,6 +319,7 @@ async fn c017_i01_i02_i03_i07_i08_live_round_trip_preserves_one_session_and_owne
     assert_eq!(returned.region_epoch, destination.region_epoch + 1);
     let capital_view = next_snapshot(&mut traveller_socket, returned.region_epoch, |_| true).await;
     let capital_position = position(&capital_view, returned);
+    assert_eq!(capital_position, Position::new(boundary, 0));
     assert_eq!(
         durable(&fixture.sql, traveller.character).await,
         (1, capital_position, 3)
@@ -304,6 +333,66 @@ async fn c017_i01_i02_i03_i07_i08_live_round_trip_preserves_one_session_and_owne
     assert_eq!(next_welcome.character_id, welcome.character_id);
     assert_eq!(next_begin.region_id, 1);
     assert!(next_welcome.session_generation > welcome.session_generation);
+    assert!(server.shutdown().await.unwrap().clean);
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn c005_c017_west_road_crosses_at_the_same_world_position_in_both_directions() {
+    let fixture = Fixture::open().await;
+    let catalog = catalog();
+    let issuer = Database::open(&fixture.runtime, &catalog).await.unwrap();
+    let token = token();
+    let traveller = issuer
+        .issue_credential(&token, Duration::from_secs(60))
+        .await
+        .unwrap();
+    drop(issuer);
+
+    let capital = catalog.region("capital").unwrap();
+    let west = catalog.region("beginners-city").unwrap();
+    let road = capital
+        .passages()
+        .iter()
+        .find(|passage| passage.destination_region() == west.key())
+        .unwrap();
+    let boundary = capital.road_seam_goal(road).unwrap();
+    let west_id = catalog.region_id(west.key()).unwrap().get();
+    let west_x = capital.world_origin().x_cm + boundary.x_cm - west.world_origin().x_cm;
+    fixture
+        .sql
+        .execute(
+            "UPDATE tbg_origins.character_locations SET x_cm = $2, z_cm = 0
+             WHERE world_id = 1 AND character_id = $1",
+            &[
+                &i64::try_from(traveller.character.get()).unwrap(),
+                &(boundary.x_cm + catalog.mount().step_cm()),
+            ],
+        )
+        .await
+        .unwrap();
+
+    let server = start(config(), &fixture.runtime, catalog).await.unwrap();
+    let (mut socket, _, capital, _) = enter(server.gameplay_addr, token).await;
+    send(&mut socket, &movement(capital.region_epoch, 1, -1)).await;
+    let west = next_region(&mut socket, west_id).await;
+    let view = next_snapshot(&mut socket, west.region_epoch, |_| true).await;
+    assert_eq!(position(&view, west), Position::new(west_x, 0));
+    assert_eq!(
+        durable(&fixture.sql, traveller.character).await,
+        (west_id, Position::new(west_x, 0), 2)
+    );
+
+    send(&mut socket, &movement(west.region_epoch, 2, -1)).await;
+    let view = next_snapshot(&mut socket, west.region_epoch, |snapshot| {
+        position(snapshot, west).x_cm < west_x
+    })
+    .await;
+    assert!(position(&view, west).x_cm < west_x);
+
+    send(&mut socket, &movement(west.region_epoch, 3, 1)).await;
+    let returned = next_region(&mut socket, capital.region_id).await;
+    let view = next_snapshot(&mut socket, returned.region_epoch, |_| true).await;
+    assert_eq!(position(&view, returned), boundary);
     assert!(server.shutdown().await.unwrap().clean);
 }
 
@@ -321,12 +410,12 @@ fn config() -> ServerConfig {
     ServerConfig::new(bind, bind, true, None).unwrap()
 }
 
+fn content_root() -> &'static Path {
+    Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../../content"))
+}
+
 fn catalog() -> Catalog {
-    load_catalog(Path::new(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../content"
-    )))
-    .unwrap()
+    load_catalog(content_root()).unwrap()
 }
 
 fn token() -> [u8; 32] {
@@ -375,8 +464,9 @@ async fn enter_at(
     digest: [u8; 32],
 ) -> (Socket, Welcome, RegionBegin, Snapshot) {
     let mut socket = open_socket(address, token, digest).await;
-    let ServerMsg::Welcome(welcome) = receive(&mut socket).await else {
-        panic!("expected Welcome")
+    let welcome = match receive(&mut socket).await {
+        ServerMsg::Welcome(welcome) => welcome,
+        other => panic!("expected Welcome, got {other:?}"),
     };
     let ServerMsg::RegionBegin(begin) = receive(&mut socket).await else {
         panic!("expected initial region")
@@ -386,10 +476,14 @@ async fn enter_at(
 }
 
 async fn open_socket(address: SocketAddr, token: [u8; 32], catalog_digest: [u8; 32]) -> Socket {
-    let (mut socket, _) = timeout(DEADLINE, connect_async(format!("ws://{address}/ws")))
+    let (stream, _) = timeout(DEADLINE, connect_async(format!("ws://{address}/ws")))
         .await
         .expect("WebSocket upgrade deadline")
         .unwrap();
+    let mut socket = Socket {
+        stream,
+        decoder: ServerDecoder::default(),
+    };
     send(
         &mut socket,
         &ClientMsg::Hello(Hello {
@@ -404,7 +498,9 @@ async fn open_socket(address: SocketAddr, token: [u8; 32], catalog_digest: [u8; 
 async fn send(socket: &mut Socket, message: &ClientMsg) {
     timeout(
         DEADLINE,
-        socket.send(Message::Binary(encode_client(message).unwrap().into())),
+        socket
+            .stream
+            .send(Message::Binary(encode_client(message).unwrap().into())),
     )
     .await
     .expect("WebSocket send deadline")
@@ -414,8 +510,8 @@ async fn send(socket: &mut Socket, message: &ClientMsg) {
 async fn receive(socket: &mut Socket) -> ServerMsg {
     timeout(DEADLINE, async {
         loop {
-            match socket.next().await {
-                Some(Ok(Message::Binary(frame))) => match decode_server(&frame).unwrap() {
+            match socket.stream.next().await {
+                Some(Ok(Message::Binary(frame))) => match socket.decoder.decode(&frame).unwrap() {
                     ServerMsg::Ping { nonce } => send(socket, &ClientMsg::Pong { nonce }).await,
                     message => return message,
                 },

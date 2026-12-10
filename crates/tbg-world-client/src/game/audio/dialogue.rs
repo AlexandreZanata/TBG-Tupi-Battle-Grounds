@@ -1,5 +1,8 @@
 //! Native NPC speech routing, proximity captions and interruption across conversations.
 
+#[cfg(test)]
+mod tests;
+
 use bevy::{ecs::system::SystemParam, prelude::*};
 use tbg_world_core::{Position, RegionId, content::DefinitionKind};
 
@@ -45,25 +48,36 @@ pub(super) struct Memory {
 pub(super) struct Caption;
 
 pub(super) fn setup(mut commands: Commands, font: Res<UiFont>) {
-    commands.spawn((
-        Caption,
-        crate::game::map::GameplayHud,
-        Text::new(""),
-        ui_text_font(&font, 17.),
-        TextLayout::justify(Justify::Center),
-        TextColor(Color::WHITE),
-        BackgroundColor(Color::srgba(0.07, 0.08, 0.07, 0.9)),
-        GlobalZIndex(30),
-        Node {
-            position_type: PositionType::Absolute,
-            bottom: px(120),
-            left: percent(15),
-            width: percent(70),
-            padding: UiRect::axes(px(12), px(6)),
-            ..default()
-        },
-        Visibility::Hidden,
-    ));
+    // The atlas controls this container. The child owns its own caption lifetime.
+    commands
+        .spawn((
+            crate::game::map::GameplayHud,
+            Node {
+                position_type: PositionType::Absolute,
+                bottom: px(120),
+                left: percent(15),
+                width: percent(70),
+                ..default()
+            },
+            Visibility::Inherited,
+        ))
+        .with_children(|parent| {
+            parent.spawn((
+                Caption,
+                Text::new(""),
+                ui_text_font(&font, 17.),
+                TextLayout::justify(Justify::Center),
+                TextColor(Color::WHITE),
+                BackgroundColor(Color::srgba(0.07, 0.08, 0.07, 0.9)),
+                GlobalZIndex(30),
+                Node {
+                    width: percent(100),
+                    padding: UiRect::axes(px(12), px(6)),
+                    ..default()
+                },
+                Visibility::Hidden,
+            ));
+        });
 }
 
 #[derive(SystemParam)]
@@ -186,7 +200,6 @@ impl Playback<'_, '_> {
     }
 
     fn caption(&mut self, line: &Speaking, on: bool) {
-        let (ref mut text, ref mut visible) = *self.caption;
         let index = line
             .cue
             .as_deref()
@@ -197,15 +210,20 @@ impl Playback<'_, '_> {
             && let Some((profile, bark)) = dialogue_lines::profile(&line.npc)
                 .zip(index.and_then(|i| dialogue_lines::bark(&line.npc, i, line.locale)))
         {
+            let (text, visible) = &mut *self.caption;
             text.0 = format!("{}  ·  {bark}", profile.name);
-            **visible = Visibility::Visible;
+            visible.set_if_neq(Visibility::Inherited);
         } else {
-            **visible = Visibility::Hidden;
+            self.clear_caption();
         }
     }
 
     fn clear_caption(&mut self) {
-        *self.caption.1 = Visibility::Hidden;
+        let (text, visible) = &mut *self.caption;
+        if !text.0.is_empty() {
+            text.0.clear();
+        }
+        visible.set_if_neq(Visibility::Hidden);
     }
 
     fn warm(&mut self, context: &Context, region: RegionId, player: Vec2, locale: Locale) {
@@ -254,11 +272,15 @@ pub(super) fn update(
     time: Res<Time<Real>>,
     mut memory: Local<Memory>,
 ) {
+    let now = time.elapsed_secs_f64();
+    if now >= memory.caption_until {
+        output.clear_caption();
+    }
     let Some((region, own)) = player(&context) else {
+        output.clear_caption();
         if (memory.open.is_some() || memory.ambient.is_some()) && output.stop().is_some() {
             memory.open = None;
             memory.ambient = None;
-            output.clear_caption();
         }
         memory.warmed = None;
         return;
@@ -273,35 +295,32 @@ pub(super) fn update(
         .single()
         .ok()
         .map_or(Vec2::X, |t| (t.rotation * Vec3::X).xz().normalize_or_zero());
-    let now = time.elapsed_secs_f64();
     let request = context.opened(locale).and_then(|line| {
         let at = context.at(region, &line.npc)?;
         (actor.distance_squared(at) <= RANGE_CM * RANGE_CM).then_some((line, at))
     });
     if let Some((line, at)) = request {
         if memory.open.as_ref() != Some(&line) {
+            output.clear_caption();
             if !output.say(&line, actor, at, right) {
                 return;
             }
             memory.ambient = None;
-            output.clear_caption();
             if context.ui.speech().is_none() {
                 output.caption(&line, true);
             }
             memory.caption_until = now + CAPTION_MIN_S;
             memory.open = Some(line);
-        } else if now >= memory.caption_until {
-            output.clear_caption();
         }
         memory.bark_at = now + AMBIENT_INTERVAL_S;
         return;
     }
     if memory.open.is_some() {
+        output.clear_caption();
         if output.stop().is_none() {
             return;
         }
         memory.open = None;
-        output.clear_caption();
     }
     if memory.ambient.as_ref().is_some_and(|line| {
         line.locale != locale
@@ -309,12 +328,12 @@ pub(super) fn update(
                 .at(region, &line.npc)
                 .is_none_or(|at| actor.distance_squared(at) > RANGE_CM * RANGE_CM)
     }) {
+        output.clear_caption();
         if output.stop().is_none() {
             return;
         }
         memory.ambient = None;
-        output.clear_caption();
-    } else if now >= memory.caption_until || !settings.dialogue_captions {
+    } else if !settings.dialogue_captions {
         output.clear_caption();
     }
     if !settings.periodic_barks

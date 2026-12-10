@@ -294,8 +294,8 @@ fn c005_i06_a_dismounted_explorer_crosses_a_road_on_foot() {
     let catalog = catalog();
     let rider = catalog.mount().rider();
     let forest = catalog.region("outer-forest").unwrap();
-    let gate = forest.passages()[0].trigger();
-    let start = Position::new(gate.max().x_cm + 300, 0);
+    let edge = forest.road_seam_goal(&forest.passages()[0]).unwrap();
+    let start = Position::new(edge.x_cm + 700, edge.z_cm);
     let mut rig = Rig::at(&catalog, 0, start);
     rig.ride(RideCommand::Dismount).unwrap();
     rig.wait(rider.dismount_ticks());

@@ -12,7 +12,7 @@ use crate::content::{BodyPhysicsProfile, ContactMode, ContactTuning, PhysicsDefi
 use crate::entity::{Entity, EntityKind, Riding};
 use crate::{EntityHandle, MovePose, MoveProfile};
 
-use super::{PassageEntry, RegionState};
+use super::RegionState;
 
 /// The catalog's contact rules for one region; configuration, not checkpointed state.
 pub(crate) struct ContactRules {
@@ -161,11 +161,10 @@ impl RegionState {
         );
     }
 
-    /// Resolve every proposed move together; passage entries survive only if the
-    /// character still stands in the trigger after the contacts were resolved.
-    pub(super) fn resolve_contacts(&mut self, mut entries: Vec<PassageEntry>) -> Vec<PassageEntry> {
+    /// Resolve every proposed move together before the region accepts any passage entry.
+    pub(super) fn resolve_contacts(&mut self) {
         let Some(rules) = self.contact.as_ref() else {
-            return entries;
+            return;
         };
         let tuning = rules.tuning.solver();
         let mut scratch = std::mem::take(&mut self.contact_scratch);
@@ -194,12 +193,6 @@ impl RegionState {
         }
         scratch.stats = scratch.solver.stats();
         self.contact_scratch = scratch;
-        entries.retain(|entry| {
-            let trigger = self.definition.passages()[entry.passage].trigger();
-            self.entity(entry.lease.entity())
-                .is_ok_and(|entity| trigger.contains(entity.pose.position))
-        });
-        entries
     }
 
     fn gather(&self, rules: &ContactRules, scratch: &mut ContactScratch) {

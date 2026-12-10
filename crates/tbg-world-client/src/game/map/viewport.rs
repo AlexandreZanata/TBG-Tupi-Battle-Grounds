@@ -114,12 +114,15 @@ pub(super) fn world_extent(catalog: &Catalog) -> Rect {
         .unwrap_or_else(|| Rect::from_center_size(Vec2::ZERO, Vec2::splat(DEFAULT_SPAN_M)))
 }
 
-pub(super) fn region_at(catalog: &Catalog, at: Vec2) -> Option<(RegionId, &RegionDefinition)> {
-    let region = catalog
+pub(super) fn regions_at(
+    catalog: &Catalog,
+    at: Vec2,
+) -> impl Iterator<Item = (RegionId, &RegionDefinition)> {
+    catalog
         .regions()
         .iter()
-        .find(|region| world_bounds(region).contains(at))?;
-    Some((catalog.region_id(region.key())?, region))
+        .filter(move |region| world_bounds(region).contains(at))
+        .filter_map(|region| Some((catalog.region_id(region.key())?, region)))
 }
 
 #[cfg(test)]

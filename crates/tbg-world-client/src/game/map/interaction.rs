@@ -2,7 +2,7 @@
 
 use super::{
     MapScale, MapSketch, TacticalMap, atlas_focus, fog,
-    landmarks::PlacePin,
+    landmarks::{PlaceArt, PlacePin},
     layout::{AtlasAction, MapRoot, Sheet, Toggle},
     viewport, window_bounds,
 };
@@ -64,8 +64,10 @@ pub(in crate::game) struct HitSurfaces<'w, 's> {
             &'static RelativeCursorPosition,
             &'static Node,
             &'static ZIndex,
+            &'static Children,
         ),
     >,
+    pin_icons: Query<'w, 's, &'static RelativeCursorPosition, With<PlaceArt>>,
 }
 
 impl HitSurfaces<'_, '_> {
@@ -92,11 +94,19 @@ impl HitSurfaces<'_, '_> {
     fn pin(&self, scale: MapScale) -> Option<&PlacePin> {
         self.pins
             .iter()
-            .filter(|(pin, cursor, node, _)| {
-                pin.scale == scale && node.display != Display::None && cursor.cursor_over()
+            .filter(|(pin, cursor, node, _, children)| {
+                pin.scale == scale
+                    && node.display != Display::None
+                    && cursor.cursor_over()
+                    && (scale == MapScale::Mini
+                        || children.iter().any(|child| {
+                            self.pin_icons
+                                .get(child)
+                                .is_ok_and(RelativeCursorPosition::cursor_over)
+                        }))
             })
-            .max_by_key(|(_, _, _, layer)| layer.0)
-            .map(|(pin, _, _, _)| pin)
+            .max_by_key(|(_, _, _, layer, _)| layer.0)
+            .map(|(pin, _, _, _, _)| pin)
     }
 }
 
@@ -210,11 +220,6 @@ pub(in crate::game) fn input(
         || (state.open && keys.just_pressed(KeyCode::Escape))
         || (left && surfaces.toggle(scale))
     {
-        if state.open && keys.just_pressed(KeyCode::Escape) {
-            orders.cancel();
-            farm.cancel();
-            session.sync.clear_target();
-        }
         state.open = !state.open;
         state.viewport.cancel_drag();
         state.consumed = true;
@@ -384,23 +389,18 @@ fn atlas_destination(
     if let Some(pin) = pin {
         return Some((pin.region, pin.place.data.position()));
     }
-    let position = destination(window, cursor);
+    let at = point_at(window, cursor);
     if scale == MapScale::Mini {
-        return Some((home, position));
+        return Some((home, centimeters(at)));
     }
-    let world = viewport::meters(position) + viewport::world_offset(catalog.region_by_id(home)?);
-    let (id, region) = viewport::region_at(catalog, world)?;
-    let local = world - viewport::world_offset(region);
-    let bounds = crate::game::world_layout::rect(region.bounds());
-    let view = fog::FogView::from_frame(id, bounds, frame.discovery.as_deref());
-    view.is_surveyed(local).then(|| {
-        (
-            id,
-            Position::new(
-                (local.x * 100.).round() as i32,
-                (local.y * 100.).round() as i32,
-            ),
-        )
+    let world = at + viewport::world_offset(catalog.region_by_id(home)?);
+    // At a shared boundary the fog can hide one sector while its neighbor is revealed.
+    viewport::regions_at(catalog, world).find_map(|(id, region)| {
+        let local = world - viewport::world_offset(region);
+        let bounds = crate::game::world_layout::rect(region.bounds());
+        fog::FogView::from_frame(id, bounds, frame.discovery.as_deref())
+            .is_surveyed(local)
+            .then(|| (id, centimeters(local)))
     })
 }
 
@@ -426,9 +426,12 @@ fn owns_press(scale: MapScale, over_root: bool) -> bool {
     scale == MapScale::Full || over_root
 }
 
-fn destination(bounds: Rect, relative: Vec2) -> Position {
-    let at = (bounds.min + bounds.size() * (relative + 0.5).clamp(Vec2::ZERO, Vec2::ONE)) * 100.;
-    Position::new(at.x.round() as i32, at.y.round() as i32)
+fn point_at(bounds: Rect, relative: Vec2) -> Vec2 {
+    bounds.min + bounds.size() * (relative + 0.5).clamp(Vec2::ZERO, Vec2::ONE)
+}
+
+fn centimeters(at: Vec2) -> Position {
+    Position::new((at.x * 100.).round() as i32, (at.y * 100.).round() as i32)
 }
 
 #[cfg(test)]
@@ -438,15 +441,15 @@ mod tests {
     fn map_route_projects_full_rect_in_centimeters_with_north_up() {
         let bounds = Rect::from_corners(Vec2::new(-42., -70.), Vec2::new(90., 70.));
         assert_eq!(
-            destination(bounds, Vec2::splat(-0.5)),
+            centimeters(point_at(bounds, Vec2::splat(-0.5))),
             Position::new(-4200, -7000)
         );
         assert_eq!(
-            destination(bounds, Vec2::new(0.25, -0.25)),
+            centimeters(point_at(bounds, Vec2::new(0.25, -0.25))),
             Position::new(5700, -3500)
         );
         assert_eq!(
-            destination(bounds, Vec2::splat(0.5)),
+            centimeters(point_at(bounds, Vec2::splat(0.5))),
             Position::new(9000, 7000)
         );
     }
@@ -477,7 +480,7 @@ mod tests {
             } else {
                 assert_eq!(bounds.center(), Vec2::new(12.5, 8.5));
             }
-            let at = destination(bounds, Vec2::ZERO);
+            let at = centimeters(point_at(bounds, Vec2::ZERO));
             assert_eq!(
                 at,
                 Position::new(
@@ -497,6 +500,75 @@ mod tests {
                 Some((id, pin.place.data.position()))
             );
         }
+    }
+
+    #[test]
+    fn c005_atlas_selects_surveyed_ground_across_a_shared_edge() {
+        use std::sync::Arc;
+        use tbg_world_core::{DISCOVERY_CELL_CM, DISCOVERY_RADIUS_CM, DiscoveryGrid};
+        use tbg_world_protocol::{DiscoveryResult, DiscoveryView, RegionDiscovery};
+
+        let catalog = Catalog::shipped().unwrap();
+        let home = catalog.region_id("capital").unwrap();
+        let forest = catalog.region("outer-forest").unwrap();
+        let forest_id = catalog.region_id(forest.key()).unwrap();
+        let mut surveyed = DiscoveryGrid::for_bounds(forest.bounds());
+        let entry = Position::new(-4_100, 0);
+        surveyed.reveal_circle(entry, DISCOVERY_RADIUS_CM);
+        let mut frame = GameFrame {
+            discovery: Some(Arc::new(DiscoveryView {
+                epoch: 1,
+                revision: 1,
+                result: DiscoveryResult::Ready,
+                reveal_radius_cm: DISCOVERY_RADIUS_CM as u16,
+                cell_size_cm: DISCOVERY_CELL_CM as u16,
+                wallet_balance: None,
+                regions: vec![RegionDiscovery {
+                    region_id: forest_id.get() as u16,
+                    cols: surveyed.cols(),
+                    rows: surveyed.rows(),
+                    charted: false,
+                    visited_bits: surveyed.bits().to_vec(),
+                }],
+                offers: Vec::new(),
+            })),
+            ..GameFrame::default()
+        };
+        let view = Rect::new(75., -50., 175., 50.);
+        let pick = |frame: &GameFrame, x| {
+            atlas_destination(
+                &catalog,
+                frame,
+                home,
+                MapScale::Full,
+                view,
+                Vec2::new(x, 0.),
+                None,
+            )
+        };
+        assert_eq!(
+            pick(&frame, -0.25),
+            Some((forest_id, Position::new(-4_200, 0)))
+        );
+        assert_eq!(
+            pick(&frame, -0.19),
+            Some((forest_id, Position::new(-3_600, 0)))
+        );
+        assert_eq!(pick(&frame, 0.4), None);
+
+        let discovery = Arc::make_mut(frame.discovery.as_mut().unwrap());
+        let capital = catalog.region_by_id(home).unwrap();
+        let mut visited = DiscoveryGrid::for_bounds(capital.bounds());
+        let target = Position::new(8_000, 0);
+        visited.reveal_circle(target, DISCOVERY_RADIUS_CM);
+        discovery.regions.push(RegionDiscovery {
+            region_id: home.get() as u16,
+            cols: visited.cols(),
+            rows: visited.rows(),
+            charted: false,
+            visited_bits: visited.bits().to_vec(),
+        });
+        assert_eq!(pick(&frame, -0.45), Some((home, target)));
     }
 
     #[test]

@@ -57,6 +57,11 @@ The owner's final sentence regarding purchased map information leaves room for t
 - Landmark pins show only where `walked || charted`; live entity/event/loot markers (excluding the local explorer) show only where `walked`.
 - The Cartographer counter (`Handler::Charts` at `explorer_lodge`) spawns its modal only while open and despawns on close (`F8`).
 
+## Follow-up
+
+[ADR-0076](ADR-0076-continuous-island.md) increases the radius to 28.28 m and
+retains this decision's grid and persistence format.
+
 ## Reopen When
 
 - The owner decides whether bought charts should also reveal live landmarks/creatures, whether Explorer City should start fully charted for new characters, or adjusts reveal radius (`20 m`) or chart prices.

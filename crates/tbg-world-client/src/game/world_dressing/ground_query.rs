@@ -14,7 +14,8 @@ const PLAZA_EDGE_M: f32 = 1.0;
 
 impl Dressing {
     pub(in crate::game) fn height_at(&self, at: Vec2) -> Option<f32> {
-        self.layout.as_ref().map(|layout| layout.height(at))
+        let (sector, local) = self.ground_at(at)?;
+        Some(sector.cut.height(&sector.layout, local))
     }
 
     /// `at` moved onto the dressed ground; unchanged before a region is dressed (ADR-0068).
@@ -25,31 +26,30 @@ impl Dressing {
 
     /// The unit ground normal at `at`, straight up before a region is dressed.
     pub(in crate::game) fn normal_at(&self, at: Vec2) -> Vec3 {
-        self.layout
-            .as_ref()
-            .map_or(Vec3::Y, |layout| layout.relief.normal(at))
+        self.ground_at(at).map_or(Vec3::Y, |(sector, local)| {
+            sector.cut.normal(&sector.layout, local)
+        })
     }
 
     /// The walkable bounds of the dressed region, in meters.
     pub(in crate::game) fn bounds(&self) -> Option<Rect> {
-        self.layout.as_ref().map(|layout| layout.bounds)
+        self.active().map(|sector| sector.layout.bounds)
     }
 
     /// Footprints of the dressed region's buildings, in meters.
     pub(in crate::game) fn buildings(&self) -> &[Rect] {
-        self.layout
-            .as_ref()
-            .map_or(&[], |layout| layout.buildings.as_slice())
+        self.active()
+            .map_or(&[], |sector| sector.layout.buildings.as_slice())
     }
 
     /// Micro-habitats of the dressed region (ENV10), for ambient wildlife and spot ambience.
     pub(in crate::game) fn micro(&self) -> &[world_layout::MicroHabitat] {
-        self.layout.as_ref().map_or(&[], |layout| &layout.micro)
+        self.active().map_or(&[], |sector| &sector.layout.micro)
     }
 
     /// Pond areas of the dressed region.
     pub(in crate::game) fn ponds(&self) -> &[Rect] {
-        self.layout.as_ref().map_or(&[], |layout| &layout.water)
+        self.active().map_or(&[], |sector| &sector.layout.water)
     }
 
     /// Signed distance to the nearest pond shore (negative inside the water).
@@ -62,9 +62,10 @@ impl Dressing {
 
     /// The ground a foot meets at `at`, from the same layout that paints the terrain.
     pub(in crate::game) fn surface_at(&self, at: Vec2) -> Surface {
-        let Some(layout) = self.layout.as_ref() else {
+        let Some((sector, at)) = self.ground_at(at) else {
             return Surface::Grass;
         };
+        let layout = &sector.layout;
         let shore = layout
             .water
             .iter()
@@ -102,10 +103,10 @@ impl Dressing {
             ray.intersect_plane(Vec3::ZERO, InfinitePlane3d::new(Vec3::Y))
                 .map(|t| ray.get_point(t))
         };
-        let Some(layout) = self.layout.as_ref() else {
+        if self.active().is_none() {
             return plane();
-        };
-        march(ray, |at| layout.height(at)).or_else(plane)
+        }
+        march(ray, |at| self.height_at(at).unwrap_or_default()).or_else(plane)
     }
 }
 

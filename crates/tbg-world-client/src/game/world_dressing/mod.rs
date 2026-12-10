@@ -4,38 +4,121 @@
 mod far_mesh;
 mod ground_mesh;
 mod ground_query;
+mod prop_profile;
+mod seam;
 mod skirt_mesh;
 mod water_mesh;
 
 use bevy::prelude::*;
-use tbg_world_core::{RegionId, content::PassageKind};
+use tbg_world_core::{
+    RegionId,
+    content::{Catalog, PassageKind, RegionDefinition},
+};
 
 use super::{
     GameCatalog, GameFrame,
+    map::MapSketch,
     terrain::Terrain,
     water::WaterMaterials,
     world_layout::{self, Layout},
 };
-use crate::scenery::statics::{Placement, StaticProps};
+use crate::scenery::{
+    canopy::CanopyGroup,
+    statics::{Placement, StaticProps},
+};
 use far_mesh::spawn_far;
 use ground_mesh::{Ground, spawn_ground};
+use prop_profile::PropProfile;
 use water_mesh::spawn_water;
+
+/// A graphics sector prepared before it becomes the authoritative sector.
+struct Sector {
+    region: RegionId,
+    root: Entity,
+    offset: Vec2,
+    cut: seam::Cut,
+    layout: Layout,
+    ground: Vec<Entity>,
+    /// The active map is a resource; an inactive map waits with its scenery.
+    sketch: Option<MapSketch>,
+}
 
 #[derive(Resource, Default)]
 pub(super) struct Dressing {
-    detail: super::settings::quality::Detail,
     region: Option<RegionId>,
     root: Option<Entity>,
-    /// The layout of the dressed region, kept to rebuild the ground.
-    layout: Option<Layout>,
-    ground: Vec<Entity>,
+    sectors: Vec<Sector>,
+    portal_effects: Option<Entity>,
     /// The terrain material generation the ground was built with.
     ground_generation: Option<u32>,
-    /// Every placement as authored, before the preset thins and shortens vegetation, so a
-    /// preset change re-dresses the same region without reading its layout again.
+    /// Every placement before the preset thins and shortens vegetation, expressed in
+    /// the shared scene frame so the prop tree can stay in place through a road crossing.
     pristine: Vec<Placement>,
-    /// Parent of the static props alone: a preset change replaces it and leaves the rest.
-    props_root: Option<Entity>,
+    profile: PropProfile,
+}
+
+impl Dressing {
+    fn active(&self) -> Option<&Sector> {
+        self.sectors
+            .iter()
+            .find(|sector| Some(sector.region) == self.region)
+    }
+
+    /// Return the scenery under a point expressed in the active authority's local frame.
+    fn ground_at(&self, at: Vec2) -> Option<(&Sector, Vec2)> {
+        let active = self.active()?;
+        if active.cut.contains(at.x) {
+            return Some((active, at));
+        }
+        let world = at + active.offset;
+        self.sectors
+            .iter()
+            .find_map(|sector| {
+                let local = world - sector.offset;
+                sector.cut.contains(local.x).then_some((sector, local))
+            })
+            .or(Some((active, at)))
+    }
+
+    fn activate(
+        &mut self,
+        commands: &mut Commands,
+        next: RegionId,
+        catalog: &Catalog,
+        map: Option<&mut MapSketch>,
+    ) {
+        let Some(index) = self.sectors.iter().position(|sector| sector.region == next) else {
+            return;
+        };
+        let previous = self.region.replace(next);
+        let sector = &mut self.sectors[index];
+        if let Some(root) = self.root {
+            commands
+                .entity(root)
+                .insert(Transform::from_translation(seam::plane(-sector.offset)));
+        }
+        if let Some(sketch) = sector.sketch.take() {
+            if let Some(map) = map {
+                let prior = std::mem::replace(map, sketch);
+                if let Some(old) = self
+                    .sectors
+                    .iter_mut()
+                    .find(|sector| Some(sector.region) == previous)
+                {
+                    old.sketch = Some(prior);
+                }
+            } else {
+                commands.insert_resource(sketch);
+            }
+        }
+        if let Some(old) = self.portal_effects.take() {
+            commands.entity(old).despawn();
+        }
+        let sector = &self.sectors[index];
+        if let Some(region) = catalog.region_by_id(next) {
+            self.portal_effects = active_portals(commands, sector, region, catalog);
+        }
+    }
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -51,252 +134,241 @@ pub(super) fn update(
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
     water_materials: Res<WaterMaterials>,
+    mut map: Option<ResMut<MapSketch>>,
+    mut canopies: Query<&mut CanopyGroup>,
+    children: Query<&Children>,
 ) {
-    // ADR-0061: the region being left stays dressed until the traveller has dissolved.
+    // Portal departure and the old authority's road frame stay visible until ready.
     if hold.0 {
         return;
     }
     let key = frame.region_id;
-    if key == dressing.region && (dressing.detail == settings.detail || dressing.root.is_some()) {
-        if dressing.detail != settings.detail {
-            // Only vegetation follows the preset: ground, water, gateways and the map stay.
-            retune_props(&mut commands, &mut dressing, &mut props, settings.detail);
-        }
-        let wanted = terrain.material.as_ref().map(|_| terrain.generation);
-        if wanted != dressing.ground_generation
-            && let (Some(root), Some(layout)) = (dressing.root, dressing.layout.take())
-        {
-            let biome = key
-                .and_then(|id| catalog.0.region_by_id(id))
-                .map_or(tbg_world_core::content::RegionBiome::Frontier, |r| {
-                    r.biome()
-                });
-            for chunk in std::mem::take(&mut dressing.ground) {
-                commands.entity(chunk).despawn();
+    if key != dressing.region
+        && let Some(next) = key
+        && dressing.sectors.iter().any(|sector| sector.region == next)
+    {
+        dressing.activate(&mut commands, next, &catalog.0, map.as_deref_mut());
+        let offset = dressing
+            .active()
+            .map_or(Vec3::ZERO, |sector| seam::plane(-sector.offset));
+        let shift = props.set_scene_offset(offset);
+        if shift != Vec3::ZERO {
+            for mut crown in &mut canopies {
+                crown.translate(shift);
             }
-            let ground = Ground::new(&terrain, biome, &mut materials);
-            dressing.ground =
-                spawn_ground(&mut commands, &mut meshes, &ground, biome, &layout, root);
+        }
+    }
+    let wanted = terrain.material.as_ref().map(|_| terrain.generation);
+    if key == dressing.region {
+        let dressing = &mut *dressing;
+        if let Some(root) = dressing.root {
+            dressing.profile.update(
+                &mut commands,
+                root,
+                &dressing.pristine,
+                &mut props,
+                settings.detail,
+                &children,
+            );
+        }
+        if wanted != dressing.ground_generation {
+            for sector in &mut dressing.sectors {
+                let Some(region) = catalog.0.region_by_id(sector.region) else {
+                    continue;
+                };
+                for chunk in std::mem::take(&mut sector.ground) {
+                    commands.entity(chunk).despawn();
+                }
+                sector.ground = floor(
+                    &mut commands,
+                    &mut meshes,
+                    &mut materials,
+                    &terrain,
+                    region,
+                    sector,
+                );
+            }
             dressing.ground_generation = wanted;
-            dressing.layout = Some(layout);
         }
         return;
     }
     if let Some(root) = dressing.root.take() {
         commands.entity(root).despawn();
     }
-    dressing.props_root = None;
+    dressing.portal_effects = None;
+    dressing.profile = PropProfile::default();
     dressing.pristine.clear();
-    dressing.region = key;
-    dressing.detail = settings.detail;
-    props.wind = matches!(
-        settings.detail,
-        super::settings::quality::Detail::High | super::settings::quality::Detail::Ultra
-    );
-    let Some(region) = key.and_then(|id| catalog.0.region_by_id(id)) else {
+    dressing.sectors.clear();
+    dressing.ground_generation = wanted;
+    dressing.region = None;
+    let Some((region_id, region)) = key.and_then(|id| Some((id, catalog.0.region_by_id(id)?)))
+    else {
         props.replace(Vec::new(), None);
         return;
     };
-    let mut layout = world_layout::build(region, &catalog.0);
-    for habitat in &layout.micro {
-        // Lets captures and reviewers find each micro-habitat without a debug overlay.
-        debug!(?habitat, "micro-habitat");
-    }
     let root = commands
         .spawn((
-            Name::new("Dressed region"),
+            Name::new("Dressed world"),
             Transform::default(),
             Visibility::default(),
         ))
         .id();
-    let biome = region.biome();
-    let ground = Ground::new(&terrain, biome, &mut materials);
-    dressing.ground = spawn_ground(&mut commands, &mut meshes, &ground, biome, &layout, root);
-    dressing.ground_generation = terrain.material.as_ref().map(|_| terrain.generation);
-    spawn_water(&mut commands, &mut meshes, &water_materials, &layout, root);
-    spawn_far(
+    dressing.root = Some(root);
+    let adjacent = seam::SECTORS
+        .into_iter()
+        .filter(|key| seam::SECTORS.contains(&region.key()) && *key != region.key())
+        .filter_map(|key| Some((catalog.0.region_id(key)?, catalog.0.region(key)?)));
+    for (id, definition) in std::iter::once((region_id, region)).chain(adjacent) {
+        let mut sector = dress_sector(
+            &mut commands,
+            &mut meshes,
+            &mut materials,
+            &water_materials,
+            &terrain,
+            &catalog.0,
+            root,
+            id,
+            definition,
+        );
+        let placements = std::mem::take(&mut sector.layout.placements);
+        dressing
+            .pristine
+            .extend(placements.into_iter().filter_map(|mut prop| {
+                let at = prop.transform.translation.xz();
+                sector.cut.contains(at.x).then(|| {
+                    prop.transform.translation.y +=
+                        sector.cut.height(&sector.layout, at) - sector.layout.height(at);
+                    prop.transform.translation += seam::plane(sector.offset);
+                    prop
+                })
+            }));
+        dressing.sectors.push(sector);
+    }
+    dressing.activate(&mut commands, region_id, &catalog.0, map.as_deref_mut());
+    props.set_scene_offset(seam::plane(-seam::offset(region)));
+    let dressing = &mut *dressing;
+    dressing.profile.start(
         &mut commands,
-        &mut meshes,
-        &mut materials,
+        root,
+        &dressing.pristine,
+        &mut props,
+        settings.detail,
+    );
+}
+
+/// Prepare the three joined layouts before travel. Outside the joined roads the scene
+/// owns a single layout, using the usual region entrance.
+#[allow(clippy::too_many_arguments)]
+fn dress_sector(
+    commands: &mut Commands,
+    meshes: &mut Assets<Mesh>,
+    materials: &mut Assets<StandardMaterial>,
+    water: &WaterMaterials,
+    terrain: &Terrain,
+    catalog: &Catalog,
+    parent: Entity,
+    id: RegionId,
+    region: &RegionDefinition,
+) -> Sector {
+    let mut layout = world_layout::build(region, catalog);
+    for habitat in &layout.micro {
+        debug!(?habitat, "micro-habitat");
+    }
+    let offset = seam::offset(region);
+    let cut = seam::Cut::for_region(region);
+    // Keep authored obstacles and properties honest, but remove the procedural wall
+    // around the shoulders where it would hide the opposite side of the road.
+    layout.placements.retain(|placement| {
+        let at = placement.transform.translation.xz();
+        !cut.corridor(at) || layout.solids.iter().any(|solid| solid.contains(at))
+    });
+    let root = commands
+        .spawn((
+            Name::new(format!("Dressed sector {}", region.key())),
+            Transform::from_translation(seam::plane(offset)),
+            Visibility::Inherited,
+            ChildOf(parent),
+        ))
+        .id();
+    spawn_water(commands, meshes, water, &layout, root);
+    spawn_far(
+        commands,
+        meshes,
+        materials,
         region.key(),
         &layout,
+        cut,
         root,
     );
     for crossing in region.passages() {
         match crossing.kind() {
-            PassageKind::Road => super::gateway::dress_road(
-                &mut commands,
-                &mut layout,
-                root,
-                region,
-                crossing,
-                &catalog.0,
-            ),
+            PassageKind::Road => {
+                super::gateway::dress_road(commands, &mut layout, root, region, crossing, catalog)
+            }
             PassageKind::Portal => {
-                if let Some(preset) = super::gateway::style(region, crossing) {
-                    super::gateway::dress(
-                        &mut commands,
-                        &mut layout,
-                        root,
-                        preset,
-                        crossing,
-                        &catalog.0,
-                    );
+                if let Some(look) = super::gateway::style(region, crossing) {
+                    super::gateway::dress_portal_model(&mut layout, look, crossing);
                 }
             }
         }
     }
-    dressing.pristine = std::mem::take(&mut layout.placements);
-    commands.insert_resource(super::map::MapSketch::new(&layout, region));
-    dressing.layout = Some(layout);
-    dressing.root = Some(root);
-    retune_props(&mut commands, &mut dressing, &mut props, settings.detail);
+    let sketch = Some(MapSketch::new(&layout, region));
+    let mut sector = Sector {
+        region: id,
+        root,
+        offset,
+        cut,
+        layout,
+        ground: Vec::new(),
+        sketch,
+    };
+    sector.ground = floor(commands, meshes, materials, terrain, region, &sector);
+    sector
 }
 
-/// Replace only the static props of the dressed region for `detail`, from the authored
-/// placements. Ground, water, passages, gateways and the map are untouched.
-fn retune_props(
+fn floor(
     commands: &mut Commands,
-    dressing: &mut Dressing,
-    props: &mut StaticProps,
-    detail: super::settings::quality::Detail,
-) {
-    if let Some(previous) = dressing.props_root.take() {
-        commands.entity(previous).despawn();
-    }
-    dressing.detail = detail;
-    props.wind = matches!(
-        detail,
-        super::settings::quality::Detail::High | super::settings::quality::Detail::Ultra
-    );
-    let Some(root) = dressing.root else {
-        return;
-    };
-    let props_root = commands
+    meshes: &mut Assets<Mesh>,
+    materials: &mut Assets<StandardMaterial>,
+    terrain: &Terrain,
+    region: &RegionDefinition,
+    sector: &Sector,
+) -> Vec<Entity> {
+    let biome = region.biome();
+    let ground = Ground::new(terrain, biome, materials);
+    spawn_ground(
+        commands,
+        meshes,
+        &ground,
+        biome,
+        &sector.layout,
+        sector.cut,
+        sector.root,
+    )
+}
+
+fn active_portals(
+    commands: &mut Commands,
+    sector: &Sector,
+    region: &RegionDefinition,
+    catalog: &Catalog,
+) -> Option<Entity> {
+    let mut portals = region
+        .passages()
+        .iter()
+        .filter_map(|p| Some((p, super::gateway::style(region, p)?)))
+        .peekable();
+    portals.peek()?;
+    let root = commands
         .spawn((
-            Name::new("Static props"),
+            Name::new("Active portal effects"),
             Transform::default(),
-            Visibility::default(),
-            ChildOf(root),
+            Visibility::Inherited,
+            ChildOf(sector.root),
         ))
         .id();
-    let mut placements = dressing.pristine.clone();
-    super::settings::quality::dress(detail, &mut placements);
-    props.replace(placements, Some(props_root));
-    dressing.props_root = Some(props_root);
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::{
-        assets::AssetId, game::settings::quality::Detail, scenery::statics::PropPresentation,
-    };
-    use bevy::ecs::world::CommandQueue;
-
-    fn cover(count: u32) -> Vec<Placement> {
-        (0..count)
-            .map(|index| Placement {
-                id: AssetId::parse("forest_grass_a").unwrap(),
-                transform: Transform::from_xyz(index as f32 * 1.37, 0.0, (index % 13) as f32),
-                presentation: PropPresentation {
-                    shadows: false,
-                    visible_until: Some(40.0),
-                },
-            })
-            .collect()
+    for (passage, look) in portals {
+        super::gateway::dress_portal_effect(commands, &sector.layout, root, look, passage, catalog);
     }
-
-    /// Run `retune_props` against a world the way the update system would.
-    fn retune(world: &mut World, dressing: &mut Dressing, props: &mut StaticProps, detail: Detail) {
-        let mut queue = CommandQueue::default();
-        retune_props(
-            &mut Commands::new(&mut queue, world),
-            dressing,
-            props,
-            detail,
-        );
-        queue.apply(world);
-    }
-
-    #[test]
-    fn a_preset_change_replaces_only_the_vegetation_of_the_same_region() {
-        let mut world = World::new();
-        let root = world.spawn_empty().id();
-        let ground = world.spawn(ChildOf(root)).id();
-        let water = world.spawn(ChildOf(root)).id();
-        let old_props = world.spawn(ChildOf(root)).id();
-        let old_part = world.spawn(ChildOf(old_props)).id();
-        let mut dressing = Dressing {
-            root: Some(root),
-            props_root: Some(old_props),
-            ground: vec![ground],
-            pristine: cover(240),
-            ..default()
-        };
-        let mut props = StaticProps::default();
-
-        retune(&mut world, &mut dressing, &mut props, Detail::Low);
-
-        for kept in [root, ground, water] {
-            assert!(
-                world.get_entity(kept).is_ok(),
-                "{kept:?} must survive a preset change"
-            );
-        }
-        assert!(
-            world.get_entity(old_props).is_err(),
-            "old props must be replaced"
-        );
-        assert!(
-            world.get_entity(old_part).is_err(),
-            "their parts go with them"
-        );
-        let props_root = dressing.props_root.expect("new props parent");
-        assert_ne!(props_root, old_props);
-        assert_eq!(
-            world.get::<ChildOf>(props_root).map(ChildOf::parent),
-            Some(root)
-        );
-        assert_eq!(props.parent(), Some(props_root));
-        assert_eq!(dressing.detail, Detail::Low);
-        assert!(!props.wind, "Low keeps the wind off");
-        let low = props.pending().len();
-        assert!(
-            low > 0 && low < 240,
-            "Low thins short cover: kept {low} of 240"
-        );
-        assert!(props.pending().iter().all(|p| {
-            p.presentation
-                .visible_until
-                .is_some_and(|range| (range - 22.0).abs() < 1e-3)
-        }));
-    }
-
-    #[test]
-    fn switching_presets_back_and_forth_never_compounds_the_thinning() {
-        let mut world = World::new();
-        let root = world.spawn_empty().id();
-        let mut dressing = Dressing {
-            root: Some(root),
-            pristine: cover(240),
-            ..default()
-        };
-        let mut props = StaticProps::default();
-        for detail in [Detail::Low, Detail::Medium, Detail::Low, Detail::High] {
-            retune(&mut world, &mut dressing, &mut props, detail);
-        }
-        assert_eq!(
-            props.pending().len(),
-            240,
-            "High restores every authored placement"
-        );
-        assert!(
-            props
-                .pending()
-                .iter()
-                .all(|p| p.presentation.visible_until == Some(40.0))
-        );
-        assert!(props.wind);
-    }
+    Some(root)
 }

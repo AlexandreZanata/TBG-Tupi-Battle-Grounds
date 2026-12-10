@@ -4,7 +4,7 @@ use super::{Look, scene::WorldCamera};
 use crate::{
     assets::{AimBones, AssetInstance},
     game::{
-        GameCatalog, GameFrame,
+        ClientStatus, GameCatalog, GameFrame,
         avatar::{AvatarState, AvatarTarget, CameraOverride, follow_transform_with},
         city::ServiceContext,
         mount_profile::{MountFamily, MountProfile},
@@ -29,6 +29,7 @@ pub(super) struct Follow {
     eye: Option<Vec3>,
     blend: f32,
     epoch: Option<u64>,
+    region: Option<tbg_world_core::RegionId>,
     /// Chase distance allowed by trunks between the camera and the rider (ENV02 pull-in).
     reach: Option<f32>,
 }
@@ -94,11 +95,25 @@ pub(super) fn place(
     mut follow: Local<Follow>,
 ) {
     let (mut camera, mut projection, mut taa) = camera.into_inner();
+    let road_offset = crate::game::road_crossing::presentation_offset(
+        &catalog.0,
+        frame.arrival,
+        follow.region,
+        frame.region_id,
+    );
+    if road_offset.is_some() && frame.status == ClientStatus::AwaitingBaseline {
+        return;
+    }
+    if let Some(shift) = road_offset {
+        follow.root = follow.root.map(|position| position + shift);
+        follow.eye = follow.eye.map(|position| position + shift);
+    }
     let override_tf = custom.and_then(|o| o.0);
     let size = window.physical_size();
     let previous_override = follow.override_pose;
     let lens = settings.camera.horizontal_fov_deg;
-    let cut = follow.epoch != Some(frame.epoch)
+    let epoch_changed = follow.epoch != Some(frame.epoch) && road_offset.is_none();
+    let cut = epoch_changed
         || follow.first != look.first
         || follow.size != size
         || (look.first && follow.lens != lens)
@@ -114,8 +129,8 @@ pub(super) fn place(
     follow.lens = lens;
     follow.size = size;
     follow.override_pose = override_tf;
-    let epoch_changed = follow.epoch != Some(frame.epoch);
     follow.epoch = Some(frame.epoch);
+    follow.region = frame.region_id;
     if let Some(override_tf) = override_tf {
         *camera = override_tf;
         return;

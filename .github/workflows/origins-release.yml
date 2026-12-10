@@ -130,6 +130,11 @@ jobs:
           cargo test --locked --release -p tbg-world-client --lib game::map::
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           cargo test --locked --release -p tbg-world-client --lib game::orders::tests::
+      - name: Test graphics profile staging and dialogue expiry on Windows
+        run: |
+          cargo test --locked --release -p tbg-world-client --lib game::world_dressing::prop_profile::tests::
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cargo test --locked --release -p tbg-world-client --lib ambient_caption_expires_without_interaction
       - name: Inspect native launcher clicks on the available Windows desktop
         id: launcher-visual
         continue-on-error: true

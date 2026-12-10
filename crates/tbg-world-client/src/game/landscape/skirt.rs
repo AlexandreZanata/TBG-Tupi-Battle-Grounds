@@ -46,10 +46,14 @@ fn lines(lo: f32, hi: f32, reach: f32) -> Vec<f32> {
 pub(in crate::game) fn meshes(
     inner: Rect,
     reach: f32,
+    x_range: [f32; 2],
     height: impl Fn(Vec2) -> f32,
     surface: impl Fn(Vec2, Vec3) -> Surface,
 ) -> Vec<Mesh> {
-    let xs = lines(inner.min.x, inner.max.x, reach);
+    let xs: Vec<_> = lines(inner.min.x, inner.max.x, reach)
+        .into_iter()
+        .filter(|x| x_range[0] <= *x && *x <= x_range[1])
+        .collect();
     let zs = lines(inner.min.y, inner.max.y, reach);
     let heights: Vec<f32> = zs
         .iter()
@@ -178,7 +182,13 @@ mod tests {
             fabric: [0.0; 2],
             variation: [0.5; 2],
         };
-        let meshes = meshes(inner, 60.0, |_| 0.0, blank);
+        let meshes = meshes(
+            inner,
+            60.0,
+            [f32::NEG_INFINITY, f32::INFINITY],
+            |_| 0.0,
+            blank,
+        );
         assert!(!meshes.is_empty());
         for mesh in &meshes {
             let Some(bevy::mesh::VertexAttributeValues::Float32x3(positions)) =

@@ -91,6 +91,14 @@ impl CanopyGroup {
         }
     }
 
+    /// Move the analytical crown and trunk with their shared scenery parent.
+    pub(crate) fn translate(&mut self, offset: Vec3) {
+        self.center += offset;
+        if let Some(trunk) = &mut self.trunk {
+            trunk.base += offset;
+        }
+    }
+
     #[cfg(not(target_arch = "wasm32"))]
     pub(crate) fn fade(&self) -> f32 {
         self.amount

@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "id": "explorer_road_gate_east",
+  "template": "env_explorer_city_v1",
+  "seed": 24181,
+  "shape": {
+    "design": 46
+  },
+  "placeholder": false
+}

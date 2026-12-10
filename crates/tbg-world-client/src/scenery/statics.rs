@@ -62,6 +62,9 @@ struct Model {
     parts: Vec<Vec<Part>>,
 }
 
+/// A region switch or a live profile change must not fill a frame with mesh insertions.
+const MAX_SPAWN_PER_FRAME: usize = 384;
+
 impl Model {
     fn request(lods: &[LodFile], server: &AssetServer) -> Option<Self> {
         let estimate = lods.first()?.triangles;
@@ -142,6 +145,7 @@ impl Model {
 #[derive(Resource, Default)]
 pub(crate) struct StaticProps {
     pending: Vec<Placement>,
+    request_models: bool,
     models: HashMap<AssetId, Model>,
     wind_materials: HashMap<
         (Handle<StandardMaterial>, Option<super::botany::Wind>),
@@ -150,6 +154,8 @@ pub(crate) struct StaticProps {
     pub(crate) wind: bool,
     /// Spawned parts become children of this entity, so a scene can be removed at once.
     parent: Option<Entity>,
+    /// Translation from the shared scenery frame to the active region frame.
+    scene_offset: Vec3,
     /// Placements, mesh entities and fade groups spawned since the last replacement.
     census: [usize; 3],
 }
@@ -163,6 +169,7 @@ impl StaticProps {
     pub(crate) fn new(pending: Vec<Placement>) -> Self {
         Self {
             pending,
+            request_models: true,
             ..default()
         }
     }
@@ -196,8 +203,14 @@ impl StaticProps {
         self.parent
     }
 
+    /// Keep newly loaded analytical volumes in the same frame as existing props.
+    pub(crate) fn set_scene_offset(&mut self, offset: Vec3) -> Vec3 {
+        offset - std::mem::replace(&mut self.scene_offset, offset)
+    }
+
     /// Replace the pending placements; loaded models stay shared.
     pub(crate) fn replace(&mut self, pending: Vec<Placement>, parent: Option<Entity>) {
+        self.request_models = !pending.is_empty();
         self.pending = pending;
         self.parent = parent;
         self.census = [0; 3];
@@ -213,9 +226,10 @@ pub(crate) fn load(
     let Some(registry) = catalog.registry() else {
         return;
     };
-    if props.pending.is_empty() {
+    if !props.request_models {
         return;
     }
+    props.request_models = false;
     let StaticProps {
         pending, models, ..
     } = &mut *props;
@@ -247,7 +261,7 @@ pub(crate) fn load(
     }
 }
 
-/// Spawn every placement whose model has finished loading.
+/// Spawn ready placements within one frame's entity budget.
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn spawn(
     mut commands: Commands,
@@ -280,12 +294,16 @@ pub(crate) fn spawn(
         parent,
         wind,
         wind_materials,
+        scene_offset,
         census,
         ..
     } = &mut *props;
     let (wind_on, has_foliage) = (*wind, foliage.is_some());
-    let settling = !pending.is_empty();
+    let mut spawned = 0;
     pending.retain(|placement| {
+        if spawned >= MAX_SPAWN_PER_FRAME {
+            return true;
+        }
         let Some(model) = models.get(&placement.id) else {
             return true;
         };
@@ -306,6 +324,12 @@ pub(crate) fn spawn(
             && shape
                 .canopy
                 .is_some_and(|bounds| super::canopy::may_block(bounds, &placement.transform));
+        let mesh_count = shown.iter().map(Vec::len).sum::<usize>();
+        let entities = mesh_count + usize::from(fading);
+        // An authored model larger than the budget still makes progress on an empty frame.
+        if spawned > 0 && spawned + entities > MAX_SPAWN_PER_FRAME {
+            return true;
+        }
         // Canopy keeps the leaf surface (light through leaves) whether or not it may fade.
         let extended = |part: &Part| has_foliage && (sway(part) || part.label.canopy);
         if shown
@@ -318,8 +342,9 @@ pub(crate) fn spawn(
         // A chain cut to one level keeps the far end the full chain had.
         let visible_until = model.draw_range(placement.presentation.visible_until);
         let group = fading.then(|| commands.spawn_empty().id());
+        spawned += entities;
         census[0] += 1;
-        census[1] += shown.iter().map(Vec::len).sum::<usize>();
+        census[1] += mesh_count;
         census[2] += usize::from(fading);
         let mut members = Vec::new();
         for (level, part) in shown
@@ -374,15 +399,19 @@ pub(crate) fn spawn(
                     radius: radius * t.scale.x.max(t.scale.z),
                 })
                 .filter(|trunk| trunk.radius >= super::canopy::MIN_BLOCKING_TRUNK_M);
+            let mut canopy = super::canopy::CanopyGroup::new(bounds, t, trunk, members);
+            if *scene_offset != Vec3::ZERO {
+                canopy.translate(*scene_offset);
+            }
             let mut entity = commands.entity(group);
-            entity.insert(super::canopy::CanopyGroup::new(bounds, t, trunk, members));
+            entity.insert(canopy);
             if let Some(parent) = *parent {
                 entity.insert(ChildOf(parent));
             }
         }
         false
     });
-    if settling && pending.is_empty() {
+    if pending.is_empty() {
         let [placements, meshes, groups] = *census;
         debug!(placements, meshes, groups, "static scenery settled");
     }

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 35,
+  "revision": 36,
   "entries": [
     {
       "path": "appearance/catalog.json",
@@ -78,13 +78,13 @@
       "path": "regions/beginners-city.json",
       "kind": "region",
       "id": "beginners-city",
-      "sha256": "8c821e14a903d364d01e27437c2d0389b60f0d69bf560c1cef692d93fbbfc9aa"
+      "sha256": "884ecd02ea412d6e52ed80a10500fdbc41aed79104d03e648a6c63d0563cce01"
     },
     {
       "path": "regions/capital.json",
       "kind": "region",
       "id": "capital",
-      "sha256": "69f15d35d6c2e37a037fd7bef4d2b15d64bd89d62260cb41cab6316a2cec9ffc"
+      "sha256": "43a3aefff23378e9fe99d70b09bf97e6d2e7f84892b7202a6bf95e651eb5efdc"
     },
     {
       "path": "regions/frozen-desert.json",

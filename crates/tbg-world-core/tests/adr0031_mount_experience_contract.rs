@@ -304,8 +304,9 @@ fn adr0031_rehydration_and_passage_carry_every_mounts_experience() {
     assert_eq!(mounts(&world, recovered), expected);
 
     // C017 passage moves the same values to the destination region.
-    let trigger = catalog.region("capital").unwrap().passages()[0].trigger();
-    let start = Position::new(trigger.min().x_cm - 1, 0);
+    let capital = catalog.region("capital").unwrap();
+    let edge = capital.road_seam_goal(&capital.passages()[0]).unwrap();
+    let start = Position::new(edge.x_cm - 1, edge.z_cm);
     let (traveller, source, lease) = resident(&mut world, 8, start, 120, &[(CARNOTAURUS, 45)]);
     world
         .enqueue_movement(lease, ClientSeq::FIRST, Direction::new(1, 0).unwrap())

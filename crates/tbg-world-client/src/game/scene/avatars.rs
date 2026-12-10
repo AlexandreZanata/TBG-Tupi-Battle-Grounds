@@ -33,7 +33,7 @@ pub(in crate::game) fn update(
     crossings: crate::game::transit::Crossings,
     ground: Res<crate::game::world_dressing::Dressing>,
     mut scene: ResMut<RegionScene>,
-    mut targets: Query<&mut AvatarTarget>,
+    (mut targets, mut motion): (Query<&mut AvatarTarget>, Query<&mut AvatarState>),
     mut mount_styles: Query<&mut crate::game::riders::MountStyleTarget>,
     mut visible: Local<Vec<(u64, u64)>>,
 ) {
@@ -41,13 +41,30 @@ pub(in crate::game) fn update(
     if crossings.holds_scene() {
         return;
     }
-    if scene.region != frame.region_id {
+    if scene.region != frame.region_id || scene.epoch != frame.epoch {
+        let carry = super::super::road_crossing::presentation_offset(
+            &game_catalog.0,
+            frame.arrival,
+            scene.region,
+            frame.region_id,
+        )
+        .and_then(|shift| {
+            let new_key = frame
+                .entities
+                .iter()
+                .find(|entity| entity.local)
+                .map(lifetime)?;
+            let (old_key, local) = scene.avatars.iter().find(|(_, avatar)| avatar.local)?;
+            let old_key = *old_key;
+            motion.get_mut(local.entity).ok()?.shown += shift;
+            Some((new_key, scene.avatars.remove(&old_key)?))
+        });
+        clear_avatars(&mut commands, &mut scene);
+        if let Some((key, local)) = carry {
+            scene.avatars.insert(key, local);
+        }
         scene.region = frame.region_id;
-        clear_avatars(&mut commands, &mut scene);
-    }
-    if scene.epoch != frame.epoch {
         scene.epoch = frame.epoch;
-        clear_avatars(&mut commands, &mut scene);
     }
     if matches!(asset_catalog.state(), CatalogState::Loading) {
         return;

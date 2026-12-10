@@ -364,13 +364,14 @@ impl RegionState {
         let movement_results = self.apply_movement_inputs();
         self.begin_contact();
         self.advance_stamina();
-        let passage_entries = self.integrate_movement();
+        let mut passage_entries = self.integrate_movement();
         self.advance_riding();
         let encounter_event = self.advance_creature(tick);
         self.advance_fauna(tick);
         self.advance_farmers(tick);
         // ADR-0044: every living body's proposal resolves together, once per tick.
-        let passage_entries = self.resolve_contacts(passage_entries);
+        self.resolve_contacts();
+        self.resolve_passage_entries(&mut passage_entries);
         let (attack_results, defeats) = self.resolve_combat(tick, actions, reserve);
         self.advance_justice(tick);
         self.evolve_characters();
