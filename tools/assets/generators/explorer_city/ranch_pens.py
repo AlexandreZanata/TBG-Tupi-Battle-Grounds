@@ -11,7 +11,7 @@ from .ranch_kit import (GRADE, bedding, boulders, fern_bed, keeper_gate, lamp_po
 from .ranch_walls import heavy_wall, log_fence, log_wall, pole_fence, stepped, stone_wall
 
 
-def enclose(b, w, d, wall, height, lamps, gate, troughs, inset=0.2, hung=True):
+def enclose(b, w, d, wall, height, lamps, gate, troughs, inset=0.2, hung=True, fit_gate=False):
     """Back and side walls stepping down to a viewing front with a keeper's gate."""
     hw, hd = w / 2, d / 2
     back = hd - inset
@@ -25,7 +25,13 @@ def enclose(b, w, d, wall, height, lamps, gate, troughs, inset=0.2, hung=True):
                segments=1)
     lights = [(x, y) for x in (-hw + inset, hw - inset, *lamps)]
     span = w - 2 * inset
-    rails(b, (-hw + inset, y), (hw - inset, y), gap=((gate + hw - inset) / span, 1.7), skip=lights)
+    if fit_gate:
+        # Fasten continuous rails to the jambs instead of rounding the opening to whole bays.
+        left_jamb, right_jamb = (gate - 0.8, y), (gate + 0.8, y)
+        rails(b, (-hw + inset, y), left_jamb, skip=(*lights, left_jamb))
+        rails(b, right_jamb, (hw - inset, y), skip=(*lights, right_jamb))
+    else:
+        rails(b, (-hw + inset, y), (hw - inset, y), gap=((gate + hw - inset) / span, 1.7), skip=lights)
     keeper_gate(b, gate, y, 1.6, True, hung)
     for x, _ in lights:
         lamp_post(b, x, y)
@@ -130,8 +136,8 @@ def fodder_stack(b, x, y, count):
 
 
 def ranch_pen_parasaurolophus(b):
-    # Prepared and empty: an airy pole fence, a tall open shelter, a pool and fern beds.
-    enclose(b, 15, 14, pole_fence, 3.0, (0.0,), -5.5, ((1.6, "bluepot"), (-1.6, "leaflight")), hung=False)
+    # An airy pole fence, a tall open shelter, a pool and fern beds.
+    enclose(b, 15, 14, pole_fence, 3.0, (0.0,), -5.5, ((1.6, "bluepot"), (-1.6, "leaflight")), fit_gate=True)
     shelter(b, 4.0, 5.5, 5.0, 2.2, 4.2, 4.6)
     pool(b, -1.2, 5.4, 1.5, 0.95)
     fern_bed(b, -5.4, 5.3, 2)
@@ -157,7 +163,7 @@ def log_barrier(b, x0, x1, y):
 
 
 def ranch_pen_triceratops(b):
-    # Prepared and empty: massive log rails, salt licks, a push barrier and a frilled totem.
+    # Massive log rails, salt licks, a push barrier and a frilled totem.
     enclose(b, 16, 12, log_fence, 2.2, (0.0,), 6.0, ((-1.6, "bluepot"), (1.6, "leaf")), inset=0.28)
     salt_lick(b, -5.6, 4.3)
     salt_lick(b, -4.4, 4.9)

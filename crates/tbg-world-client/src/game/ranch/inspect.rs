@@ -5,12 +5,12 @@
 //! buys anything; purchases happen at the counter.
 
 use bevy::prelude::*;
-use tbg_world_core::content::{Diet, ExhibitFamily, ExhibitState, PenPurpose, PenStatus};
+use tbg_world_core::content::{Catalog, Diet, ExhibitFamily, ExhibitState, PenPurpose, PenStatus};
 
 use super::{Ranch, explorer, site::Exhibit, stock};
 use crate::frontier_ui as theme;
 use crate::game::{
-    ClientStatus, GameFrame,
+    ClientStatus, GameCatalog, GameFrame,
     city::ServiceContext,
     counter_kit::{self, Ui},
     hud::ControlsHelpOpen,
@@ -111,6 +111,8 @@ pub(in crate::game) fn family_name(l: Locale, family: ExhibitFamily) -> &'static
         ExhibitFamily::Ankylosaurus => tr(l, "Anquilossauro", "Ankylosaurus"),
         ExhibitFamily::Parasaurolophus => tr(l, "Parassaurolofo", "Parasaurolophus"),
         ExhibitFamily::Triceratops => tr(l, "Tricerátops", "Triceratops"),
+        ExhibitFamily::Tyrannosaurus => tr(l, "Tiranossauro Rex", "Tyrannosaurus Rex"),
+        ExhibitFamily::Brontosaurus => tr(l, "Brontossauro", "Brontosaurus"),
     }
 }
 
@@ -162,19 +164,29 @@ fn note(l: Locale, e: &Exhibit) -> &'static str {
     }
 }
 
-fn icon(e: &Exhibit, offer: Option<&RanchOffer>) -> String {
-    if let Some(offer) = offer {
-        return stock::coat_icon(&offer.coat).into();
-    }
-    match (e.status, e.family) {
-        (PenStatus::Prepared, _) => "ui/map_icons/grand_ranch.png".into(),
-        (_, ExhibitFamily::Carnotaurus) => "ui/icons/carnotaurus_forest.png".into(),
-        (_, ExhibitFamily::Ankylosaurus) => "ui/icons/ankylosaurus_moss.png".into(),
-        _ => "ui/icons/raptor_forest.png".into(),
+pub(in crate::game) fn family_portrait(family: ExhibitFamily) -> &'static str {
+    match family {
+        ExhibitFamily::Raptor => "ui/icons/raptor_forest.png",
+        ExhibitFamily::Carnotaurus => "ui/icons/carnotaurus_forest.png",
+        ExhibitFamily::Ankylosaurus => "ui/icons/ankylosaurus_moss.png",
+        ExhibitFamily::Parasaurolophus => "ui/icons/parasaurolophus_young.png",
+        ExhibitFamily::Triceratops => "ui/icons/triceratops_young.png",
+        ExhibitFamily::Tyrannosaurus => "ui/icons/tyrannosaurus_mount.png",
+        ExhibitFamily::Brontosaurus => "ui/icons/brontosaurus_mount.png",
     }
 }
 
-fn prompt(ui: &mut Ui, root: Entity, e: &Exhibit, offer: Option<&RanchOffer>) {
+fn icon(catalog: &Catalog, e: &Exhibit, offer: Option<&RanchOffer>) -> &'static str {
+    if let Some(offer) = offer {
+        stock::offer_icon(catalog, offer)
+    } else if e.status == PenStatus::Prepared {
+        "ui/map_icons/grand_ranch.png"
+    } else {
+        family_portrait(e.family)
+    }
+}
+
+fn prompt(ui: &mut Ui, root: Entity, e: &Exhibit, catalog: &Catalog, offer: Option<&RanchOffer>) {
     let l = ui.l;
     let node = Node {
         position_type: PositionType::Absolute,
@@ -186,12 +198,12 @@ fn prompt(ui: &mut Ui, root: Entity, e: &Exhibit, offer: Option<&RanchOffer>) {
         ..default()
     };
     let p = ui.node(root, node, theme::SURFACE);
-    ui.image(p, icon(e, offer), 30.);
+    ui.image(p, icon(catalog, e, offer), 30.);
     let c = ui.col(p, 1., Val::Auto);
     let caption = tr(l, "Observar exemplar", "Inspect animal");
     ui.label(c, format!("[G]  {caption}"), 15., theme::GOLD);
     let subtitle = match offer {
-        Some(o) => format!("{}  ·  Nº {}", stock::coat_name(l, &o.coat), o.instance),
+        Some(o) => format!("{}  ·  Nº {}", stock::offer_name(l, catalog, o), o.instance),
         None if e.stocked => format!(
             "{}  ·  {}",
             family_name(l, e.family),
@@ -273,7 +285,14 @@ fn stocked_card(ui: &mut Ui, panel: Entity, e: &Exhibit, board: Option<&RanchBoa
     ui.label(panel, format!("{saddle} {buy}"), 13., theme::IVORY);
 }
 
-fn card(ui: &mut Ui, root: Entity, e: &Exhibit, board: Option<&RanchBoard>, waited: f32) {
+fn card(
+    ui: &mut Ui,
+    root: Entity,
+    e: &Exhibit,
+    catalog: &Catalog,
+    board: Option<&RanchBoard>,
+    waited: f32,
+) {
     let l = ui.l;
     let offer = board
         .and_then(|b| stock::in_slot(b, &e.key))
@@ -281,10 +300,10 @@ fn card(ui: &mut Ui, root: Entity, e: &Exhibit, board: Option<&RanchBoard>, wait
     let panel = counter_kit::dialog(ui.cmd, root, 560., 0.);
     let top = ui.header(panel);
     let group = ui.row(top, 10.);
-    ui.image(group, icon(e, offer), 40.);
+    ui.image(group, icon(catalog, e, offer), 40.);
     let title = offer.map_or_else(
         || family_name(l, e.family).to_owned(),
-        |o| stock::coat_name(l, &o.coat),
+        |o| stock::offer_name(l, catalog, o),
     );
     ui.title(group, title);
     ui.label(
@@ -315,6 +334,7 @@ pub(in crate::game) fn paint(
     state: Res<Inspection>,
     ranch: Res<Ranch>,
     frame: Res<GameFrame>,
+    game: Res<GameCatalog>,
     time: Res<Time>,
     settings: Res<SettingsState>,
     root: Single<Entity, With<InspectionRoot>>,
@@ -354,8 +374,8 @@ pub(in crate::game) fn paint(
         .and_then(|b| stock::in_slot(b, &e.key))
         .filter(|_| e.stocked);
     if state.open {
-        card(&mut ui, *root, e, board, waited);
+        card(&mut ui, *root, e, &game.0, board, waited);
     } else {
-        prompt(&mut ui, *root, e, offer);
+        prompt(&mut ui, *root, e, &game.0, offer);
     }
 }

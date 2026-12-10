@@ -268,7 +268,7 @@ def skin_material(appearance, landmarks, spec, seed):
 
     color = _lab(spec, "overlay", n, ctx, color)
     eyes = _eyes(n, coords, landmarks, spec["pupil"] == "slit")
-    gums, teeth = _mouth(n, y, z, nx, ny, landmarks)
+    gums, teeth = _lab(spec, "mouth", n, ctx, _mouth(n, y, z, nx, ny, landmarks))
     ctx["eyes"] = eyes
     color = n.mix(n.math("MULTIPLY", eyes["socket"], 0.35), color, (0.035, 0.03, 0.025, 1.0))
     color = n.mix(gums, color, tuple(_linear(v) for v in (0.52, 0.24, 0.22)) + (1.0,))

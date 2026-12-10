@@ -6,7 +6,8 @@ use super::super::{
 };
 use super::restock;
 use tbg_world_backend::content::{FamilyStatus, RanchDef};
-use tbg_world_core::content::{Catalog, PenPurpose, PenStatus, ServiceAvailability};
+use tbg_world_core::content::{Catalog, ExhibitFamily, PenPurpose, PenStatus, ServiceAvailability};
+use tbg_world_protocol::{MAX_RANCH_FAMILIES, MAX_RANCH_OFFERS};
 use tokio_postgres::Transaction;
 
 /// Every available `mount_trade` counter has a ranch, every ranch stands at a counter of its
@@ -14,6 +15,16 @@ use tokio_postgres::Transaction;
 pub(crate) fn check_bindings(catalog: &Catalog, hunting: &Hunting) -> Result<(), StorageError> {
     let growth = tbg_world_core::MountGrowth::from_catalog(catalog);
     for ranch in hunting.catalog.ranches.values() {
+        let max_listings: usize = ranch
+            .families
+            .iter()
+            .filter(|family| family.status == FamilyStatus::Open)
+            .map(|family| usize::from(family.capacity))
+            .sum();
+        if ranch.families.len() > MAX_RANCH_FAMILIES || max_listings > MAX_RANCH_OFFERS {
+            tracing::error!(ranch = %ranch.id, "ranch stock exceeds the public board capacity");
+            return Err(StorageError::Incompatible);
+        }
         let Some(region) = catalog
             .regions()
             .iter()
@@ -32,10 +43,14 @@ pub(crate) fn check_bindings(catalog: &Catalog, hunting: &Hunting) -> Result<(),
             .iter()
             .filter(|f| f.status == FamilyStatus::Open)
         {
-            let coats = family
-                .coats
-                .iter()
-                .all(|coat| growth.as_ref().is_some_and(|g| g.owns_coat(coat)));
+            // ADR-0051 RANCH-A1 and ADR-0052: the actual coat must be rideable and belong
+            // to the named pen family; a valid coat from another species cannot fill it.
+            let coats = ExhibitFamily::from_key(&family.family).is_some_and(|exhibit| {
+                family.coats.iter().all(|coat| {
+                    exhibit.matches_mount_key(coat)
+                        && growth.as_ref().is_some_and(|g| g.owns_coat(coat))
+                })
+            });
             let pen = pens.is_some_and(|source| {
                 source.pens().iter().any(|pen| {
                     pen.family().is_some_and(|f| f.key() == family.family)

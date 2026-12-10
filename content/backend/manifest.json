@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 18,
+  "revision": 19,
   "files": [
     {
       "path": "items/items.json",
@@ -99,13 +99,13 @@
     },
     {
       "path": "mount_gear/rigs.json",
-      "bytes": 585,
-      "sha256": "9e4ce127921229db1a4a112fd06ae396d277e39d0acadf566eada9147f863c09"
+      "bytes": 904,
+      "sha256": "76278f6577c8e6335ddd0b7d3ea5d59c17b8e67a7567dae367811ac1480fc61c"
     },
     {
       "path": "ranch/grand_ranch.json",
-      "bytes": 2330,
-      "sha256": "bbd53fa7da3416841219ad1a7e8609f597a6268d38dede628e0a0cbc43819f23"
+      "bytes": 3147,
+      "sha256": "cf8d4c742f1c8caa724b9dfb913b5ee79deb7efce8c96794820a39fafb0540c0"
     },
     {
       "path": "quests/ch01_first_steps.json",

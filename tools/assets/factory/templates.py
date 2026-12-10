@@ -1111,6 +1111,22 @@ TEMPLATES[sauropod_colossal_family.MOUNT_TEMPLATE] = {
     "sockets": dict(sauropod_colossal_family.MOUNT_SOCKETS),
 }
 
+# Market coats reuse the canonical mount's geometry, skeleton and PBR maps.
+for mount_template, mount_id in (
+    (theropod_colossal_family.MOUNT_TEMPLATE, "tyrannosaurus_mount"),
+    (sauropod_colossal_family.MOUNT_TEMPLATE, "brontosaurus_mount"),
+):
+    TEMPLATES[mount_id.replace("_mount", "_coat_v1")] = {
+        **TEMPLATES[mount_template],
+        "coat_source": mount_id,
+        "sections": {"appearance": {
+            **_rgb("shadow", 0.04, 0.04, 0.04),
+            **_rgb("midtone", 0.27, 0.27, 0.27),
+            **_rgb("light", 0.62, 0.57, 0.44),
+        }},
+    }
+
+
 TEMPLATES["equipment_brontosaurus_saddle_v1"] = {
     "type": "equipment",
     "rig": None,

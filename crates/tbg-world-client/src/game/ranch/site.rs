@@ -60,14 +60,14 @@ fn reach_m(family: ExhibitFamily) -> f32 {
         ExhibitFamily::Carnotaurus => 2.35,
         ExhibitFamily::Ankylosaurus => 2.0,
         ExhibitFamily::Parasaurolophus | ExhibitFamily::Triceratops => 2.6,
+        ExhibitFamily::Tyrannosaurus | ExhibitFamily::Brontosaurus => {
+            family.titan_turn_clearance_cm().unwrap_or_default() as f32 * CM
+        }
     }
 }
 
 /// A working pen's own animal. Exhibit pens never invent one: they show real stock.
 fn model(pen: &ExhibitPen, family: ExhibitFamily) -> Option<String> {
-    if pen.status() != PenStatus::Open {
-        return None;
-    }
     match (family, pen.purpose()) {
         (ExhibitFamily::Raptor, PenPurpose::Training) => Some("raptor_agile".to_owned()),
         (ExhibitFamily::Raptor, PenPurpose::Recovery) => Some("raptor_robust".to_owned()),
@@ -109,6 +109,9 @@ pub(super) fn site(region: &RegionDefinition) -> Option<Site> {
     let ranch = region.ranch()?;
     let mut exhibits = Vec::new();
     for (index, pen) in ranch.pens().iter().enumerate() {
+        if pen.status() != PenStatus::Open {
+            continue;
+        }
         let Some(family) = pen.family() else {
             continue;
         };
@@ -154,14 +157,14 @@ mod tests {
         let site = site(city).expect("the capital has the ranch");
         let working = site.exhibits.iter().filter(|e| e.model.is_some()).count();
         assert_eq!(working, 2, "the training and recovery raptors");
-        // ADR-0052: the seven open exhibit slots show only the authority's stock.
+        // RANCH-A1 and ADR-0052: the seven open families' slots show only authoritative stock.
         let stocked: Vec<&str> = site
             .exhibits
             .iter()
             .filter(|e| e.stocked)
             .map(|e| e.key.as_str())
             .collect();
-        assert_eq!(stocked.len(), 7, "{stocked:?}");
+        assert_eq!(stocked.len(), 15, "{stocked:?}");
         for exhibit in &site.exhibits {
             assert!(!(exhibit.stocked && exhibit.model.is_some()));
             assert!(exhibit.area.contains(exhibit.home), "{} home", exhibit.key);
@@ -178,6 +181,6 @@ mod tests {
                 );
             }
         }
-        assert_eq!(site.hands.len(), 5);
+        assert_eq!(site.hands.len(), 7);
     }
 }

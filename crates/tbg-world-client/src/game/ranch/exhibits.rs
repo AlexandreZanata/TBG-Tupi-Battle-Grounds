@@ -7,7 +7,10 @@
 use std::collections::BTreeMap;
 
 use bevy::prelude::*;
-use tbg_world_core::{RegionId, content::ExhibitFamily};
+use tbg_world_core::{
+    RegionId,
+    content::{Catalog, ExhibitFamily},
+};
 
 use super::{
     Ranch, caps, explorer,
@@ -16,10 +19,10 @@ use super::{
     stock,
 };
 use crate::assets::{
-    AnimationBinding, AssetCatalog, AssetId, play_animation, request_lod, spawn_asset,
+    AnimationBinding, AssetCatalog, AssetId, Registry, play_animation, request_lod, spawn_asset,
 };
 use crate::game::{
-    GameFrame,
+    GameCatalog, GameFrame,
     ambient_life::{AmbientCall, AmbientCalls},
     living::Living,
     settings::SettingsState,
@@ -41,11 +44,15 @@ pub(in crate::game) struct ExhibitAnimal {
     walking: bool,
 }
 
+type Drawn = BTreeMap<usize, (Entity, String)>;
+
 #[derive(Default)]
 pub(in crate::game) struct Herd {
     region: Option<RegionId>,
+    model_sources: Option<(u64, u64)>,
+    models: Vec<Option<String>>,
     /// The drawn body of each slot and the model it wears.
-    drawn: BTreeMap<usize, (Entity, String)>,
+    drawn: Drawn,
     wander: BTreeMap<usize, Wander>,
     next_call: f32,
     turn: usize,
@@ -57,9 +64,13 @@ fn gait(family: ExhibitFamily) -> Gait {
             speed: 1.2,
             turn: 1.8,
         },
-        ExhibitFamily::Carnotaurus => Gait {
+        ExhibitFamily::Carnotaurus | ExhibitFamily::Tyrannosaurus => Gait {
             speed: 1.0,
             turn: 1.2,
+        },
+        ExhibitFamily::Brontosaurus => Gait {
+            speed: 0.65,
+            turn: 0.55,
         },
         _ => Gait {
             speed: 0.55,
@@ -73,7 +84,11 @@ fn voice(family: ExhibitFamily) -> (&'static str, &'static [&'static str]) {
     match family {
         ExhibitFamily::Raptor => ("raptor", &["call", "call", "alert"]),
         ExhibitFamily::Carnotaurus => ("carnotaurus", &["call"]),
-        _ => ("ankylosaurus", &["call"]),
+        ExhibitFamily::Ankylosaurus => ("ankylosaurus", &["call"]),
+        ExhibitFamily::Parasaurolophus => ("parasaurolophus", &["call"]),
+        ExhibitFamily::Triceratops => ("triceratops", &["call"]),
+        ExhibitFamily::Tyrannosaurus => ("tyrannosaurus-rex", &["call"]),
+        ExhibitFamily::Brontosaurus => ("ancestral-brontosaurus", &["call"]),
     }
 }
 
@@ -100,6 +115,8 @@ fn last_lod(catalog: &AssetCatalog, model: Option<&str>) -> usize {
 fn models(
     exhibits: &[Exhibit],
     board: Option<&tbg_world_protocol::RanchBoard>,
+    catalog: &Catalog,
+    registry: Option<&Registry>,
 ) -> Vec<Option<String>> {
     exhibits
         .iter()
@@ -107,7 +124,10 @@ fn models(
             if e.stocked {
                 board
                     .and_then(|b| stock::in_slot(b, &e.key))
-                    .map(|offer| stock::coat_model(&offer.coat))
+                    .and_then(|offer| {
+                        registry?.presenting("mount", stock::offer_form(catalog, offer))
+                    })
+                    .map(|asset| asset.as_str().to_owned())
             } else {
                 e.model.clone()
             }
@@ -119,7 +139,7 @@ fn models(
 fn wanted(
     exhibits: &[Exhibit],
     models: &[Option<String>],
-    drawn: &BTreeMap<usize, (Entity, String)>,
+    drawn: &Drawn,
     at: Vec2,
     cap: usize,
 ) -> Vec<usize> {
@@ -150,6 +170,7 @@ pub(in crate::game) fn update(
     settings: Res<SettingsState>,
     ground: Res<Dressing>,
     catalog: Res<AssetCatalog>,
+    game: Res<GameCatalog>,
     calls: Option<ResMut<AmbientCalls>>,
     mut herd: Local<Herd>,
     mut bodies: Query<(
@@ -164,21 +185,37 @@ pub(in crate::game) fn update(
             commands.entity(e).despawn();
         }
         herd.wander.clear();
+        herd.model_sources = None;
         herd.region = ranch.region;
     }
     let (Some(site), Some(player)) = (ranch.site.as_ref(), explorer(&frame)) else {
         return;
     };
-    let models = models(&site.exhibits, frame.ranch_board.as_deref());
+    let board = frame.ranch_board.as_deref();
+    let registry = catalog.registry();
+    let sources = (
+        board.map_or(0, |b| b.revision),
+        registry.map_or(0, |r| r.revision),
+    );
+    if herd.model_sources != Some(sources) {
+        herd.models = models(&site.exhibits, board, &game.0, registry);
+        herd.model_sources = Some(sources);
+    }
+    let Herd {
+        drawn,
+        wander,
+        models,
+        ..
+    } = &mut *herd;
     let keep = wanted(
         &site.exhibits,
-        &models,
-        &herd.drawn,
+        models,
+        drawn,
         player,
         caps(settings.detail).0,
     );
     // A slot whose animal was sold or replaced drops its body; the next one spawns below.
-    herd.drawn.retain(|slot, (e, model)| {
+    drawn.retain(|slot, (e, model)| {
         let stay = keep.contains(slot) && models[*slot].as_deref() == Some(model.as_str());
         if !stay {
             commands.entity(*e).despawn();
@@ -189,7 +226,7 @@ pub(in crate::game) fn update(
         if let Some(model) = models[slot].as_deref() {
             spawn(
                 &mut commands,
-                &mut herd,
+                (drawn, wander),
                 (&site.exhibits[slot], model),
                 slot,
                 &ground,
@@ -228,8 +265,12 @@ pub(in crate::game) fn update(
             continue;
         };
         let distance = w.at.distance(player);
-        tr.translation = w.at.extend(ground.height_at(w.at).unwrap_or(0.0)).xzy();
-        tr.rotation = Quat::from_rotation_y(w.yaw);
+        let translation = w.at.extend(ground.height_at(w.at).unwrap_or(0.0)).xzy();
+        let rotation = Quat::from_rotation_y(w.yaw);
+        if (tr.translation, tr.rotation) != (translation, rotation) {
+            tr.translation = translation;
+            tr.rotation = rotation;
+        }
         if w.moving() != animal.walking {
             animal.walking = w.moving();
             play_animation(
@@ -261,26 +302,27 @@ pub(in crate::game) fn update(
 
 fn spawn(
     commands: &mut Commands,
-    herd: &mut Herd,
+    (drawn, wander): (&mut Drawn, &mut BTreeMap<usize, Wander>),
     (exhibit, model): (&Exhibit, &str),
     slot: usize,
     ground: &Dressing,
 ) {
-    if herd.drawn.contains_key(&slot) {
+    if drawn.contains_key(&slot) {
         return;
     }
     let Some(id) = AssetId::parse(model) else {
         return;
     };
-    let w = herd
-        .wander
+    let w = wander
         .entry(slot)
         .or_insert_with(|| Wander::new(exhibit.home, exhibit.yaw, slot as u64 + 0x5241_4e43));
     let at = w.at.extend(ground.height_at(w.at).unwrap_or(0.0)).xzy();
     let entity = spawn_asset(
         commands,
         id,
-        Transform::from_translation(at).with_rotation(Quat::from_rotation_y(w.yaw)),
+        Transform::from_translation(at)
+            .with_rotation(Quat::from_rotation_y(w.yaw))
+            .with_scale(Vec3::splat(exhibit.family.display_scale())),
     );
     commands.entity(entity).insert((
         Name::new(format!("Ranch exhibit {}", exhibit.key)),
@@ -291,7 +333,7 @@ fn spawn(
         },
     ));
     play_animation(commands, entity, "idle");
-    herd.drawn.insert(slot, (entity, model.to_owned()));
+    drawn.insert(slot, (entity, model.to_owned()));
 }
 
 /// Now and then the nearest animals take turns calling; the jaw opens with the sound.

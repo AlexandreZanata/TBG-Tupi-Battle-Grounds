@@ -56,21 +56,16 @@ fn ranch_a1_only_families_with_mount_support_are_on_show() {
         .map(|m| m.key().to_owned())
         .collect();
     let supported = |family: ExhibitFamily| {
-        family
-            .stable_prefix()
-            .is_none_or(|prefix| stable.iter().any(|key| key.starts_with(prefix)))
+        family.matches_mount_key(catalog.mount().key())
+            || stable.iter().any(|key| family.matches_mount_key(key))
     };
-    let (mut shown, mut prepared) = (BTreeSet::new(), BTreeSet::new());
+    let mut shown = BTreeSet::new();
     for pen in ranch.pens() {
         match (pen.purpose(), pen.status(), pen.family()) {
             (PenPurpose::Exhibit, PenStatus::Open, Some(family)) => {
                 assert!(supported(family), "{family:?} has no mount support");
                 assert!(!pen.slots().is_empty());
                 shown.insert(family);
-            }
-            (PenPurpose::Exhibit, PenStatus::Prepared, Some(family)) => {
-                assert!(!supported(family), "{family:?} should open its pen");
-                prepared.insert(family);
             }
             (PenPurpose::Breeding, PenStatus::Prepared, None) => assert!(pen.slots().is_empty()),
             (PenPurpose::Training | PenPurpose::Recovery, PenStatus::Open, Some(family)) => {
@@ -86,12 +81,30 @@ fn ranch_a1_only_families_with_mount_support_are_on_show() {
         ));
     }
     use ExhibitFamily::*;
-    assert_eq!(shown, BTreeSet::from([Raptor, Carnotaurus, Ankylosaurus]));
-    assert_eq!(prepared, BTreeSet::from([Parasaurolophus, Triceratops]));
+    assert_eq!(
+        shown,
+        BTreeSet::from([
+            Raptor,
+            Carnotaurus,
+            Ankylosaurus,
+            Parasaurolophus,
+            Triceratops,
+            Tyrannosaurus,
+            Brontosaurus,
+        ])
+    );
 
-    // A wild family cannot be turned into stock by opening its pen.
-    let opened = load_changed_capital(|c| pen(c, "pen-parasaurolophus")["status"] = json!("open"));
-    assert_eq!(opened.unwrap_err().field, "ranch.pens.family");
+    // The display admits a mount family, never the wild boss or a newly added wildlife key.
+    for wild in [
+        "tyrannosaurus_rex",
+        "ancestral_brontosaurus",
+        "tupandactylus",
+    ] {
+        assert!(
+            load_changed_capital(|c| pen(c, "pen-tyrannosaurus")["family"] = json!(wild)).is_err(),
+            "RANCH-A1: {wild} is outside the mount family catalog"
+        );
+    }
 }
 
 #[test]
@@ -120,7 +133,7 @@ fn ranch_a4_every_exhibit_is_inspected_on_foot_from_the_city() {
     let grid = NavGrid::build(city, 45);
     let plaza = city.default_spawn_position();
     let slots: Vec<_> = ranch.pens().iter().flat_map(|p| p.slots()).collect();
-    assert_eq!(slots.len(), 13);
+    assert_eq!(slots.len(), 17);
     for slot in slots {
         let inspect = slot.inspection_point();
         let route = grid.route(city, plaza, inspect).expect("promenade");
@@ -152,6 +165,80 @@ fn district_leaves_every_passage_and_arrival_reachable() {
         assert!(
             grid.route(city, plaza, centre).is_some(),
             "passage at {centre:?}"
+        );
+    }
+}
+
+#[test]
+fn ranch_a3_titan_turn_envelopes_are_inside_authoritative_enclosures() {
+    let catalog = Catalog::shipped().unwrap();
+    let city = catalog.region("capital").unwrap();
+    let ranch = city.ranch().unwrap();
+    for family in [ExhibitFamily::Tyrannosaurus, ExhibitFamily::Brontosaurus] {
+        let pen = ranch
+            .pens()
+            .iter()
+            .find(|pen| pen.family() == Some(family))
+            .unwrap();
+        let enclosure = city
+            .structures()
+            .iter()
+            .find(|structure| structure.key() == pen.structure_key())
+            .and_then(|structure| structure.footprint())
+            .unwrap();
+        assert!(city.obstacles().contains(&enclosure), "RANCH-A3");
+        let reach = family.titan_turn_clearance_cm().unwrap();
+        for slot in pen.slots() {
+            for at in [slot.roam().min(), slot.roam().max()] {
+                assert!(enclosure.contains(Position::new(at.x_cm - reach, at.z_cm - reach)));
+                assert!(enclosure.contains(Position::new(at.x_cm + reach, at.z_cm + reach)));
+            }
+        }
+        let [left, right] = pen.slots() else {
+            panic!("two independent titan slots");
+        };
+        assert!(right.roam().min().x_cm - left.roam().max().x_cm >= 2 * reach);
+    }
+
+    let unsafe_roam = load_changed_capital(|c| {
+        pen(c, "pen-brontosaurus")["slots"][0]["roam"]["max_z_cm"] = json!(-7_300);
+    });
+    assert_eq!(unsafe_roam.unwrap_err().field, "ranch.slots");
+}
+
+#[test]
+fn ranch_a4_the_main_gate_keeps_its_mounted_approach() {
+    let catalog = Catalog::shipped().unwrap();
+    let city = catalog.region("capital").unwrap();
+    let width = catalog
+        .mount()
+        .stable_mounts()
+        .iter()
+        .map(|mount| mount.footprint_half_extent_cm())
+        .max()
+        .unwrap();
+    for z in -5_850..=-5_000 {
+        assert!(
+            city.is_walkable(Position::new(0, z), width),
+            "gate centre at z={z}"
+        );
+    }
+    let grid = NavGrid::build(city, width);
+    for key in [
+        "city-grand-ranch",
+        "city-ranch-pen-tyrannosaurus",
+        "city-ranch-pen-brontosaurus",
+    ] {
+        let point = city
+            .map_places()
+            .iter()
+            .find(|p| p.id == key)
+            .unwrap()
+            .position();
+        assert!(
+            grid.route(city, city.default_spawn_position(), point)
+                .is_some(),
+            "{key}"
         );
     }
 }

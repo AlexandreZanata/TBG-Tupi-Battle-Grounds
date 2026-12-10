@@ -394,6 +394,34 @@
       ]
     },
     {
+      "id": "city-ranch-pen-brontosaurus",
+      "icon": "grand_ranch",
+      "pt_br": "Baia dos Brontossauros",
+      "en_us": "Brontosaurus Paddock",
+      "x_cm": -6200,
+      "z_cm": -6830,
+      "radius_cm": 230,
+      "ink": [
+        214,
+        168,
+        96
+      ]
+    },
+    {
+      "id": "city-ranch-pen-tyrannosaurus",
+      "icon": "grand_ranch",
+      "pt_br": "Baia dos Tiranossauros",
+      "en_us": "Tyrannosaurus Paddock",
+      "x_cm": 6100,
+      "z_cm": -6980,
+      "radius_cm": 230,
+      "ink": [
+        214,
+        168,
+        96
+      ]
+    },
+    {
       "id": "city-explorer-outfitter",
       "icon": "explorer_outfitter",
       "pt_br": "Ateliê do Explorador",
@@ -994,6 +1022,18 @@
       "min_z_cm": -835,
       "max_x_cm": -6545,
       "max_z_cm": -725
+    },
+    {
+      "min_x_cm": -7900,
+      "min_z_cm": -9250,
+      "max_x_cm": -4500,
+      "max_z_cm": -7050
+    },
+    {
+      "min_x_cm": 4700,
+      "min_z_cm": -9200,
+      "max_x_cm": 7500,
+      "max_z_cm": -7200
     }
   ],
   "spawn_pads": [
@@ -2069,6 +2109,34 @@
       }
     },
     {
+      "id": "city-ranch-pen-brontosaurus",
+      "asset_id": "city_ranch_pen_brontosaurus_a",
+      "kind": "enclosure",
+      "x_cm": -6200,
+      "z_cm": -8150,
+      "yaw_deg": 0,
+      "footprint": {
+        "min_x_cm": -7900,
+        "min_z_cm": -9250,
+        "max_x_cm": -4500,
+        "max_z_cm": -7050
+      }
+    },
+    {
+      "id": "city-ranch-pen-tyrannosaurus",
+      "asset_id": "city_ranch_pen_tyrannosaurus_a",
+      "kind": "enclosure",
+      "x_cm": 6100,
+      "z_cm": -8200,
+      "yaw_deg": 0,
+      "footprint": {
+        "min_x_cm": 4700,
+        "min_z_cm": -9200,
+        "max_x_cm": 7500,
+        "max_z_cm": -7200
+      }
+    },
+    {
       "id": "city-ranch-nursery",
       "asset_id": "city_ranch_nursery_a",
       "kind": "enclosure",
@@ -2504,7 +2572,7 @@
         "structure_id": "city-ranch-pen-parasaurolophus",
         "family": "parasaurolophus",
         "purpose": "exhibit",
-        "status": "prepared",
+        "status": "open",
         "slots": [
           {
             "id": "parasaurolophus-1",
@@ -2547,7 +2615,7 @@
         "structure_id": "city-ranch-pen-triceratops",
         "family": "triceratops",
         "purpose": "exhibit",
-        "status": "prepared",
+        "status": "open",
         "slots": [
           {
             "id": "triceratops-1",
@@ -2639,6 +2707,92 @@
             "inspect_z_cm": -7770,
             "sign_x_cm": 2700,
             "sign_z_cm": -7850,
+            "sign_yaw_deg": 0
+          }
+        ]
+      },
+      {
+        "id": "pen-brontosaurus",
+        "structure_id": "city-ranch-pen-brontosaurus",
+        "family": "brontosaurus",
+        "purpose": "exhibit",
+        "status": "open",
+        "slots": [
+          {
+            "id": "brontosaurus-1",
+            "x_cm": -6980,
+            "z_cm": -7795,
+            "yaw_deg": 0,
+            "roam": {
+              "min_x_cm": -7130,
+              "min_z_cm": -8460,
+              "max_x_cm": -6948,
+              "max_z_cm": -7794
+            },
+            "inspect_x_cm": -6980,
+            "inspect_z_cm": -6995,
+            "sign_x_cm": -6980,
+            "sign_z_cm": -7050,
+            "sign_yaw_deg": 0
+          },
+          {
+            "id": "brontosaurus-2",
+            "x_cm": -5420,
+            "z_cm": -7795,
+            "yaw_deg": 0,
+            "roam": {
+              "min_x_cm": -5452,
+              "min_z_cm": -8460,
+              "max_x_cm": -5270,
+              "max_z_cm": -7794
+            },
+            "inspect_x_cm": -5420,
+            "inspect_z_cm": -6995,
+            "sign_x_cm": -5420,
+            "sign_z_cm": -7050,
+            "sign_yaw_deg": 0
+          }
+        ]
+      },
+      {
+        "id": "pen-tyrannosaurus",
+        "structure_id": "city-ranch-pen-tyrannosaurus",
+        "family": "tyrannosaurus",
+        "purpose": "exhibit",
+        "status": "open",
+        "slots": [
+          {
+            "id": "tyrannosaurus-1",
+            "x_cm": 5450,
+            "z_cm": -7810,
+            "yaw_deg": 0,
+            "roam": {
+              "min_x_cm": 5270,
+              "min_z_cm": -8650,
+              "max_x_cm": 5590,
+              "max_z_cm": -7809
+            },
+            "inspect_x_cm": 5450,
+            "inspect_z_cm": -7145,
+            "sign_x_cm": 5450,
+            "sign_z_cm": -7200,
+            "sign_yaw_deg": 0
+          },
+          {
+            "id": "tyrannosaurus-2",
+            "x_cm": 6750,
+            "z_cm": -7810,
+            "yaw_deg": 0,
+            "roam": {
+              "min_x_cm": 6610,
+              "min_z_cm": -8650,
+              "max_x_cm": 6930,
+              "max_z_cm": -7809
+            },
+            "inspect_x_cm": 6750,
+            "inspect_z_cm": -7145,
+            "sign_x_cm": 6750,
+            "sign_z_cm": -7200,
             "sign_yaw_deg": 0
           }
         ]
@@ -2800,6 +2954,58 @@
           {
             "x_cm": -3300,
             "z_cm": -7300,
+            "task": "observe",
+            "seconds": 8
+          }
+        ]
+      },
+      {
+        "id": "ranch-keeper-brontosaurus",
+        "name": "Jaci",
+        "role": "keeper",
+        "model": "farmer_carter",
+        "route": [
+          {
+            "x_cm": -5825,
+            "z_cm": -6910,
+            "task": "organize",
+            "seconds": 7
+          },
+          {
+            "x_cm": -5420,
+            "z_cm": -6910,
+            "task": "feed",
+            "seconds": 8
+          },
+          {
+            "x_cm": -6980,
+            "z_cm": -6910,
+            "task": "observe",
+            "seconds": 8
+          }
+        ]
+      },
+      {
+        "id": "ranch-keeper-tyrannosaurus",
+        "name": "Araci",
+        "role": "keeper",
+        "model": "frontier_soldier",
+        "route": [
+          {
+            "x_cm": 6475,
+            "z_cm": -7060,
+            "task": "organize",
+            "seconds": 7
+          },
+          {
+            "x_cm": 6750,
+            "z_cm": -7060,
+            "task": "feed",
+            "seconds": 8
+          },
+          {
+            "x_cm": 5450,
+            "z_cm": -7060,
             "task": "observe",
             "seconds": 8
           }

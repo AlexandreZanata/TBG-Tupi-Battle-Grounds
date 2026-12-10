@@ -29,12 +29,12 @@
     "export_yup": true,
     "use_selection": true
   },
-  "generator_sources_sha256": "b61a483e443e72cfc09b199a5a34fccae147b55b0a8e76ee30cd5911a27d0b0b",
+  "generator_sources_sha256": "03b5da51a9856313dd3ed081ee06c63f7d6c94f6c1ed2ec551ec09c27349f10b",
   "generator_version": "0.1.0",
   "license": "LicenseRef-TBG-Visible-Attribution-1.0",
   "recipe": {
     "path": "asset_source/creatures/tyrannosaurus_rex.json",
-    "sha256": "cb8cbb5c7930afb9bc1797f9b76b83035f2c7f5fd62932a08b8ee7211a2444d9"
+    "sha256": "50bbd8e8fe83925eed571a28d82d1dd3a6e28025814df44aa019e0f908ac25bb"
   },
   "schema_version": 1,
   "seed": 4201,

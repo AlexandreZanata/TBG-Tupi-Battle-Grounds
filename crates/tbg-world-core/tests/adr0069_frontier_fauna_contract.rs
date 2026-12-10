@@ -1,8 +1,8 @@
 //! ADR-0069 Frontier Fauna Library contract tests (`C007`, `C014`, `C015`):
 //! - A species ships only once every form has a published model in `assets/registry.json`;
 //!   until then it is held: no definition, species row, territory, genetics or body anywhere.
-//! - Released forms append after the bandits and the ADR-0071 Creature Lab expansion forms
-//!   (53 while none of those has shipped) in their fixed order.
+//! - Released forms append after the bandits, the ADR-0071 Creature Lab expansion forms
+//!   and the ADR-0073 ranch titan coats in their fixed order.
 //! - Each species lives in its planned biome with its planned temperament, steps and alpha cadence.
 //! - Roadside herds graze 18-30 m beside the worn-trail routes; predators keep 35 m or more away
 //!   with an aggro radius of at most 11 m. Routes are planned the way the client wears its trails.
@@ -12,7 +12,8 @@ use std::collections::BTreeSet;
 use tbg_world_core::{
     Position,
     content::{
-        CREATURE_EXPANSION_ORDER, Catalog, ContentId, DefinitionKind, RegionDefinition, Temperament,
+        CREATURE_EXPANSION_ORDER, Catalog, ContentId, DefinitionKind, RANCH_TITAN_COATS,
+        RegionDefinition, Temperament,
     },
     navigation::NavGrid,
 };
@@ -201,7 +202,11 @@ fn adr0069_c007_released_forms_append_after_the_expansion_and_held_forms_ship_no
                 .is_some()
         })
         .count();
-    let mut ordinal = 53 + u16::try_from(expansion).unwrap();
+    let titan_coats = RANCH_TITAN_COATS
+        .iter()
+        .filter(|key| catalog.mount().stable_mount(key).is_some())
+        .count();
+    let mut ordinal = 53 + u16::try_from(expansion + titan_coats).unwrap();
     for (unit, forms) in UNITS {
         for (key, _) in forms {
             let id = ContentId {

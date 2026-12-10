@@ -90,38 +90,38 @@
       },
       "lods": {
         "lod0": {
-          "bytes": 6522424,
+          "bytes": 6513116,
           "media_type": "model/gltf-binary",
           "path": "creatures/ancestral_brontosaurus/lod0.glb",
-          "sha256": "e139a2cf50eeaaf3046c1fce452ae6293867a1fe815c2e73db413df2b31c6ebf",
+          "sha256": "87572e2c2b6fc69024305dc50c3c72de9d466296359712558e0c7d962eabfe54",
           "triangles": 5368
         },
         "lod1": {
-          "bytes": 1659856,
+          "bytes": 1658496,
           "media_type": "model/gltf-binary",
           "path": "creatures/ancestral_brontosaurus/lod1.glb",
-          "sha256": "629ab7af629858893593efdb72c46bfea3fa071d3576f69fac114f48dc728343",
+          "sha256": "b460fb9ff8481bae72d1973d17c30f5ee4460ee1b50143781beccef7c0e52297",
           "triangles": 4494
         },
         "lod2": {
-          "bytes": 1076120,
+          "bytes": 1139524,
           "media_type": "model/gltf-binary",
           "path": "creatures/ancestral_brontosaurus/lod2.glb",
-          "sha256": "215baaa344c313fad92edd02738b3ce368af483a832b64ed8d3b5103130e5600",
-          "triangles": 808
+          "sha256": "f27c83bb7ac526c81d6fd08441636aba4c1c3e6ddaf4fb4515e9760f566076ea",
+          "triangles": 1814
         },
         "lod3": {
-          "bytes": 875640,
+          "bytes": 956068,
           "media_type": "model/gltf-binary",
           "path": "creatures/ancestral_brontosaurus/lod3.glb",
-          "sha256": "3dca9905fd30ea807fe3e798abcd17e881d96b58fceb088549153e5915256051",
-          "triangles": 16
+          "sha256": "2a4ab397893cb664f5ae6e8ddddb5fdfce1120ab28c32bd05b79f839ab0f09f4",
+          "triangles": 534
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "creatures/ancestral_brontosaurus/provenance.json",
-        "sha256": "bdee696e31d0325b172d661b40a067f32ea8d2143b71622500769cbb79f68a5e"
+        "sha256": "ec13d489231eeefd2896aa483501c75d19c8feb923ce279982c85f43b4d0d4cf"
       },
       "rig": "sauropod_colossal_v1",
       "type": "creature",
@@ -2222,6 +2222,136 @@
       "type": "creature",
       "visual_review": "pending"
     },
+    "brontosaurus_clay": {
+      "animations": {
+        "alert": "Alert",
+        "attack": "Attack",
+        "attack_low": "AttackLow",
+        "breathe": "Breathe",
+        "call": "Call",
+        "death": "Death",
+        "drink": "Drink",
+        "fast_walk": "FastWalk",
+        "graze": "Graze",
+        "heavy_stomp": "HeavyStomp",
+        "hit": "Hit",
+        "idle": "Idle",
+        "look_around": "LookAround",
+        "neck_stretch": "NeckStretch",
+        "stomp": "Stomp",
+        "tail_adjust": "TailAdjust",
+        "tail_sweep": "TailSweep",
+        "turn_left": "TurnLeft",
+        "turn_right": "TurnRight",
+        "walk": "Walk"
+      },
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "locomotion_mm_per_s": {
+        "fast_walk": 2700,
+        "walk": 1450
+      },
+      "lods": {
+        "lod0": {
+          "bytes": 6586760,
+          "media_type": "model/gltf-binary",
+          "path": "creatures/brontosaurus_clay/lod0.glb",
+          "sha256": "722a65f7b0e21da4c3beeefc1c9824fd60e2acba12adf4225387d684c477d82b",
+          "triangles": 5368
+        },
+        "lod1": {
+          "bytes": 1655064,
+          "media_type": "model/gltf-binary",
+          "path": "creatures/brontosaurus_clay/lod1.glb",
+          "sha256": "41336c0f09036d2ed678d2521177ab329fe8de2c59eec002e999671a5ef742ee",
+          "triangles": 3424
+        },
+        "lod2": {
+          "bytes": 1172768,
+          "media_type": "model/gltf-binary",
+          "path": "creatures/brontosaurus_clay/lod2.glb",
+          "sha256": "9f52388480dbbee8b89bd07b987b1a5f67f2b209bd612e69c002cbbe37b5cd5f",
+          "triangles": 1374
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "creatures/brontosaurus_clay/provenance.json",
+        "sha256": "b589e047adb3844821aa8c16a7810026adecf32b9fff0f7df61c4dc825c58e1b"
+      },
+      "rig": "brontosaurus_mount_v1",
+      "sockets": {
+        "rider": "socket_rider",
+        "saddle": "socket_saddle"
+      },
+      "type": "creature",
+      "visual_review": "pending"
+    },
+    "brontosaurus_fern": {
+      "animations": {
+        "alert": "Alert",
+        "attack": "Attack",
+        "attack_low": "AttackLow",
+        "breathe": "Breathe",
+        "call": "Call",
+        "death": "Death",
+        "drink": "Drink",
+        "fast_walk": "FastWalk",
+        "graze": "Graze",
+        "heavy_stomp": "HeavyStomp",
+        "hit": "Hit",
+        "idle": "Idle",
+        "look_around": "LookAround",
+        "neck_stretch": "NeckStretch",
+        "stomp": "Stomp",
+        "tail_adjust": "TailAdjust",
+        "tail_sweep": "TailSweep",
+        "turn_left": "TurnLeft",
+        "turn_right": "TurnRight",
+        "walk": "Walk"
+      },
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "locomotion_mm_per_s": {
+        "fast_walk": 2700,
+        "walk": 1450
+      },
+      "lods": {
+        "lod0": {
+          "bytes": 6527124,
+          "media_type": "model/gltf-binary",
+          "path": "creatures/brontosaurus_fern/lod0.glb",
+          "sha256": "047ffa9bc2006a5a38efef9a6b9f16c419f759690d9403fb7b99f824b6b12c5a",
+          "triangles": 5368
+        },
+        "lod1": {
+          "bytes": 1650380,
+          "media_type": "model/gltf-binary",
+          "path": "creatures/brontosaurus_fern/lod1.glb",
+          "sha256": "dd6984153a74f5204c4ffecd7171c9c0f6283210fb487eb3f80ffe3b8acce012",
+          "triangles": 3424
+        },
+        "lod2": {
+          "bytes": 1171820,
+          "media_type": "model/gltf-binary",
+          "path": "creatures/brontosaurus_fern/lod2.glb",
+          "sha256": "d82a99e5a2d022734085fb9aa33174d4c559b51c733e9219740562a047b5f4ec",
+          "triangles": 1374
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "creatures/brontosaurus_fern/provenance.json",
+        "sha256": "5a8b75d3acf017ce4ca609a5afacdeb40e16f9388fb7bbca577d6a7f06c454c7"
+      },
+      "rig": "brontosaurus_mount_v1",
+      "sockets": {
+        "rider": "socket_rider",
+        "saddle": "socket_saddle"
+      },
+      "type": "creature",
+      "visual_review": "pending"
+    },
     "brontosaurus_mount": {
       "animations": {
         "alert": "Alert",
@@ -2258,31 +2388,31 @@
       },
       "lods": {
         "lod0": {
-          "bytes": 6575228,
+          "bytes": 6641088,
           "media_type": "model/gltf-binary",
           "path": "creatures/brontosaurus_mount/lod0.glb",
-          "sha256": "c5f79663365aba206612d62689515652505c41b1057a4635656084b946fe9966",
+          "sha256": "619d529f76b24f048812d1a12c2d4867747f615e9d34e3b6c434c6e4872658f5",
           "triangles": 5368
         },
         "lod1": {
-          "bytes": 1714124,
+          "bytes": 1656680,
           "media_type": "model/gltf-binary",
           "path": "creatures/brontosaurus_mount/lod1.glb",
-          "sha256": "8f4c5f39ec96a9286ee4ebd7c9d336e6bc4945da858aad9d0f9c725e562dc121",
-          "triangles": 4488
+          "sha256": "84398ed39e368479f1a74c2d3aecc5d10f972930154a6d680a13090f4dc810cd",
+          "triangles": 3424
         },
         "lod2": {
-          "bytes": 1131712,
+          "bytes": 1171296,
           "media_type": "model/gltf-binary",
           "path": "creatures/brontosaurus_mount/lod2.glb",
-          "sha256": "0a63353df831abf62363de29c3243ca17617ed56e2bf588d1dbdb416fd503c2a",
-          "triangles": 808
+          "sha256": "eb3c96fd28e834dda3dcc15207170876f1384150a72ba39a03d570d1990d813c",
+          "triangles": 1374
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "creatures/brontosaurus_mount/provenance.json",
-        "sha256": "eb72ff7be16710e889c7c8a0d3c82c0194dc1ad7a3139d3e50ff2eb998441c6c"
+        "sha256": "e33943f4473dd0a332580b3c9221053c1e263fd179e967cb7ffc2e36b5ffb9e5"
       },
       "rig": "brontosaurus_mount_v1",
       "sockets": {
@@ -2304,17 +2434,17 @@
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
       "lods": {
         "lod0": {
-          "bytes": 1646052,
+          "bytes": 1626312,
           "media_type": "model/gltf-binary",
           "path": "equipment/brontosaurus_saddle/lod0.glb",
-          "sha256": "0b58518901926bbad0cd76fd43932780a8d79b1eb4f95b1e9509765375460663",
+          "sha256": "5d9cef7ccc750044e8ddd868f84d1691062e6e38b498269214b24ab64a8f0f7c",
           "triangles": 3056
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "equipment/brontosaurus_saddle/provenance.json",
-        "sha256": "28f091da796469c400ec7b146572c93c162fc8f1c409aef8439aafad56ad74fb"
+        "sha256": "dea51696839d7828a9d35fdb77b08c158578c92efbe48234b18c37c24f769317"
       },
       "sockets": {
         "saddle_horn": "socket_saddle_horn",
@@ -2323,6 +2453,71 @@
         "stirrup_right": "socket_stirrup_right"
       },
       "type": "equipment",
+      "visual_review": "pending"
+    },
+    "brontosaurus_stoneback": {
+      "animations": {
+        "alert": "Alert",
+        "attack": "Attack",
+        "attack_low": "AttackLow",
+        "breathe": "Breathe",
+        "call": "Call",
+        "death": "Death",
+        "drink": "Drink",
+        "fast_walk": "FastWalk",
+        "graze": "Graze",
+        "heavy_stomp": "HeavyStomp",
+        "hit": "Hit",
+        "idle": "Idle",
+        "look_around": "LookAround",
+        "neck_stretch": "NeckStretch",
+        "stomp": "Stomp",
+        "tail_adjust": "TailAdjust",
+        "tail_sweep": "TailSweep",
+        "turn_left": "TurnLeft",
+        "turn_right": "TurnRight",
+        "walk": "Walk"
+      },
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "locomotion_mm_per_s": {
+        "fast_walk": 2700,
+        "walk": 1450
+      },
+      "lods": {
+        "lod0": {
+          "bytes": 6557612,
+          "media_type": "model/gltf-binary",
+          "path": "creatures/brontosaurus_stoneback/lod0.glb",
+          "sha256": "5de68068f0234d778ddf0898537eb48473450beb580310e24117e4445b1bda40",
+          "triangles": 5368
+        },
+        "lod1": {
+          "bytes": 1653684,
+          "media_type": "model/gltf-binary",
+          "path": "creatures/brontosaurus_stoneback/lod1.glb",
+          "sha256": "b688ebd400d8cd46fe81cc12463176b3075f1bb61ba7cd2522220d7b977b51df",
+          "triangles": 3424
+        },
+        "lod2": {
+          "bytes": 1172760,
+          "media_type": "model/gltf-binary",
+          "path": "creatures/brontosaurus_stoneback/lod2.glb",
+          "sha256": "a2b03fb5e966f7a58f57d67948c8b395bb53f80413fb9a5f55a162695b9dea83",
+          "triangles": 1374
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "creatures/brontosaurus_stoneback/provenance.json",
+        "sha256": "4dfcd909ebf729d0ce758d6fec066f4a935b3a716780c99ba5874fdb8c4e2897"
+      },
+      "rig": "brontosaurus_mount_v1",
+      "sockets": {
+        "rider": "socket_rider",
+        "saddle": "socket_saddle"
+      },
+      "type": "creature",
       "visual_review": "pending"
     },
     "buitreraptor": {
@@ -3021,31 +3216,31 @@
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
       "lods": {
         "lod0": {
-          "bytes": 1349232,
+          "bytes": 1368144,
           "media_type": "model/gltf-binary",
           "path": "environment/city_fiber_workshop_a/lod0.glb",
-          "sha256": "3a4f0187f2cba00536f2a86f179b8af077ecfcf09f3d9ace13d348eef3b5a3dc",
-          "triangles": 4082
+          "sha256": "02859d4959ea3c9219ec8996a6d335041793e1c8472b3c1ab7a80efc8ab4dc5f",
+          "triangles": 4306
         },
         "lod1": {
-          "bytes": 539320,
+          "bytes": 556364,
           "media_type": "model/gltf-binary",
           "path": "environment/city_fiber_workshop_a/lod1.glb",
-          "sha256": "6ba5080126dc2a0f9e54593330e5adafe3cd410c1e5b56227816366d4b37b932",
-          "triangles": 2498
+          "sha256": "6e7d3a4b618e1046812739f787a2077860873ea7d0704f0579f353749c12ea74",
+          "triangles": 2698
         },
         "lod2": {
-          "bytes": 246032,
+          "bytes": 257072,
           "media_type": "model/gltf-binary",
           "path": "environment/city_fiber_workshop_a/lod2.glb",
-          "sha256": "99fadc80c2e9f1c6179c3c91c8f853058b7120eada5b458029d5a371a9a47f9e",
-          "triangles": 1702
+          "sha256": "56704a6b5fba36cbbda27c4fc38dc4b227e900d3f0895ff9c031526491930751",
+          "triangles": 1814
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "environment/city_fiber_workshop_a/provenance.json",
-        "sha256": "51a4982e154267f23d147e9edd84015e7aac0b4dc2c9d068fa6784f74c501e59"
+        "sha256": "b5169c19d7ac448daa48304ff7e3596baf0e5e78b5d278d6e701a378f387f0dc"
       },
       "type": "environment",
       "visual_review": "pending"
@@ -3123,31 +3318,31 @@
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
       "lods": {
         "lod0": {
-          "bytes": 1308564,
+          "bytes": 1349848,
           "media_type": "model/gltf-binary",
           "path": "environment/city_frontier_tannery_a/lod0.glb",
-          "sha256": "9803f09e69a5ecf8bd515392a6eb562e3b51781dab543ee5976dd0c903854be7",
-          "triangles": 3568
+          "sha256": "5702d1df6196a76a279dbbd82e7de0e5fe77d05f57435db295979440da449df3",
+          "triangles": 4136
         },
         "lod1": {
-          "bytes": 542216,
+          "bytes": 570464,
           "media_type": "model/gltf-binary",
           "path": "environment/city_frontier_tannery_a/lod1.glb",
-          "sha256": "b82c4ea9394285b188f142146500709231e26e73d4f97260356ff3c7024c647b",
-          "triangles": 2628
+          "sha256": "47a7fc01529fb1f601d203123b8d37c5f2830c7381678a1b62244912d19c3b17",
+          "triangles": 2984
         },
         "lod2": {
-          "bytes": 217208,
+          "bytes": 227948,
           "media_type": "model/gltf-binary",
           "path": "environment/city_frontier_tannery_a/lod2.glb",
-          "sha256": "0877e9bc6f0809b6e2a9454faed3e59a95a6b1a900a072331f627e33ec1f26ef",
-          "triangles": 1330
+          "sha256": "167ffb62c2c5990db97762018e91297ac0f877a46cf7e5651c52373a5450d8eb",
+          "triangles": 1456
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "environment/city_frontier_tannery_a/provenance.json",
-        "sha256": "c54d33b917fde25640c04e2754b36620c43a9901292b7a0439816d3e17e53918"
+        "sha256": "30801ae8c5046de0cf1bccc2c41e4d7a72d78917dfe16d1b38df25b7721df995"
       },
       "type": "environment",
       "visual_review": "pending"
@@ -3492,6 +3687,40 @@
       "type": "environment",
       "visual_review": "pending"
     },
+    "city_ranch_pen_brontosaurus_a": {
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 1549736,
+          "media_type": "model/gltf-binary",
+          "path": "environment/city_ranch_pen_brontosaurus_a/lod0.glb",
+          "sha256": "c925eb632998f08bc8c784cfe2f5a699e48d74eaa7fe833be2124da183a94f75",
+          "triangles": 5344
+        },
+        "lod1": {
+          "bytes": 708932,
+          "media_type": "model/gltf-binary",
+          "path": "environment/city_ranch_pen_brontosaurus_a/lod1.glb",
+          "sha256": "d34efb3e4bc67c6eec0330c4b56847370b30fe3aefecf9968928113438b5b6cb",
+          "triangles": 3772
+        },
+        "lod2": {
+          "bytes": 285708,
+          "media_type": "model/gltf-binary",
+          "path": "environment/city_ranch_pen_brontosaurus_a/lod2.glb",
+          "sha256": "7ab189ad87a4c4e402a8f485460be4669a121a68a32ed101e66e1e58393a6d2d",
+          "triangles": 1816
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "environment/city_ranch_pen_brontosaurus_a/provenance.json",
+        "sha256": "5a91dbb07905f8df7ea4ede595fcd61824e7c20682ec09b656001219ce78c86e"
+      },
+      "type": "environment",
+      "visual_review": "pending"
+    },
     "city_ranch_pen_carnotaurus_a": {
       "definitions": [],
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
@@ -3531,31 +3760,31 @@
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
       "lods": {
         "lod0": {
-          "bytes": 1546320,
+          "bytes": 1551864,
           "media_type": "model/gltf-binary",
           "path": "environment/city_ranch_pen_parasaurolophus_a/lod0.glb",
-          "sha256": "246e87b2d2f7a79c76670bfed86d6cae7bee70aac9a6fabbfb0ff7ecc7c2d57f",
-          "triangles": 5950
+          "sha256": "8cbb951792d4718d97123154cbf083e43ffd009650c303b5e891810574e544fe",
+          "triangles": 6010
         },
         "lod1": {
-          "bytes": 619620,
+          "bytes": 625456,
           "media_type": "model/gltf-binary",
           "path": "environment/city_ranch_pen_parasaurolophus_a/lod1.glb",
-          "sha256": "0ac31ae452c0d9c8f7d010afb3a74fd755b4a3541b39c422418295fcfd9066ca",
-          "triangles": 3222
+          "sha256": "a4b5d410c8def2a23fb62e1c51bff4122b621bdd1179282ed708a51fbe3b708f",
+          "triangles": 3282
         },
         "lod2": {
-          "bytes": 248532,
+          "bytes": 250072,
           "media_type": "model/gltf-binary",
           "path": "environment/city_ranch_pen_parasaurolophus_a/lod2.glb",
-          "sha256": "42b79fd08f6d75cee77a6bd051e385430e20f5f6dabc10299139c4dcba80f8b0",
-          "triangles": 1572
+          "sha256": "9c0956efef21a825833940a8fbd6091e9723890e7ca734d1bb43405a58100ce6",
+          "triangles": 1588
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "environment/city_ranch_pen_parasaurolophus_a/provenance.json",
-        "sha256": "c6c898bb1f3ca77590fb99d83c9a9a2121b5a36ec81db72a3084ebf5bbff4c5f"
+        "sha256": "3bdb5fcfc4e51149e16e52a1f739cf54b5d9dff842e01108db29c7a3df761eb8"
       },
       "type": "environment",
       "visual_review": "pending"
@@ -3623,7 +3852,41 @@
       "placeholder": false,
       "provenance": {
         "path": "environment/city_ranch_pen_triceratops_a/provenance.json",
-        "sha256": "89bdf907ce78ee2fb8dbdfc9ee8a63b10fa10c9a9fa8b71f70872468cce98a6f"
+        "sha256": "08dfcd288e82cc895ee3d3eea70bc25c266296b1d5cb409efd3daaed97ed6204"
+      },
+      "type": "environment",
+      "visual_review": "pending"
+    },
+    "city_ranch_pen_tyrannosaurus_a": {
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "lods": {
+        "lod0": {
+          "bytes": 1520552,
+          "media_type": "model/gltf-binary",
+          "path": "environment/city_ranch_pen_tyrannosaurus_a/lod0.glb",
+          "sha256": "3380bbb9c05b7cebf42559aaa6fabed0aa36a727963871dcf4033644008f2b95",
+          "triangles": 5072
+        },
+        "lod1": {
+          "bytes": 690528,
+          "media_type": "model/gltf-binary",
+          "path": "environment/city_ranch_pen_tyrannosaurus_a/lod1.glb",
+          "sha256": "28212577dc6d04f79e79444612965269cc39dfc1555b9ba3838060730ef47e19",
+          "triangles": 3616
+        },
+        "lod2": {
+          "bytes": 272124,
+          "media_type": "model/gltf-binary",
+          "path": "environment/city_ranch_pen_tyrannosaurus_a/lod2.glb",
+          "sha256": "2a61d98b1bbd98c80865d59280d17bce21448a28a7712f9797d0069703501622",
+          "triangles": 1696
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "environment/city_ranch_pen_tyrannosaurus_a/provenance.json",
+        "sha256": "958aa496b389e418ddeeadff6fad908e792172b8e0d3274b1d657bd1119022e6"
       },
       "type": "environment",
       "visual_review": "pending"
@@ -4075,31 +4338,31 @@
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
       "lods": {
         "lod0": {
-          "bytes": 1143708,
+          "bytes": 1170580,
           "media_type": "model/gltf-binary",
           "path": "environment/city_world_event_center_a/lod0.glb",
-          "sha256": "f9d268c7ff2a0a98e0cc6dd8e5cf854ab5146cdb467d3aadff1374312e6e0d44",
-          "triangles": 1324
+          "sha256": "388ec5ba037a1622a8231777851e97723b3310e686b35a1327c8174cd5ca8ff0",
+          "triangles": 1634
         },
         "lod1": {
-          "bytes": 406592,
+          "bytes": 426596,
           "media_type": "model/gltf-binary",
           "path": "environment/city_world_event_center_a/lod1.glb",
-          "sha256": "4bcf34094db476804a811081471059429aa9fc7c4e4d435dd95328d6071e32e3",
-          "triangles": 888
+          "sha256": "e03c75953e1f10625b05eb0ffc610c5935235054c75337175f02b1f8f13f271f",
+          "triangles": 1102
         },
         "lod2": {
-          "bytes": 164292,
+          "bytes": 176184,
           "media_type": "model/gltf-binary",
           "path": "environment/city_world_event_center_a/lod2.glb",
-          "sha256": "244c7ed8190ecbc839cf82e43e2371efcfac9798f821663abfffc40675f2ebcf",
-          "triangles": 734
+          "sha256": "ebd2d013b853de32080890a4ec8d3e8cf945c74c49560e57bd45ba53a37f4af2",
+          "triangles": 860
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "environment/city_world_event_center_a/provenance.json",
-        "sha256": "887eb36ce14a78e5763814147e50a7a5bd592bc689c8f7805a22b83ae0f205ce"
+        "sha256": "105a5a951be5a88bb55c22f2617b5d91a9912fe7f362f12ce1b2a74c07171aef"
       },
       "type": "environment",
       "visual_review": "pending"
@@ -7561,31 +7824,31 @@
       },
       "lods": {
         "lod0": {
-          "bytes": 3840528,
+          "bytes": 3837916,
           "media_type": "model/gltf-binary",
           "path": "creatures/giganotosaurus/lod0.glb",
-          "sha256": "ad0627ebdb7dfdac4441f8ee1e89e3c20860782dca00342a9ebb24fd608ad8b5",
+          "sha256": "ad9d6558899fb5c49fcba9cc0faff6ec9ef2de00a924ee4ecd16f9ff43c91740",
           "triangles": 6998
         },
         "lod1": {
-          "bytes": 1305384,
+          "bytes": 1304940,
           "media_type": "model/gltf-binary",
           "path": "creatures/giganotosaurus/lod1.glb",
-          "sha256": "756220f242d3dd475490544e84da4b33ed06c04ab4d167ba54b1dda77f291f02",
+          "sha256": "3bc94e81f7da22fe028bb329146d67bb2df587199be26b84c81aff3d285e3523",
           "triangles": 3000
         },
         "lod2": {
-          "bytes": 618740,
+          "bytes": 618536,
           "media_type": "model/gltf-binary",
           "path": "creatures/giganotosaurus/lod2.glb",
-          "sha256": "97131ab7b6956a7ff240863fc9a5ab9722f00c6357e1d8c98153304ce78941b8",
+          "sha256": "7549a547f329cae122b5dc55ac9fdd30f2405c7cbeeff52a392900a92ece9dfb",
           "triangles": 1100
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "creatures/giganotosaurus/provenance.json",
-        "sha256": "54619ae5b5118336f71f0002d2eb68dbe487feac1a70de32fae00e6f3a2f85e8"
+        "sha256": "88b9d7e392bc9b18d479d0ce1c27b7001cdbf1dd875e5520dd124a6d7107e4c5"
       },
       "rig": "paleo_giganotosaurus_v1",
       "type": "creature",
@@ -12680,6 +12943,74 @@
       "type": "creature",
       "visual_review": "pending"
     },
+    "tyrannosaurus_forest": {
+      "animations": {
+        "alert": "Alert",
+        "attack": "Attack",
+        "attack_low": "AttackLow",
+        "bite": "Bite",
+        "breathe": "Breathe",
+        "charge": "Charge",
+        "death": "Death",
+        "feed": "Feed",
+        "head_shake": "HeadShake",
+        "heavy_bite": "HeavyBite",
+        "hit": "Hit",
+        "idle": "Idle",
+        "look_around": "LookAround",
+        "roar": "Roar",
+        "run": "Run",
+        "sniff_ground": "SniffGround",
+        "start": "Start",
+        "stop": "Stop",
+        "tail_sweep": "TailSweep",
+        "turn_left": "TurnLeft",
+        "turn_right": "TurnRight",
+        "walk": "Walk"
+      },
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "locomotion_mm_per_s": {
+        "charge": 4800,
+        "run": 3950,
+        "walk": 1550
+      },
+      "lods": {
+        "lod0": {
+          "bytes": 12826684,
+          "media_type": "model/gltf-binary",
+          "path": "creatures/tyrannosaurus_forest/lod0.glb",
+          "sha256": "830406bd2701ca49868ab3bcca171b0ca34fcc1d5bcad04a78d27cf85911817b",
+          "triangles": 7306
+        },
+        "lod1": {
+          "bytes": 2059036,
+          "media_type": "model/gltf-binary",
+          "path": "creatures/tyrannosaurus_forest/lod1.glb",
+          "sha256": "3266a1fc581826c9cdc9e3b26fa5da5d31a501f42797c3b5c974c3af298582d2",
+          "triangles": 4500
+        },
+        "lod2": {
+          "bytes": 1132740,
+          "media_type": "model/gltf-binary",
+          "path": "creatures/tyrannosaurus_forest/lod2.glb",
+          "sha256": "e144c637b86bf2f29c92d735747c68f803f9b237918e3229ecc043eea233e79c",
+          "triangles": 1820
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "creatures/tyrannosaurus_forest/provenance.json",
+        "sha256": "1901586709d00055782898d2da1c0346a89ff6d8708df1e1d28b613c8abbb5c2"
+      },
+      "rig": "tyrannosaurus_mount_v1",
+      "sockets": {
+        "rider": "socket_rider",
+        "saddle": "socket_saddle"
+      },
+      "type": "creature",
+      "visual_review": "pending"
+    },
     "tyrannosaurus_mount": {
       "animations": {
         "alert": "Alert",
@@ -12719,31 +13050,99 @@
       },
       "lods": {
         "lod0": {
-          "bytes": 12609712,
+          "bytes": 12742128,
           "media_type": "model/gltf-binary",
           "path": "creatures/tyrannosaurus_mount/lod0.glb",
-          "sha256": "2f7098b39ae4826543c5a31d0690c0e9a4be624c48d08a71082ee29f4547a81f",
+          "sha256": "cf6e855b31b4a911271c0454b44a4ca04ba04fcbc4c6b4ac25e78ea6ed34d84f",
           "triangles": 7306
         },
         "lod1": {
-          "bytes": 2043132,
+          "bytes": 2054376,
           "media_type": "model/gltf-binary",
           "path": "creatures/tyrannosaurus_mount/lod1.glb",
-          "sha256": "0a9ae8c8c1bbb13e066281c33fb9829f4748a0a5a722714a6baebe14607cc80d",
+          "sha256": "5accc7e825f83ec1b73d1e0c0a29298020f581d1f40623515ae29805fc46ac0f",
           "triangles": 4500
         },
         "lod2": {
-          "bytes": 1127364,
+          "bytes": 1130348,
           "media_type": "model/gltf-binary",
           "path": "creatures/tyrannosaurus_mount/lod2.glb",
-          "sha256": "22f997ed0155087bebf63d7dfe2e41ce7bba340311fae8914854f96248255394",
+          "sha256": "a530835acf5f2511c9e07392d214cee5f452285b8f0fc2b4a5bb887ea6d2abb2",
           "triangles": 1820
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "creatures/tyrannosaurus_mount/provenance.json",
-        "sha256": "111ae1062600c4d1ddad2cc5993b82ddad839fae862375023cd75abe7ed8722f"
+        "sha256": "71e29f6e597cea3e4728dc5e407b35055f95ab957af8e31dec5ab049062038d9"
+      },
+      "rig": "tyrannosaurus_mount_v1",
+      "sockets": {
+        "rider": "socket_rider",
+        "saddle": "socket_saddle"
+      },
+      "type": "creature",
+      "visual_review": "pending"
+    },
+    "tyrannosaurus_obsidian": {
+      "animations": {
+        "alert": "Alert",
+        "attack": "Attack",
+        "attack_low": "AttackLow",
+        "bite": "Bite",
+        "breathe": "Breathe",
+        "charge": "Charge",
+        "death": "Death",
+        "feed": "Feed",
+        "head_shake": "HeadShake",
+        "heavy_bite": "HeavyBite",
+        "hit": "Hit",
+        "idle": "Idle",
+        "look_around": "LookAround",
+        "roar": "Roar",
+        "run": "Run",
+        "sniff_ground": "SniffGround",
+        "start": "Start",
+        "stop": "Stop",
+        "tail_sweep": "TailSweep",
+        "turn_left": "TurnLeft",
+        "turn_right": "TurnRight",
+        "walk": "Walk"
+      },
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "locomotion_mm_per_s": {
+        "charge": 4800,
+        "run": 3950,
+        "walk": 1550
+      },
+      "lods": {
+        "lod0": {
+          "bytes": 12769488,
+          "media_type": "model/gltf-binary",
+          "path": "creatures/tyrannosaurus_obsidian/lod0.glb",
+          "sha256": "b5977b094e130111d37f2d1aeb1dfd41b700bae18c60927e3e6219374d810dc2",
+          "triangles": 7306
+        },
+        "lod1": {
+          "bytes": 2053616,
+          "media_type": "model/gltf-binary",
+          "path": "creatures/tyrannosaurus_obsidian/lod1.glb",
+          "sha256": "cdab6f00ce0ff1b71f2d7af351326c634fa79c52fe89417820a58ae697f4b0fb",
+          "triangles": 4500
+        },
+        "lod2": {
+          "bytes": 1131188,
+          "media_type": "model/gltf-binary",
+          "path": "creatures/tyrannosaurus_obsidian/lod2.glb",
+          "sha256": "481ddad8024941b00b47fd86881b3c8505c69dc7bfe5f147c09a9f681e3deefb",
+          "triangles": 1820
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "creatures/tyrannosaurus_obsidian/provenance.json",
+        "sha256": "9eb15f7674423e5878f4557471a6f35e02631cf313906f4fd78a1739a00a5071"
       },
       "rig": "tyrannosaurus_mount_v1",
       "sockets": {
@@ -12790,40 +13189,108 @@
       },
       "lods": {
         "lod0": {
-          "bytes": 12763380,
+          "bytes": 12786504,
           "media_type": "model/gltf-binary",
           "path": "creatures/tyrannosaurus_rex/lod0.glb",
-          "sha256": "3594db46556ad2b3b7ea24a16f6663fb8679ae838b7220535f0fe28fcd97de15",
+          "sha256": "eed741f37d715213263ead8bca8c5d0fb9bccb118d7081301ba2cb5791167014",
           "triangles": 7306
         },
         "lod1": {
-          "bytes": 2026324,
+          "bytes": 2029916,
           "media_type": "model/gltf-binary",
           "path": "creatures/tyrannosaurus_rex/lod1.glb",
-          "sha256": "b02071cfe64e8258d3d4a0558b0d1a04da685a3bf4846321312e082d8e8d477b",
+          "sha256": "50c057d988942fe5ce927dc7e4222bb943dfad4e92ccd2ac8cb44e4f6a952c5c",
           "triangles": 4500
         },
         "lod2": {
-          "bytes": 1098372,
+          "bytes": 1099564,
           "media_type": "model/gltf-binary",
           "path": "creatures/tyrannosaurus_rex/lod2.glb",
-          "sha256": "32ca021d2a9ffea084cea6db9a256b618c1ef0935cfb685d955808e8a40c58fd",
+          "sha256": "41db36bf27ec3c5dd4db428fdf35b22f58fba679936d5fe66f46f9fdd9c932a7",
           "triangles": 1820
         },
         "lod3": {
-          "bytes": 812204,
+          "bytes": 812652,
           "media_type": "model/gltf-binary",
           "path": "creatures/tyrannosaurus_rex/lod3.glb",
-          "sha256": "80e725f008055cc5e6b1732d11d8493669ea11d045ded9595be370385b85bca0",
+          "sha256": "88023c8cb71a9ed09b31e0cf953eb2c0a2c8c084076a3be70fa6c94081d090bf",
           "triangles": 540
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "creatures/tyrannosaurus_rex/provenance.json",
-        "sha256": "6c1d6a07c7ec813a431f3885b3c473270e73e6277e3c736784220c1fbb3f9460"
+        "sha256": "b6071ccb5e642abd94e2a30745d392e408e9963d5471846f61e2813114efcea5"
       },
       "rig": "theropod_colossal_v1",
+      "sockets": {
+        "rider": "socket_rider",
+        "saddle": "socket_saddle"
+      },
+      "type": "creature",
+      "visual_review": "pending"
+    },
+    "tyrannosaurus_russet": {
+      "animations": {
+        "alert": "Alert",
+        "attack": "Attack",
+        "attack_low": "AttackLow",
+        "bite": "Bite",
+        "breathe": "Breathe",
+        "charge": "Charge",
+        "death": "Death",
+        "feed": "Feed",
+        "head_shake": "HeadShake",
+        "heavy_bite": "HeavyBite",
+        "hit": "Hit",
+        "idle": "Idle",
+        "look_around": "LookAround",
+        "roar": "Roar",
+        "run": "Run",
+        "sniff_ground": "SniffGround",
+        "start": "Start",
+        "stop": "Stop",
+        "tail_sweep": "TailSweep",
+        "turn_left": "TurnLeft",
+        "turn_right": "TurnRight",
+        "walk": "Walk"
+      },
+      "definitions": [],
+      "license": "LicenseRef-TBG-Visible-Attribution-1.0",
+      "locomotion_mm_per_s": {
+        "charge": 4800,
+        "run": 3950,
+        "walk": 1550
+      },
+      "lods": {
+        "lod0": {
+          "bytes": 12880844,
+          "media_type": "model/gltf-binary",
+          "path": "creatures/tyrannosaurus_russet/lod0.glb",
+          "sha256": "041cdcab66002de1a5d5d6153591f89890515e27a5f639571d32f11bf36d7aa5",
+          "triangles": 7306
+        },
+        "lod1": {
+          "bytes": 2063736,
+          "media_type": "model/gltf-binary",
+          "path": "creatures/tyrannosaurus_russet/lod1.glb",
+          "sha256": "56e2f25ecd12109e3399d17e530c9ff497f1ff6530043538630e330f73b2b1f9",
+          "triangles": 4500
+        },
+        "lod2": {
+          "bytes": 1134036,
+          "media_type": "model/gltf-binary",
+          "path": "creatures/tyrannosaurus_russet/lod2.glb",
+          "sha256": "335d9ee6d9ced7bee4492a27875556bbf72eb1e0a342ba10d7e66c92a5e4e2c2",
+          "triangles": 1820
+        }
+      },
+      "placeholder": false,
+      "provenance": {
+        "path": "creatures/tyrannosaurus_russet/provenance.json",
+        "sha256": "f1c3cb448e7c6b7ae8f4441ed97d1adb404fdb7ac61a0cf58b7b3fed1ff82070"
+      },
+      "rig": "tyrannosaurus_mount_v1",
       "sockets": {
         "rider": "socket_rider",
         "saddle": "socket_saddle"
@@ -12843,17 +13310,17 @@
       "license": "LicenseRef-TBG-Visible-Attribution-1.0",
       "lods": {
         "lod0": {
-          "bytes": 1651404,
+          "bytes": 1643640,
           "media_type": "model/gltf-binary",
           "path": "equipment/tyrannosaurus_saddle/lod0.glb",
-          "sha256": "da1c2c0cb32e3a2c53e287e7476ddc205c8019e79c302e19fafaf47debd49438",
+          "sha256": "70b3cf10589f3f596f25b4c32553853298fb42c05c58f97358d26627cfbff4df",
           "triangles": 3056
         }
       },
       "placeholder": false,
       "provenance": {
         "path": "equipment/tyrannosaurus_saddle/provenance.json",
-        "sha256": "622daaa9359b4c355e94f4386fbad6a2c168b499e57247eff007afa794655c85"
+        "sha256": "590639200ea6bdf73088784027e716d89bf3a28eda5dacba9fe7c3811eb6e9e2"
       },
       "sockets": {
         "saddle_horn": "socket_saddle_horn",
@@ -13641,6 +14108,6 @@
     }
   },
   "retired": [],
-  "revision": 1015,
+  "revision": 1044,
   "schema_version": 1
 }

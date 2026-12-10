@@ -59,8 +59,6 @@ fn refused(label: &str, edit: impl FnOnce(&mut serde_json::Value)) -> bool {
 #[test]
 fn adr0052_the_ranch_ships_owner_prices_and_a_fairly_valued_bundle() {
     let catalog = BackendCatalog::load_from_dir(&shipped()).unwrap();
-    // Revision 17 adds the Ancestral Arena quests (ADR-0070); the ranch is unchanged.
-    assert_eq!(catalog.revision, 17);
     let ranch = &catalog.ranches["grand_ranch"];
     let open: Vec<(&str, i64)> = ranch
         .families
@@ -70,14 +68,32 @@ fn adr0052_the_ranch_ships_owner_prices_and_a_fairly_valued_bundle() {
         .collect();
     assert_eq!(
         open,
-        vec![("raptor", 300), ("carnotaurus", 550), ("ankylosaurus", 650)]
+        vec![
+            ("raptor", 300),
+            ("carnotaurus", 550),
+            ("ankylosaurus", 650),
+            ("parasaurolophus", 300),
+            ("triceratops", 300),
+            ("tyrannosaurus", 1_500),
+            ("brontosaurus", 1_800),
+        ]
     );
-    for prepared in ["parasaurolophus", "triceratops"] {
-        let family = ranch.family(prepared).unwrap();
+    for key in ["tyrannosaurus", "brontosaurus"] {
+        let family = ranch.family(key).unwrap();
         assert_eq!(
-            (family.status, family.capacity),
-            (FamilyStatus::Prepared, 0)
+            (family.coats.len(), family.capacity, family.initial),
+            (3, 2, 1)
         );
+        assert!(!family.saddle_included);
+        for rarity in 0..5 {
+            for level in 1..=3 {
+                let price = ranch.price(family, rarity, level);
+                for payment in [Payment::Materials, Payment::Mixed] {
+                    let cost = ranch.cost(price, payment);
+                    assert!(cost.coins + i64::from(cost.units) * ranch.unit_value() >= price);
+                }
+            }
+        }
     }
     // Each bundle item is worth exactly what Davi pays for it.
     let davi = catalog.shops["resource_trader"].merchant.as_ref().unwrap();
@@ -102,10 +118,13 @@ fn adr0052_the_catalog_refuses_cheap_bundles_fast_restock_and_live_buyback() {
     assert!(refused("cheap", |r| r["bundle"][0]["value"] = serde_json::json!(5)));
     assert!(refused("fast", |r| r["families"][0]["restock_seconds"] =
         serde_json::json!(60)));
+    assert!(refused("duplicate", |r| {
+        r["families"][1]["family"] = r["families"][0]["family"].clone();
+    }));
     assert!(refused("buyback", |r| r["buyback"]["enabled"] =
         serde_json::json!(true)));
     assert!(refused(
         "stocked-prepared",
-        |r| r["families"][3]["capacity"] = serde_json::json!(2)
+        |r| r["families"][3]["status"] = serde_json::json!("prepared")
     ));
 }

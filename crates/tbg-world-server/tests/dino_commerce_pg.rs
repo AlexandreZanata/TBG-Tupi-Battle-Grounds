@@ -9,6 +9,7 @@
 //! with `scripts/origins-db-fixture.sh cargo test -p tbg-world-server --test dino_commerce_pg -- --ignored --test-threads=1`.
 
 mod city_support;
+mod ranch_support;
 
 use city_support::*;
 use std::time::Duration;
@@ -241,6 +242,7 @@ async fn adr0052_ranch_sells_each_stored_individual_once() {
     fx.sql.batch_execute(REWIND).await.unwrap();
     let (old, [starter, carnotaurus, ankylosaurus]) = veteran(&fx).await;
     fx.sql.batch_execute(MIGRATION_1015_SQL).await.unwrap();
+    ranch_support::reject_occupied_titan_enclosures(&fx, &catalog, old).await;
     for (instance, experience) in [(starter, 240), (carnotaurus, 45), (ankylosaurus, 0)] {
         let kept = stored(&fx, u64::try_from(instance).unwrap()).await;
         assert_eq!(
@@ -278,31 +280,54 @@ async fn adr0052_ranch_sells_each_stored_individual_once() {
         .unwrap();
 
     // The migrate seed listed the first stock once; migrating again adds nothing.
-    let seeded = [
-        stock(&fx, "raptor").await,
-        stock(&fx, "carnotaurus").await,
-        stock(&fx, "ankylosaurus").await,
-    ];
-    assert_eq!(seeded, [(4, 4), (2, 2), (2, 2)]);
+    for (family, initial) in [
+        ("raptor", 4),
+        ("carnotaurus", 2),
+        ("ankylosaurus", 2),
+        ("parasaurolophus", 1),
+        ("triceratops", 1),
+        ("tyrannosaurus", 1),
+        ("brontosaurus", 1),
+    ] {
+        assert_eq!(stock(&fx, family).await, (initial, initial), "{family}");
+    }
     Database::prepare_hunting(&fx.migrator, content())
         .await
         .unwrap();
     assert_eq!(stock(&fx, "raptor").await, (4, 4));
 
     let issuer = Database::open(&fx.runtime, &catalog).await.unwrap();
-    let tokens = [token(), token(), token()];
+    let tokens = [token(), token(), token(), token()];
     let mut who = Vec::new();
     for t in &tokens {
         let issued = issuer.issue_credential(t, LIFETIME).await.unwrap();
         who.push(number(issued.character));
     }
     drop(issuer);
-    let (a, b, c) = (who[0], who[1], who[2]);
-    for id in [a, b, c] {
+    let (a, b, c, buyer) = (who[0], who[1], who[2], who[3]);
+    for id in [a, b, c, buyer] {
         fx.place(id, counter).await;
     }
     fund(&mut fx, a, 4000, "adr0052:a").await;
     fund(&mut fx, b, 4000, "adr0052:b").await;
+    fund(&mut fx, buyer, 14_000, "adr0052:titans").await;
+    fx.give(
+        buyer,
+        &[
+            ("reinforced_leather", 9),
+            ("metal_plate", 2),
+            ("metal_fittings", 6),
+            ("treated_wood", 3),
+        ],
+    )
+    .await;
+    fx.sql
+        .execute(
+            "UPDATE tbg_origins.character_progression SET xp = 5000 WHERE character_id = $1",
+            &[&buyer],
+        )
+        .await
+        .unwrap();
     fx.give(b, &bundles(90)).await;
     fx.give(a, &bundles(45)).await;
 
@@ -312,10 +337,20 @@ async fn adr0052_ranch_sells_each_stored_individual_once() {
     let mut carla = WireClient::enter(server.gameplay_addr, tokens[2], &catalog).await;
 
     // Every visitor holds the same board, built from the stored individuals.
-    let board = board_until(&mut alice, |b| b.offers.len() == 8).await;
+    let board = board_until(&mut alice, |b| b.offers.len() == 12).await;
     assert_eq!(
-        board_until(&mut bruno, |b| b.offers.len() == 8).await,
+        board_until(&mut bruno, |b| b.offers.len() == 12).await,
         board
+    );
+    assert_eq!(board.families.len(), 7);
+    assert!(board.families.iter().all(|family| family.open));
+    assert_eq!(
+        board
+            .families
+            .iter()
+            .map(|family| usize::from(family.capacity))
+            .sum::<usize>(),
+        tbg_world_protocol::MAX_RANCH_OFFERS,
     );
     for offer in &board.offers {
         let genes = stored(&fx, offer.instance).await.genes;
@@ -603,8 +638,19 @@ async fn adr0052_ranch_sells_each_stored_individual_once() {
         (raptors_now + added, generated + added)
     );
 
+    let mut explorer = WireClient::enter(server.gameplay_addr, tokens[3], &catalog).await;
+    let titans = ranch_support::buy_titans(&fx, &mut explorer, buyer).await;
+    drop((alice, bruno, explorer));
+    let artisan = place(&catalog, "city-mount-artisan");
+    server = restart(server, &fx, &[(buyer, artisan)]).await;
+    let mut explorer = WireClient::enter(server.gameplay_addr, tokens[3], &catalog).await;
+    ranch_support::craft_saddles(&mut explorer).await;
+    drop(explorer);
+    server = restart(server, &fx, &[(buyer, stable)]).await;
+    let mut explorer = WireClient::enter(server.gameplay_addr, tokens[3], &catalog).await;
+    ranch_support::equip_and_mount_titans(&mut explorer, &titans).await;
     let ledger = reconcile(&fx.sql, 1).await.unwrap();
     assert!(ledger.clean(), "{ledger:?}");
-    drop((alice, bruno));
+    drop(explorer);
     assert!(server.shutdown().await.unwrap().clean);
 }

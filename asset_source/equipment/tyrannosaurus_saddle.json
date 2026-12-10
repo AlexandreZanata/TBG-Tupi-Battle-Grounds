@@ -4,5 +4,25 @@
   "template": "equipment_tyrannosaurus_saddle_v1",
   "seed": 7201,
   "placeholder": false,
-  "definitions": []
+  "definitions": [],
+  "appearance": {
+    "leather_r": 0.32,
+    "leather_g": 0.172,
+    "leather_b": 0.091,
+    "strap_r": 0.142,
+    "strap_g": 0.082,
+    "strap_b": 0.045,
+    "blanket_r": 0.62,
+    "blanket_g": 0.48,
+    "blanket_b": 0.321,
+    "pattern_r": 0.59,
+    "pattern_g": 0.232,
+    "pattern_b": 0.109,
+    "pattern_dark_r": 0.103,
+    "pattern_dark_g": 0.075,
+    "pattern_dark_b": 0.054,
+    "bone_r": 0.81,
+    "bone_g": 0.739,
+    "bone_b": 0.586
+  }
 }

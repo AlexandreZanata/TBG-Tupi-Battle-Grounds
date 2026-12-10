@@ -332,7 +332,10 @@ def skin_material(appearance, lm, seed=4201):
     pat_str = float(appearance.get("pattern_strength", 0.78))
     acc_str = float(appearance.get("accent_strength", 0.55))
     above_belly = n.ramp(nz, -0.18, 0.36)
-    band_w = n.new("ShaderNodeTexWave", _wave_type="BANDS", _bands_direction="Y", Scale=3.0 * inv_sc, Distortion=4.2, Detail=2.6)
+    # Use denser, less meandering bars for patterned coats without changing the scale grain.
+    band_style = float(appearance["pattern_style"])
+    band_w = n.new("ShaderNodeTexWave", _wave_type="BANDS", _bands_direction="Y",
+                   Scale=(3.0 + 0.33 * band_style) * inv_sc, Distortion=4.2 - 0.62 * band_style, Detail=2.6)
     n.link(bio.vec_scale(n, wcoords, 0.85, 1.0, 0.72, off), band_w.inputs["Vector"])
     band_thr = n.math("MULTIPLY_ADD", per_scale, 0.085, band_w.outputs["Fac"])
     band_m = n.math("MULTIPLY", n.ramp(band_thr, 0.46, 0.74), n.math("MULTIPLY", pat_str * 0.80, above_belly))

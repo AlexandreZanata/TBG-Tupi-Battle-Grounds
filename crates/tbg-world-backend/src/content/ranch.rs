@@ -1,6 +1,8 @@
 //! ADR-0052 ranch commerce policy: stocked families, restock, integer prices, payment bundles
 //! and the prepared buyback contract. Pure data and arithmetic; persistence lives in the server.
 
+use std::collections::BTreeSet;
+
 use serde::{Deserialize, Serialize};
 
 use crate::error::{BackendError, BackendResult};
@@ -209,8 +211,12 @@ impl RanchDef {
         if self.families.is_empty() || self.families.len() > MAX_RANCH_FAMILIES {
             return bad("a ranch stocks 1..=8 families");
         }
+        let mut families = BTreeSet::new();
         for family in &self.families {
             family.validate().or_else(|why| bad(&why))?;
+            if !families.insert(&family.family) {
+                return bad("a ranch family must have a unique key");
+            }
         }
         if self.buyback.enabled || self.buyback.price_bps > BPS || self.buyback.treasury_floor < 0 {
             return bad("buyback stays disabled until Living Lineages and pays at most 100%");

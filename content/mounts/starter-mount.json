@@ -194,7 +194,7 @@
     {
       "id": "tyrannosaurus-mount",
       "step_cm": 14,
-      "footprint_half_extent_cm": 58,
+      "footprint_half_extent_cm": 67,
       "max_hp": 220,
       "natural_damage_hp": 18,
       "defense": 10
@@ -202,7 +202,55 @@
     {
       "id": "brontosaurus-mount",
       "step_cm": 11,
-      "footprint_half_extent_cm": 60,
+      "footprint_half_extent_cm": 86,
+      "max_hp": 280,
+      "natural_damage_hp": 14,
+      "defense": 14
+    },
+    {
+      "id": "tyrannosaurus-forest",
+      "step_cm": 14,
+      "footprint_half_extent_cm": 67,
+      "max_hp": 220,
+      "natural_damage_hp": 18,
+      "defense": 10
+    },
+    {
+      "id": "tyrannosaurus-russet",
+      "step_cm": 14,
+      "footprint_half_extent_cm": 67,
+      "max_hp": 220,
+      "natural_damage_hp": 18,
+      "defense": 10
+    },
+    {
+      "id": "tyrannosaurus-obsidian",
+      "step_cm": 14,
+      "footprint_half_extent_cm": 67,
+      "max_hp": 220,
+      "natural_damage_hp": 18,
+      "defense": 10
+    },
+    {
+      "id": "brontosaurus-fern",
+      "step_cm": 11,
+      "footprint_half_extent_cm": 86,
+      "max_hp": 280,
+      "natural_damage_hp": 14,
+      "defense": 14
+    },
+    {
+      "id": "brontosaurus-clay",
+      "step_cm": 11,
+      "footprint_half_extent_cm": 86,
+      "max_hp": 280,
+      "natural_damage_hp": 14,
+      "defense": 14
+    },
+    {
+      "id": "brontosaurus-stoneback",
+      "step_cm": 11,
+      "footprint_half_extent_cm": 86,
       "max_hp": 280,
       "natural_damage_hp": 14,
       "defense": 14
@@ -278,7 +326,10 @@
       {
         "id": "tyrannosaurus",
         "members": [
-          "tyrannosaurus-mount"
+          "tyrannosaurus-mount",
+          "tyrannosaurus-forest",
+          "tyrannosaurus-russet",
+          "tyrannosaurus-obsidian"
         ],
         "rig": "tyrannosaurus_mount_v1",
         "sockets": [
@@ -289,7 +340,10 @@
       {
         "id": "brontosaurus",
         "members": [
-          "brontosaurus-mount"
+          "brontosaurus-mount",
+          "brontosaurus-fern",
+          "brontosaurus-clay",
+          "brontosaurus-stoneback"
         ],
         "rig": "brontosaurus_mount_v1",
         "sockets": [

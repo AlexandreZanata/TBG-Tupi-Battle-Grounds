@@ -8,7 +8,8 @@ mod regions;
 use tbg_world_core::content::Catalog;
 use tbg_world_core::{
     CharacterId, CharacterRevision, ClientSeq, ControlLease, Direction, EntityHandle,
-    LoadoutCommand, Position, RegionId, Tick, WorldState,
+    LoadoutCommand, Pace, Position, RegionId, RideCommand, Tick, WorldState,
+    collision::BODY_MARGIN_CM, contact::separation,
 };
 
 const CAPITAL: RegionId = RegionId::FIRST;
@@ -183,6 +184,97 @@ fn adr0031_starter_form_ignores_experience_earned_on_other_mounts() {
         (STARTER, 0),
         "another mount's experience never evolves the starter"
     );
+}
+
+#[test]
+fn adr0073_c011_r1_r3_i07_i09_ranch_titan_coats_run_dismount_and_remount() {
+    let catalog = catalog();
+    let rider = catalog.mount().rider();
+    let physics = catalog.physics().unwrap();
+    for (key, base) in [
+        ("tyrannosaurus-russet", "tyrannosaurus-mount"),
+        ("brontosaurus-stoneback", "brontosaurus-mount"),
+    ] {
+        let coat = catalog.mount().stable_mount(key).unwrap();
+        let base = catalog.mount().stable_mount(base).unwrap();
+        assert_eq!(coat.step_cm(), base.step_cm());
+        assert_eq!(coat.max_hp(), base.max_hp());
+        assert_eq!(coat.natural_damage_hp(), base.natural_damage_hp());
+        assert_eq!(coat.defense(), base.defense());
+        assert_eq!(
+            coat.footprint_half_extent_cm(),
+            base.footprint_half_extent_cm()
+        );
+        assert_eq!(physics.profile(key), physics.profile(base.key()));
+
+        let mut yard = stable(0, &[(key, 1_750)]);
+        yard.select(key);
+        assert_eq!(yard.ridden(), (key.to_owned(), 1_750, coat.max_hp()));
+        let at = |yard: &Stable| {
+            yard.world
+                .region(CAPITAL)
+                .unwrap()
+                .entity_view(yard.handle)
+                .unwrap()
+                .pose
+                .position
+        };
+        let initial = at(&yard);
+        for pace in [Pace::Walk, Pace::Run] {
+            yard.step += 1;
+            yard.world
+                .enqueue_paced_movement(
+                    yard.lease,
+                    ClientSeq::new(yard.step).unwrap(),
+                    Direction::new(1, 0).unwrap(),
+                    pace,
+                )
+                .unwrap();
+            yard.world.step(CAPITAL, Tick::new(yard.step)).unwrap();
+        }
+        assert!(at(&yard).x_cm - initial.x_cm > 2 * coat.step_cm());
+        let region = yard.world.region(CAPITAL).unwrap();
+        assert!(region.stamina_reading(yard.handle).unwrap() < 1000);
+        let mounted_position = at(&yard);
+
+        for (command, ticks) in [
+            (RideCommand::Dismount, rider.dismount_ticks()),
+            (RideCommand::Mount, rider.mount_ticks()),
+        ] {
+            yard.world
+                .enqueue_ride(yard.lease, ClientSeq::new(yard.step + 1).unwrap(), command)
+                .unwrap();
+            for _ in 0..=ticks {
+                yard.step += 1;
+                yard.world.step(CAPITAL, Tick::new(yard.step)).unwrap();
+            }
+            if command == RideCommand::Dismount {
+                let region = yard.world.region(CAPITAL).unwrap();
+                let explorer = region.entity_view(yard.handle).unwrap();
+                assert_eq!(explorer.content.key, rider.key());
+                let parked = region.entity_view(explorer.parked_mount.unwrap()).unwrap();
+                assert_eq!(parked.content.key, key);
+                assert_eq!(parked.pose.position, mounted_position);
+                let placed = |key, pose: tbg_world_core::MovePose| {
+                    physics
+                        .profile(key)
+                        .unwrap()
+                        .body
+                        .placed(pose.position, pose.facing)
+                };
+                assert!(
+                    separation(
+                        &placed(key, parked.pose),
+                        &placed(rider.key(), explorer.pose)
+                    )
+                    .gap_cm
+                        >= i64::from(BODY_MARGIN_CM)
+                );
+            }
+        }
+        assert_eq!(at(&yard), mounted_position);
+        assert_eq!(yard.ridden(), (key.to_owned(), 1_750, coat.max_hp()));
+    }
 }
 
 #[test]

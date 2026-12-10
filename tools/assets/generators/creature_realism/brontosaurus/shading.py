@@ -278,7 +278,10 @@ def skin_material(appearance, landmarks, seed=4101):
     pat_str = float(appearance.get("pattern_strength", 0.65))
     acc_str = float(appearance.get("accent_strength", 0.45))
     above_belly = n.ramp(nz, -0.12, 0.42)
-    band_w = n.new("ShaderNodeTexWave", _wave_type="BANDS", _bands_direction="Y", Scale=2.4 * inv_sc, Distortion=4.6, Detail=2.8)
+    # Use denser, less meandering bars for patterned coats without changing the scale grain.
+    band_style = float(appearance["pattern_style"])
+    band_w = n.new("ShaderNodeTexWave", _wave_type="BANDS", _bands_direction="Y",
+                   Scale=(2.4 + 0.26 * band_style) * inv_sc, Distortion=4.6 - 0.62 * band_style, Detail=2.8)
     n.link(bio.vec_scale(n, wcoords, 0.86, 1.0, 0.72, off), band_w.inputs["Vector"])
     band_thr = n.math("MULTIPLY_ADD", per_scale, 0.09, band_w.outputs["Fac"])
     band_m = n.math("MULTIPLY", n.ramp(band_thr, 0.48, 0.76), n.math("MULTIPLY", pat_str * 0.78, above_belly))
@@ -299,8 +302,13 @@ def skin_material(appearance, landmarks, seed=4101):
     base = bio.weathered_scale_rim(n, grv, n.math("MAXIMUM", dorsal, osteo_zone), base, c_rim, strength=0.38)
 
     # Earthy mud/dust patina rising softly up the massive columnar feet & ankles!
-    dust = n.math("MAXIMUM", n.math("MULTIPLY", foot_mask, 0.55), n.ramp(z, 1.15 * L, 0.12 * L))
-    base = n.mix(n.math("MULTIPLY", dust, 0.34), base, (0.20, 0.17, 0.12, 1.0))
+    wear = float(appearance["age_wear"])
+    dirt_noise = n.new("ShaderNodeTexNoise", Scale=14.0 * inv_sc, Detail=3.0, Roughness=0.65)
+    n.link(wcoords, dirt_noise.inputs["Vector"])
+    stained_height = n.math("MULTIPLY_ADD", dirt_noise.outputs["Fac"], 0.72 * L, z)
+    mud = n.ramp(stained_height, (0.72 + 0.75 * wear) * L, 0.36 * L)
+    dust = n.math("MAXIMUM", n.math("MULTIPLY", foot_mask, 0.46), mud)
+    base = n.mix(n.math("MULTIPLY", dust, 0.26 + 0.24 * wear), base, (0.20, 0.17, 0.12, 1.0))
 
     # Crisp inter-scale mortar crevices, orbital shadow & ±21% per-scale life!
     base = bio.apply_crevice_and_scale_variation(

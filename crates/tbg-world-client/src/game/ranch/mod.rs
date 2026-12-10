@@ -22,7 +22,7 @@ use super::{ClientStatus, GameCatalog, GameFrame, settings::quality::Detail};
 
 pub(super) use exhibits::update as exhibits;
 pub(super) use hands::update as hands;
-pub(in crate::game) use inspect::family_name;
+pub(in crate::game) use inspect::{family_name, family_portrait};
 pub(super) use inspect::{paint as inspect_card, route as inspect, setup as inspect_setup};
 pub(super) use trade::{setup as trade_setup, update as trade};
 

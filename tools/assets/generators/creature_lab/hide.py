@@ -55,7 +55,7 @@ class Hide:
 
     def __init__(self, coat=None, armor=None, strand_mm=7.0, fur_contrast=1.0, crest=None, membrane=None,
                  ivory=(0.93, 0.89, 0.76), sheath=(0.24, 0.20, 0.15), rosette_mm=46.0, shell_tint=None,
-                 rump_only=False):
+                 rump_only=False, recessed_teeth=False):
         self.coat = coat
         self.armor = armor
         self.strand_mm = strand_mm
@@ -67,6 +67,7 @@ class Hide:
         self.rosette_mm = rosette_mm
         self.shell_tint = shell_tint
         self.rump_only = rump_only
+        self.recessed_teeth = recessed_teeth
 
     # -- dispatch -------------------------------------------------------------------
     def layer(self, name, n, ctx, value):
@@ -303,6 +304,21 @@ class Hide:
         color = n.mix(bare, color, (0.030, 0.024, 0.022, 1.0))
         ear = n.math("MULTIPLY", n.ramp(masks["ear"], 0.45, 0.80), 0.30)
         return n.mix(ear, color, _color(appearance, "pattern"))
+
+    def _mouth(self, n, ctx, value):
+        """Blend separate tooth accents into the inward turn of the mouth seam."""
+        if not self.recessed_teeth:
+            return value
+        gums, teeth = value
+        _, y, _ = ctx["xyz"]
+        nx, _, _ = ctx["normal"]
+        inward = n.ramp(n.math("ABSOLUTE", nx), 0.85, 0.55)
+        depth = ctx["landmarks"]["head_depth"]
+        corner, snout = ctx["landmarks"]["mouth_corner_y"], ctx["landmarks"]["snout"][1]
+        along = n.ramp(y, snout + depth * 0.1, corner)
+        segments = n.ramp(n.math("SINE", n.math("MULTIPLY", along, 60.0)), -0.30, 0.46)
+        teeth = n.math("MULTIPLY", teeth, n.math("MULTIPLY", inward, segments))
+        return n.math("MULTIPLY", gums, 0.56), teeth
 
     def _roughness(self, n, ctx, value):
         masks = self._masks(n, ctx)

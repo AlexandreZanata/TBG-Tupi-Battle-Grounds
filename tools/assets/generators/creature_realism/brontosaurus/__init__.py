@@ -37,6 +37,7 @@ BODY_TEX_LOD0 = 2048
 EYE_TEX_LODS = (512, 256, 128, 64)
 BODY_TEX_LOWER = {1: 512, 2: 256, 3: 128}
 LOWER_LOD_TRIS = {1: 4500, 2: 1820, 3: 540}
+MOUNT_LOD_TRIS = {1: 3440, 2: 1400}
 
 
 def _clean_weights_for_export(raw_w, parents):
@@ -53,6 +54,46 @@ def _clean_weights_for_export(raw_w, parents):
         tot = sum(w for _, w in row)
         clean_w.append([(bn, w / tot) for bn, w in row])
     return clean_w
+
+
+def _cap_distal_tail(obj, length):
+    """Collapse the nearly collinear last tail rings to one stable point at a distance."""
+    mesh = bmesh.new()
+    mesh.from_mesh(obj.data)
+    tip = max(mesh.verts, key=lambda vert: vert.co.y)
+    tip_end = tip.co.copy()
+    last_ring = [vert for vert in mesh.verts if tip_end.y - vert.co.y < 0.002 * length]
+    if len(last_ring) > 1:
+        bmesh.ops.pointmerge(mesh, verts=last_ring, merge_co=tip_end)
+        mesh.to_mesh(obj.data)
+        obj.data.update()
+    mesh.free()
+
+
+def _discard_collapsed_shells(obj):
+    """A decimated tooth can collapse to a loose triangle; keep the real closed shells."""
+    mesh = bmesh.new()
+    mesh.from_mesh(obj.data)
+    unvisited = set(mesh.faces)
+    fragments = []
+    while unvisited:
+        component = []
+        stack = [unvisited.pop()]
+        while stack:
+            face = stack.pop()
+            component.append(face)
+            for edge in face.edges:
+                for neighbor in edge.link_faces:
+                    if neighbor in unvisited:
+                        unvisited.remove(neighbor)
+                        stack.append(neighbor)
+        if len(component) < 4:
+            fragments.extend(component)
+    if fragments:
+        bmesh.ops.delete(mesh, geom=fragments, context="FACES")
+        mesh.to_mesh(obj.data)
+        obj.data.update()
+    mesh.free()
 
 
 def build(recipe, out_dir=None):
@@ -168,6 +209,10 @@ def build(recipe, out_dir=None):
         ]
         shared_pipe._attach_vgroups(eo, e_weights)
 
+    # Blender assigns zero to missing face attributes when joining meshes.
+    # Zero means tooth on the accessories, so mark the body explicitly before joining.
+    skin_kind = cage_0.data.attributes.new("cr_acc_kind", "INT", "FACE")
+    skin_kind.data.foreach_set("value", [-1] * len(cage_0.data.polygons))
     acc_start_vert = len(cage_0.data.vertices)
     bpy.ops.object.select_all(action="DESELECT")
     cage_0.select_set(True)
@@ -195,6 +240,7 @@ def build(recipe, out_dir=None):
 
     # 6. Build clean LOD1..LOD2 (and LOD3 on boss) sharing baked UVs + wet 3D Eyes (`Material #2`)!
     lower_lods = []
+    targets = MOUNT_LOD_TRIS if mount_mode else LOWER_LOD_TRIS
     for lod_idx in lod_indices[1:]:
         body_copy = cage_0.copy()
         body_copy.data = cage_0.data.copy()
@@ -217,7 +263,7 @@ def build(recipe, out_dir=None):
 
         eye_lod = gr_eyes[lod_idx]
         eye_tris = sum(max(1, len(p_f.vertices) - 2) for p_f in eye_lod.data.polygons)
-        target_body_tris = max(240, LOWER_LOD_TRIS[lod_idx] - eye_tris)
+        target_body_tris = max(240, targets[lod_idx] - eye_tris)
         cur_tris = sum(max(1, len(p_f.vertices) - 2) for p_f in body_copy.data.polygons)
         if cur_tris > target_body_tris:
             mod = body_copy.modifiers.new("Decimate", "DECIMATE")
@@ -225,6 +271,8 @@ def build(recipe, out_dir=None):
             mod.use_collapse_triangulate = True
             bpy.context.view_layer.objects.active = body_copy
             bpy.ops.object.modifier_apply(modifier=mod.name)
+        if mount_mode and lod_idx >= 2:
+            _cap_distal_tail(body_copy, float(recipe["sections"]["anatomy"]["length_m"]))
 
         small_maps = _smaller_maps(maps_lod0, BODY_TEX_LOWER[lod_idx], lod_idx)
         body_mat_l = baking.runtime_material(small_maps)
@@ -242,6 +290,7 @@ def build(recipe, out_dir=None):
         bpy.ops.object.join()
         body_copy.name = f"Brontosaurus_LOD{lod_idx}"
         shared_pipe._triangulate_clean(body_copy)
+        _discard_collapsed_shells(body_copy)
         lower_lods.append((lod_idx, body_copy))
 
     # Join glossy wet 3D Eyes (`Material #2`) onto LOD0 (cap cleanly <= 9800 tris if needed!)

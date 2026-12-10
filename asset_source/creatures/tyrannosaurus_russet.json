@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "id": "tyrannosaurus_russet",
+  "template": "tyrannosaurus_coat_v1",
+  "seed": 4202,
+  "appearance": {
+    "shadow_r": 0.11,
+    "shadow_g": 0.028,
+    "shadow_b": 0.022,
+    "midtone_r": 0.46,
+    "midtone_g": 0.2,
+    "midtone_b": 0.103,
+    "light_r": 0.73,
+    "light_g": 0.53,
+    "light_b": 0.34
+  },
+  "placeholder": false
+}

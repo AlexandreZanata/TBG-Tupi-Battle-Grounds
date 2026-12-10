@@ -11,6 +11,12 @@
     "parasaurolophus": "parasaurolophus_crested_v1",
     "triceratops": "triceratops_frill_v1",
     "tyrannosaurus-mount": "tyrannosaurus_mount_v1",
-    "brontosaurus-mount": "brontosaurus_mount_v1"
+    "brontosaurus-mount": "brontosaurus_mount_v1",
+    "tyrannosaurus-forest": "tyrannosaurus_mount_v1",
+    "tyrannosaurus-russet": "tyrannosaurus_mount_v1",
+    "tyrannosaurus-obsidian": "tyrannosaurus_mount_v1",
+    "brontosaurus-fern": "brontosaurus_mount_v1",
+    "brontosaurus-clay": "brontosaurus_mount_v1",
+    "brontosaurus-stoneback": "brontosaurus_mount_v1"
   }
 }

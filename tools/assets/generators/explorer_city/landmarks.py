@@ -137,6 +137,20 @@ def museum(b):
     )
 
 
+def _signal_board(b):
+    """A wired announcement board fed by the western obelisk."""
+    x, y = -1.78, -0.68
+    for dx in (-0.58, 0.58):
+        b.beam((x + dx, y + 0.08, 0.015), (x + dx, y + 0.08, 1.87), 0.061)
+    b.board(x, y, 1.42, 1.25, 0.70, "slate", notes=b.middle)
+    b.box((x, y + 0.03, 1.86), (1.42, 0.28, 0.105), "patina")
+    b.turned(-2.28, y, 1.90, [(0, 0.105), (0.09, 0.076), (0.15, 0.033)], "bronze", 8)
+    if b.middle:
+        b.path([(-2.28, y + 0.08, 1.98), (-2.44, -0.19, 2.32), (-2.54, 0.61, 2.47)], 0.018, "bronze")
+        b.beam((-1.94, y - 0.09, 1.60), (-1.63, y - 0.09, 1.60), 0.029, "patina")
+        b.beam((-1.78, y - 0.09, 1.45), (-1.78, y - 0.09, 1.68), 0.017, "bronze")
+
+
 def ceremony(b):
     b.turned(
         0, 0.38, 0, [(0.01, 1.54), (0.19, 1.54), (0.25, 1.22), (0.42, 1.21), (0.51, 0.90)], "stone", 8, 0.84
@@ -155,6 +169,7 @@ def ceremony(b):
         b.banner(x - sign * 0.57, 0.60, 2.56, 0.62, 1.14, "ochre" if sign < 0 else "indigo")
     b.table(1.85, -1.03, 1.53, 0.67, 0.67)
     b.board(1.84, -1.02, 0.99, 1.23, 0.58, "slate", notes=b.middle)
+    _signal_board(b)
 
 
 def beacon(b):

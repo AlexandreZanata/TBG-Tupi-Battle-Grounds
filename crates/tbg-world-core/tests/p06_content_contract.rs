@@ -99,9 +99,10 @@ fn c007_c014_catalog_loads_with_exact_digest_and_public_ordinals() {
     // Revision 31 adds the Ancestral Arena region and its road, without changing any public
     // ordinal (ADR-0070).
     // Revision 32 adds the thirty Creature Lab expansion species at ordinals 53..=82 (ADR-0071).
+    // Revision 33 appends six titan coats at ordinals 83..=88 (ADR-0073).
     assert_eq!(
         catalog.revision(),
-        tbg_world_core::content::CREATURE_EXPANSION_REVISION
+        tbg_world_core::content::RANCH_TITAN_REVISION
     );
     assert!(
         catalog
@@ -180,7 +181,7 @@ fn c007_c014_catalog_loads_with_exact_digest_and_public_ordinals() {
             .is_some()
     })
     .count();
-    let public = 52 + u16::try_from(expansion + frontier).unwrap();
+    let public = 58 + u16::try_from(expansion + frontier).unwrap();
     assert_eq!(catalog.public_definition_count(), public);
     for (kind, key, ordinal) in [
         (DefinitionKind::Creature, "forest-creature", 1),
@@ -235,6 +236,12 @@ fn c007_c014_catalog_loads_with_exact_digest_and_public_ordinals() {
         (DefinitionKind::Creature, "bandit-pillager-alpha", 50),
         (DefinitionKind::Creature, "bandit-marauder", 51),
         (DefinitionKind::Creature, "bandit-marauder-alpha", 52),
+        (DefinitionKind::Mount, "tyrannosaurus-forest", 83),
+        (DefinitionKind::Mount, "tyrannosaurus-russet", 84),
+        (DefinitionKind::Mount, "tyrannosaurus-obsidian", 85),
+        (DefinitionKind::Mount, "brontosaurus-fern", 86),
+        (DefinitionKind::Mount, "brontosaurus-clay", 87),
+        (DefinitionKind::Mount, "brontosaurus-stoneback", 88),
     ] {
         let id = ContentId { kind, key };
         assert_eq!(catalog.content_ref(id), Some(ordinal));

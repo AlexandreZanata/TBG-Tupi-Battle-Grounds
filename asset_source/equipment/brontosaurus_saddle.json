@@ -4,5 +4,25 @@
   "template": "equipment_brontosaurus_saddle_v1",
   "seed": 7202,
   "placeholder": false,
-  "definitions": []
+  "definitions": [],
+  "appearance": {
+    "leather_r": 0.369,
+    "leather_g": 0.219,
+    "leather_b": 0.12,
+    "strap_r": 0.18,
+    "strap_g": 0.101,
+    "strap_b": 0.051,
+    "blanket_r": 0.483,
+    "blanket_g": 0.531,
+    "blanket_b": 0.361,
+    "pattern_r": 0.443,
+    "pattern_g": 0.273,
+    "pattern_b": 0.126,
+    "pattern_dark_r": 0.09,
+    "pattern_dark_g": 0.135,
+    "pattern_dark_b": 0.091,
+    "bone_r": 0.82,
+    "bone_g": 0.748,
+    "bone_b": 0.608
+  }
 }

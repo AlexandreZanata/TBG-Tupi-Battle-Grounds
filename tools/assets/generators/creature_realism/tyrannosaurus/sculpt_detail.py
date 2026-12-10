@@ -245,8 +245,7 @@ def sculpt_highpoly(
 
         # 3c. Rugged maxillary/dentary tactile neurovascular tubercles along T-Rex snout & jaw
         if head_mask.any() or jaw_mask.any():
-            snout_zone = common.smoothstep(-3.75 * sc, -4.05 * sc, -pts[:, 1])  # flipped? check sign!
-            # Remember snout is toward -Y (`pts[:, 1] < -3.75 * sc`)
+            # Concentrate sensory tubercles on the front of the snout and lower jaw.
             snout_zone = 1.0 - common.smoothstep(-4.05 * sc, -3.75 * sc, pts[:, 1])
             tub = np.sin((pts[:, 1] / max(sc, 1e-4)) * 42.0) * np.cos((pts[:, 2] / max(sc, 1e-4)) * 46.0)
             disp += np.where(head_mask | jaw_mask, 0.008 * sc * hs * snout_zone * np.maximum(0.0, tub), 0.0)

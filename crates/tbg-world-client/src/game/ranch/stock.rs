@@ -3,11 +3,12 @@
 //! stats, price) the exhibit card and the counter both draw. Every value is the authority's.
 
 use bevy::prelude::*;
-use tbg_world_core::content::ExhibitFamily;
+use tbg_world_core::content::{Catalog, ExhibitFamily};
 use tbg_world_protocol::{RanchBoard, RanchFamily, RanchOffer};
 
 use crate::frontier_ui as theme;
 use crate::game::{
+    catalog::line_forms,
     counter_kit::{CARD, GOLD, MUTED, PAPER, Ui},
     hunter_bag::tr,
     i18n::{self, Locale},
@@ -15,12 +16,34 @@ use crate::game::{
     mount_status::{rarity_color, rarity_name},
 };
 
-/// Every raptor form is presented by the starter raptor's model.
-pub(in crate::game) fn coat_model(coat: &str) -> String {
-    if coat == "starter-mount" {
-        "raptor_forest".to_owned()
-    } else {
-        coat.replace('-', "_")
+/// Stock is seeded at the start of the rolled level (ADR-0052), so the advertised level
+/// selects the same form that a purchased individual will have in Casa da Montaria.
+pub(super) fn offer_form<'a>(catalog: &'a Catalog, offer: &'a RanchOffer) -> &'a str {
+    let stages = line_forms(catalog, &offer.coat);
+    if stages.is_empty() {
+        return &offer.coat;
+    }
+    let Some(genetics) = catalog.genetics() else {
+        return &offer.coat;
+    };
+    let ladder = genetics.mounts().ladder();
+    stages
+        .iter()
+        .rev()
+        .find(|stage| {
+            let (level, earned) = ladder.level_for(stage.experience());
+            offer.level > level || (offer.level == level && earned == 0)
+        })
+        .map_or(offer.coat.as_str(), |stage| stage.key())
+}
+
+pub(super) fn offer_icon(catalog: &Catalog, offer: &RanchOffer) -> &'static str {
+    match offer_form(catalog, offer) {
+        "parasaurolophus-adult" => "ui/icons/parasaurolophus_adult.png",
+        "parasaurolophus-alpha" => "ui/icons/parasaurolophus_alpha.png",
+        "triceratops-adult" => "ui/icons/triceratops_adult.png",
+        "triceratops-alpha" => "ui/icons/triceratops_alpha.png",
+        _ => coat_icon(&offer.coat),
     }
 }
 
@@ -32,6 +55,14 @@ pub(in crate::game) fn coat_icon(coat: &str) -> &'static str {
         .map_or("ui/icons/raptor_forest.png", |m| m.icon_path)
 }
 
+pub(super) fn offer_name(l: Locale, catalog: &Catalog, offer: &RanchOffer) -> String {
+    let form = offer_form(catalog, offer);
+    if offer.coat == "starter-mount" {
+        return coat_name(l, &offer.coat);
+    }
+    coat_name(l, form)
+}
+
 pub(in crate::game) fn coat_name(l: Locale, coat: &str) -> String {
     if coat == "starter-mount" {
         tr(l, "Raptor da Floresta", "Forest Raptor").to_owned()
@@ -41,14 +72,7 @@ pub(in crate::game) fn coat_name(l: Locale, coat: &str) -> String {
 }
 
 pub(in crate::game) fn family(key: &str) -> Option<ExhibitFamily> {
-    Some(match key {
-        "raptor" => ExhibitFamily::Raptor,
-        "carnotaurus" => ExhibitFamily::Carnotaurus,
-        "ankylosaurus" => ExhibitFamily::Ankylosaurus,
-        "parasaurolophus" => ExhibitFamily::Parasaurolophus,
-        "triceratops" => ExhibitFamily::Triceratops,
-        _ => return None,
-    })
+    ExhibitFamily::from_key(key)
 }
 
 /// The listed individual standing in exhibit slot `slot`.

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 32,
+  "revision": 33,
   "entries": [
     {
       "path": "appearance/catalog.json",
@@ -42,7 +42,7 @@
       "path": "mounts/starter-mount.json",
       "kind": "mount",
       "id": "starter-mount",
-      "sha256": "f91dbdb4b6bbd551afc60ac42f92ae0c7c6e52962e0511a3cc0b598a9faf84a6"
+      "sha256": "97272fda5822127be75b132b2a0e6a204b5312fa792f417702b0717c421adbe4"
     },
     {
       "path": "onboarding/onboarding.json",
@@ -54,7 +54,7 @@
       "path": "physics/bodies.json",
       "kind": "physics",
       "id": "bodies",
-      "sha256": "fa5199f215068000bc20f9c85f69fff656a1c192e25a5d10cb3c7aeb5dff8170"
+      "sha256": "2fe20ffdeadf00f7d3032922312402f928691e49790720d717ec86f08f9e2218"
     },
     {
       "path": "regions/ancestral-arena.json",
@@ -84,7 +84,7 @@
       "path": "regions/capital.json",
       "kind": "region",
       "id": "capital",
-      "sha256": "a539e8811d5673a740591fb837896547ff8c3415dfd83924a49664763d66adbc"
+      "sha256": "7e03265be4d8c94e0532b3f197c66b8f0d7f5eca67b88f2796666c29563e83a0"
     },
     {
       "path": "regions/frozen-desert.json",

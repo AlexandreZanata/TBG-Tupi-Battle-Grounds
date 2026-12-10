@@ -29,12 +29,12 @@
     "export_yup": true,
     "use_selection": false
   },
-  "generator_sources_sha256": "c0db619820b436b2a4e5cce4f82947a81df5b90a3091d64c5cbb866f59e6fc8d",
+  "generator_sources_sha256": "5d9f5441c2b78b9930105332d2b5ff12583699f0650c72e10448e5eb0839a762",
   "generator_version": "0.1.0",
   "license": "LicenseRef-TBG-Visible-Attribution-1.0",
   "recipe": {
     "path": "asset_source/equipment/tyrannosaurus_saddle.json",
-    "sha256": "eb35e2c9bc2f3722420f66343501f96a866baf7af898bede246fc66833ed1197"
+    "sha256": "46d69f246441ead118562f9a6b845d2c012f2563ed04b5515b04326346de9a7c"
   },
   "schema_version": 1,
   "seed": 7201,

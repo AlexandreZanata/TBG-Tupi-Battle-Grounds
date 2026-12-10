@@ -105,12 +105,11 @@ pub(super) fn validate_definitions(
         }
         validate_water(region)?;
         let supported = |family: super::ExhibitFamily| {
-            family.stable_prefix().is_none_or(|prefix| {
-                mount
+            family.matches_mount_key(mount.key())
+                || mount
                     .stable_mounts
                     .iter()
-                    .any(|stable| stable.key().starts_with(prefix))
-            })
+                    .any(|stable| family.matches_mount_key(stable.key()))
         };
         super::validate_ranch::validate(region, &supported)?;
     }

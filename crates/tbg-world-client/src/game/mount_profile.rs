@@ -663,6 +663,48 @@ pub(super) const STABLE_MOUNTS: &[StableMountCard] = &[
         icon_path: "ui/icons/brontosaurus_mount.png",
         hp_label: "280 HP",
     },
+    StableMountCard {
+        catalog_key: "tyrannosaurus-forest",
+        display_name: "T. Rex da Floresta",
+        role: "Predador Apice",
+        icon_path: "ui/icons/tyrannosaurus_forest.png",
+        hp_label: "220 HP",
+    },
+    StableMountCard {
+        catalog_key: "tyrannosaurus-russet",
+        display_name: "T. Rex Ruivo",
+        role: "Predador Apice",
+        icon_path: "ui/icons/tyrannosaurus_russet.png",
+        hp_label: "220 HP",
+    },
+    StableMountCard {
+        catalog_key: "tyrannosaurus-obsidian",
+        display_name: "T. Rex Obsidiana",
+        role: "Predador Apice",
+        icon_path: "ui/icons/tyrannosaurus_obsidian.png",
+        hp_label: "220 HP",
+    },
+    StableMountCard {
+        catalog_key: "brontosaurus-fern",
+        display_name: "Brontossauro Samambaia",
+        role: "Colosso Titanico",
+        icon_path: "ui/icons/brontosaurus_fern.png",
+        hp_label: "280 HP",
+    },
+    StableMountCard {
+        catalog_key: "brontosaurus-clay",
+        display_name: "Brontossauro Argila",
+        role: "Colosso Titanico",
+        icon_path: "ui/icons/brontosaurus_clay.png",
+        hp_label: "280 HP",
+    },
+    StableMountCard {
+        catalog_key: "brontosaurus-stoneback",
+        display_name: "Brontossauro Dorso de Pedra",
+        role: "Colosso Titanico",
+        icon_path: "ui/icons/brontosaurus_stoneback.png",
+        hp_label: "280 HP",
+    },
 ];
 
 #[cfg(test)]
@@ -671,7 +713,7 @@ mod tests {
     use std::path::Path;
 
     #[test]
-    fn mount_profiles_cover_all_three_dinosaur_families_and_icons_exist() {
+    fn mount_profiles_cover_the_playable_families_and_icons_exist() {
         assert_eq!(
             MountProfile::for_asset_id("raptor_juvenile").family,
             MountFamily::Raptor
@@ -722,7 +764,9 @@ mod tests {
             MountProfile::for_asset_id("brontosaurus_mount").family,
             MountFamily::Brontosaurus
         );
-        assert_eq!(STABLE_MOUNTS.len(), 11);
+        for coat in tbg_world_core::content::RANCH_TITAN_COATS {
+            assert!(STABLE_MOUNTS.iter().any(|card| card.catalog_key == coat));
+        }
 
         let assets_root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets");
         for bag in HUNTER_BAGS {

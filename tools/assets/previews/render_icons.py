@@ -94,6 +94,12 @@ ICONS = [
     # Playable boss mounts & upgraded hyperrealistic colossal boss portraits
     ("tyrannosaurus_mount", "creatures/tyrannosaurus_mount/lod0.glb", (0.85, -0.85, 0.24), 1.72, 0.04),
     ("brontosaurus_mount", "creatures/brontosaurus_mount/lod0.glb", (0.82, -0.88, 0.28), 1.56, 0.05),
+    ("tyrannosaurus_forest", "creatures/tyrannosaurus_forest/lod0.glb", (0.85, -0.85, 0.24), 1.83, 0.03),
+    ("tyrannosaurus_russet", "creatures/tyrannosaurus_russet/lod0.glb", (0.85, -0.85, 0.24), 1.83, 0.03),
+    ("tyrannosaurus_obsidian", "creatures/tyrannosaurus_obsidian/lod0.glb", (0.85, -0.85, 0.24), 1.83, 0.03),
+    ("brontosaurus_fern", "creatures/brontosaurus_fern/lod0.glb", (0.82, -0.88, 0.28), 1.88, 0.04),
+    ("brontosaurus_clay", "creatures/brontosaurus_clay/lod0.glb", (0.82, -0.88, 0.28), 1.88, 0.04),
+    ("brontosaurus_stoneback", "creatures/brontosaurus_stoneback/lod0.glb", (0.82, -0.88, 0.28), 1.88, 0.04),
     ("species_tyrannosaurus_rex", "creatures/tyrannosaurus_rex/lod0.glb", (0.85, -0.85, 0.24), 1.72, 0.04),
     ("species_ancestral_brontosaurus", "creatures/ancestral_brontosaurus/lod0.glb", (0.82, -0.88, 0.28), 1.56, 0.05),
 ]

@@ -20,6 +20,7 @@ from . import (
     signs,
     surfaces,
     tailoring,
+    titan_pens,
 )
 from .catalog import DESIGNS
 from .joinery import Workshop
@@ -58,6 +59,8 @@ MODELS = {
     "ranch_recovery": ranch_yards.ranch_recovery,
     "ranch_training_ring": ranch_yards.ranch_training_ring,
     "ranch_plaque": ranch.ranch_plaque,
+    "ranch_pen_tyrannosaurus": titan_pens.ranch_pen_tyrannosaurus,
+    "ranch_pen_brontosaurus": titan_pens.ranch_pen_brontosaurus,
     "explorer_outfitter": tailoring.outfitter,
     "ancestral_armory": armoury.armory,
     "sign_market": signs.sign_market,

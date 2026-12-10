@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "id": "brontosaurus_stoneback",
+  "template": "brontosaurus_coat_v1",
+  "seed": 4102,
+  "appearance": {
+    "shadow_r": 0.079,
+    "shadow_g": 0.1,
+    "shadow_b": 0.107,
+    "midtone_r": 0.3,
+    "midtone_g": 0.35,
+    "midtone_b": 0.349,
+    "light_r": 0.59,
+    "light_g": 0.583,
+    "light_b": 0.497
+  },
+  "placeholder": false
+}
