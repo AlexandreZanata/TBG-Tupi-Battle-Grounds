@@ -1,0 +1,79 @@
+# TBG Origins — refino visual
+
+Data da frente **2026-12-10**. Base **0.9.6**, commit `9450ad8648882b7c3786139a420ae540fc8cc7f1`, obtido com `git fetch --no-tags origin refs/heads/main:refs/remotes/origin/main`. Branch `codex/origins-visual-polish` em worktree sob `/data/origins-visual-polish`, vinculado ao Codex. Os builds usaram `CARGO_TARGET_DIR=/data/origins-visual-polish/cargo-target`.
+
+## Entrega
+
+| Frente | Trabalho e evidência | Pendente |
+|---|---|---|
+| Portais | Três travessas retiradas nos desertos. Preservação da abertura já existente nos quatro outros modelos. Véu de 7,6 m com transparência gradual no topo, usando o mesmo material e as mesmas duas camadas de partículas. Os triângulos de todos os LODs dos sete visuais foram testados. [ADR-0072](../decisions/ADR-0072-open-sky-gateway-presentation.md) · [Blender](../evidence/media/origins-visual-polish-gateways/gateways-blender.jpg) · [Asset Lab](../evidence/media/origins-visual-polish-gateways/gateways-asset-lab.jpg) | Travessia com o maior animal, materialização de dia e à noite e montagem dos letreiros em jogo para todo o conjunto de posições. |
+| Launcher | As três montarias usam o vínculo visual, a sela por perfil, o cálculo de assento e o mesmo solver de pés e mão de apoio do jogo. [PT-BR](../evidence/media/origins-visual-polish-launcher/onboarding-pt-br.jpg) · [EN-US](../evidence/media/origins-visual-polish-launcher/onboarding-en-us.jpg) | Comparar variantes, iluminação, todos os estados de repouso e poses com arma. Medir abertura e memória. |
+| Fauna | Reconstrução do tecido da crista do Tupandactylus com volume contínuo, abaulamento e região UV própria, sem a linha escura da 0.9.6. Mais 13 retratos que faltavam nas interfaces de espécies. [Anatomia](../evidence/media/origins-visual-polish-creatures/tupandactylus-anatomy.jpg) · [Poses e LODs](../evidence/media/origins-visual-polish-creatures/tupandactylus-pose-and-lod.jpg) · [Asset Lab](../evidence/media/origins-visual-polish-creatures/tupandactylus-asset-lab.jpg) · [Retratos](../evidence/media/origins-visual-polish-creatures/expansion-portraits.jpg) | Ficha completa das outras 29 espécies, refino de partes e poses extremas do Tupandactylus, aprovação visual do dono. |
+| Cidade e posto | Nove modelos. Forja com circuito de cobre e manômetro, oficina de armas com fachada de tábua e artesão de montarias com talha de latão e corda. Mercado de recursos com isoladores e quadro de recados, mercado de jogadores com lampiões e boticário com alambique. No posto, abrigo com isoladores, estábulo com tubulação de água e cofre com prensa de selos. [Oficinas](../evidence/media/origins-visual-polish-city/city-blender.jpg) · [Lab das oficinas](../evidence/media/origins-visual-polish-city/city-asset-lab.jpg) · [Mercados](../evidence/media/origins-visual-polish-city/markets-blender.jpg) · [Lab dos mercados](../evidence/media/origins-visual-polish-city/markets-asset-lab.jpg) · [Posto](../evidence/media/origins-visual-polish-city/outpost-blender.jpg) · [Lab do posto](../evidence/media/origins-visual-polish-city/outpost-asset-lab.jpg) | Demais estabelecimentos, distrito do Grande Rancho, mobiliário e letreiros bilíngues. |
+| Horizonte | Ajustes propostos de silhueta e escala nas cinco florestas de trilha, três desertos e Bandit City. Mesmas três faixas do céu, malhas agrupadas e densidades. [Deserto de Areia e Floresta de Trilha 3 no cliente Linux](../evidence/media/origins-visual-polish-landscape/paired-landscape.jpg) | Capturas das demais regiões, novos marcos gigantes, bandos distantes, plumas adicionais e luzes de assentamento. |
+| Trilhas | Pontos decorativos, de até 24 por região, com folga para rotas, obstáculos, água, praça e aproximações dos portais. Reutilizam modelos publicados com alcance de 36 m e sem sombras. [Trilha e portal oeste](../evidence/media/origins-visual-polish-landscape/paired-landscape.jpg) | Sulcos, pegadas, postes de lanterna e sinalização dos trechos restantes. |
+
+Os dados de autoridade continuam na revisão da 0.9.6. Isso inclui o wire, as migrações, o balanço, os gatilhos, os pads e as transferências. O roteamento, a largura e a altura das trilhas, os footprints e as marcações das Crônicas preservam as definições registradas. A validação foi em worktree isolado. A instalação da 0.9.6 serviu de referência para as imagens.
+
+## Verificação
+
+Os comandos abaixo foram rodados no worktree. O parâmetro `-j 2` e o lock não bloqueante foram aplicados a cada execução de Cargo que compila. O build gráfico usou o cache dedicado e a imagem local de PostgreSQL 19 do fixture. Os builds e renders de Blender usaram `/tmp/tbg-blender.lock`, além do lock interno da fábrica. O comparativo no jogo usou o lock `/tmp/tbg-gpu-capture-1000.lock`, Sway privado de 144 Hz, Vulkan, RTX 4060, perfil Ultra, 1280 × 720, as mesmas posições, sementes e horários em cada par.
+
+| Comando | Resultado |
+|---|---|
+| `cargo fmt --all -- --check`, `git diff --check` | Passaram. |
+| `python3 scripts/refresh-content-catalog.py --check`, `python3 scripts/check-frame-rules.py` | Passaram. |
+| `python3 -S tools/assets/cli.py registry --check`, `cargo metadata --offline --locked --no-deps --format-version 1` | Passaram. |
+| `python3 tools/world/generate_creature_expansion.py --check` | Passou, nenhuma espécie retida. |
+| `python3 tools/assets/cli.py build gateway_scorched_obsidian gateway_sand_sandstone gateway_frozen_glacier --force` | 3 publicados. |
+| `python3 tools/assets/cli.py build city_frontier_forge_a city_weapon_workshop_a city_mount_artisan_a --force` | 3 publicados. |
+| `python3 tools/assets/cli.py build city_resource_market_a city_player_market_a --force` e `python3 tools/assets/cli.py build city_frontier_apothecary_a outpost_lodge_a outpost_stable_a outpost_vault_a --force` | 6 publicados. O boticário passou depois de limitar o alambique a LOD0 e LOD1. |
+| `python3 tools/assets/cli.py build tupandactylus --force` | 3 LODs e 2 variantes publicados. |
+| `blender --background --factory-startup --python tools/assets/previews/render_icons.py -- --size 256 --only species_ubirajara species_protocyon species_hippidion species_macrauchenia species_unenlagia species_thylacosmilus species_saltasaurus species_glyptodon species_doedicurus species_amargasaurus species_arctotherium species_notiomastodon species_smilodon_populator` | 13 PNGs RGBA de 256 × 256 renderizados e inspecionados. |
+| `python3 tools/assets/world_surfaces/bake.py`, `python3 -S tools/assets/world_surfaces/bake.py --check` | Reexecutados após a publicação dos GLBs. |
+| `cd tools/assets && PYTHONDONTWRITEBYTECODE=1 python3 -m unittest tests.test_gateway_biomes tests.test_creature_lab tests.test_gait` | 23 passaram. |
+| `cargo test --offline --locked -j 2 -p tbg-world-core --test p06_core_contract --test p06_content_contract --test adr0026_navigation_contract --test live_handoff` | 33 passaram. |
+| `cargo test --offline --locked -j 2 -p tbg-world-core --test adr0061_gateway_clearance --test adr0029_outpost_contract --test adr0071_creature_expansion_contract --test explorer_city` | 11 passaram. |
+| `cargo test --offline --locked -j 2 -p tbg-world-protocol --test p06_wire_contract` | 10 passaram. |
+| `cargo test --offline --locked -j 2 -p tbg-world-client --lib` com filtros separados `menu_scene`, `launcher`, `landscape`, `world_layout` e `gateway` | 1, 23, 15, 9 e 5 passaram. |
+| `cargo check --offline --locked -j 2 -p tbg-world-server --bin tbg-world-server --bin tbg-world-edge` | Passou. |
+| `cargo check --offline --locked -j 2 -p tbg-world-backend --bin tbg-backend-admin` | Passou. |
+| `cargo check --offline --locked -j 2 -p tbg-world-loadtest --bin tbg-world-loadtest` | Passou. |
+| `cargo test --offline --locked -j 2 -p tbg-world-backend --lib --test account_security --test economy_fixes --test security_fixes --test distributed_fixes --test integrity_and_concurrency --test protocol_v2` | 93 passaram. |
+| `cargo build --offline --locked -j 2 -p tbg-world-client --bin tbg-world-client` e `cargo build --offline --locked -j 2 -p tbg-world-server --bin tbg-world-server` | Binários Linux de desenvolvimento gerados e executados no fixture. |
+
+O `cargo build --release --offline --locked -j 2 -p tbg-world-client --bin tbg-world-client` foi interrompido para liberar o lock e reduzir a disputa por memória. A carga do host chegou a 48 com 16 threads e a memória disponível caiu para cerca de 1,4 GiB durante compilação e Blender. **120 FPS, custo de GPU por camada e tempo de abertura do launcher seguem sem medição qualificada.** As capturas no Asset Lab sob Xvfb e no jogo com binário de desenvolvimento servem como evidência visual. O teste Windows e a instalação de um binário release ficaram pendentes. O candidato de desenvolvimento foi empacotado e instalado em diretório isolado. A branch e os commits são locais. A abertura do PR aguarda os critérios de integração da missão.
+
+### Instalação de teste no Linux
+
+O pacote do commit de implementação `59215bedc7833e25c18e579593342fbed7348bdf` foi gerado com `GZIP=-1 packaging/linux/package.sh /data/origins-visual-polish/cargo-target/debug/tbg-world-client /data/origins-visual-polish/desktop-install-qa/bundle`. O arquivo compactado local tem 1.775.363.522 bytes. O instalador `/bundle/install.sh` rodou em `debian:bookworm-slim` com `--pull=never --network none --read-only --cap-drop ALL`, `XDG_DATA_HOME=/app-data` e `TAR_OPTIONS=--no-same-owner`. A saída ficou em `/data/origins-visual-polish/desktop-install-qa/sandbox-data/tbg-origins/versions/59215bed`. O primeiro ensaio encontrou uma permissão no diretório descartável. A repetição usou o grupo proprietário e concluiu a instalação. O host validou com `sha256sum -c --quiet SHA256SUMS` e comparou o registro instalado com o do worktree. O binário instalado conectou ao fixture local em Cidade dos Exploradores, Deserto de Areia e Floresta de Trilha 3. Na primeira tentativa no deserto, a telemetria `TBG_FRAME_TIMELINE` de depuração abortou por subtração com overflow. A repetição desabilitou a telemetria e fez capturas tardias na janela privada, com `installed-world-stills-delayed.py run --seconds 50 --beside "python3 /tmp/tbg-origins-visual-polish/delayed-display-shot.py"` usando explicitamente o binário e os recursos da instalação. Os pares de validação visual das construções e do portal são os comparativos anteriores do mesmo executável em desenvolvimento. O menu instalado abriu em PT-BR após nova tentativa com espera pelo desenho da primeira imagem. Na capital, o ângulo registrado do cliente instalado ainda tinha objetos em carregamento. [Teste de abertura e conexão](../evidence/media/origins-visual-polish-landscape/installed-client-smoke.jpg)
+
+### Capturas nativas
+
+A sequência de jogo usou `python3 /tmp/tbg-origins-visual-polish/world-stills.py run --repo <worktree> --client <binário> --server /data/origins-visual-polish/cargo-target/debug/tbg-world-server --out <diretório-novo> --scenario <city-workshops|sand-portal|trail-forest-3> --seconds 50 --size 1280x720 --detail Ultra --sway-root /data/tbg-origins-fluidity-work/wlr/root/usr --env TBG_LANDSCAPE_SNAP_DIR=<destino>`. O servidor das duas pontas foi o mesmo binário de desenvolvimento. A referência visual combinou o executável 0.9.6 e seu próprio diretório de recursos. Uma tentativa adicional no deserto falhou na compilação de shader do driver NVIDIA (`NVVM compilation failed: 3`).
+
+As capturas do launcher executaram `python3 scripts/origins-private-display.py python3 /tmp/tbg-origins-visual-polish/launcher-qa.py <binário> <assets> <destino> <EnUs|PtBr> --clicks parasaurolophus:891,270 triceratops:891,355` no mesmo compositor, com a variante de detecção da página `launcher-qa-pt2.py` em português. Os arquivos de fixture, logs e configuração ficam fora do repositório.
+
+## Tupandactylus
+
+A vela usa uma única membrana moldada entre os suportes cranianos, com a raiz enterrada na malha do crânio, variação de espessura e um atlas dedicado. A anatomia de referência e as placas desta etapa seguem a reconstrução artística de [SPECIES.md](../creature_lab/SPECIES.md). Um teste amostra 6.237 raios laterais em cada LOD e limita a duplicação de superfície na região da crista. O valor observado nos GLBs anteriores foi de 219, 149 e 233 raios com cruzamentos excedentes (LOD0 a LOD2). O novo export teve 0, 0 e 1. A amostra remanescente toca a borda arredondada do LOD2. Os três níveis saíram com 6.992, 3.000 e 1.020 triângulos.
+
+Os mapas continuam em 1024, 512 e 256 px, com ORM na metade da dimensão em cada LOD. As variantes ochre e dusk preservam a resolução. As ferramentas `tools/assets/previews/body_extents.py`, `tools/assets/previews/fit_body_capsules.py` e `tools/world/creature_expansion_bodies.py` reavaliaram as medidas. A pegada de 21 cm, a meia largura de 14 cm e as cápsulas (14, −6, 26) e (7, 26, 93) em centímetros coincidem com a base. A meia extensão longitudinal visual medida caiu de 60 para 58 cm. O catálogo manteve o envelope publicado. O teste `adr0071_creature_expansion_contract` passou.
+
+Foram checadas as nove animações publicadas, a 30 amostras por segundo, com 1.830 amostras de quadro nos três LODs. Todas as posições avaliadas foram finitas. A contagem de ocorrências abaixo de 10% do comprimento de aresta em repouso mudou de 20/28/2 para 15/12/4. No LOD2, as quatro ocorrências são dois pontos geométricos junto à asa dobrada durante a corrida, contados em dobro por causa da divisão UV. O alvo de 1.020 triângulos eliminou o pinçamento no quadril observado durante a morte no candidato anterior. O alongamento residual na corrida segue aberto. [Medição original](../evidence/media/origins-visual-polish-creatures/deformation-before.json) · [Medição atual](../evidence/media/origins-visual-polish-creatures/deformation-candidate.json)
+
+A [folha base](../evidence/media/origins-visual-polish-creatures/roster-baseline.jpg) e a [folha desta etapa](../evidence/media/origins-visual-polish-creatures/roster-crest-candidate.jpg) conservam o comparativo geral. A folha desta etapa mostra 29 imagens da expansão 0.9.6 e a nova imagem do Tupandactylus. Nenhuma das 30 espécies tem aprovação visual do dono.
+
+A varredura final usou `blender --background --factory-startup -t 3 --python-exit-code 1 --python tools/assets/previews/check_deformation.py -- assets/creatures/tupandactylus <relatório.json>`. O cálculo de cápsulas usou `python3 tools/assets/previews/fit_body_capsules.py <mesh_extents.json>` seguido de `python3 tools/world/creature_expansion_bodies.py <mesh_extents.json> <capsule_fit.json> <destino>`.
+
+## Tamanho
+
+A soma dos arquivos distribuídos sob `assets/` caiu de 1.849.031.558 para 1.848.264.755 bytes, uma redução de **766.803 bytes (0,73 MiB)** em relação ao commit-base. Os mips contribuíram com 329.627 bytes dessa redução. A comparação usa tamanho sem compressão e exclui binários e evidências.
+
+## Inspeção
+
+Nos comparativos de portal e trilha, algumas vistas iniciais no binário de desenvolvimento foram capturadas durante carregamento e descartadas. As placas mostram vistas em que o cenário carregou. O portal de areia no jogo foi observado em repouso, no mesmo horário e clima. A passagem montada e a chegada sob o efeito ancestral são fluxos distintos que ainda precisam de captura. Nos edifícios, as placas de fábrica mostram os materiais e os detalhes locais antes e depois.
+
+Uma galeria opcional de fauna pode usar o catálogo do Asset Lab depois da aprovação visual das espécies. As três escolhas de starter continuam sendo as opções aprovadas no ADR-0049.
+
+As três montarias foram observadas no launcher em PT-BR e EN-US depois de carregar modelo, sela e cavaleiro. A captura rodou em Sway privado com um fixture local de conta e sem acesso a conta real. A luz do palco segue sua direção artística e ainda falta compará-la cena a cena com o jogo.
