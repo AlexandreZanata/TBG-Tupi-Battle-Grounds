@@ -44,9 +44,13 @@ from origins_remote_motion import IDENTIFIERS, summarize_player_motion
 
 RELAY = Path(__file__).with_name("origins-net-delay.py")
 VULKAN_API_COUNTERS = (
-    "submit", "draw", "draw_indexed", "draw_indirect", "draw_indexed_indirect",
+    "submit", "acquire", "draw", "draw_indexed", "draw_indirect", "draw_indexed_indirect",
     "draw_indirect_count", "draw_indexed_indirect_count", "dispatch", "dispatch_indirect",
 )
+VULKAN_API_TIMINGS = {
+    "acquire": "acquire_timing(us)",
+    "present": "present_timing(us)",
+}
 REGION_WINDOW_SECONDS = 2.0
 SCENARIOS = {
     "explorer-city": ("capital", 36_000_000, "0200000000000000", None),
@@ -590,12 +594,14 @@ def read_vulkan_api_counters(path):
     with path.open() as source:
         reader = csv.DictReader(source, skipinitialspace=True)
         fields = set(reader.fieldnames or ())
-        counters = {name: 0 for name in VULKAN_API_COUNTERS if name in fields}
-        if "frame" not in fields or not counters or len(fields) != len(reader.fieldnames):
+        counters = tuple(name for name in VULKAN_API_COUNTERS if name in fields)
+        timings = {name: column for name, column in VULKAN_API_TIMINGS.items() if column in fields}
+        totals = dict.fromkeys((*counters, *timings.values()), 0)
+        if "frame" not in fields or not totals or len(fields) != len(reader.fieldnames):
             raise ValueError(f"{path}: expected Mesa Vulkan frame and API counters")
         presents = intervals = 0
         for row in reader:
-            values = [row[name] for name in ("frame", *counters)]
+            values = [row[name] for name in ("frame", *totals)]
             if None in row or any(value is None or not value.isdecimal() for value in values):
                 raise ValueError(f"{path}:{reader.line_num}: invalid Vulkan counter row")
             frames, *calls = map(int, values)
@@ -603,16 +609,23 @@ def read_vulkan_api_counters(path):
                 raise ValueError(f"{path}:{reader.line_num}: expected a positive present count")
             presents += frames
             intervals += 1
-            for name, count in zip(counters, calls, strict=True):
-                counters[name] += count
+            for name, count in zip(totals, calls, strict=True):
+                totals[name] += count
         if not presents:
             raise ValueError(f"{path}: no completed Vulkan capture intervals")
-        return {
+        counts = {name: totals[name] for name in counters}
+        result = {
             "recorded_intervals": intervals,
             "presents": presents,
-            "api_calls": counters,
-            "api_calls_per_present": {name: round(count / presents, 4) for name, count in counters.items()},
+            "api_calls": counts,
+            "api_calls_per_present": {name: round(count / presents, 4) for name, count in counts.items()},
         }
+        if timings:
+            result["api_duration_ms_per_present"] = {
+                name: round(totals[column] / presents / 1000, 4)
+                for name, column in timings.items()
+            }
+        return result
 
 
 def summarize_region_epochs(rows):

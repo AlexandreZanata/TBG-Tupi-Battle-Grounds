@@ -125,6 +125,10 @@ swapchain is recreated. `scripts/origins-fluidity-lab.py report DIR --json` read
 from the run directory and counts each intercepted indirect draw command once. It reports
 all complete recorded intervals including any startup they contain. These counters measure
 API calls per presentation, separate from GPU timings and the number of executed draws.
+Add `acquire,acquire_timing,present_timing` to capture elapsed CPU-side Vulkan API call
+durations. The report divides the sum of the interval times by the sum of the recorded
+presentations. An acquire may be preceded by a separate wgpu fence wait, and the present
+call can return before scanout. Measure those waits and display latency separately.
 
 **M8. Time a region crossing on one clock.** Use `scripts/origins-fluidity-lab.py report DIR
 --json --region-epochs` with a complete timeline from a GPU-presented run. The first nonzero
