@@ -409,6 +409,7 @@ pub fn run(
     app.insert_resource(audio::AudioAssetRoot(audio_root))
         .add_plugins(
             DefaultPlugins
+                .set(crate::gpu_quirks::render_plugin())
                 .set(AssetPlugin {
                     file_path: asset_root,
                     meta_check: AssetMetaCheck::Never,

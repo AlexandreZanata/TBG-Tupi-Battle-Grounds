@@ -18,8 +18,29 @@
 use bevy::{
     light::cluster::GlobalClusterSettings,
     prelude::*,
-    render::{renderer::RenderAdapterInfo, view::NoIndirectDrawing},
+    render::{
+        RenderPlugin,
+        renderer::RenderAdapterInfo,
+        settings::{RenderCreation, WgpuFeatures},
+        view::NoIndirectDrawing,
+    },
 };
+
+/// Renderer policy applied before Bevy opens the native device.
+pub fn render_plugin() -> RenderPlugin {
+    let mut plugin = RenderPlugin::default();
+    if cfg!(target_os = "linux")
+        && let RenderCreation::Automatic(settings) = &mut plugin.render_creation
+    {
+        // Lavapipe can list matrix configurations while rejecting the feature at device creation.
+        // Origins does not use cooperative matrices.
+        settings
+            .disabled_features
+            .get_or_insert_with(WgpuFeatures::empty)
+            .insert(WgpuFeatures::EXPERIMENTAL_COOPERATIVE_MATRIX);
+    }
+    plugin
+}
 
 /// Environment override: `on` or `off`; anything else leaves the choice to the adapter.
 pub const GPU_SAFE_ENV: &str = "TBG_ORIGINS_GPU_SAFE";

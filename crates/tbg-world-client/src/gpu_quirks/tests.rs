@@ -12,6 +12,31 @@ fn adapter(vendor: u32, integrated: bool) -> Adapter {
 }
 
 #[test]
+fn c022_i01_linux_only_opts_out_of_the_unused_cooperative_matrix_feature() {
+    let RenderCreation::Automatic(defaults) = RenderPlugin::default().render_creation else {
+        panic!("expected automatic renderer defaults");
+    };
+    let RenderCreation::Automatic(settings) = render_plugin().render_creation else {
+        panic!("expected automatic renderer selection");
+    };
+    let expected_disabled = if cfg!(target_os = "linux") {
+        Some(
+            defaults.disabled_features.unwrap_or_default()
+                | WgpuFeatures::EXPERIMENTAL_COOPERATIVE_MATRIX,
+        )
+    } else {
+        defaults.disabled_features
+    };
+    assert_eq!(settings.disabled_features, expected_disabled);
+    assert_eq!(settings.features, defaults.features);
+    assert!(
+        !settings
+            .features
+            .contains(WgpuFeatures::EXPERIMENTAL_COOPERATIVE_MATRIX)
+    );
+}
+
+#[test]
 fn c022_i01_intel_integrated_graphics_use_the_safe_path() {
     assert_eq!(
         gpu_safe_mode(adapter(INTEL, true), None),

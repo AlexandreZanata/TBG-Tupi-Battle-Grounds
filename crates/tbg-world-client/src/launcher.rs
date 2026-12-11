@@ -103,6 +103,7 @@ pub fn run(options: LauncherOptions) -> AppExit {
     App::new()
         .add_plugins(
             DefaultPlugins
+                .set(crate::gpu_quirks::render_plugin())
                 .set(AssetPlugin {
                     file_path: options.asset_root.to_string_lossy().into_owned(),
                     meta_check: AssetMetaCheck::Never,
