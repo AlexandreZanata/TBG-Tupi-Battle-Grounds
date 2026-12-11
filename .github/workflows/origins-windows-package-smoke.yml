@@ -52,7 +52,7 @@ jobs:
                                'game::world_dressing::prop_profile::tests::')) {
             cargo test --locked --release -p tbg-world-client --lib $filter | Tee-Object -Variable testOutput
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-            if ($testOutput -notmatch '^running [1-9][0-9]* tests?$') {
+            if (-not ($testOutput -match '^running [1-9][0-9]* tests?$')) {
               throw "No native tests matched $filter."
             }
           }
@@ -62,7 +62,7 @@ jobs:
                                'launcher::', 'ambient_caption_expires_without_interaction')) {
             cargo test --locked --release -p tbg-world-client --lib $filter | Tee-Object -Variable testOutput
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-            if ($testOutput -notmatch '^running [1-9][0-9]* tests?$') {
+            if (-not ($testOutput -match '^running [1-9][0-9]* tests?$')) {
               throw "No native tests matched $filter."
             }
           }
