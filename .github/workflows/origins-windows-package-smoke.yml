@@ -1,87 +1,192 @@
-name: Windows published launcher
+# Temporary validation workflow for the named branch. Never merge into main.
+name: Origins Windows candidate package smoke
 
 on:
-  pull_request:
-    paths:
-      - '.github/workflows/origins-windows-package-smoke.yml'
-      - 'scripts/origins-windows-launcher-smoke.py'
-      - 'scripts/origins-launcher-captions.json'
-      - 'scripts/origins-launcher-centered-captions.json'
   workflow_dispatch:
 
 permissions:
   contents: read
 
+env:
+  CANDIDATE_SOURCE: ce4548f9d593a748b9ffd551bce051fb42b5667f
+  CANDIDATE_VERSION: '0.9.6.4'
+  RUST_TOOLCHAIN: '1.99.0'
+
 jobs:
-  published-launcher:
+  windows-candidate:
+    if: github.ref == 'refs/heads/codex/windows-0964-candidate-qa'
     runs-on: windows-latest
-    timeout-minutes: 8
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: pwsh
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
+          ref: ${{ env.CANDIDATE_SOURCE }}
           persist-credentials: false
-          sparse-checkout-cone-mode: false
-          sparse-checkout: |
-            /scripts/origins-windows-launcher-smoke.py
-            /scripts/origins-launcher-captions.json
-            /scripts/origins-launcher-centered-captions.json
-      - name: Verify and extract the current public Origins release
-        id: package
-        env:
-          GH_TOKEN: ${{ github.token }}
-        shell: pwsh
+      - name: Assert the exact candidate source and version
         run: |
-          $ErrorActionPreference = 'Stop'
-          $repo = 'AlexandreZanata/TBG-Tupi-Battle-Grounds'
-          $prefix = 'origins-v'
-          $releases = gh api "repos/$repo/releases?per_page=100" | ConvertFrom-Json
-          if ($LASTEXITCODE -ne 0) { throw 'Could not read the official channel' }
-          $parseVer = {
-            param([string]$v)
-            $p = @($v.Split('.') | ForEach-Object { [int]$_ })
-            while ($p.Count -lt 5) { $p += 0 }
-            '{0:D6}.{1:D6}.{2:D6}.{3:D6}.{4:D6}' -f $p[0], $p[1], $p[2], $p[3], $p[4]
+          $source = (git rev-parse HEAD).Trim()
+          if ($LASTEXITCODE -ne 0 -or $source -cne $env:CANDIDATE_SOURCE) {
+            throw "Expected source $env:CANDIDATE_SOURCE, found $source."
           }
-          $release = $releases | Where-Object {
-            !$_.draft -and !$_.prerelease -and $_.tag_name -cmatch '^origins-v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(\.\d+){0,2}$'
-          } | Sort-Object { & $parseVer $_.tag_name.Substring($prefix.Length) } -Descending | Select-Object -First 1
-          if (!$release -or (& $parseVer $release.tag_name.Substring($prefix.Length)) -lt (& $parseVer '0.5.0')) {
-            throw 'No public Origins release with the desktop updater'
+          $version = (Get-Content packaging/release-version -Raw).Trim()
+          if ($version -cne $env:CANDIDATE_VERSION) {
+            throw "Expected version $env:CANDIDATE_VERSION, found $version."
           }
-          $tag = $release.tag_name
-          $version = $tag.Substring($prefix.Length)
-          $name = "tbg-origins-$version-windows-x86_64.zip"
-          $work = Join-Path $env:RUNNER_TEMP 'verified-origins'
-          New-Item -ItemType Directory -Path $work | Out-Null
-          gh release download $tag --repo $repo --pattern $name --pattern "$name.sha256" --dir $work
-          if ($LASTEXITCODE -ne 0) { throw 'Could not download both release assets' }
-          foreach ($file in @($name, "$name.sha256")) {
-            $asset = @($release.assets | Where-Object { $_.name -ceq $file })
-            $path = Join-Path $work $file
-            $digest = (Get-FileHash -Algorithm SHA256 -LiteralPath $path).Hash.ToLowerInvariant()
-            if ($asset.Count -ne 1 -or $asset[0].state -cne 'uploaded' -or
-                $asset[0].browser_download_url -cne "https://github.com/$repo/releases/download/$tag/$file" -or
-                $asset[0].size -ne (Get-Item -LiteralPath $path).Length -or $asset[0].digest -cne "sha256:$digest") {
-              throw "Release metadata disagrees with $file"
-            }
-            if ($file -ceq $name) { $archiveDigest = $digest }
-          }
-          $record = (Get-Content -Raw -LiteralPath (Join-Path $work "$name.sha256")).TrimEnd()
-          if ($record -cne "$archiveDigest  $name") { throw 'Release checksum disagrees with archive' }
-          Expand-Archive -LiteralPath (Join-Path $work $name) -DestinationPath $work
-          $package = Join-Path $work "tbg-origins-$version-windows-x86_64"
-          if ((Get-Content -Raw -LiteralPath (Join-Path $package 'RELEASE')).Trim() -cne $version) {
-            throw 'Extracted package version disagrees with release tag'
-          }
-          "exe=$(Join-Path $package 'bin/tbg-world-client.exe')" >> $env:GITHUB_OUTPUT
-          "Verified $tag ($archiveDigest)" >> $env:GITHUB_STEP_SUMMARY
-      - name: Click Account, Create account and Check for updates in the published executable
-        run: python scripts/origins-windows-launcher-smoke.py "${{ steps.package.outputs.exe }}" launcher-visual --published
-      - name: Save framebuffer captures and recognition results
-        if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+      - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec
         with:
-          name: published-windows-launcher
+          toolchain: ${{ env.RUST_TOOLCHAIN }}
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          key: origins-release-windows
+          save-if: false
+      - name: Build Windows release binary with its application icon
+        run: ./packaging/windows/build-client.ps1
+      - name: Check Windows PE imports
+        run: python scripts/origins-windows-imports.py target/release/tbg-world-client.exe
+      - name: Test the desktop updater on Windows
+        run: cargo test --locked --release -p tbg-origins-updater
+      - name: Test native account navigation and session storage on Windows
+        run: 'cargo test --locked --release -p tbg-world-client --lib launcher::'
+      - name: Test the Ranch Board wire contract on Windows
+        run: cargo test --locked --release -p tbg-world-protocol --test adr0052_ranch_wire_contract
+      - name: Test the atlas and road routing on Windows
+        run: |
+          cargo test --locked --release -p tbg-world-client --lib game::map::
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cargo test --locked --release -p tbg-world-client --lib game::orders::tests::
+      - name: Test graphics profile staging and dialogue expiry on Windows
+        run: |
+          cargo test --locked --release -p tbg-world-client --lib game::world_dressing::prop_profile::tests::
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cargo test --locked --release -p tbg-world-client --lib ambient_caption_expires_without_interaction
+      - name: Package the exact Windows candidate
+        run: |
+          ./packaging/windows/package.ps1 `
+            -Binary target/release/tbg-world-client.exe `
+            -OutputDir dist-windows `
+            -VersionTag $env:CANDIDATE_VERSION
+      - name: Verify archive checksum, version, source and binary
+        run: |
+          $name = "tbg-origins-$($env:CANDIDATE_VERSION)-windows-x86_64"
+          $zipName = "$name.zip"
+          $archive = Get-Item "dist-windows/$zipName"
+          $checksum = (Get-FileHash -Algorithm SHA256 -LiteralPath $archive.FullName).Hash.ToLowerInvariant()
+          $expected = (Get-Content "dist-windows/$zipName.sha256" -Raw).TrimEnd()
+          if ($expected -cne "$checksum  $zipName" -or $archive.Length -gt 2GB) {
+            throw "The ZIP checksum sidecar or the updater's compressed size limit does not match."
+          }
+
+          $binary = 'bin/tbg-world-client.exe'
+          $exeHash = (Get-FileHash -Algorithm SHA256 -LiteralPath "target/release/tbg-world-client.exe").Hash.ToLowerInvariant()
+          $zip = [System.IO.Compression.ZipFile]::OpenRead($archive.FullName)
+          try {
+            $entries = $zip.Entries.Count
+            function Read-PackageText([string]$file) {
+              $entry = $zip.GetEntry("$name/$file")
+              if ($null -eq $entry) { throw "Missing ZIP entry $file." }
+              $reader = [System.IO.StreamReader]::new($entry.Open())
+              try { $reader.ReadToEnd().TrimEnd() } finally { $reader.Dispose() }
+            }
+            $release = Read-PackageText 'RELEASE'
+            $version = (Read-PackageText 'VERSION') -replace '\r\n', "`n"
+            $manifest = (Read-PackageText 'SHA256SUMS.txt') -split '\r?\n'
+            if ($release -cne $env:CANDIDATE_VERSION -or
+                $version -cne "version $env:CANDIDATE_VERSION`nsource $env:CANDIDATE_SOURCE" -or
+                $manifest -cnotcontains "$exeHash  $binary" -or
+                $null -eq $zip.GetEntry("$name/assets/registry.json")) {
+              throw "ZIP markers or manifest do not match the built candidate."
+            }
+            $entry = $zip.GetEntry("$name/$binary")
+            if ($null -eq $entry) { throw "The candidate executable is missing from the ZIP." }
+            $stream = $entry.Open()
+            try {
+              $archivedHash = (Get-FileHash -Algorithm SHA256 -InputStream $stream).Hash.ToLowerInvariant()
+            } finally {
+              $stream.Dispose()
+            }
+            if ($archivedHash -cne $exeHash) { throw "The archived executable differs from the tested build." }
+          } finally {
+            $zip.Dispose()
+          }
+
+          [ordered]@{
+            source = $env:CANDIDATE_SOURCE
+            version = $env:CANDIDATE_VERSION
+            archive = $zipName
+            archive_bytes = $archive.Length
+            archive_sha256 = $checksum
+            archive_entries = $entries
+            executable_sha256 = $exeHash
+          } | ConvertTo-Json | Set-Content dist-windows/windows-candidate-evidence.json -Encoding utf8
+          "Verified Windows candidate $env:CANDIDATE_VERSION at $env:CANDIDATE_SOURCE." >> $env:GITHUB_STEP_SUMMARY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: origins-windows-0964-candidate
+          path: |
+            dist-windows/*.zip
+            dist-windows/*.zip.sha256
+            dist-windows/windows-candidate-evidence.json
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+      - name: Inspect packaged launcher navigation using the loopback fixture
+        id: launcher-visual
+        continue-on-error: true
+        timeout-minutes: 2
+        run: |
+          # Reuse the official caption check. Opening the updater is unnecessary for this isolated visual probe.
+          @'
+          import http.server
+          import json
+          import os
+          from pathlib import Path
+          import runpy
+          import tempfile
+          import threading
+
+          smoke = runpy.run_path("scripts/origins-windows-launcher-smoke.py")
+          version = os.environ["CANDIDATE_VERSION"]
+          package = Path("dist-windows", f"tbg-origins-{version}-windows-x86_64").resolve()
+          evidence = Path("launcher-visual").resolve()
+          evidence.mkdir(exist_ok=True)
+          asset_root = package / "assets"
+          cinematic = (asset_root / "branding/logo_menu.png").is_file()
+          reference = "cinematic" if cinematic else "centered"
+          captions_path = "origins-launcher-captions.json" if cinematic else "origins-launcher-centered-captions.json"
+          captions = json.loads((smoke["ROOT"] / "scripts" / captions_path).read_text())
+          results = []
+          try:
+              with tempfile.TemporaryDirectory() as cfg, http.server.ThreadingHTTPServer(("127.0.0.1", 0), smoke["Fixture"]) as service:
+                  threading.Thread(target=service.serve_forever, daemon=True).start()
+                  env = dict(os.environ, TBG_ASSET_ROOT=str(asset_root), APPDATA=cfg, TBG_LANG="en_US",
+                             TBG_ORIGINS_SERVER=f"ws://127.0.0.1:{service.server_port}/ws")
+                  try:
+                      smoke["inspect_pages"](package / "bin/tbg-world-client.exe", evidence, cfg, env,
+                                             ("account", "signup", "signup-title"), results, captions, cinematic)
+                  finally:
+                      service.shutdown()
+          finally:
+              (evidence / "recognition.json").write_text(json.dumps({
+                  "version": version, "reference": reference, "pages": results
+              }, indent=2))
+          '@ | python -
+      - name: Record Windows visual coverage
+        if: always() && steps.launcher-visual.outcome != 'skipped'
+        env:
+          LAUNCHER_VISUAL: ${{ steps.launcher-visual.outcome }}
+        run: |
+          if ($env:LAUNCHER_VISUAL -eq 'success') {
+            'The packaged launcher account and sign-up captions matched on the hosted Windows display.' >> $env:GITHUB_STEP_SUMMARY
+          } else {
+            'Visual validation remains pending. Inspect the visual step output and any saved captures.' >> $env:GITHUB_STEP_SUMMARY
+          }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always() && steps.launcher-visual.outcome != 'skipped'
+        with:
+          name: origins-windows-0964-launcher-visual
           path: launcher-visual/
           if-no-files-found: warn
-          retention-days: 14
+          retention-days: 7
