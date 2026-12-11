@@ -36,6 +36,8 @@ import time
 from contextlib import contextmanager
 from pathlib import Path
 
+from origins_remote_motion import IDENTIFIERS, summarize_player_motion
+
 RELAY = Path(__file__).with_name("origins-net-delay.py")
 SCENARIOS = {
     "explorer-city": ("capital", 36_000_000, "0200000000000000", None),
@@ -451,7 +453,7 @@ def capture(plan_path):
         if code:
             raise ValueError(f"the client failed with {code}")
         log = (out / "client.log").read_text(errors="replace")
-        if re.search(r"OutOfMemory RenderError|Caught rendering error: Validation Error", log):
+        if re.search(r"OutOfMemory RenderError|Caught rendering error: (?:Validation Error|Out of Memory)", log):
             raise ValueError("The renderer failed during capture; see client.log")
         expected = out / ("still.png" if plan["still"] else "profile.json")
         if not expected.is_file() or expected.stat().st_size == 0:
@@ -506,7 +508,9 @@ def number(value):
 
 def read_samples(path):
     with path.open() as source:
-        return [{key: number(value) for key, value in row.items()} for row in csv.DictReader(source)]
+        return [{key: (int(value) if value and value.isdecimal() else None)
+                      if key in IDENTIFIERS else number(value)
+                 for key, value in row.items()} for row in csv.DictReader(source)]
 
 
 def samples(rows, field):
@@ -662,6 +666,8 @@ def summarize(run):
             remote.append(math.hypot(after["rx"] - before["rx"], after["rz"] - before["rz"]) * per_second)
     out["motion"] = speed_spread(local) or {}
     out["remote"] = speed_spread(remote) or {}
+    if player := summarize_player_motion(rows):
+        out["remote_player"] = player
     host_path = run / "host.csv"
     if host_path.is_file():
         host = read_samples(host_path)[5:]
