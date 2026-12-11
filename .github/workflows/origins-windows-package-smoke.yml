@@ -8,7 +8,7 @@ permissions:
   contents: read
 
 env:
-  QA_SOURCE: '22b9e48b9626ec4254201d633bc4ff3a79707bea' # Set the full 40-character commit SHA before dispatch.
+  QA_SOURCE: 'e6b7f31d8a56fcabc40ce25026cd645013b07868' # Set the full 40-character commit SHA before dispatch.
   RUST_TOOLCHAIN: '1.99.0'
 
 jobs:
@@ -50,7 +50,8 @@ jobs:
           foreach ($filter in @('assets::surfaces::', 'art016_overlay_r8_matches_the_original_linear_red_texels',
                                'scenery::statics::tests::', 'perf::executor::tests::',
                                'game::world_dressing::prop_profile::tests::', 'game::terrain::tests::',
-                               'game::world_layout::', 'solid_prefilter', 'shared_city_edges_have_no_gap_or_vertical_step')) {
+                               'game::world_layout::', 'solid_prefilter', 'shared_city_edges_have_no_gap_or_vertical_step',
+                               'game::landscape::skirt::tests')) {
             cargo test --locked --release -p tbg-world-client --lib $filter | Tee-Object -Variable testOutput
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
             if (-not ($testOutput -match '^running [1-9][0-9]* tests?$')) {
