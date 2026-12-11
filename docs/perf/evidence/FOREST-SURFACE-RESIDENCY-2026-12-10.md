@@ -16,3 +16,9 @@ The same Linux release binary alternated comparison disabled, enabled, enabled, 
 The four cross-comparisons saved 141.33–149.33 MiB of prepared image descriptors. RSS peaked higher with sharing enabled. The comparison copies and loading overlap contribute to CPU memory use. Frame-time and readiness results varied under concurrent host load. A separate NVIDIA control ran out of VRAM during asset upload under higher concurrent card usage.
 
 The visual comparison used the Intel Vulkan adapter in Low at 1280 × 720, with the game camera frozen in the same place. In the first A/B pair, the tree-root and canopy-shadow crop and a separate trail crop had exact pixel equality. The second control differed by the same amounts from the first control and from the sharing capture. These crops exclude the rider, UI, and changing event notices.
+
+## Profile changes during asset loading
+
+The sampler uses the current preset for world images arriving from the loader. When the GPU upload budget delays a texture across a second profile change, its sampler is restored before materials bind the prepared texture. The original texture data already queued for upload stays with the render asset.
+
+The two regression tests cover image registration after a profile change and render-queue descriptor tracking over a preset transition. A real Linux Intel Vulkan session logged pending uploads during entry, then exercised Ultra, Low, and Ultra through the settings UI. The renderer acknowledged both profile changes, and the normal HUD was visible after closing Settings.
