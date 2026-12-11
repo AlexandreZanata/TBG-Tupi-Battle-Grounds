@@ -192,6 +192,10 @@ pub(super) fn update(
         }
         return;
     }
+    let departed_arena = dressing
+        .region
+        .and_then(|region| catalog.0.region_by_id(region))
+        .is_some_and(|region| region.arena().is_some());
     if let Some(root) = dressing.root.take() {
         commands.entity(root).despawn();
     }
@@ -203,6 +207,9 @@ pub(super) fn update(
     dressing.region = None;
     let Some((region_id, region)) = key.and_then(|id| Some((id, catalog.0.region_by_id(id)?)))
     else {
+        if departed_arena {
+            props.keep_scene_models(&[]);
+        }
         props.replace(Vec::new(), None);
         return;
     };
@@ -247,6 +254,11 @@ pub(super) fn update(
     dressing.activate(&mut commands, region_id, &catalog.0, map.as_deref_mut());
     props.set_scene_offset(seam::plane(-seam::offset(region)));
     let dressing = &mut *dressing;
+    // The arena is a separate scene with a measured GPU residency gain. Keep the
+    // warm cache for other crossings, including Frozen Desert, where trimming paid no dividend.
+    if departed_arena || region.arena().is_some() {
+        props.keep_scene_models(&dressing.pristine);
+    }
     dressing.profile.start(
         &mut commands,
         root,

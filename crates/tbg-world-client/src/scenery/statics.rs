@@ -14,7 +14,7 @@
 //! Every mesh entity is culled, extracted and queued for each view and render phase every
 //! frame, so light models load and draw a single level and knee-high cover owns no fade group.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 use bevy::{
     asset::AssetPath,
@@ -206,6 +206,22 @@ impl StaticProps {
     /// Keep newly loaded analytical volumes in the same frame as existing props.
     pub(crate) fn set_scene_offset(&mut self, offset: Vec3) -> Vec3 {
         offset - std::mem::replace(&mut self.scene_offset, offset)
+    }
+
+    /// Retain the models and derived materials of a replacement world. A live quality change
+    /// or a road crossing within that world keeps the complete authored set warm.
+    pub(crate) fn keep_scene_models(&mut self, pristine: &[Placement]) {
+        let needed: HashSet<_> = pristine.iter().map(|placement| &placement.id).collect();
+        self.models.retain(|id, _| needed.contains(id));
+        // A base handle can occur in several resolved primitives or LODs. Keep each
+        // derived variant while any model in the new scene still uses that handle.
+        let materials: HashSet<_> = self
+            .models
+            .values()
+            .flat_map(|model| model.parts.iter().flatten().map(|part| &part.material))
+            .collect();
+        self.wind_materials
+            .retain(|(material, _), _| materials.contains(material));
     }
 
     /// Replace the pending placements; loaded models stay shared.
@@ -615,6 +631,69 @@ mod tests {
             bevy::asset::uuid_handle!("00000000-0000-0000-0000-000000000005"),
         ];
         ids[usize::from(n)].clone()
+    }
+
+    #[test]
+    fn replacing_a_scene_retains_shared_models_and_releases_departed_materials() {
+        let arriving = AssetId::parse("arriving").unwrap();
+        let departing = AssetId::parse("departing").unwrap();
+        let departing_alias = AssetId::parse("departing_alias").unwrap();
+        let shared = AssetId::parse("shared").unwrap();
+        let keep = bevy::asset::uuid_handle!("00000000-0000-0000-0000-000000000001");
+        let release = bevy::asset::uuid_handle!("00000000-0000-0000-0000-000000000002");
+        let variant = bevy::asset::uuid_handle!("00000000-0000-0000-0000-000000000003");
+        let placement = |id| Placement {
+            id,
+            transform: Transform::default(),
+            presentation: PropPresentation {
+                shadows: true,
+                visible_until: None,
+            },
+        };
+        let model = |id, material| Model {
+            authored_levels: 2,
+            handles: vec![handle(id), handle(4)],
+            deferred: Vec::new(),
+            shape: Some(Shape::default()),
+            parts: vec![vec![Part {
+                mesh: Handle::default(),
+                material,
+                transform: Transform::default(),
+                label: Label::from_extras(None),
+            }]],
+        };
+        let mut props = StaticProps::new(vec![placement(shared.clone())]);
+        props.models.insert(shared.clone(), model(0, keep.clone()));
+        props
+            .models
+            .insert(departing.clone(), model(1, release.clone()));
+        props
+            .models
+            .insert(departing_alias.clone(), model(2, keep.clone()));
+        props
+            .wind_materials
+            .insert((keep.clone(), None), variant.clone());
+        props
+            .wind_materials
+            .insert((release.clone(), None), variant);
+
+        props.keep_scene_models(&[placement(shared.clone()), placement(arriving.clone())]);
+
+        assert!(!props.models.contains_key(&departing));
+        assert!(!props.models.contains_key(&departing_alias));
+        assert!(!props.models.contains_key(&arriving));
+        assert_eq!(props.models[&shared].handles, vec![handle(0), handle(4)]);
+        assert!(props.models[&shared].ready().is_none());
+        assert_eq!(props.pending[0].id, shared);
+        assert!(props.request_models);
+        assert!(props.wind_materials.contains_key(&(keep, None)));
+        assert!(!props.wind_materials.contains_key(&(release, None)));
+        let shared = props.models.get_mut(&shared).unwrap();
+        shared.parts.push(Vec::new());
+        assert!(
+            shared.ready().is_some(),
+            "the retained in-flight level still resolves"
+        );
     }
 
     #[test]
