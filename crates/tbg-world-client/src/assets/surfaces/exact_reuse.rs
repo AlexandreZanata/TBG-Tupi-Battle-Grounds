@@ -10,17 +10,20 @@ use bevy::{
     prelude::*,
 };
 
-use super::Pack;
+use super::{Pack, Role, Surface};
 
 // All twelve matching City-kit image payloads total 12.25 MiB.
 const CITY_COMPARISON_BYTES: usize = 16 * 1024 * 1024;
 // Each verified tree has six textures with 24 MiB of mip data shared by its three LODs.
 const TREE_COMPARISON_BYTES: usize = 24 * 1024 * 1024;
+// Two 1024² chains and one 512² chain hold 12,582,908 comparison bytes.
+const ARENA_COMPARISON_BYTES: usize = 12 * 1024 * 1024;
 
 pub(super) struct SurfaceImages {
     assets: Weak<AssetServer>,
     city: ComparisonCache,
     foliage: FoliageCaches,
+    arena: ComparisonCache,
 }
 
 struct ComparisonCache {
@@ -69,6 +72,7 @@ impl SurfaceImages {
             assets: Arc::downgrade(&assets),
             city: ComparisonCache::new(CITY_COMPARISON_BYTES),
             foliage: FoliageCaches::default(),
+            arena: ComparisonCache::new(ARENA_COMPARISON_BYTES),
         }))
     }
 
@@ -97,8 +101,10 @@ impl SurfaceImages {
         model: &str,
         pack: &Pack,
     ) {
-        let Some(cache) = self.cache_for(model) else {
-            return;
+        let (cache, arena) = match self.cache_for(model) {
+            Some(cache) => (cache, false),
+            None if arena_pack(model, &pack.file) => (&self.arena, true),
+            None => return,
         };
         if gltf.extensions_used().next().is_some() {
             return;
@@ -120,6 +126,9 @@ impl SurfaceImages {
         };
         let mut canonical = HashMap::new();
         for texture in &pack.textures {
+            if arena && !arena_surface(texture) {
+                continue;
+            }
             let label = GltfAssetLabel::Texture(texture.index);
             let Some(image) = ctx
                 .get_labeled(label.to_string())
@@ -163,6 +172,32 @@ impl SurfaceImages {
             }
         }
     }
+}
+
+fn arena_pack(model: &str, pack: &str) -> bool {
+    let Some((_, "lod0.glb")) = model
+        .strip_prefix("environment/arena_")
+        .and_then(|path| path.split_once('/'))
+    else {
+        return false;
+    };
+    // Verified Arena kit bakes carry the shared stone surfaces, with or without emissive.
+    matches!(
+        pack,
+        "84dda9bf737ec258a5ab5fb3.png" | "af31cabc8986311178b9f813.png"
+    )
+}
+
+fn arena_surface(texture: &Surface) -> bool {
+    // The loader has verified each stamp against the embedded PNG. This only
+    // limits cache admission. The decoded bytes, descriptor and sampler decide reuse.
+    let (side, stamp) = match texture.role {
+        Role::Normal => (1024, 3_965_763_224),
+        Role::Albedo => (1024, 3_706_659_101),
+        Role::Orm => (512, 2_474_940_555),
+        _ => return false,
+    };
+    (texture.width, texture.height, texture.stamp) == (side, side, stamp)
 }
 
 impl ComparisonCache {
@@ -271,6 +306,7 @@ mod tests {
         let assets = app.world().resource::<AssetServer>();
         let reuse = ComparisonCache::new(CITY_COMPARISON_BYTES);
         let mut image = Image::default();
+        image.texture_descriptor.format = Role::Albedo.format();
         image
             .sampler
             .get_or_init_descriptor()
@@ -291,6 +327,9 @@ mod tests {
         different.data.as_mut().unwrap()[0] ^= 1;
         assert_ne!(original_id, reuse.intern(assets, &different).unwrap().id());
         different = image.clone();
+        different.texture_descriptor.format = Role::Normal.format();
+        assert_ne!(original_id, reuse.intern(assets, &different).unwrap().id());
+        different = image.clone();
         different.sampler.get_or_init_descriptor().address_mode_u = ImageAddressMode::Repeat;
         assert_ne!(original_id, reuse.intern(assets, &different).unwrap().id());
 
@@ -308,6 +347,7 @@ mod tests {
             assets: Weak::new(),
             city: ComparisonCache::new(CITY_COMPARISON_BYTES),
             foliage: FoliageCaches::default(),
+            arena: ComparisonCache::new(ARENA_COMPARISON_BYTES),
         };
         let model = "environment/forest_cecropia_a/lod0.glb";
 
@@ -334,5 +374,46 @@ mod tests {
                 .cache_for("environment/forest_tree_fern_a/lod0.glb")
                 .is_none()
         );
+    }
+
+    #[test]
+    fn arena_comparison_budget_admits_only_the_verified_surface_chains() {
+        // ART-011-I08: Admit only the registered Arena packs and verified image chains.
+        let pack = "af31cabc8986311178b9f813.png";
+        let model = "environment/arena_great_gate/lod0.glb";
+        assert!(arena_pack(model, pack));
+        assert!(arena_pack(model, "84dda9bf737ec258a5ab5fb3.png"));
+        assert!(!arena_pack(model, "other.png"));
+        assert!(!arena_pack("environment/arena_great_gate/lod1.glb", pack));
+        assert!(!arena_pack("environment/city_gate/lod0.glb", pack));
+
+        let mut comparison_bytes = 0;
+        for (index, (role, width, stamp)) in [
+            (Role::Normal, 1024, 3_965_763_224),
+            (Role::Orm, 512, 2_474_940_555),
+            (Role::Albedo, 1024, 3_706_659_101),
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            let mut surface = Surface {
+                index,
+                role,
+                width,
+                height: width,
+                stamp,
+            };
+            assert!(arena_surface(&surface));
+            comparison_bytes += width as usize * width as usize * 4 + surface.tail_bytes();
+            surface.stamp ^= 1;
+            assert!(!arena_surface(&surface));
+            surface.stamp = stamp;
+            surface.height /= 2;
+            assert!(!arena_surface(&surface));
+            surface.height = width;
+            surface.role = Role::Emissive;
+            assert!(!arena_surface(&surface));
+        }
+        assert_eq!(comparison_bytes, ARENA_COMPARISON_BYTES - 4);
     }
 }
