@@ -84,7 +84,7 @@ pub(super) fn install(app: &mut App) {
         index: Arc::default(),
         quality,
         #[cfg(not(target_family = "wasm"))]
-        exact_reuse: exact_reuse::CityImages::from_app(app),
+        exact_reuse: exact_reuse::SurfaceImages::from_app(app),
     };
     #[cfg(target_family = "wasm")]
     bevy::tasks::block_on(async { handlers.write().await.push(Box::new(hook)) });
@@ -98,7 +98,7 @@ struct Hook {
     index: Arc<OnceLock<PackIndex>>,
     quality: quality::FilterQuality,
     #[cfg(not(target_family = "wasm"))]
-    exact_reuse: Option<Arc<exact_reuse::CityImages>>,
+    exact_reuse: Option<Arc<exact_reuse::SurfaceImages>>,
 }
 
 impl GltfExtensionHandler for Hook {

@@ -1,4 +1,4 @@
-//! Shares identical baked texture data across native City-kit materials.
+//! Shares identical baked texture data across scoped native environment materials.
 
 use std::sync::{Arc, Mutex, Weak};
 
@@ -13,11 +13,35 @@ use bevy::{
 use super::Pack;
 
 // All twelve matching City-kit image payloads total 12.25 MiB.
-const MAX_COMPARISON_BYTES: usize = 16 * 1024 * 1024;
+const CITY_COMPARISON_BYTES: usize = 16 * 1024 * 1024;
+// Each verified tree has six textures with 24 MiB of mip data shared by its three LODs.
+const TREE_COMPARISON_BYTES: usize = 24 * 1024 * 1024;
 
-pub(super) struct CityImages {
+pub(super) struct SurfaceImages {
     assets: Weak<AssetServer>,
+    city: ComparisonCache,
+    foliage: FoliageCaches,
+}
+
+struct ComparisonCache {
+    max_bytes: usize,
     entries: Mutex<Vec<Entry>>,
+}
+
+struct FoliageCaches {
+    cecropia: ComparisonCache,
+    tree_a: ComparisonCache,
+    tree_b: ComparisonCache,
+}
+
+impl Default for FoliageCaches {
+    fn default() -> Self {
+        Self {
+            cecropia: ComparisonCache::new(TREE_COMPARISON_BYTES),
+            tree_a: ComparisonCache::new(TREE_COMPARISON_BYTES),
+            tree_b: ComparisonCache::new(TREE_COMPARISON_BYTES),
+        }
+    }
 }
 
 // The loader registry belongs to the AssetServer. The hook must not own the server
@@ -35,7 +59,7 @@ struct Entry {
     handle: Weak<StrongHandle>,
 }
 
-impl CityImages {
+impl SurfaceImages {
     pub(super) fn from_app(app: &mut App) -> Option<Arc<Self>> {
         let assets = Arc::new(app.world().get_resource::<AssetServer>()?.clone());
         app.insert_resource(AppAssetServer {
@@ -43,8 +67,27 @@ impl CityImages {
         });
         Some(Arc::new(Self {
             assets: Arc::downgrade(&assets),
-            entries: Mutex::default(),
+            city: ComparisonCache::new(CITY_COMPARISON_BYTES),
+            foliage: FoliageCaches::default(),
         }))
+    }
+
+    fn cache_for(&self, model: &str) -> Option<&ComparisonCache> {
+        let (asset, file) = model.strip_prefix("environment/")?.split_once('/')?;
+        if asset.starts_with("city_")
+            || matches!(asset, "explorer_road_gate_east" | "explorer_road_gate_west")
+        {
+            return Some(&self.city);
+        }
+        if !matches!(file, "lod0.glb" | "lod1.glb" | "lod2.glb") {
+            return None;
+        }
+        match asset {
+            "forest_cecropia_a" => Some(&self.foliage.cecropia),
+            "forest_tree_a" => Some(&self.foliage.tree_a),
+            "forest_tree_b" => Some(&self.foliage.tree_b),
+            _ => None,
+        }
     }
 
     pub(super) fn share(
@@ -54,7 +97,10 @@ impl CityImages {
         model: &str,
         pack: &Pack,
     ) {
-        if !city_kit(model) || gltf.extensions_used().next().is_some() {
+        let Some(cache) = self.cache_for(model) else {
+            return;
+        };
+        if gltf.extensions_used().next().is_some() {
             return;
         }
         // This covers the five core material texture slots. Keep upstream handling
@@ -69,7 +115,7 @@ impl CityImages {
         let Some(assets) = self.assets.upgrade() else {
             return;
         };
-        let Some(materials) = city_materials(ctx, gltf) else {
+        let Some(materials) = surface_materials(ctx, gltf) else {
             return;
         };
         let mut canonical = HashMap::new();
@@ -85,7 +131,7 @@ impl CityImages {
             else {
                 continue;
             };
-            if let Some(shared) = self.intern(&assets, image) {
+            if let Some(shared) = cache.intern(&assets, image) {
                 canonical.insert(source.id(), shared);
             }
         }
@@ -115,6 +161,15 @@ impl CityImages {
             ) {
                 ctx.add_labeled_asset(std_label, standard);
             }
+        }
+    }
+}
+
+impl ComparisonCache {
+    fn new(max_bytes: usize) -> Self {
+        Self {
+            max_bytes,
+            entries: Mutex::default(),
         }
     }
 
@@ -147,7 +202,7 @@ impl CityImages {
                 return Some(Handle::Strong(handle));
             }
         }
-        if current_bytes + bytes.len() > MAX_COMPARISON_BYTES {
+        if current_bytes + bytes.len() > self.max_bytes {
             return None;
         }
 
@@ -163,18 +218,7 @@ impl CityImages {
     }
 }
 
-fn city_kit(model: &str) -> bool {
-    let Some((asset, _)) = model
-        .strip_prefix("environment/")
-        .and_then(|path| path.split_once('/'))
-    else {
-        return false;
-    };
-    asset.starts_with("city_")
-        || matches!(asset, "explorer_road_gate_east" | "explorer_road_gate_west")
-}
-
-fn city_materials(
+fn surface_materials(
     ctx: &LoadContext<'_>,
     gltf: &gltf::Gltf,
 ) -> Option<Vec<(String, GltfMaterial, String, StandardMaterial)>> {
@@ -225,10 +269,7 @@ mod tests {
         app.add_plugins((TaskPoolPlugin::default(), AssetPlugin::default()))
             .init_asset::<Image>();
         let assets = app.world().resource::<AssetServer>();
-        let reuse = CityImages {
-            assets: Weak::new(),
-            entries: Mutex::default(),
-        };
+        let reuse = ComparisonCache::new(CITY_COMPARISON_BYTES);
         let mut image = Image::default();
         image
             .sampler
@@ -259,5 +300,39 @@ mod tests {
         let assets = app.world().resource::<AssetServer>();
         assert_ne!(original_id, reuse.intern(assets, &image).unwrap().id());
         assert_eq!(reuse.entries.lock().unwrap().len(), 1);
+    }
+
+    #[test]
+    fn foliage_routes_lods_to_independent_family_caches() {
+        let reuse = SurfaceImages {
+            assets: Weak::new(),
+            city: ComparisonCache::new(CITY_COMPARISON_BYTES),
+            foliage: FoliageCaches::default(),
+        };
+        let model = "environment/forest_cecropia_a/lod0.glb";
+
+        let city = reuse.cache_for("environment/city_gate/lod0.glb").unwrap();
+        let base = reuse.cache_for(model).unwrap();
+        let alternate = reuse
+            .cache_for("environment/forest_cecropia_a/lod2.glb")
+            .unwrap();
+        let other_family = reuse
+            .cache_for("environment/forest_tree_a/lod0.glb")
+            .unwrap();
+        assert!(std::ptr::eq(base, alternate));
+        assert!(!std::ptr::eq(base, city));
+        assert!(!std::ptr::eq(base, other_family));
+        assert_eq!(city.max_bytes, CITY_COMPARISON_BYTES);
+        assert_eq!(base.max_bytes, TREE_COMPARISON_BYTES);
+        assert!(
+            reuse
+                .cache_for("environment/forest_cecropia_a/preview.glb")
+                .is_none()
+        );
+        assert!(
+            reuse
+                .cache_for("environment/forest_tree_fern_a/lod0.glb")
+                .is_none()
+        );
     }
 }
