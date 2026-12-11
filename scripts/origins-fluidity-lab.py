@@ -124,7 +124,7 @@ def arguments():
     run.add_argument("--crowd", type=int, default=0)
     run.add_argument("--seconds", type=int, default=30)
     run.add_argument("--walk", action="store_true")
-    run.add_argument("--still", action="store_true", help="save one frozen frame as still.png")
+    run.add_argument("--still", action="store_true", help="freeze gameplay and save still.png")
     run.add_argument("--farm", action="store_true")
     run.add_argument("--env", action="append", default=[])
     run.add_argument("--beside", help="command run on the private display while the client runs, "
@@ -138,6 +138,8 @@ def arguments():
     report.add_argument("--region-epochs", action="store_true",
                         help="include pacing around authoritative region epoch changes in --json")
     options = cli.parse_args()
+    if options.action == "run" and options.still and (options.walk or options.farm):
+        run.error("--still freezes gameplay and cannot be combined with --walk or --farm")
     if options.action == "report" and options.region_epochs and not options.json:
         report.error("--region-epochs requires --json")
     return options

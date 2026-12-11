@@ -94,6 +94,7 @@ props as shared instances took the forest from 4,579 to 992 entities (PERF02).
 
 **M1. Before and after, interleaved.** Same scene, resolution, machine and build profile, in
 alternating runs: `scripts/origins-fluidity-lab.py run`, then `report`. One run proves nothing.
+Use separate runs for walking or farming and for `--still`, which freezes gameplay.
 
 **M2. Check the host.** Another front's render or a capped GPU ruins a capture. Read the `load`
 and `vram` columns of the report and the driver's slowdown state before judging a number.
