@@ -260,17 +260,24 @@ mod tests {
             )
         };
 
-        let mut invalid = image(1);
-        assert!(!prepare_layer_array(&mut invalid));
-        assert_eq!(invalid.asset_usage, RenderAssetUsages::MAIN_WORLD);
-        assert_eq!(invalid.data.as_deref(), Some([0, 0].as_slice()));
+        for height in [1, 2] {
+            let mut unstacked = image(height);
+            assert!(!prepare_layer_array(&mut unstacked));
+            assert_eq!(unstacked.asset_usage, RenderAssetUsages::MAIN_WORLD);
+            assert_eq!(unstacked.height(), height);
+            assert_eq!(
+                unstacked.data.as_deref().unwrap(),
+                vec![0; 2 * height as usize]
+            );
+            assert!(unstacked.texture_view_descriptor.is_none());
+        }
 
-        let mut one_layer = image(2);
-        assert!(prepare_layer_array(&mut one_layer));
-        assert_eq!(one_layer.asset_usage, RenderAssetUsages::RENDER_WORLD);
-        assert_eq!(one_layer.texture_descriptor.size.depth_or_array_layers, 1);
+        let mut stacked = image(4);
+        assert!(prepare_layer_array(&mut stacked));
+        assert_eq!(stacked.asset_usage, RenderAssetUsages::RENDER_WORLD);
+        assert_eq!(stacked.texture_descriptor.size.depth_or_array_layers, 2);
         assert_eq!(
-            one_layer.texture_view_descriptor.unwrap().dimension,
+            stacked.texture_view_descriptor.unwrap().dimension,
             Some(TextureViewDimension::D2Array)
         );
     }
