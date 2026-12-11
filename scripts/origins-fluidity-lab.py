@@ -17,6 +17,8 @@ services or the desktop session. Compare builds in interleaved runs: the host is
 `load` and `vram` columns show a run that shared the CPU or the GPU with another job.
 With `--json`, an optional Mesa Vulkan overlay `vulkan.csv` beside the run is also summarized.
 With `--region-epochs`, include a four-second pacing window per observed region epoch change.
+Reports match the ordered profile window to the frame timeline before attributing motion.
+Historical timeline-only captures retain an estimated window labeled in the output.
 """
 
 import argparse
@@ -52,6 +54,14 @@ VULKAN_API_TIMINGS = {
     "present": "present_timing(us)",
 }
 REGION_WINDOW_SECONDS = 2.0
+# The native profile rounds frame durations to 0.01 ms and timeline durations to 0.001 ms.
+FRAME_MATCH_MS = 0.00551
+# The timeline rounds elapsed time to 0.00001 s. Compare interval lengths in milliseconds.
+TIMELINE_CLOCK_MS = 0.012
+PROFILE_READY_S = 0.0051
+PROFILE_CLOCK_S = 0.0001
+PROFILE_WARMUP_S = 5.0
+PROFILE_WINDOW_FRAMES = 28_800
 SCENARIOS = {
     "explorer-city": ("capital", 36_000_000, "0200000000000000", None),
     "outer-forest": ("outer-forest", 39_600_000, "0300000000000000", None),
@@ -666,6 +676,66 @@ def summarize_region_epochs(rows):
     return transitions
 
 
+def profile_samples(profile, series, summary):
+    """Use a profile series only when it includes every recorded sample."""
+    values = profile.get(series)
+    counts = profile.get(summary)
+    if not isinstance(values, list) or not isinstance(counts, dict) or len(values) != counts.get("frames"):
+        return []
+    values = [number(value) for value in values]
+    return values if all(value is not None and value >= 0 for value in values) and any(values) else []
+
+
+def align_profile_frames(rows, frame_ms, ready, duration):
+    """Identify the unique contiguous CSV frames represented by the ordered profile."""
+    if not rows:
+        return [], "no_timeline"
+    times = [row.get("t") for row in rows]
+    count = len(frame_ms)
+    probes = (0, count // 2, count - 1)
+    observed = [row.get("dt_ms") for row in rows]
+
+    def matches(index, expected):
+        actual, time = observed[index], times[index]
+        if actual is None or time is None or actual <= 0 or abs(actual - expected) > FRAME_MATCH_MS:
+            return False
+        if index == 0:
+            return True
+        preceding = times[index - 1]
+        return (preceding is not None and preceding < time
+                and abs((time - preceding) * 1000 - actual) <= TIMELINE_CLOCK_MS)
+
+    aligned = []
+    for start in range(len(rows) - count + 1):
+        end = start + count - 1
+        if not all(matches(start + offset, frame_ms[offset]) for offset in probes):
+            continue
+        if ready is not None:
+            lower, upper = ready - PROFILE_READY_S, ready + PROFILE_READY_S
+            # A full ring may have dropped its first frames, so only its end can anchor it.
+            if count < PROFILE_WINDOW_FRAMES:
+                preceding = times[start - 1] if start else times[start] - observed[start] / 1000
+                lower = max(lower, preceding - PROFILE_WARMUP_S - PROFILE_CLOCK_S)
+                upper = min(upper, times[start] - PROFILE_WARMUP_S + PROFILE_CLOCK_S)
+            if duration is not None and duration > 0:
+                preceding = times[end - 1] if end else times[end] - observed[end] / 1000
+                finish = PROFILE_WARMUP_S + duration
+                lower = max(lower, preceding - finish - PROFILE_CLOCK_S)
+                upper = min(upper, times[end] - finish + PROFILE_CLOCK_S)
+            if lower > upper:
+                continue
+        if not all(matches(start + offset, value) for offset, value in enumerate(frame_ms)):
+            continue
+        if aligned:
+            return [], "ambiguous_profile_match"
+        aligned = rows[start:end + 1]
+    if aligned:
+        return aligned, "matched"
+    if any(time is None for time in times) or any(a >= b for a, b in itertools.pairwise(times)):
+        return [], "invalid_timeline_clock"
+    return [], "profile_mismatch"
+
+
 def summarize(run, region_epochs=False):
     run = Path(run)
     plan = read_json(run / "plan.json") if (run / "plan.json").is_file() else {}
@@ -698,27 +768,53 @@ def summarize(run, region_epochs=False):
         "resident_images_mib": round(image_bytes / 2**20, 2) if image_bytes is not None else None,
     }
     timeline = run / "timeline.csv"
+    timeline_error = None
+    try:
+        raw_rows = read_samples(timeline) if timeline.is_file() else []
+    except UnicodeDecodeError:
+        raw_rows = []
+        timeline_error = "unreadable_timeline"
+    chronological = [row for row in raw_rows if row.get("t") is not None and (row.get("dt_ms") or 0) > 0]
     if region_epochs:
         out["region_epoch_changes"] = None
-    if not timeline.is_file():
-        return out
-    rows = [row for row in read_samples(timeline) if row.get("t") is not None and (row.get("dt_ms") or 0) > 0]
-    if not rows:
-        return out
-    if region_epochs:
-        out["region_epoch_changes"] = summarize_region_epochs(rows)
+        if timeline_error:
+            out["region_epoch_error"] = timeline_error
+        else:
+            try:
+                out["region_epoch_changes"] = summarize_region_epochs(chronological)
+            except ValueError:
+                out["region_epoch_error"] = "invalid_timeline_clock"
+
     seconds = number(plan.get("seconds"))
-    if seconds is not None and seconds > 0:
-        rows = [row for row in rows if row["t"] >= rows[-1]["t"] - seconds]
-    frame_ms = samples(rows, "dt_ms")
-    update_ms = samples(rows, "update_ms")
+    recorded = profile_samples(profile, "frame_ms_samples", "frames")
+    if recorded:
+        rows, alignment = align_profile_frames(raw_rows, recorded, number(profile.get("ready_after_seconds")), seconds)
+        source = "profile_aligned_timeline" if rows else "profile_samples"
+        frame_ms = samples(rows, "dt_ms") if rows else recorded
+        update_ms = samples(rows, "update_ms") if rows else profile_samples(profile, "update_ms_samples", "main_world_update")
+    else:
+        rows = chronological
+        if rows and seconds is not None and seconds > 0:
+            rows = [row for row in rows if row["t"] >= rows[-1]["t"] - seconds]
+        alignment = "no_profile_samples"
+        if any(a["t"] >= b["t"] for a, b in itertools.pairwise(rows)):
+            rows = []
+            alignment = "invalid_timeline_clock"
+        source = "timeline_estimate" if rows else None
+        frame_ms = samples(rows, "dt_ms")
+        update_ms = samples(rows, "update_ms")
+    out["frame_source"] = source
+    out["frame_alignment"] = timeline_error or alignment
+    if not frame_ms:
+        return out
+
     span = sum(frame_ms) / 1000
     median = statistics.median(frame_ms)
     out.update({
         "status": "complete" if profile_path.is_file() else "timeline_only",
-        "frames": len(rows),
+        "frames": len(frame_ms),
         "seconds": round(span, 2),
-        "fps_mean": round(len(rows) / span, 1),
+        "fps_mean": round(len(frame_ms) / span, 1),
         "ft_p50": round(median, 2),
         "ft_p95": round(pct(frame_ms, 95), 2),
         "ft_p99": round(pct(frame_ms, 99), 2),
@@ -830,6 +926,8 @@ def report(options):
               f"{cell(s['prediction']['corrections_per_s'], 6, 2)} {cell(motion.get('cv_pct'), 5, 1)} "
               f"{cell(remote.get('cv_pct'), 5, 1)} {cell(host.get('load1'), 5, 1)} "
               f"{cell(host.get('vram_max_mib'), 5, 0)}")
+        if s["frame_alignment"] != "matched":
+            print(f"  Frame source: {s['frame_source']} ({s['frame_alignment']})")
     print("GPU-ms and CPU-ms sum measured render scopes without counting a measured parent and its children twice.")
     print("up50/up99 time the main world. The vram column uses NVIDIA host counters when available.")
 
