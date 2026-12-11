@@ -1,6 +1,7 @@
 //! The loaded parametric family (ART-016): shape sidecar, tint mask and overlay layer array.
 
 use bevy::{
+    asset::RenderAssetUsages,
     image::ImageLoaderSettings,
     prelude::*,
     render::render_resource::{TextureViewDescriptor, TextureViewDimension},
@@ -54,6 +55,8 @@ fn overlay_strip(settings: &mut ImageLoaderSettings) {
     linear(settings);
     // ART-016 stores one grayscale mask per layer. The skin shader reads only red.
     settings.expand_grayscale = false;
+    // The oversized strip is CPU input until it has an array view.
+    settings.asset_usage = RenderAssetUsages::MAIN_WORLD;
 }
 
 pub(super) fn load(mut commands: Commands, server: Res<AssetServer>) {
@@ -88,8 +91,7 @@ pub(super) fn stack_layers(
     let Some(mut image) = images.get_mut(&family.layers) else {
         return;
     };
-    let layers = image.height() / image.width().max(1);
-    if layers == 0 || image.reinterpret_stacked_2d_as_array(layers).is_err() {
+    if !prepare_layer_array(&mut image) {
         warn!(
             "identity layers: {}×{} is not a square-layer strip",
             image.width(),
@@ -98,11 +100,21 @@ pub(super) fn stack_layers(
         family.layers_state = LayerState::Invalid;
         return;
     }
+    family.layers_state = LayerState::Array;
+}
+
+fn prepare_layer_array(image: &mut Image) -> bool {
+    let layers = image.height() / image.width().max(1);
+    if layers == 0 || image.reinterpret_stacked_2d_as_array(layers).is_err() {
+        return false;
+    }
     image.texture_view_descriptor = Some(TextureViewDescriptor {
         dimension: Some(TextureViewDimension::D2Array),
         ..default()
     });
-    family.layers_state = LayerState::Array;
+    // Extraction moves the pixels and keeps the descriptor on the same image handle.
+    image.asset_usage = RenderAssetUsages::RENDER_WORLD;
+    true
 }
 
 #[cfg(test)]
@@ -119,7 +131,11 @@ mod tests {
             },
         },
         image::{CompressedImageFormats, ImageLoader},
-        render::render_resource::{Extent3d, TextureFormat, TextureSampleType},
+        render::{
+            render_asset::RenderAsset,
+            render_resource::{Extent3d, TextureDimension, TextureFormat, TextureSampleType},
+            texture::GpuImage,
+        },
         tasks::block_on,
     };
 
@@ -185,11 +201,12 @@ mod tests {
         );
         assert_eq!(overlay.texture_descriptor.format, TextureFormat::R8Unorm);
         assert_eq!(overlay.sampler, expanded.sampler);
-        for image in [&mut expanded, &mut overlay] {
-            image
-                .reinterpret_stacked_2d_as_array(2)
-                .expect("two layers");
-        }
+        assert_eq!(overlay.asset_usage, RenderAssetUsages::MAIN_WORLD);
+        expanded
+            .reinterpret_stacked_2d_as_array(2)
+            .expect("two reference layers");
+        assert!(prepare_layer_array(&mut overlay));
+        assert_eq!(overlay.asset_usage, RenderAssetUsages::RENDER_WORLD);
         assert_eq!(
             overlay.texture_descriptor.size,
             Extent3d {
@@ -211,9 +228,50 @@ mod tests {
         let samples = overlay.data.as_deref().unwrap();
         assert_eq!(samples, &[0, 1, 64, 127, 128, 201, 254, 255]);
         assert!(samples.iter().copied().eq(red));
+        let original_pixels = samples.as_ptr();
+        let uploaded = GpuImage::take_gpu_data(&mut overlay, None).expect("pixel handoff");
+        assert!(overlay.data.is_none());
+        assert_eq!(uploaded.data.as_deref().unwrap().as_ptr(), original_pixels);
+        assert_eq!(uploaded.texture_descriptor, overlay.texture_descriptor);
+        assert_eq!(uploaded.sampler, overlay.sampler);
+        assert_eq!(
+            uploaded.texture_view_descriptor,
+            overlay.texture_view_descriptor
+        );
         assert_eq!(
             TextureFormat::R8Unorm.sample_type(None, None),
             Some(TextureSampleType::Float { filterable: true }),
+        );
+    }
+
+    #[test]
+    fn art016_only_a_valid_identity_strip_becomes_render_only() {
+        let image = |height: u32| {
+            Image::new(
+                Extent3d {
+                    width: 2,
+                    height,
+                    depth_or_array_layers: 1,
+                },
+                TextureDimension::D2,
+                vec![0; (2 * height) as usize],
+                TextureFormat::R8Unorm,
+                RenderAssetUsages::MAIN_WORLD,
+            )
+        };
+
+        let mut invalid = image(1);
+        assert!(!prepare_layer_array(&mut invalid));
+        assert_eq!(invalid.asset_usage, RenderAssetUsages::MAIN_WORLD);
+        assert_eq!(invalid.data.as_deref(), Some([0, 0].as_slice()));
+
+        let mut one_layer = image(2);
+        assert!(prepare_layer_array(&mut one_layer));
+        assert_eq!(one_layer.asset_usage, RenderAssetUsages::RENDER_WORLD);
+        assert_eq!(one_layer.texture_descriptor.size.depth_or_array_layers, 1);
+        assert_eq!(
+            one_layer.texture_view_descriptor.unwrap().dimension,
+            Some(TextureViewDimension::D2Array)
         );
     }
 }
