@@ -142,7 +142,7 @@ fn seed_patch(b: &mut Builder<'_>, community: &Community, center: Vec2, radius: 
             })
             .unwrap_or(&last);
         if may_grow(b, at) {
-            b.cover_points.push(at);
+            b.cover_points.insert(at);
             let scale = lo + b.random.unit() * (hi - lo);
             place(b, kind, at, scale);
         }
@@ -170,10 +170,7 @@ fn may_grow(b: &Builder<'_>, at: Vec2) -> bool {
         && !layout
             .plaza
             .is_some_and(|(plaza, reach)| plaza.distance(at) < reach + 1.0)
-        && !b
-            .cover_points
-            .iter()
-            .any(|other| other.distance_squared(at) < 0.36)
+        && !b.cover_points.has_within(at, 0.36)
 }
 
 /// One taller plant on each rock outcrop, clear of the rocks already there; never on a
