@@ -1,235 +1,77 @@
-# Temporary visual-only validation for the named branch. Never merge into main.
-name: Origins Windows candidate visual diagnosis
+# Temporary Windows QA for PR 210 on the existing validation branch.
+name: Origins Windows optimization QA
 
 on:
   workflow_dispatch:
 
 permissions:
-  actions: read
   contents: read
 
 env:
-  CANDIDATE_SOURCE: ce4548f9d593a748b9ffd551bce051fb42b5667f
-  CANDIDATE_VERSION: '0.9.6.4'
+  QA_SOURCE: 4020b3ce70d031b2ad27e54991aa632dfdfca689
+  RUST_TOOLCHAIN: '1.99.0'
 
 jobs:
-  windows-visual:
+  windows-native:
     if: github.ref == 'refs/heads/codex/windows-0964-candidate-qa'
     runs-on: windows-latest
-    timeout-minutes: 15
+    timeout-minutes: 60
     defaults:
       run:
         shell: pwsh
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
-          ref: ${{ env.CANDIDATE_SOURCE }}
+          ref: ${{ env.QA_SOURCE }}
           persist-credentials: false
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
-        with:
-          name: origins-windows-0964-candidate
-          path: windows-candidate
-          github-token: ${{ github.token }}
-          run-id: 48700878261
-      - name: Verify and extract the completed Windows candidate
+      - name: Verify the pinned PR 210 source
         run: |
           $source = (git rev-parse HEAD).Trim()
-          if ($LASTEXITCODE -ne 0 -or $source -cne $env:CANDIDATE_SOURCE) { throw 'Wrong smoke source.' }
-          $name = "tbg-origins-$($env:CANDIDATE_VERSION)-windows-x86_64"
-          $archive = Get-Item "windows-candidate/$name.zip"
-          $evidence = Get-Content windows-candidate/windows-candidate-evidence.json -Raw | ConvertFrom-Json
-          $hash = (Get-FileHash -Algorithm SHA256 -LiteralPath $archive.FullName).Hash.ToLowerInvariant()
-          $sidecar = (Get-Content "$($archive.FullName).sha256" -Raw).TrimEnd()
-          if ($evidence.source -cne $source -or $evidence.version -cne $env:CANDIDATE_VERSION -or
-              $evidence.archive -cne $archive.Name -or $evidence.archive_bytes -ne $archive.Length -or
-              $evidence.archive_sha256 -cne $hash -or $sidecar -cne "$hash  $name.zip") {
-            throw 'Prior package evidence or checksum disagrees.'
+          if ($LASTEXITCODE -ne 0 -or $source -cne $env:QA_SOURCE) {
+            throw "Expected source $env:QA_SOURCE, found $source."
           }
-          Expand-Archive -LiteralPath $archive.FullName -DestinationPath windows-package
-          $package = "windows-package/$name"
-          $markers = @(Get-Content "$package/VERSION" | Where-Object { $_.Trim() })
-          $release = (Get-Content "$package/RELEASE" -Raw).Trim()
-          $binaryHash = (Get-FileHash -Algorithm SHA256 "$package/bin/tbg-world-client.exe").Hash.ToLowerInvariant()
-          if ($markers.Count -ne 2 -or $markers[0] -cne "version $release" -or
-              $markers[1] -cne "source $source" -or $release -cne $env:CANDIDATE_VERSION -or
-              $binaryHash -cne $evidence.executable_sha256) {
-            throw 'Extracted executable or package markers disagree.'
-          }
-      - name: Capture one GDI control and diagnose the packaged launcher
-        id: visual
-        continue-on-error: true
-        timeout-minutes: 2
-        run: |
-          @'
-          import ctypes
-          from ctypes import wintypes as wt
-          import http.server
-          import json
-          import os
-          from pathlib import Path
-          import runpy
-          import struct
-          import subprocess
-          import tempfile
-          import threading
-          import time
-
-          smoke = runpy.run_path("scripts/origins-windows-launcher-smoke.py")
-          version = os.environ["CANDIDATE_VERSION"]
-          package = Path("windows-package", f"tbg-origins-{version}-windows-x86_64").resolve()
-          evidence = Path("launcher-visual").resolve()
-          evidence.mkdir(exist_ok=True)
-
-
-          def read_bmp(path):
-              data = path.read_bytes()
-              if len(data) < 54 or data[:2] != b"BM":
-                  raise ValueError(f"Unexpected BMP header: {path.name}")
-              offset = struct.unpack_from("<I", data, 10)[0]
-              width, height = struct.unpack_from("<ii", data, 18)
-              bits = struct.unpack_from("<H", data, 28)[0]
-              stride = (width * 3 + 3) & ~3
-              if bits != 24 or width <= 0 or height <= 0 or offset < 54 or offset + height * stride > len(data):
-                  raise ValueError(f"Unexpected BMP format: {path.name}")
-              rows = memoryview(data)[offset:offset + height * stride]
-              return width, height, stride, rows
-
-
-          def pixels_present(width, stride, rows):
-              return any(any(rows[row:row + 3 * width]) for row in range(0, len(rows), stride))
-
-
-          def control_capture():
-              title = "Origins QA GDI Control"
-              control = r"""
-          $ErrorActionPreference = 'Stop'
-          Add-Type -AssemblyName System.Windows.Forms
-          Add-Type -AssemblyName System.Drawing
-          $form = [Windows.Forms.Form]::new()
-          $form.Text = 'Origins QA GDI Control'
-          $form.FormBorderStyle = 'None'
-          $form.StartPosition = 'Manual'
-          $form.Location = [Drawing.Point]::new(32, 32)
-          $form.ClientSize = [Drawing.Size]::new(400, 200)
-          $form.TopMost = $true
-          $form.BackColor = [Drawing.Color]::Magenta
-          $right = [Windows.Forms.Panel]::new()
-          $right.Dock = 'Right'
-          $right.Width = 200
-          $right.BackColor = [Drawing.Color]::Lime
-          $form.Controls.Add($right)
-          [void] $form.ShowDialog()
-          """
-              user = ctypes.windll.user32
-              user.SetProcessDPIAware()
-              user.FindWindowW.argtypes = [wt.LPCWSTR, wt.LPCWSTR]
-              user.FindWindowW.restype = wt.HWND
-              user.GetWindowThreadProcessId.argtypes = [wt.HWND, ctypes.POINTER(wt.DWORD)]
-              user.GetClientRect.argtypes = [wt.HWND, ctypes.POINTER(wt.RECT)]
-              user.ClientToScreen.argtypes = [wt.HWND, ctypes.POINTER(wt.POINT)]
-              args = ["powershell", "-NoProfile", "-NonInteractive", "-STA", "-Command", control]
-              with subprocess.Popen(args, creationflags=subprocess.CREATE_NO_WINDOW) as app:
-                  try:
-                      for _ in range(25):
-                          window = user.FindWindowW(None, title)
-                          owner = wt.DWORD()
-                          if window:
-                              user.GetWindowThreadProcessId(window, ctypes.byref(owner))
-                          if owner.value == app.pid:
-                              break
-                          if app.poll() is not None:
-                              raise RuntimeError(f"Control process exited with {app.returncode}")
-                          time.sleep(.2)
-                      else:
-                          raise RuntimeError("No control window in the active desktop session")
-                      rect, origin = wt.RECT(), wt.POINT()
-                      if not user.GetClientRect(window, ctypes.byref(rect)) or not user.ClientToScreen(window, ctypes.byref(origin)):
-                          raise RuntimeError("Cannot locate the control client rectangle")
-                      time.sleep(.5)
-                      capture = evidence / "gdi-control.bmp"
-                      size = (rect.right, rect.bottom)
-                      smoke["capture"](capture, origin.x, origin.y, *size, size)
-                      width, height, stride, rows = read_bmp(capture)
-                      row = (height // 2) * stride
-                      left = row + (width // 4) * 3
-                      right = row + (width * 3 // 4) * 3
-                      left_bgr = list(rows[left:left + 3])
-                      right_bgr = list(rows[right:right + 3])
-                      if left_bgr == [255, 0, 255] and right_bgr == [0, 255, 0]:
-                          status = "expected-colors"
-                      else:
-                          status = "unexpected-colors" if pixels_present(width, stride, rows) else "all-black"
-                      return {
-                          "status": status, "left_bgr": left_bgr, "right_bgr": right_bgr,
-                          "rect": [origin.x, origin.y, *size],
-                      }
-                  finally:
-                      if app.poll() is None:
-                          app.terminate()
-
-
-          try:
-              control = control_capture()
-          except Exception as error:
-              control = {"status": "unavailable", "error": str(error)}
-          result = {"version": version, "source": os.environ["CANDIDATE_SOURCE"],
-                    "artifact_run": 48700878261, "control": control, "pages": []}
-          destination = evidence / "diagnosis.json"
-          destination.write_text(json.dumps(dict(result, status="launcher-incomplete"), indent=2), encoding="utf-8")
-          try:
-              asset_root = package / "assets"
-              cinematic = (asset_root / "branding/logo_menu.png").is_file()
-              captions_path = "origins-launcher-captions.json" if cinematic else "origins-launcher-centered-captions.json"
-              captions = json.loads((smoke["ROOT"] / "scripts" / captions_path).read_text())
-              with tempfile.TemporaryDirectory() as cfg, http.server.ThreadingHTTPServer(("127.0.0.1", 0), smoke["Fixture"]) as service:
-                  threading.Thread(target=service.serve_forever, daemon=True).start()
-                  env = dict(os.environ, TBG_ASSET_ROOT=str(asset_root), APPDATA=cfg, TBG_LANG="en_US",
-                             TBG_ORIGINS_LOG_DIR=str(evidence / "logs"),
-                             TBG_ORIGINS_SERVER=f"ws://127.0.0.1:{service.server_port}/ws")
-                  try:
-                      smoke["inspect_pages"](package / "bin/tbg-world-client.exe", evidence, cfg, env,
-                                             ("account", "signup", "signup-title"), result["pages"], captions, cinematic)
-                  finally:
-                      service.shutdown()
-          except Exception as error:
-              result["launcher_error"] = str(error)
-              failed_frame = next(evidence.glob("unverified-*.bmp"), None)
-              if failed_frame is None:
-                  result["status"] = "launcher-no-usable-frame"
-              else:
-                  try:
-                      width, _, stride, rows = read_bmp(failed_frame)
-                      black = not pixels_present(width, stride, rows)
-                  except (OSError, ValueError):
-                      result["status"] = "launcher-no-usable-frame"
-                  else:
-                      if not black:
-                          result["status"] = "launcher-pixels-present-caption-unverified"
-                      elif control["status"] == "expected-colors":
-                          result["status"] = "launcher-black-with-working-gdi-control"
-                      else:
-                          result["status"] = "launcher-black-with-unverified-gdi-control"
-          else:
-              result["status"] = "launcher-captions-verified"
-          destination.write_text(json.dumps(result, indent=2), encoding="utf-8")
-          print(f"Visual diagnosis: {result['status']}; GDI control: {control['status']}", flush=True)
-          if result["status"] != "launcher-captions-verified":
-              raise SystemExit(1)
-          '@ | python -
-      - name: Report visual evidence
-        if: always() && steps.visual.outcome != 'skipped'
-        run: |
-          $path = 'launcher-visual/diagnosis.json'
-          if (Test-Path $path) {
-            $result = Get-Content $path -Raw | ConvertFrom-Json
-            "GDI control: $($result.control.status). Launcher: $($result.status)." >> $env:GITHUB_STEP_SUMMARY
-          } else {
-            'The hosted visual diagnosis did not produce a report.' >> $env:GITHUB_STEP_SUMMARY
-          }
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        if: always() && steps.visual.outcome != 'skipped'
+      - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec
         with:
-          name: origins-windows-0964-visual-diagnosis
-          path: launcher-visual/
-          if-no-files-found: warn
-          retention-days: 7
+          toolchain: ${{ env.RUST_TOOLCHAIN }}
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          key: origins-release-windows
+          save-if: false
+      - name: Build the native Windows client with its application icon
+        run: ./packaging/windows/build-client.ps1
+      - name: Verify Windows PE imports
+        run: python scripts/origins-windows-imports.py target/release/tbg-world-client.exe
+      - name: Test the desktop updater
+        run: cargo test --locked --release -p tbg-origins-updater
+      - name: Test the Ranch Board wire contract
+        run: cargo test --locked --release -p tbg-world-protocol --test adr0052_ranch_wire_contract
+      - name: Test texture filtering, exact reuse, scene residency and frame scheduling
+        run: |
+          foreach ($filter in @('assets::surfaces::', 'art016_overlay_r8_matches_the_original_linear_red_texels',
+                               'scenery::statics::tests::', 'perf::executor::tests::',
+                               'game::world_dressing::prop_profile::tests::')) {
+            cargo test --locked --release -p tbg-world-client --lib $filter | Tee-Object -Variable testOutput
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            if ($testOutput -notmatch '^running [1-9][0-9]* tests?$') {
+              throw "No native tests matched $filter."
+            }
+          }
+      - name: Test the atlas, road routing, cameras, launcher and dialogue expiry
+        run: |
+          foreach ($filter in @('game::map::', 'game::orders::tests::', 'game::camera_mode::',
+                               'launcher::', 'ambient_caption_expires_without_interaction')) {
+            cargo test --locked --release -p tbg-world-client --lib $filter | Tee-Object -Variable testOutput
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            if ($testOutput -notmatch '^running [1-9][0-9]* tests?$') {
+              throw "No native tests matched $filter."
+            }
+          }
+      - name: Record native Windows QA metadata
+        run: |
+          $binary = Get-Item target/release/tbg-world-client.exe
+          $hash = (Get-FileHash -Algorithm SHA256 -LiteralPath $binary.FullName).Hash.ToLowerInvariant()
+          @(
+            'Windows native compile, PE imports and focused test suites passed.'
+            "Source: $env:QA_SOURCE"
+            "Executable SHA-256: $hash ($($binary.Length) bytes)"
+          ) >> $env:GITHUB_STEP_SUMMARY
