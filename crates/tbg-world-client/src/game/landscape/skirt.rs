@@ -55,27 +55,53 @@ pub(in crate::game) fn meshes(
         .filter(|x| x_range[0] <= *x && *x <= x_range[1])
         .collect();
     let zs = lines(inner.min.y, inner.max.y, reach);
-    let heights: Vec<f32> = zs
-        .iter()
-        .flat_map(|z| xs.iter().map(move |x| Vec2::new(*x, *z)))
-        .map(&height)
-        .collect();
-    let grid = Grid {
+    let heights = sample_heights(&xs, &zs, inner, &height);
+    Grid {
         xs: &xs,
         zs: &zs,
         heights: &heights,
-    };
-    let mut result = Vec::new();
-    for bz in (0..zs.len() - 1).step_by(BLOCK_LINES) {
-        for bx in (0..xs.len() - 1).step_by(BLOCK_LINES) {
-            let cells_x = bx..(bx + BLOCK_LINES).min(xs.len() - 1);
-            let cells_z = bz..(bz + BLOCK_LINES).min(zs.len() - 1);
-            if let Some(mesh) = grid.block(inner, cells_x, cells_z, &surface) {
-                result.push(mesh);
-            }
-        }
     }
-    result
+    .meshes(inner, &surface)
+}
+
+/// Mark every axis line touched by an emitted block, including its normal taps.
+fn needed_lines(lines: &[f32], min: f32, max: f32) -> Vec<bool> {
+    let mut needed = vec![false; lines.len()];
+    let last = lines.len().saturating_sub(1);
+    for cells in block_ranges(lines.len()) {
+        let first_center = (lines[cells.start] + lines[cells.start + 1]) * 0.5;
+        let last_center = (lines[cells.end - 1] + lines[cells.end]) * 0.5;
+        if min <= first_center && last_center <= max {
+            continue;
+        }
+        needed[cells.start.saturating_sub(1)..=(cells.end + 1).min(last)].fill(true);
+    }
+    needed
+}
+
+fn block_ranges(lines: usize) -> impl Iterator<Item = std::ops::Range<usize>> {
+    let last = lines.saturating_sub(1);
+    (0..last)
+        .step_by(BLOCK_LINES)
+        .map(move |start| start..(start + BLOCK_LINES).min(last))
+}
+
+fn sample_heights(xs: &[f32], zs: &[f32], inner: Rect, height: &impl Fn(Vec2) -> f32) -> Vec<f32> {
+    let needed_x = needed_lines(xs, inner.min.x, inner.max.x);
+    let needed_z = needed_lines(zs, inner.min.y, inner.max.y);
+    let mut heights = Vec::with_capacity(xs.len() * zs.len());
+    // A grid block emits whenever its cell centers extend past either inner axis.
+    // Keep dense indexing for Grid, evaluating only emitted vertices and their normal taps.
+    for (&z, sample_row) in zs.iter().zip(needed_z) {
+        heights.extend(xs.iter().zip(&needed_x).map(|(&x, &sample_column)| {
+            if sample_column || sample_row {
+                height(Vec2::new(x, z))
+            } else {
+                0.0
+            }
+        }));
+    }
+    heights
 }
 
 struct Grid<'a> {
@@ -85,6 +111,18 @@ struct Grid<'a> {
 }
 
 impl Grid<'_> {
+    fn meshes(&self, inner: Rect, surface: &impl Fn(Vec2, Vec3) -> Surface) -> Vec<Mesh> {
+        let mut result = Vec::new();
+        for cells_z in block_ranges(self.zs.len()) {
+            for cells_x in block_ranges(self.xs.len()) {
+                if let Some(mesh) = self.block(inner, cells_x, cells_z.clone(), surface) {
+                    result.push(mesh);
+                }
+            }
+        }
+        result
+    }
+
     fn point(&self, i: usize, j: usize) -> Vec3 {
         Vec3::new(self.xs[i], self.heights[j * self.xs.len() + i], self.zs[j])
     }
@@ -206,6 +244,88 @@ mod tests {
                     .sum::<Vec2>()
                     / 3.0;
                 assert!(!inner.contains(center), "{center}");
+            }
+        }
+    }
+
+    /// C022-I01 and C022-I02: the shared floor ships the exact same geometry on every backend.
+    #[test]
+    fn sampled_skirt_preserves_mesh_bytes_and_normals_at_edges_and_road_cuts() {
+        use std::cell::Cell;
+        let surface = |at: Vec2, face: Vec3| Surface {
+            color: [face.x, face.y, face.z, 1.0],
+            fabric: at.to_array(),
+            variation: [at.x + at.y, at.x - at.y],
+        };
+        let shapes = [
+            (Rect::new(-80.0, -120.0, 100.0, 96.0), 130.0, [-80.0, 100.0]),
+            (
+                Rect::new(-72.0, -72.0, 52.0, 72.0),
+                120.0,
+                [f32::NEG_INFINITY, 52.0],
+            ),
+            (
+                Rect::new(-42.0, -96.0, 120.0, 96.0),
+                130.0,
+                [-42.0, f32::INFINITY],
+            ),
+            (
+                Rect::new(-72.0, -72.0, 72.0, 72.0),
+                120.0,
+                [f32::NEG_INFINITY, f32::INFINITY],
+            ),
+        ];
+        for (inner, reach, [low, high]) in shapes {
+            let height = |at: Vec2| 20.0 + (at.x * 0.81 - at.y * 0.24).sin() + at.x * at.y * 0.005;
+            let xs: Vec<_> = lines(inner.min.x, inner.max.x, reach)
+                .into_iter()
+                .filter(|&x| low <= x && x <= high)
+                .collect();
+            let zs = lines(inner.min.y, inner.max.y, reach);
+            let full_heights: Vec<_> = zs
+                .iter()
+                .flat_map(|&z| xs.iter().map(move |&x| Vec2::new(x, z)))
+                .map(height)
+                .collect();
+            let full = Grid {
+                xs: &xs,
+                zs: &zs,
+                heights: &full_heights,
+            }
+            .meshes(inner, &surface);
+            let sampled = Cell::new(0);
+            let optimized_heights = sample_heights(&xs, &zs, inner, &|at| {
+                sampled.set(sampled.get() + 1);
+                height(at)
+            });
+            let optimized = Grid {
+                xs: &xs,
+                zs: &zs,
+                heights: &optimized_heights,
+            }
+            .meshes(inner, &surface);
+
+            assert!(0 < sampled.get() && sampled.get() < full_heights.len());
+            assert!(!full.is_empty());
+            assert_eq!(full.len(), optimized.len());
+            for (full, optimized) in full.iter().zip(&optimized) {
+                assert_eq!(full.primitive_topology(), optimized.primitive_topology());
+                assert_eq!(full.attributes().count(), optimized.attributes().count());
+                for ((expected_attr, expected), (actual_attr, actual)) in
+                    full.attributes().zip(optimized.attributes())
+                {
+                    assert_eq!(expected_attr.id, actual_attr.id);
+                    assert_eq!(expected_attr.format, actual_attr.format);
+                    assert!(
+                        expected.get_bytes() == actual.get_bytes(),
+                        "{}",
+                        expected_attr.name
+                    );
+                }
+                assert_eq!(
+                    full.get_index_buffer_bytes(),
+                    optimized.get_index_buffer_bytes()
+                );
             }
         }
     }

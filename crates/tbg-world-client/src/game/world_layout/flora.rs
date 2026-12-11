@@ -315,13 +315,11 @@ fn cover_at(b: &mut Builder<'_>, kind: Kind, at: Vec2, (base, spread): (f32, f32
                 .expansion_plots
                 .iter()
                 .any(|plot| plot.contains(at)))
-        || b.cover_points
-            .iter()
-            .any(|other| other.distance_squared(at) < 0.12)
+        || b.cover_points.has_within(at, 0.12)
     {
         return;
     }
-    b.cover_points.push(at);
+    b.cover_points.insert(at);
     let scale = base + b.random.unit() * spread;
     place(b, kind, at, scale);
 }

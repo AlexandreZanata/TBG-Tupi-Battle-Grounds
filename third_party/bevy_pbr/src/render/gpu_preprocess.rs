@@ -6,6 +6,8 @@
 //! [`MeshInputUniform`]s instead and use the GPU to calculate the remaining
 //! derived fields in [`MeshUniform`].
 
+use super::{shared_shadow_pass, SharedShadowPasses, EARLY_SHADOW_PASS};
+
 use core::num::{NonZero, NonZeroU64};
 
 use bevy_app::{App, Plugin};
@@ -511,6 +513,38 @@ impl Plugin for GpuMeshPreprocessPlugin {
             return;
         }
 
+        let early_preprocessing = || {
+            (
+                allocate_uniforms,
+                unpack_bins,
+                early_gpu_preprocess,
+                early_prepass_build_indirect_parameters.run_if(
+                    any_match_filter::<(
+                        With<PreprocessBindGroups>,
+                        Without<SkipGpuPreprocess>,
+                        Without<NoIndirectDrawing>,
+                        Or<(WithAnyPrepass, With<ShadowView>)>,
+                    )>,
+                ),
+            )
+                .chain()
+        };
+        let late_preprocessing = || {
+            (
+                late_gpu_preprocess,
+                late_prepass_build_indirect_parameters.run_if(
+                    any_match_filter::<(
+                        With<PreprocessBindGroups>,
+                        Without<SkipGpuPreprocess>,
+                        Without<NoIndirectDrawing>,
+                        Or<(WithAnyPrepass, With<ShadowView>)>,
+                        With<OcclusionCulling>,
+                    )>,
+                ),
+            )
+                .chain()
+        };
+
         render_app
             .init_resource::<AuxiliaryPreprocessingLeader>()
             .init_gpu_resource::<BinUnpackingBindGroups>()
@@ -542,30 +576,8 @@ impl Plugin for GpuMeshPreprocessPlugin {
             .add_systems(
                 Core3d,
                 (
-                    (
-                        allocate_uniforms,
-                        unpack_bins,
-                        early_gpu_preprocess,
-                        early_prepass_build_indirect_parameters.run_if(any_match_filter::<(
-                            With<PreprocessBindGroups>,
-                            Without<SkipGpuPreprocess>,
-                            Without<NoIndirectDrawing>,
-                            Or<(WithAnyPrepass, With<ShadowView>)>,
-                        )>),
-                    )
-                        .chain()
-                        .before(early_prepass),
-                    (
-                        late_gpu_preprocess,
-                        late_prepass_build_indirect_parameters.run_if(any_match_filter::<(
-                            With<PreprocessBindGroups>,
-                            Without<SkipGpuPreprocess>,
-                            Without<NoIndirectDrawing>,
-                            Or<(WithAnyPrepass, With<ShadowView>)>,
-                            With<OcclusionCulling>,
-                        )>),
-                    )
-                        .chain()
+                    early_preprocessing().before(early_prepass),
+                    late_preprocessing()
                         .after(early_downsample_depth)
                         .before(late_prepass),
                     main_build_indirect_parameters
@@ -577,6 +589,13 @@ impl Plugin for GpuMeshPreprocessPlugin {
                         .after(late_prepass_build_indirect_parameters)
                         .after(late_deferred_prepass)
                         .before(Core3dSystems::MainPass),
+                ),
+            )
+            .add_systems(
+                SharedShadowPasses,
+                (
+                    early_preprocessing(),
+                    late_preprocessing().after(shared_shadow_pass::<EARLY_SHADOW_PASS>),
                 ),
             );
     }

@@ -62,7 +62,7 @@ fn clump(b: &mut Builder<'_>, center: Vec2) {
     for _ in 0..count {
         let at = center + (Vec2::new(b.random.unit(), b.random.unit()) - 0.5) * 0.5;
         if tuft_fits(b, at) {
-            b.cover_points.push(at);
+            b.cover_points.insert(at);
             let scale = 0.40 + b.random.unit() * 0.35;
             super::flora::place(b, Kind::Grass, at, scale);
         }
@@ -78,9 +78,7 @@ fn tuft_fits(b: &Builder<'_>, at: Vec2) -> bool {
             .plaza
             .is_some_and(|(center, radius)| center.distance(at) < radius - 1.4)
         && !matches!(layout.habitat_at(at), Some((HabitatKind::Roost, w)) if w > 0.45)
-        && b.cover_points
-            .iter()
-            .all(|other| other.distance_squared(at) >= 0.12)
+        && !b.cover_points.has_within(at, 0.12)
 }
 
 fn blocked(b: &Builder<'_>, at: Vec2, margin: f32) -> bool {

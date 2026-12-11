@@ -3,6 +3,7 @@
 mod arena_floor;
 mod biome_cover;
 mod border;
+mod cover_spacing;
 mod flora;
 mod geometry;
 mod habitats;
@@ -26,6 +27,7 @@ use tbg_world_core::{
 };
 
 use crate::scenery::statics::Placement;
+use cover_spacing::CoverSpacing;
 use flora::cover_and_wall;
 use geometry::{meters, paths};
 use shores::shores;
@@ -104,7 +106,7 @@ pub(super) struct Builder<'a> {
     pub random: Random,
     pub region: &'a RegionDefinition,
     pub solid_points: Vec<(Vec2, f32)>,
-    pub cover_points: Vec<Vec2>,
+    cover_points: CoverSpacing,
 }
 
 pub(super) fn build(region: &RegionDefinition, catalog: &Catalog) -> Layout {
@@ -194,7 +196,7 @@ pub(super) fn build(region: &RegionDefinition, catalog: &Catalog) -> Layout {
         random: Random(SimulationRng::new(seed)),
         region,
         solid_points: Vec::new(),
-        cover_points: Vec::new(),
+        cover_points: CoverSpacing::default(),
     };
     structures(&mut builder);
     ranch::plaques(&mut builder);

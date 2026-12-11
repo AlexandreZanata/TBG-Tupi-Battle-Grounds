@@ -185,6 +185,7 @@ pub(crate) fn envelope(bytes: &[u8], direction: Direction) -> Result<(u8, Reader
                 | crate::server::GEAR
                 | crate::server::LIFE
                 | crate::server::WANTED
+                | crate::server::RANCH_BOARD
                 | crate::server::PLAYER_IDENTITIES
                 | crate::server::OUTFIT
                 | crate::server::WORLD_EVENTS

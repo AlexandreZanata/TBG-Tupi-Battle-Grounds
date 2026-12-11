@@ -33,8 +33,11 @@ desktop in use: its load average was 4 to 14 during every capture.
    keep their ordering constraints. They run in order on the main thread.
 2. **`ExtractSchedule` and `Render` do too.** The render world's extraction, preparation and
    queueing systems run in order on the thread that owns that world for the phase.
-3. **The render graph keeps the multithreaded executor.** `RenderGraph`, `Core3d` and the other
-   graph schedules record their passes in parallel, which is real parallel work.
+3. **Camera render schedules keep the multithreaded executor.** `RenderGraph`, `Core3d` and the
+   other camera schedules record independent passes in parallel. On native desktop, shared
+   point and spot shadow roots run their ordered preprocessing and draw passes in the short
+   `SharedShadowPasses` schedule on the render thread. Directional cascades still use `Core3d`.
+   See [auxiliary shadow scheduling](../perf/evidence/AUXILIARY-SHADOWS-2026-12-10.md).
 4. **Parallel iteration inside a system is unchanged.** Transform propagation, visibility,
    animation and rider IK still fan out on the task pool.
 5. **`TBG_MULTITHREADED_SCHEDULES` keeps Bevy's default**, as a diagnostic switch to compare the
@@ -43,7 +46,7 @@ desktop in use: its load average was 4 to 14 during every capture.
    types each iterated in parallel twice a frame over filters that match nothing on almost
    every frame (`third_party/bevy_pbr/ORIGINS-PATCH.md`).
 
-`crates/tbg-world-client/src/perf/executor.rs` holds decisions 1, 2 and 5.
+`crates/tbg-world-client/src/perf/executor.rs` holds decisions 1, 2, 3 and 5.
 
 ## Consequences
 

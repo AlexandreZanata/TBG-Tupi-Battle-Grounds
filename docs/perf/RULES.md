@@ -94,6 +94,7 @@ props as shared instances took the forest from 4,579 to 992 entities (PERF02).
 
 **M1. Before and after, interleaved.** Same scene, resolution, machine and build profile, in
 alternating runs: `scripts/origins-fluidity-lab.py run`, then `report`. One run proves nothing.
+Use separate runs for walking or farming and for `--still`, which freezes gameplay.
 
 **M2. Check the host.** Another front's render or a capped GPU ruins a capture. Read the `load`
 and `vram` columns of the report and the driver's slowdown state before judging a number.
@@ -112,6 +113,31 @@ trace build's times compare only with another trace build's.
 written per frame) and `TBG_HIDDEN_UI` (hidden UI subtrees). The
 [fluidity](evidence/ULTRA-MULTIPLAYER-FLUIDITY-2026-12-06.md) and
 [performance core](evidence/PERFORMANCE-CORE-2026-12-06.md) evidence show each in use.
+Set `TBG_SYSTEM_TRACE_STARTUP` with `TBG_SYSTEM_TRACE` to retain spans from the first 120
+frames, before enough samples are available for the regular slow-frame detector.
+
+**M7. Count Vulkan API calls separately.** For a private, single-swapchain Vulkan capture the
+Mesa overlay can write `vulkan.csv` using `no_display,device=1,frame,submit,draw,draw_indexed,`
+`draw_indirect,draw_indexed_indirect,draw_indirect_count,draw_indexed_indirect_count,`
+`dispatch,dispatch_indirect,output_file=PATH` in `VK_LAYER_MESA_OVERLAY_CONFIG` and
+`VK_LAYER_MESA_overlay` in `VK_INSTANCE_LAYERS` for the captured process. Avoid resizing or
+switching presentation modes during this capture. The layer can overwrite the file when a
+swapchain is recreated. `scripts/origins-fluidity-lab.py report DIR --json` reads that file
+from the run directory and counts each intercepted indirect draw command once. It reports
+all complete recorded intervals including any startup they contain. These counters measure
+API calls per presentation, separate from GPU timings and the number of executed draws.
+Add `acquire,acquire_timing,present_timing` to capture elapsed CPU-side Vulkan API call
+durations. The report divides the sum of the interval times by the sum of the recorded
+presentations. An acquire may be preceded by a separate wgpu fence wait, and the present
+call can return before scanout. Measure those waits and display latency separately.
+
+**M8. Time a region crossing on one clock.** Use `scripts/origins-fluidity-lab.py report DIR
+--json --region-epochs` with a complete timeline from a GPU-presented run. The first nonzero
+epoch establishes a region view. Later epoch changes include crossings and resets of the
+current region view. The report counts the intervals ending in the two seconds before and
+after each marker and omits pacing statistics for a truncated window. Confirm the actual
+crossing with an independent route trace. Application frame cadence measures a different
+event from display scanout.
 
 ## Before a core change lands
 

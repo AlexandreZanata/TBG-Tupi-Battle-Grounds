@@ -15,7 +15,42 @@ use crate::scenery::ground::{fractal, linear, noise};
 /// Graphic chunk edge; unrelated to the server's 32 m AOI cells.
 const CHUNK_M: f32 = 24.0;
 const STEP_M: f32 = 1.0;
+const CHUNK_ROWS: u32 = (CHUNK_M / STEP_M).round() as u32;
 const MARGIN_M: f32 = 14.0;
+
+const CONTACT_REACH_M: f32 = 1.85;
+const PAINT_REACH_M: f32 = 1.2;
+const SOLID_MARGIN_M: f32 = 2.0;
+const _: () = assert!(SOLID_MARGIN_M > CONTACT_REACH_M && SOLID_MARGIN_M > PAINT_REACH_M);
+
+#[derive(Clone, Copy)]
+struct Chunk {
+    origin: Vec2,
+    columns: u32,
+}
+
+impl Chunk {
+    fn clip(origin: Vec2, cut: Cut) -> Option<Self> {
+        let [low, high] = cut.range();
+        let start = origin.x.max(low);
+        let end = (origin.x + CHUNK_M).min(high);
+        (end > start).then(|| Self {
+            origin: Vec2::new(start, origin.y),
+            columns: (end - start).round() as u32,
+        })
+    }
+
+    fn collect_solids(self, source: &[Rect], solids: &mut Vec<Rect>) {
+        let end = self.origin + Vec2::new(self.columns as f32, CHUNK_ROWS as f32) * STEP_M;
+        solids.clear();
+        // The directional gaps lower-bound rect_distance throughout the sampled chunk.
+        // Preserve source order because the paint blends the remaining solids in order.
+        solids.extend(source.iter().copied().filter(|area| {
+            let gap = (area.min - end).max(self.origin - area.max);
+            !gap.cmpgt(Vec2::splat(SOLID_MARGIN_M)).any()
+        }));
+    }
+}
 
 pub(super) enum Ground {
     Painted(Handle<StandardMaterial>),
@@ -73,22 +108,22 @@ pub(super) fn spawn_ground(
         }
         chunks.push(chunk.id());
     };
+    let mut solids = Vec::new();
     for z in first.y..last.y {
         for x in first.x..last.x {
             let origin = Vec2::new(x as f32, z as f32) * CHUNK_M;
-            let start = origin.x.max(low);
-            let end = (origin.x + CHUNK_M).min(high);
-            if end <= start {
+            let Some(chunk) = Chunk::clip(origin, cut) else {
                 continue;
-            }
+            };
+            chunk.collect_solids(&layout.solids, &mut solids);
             let mesh = meshes.add(chunk_mesh(
                 layout,
                 &palette,
-                Vec2::new(start, origin.y),
-                (end - start).round() as u32,
+                chunk,
                 cut,
                 layered,
                 super::skirt_mesh::rock_sign(biome),
+                &solids,
             ));
             attach(commands, mesh, format!("Ground chunk {x} {z}"), true);
         }
@@ -101,7 +136,7 @@ pub(super) fn spawn_ground(
     );
     let pieces =
         super::skirt_mesh::pieces(layout, inner, cut, layered, palette.rock, biome, |at| {
-            paint(layout, &palette, at)
+            paint(layout, &palette, &layout.solids, at)
         });
     for (index, piece) in pieces.into_iter().enumerate() {
         attach(
@@ -244,7 +279,7 @@ impl Palette {
     }
 }
 
-fn paint(layout: &Layout, palette: &Palette, at: Vec2) -> [f32; 4] {
+fn paint(layout: &Layout, palette: &Palette, solids: &[Rect], at: Vec2) -> [f32; 4] {
     let patches = fractal(at * 0.11);
     let detail = fractal(at * 0.9 + 31.0);
     let ease = |value: f32| smoothstep(0.0, 1.0, value);
@@ -263,8 +298,8 @@ fn paint(layout: &Layout, palette: &Palette, at: Vec2) -> [f32; 4] {
         smoothstep(0.0, 3.0, outside) * (0.55 + 0.3 * detail),
     );
     color = color.lerp(palette.rock, smoothstep(5.0, 10.0, outside) * 0.35);
-    for solid in &layout.solids {
-        let under = 1.0 - smoothstep(0.0, 1.2, rect_distance(*solid, at));
+    for solid in solids {
+        let under = 1.0 - smoothstep(0.0, PAINT_REACH_M, rect_distance(*solid, at));
         color = color.lerp(palette.litter.lerp(palette.rock, patches), under * 0.75);
     }
     for water in &layout.water {
@@ -297,13 +332,14 @@ fn paint(layout: &Layout, palette: &Palette, at: Vec2) -> [f32; 4] {
 fn chunk_mesh(
     layout: &Layout,
     palette: &Palette,
-    origin: Vec2,
-    columns: u32,
+    chunk: Chunk,
     cut: Cut,
     layered: bool,
     rock_sign: f32,
+    solids: &[Rect],
 ) -> Mesh {
-    let rows = (CHUNK_M / STEP_M).round() as u32;
+    let Chunk { origin, columns } = chunk;
+    let rows = CHUNK_ROWS;
     let width = columns + 1;
     let count = (width * (rows + 1)) as usize;
     let (mut positions, mut normals, mut colors) = (
@@ -319,10 +355,9 @@ fn chunk_mesh(
             positions.push([at.x, cut.height(layout, at), at.y]);
             normals.push(cut.normal(layout, at).to_array());
             let biome = layout.ground_biome(at);
-            let contact = layout
-                .solids
+            let contact = solids
                 .iter()
-                .map(|area| 1.0 - smoothstep(0.0, 1.85, rect_distance(*area, at)))
+                .map(|area| 1.0 - smoothstep(0.0, CONTACT_REACH_M, rect_distance(*area, at)))
                 .fold(0.0_f32, f32::max);
             // UV0 carries sediment/basalt exposure and the contact shadow across chunk seams.
             fabric.push([
@@ -333,7 +368,7 @@ fn chunk_mesh(
             colors.push(if layered {
                 splat(layout, at, biome, contact)
             } else {
-                let [r, g, b, _] = paint(layout, palette, at);
+                let [r, g, b, _] = paint(layout, palette, solids, at);
                 let color = Vec3::new(r, g, b)
                     .lerp(palette.rock, biome.0 * 0.55)
                     .lerp(palette.mud, biome.1 * 0.55)
@@ -361,3 +396,7 @@ fn chunk_mesh(
     .with_inserted_attribute(Mesh::ATTRIBUTE_COLOR, colors)
     .with_inserted_indices(Indices::U32(indices))
 }
+
+#[cfg(test)]
+#[path = "ground_tests.rs"]
+mod tests;

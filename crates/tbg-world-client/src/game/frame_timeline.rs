@@ -8,13 +8,65 @@ use std::{
 };
 
 use bevy::prelude::*;
+use tbg_world_core::content::{Catalog, DefinitionKind};
+use tbg_world_protocol::EntityLife;
 use web_time::Instant;
 
-use super::{GameFrame, RenderEntity, Session, scene::WorldCamera, sync::SyncStats};
+use super::{GameCatalog, GameFrame, RenderEntity, Session, scene::WorldCamera, sync::SyncStats};
 use crate::assets::{AssetInstance, InstanceState};
 
 const HEADER: &str = "t,dt_ms,update_ms,fixed,msgs,snaps,gap_ms,sent,gated,corr,corr_cm,pending,\
-rate,under,lx,lz,px,pz,cx,cy,cz,tracks,loading,entities,ahead,rid,rx,rz";
+rate,under,lx,lz,px,pz,cx,cy,cz,tracks,loading,entities,ahead,rid,rx,rz,\
+p_id,p_gen,p_epoch,p_cut,p_latest_ms,p_play_ms,p_auth_x,p_auth_z,p_draw_x,p_draw_z";
+
+#[derive(Default)]
+struct PlayerProbe {
+    public_id: Option<String>,
+    epoch: u64,
+    actor: Option<(u64, u64)>,
+}
+
+impl PlayerProbe {
+    fn sample<'a>(&mut self, frame: &'a GameFrame, catalog: &Catalog) -> Option<&'a RenderEntity> {
+        if self.epoch != frame.epoch {
+            self.epoch = frame.epoch;
+            self.actor = None;
+        }
+        let actor = if let Some(actor) = self.actor {
+            actor
+        } else {
+            let selected = frame
+                .entities
+                .iter()
+                .filter(|entity| !entity.local && entity.life == EntityLife::Live)
+                // C006/C007 publish living explorers as riders or ridden mounts. A
+                // parked mount has a different life state. A public name is optional.
+                .filter(|entity| {
+                    catalog
+                        .definition_id(entity.content_ref)
+                        .is_some_and(|content| {
+                            matches!(content.kind, DefinitionKind::Rider | DefinitionKind::Mount)
+                        })
+                })
+                .filter(|entity| {
+                    self.public_id.as_deref().is_none_or(|id| {
+                        frame
+                            .public_identity(entity)
+                            .is_some_and(|identity| id == identity.player_id.as_str())
+                    })
+                })
+                .min_by_key(|entity| entity.id)?;
+            let selected = (selected.id, selected.generation);
+            self.actor = Some(selected);
+            selected
+        };
+        frame.entities.iter().find(|entity| {
+            !entity.local
+                && entity.life == EntityLife::Live
+                && (entity.id, entity.generation) == actor
+        })
+    }
+}
 
 #[derive(Resource)]
 struct Timeline {
@@ -25,6 +77,8 @@ struct Timeline {
     rows: u32,
     /// One remote entity, followed while it keeps moving, to judge interpolation.
     probe: Option<u64>,
+    /// One confirmed remote player followed even while stopped or outside this view.
+    player: PlayerProbe,
 }
 
 pub(super) fn install(app: &mut App) {
@@ -46,6 +100,12 @@ pub(super) fn install(app: &mut App) {
         last: SyncStats::default(),
         rows: 0,
         probe: None,
+        player: PlayerProbe {
+            public_id: std::env::var("TBG_FRAME_REMOTE_PLAYER_ID")
+                .ok()
+                .filter(|id| !id.is_empty()),
+            ..default()
+        },
     })
     .add_systems(First, begin)
     .add_systems(FixedUpdate, count_fixed_step)
@@ -64,6 +124,7 @@ fn record(
     time: Res<Time<Real>>,
     session: Res<Session>,
     frame: Res<GameFrame>,
+    catalog: Res<GameCatalog>,
     camera: Query<&Transform, With<WorldCamera>>,
     instances: Query<&AssetInstance>,
     entities: Query<Entity>,
@@ -100,11 +161,36 @@ fn record(
         .or_else(|| frame.entities.iter().filter(moving).min_by_key(|e| e.id));
     timeline.probe = remote.map(|entity| entity.id);
     let (rid, rx, rz) = remote.map_or((0, 0.0, 0.0), |e| (e.id, e.draw_x_cm, e.draw_z_cm));
+    let player = timeline.player.sample(&frame, catalog.0.as_ref());
+    let (p_id, p_gen, p_cut, p_latest_ms, p_play_ms, p_auth_x, p_auth_z, p_draw_x, p_draw_z) =
+        player
+            .zip(
+                session
+                    .sync
+                    .timeline_remote_clock(session.frame_time(&time)),
+            )
+            .map_or(
+                (0, 0, 0, 0, 0.0, 0.0, 0.0, 0.0, 0.0),
+                |(player, (latest, playback))| {
+                    (
+                        player.id,
+                        player.generation,
+                        player.travel.cut,
+                        latest,
+                        playback,
+                        player.x_cm,
+                        player.z_cm,
+                        player.draw_x_cm,
+                        player.draw_z_cm,
+                    )
+                },
+            );
     let snaps = stats.snapshots - previous.snapshots;
     let corrections = stats.corrections - previous.corrections;
     let _ = writeln!(
         timeline.file,
-        "{:.5},{:.3},{:.3},{},{},{},{:.1},{},{},{},{:.1},{},{:.3},{},{:.2},{:.2},{:.0},{:.0},{:.4},{:.4},{:.4},{},{},{},{},{},{:.2},{:.2}",
+        "{:.5},{:.3},{:.3},{},{},{},{:.1},{},{},{},{:.1},{},{:.3},{},{:.2},{:.2},{:.0},{:.0},{:.4},{:.4},{:.4},{},{},{},{},{},{:.2},{:.2},\
+         {},{},{},{},{},{:.3},{:.0},{:.0},{:.2},{:.2}",
         time.elapsed_secs_f64(),
         time.delta_secs() * 1000.0,
         update_ms,
@@ -141,6 +227,16 @@ fn record(
         rid,
         rx,
         rz,
+        p_id,
+        p_gen,
+        frame.epoch,
+        p_cut,
+        p_latest_ms,
+        p_play_ms,
+        p_auth_x,
+        p_auth_z,
+        p_draw_x,
+        p_draw_z,
     );
     timeline.rows += 1;
     if timeline.rows % 512 == 0 {

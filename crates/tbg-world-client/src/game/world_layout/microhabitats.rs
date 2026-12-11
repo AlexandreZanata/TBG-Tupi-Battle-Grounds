@@ -377,7 +377,7 @@ fn seed_cover(
         } else {
             b.layout.height(at) - 0.03
         };
-        b.cover_points.push(at);
+        b.cover_points.insert(at);
         b.layout.placements.push(Placement {
             id,
             transform: Transform::from_xyz(at.x, height, at.y)
@@ -443,10 +443,7 @@ fn may_grow(
             .plaza
             .is_some_and(|(plaza, reach)| plaza.distance(at) < reach + 1.0)
         && rect_distance(layout.bounds, at) < 12.0
-        && !b
-            .cover_points
-            .iter()
-            .any(|other| other.distance_squared(at) < spacing)
+        && !b.cover_points.has_within(at, spacing)
 }
 
 fn variant(family: &str, pick: u64) -> Option<AssetId> {

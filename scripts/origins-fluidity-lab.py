@@ -1,26 +1,29 @@
 #!/usr/bin/env python3
 """Fluidity lab: frame pacing, prediction and presented motion of one native client.
 
-    origins-fluidity-lab.py run --client BIN --server BIN --out DIR [--scenario explorer-city]
+    origins-fluidity-lab.py run --repo DIR --client BIN --server BIN --out DIR [--scenario explorer-city]
         [--loadtest BIN --crowd 25] [--delay 25 --jitter 30] [--seconds 30] [--walk]
         [--detail Ultra] [--size 1920x1080] [--sway-root DIR] [--env KEY=VALUE ...]
         [--beside COMMAND]
-    origins-fluidity-lab.py report RUN_DIR... [--json]
+    origins-fluidity-lab.py report RUN_DIR... [--json [--region-epochs]]
 
 `run` starts a disposable loopback PostgreSQL, migrates it, issues development credentials,
 seeds the world clock and every character's position, serves the authority, optionally adds
 loadtest bots and a loopback relay that delays and bunches traffic, and records one client
 profile with `TBG_FRAME_TIMELINE` on a private GPU-presented Sway output. `report` reads the
-timeline: frame-time percentiles, hitch counts, snapshot cadence, prediction corrections and
-the frame-to-frame speed of the local player and of one remote player. Nothing touches public
+timeline and renderer diagnostics: frame-time percentiles, low FPS, render scopes, hitch counts,
+snapshot cadence, prediction corrections and presented speed. Nothing touches public
 services or the desktop session. Compare builds in interleaved runs: the host is shared. The
 `load` and `vram` columns show a run that shared the CPU or the GPU with another job.
+With `--json`, an optional Mesa Vulkan overlay `vulkan.csv` beside the run is also summarized.
+With `--region-epochs`, include a four-second pacing window per observed region epoch change.
 """
 
 import argparse
 import csv
 import fcntl
 import http.client
+import itertools
 import json
 import math
 import os
@@ -33,10 +36,22 @@ import sys
 import tempfile
 import threading
 import time
+from bisect import bisect_left, bisect_right
 from contextlib import contextmanager
 from pathlib import Path
 
+from origins_remote_motion import IDENTIFIERS, summarize_player_motion
+
 RELAY = Path(__file__).with_name("origins-net-delay.py")
+VULKAN_API_COUNTERS = (
+    "submit", "acquire", "draw", "draw_indexed", "draw_indirect", "draw_indexed_indirect",
+    "draw_indirect_count", "draw_indexed_indirect_count", "dispatch", "dispatch_indirect",
+)
+VULKAN_API_TIMINGS = {
+    "acquire": "acquire_timing(us)",
+    "present": "present_timing(us)",
+}
+REGION_WINDOW_SECONDS = 2.0
 SCENARIOS = {
     "explorer-city": ("capital", 36_000_000, "0200000000000000", None),
     "outer-forest": ("outer-forest", 39_600_000, "0300000000000000", None),
@@ -109,7 +124,7 @@ def arguments():
     run.add_argument("--crowd", type=int, default=0)
     run.add_argument("--seconds", type=int, default=30)
     run.add_argument("--walk", action="store_true")
-    run.add_argument("--still", action="store_true", help="save one frozen frame as still.png")
+    run.add_argument("--still", action="store_true", help="freeze gameplay and save still.png")
     run.add_argument("--farm", action="store_true")
     run.add_argument("--env", action="append", default=[])
     run.add_argument("--beside", help="command run on the private display while the client runs, "
@@ -120,7 +135,14 @@ def arguments():
     report = sub.add_parser("report")
     report.add_argument("runs", nargs="+", type=Path)
     report.add_argument("--json", action="store_true")
-    return cli.parse_args()
+    report.add_argument("--region-epochs", action="store_true",
+                        help="include pacing around authoritative region epoch changes in --json")
+    options = cli.parse_args()
+    if options.action == "run" and options.still and (options.walk or options.farm):
+        run.error("--still freezes gameplay and cannot be combined with --walk or --farm")
+    if options.action == "report" and options.region_epochs and not options.json:
+        report.error("--region-epochs requires --json")
+    return options
 
 
 def run(options):
@@ -275,6 +297,14 @@ def cpu_package_temp():
     return ""
 
 
+def intel_gt_frequency_sensor():
+    for card in sorted(Path("/sys/class/drm").glob("card*")):
+        sensor = card / "gt_act_freq_mhz"
+        if sensor.is_file() and sysfs_number(card / "device" / "vendor") == "0x8086":
+            return sensor
+    return None
+
+
 def gpu_slowdown_ms():
     """The driver's running totals of time spent power capped and thermally slowed."""
     try:
@@ -292,8 +322,10 @@ def gpu_slowdown_ms():
 def host_sampler(path, stop, exe):
     throttle = "/sys/devices/system/cpu/cpu0/thermal_throttle/package_throttle_total_time_ms"
     slowdown = gpu_slowdown_ms()
+    intel_sensor = intel_gt_frequency_sensor()
     with open(path, "w") as out:
-        out.write("t,load1,gpu_temp,gpu_util,vram_mib,power_w,clock_mhz,cpu_mhz_max,rss_mib,cpu_temp,throttle_ms\n")
+        out.write("t,load1,gpu_temp,gpu_util,vram_mib,power_w,clock_mhz,cpu_mhz_max,rss_mib,"
+                  "cpu_temp,throttle_ms,intel_gt_mhz\n")
         start = time.time()
         while not stop.is_set():
             try:
@@ -305,8 +337,9 @@ def host_sampler(path, stop, exe):
             load = Path("/proc/loadavg").read_text().split()[0]
             freqs = re.findall(r"cpu MHz\s*:\s*([\d.]+)", Path("/proc/cpuinfo").read_text())
             top = max(map(float, freqs)) if freqs else 0
+            intel_clock = sysfs_number(intel_sensor) if intel_sensor else ""
             out.write(f"{time.time() - start:.1f},{load},{gpu},{top:.0f},{client_rss_mib(exe)},"
-                      f"{cpu_package_temp()},{sysfs_number(throttle)}\n")
+                      f"{cpu_package_temp()},{sysfs_number(throttle)},{intel_clock}\n")
             out.flush()
             stop.wait(1.0)
     spent = {key: total - slowdown[key] for key, total in gpu_slowdown_ms().items() if key in slowdown}
@@ -439,6 +472,16 @@ def capture(plan_path):
             relay.terminate()
         if code:
             raise ValueError(f"the client failed with {code}")
+        log = (out / "client.log").read_text(errors="replace")
+        if re.search(
+            r"OutOfMemory RenderError|Caught rendering error: (?:Validation Error|Out of Memory)"
+            r"|Error encountered while rendering the shadow phase",
+            log,
+        ):
+            raise ValueError("The renderer failed during capture; see client.log")
+        expected = out / ("still.png" if plan["still"] else "profile.json")
+        if not expected.is_file() or expected.stat().st_size == 0:
+            raise ValueError(f"The client exited before producing {expected.name}")
 
 
 def pct(values, share):
@@ -450,10 +493,14 @@ def pct(values, share):
     return ordered[low_at] + (ordered[high_at] - ordered[low_at]) * (at - low_at)
 
 
+def low_frame_count(total, share):
+    return max(1, int(total * share))
+
+
 def low_fps(frame_ms, share):
-    """Mean FPS of the slowest `share` of frames."""
-    slowest = sorted(frame_ms, reverse=True)[: max(1, int(len(frame_ms) * share))]
-    return 1000 / (sum(slowest) / len(slowest))
+    """Convert the mean duration of the slowest `share` of frames to FPS."""
+    slowest = sorted(frame_ms, reverse=True)[:low_frame_count(len(frame_ms), share)]
+    return 1000 / statistics.fmean(slowest)
 
 
 def speed_spread(speeds):
@@ -472,16 +519,203 @@ def speed_spread(speeds):
     }
 
 
-def summarize(run):
+def number(value):
+    """Normalize optional numeric samples from CSV and JSON."""
+    if value is None or value == "" or isinstance(value, bool):
+        return None
+    try:
+        sample = float(value)
+    except (TypeError, ValueError):
+        return None
+    return sample if math.isfinite(sample) else None
+
+
+def read_samples(path):
+    with path.open() as source:
+        return [{key: (int(value) if value and value.isdecimal() else None)
+                      if key in IDENTIFIERS else number(value)
+                 for key, value in row.items()} for row in csv.DictReader(source)]
+
+
+def samples(rows, field):
+    return [row[field] for row in rows if row.get(field) is not None]
+
+
+def render_adapter(path):
+    if path.is_file():
+        with path.open(errors="replace") as log:
+            for line in log:
+                match = re.search(
+                    r'AdapterInfo \{ name: "(?P<name>[^"]*)".*?, driver: "(?P<driver>[^"]*)", '
+                    r'driver_info: "(?P<driver_info>[^"]*)", backend: (?P<backend>\w+)',
+                    line,
+                )
+                if match:
+                    return match.groupdict()
+    return None
+
+
+def render_attribution(profile):
+    metrics = {
+        "elapsed_cpu": "cpu_ms",
+        "elapsed_gpu": "gpu_ms",
+        "vertex_shader_invocations": "vertex_shader_invocations",
+        "clipper_invocations": "clipper_invocations",
+        "clipper_primitives_out": "clipped_primitives_out",
+        "fragment_shader_invocations": "fragment_shader_invocations",
+        "compute_shader_invocations": "compute_shader_invocations",
+    }
+    scopes = {}
+    for path, raw in (profile.get("render_passes") or {}).items():
+        scope, _, timer = path.rpartition("/")
+        value = number(raw)
+        if timer in metrics and value is not None:
+            scopes.setdefault(scope, {})[metrics[timer]] = value
+
+    def scope_sum(metric):
+        # Bevy records nested timings, e.g. both FXAA and its pass. Count the measured
+        # parent, falling back to children when the parent's timestamp is unavailable.
+        measured = {scope: times[metric] for scope, times in scopes.items() if metric in times}
+        total = 0
+        for scope, elapsed in measured.items():
+            parts = scope.split("/")
+            if not any("/".join(parts[:depth]) in measured for depth in range(1, len(parts))):
+                total += elapsed
+        return round(total, 3) if measured else None
+
+    return {
+        "cpu_scope_sum_ms": scope_sum("cpu_ms"),
+        "gpu_scope_sum_ms": scope_sum("gpu_ms"),
+        "scopes": scopes,
+        "draw_calls": number(profile.get("draw_calls")),
+        "present_wait_ms": number(profile.get("present_wait_ms")),
+    }
+
+
+def read_vulkan_api_counters(path):
+    with path.open() as source:
+        reader = csv.DictReader(source, skipinitialspace=True)
+        fields = set(reader.fieldnames or ())
+        counters = tuple(name for name in VULKAN_API_COUNTERS if name in fields)
+        timings = {name: column for name, column in VULKAN_API_TIMINGS.items() if column in fields}
+        totals = dict.fromkeys((*counters, *timings.values()), 0)
+        if "frame" not in fields or not totals or len(fields) != len(reader.fieldnames):
+            raise ValueError(f"{path}: expected Mesa Vulkan frame and API counters")
+        presents = intervals = 0
+        for row in reader:
+            values = [row[name] for name in ("frame", *totals)]
+            if None in row or any(value is None or not value.isdecimal() for value in values):
+                raise ValueError(f"{path}:{reader.line_num}: invalid Vulkan counter row")
+            frames, *calls = map(int, values)
+            if frames <= 0:
+                raise ValueError(f"{path}:{reader.line_num}: expected a positive present count")
+            presents += frames
+            intervals += 1
+            for name, count in zip(totals, calls, strict=True):
+                totals[name] += count
+        if not presents:
+            raise ValueError(f"{path}: no completed Vulkan capture intervals")
+        counts = {name: totals[name] for name in counters}
+        result = {
+            "recorded_intervals": intervals,
+            "presents": presents,
+            "api_calls": counts,
+            "api_calls_per_present": {name: round(count / presents, 4) for name, count in counts.items()},
+        }
+        if timings:
+            result["api_duration_ms_per_present"] = {
+                name: round(totals[column] / presents / 1000, 4)
+                for name, column in timings.items()
+            }
+        return result
+
+
+def summarize_region_epochs(rows):
+    if not rows or not any(row.get("p_epoch") for row in rows):
+        return None
+    times = [row["t"] for row in rows]
+    if any(before > after for before, after in itertools.pairwise(times)):
+        raise ValueError("region epoch intervals require chronological frame samples")
+    transitions = []
+    for before, after in itertools.pairwise(rows):
+        previous, current = before.get("p_epoch"), after.get("p_epoch")
+        if not previous or not current or previous == current:
+            continue
+        center = after["t"]
+        start, end = center - REGION_WINDOW_SECONDS, center + REGION_WINDOW_SECONDS
+        transition = {
+            "from_epoch": previous,
+            "to_epoch": current,
+            "t": center,
+            "epoch_change_frame_ms": after["dt_ms"],
+        }
+        transitions.append(transition)
+        if times[0] > start or times[-1] < end:
+            transition["status"] = "incomplete_window"
+            continue
+        frame_ms = samples(rows[bisect_left(times, start):bisect_right(times, end)], "dt_ms")
+        transition.update(
+            status="complete",
+            window_seconds=2 * REGION_WINDOW_SECONDS,
+            frames=len(frame_ms),
+            fps_mean=round(1000 / statistics.fmean(frame_ms), 1),
+            ft_p95=round(pct(frame_ms, 95), 2),
+            ft_p99=round(pct(frame_ms, 99), 2),
+            over_33_33_ms=sum(ms > 33.33 for ms in frame_ms),
+        )
+    return transitions
+
+
+def summarize(run, region_epochs=False):
     run = Path(run)
-    rows = [{k: float(v) for k, v in row.items()} for row in csv.DictReader(open(run / "timeline.csv"))]
-    seconds = read_json(run / "plan.json")["seconds"]
-    rows = [row for row in rows if row["t"] >= rows[-1]["t"] - seconds]
-    frame_ms = [row["dt_ms"] for row in rows]
-    update_ms = [row["update_ms"] for row in rows]
+    plan = read_json(run / "plan.json") if (run / "plan.json").is_file() else {}
+    profile_path = run / "profile.json"
+    profile = read_json(profile_path) if profile_path.is_file() else {}
+    render = render_attribution(profile)
+    vulkan_csv = run / "vulkan.csv"
+    if vulkan_csv.is_file():
+        render["vulkan_api"] = read_vulkan_api_counters(vulkan_csv)
+    detail = (profile.get("graphics") or {}).get("detail")
+    images = profile.get("gpu_image_assets") or {}
+    image_bytes = number(images.get("descriptor_bytes"))
+    out = {
+        "status": "no_frame_samples",
+        "conditions": {
+            **{key: plan.get(key) for key in ("scenario", "size", "crowd", "walk", "farm", "still", "delay", "jitter")},
+            "requested_detail": plan.get("detail"),
+            "requested_seconds": plan.get("seconds"),
+            "viewport": profile.get("viewport"),
+            "build": profile.get("build"),
+            "adapter": render_adapter(run / "client.log"),
+        },
+        "entities": profile.get("entities"),
+        "mesh_entities": profile.get("mesh_entities"),
+        "vsync": profile.get("vsync"),
+        "detail": detail,
+        "ready_after_seconds": profile.get("ready_after_seconds"),
+        "gpu_ms": render["gpu_scope_sum_ms"],
+        "render": render,
+        "resident_images_mib": round(image_bytes / 2**20, 2) if image_bytes is not None else None,
+    }
+    timeline = run / "timeline.csv"
+    if region_epochs:
+        out["region_epoch_changes"] = None
+    if not timeline.is_file():
+        return out
+    rows = [row for row in read_samples(timeline) if row.get("t") is not None and (row.get("dt_ms") or 0) > 0]
+    if not rows:
+        return out
+    if region_epochs:
+        out["region_epoch_changes"] = summarize_region_epochs(rows)
+    seconds = number(plan.get("seconds"))
+    if seconds is not None and seconds > 0:
+        rows = [row for row in rows if row["t"] >= rows[-1]["t"] - seconds]
+    frame_ms = samples(rows, "dt_ms")
+    update_ms = samples(rows, "update_ms")
     span = sum(frame_ms) / 1000
     median = statistics.median(frame_ms)
-    out = {
+    out.update({
+        "status": "complete" if profile_path.is_file() else "timeline_only",
         "frames": len(rows),
         "seconds": round(span, 2),
         "fps_mean": round(len(rows) / span, 1),
@@ -492,92 +726,112 @@ def summarize(run):
         "ft_max": round(max(frame_ms), 2),
         "low_1pct_fps": round(low_fps(frame_ms, 0.01), 1),
         "low_01pct_fps": round(low_fps(frame_ms, 0.001), 1),
+        "low_1pct_frames": low_frame_count(len(frame_ms), 0.01),
+        "low_01pct_frames": low_frame_count(len(frame_ms), 0.001),
         "over_8.33": sum(ms > 8.33 for ms in frame_ms),
         "over_16.67": sum(ms > 16.67 for ms in frame_ms),
         "over_33.33": sum(ms > 33.33 for ms in frame_ms),
         "over_50": sum(ms > 50 for ms in frame_ms),
         "spikes_per_min": round(sum(ms > max(1.6 * median, median + 3) for ms in frame_ms) / span * 60, 1),
-        "update_p50": round(pct(update_ms, 50), 2),
-        "update_p95": round(pct(update_ms, 95), 2),
-        "update_p99": round(pct(update_ms, 99), 2),
-    }
-    gaps = [row["gap_ms"] for row in rows if row["snaps"] > 0 and row["gap_ms"] > 0]
+        **{f"update_p{share}": round(pct(update_ms, share), 2) if update_ms else None for share in (50, 95, 99)},
+    })
+
+    def rate(key):
+        observed = samples(rows, key)
+        return round(sum(observed) / span, 2) if observed else None
+
+    def above(key, limit):
+        observed = samples(rows, key)
+        return sum(value > limit for value in observed) if observed else None
+
+    gaps = samples([row for row in rows if (row.get("snaps") or 0) > 0 and (row.get("gap_ms") or 0) > 0], "gap_ms")
     out["net"] = {
-        "snap_per_s": round(sum(row["snaps"] for row in rows) / span, 2),
-        "gap_p50": round(pct(gaps, 50), 1),
-        "gap_p95": round(pct(gaps, 95), 1),
-        "gap_max": round(max(gaps, default=0), 1),
-        "burst_frames": sum(row["snaps"] > 1 for row in rows),
-        "underrun_frames": sum(row["under"] > 0 for row in rows),
+        "snap_per_s": rate("snaps"),
+        "gap_p50": round(pct(gaps, 50), 1) if gaps else None,
+        "gap_p95": round(pct(gaps, 95), 1) if gaps else None,
+        "gap_max": round(max(gaps), 1) if gaps else None,
+        "burst_frames": above("snaps", 1),
+        "underrun_frames": above("under", 0),
     }
-    corrections = [row["corr_cm"] for row in rows if row["corr"] > 0]
+    corrections = samples([row for row in rows if (row.get("corr") or 0) > 0], "corr_cm")
     out["prediction"] = {
-        "sent_per_s": round(sum(row["sent"] for row in rows) / span, 2),
-        "gated_per_s": round(sum(row["gated"] for row in rows) / span, 2),
-        "corrections_per_s": round(sum(row["corr"] for row in rows) / span, 2),
-        "correction_cm_max": round(max(corrections, default=0), 1),
+        "sent_per_s": rate("sent"),
+        "gated_per_s": rate("gated"),
+        "corrections_per_s": rate("corr"),
+        "correction_cm_max": round(max(corrections), 1) if corrections else None,
     }
     local, remote = [], []
     for before, after in zip(rows, rows[1:]):
-        if after["dt_ms"] <= 0:
-            continue
         per_second = 1000 / after["dt_ms"]
-        local.append(math.hypot(after["lx"] - before["lx"], after["lz"] - before["lz"]) * per_second)
-        if before.get("rid") and before["rid"] == after["rid"]:
+        if all(row.get(key) is not None for row in (before, after) for key in ("lx", "lz")):
+            local.append(math.hypot(after["lx"] - before["lx"], after["lz"] - before["lz"]) * per_second)
+        if before.get("rid") and before["rid"] == after.get("rid") and all(
+            row.get(key) is not None for row in (before, after) for key in ("rx", "rz")
+        ):
             remote.append(math.hypot(after["rx"] - before["rx"], after["rz"] - before["rz"]) * per_second)
     out["motion"] = speed_spread(local) or {}
     out["remote"] = speed_spread(remote) or {}
-    if (run / "profile.json").exists():
-        profile = read_json(run / "profile.json")
-        passes = profile.get("render_passes", {})
-        out["entities"] = profile.get("entities")
-        out["gpu_ms"] = round(sum(v for k, v in passes.items() if k.endswith("elapsed_gpu")), 3)
-        out["vsync"] = profile.get("vsync")
-        out["detail"] = (profile.get("graphics") or {}).get("detail")
-    if (run / "host.csv").exists():
-        host = list(csv.DictReader(open(run / "host.csv")))[5:]
+    if player := summarize_player_motion(rows):
+        out["remote_player"] = player
+    host_path = run / "host.csv"
+    if host_path.is_file():
+        host = read_samples(host_path)[5:]
 
-        def column(key):
-            return [float(row[key]) for row in host if row.get(key)]
+        def average(key, digits):
+            observed = samples(host, key)
+            return round(statistics.fmean(observed), digits) if observed else None
 
+        rss = samples(host, "rss_mib")
+        throttle = samples(host, "throttle_ms")
+        intel_clock = [clock for clock in samples(host, "intel_gt_mhz") if clock > 0]
         if host:
             out["host"] = {
-                "load1": round(statistics.fmean(column("load1")), 1),
-                "gpu_temp_max": max(column("gpu_temp"), default=None),
-                "gpu_util": round(statistics.fmean(column("gpu_util") or [0]), 0),
-                "vram_max_mib": max(column("vram_mib"), default=None),
-                "gpu_clock_min_mhz": min(column("clock_mhz"), default=None),
-                "gpu_power_w": round(statistics.fmean(column("power_w") or [0]), 0),
-                "client_rss_mib": [column("rss_mib")[0], column("rss_mib")[-1]] if column("rss_mib") else None,
-                "cpu_temp_max": max(column("cpu_temp"), default=None),
-                "cpu_throttled_ms": (column("throttle_ms")[-1] - column("throttle_ms")[0])
-                if column("throttle_ms") else None,
+                "load1": average("load1", 1),
+                "gpu_counter_source": "nvidia-smi" if samples(host, "vram_mib") else None,
+                "gpu_temp_max": max(samples(host, "gpu_temp"), default=None),
+                "gpu_util": average("gpu_util", 0),
+                "vram_max_mib": max(samples(host, "vram_mib"), default=None),
+                "gpu_clock_min_mhz": min(samples(host, "clock_mhz"), default=None),
+                "gpu_power_w": average("power_w", 0),
+                "intel_gt_range_mhz": [min(intel_clock), max(intel_clock)] if intel_clock else None,
+                "client_rss_mib": [rss[0], rss[-1]] if rss else None,
+                "cpu_temp_max": max(samples(host, "cpu_temp"), default=None),
+                "cpu_throttled_ms": throttle[-1] - throttle[0] if len(throttle) >= 2 else None,
             }
-            if (run / "gpu-slowdown.json").exists():
+            if (run / "gpu-slowdown.json").is_file():
                 out["host"]["gpu_slowdown_ms"] = read_json(run / "gpu-slowdown.json")
     return out
 
 
 def report(options):
+    summaries = {str(run): summarize(run, region_epochs=options.region_epochs)
+                 for run in options.runs}
     if options.json:
-        print(json.dumps({str(run): summarize(run) for run in options.runs}, indent=1))
+        print(json.dumps(summaries, indent=1, allow_nan=False))
         return
+
+    def cell(value, width, digits):
+        return f"{'n/a':>{width}}" if value is None else f"{value:{width}.{digits}f}"
+
     print(f"{'run':34} {'fps':>6} {'p50':>6} {'p95':>6} {'p99':>6} {'p99.9':>6} {'max':>6} {'1%low':>6} "
-          f"{'0.1%':>6} {'>16.7':>5} {'>33.3':>5} {'up50':>5} {'up99':>6} {'corr/s':>6} {'cv%':>5} {'rcv%':>5} {'load':>5} "
-          f"{'vram':>5}")
+          f"{'0.1%low':>7} {'>16.7':>5} {'>33.3':>5} {'up50':>5} {'up99':>6} {'GPU-ms':>6} {'CPU-ms':>6} "
+          f"{'corr/s':>6} {'cv%':>5} {'rcv%':>5} {'load':>5} {'vram':>5}")
     for run in options.runs:
-        if not (run / "profile.json").exists():
-            print(f"{run.name:34} no finished capture")
+        s = summaries[str(run)]
+        if s["status"] == "no_frame_samples":
+            print(f"{run.name:34} no frame samples")
             continue
-        s = summarize(run)
-        motion, remote, host = s.get("motion", {}), s.get("remote", {}), s.get("host", {})
-        nan = float("nan")
-        print(f"{run.name:34} {s['fps_mean']:6.1f} {s['ft_p50']:6.2f} {s['ft_p95']:6.2f} {s['ft_p99']:6.2f} "
-              f"{s['ft_p999']:6.2f} {s['ft_max']:6.1f} {s['low_1pct_fps']:6.1f} {s['low_01pct_fps']:6.1f} "
-              f"{s['over_16.67']:5d} {s['over_33.33']:5d} {s['update_p50']:5.2f} {s['update_p99']:6.2f} "
-              f"{s['prediction']['corrections_per_s']:6.2f} {motion.get('cv_pct', nan):5.1f} "
-              f"{remote.get('cv_pct', nan):5.1f} {host.get('load1', nan):5.1f} "
-              f"{host.get('vram_max_mib') or nan:5.0f}")
+        motion, remote, host = s["motion"], s["remote"], s.get("host", {})
+        name = run.name if s["status"] == "complete" else f"{run.name} (timeline only)"
+        print(f"{name:34} {s['fps_mean']:6.1f} {s['ft_p50']:6.2f} {s['ft_p95']:6.2f} {s['ft_p99']:6.2f} "
+              f"{s['ft_p999']:6.2f} {s['ft_max']:6.1f} {s['low_1pct_fps']:6.1f} {s['low_01pct_fps']:7.1f} "
+              f"{s['over_16.67']:5d} {s['over_33.33']:5d} {cell(s['update_p50'], 5, 2)} {cell(s['update_p99'], 6, 2)} "
+              f"{cell(s['gpu_ms'], 6, 2)} {cell(s['render']['cpu_scope_sum_ms'], 6, 2)} "
+              f"{cell(s['prediction']['corrections_per_s'], 6, 2)} {cell(motion.get('cv_pct'), 5, 1)} "
+              f"{cell(remote.get('cv_pct'), 5, 1)} {cell(host.get('load1'), 5, 1)} "
+              f"{cell(host.get('vram_max_mib'), 5, 0)}")
+    print("GPU-ms and CPU-ms sum measured render scopes without counting a measured parent and its children twice.")
+    print("up50/up99 time the main world. The vram column uses NVIDIA host counters when available.")
 
 
 def main():
