@@ -573,6 +573,13 @@ impl ClientSync {
         )
     }
 
+    /// Latest authoritative sample time and the exact cursor used by active presentation.
+    pub(in crate::game) fn timeline_remote_clock(&self, now: Duration) -> Option<(u128, f64)> {
+        self.anchor
+            .filter(|_| matches!(self.status, ClientStatus::Active))
+            .map(|clock| (clock.latest_ms, clock.playback_ms(now)))
+    }
+
     /// The carrying body's stamina at the newest local step, when the catalog has running
     /// (ADR-0062).
     fn stamina_gauge(&self) -> Option<crate::game::StaminaGauge> {
