@@ -112,6 +112,8 @@ trace build's times compare only with another trace build's.
 written per frame) and `TBG_HIDDEN_UI` (hidden UI subtrees). The
 [fluidity](evidence/ULTRA-MULTIPLAYER-FLUIDITY-2026-12-06.md) and
 [performance core](evidence/PERFORMANCE-CORE-2026-12-06.md) evidence show each in use.
+Set `TBG_SYSTEM_TRACE_STARTUP` with `TBG_SYSTEM_TRACE` to retain spans from the first 120
+frames, before enough samples are available for the regular slow-frame detector.
 
 **M7. Count Vulkan API calls separately.** For a private, single-swapchain Vulkan capture the
 Mesa overlay can write `vulkan.csv` using `no_display,device=1,frame,submit,draw,draw_indexed,`

@@ -4,7 +4,8 @@
 //! in it, and `FILE.summary` with every span's cost per frame. The spans exist only when
 //! `RUST_LOG` lets `bevy_ecs=info` through; the fluidity lab adds that. Normal builds do not
 //! compile this module: the feature turns on the ECS `trace` spans, which cost time on every
-//! system.
+//! system. `TBG_SYSTEM_TRACE_STARTUP` also records the first 120 frames before the slow-frame
+//! detector has a stable median.
 
 use std::{
     cell::RefCell,
@@ -35,6 +36,7 @@ use bevy::{
 /// Frames slower than this multiple of the running median are written with their top spans.
 const SLOW_FACTOR: f32 = 1.5;
 const TOP_SPANS: usize = 14;
+const STARTUP_FRAMES: u32 = 120;
 /// Frames between rewrites of the summary file.
 const SUMMARY_EVERY: u32 = 300;
 
@@ -150,6 +152,7 @@ struct TraceOut {
     path: PathBuf,
     slow: BufWriter<File>,
     recent: Vec<f32>,
+    trace_startup: bool,
 }
 
 /// Close each frame in `Last` and write the summary when the app exits.
@@ -165,6 +168,7 @@ pub(super) fn install(app: &mut App) {
         path,
         slow: BufWriter::new(file),
         recent: Vec::new(),
+        trace_startup: std::env::var_os("TBG_SYSTEM_TRACE_STARTUP").is_some(),
     })
     .add_systems(Last, end_frame);
 }
@@ -191,7 +195,8 @@ fn end_frame(time: Res<Time<Real>>, mut out: ResMut<TraceOut>, exits: MessageRea
     let mut sorted = out.recent.clone();
     sorted.sort_by(f32::total_cmp);
     let median = sorted[sorted.len() / 2];
-    if out.recent.len() >= 60 && frame_ms > median * SLOW_FACTOR {
+    let startup = out.trace_startup && totals.frames <= STARTUP_FRAMES;
+    if startup || (out.recent.len() >= 60 && frame_ms > median * SLOW_FACTOR) {
         spans.sort_by(|a, b| b.0.total_cmp(&a.0));
         let top = spans
             .iter()
