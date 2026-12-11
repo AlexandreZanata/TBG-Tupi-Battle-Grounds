@@ -1,6 +1,6 @@
 //! Eye placement from the resolved head joint and gently damped camera transitions.
 
-use super::{Look, scene::WorldCamera};
+use super::{Look, chase, scene::WorldCamera};
 use crate::{
     assets::{AimBones, AssetInstance},
     game::{
@@ -33,6 +33,42 @@ pub(super) struct Follow {
     /// Chase distance allowed by trunks between the camera and the rider (ENV02 pull-in).
     reach: Option<f32>,
 }
+struct SceneTransition {
+    offset: Option<Vec3>,
+    cut: bool,
+}
+
+impl Follow {
+    fn scene_transition(
+        &self,
+        catalog: &GameCatalog,
+        frame: &GameFrame,
+    ) -> Option<SceneTransition> {
+        let offset = crate::game::road_crossing::presentation_offset(
+            &catalog.0,
+            frame.arrival,
+            self.region,
+            frame.region_id,
+        );
+        if offset.is_some() && frame.status == ClientStatus::AwaitingBaseline {
+            return None;
+        }
+        Some(SceneTransition {
+            offset,
+            cut: self.epoch != Some(frame.epoch) && offset.is_none(),
+        })
+    }
+
+    fn present_scene(&mut self, frame: &GameFrame, offset: Option<Vec3>) {
+        if let Some(shift) = offset {
+            self.root = self.root.map(|position| position + shift);
+            self.eye = self.eye.map(|position| position + shift);
+        }
+        self.epoch = Some(frame.epoch);
+        self.region = frame.region_id;
+    }
+}
+
 /// Least height of the chase camera over the ground beneath it.
 const CAMERA_CLEARANCE_M: f32 = 0.6;
 
@@ -58,7 +94,7 @@ pub(super) fn track_human(
 
 #[allow(clippy::too_many_arguments)]
 pub(super) fn place(
-    time: Res<Time>,
+    (time, keys): (Res<Time>, Res<ButtonInput<KeyCode>>),
     frame: Res<GameFrame>,
     catalog: Res<GameCatalog>,
     services: Res<ServiceContext>,
@@ -95,25 +131,14 @@ pub(super) fn place(
     mut follow: Local<Follow>,
 ) {
     let (mut camera, mut projection, mut taa) = camera.into_inner();
-    let road_offset = crate::game::road_crossing::presentation_offset(
-        &catalog.0,
-        frame.arrival,
-        follow.region,
-        frame.region_id,
-    );
-    if road_offset.is_some() && frame.status == ClientStatus::AwaitingBaseline {
+    let Some(transition) = follow.scene_transition(&catalog, &frame) else {
         return;
-    }
-    if let Some(shift) = road_offset {
-        follow.root = follow.root.map(|position| position + shift);
-        follow.eye = follow.eye.map(|position| position + shift);
-    }
+    };
     let override_tf = custom.and_then(|o| o.0);
     let size = window.physical_size();
     let previous_override = follow.override_pose;
     let lens = settings.camera.horizontal_fov_deg;
-    let epoch_changed = follow.epoch != Some(frame.epoch) && road_offset.is_none();
-    let cut = epoch_changed
+    let cut = transition.cut
         || follow.first != look.first
         || follow.size != size
         || (look.first && follow.lens != lens)
@@ -129,19 +154,21 @@ pub(super) fn place(
     follow.lens = lens;
     follow.size = size;
     follow.override_pose = override_tf;
-    follow.epoch = Some(frame.epoch);
-    follow.region = frame.region_id;
     if let Some(override_tf) = override_tf {
         *camera = override_tf;
-        return;
     }
     let Some((id, actor, state, model, equipment)) = local.iter().find(|(_, a, _, _, _)| a.local)
     else {
         return;
     };
-    let tune = settings.camera;
+    follow.present_scene(&frame, transition.offset);
     let dt = time.delta_secs();
-    let snap = epoch_changed
+    chase::update(&mut look, state, &keys, transition.cut, dt);
+    if override_tf.is_some() {
+        return;
+    }
+    let tune = settings.camera;
+    let snap = transition.cut
         || previous_override.is_some()
         || state.discontinuity
         || follow
@@ -305,6 +332,143 @@ fn pull_in(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::game::{Arrival, catalog};
+    use tbg_world_core::RegionId;
+    use tbg_world_protocol::EntityLife;
+
+    fn travelling_actor() -> AvatarState {
+        let mut actor = AvatarState::new(&AvatarTarget {
+            key: (1, 1),
+            position: Vec3::ZERO,
+            travel: Default::default(),
+            server_yaw: -0.97010 - std::f32::consts::PI,
+            scale: 1.,
+            aim_height: 0.55,
+            life: EntityLife::Live,
+            hp: 120,
+            local: true,
+            face: None,
+            action: 0,
+            warning: None,
+            ridden: true,
+            saddled: true,
+            armor: 0,
+            cargo_tier: 0,
+            on_foot: false,
+            aim_at: None,
+            weapon_id: 0,
+            action_seq: 0,
+            confirmed_shot: None,
+            appearance: 0,
+            look: None,
+            attire: Default::default(),
+            rider: Default::default(),
+        });
+        actor.speed = 2.;
+        actor
+    }
+
+    fn region_begin(from: RegionId, to: RegionId) -> GameFrame {
+        GameFrame {
+            epoch: 2,
+            region_id: Some(to),
+            status: ClientStatus::Active,
+            arrival: Some(Arrival {
+                seq: 2,
+                from: Some(from),
+                to,
+                after_pending: true,
+            }),
+            ..default()
+        }
+    }
+
+    #[test]
+    fn c022_i03_road_baseline_rebases_once_and_preserves_chase_yaw() {
+        let catalog = GameCatalog(std::sync::Arc::new(catalog::load().unwrap()));
+        let mut routes = vec![("capital", "outer-forest"), ("capital", "beginners-city")];
+        if catalog.0.revision() >= 37 {
+            routes.push(("outer-forest", "trail-forest-1"));
+        }
+        let actor = travelling_actor();
+        let mut keys = ButtonInput::default();
+        keys.press(KeyCode::KeyD);
+        for (a, b) in routes {
+            for (source, destination) in [(a, b), (b, a)] {
+                let from = catalog.0.region_id(source).unwrap();
+                let to = catalog.0.region_id(destination).unwrap();
+                let mut follow = Follow {
+                    epoch: Some(1),
+                    region: Some(from),
+                    root: Some(Vec3::X),
+                    eye: Some(Vec3::Y),
+                    ..default()
+                };
+                let mut frame = region_begin(from, to);
+                frame.status = ClientStatus::AwaitingBaseline;
+                assert!(follow.scene_transition(&catalog, &frame).is_none());
+                assert_eq!(follow.region, Some(from));
+
+                frame.status = ClientStatus::Active;
+                let transition = follow.scene_transition(&catalog, &frame).unwrap();
+                let shift = transition
+                    .offset
+                    .expect("catalogue road must rebase the camera");
+                assert!(!transition.cut);
+                follow.present_scene(&frame, transition.offset);
+                assert_eq!(follow.root, Some(Vec3::X + shift));
+                assert_eq!(follow.eye, Some(Vec3::Y + shift));
+                let same_frame = follow.scene_transition(&catalog, &frame).unwrap();
+                assert!(same_frame.offset.is_none() && !same_frame.cut);
+
+                let mut look = Look::default();
+                let prior_yaw = -1.23212;
+                look.orbit.follow(prior_yaw, 1.);
+                chase::update(&mut look, &actor, &keys, transition.cut, 1. / 60.);
+                let yaw_step = look.orbit.base_yaw() - prior_yaw;
+                assert!(yaw_step > 0. && yaw_step < 0.02, "yaw step {yaw_step}");
+            }
+        }
+    }
+
+    #[test]
+    fn c012_i06_portal_respawn_and_fresh_camera_keep_discontinuous_cuts() {
+        let catalog = GameCatalog(std::sync::Arc::new(catalog::load().unwrap()));
+        let capital = catalog.0.region_id("capital").unwrap();
+        let forest = catalog.0.region_id("outer-forest").unwrap();
+        let desert = catalog.0.region_id("frozen-desert").unwrap();
+        let active = Follow {
+            epoch: Some(1),
+            region: Some(capital),
+            ..default()
+        };
+        // Same-region respawn can still carry the prior road arrival marker.
+        let retained_road = region_begin(forest, capital);
+        let portal = region_begin(capital, desert);
+        let fresh = Follow::default();
+        let cases = [
+            (&active, &portal),
+            (&active, &retained_road),
+            (&fresh, &retained_road),
+        ];
+        let mut actor = travelling_actor();
+        let keys = ButtonInput::default();
+        for (follow, frame) in cases {
+            let transition = follow.scene_transition(&catalog, frame).unwrap();
+            assert!(transition.cut && transition.offset.is_none());
+            let mut look = Look::default();
+            look.orbit.follow(-1.23212, 1.);
+            chase::update(&mut look, &actor, &keys, transition.cut, 1. / 60.);
+            assert!((look.orbit.base_yaw() - chase::behind(actor.yaw)).abs() < 1e-6);
+        }
+        // An independent avatar/prediction discontinuity still cuts in-region.
+        actor.discontinuity = true;
+        let mut look = Look::default();
+        look.orbit.follow(-1.23212, 1.);
+        chase::update(&mut look, &actor, &keys, false, 1. / 60.);
+        assert!((look.orbit.base_yaw() - chase::behind(actor.yaw)).abs() < 1e-6);
+    }
+
     #[test]
     fn horizontal_field_survives_ultrawide_and_windowed_resize() {
         for a in [4. / 3., 16. / 9., 21. / 9.] {

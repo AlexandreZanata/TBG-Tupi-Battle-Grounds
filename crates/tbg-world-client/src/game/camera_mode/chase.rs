@@ -4,11 +4,7 @@
 //! the camera, so strafing is a straight line and never a circle.
 
 use super::Look;
-use crate::game::{
-    GameFrame,
-    avatar::{AvatarState, AvatarTarget},
-    scene::Pooled,
-};
+use crate::game::avatar::AvatarState;
 use bevy::prelude::*;
 use std::f32::consts::{PI, TAU};
 
@@ -49,23 +45,16 @@ fn wrap(angle: f32) -> f32 {
     (angle + PI).rem_euclid(TAU) - PI
 }
 
-/// Keeps the camera's base behind the local explorer. Runs after the avatar presents its heading
-/// and before the camera is placed.
-#[allow(clippy::too_many_arguments)]
+/// Updates the camera's heading using the cut decision from camera placement.
 pub(super) fn update(
-    time: Res<Time>,
-    frame: Res<GameFrame>,
-    keys: Res<ButtonInput<KeyCode>>,
-    local: Query<(&AvatarTarget, &AvatarState), Without<Pooled>>,
-    mut look: ResMut<Look>,
-    mut epoch: Local<Option<u64>>,
+    look: &mut Look,
+    state: &AvatarState,
+    keys: &ButtonInput<KeyCode>,
+    scene_cut: bool,
+    dt: f32,
 ) {
-    let Some((_, state)) = local.iter().find(|(target, _)| target.local) else {
-        return;
-    };
     let behind = behind(state.yaw);
-    let cut = *epoch != Some(frame.epoch) || state.discontinuity;
-    *epoch = Some(frame.epoch);
+    let cut = scene_cut || state.discontinuity;
     let first = look.first;
     let orbit = &mut look.orbit;
     // First person owns the heading, and a drag holds the camera where the hand put it.
@@ -76,12 +65,11 @@ pub(super) fn update(
     if orbit.dragging() {
         return;
     }
-    let dt = time.delta_secs();
     if orbit.is_recentring() {
         orbit.follow(behind, blend(1., RECENTRE_RATE, dt));
         return;
     }
-    let keyed = crate::game::input::direction(&keys, true) != (0, 0);
+    let keyed = crate::game::input::direction(keys, true) != (0, 0);
     let moving = state.speed > MOVING_MPS || state.yaw_rate.abs() > TURNING_RAD_S;
     let gap = wrap(behind - orbit.base_yaw());
     let weight = weight(gap, keyed, moving);

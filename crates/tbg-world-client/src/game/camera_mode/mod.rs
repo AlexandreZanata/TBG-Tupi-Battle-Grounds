@@ -52,7 +52,6 @@ impl Plugin for CameraModePlugin {
                     .after(avatar::present)
                     .after(crate::appearance::AppearanceUpdateSystems),
             )
-            .add_systems(Update, chase::update.after(avatar::present))
             .add_systems(Update, controls::show_reticle.after(controls::fire))
             .add_systems(
                 PostUpdate,
