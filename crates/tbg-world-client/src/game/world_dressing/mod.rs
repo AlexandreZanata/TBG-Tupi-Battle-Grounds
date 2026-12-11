@@ -211,6 +211,11 @@ pub(super) fn update(
     dressing.portal_effects = None;
     dressing.profile = PropProfile::default();
     dressing.pristine.clear();
+    for sector in &mut dressing.sectors {
+        if let Some(sketch) = sector.sketch.as_mut() {
+            atlas.retain_remote_chart(&catalog.0, sketch);
+        }
+    }
     dressing.sectors.clear();
     dressing.ground_generation = wanted;
     dressing.region = None;
@@ -222,6 +227,11 @@ pub(super) fn update(
         props.replace(Vec::new(), None);
         return;
     };
+    // Activation below replaces the local resource. Park it before dressing so the
+    // new scene can adopt its chart again if the same region is being rebuilt.
+    if let Some(sketch) = map.as_deref_mut() {
+        atlas.retain_remote_chart(&catalog.0, sketch);
+    }
     let root = commands
         .spawn((
             Name::new("Dressed world"),

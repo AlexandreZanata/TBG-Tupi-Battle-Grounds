@@ -470,6 +470,7 @@ mod tests {
             fog_sig: None,
             art: None,
             handle: Handle::default(),
+            used_as_remote_chart: false,
         };
         for scale in [MapScale::Mini, MapScale::Full] {
             let bounds =

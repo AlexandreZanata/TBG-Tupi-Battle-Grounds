@@ -108,7 +108,7 @@ pub(in crate::game) struct TacticalMap {
     charts: std::collections::BTreeMap<RegionId, MapSketch>,
 }
 
-#[derive(Resource)]
+#[derive(Resource, Default)]
 pub(in crate::game) struct MapSketch {
     region: String,
     bounds: Rect,
@@ -118,6 +118,7 @@ pub(in crate::game) struct MapSketch {
     fog_sig: Option<u64>,
     art: Option<Image>,
     handle: Handle<Image>,
+    used_as_remote_chart: bool,
 }
 
 impl MapSketch {
@@ -161,6 +162,7 @@ impl MapSketch {
             fog_sig: None,
             art: Some(art),
             handle: default(),
+            used_as_remote_chart: false,
         }
     }
 }
@@ -203,6 +205,19 @@ fn atlas_focus(frame: &GameFrame, catalog: &Catalog) -> Option<Vec2> {
 impl TacticalMap {
     pub(in crate::game) fn take_remote_chart(&mut self, region: RegionId) -> Option<MapSketch> {
         self.charts.remove(&region)
+    }
+
+    /// Keep the surveyed atlas image when its graphics sector is retired.
+    pub(in crate::game) fn retain_remote_chart(
+        &mut self,
+        catalog: &Catalog,
+        sketch: &mut MapSketch,
+    ) {
+        if sketch.used_as_remote_chart
+            && let Some(region) = catalog.region_id(&sketch.region)
+        {
+            self.charts.insert(region, std::mem::take(sketch));
+        }
     }
 
     #[cfg(not(target_arch = "wasm32"))]

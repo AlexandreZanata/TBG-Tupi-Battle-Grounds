@@ -343,18 +343,21 @@ fn remote_chart<'a>(
 ) -> Option<&'a mut MapSketch> {
     use std::collections::btree_map::Entry;
 
-    if let Some(chart) = sector {
-        return Some(chart);
-    }
-    match state.charts.entry(region) {
-        Entry::Occupied(chart) => Some(chart.into_mut()),
-        Entry::Vacant(_) if *built_remote => None,
-        Entry::Vacant(slot) => {
-            // A wide zoom may uncover many purchased maps at once. Build at most one per frame.
-            *built_remote = true;
-            Some(slot.insert(build()))
+    let chart = if let Some(chart) = sector {
+        chart
+    } else {
+        match state.charts.entry(region) {
+            Entry::Occupied(chart) => chart.into_mut(),
+            Entry::Vacant(_) if *built_remote => return None,
+            Entry::Vacant(slot) => {
+                // A wide zoom may uncover many purchased maps at once. Build at most one per frame.
+                *built_remote = true;
+                slot.insert(build())
+            }
         }
-    }
+    };
+    chart.used_as_remote_chart = true;
+    Some(chart)
 }
 
 #[cfg(test)]
@@ -367,7 +370,7 @@ mod tests {
         world.query_filtered::<(), With<Node>>().iter(world).count()
     }
 
-    /// ADR-0064 F3: sharing retains fog bytes and the uploaded image through sector adoption.
+    /// ADR-0064 F3: sector adoption and retirement keep the texture and use current discovery.
     #[test]
     fn prepared_sector_reuses_the_chart_bytes_and_image() {
         use tbg_world_core::{DISCOVERY_CELL_CM, DISCOVERY_RADIUS_CM, DiscoveryGrid, Position};
@@ -379,7 +382,7 @@ mod tests {
         let layout = crate::game::world_layout::build(region, &catalog);
         let mut survey = DiscoveryGrid::for_bounds(region.bounds());
         survey.reveal_circle(Position::new(0, 0), DISCOVERY_RADIUS_CM);
-        let view = DiscoveryView {
+        let mut view = DiscoveryView {
             epoch: 1,
             revision: 1,
             result: DiscoveryResult::Ready,
@@ -405,7 +408,7 @@ mod tests {
         .unwrap();
         remote.upload(&mut images);
         remote.apply_fog(&mut images, &fog);
-        let handle = remote.handle.clone();
+        let image_id = remote.handle.id();
 
         let mut prepared = atlas.take_remote_chart(id).unwrap();
         assert!(built_remote);
@@ -419,15 +422,77 @@ mod tests {
         .unwrap();
         reused.upload(&mut images);
         reused.apply_fog(&mut images, &fog);
-        assert_eq!(reused.handle, handle);
+        assert_eq!(reused.handle.id(), image_id);
 
         let mut reference = MapSketch::new(&layout, region);
         reference.upload(&mut images);
         reference.apply_fog(&mut images, &fog);
         assert_eq!(reused.base_pixels, reference.base_pixels);
         assert_eq!(
-            images.get(&handle).unwrap().data,
+            images.get(image_id).unwrap().data,
             images.get(&reference.handle).unwrap().data,
+        );
+        assert!(atlas.take_remote_chart(id).is_none());
+
+        let prior_fog = prepared.fog_sig;
+        atlas.retain_remote_chart(&catalog, &mut prepared);
+        assert_eq!(prepared.handle, Handle::default());
+
+        // No survey purchase in the next authoritative view. Already visited cells still show.
+        view.regions[0].charted = false;
+        let fog = FogView::from_frame(id, layout.bounds, Some(&view));
+        let restored = remote_chart(None, &mut atlas, id, &mut built_remote, || {
+            panic!("atlas must retain the chart after its dressed sector is retired")
+        })
+        .unwrap();
+        restored.upload(&mut images);
+        restored.apply_fog(&mut images, &fog);
+        assert_eq!(restored.handle.id(), image_id);
+        assert_ne!(restored.fog_sig, prior_fog);
+        assert_ne!(
+            images.get(image_id).unwrap().data,
+            images.get(&reference.handle).unwrap().data,
+        );
+        reference.apply_fog(&mut images, &fog);
+        assert_eq!(
+            images.get(image_id).unwrap().data,
+            images.get(&reference.handle).unwrap().data,
+        );
+    }
+
+    #[test]
+    fn sector_retirement_keeps_only_charts_requested_by_the_remote_atlas() {
+        let catalog = crate::game::catalog::load().unwrap();
+        let id = catalog.region_id("outer-forest").unwrap();
+        let region = catalog.region_by_id(id).unwrap();
+        let layout = crate::game::world_layout::build(region, &catalog);
+        let mut atlas = TacticalMap::default();
+        let mut prepared = MapSketch::new(&layout, region);
+        atlas.retain_remote_chart(&catalog, &mut prepared);
+        assert!(atlas.take_remote_chart(id).is_none());
+        assert!(prepared.art.is_some());
+
+        let mut images = Assets::<Image>::default();
+        prepared.upload(&mut images);
+        let radar_image_id = prepared.handle.id();
+        atlas.retain_remote_chart(&catalog, &mut prepared);
+        assert!(atlas.take_remote_chart(id).is_none());
+        assert_eq!(prepared.handle.id(), radar_image_id);
+
+        let mut built_remote = false;
+        remote_chart(
+            Some(&mut prepared),
+            &mut atlas,
+            id,
+            &mut built_remote,
+            || panic!("the atlas should use the prepared chart"),
+        )
+        .unwrap();
+        assert!(!built_remote);
+        atlas.retain_remote_chart(&catalog, &mut prepared);
+        assert_eq!(
+            atlas.take_remote_chart(id).unwrap().handle.id(),
+            radar_image_id
         );
         assert!(atlas.take_remote_chart(id).is_none());
     }
