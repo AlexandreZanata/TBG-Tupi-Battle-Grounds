@@ -104,6 +104,7 @@ pub(in crate::game) struct TacticalMap {
     pub open: bool,
     consumed: bool,
     viewport: viewport::AtlasViewport,
+    // Charts for regions without a dressed sector in the scene.
     charts: std::collections::BTreeMap<RegionId, MapSketch>,
 }
 
@@ -200,6 +201,10 @@ fn atlas_focus(frame: &GameFrame, catalog: &Catalog) -> Option<Vec2> {
 }
 
 impl TacticalMap {
+    pub(in crate::game) fn take_remote_chart(&mut self, region: RegionId) -> Option<MapSketch> {
+        self.charts.remove(&region)
+    }
+
     #[cfg(not(target_arch = "wasm32"))]
     pub(in crate::game) fn focus_region(&mut self, region: &RegionDefinition) {
         self.viewport

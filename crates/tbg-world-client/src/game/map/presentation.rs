@@ -12,6 +12,7 @@ use crate::game::{
     GameCatalog, GameFrame,
     i18n::{self, Locale},
     settings::{MapButton, SettingsState},
+    world_dressing::Dressing,
 };
 use bevy::{prelude::*, ui_render::prelude::MaterialNode};
 
@@ -21,6 +22,7 @@ pub(in crate::game) fn update(
     mut state: ResMut<TacticalMap>,
     catalog: Res<GameCatalog>,
     sketch: Option<ResMut<MapSketch>>,
+    mut dressing: ResMut<Dressing>,
     mut images: ResMut<Assets<Image>>,
     mut radar_materials: ResMut<Assets<RadarMaterial>>,
     mut roots: Query<(&MapRoot, &mut Node), (Without<Sheet>, Without<AtlasTile>)>,
@@ -99,6 +101,7 @@ pub(in crate::game) fn update(
         atlas::paint_tiles(
             &mut tiles,
             &mut state,
+            &mut dressing,
             sketch,
             &frame,
             &catalog,

@@ -17,7 +17,7 @@ use tbg_world_core::{
 
 use super::{
     GameCatalog, GameFrame,
-    map::MapSketch,
+    map::{MapSketch, TacticalMap},
     terrain::Terrain,
     water::WaterMaterials,
     world_layout::{self, Layout},
@@ -39,7 +39,7 @@ struct Sector {
     cut: seam::Cut,
     layout: Layout,
     ground: Vec<Entity>,
-    /// The active map is a resource; an inactive map waits with its scenery.
+    /// The active map is a resource; inactive sectors lend their charts to the atlas.
     sketch: Option<MapSketch>,
 }
 
@@ -58,6 +58,14 @@ pub(super) struct Dressing {
 }
 
 impl Dressing {
+    pub(super) fn sector_chart(&mut self, region: RegionId) -> Option<&mut MapSketch> {
+        self.sectors
+            .iter_mut()
+            .find(|sector| sector.region == region)?
+            .sketch
+            .as_mut()
+    }
+
     fn active(&self) -> Option<&Sector> {
         self.sectors
             .iter()
@@ -135,6 +143,7 @@ pub(super) fn update(
     mut materials: ResMut<Assets<StandardMaterial>>,
     water_materials: Res<WaterMaterials>,
     mut map: Option<ResMut<MapSketch>>,
+    mut atlas: ResMut<TacticalMap>,
     mut canopies: Query<&mut CanopyGroup>,
     children: Query<&Children>,
 ) {
@@ -236,6 +245,7 @@ pub(super) fn update(
             root,
             id,
             definition,
+            atlas.take_remote_chart(id),
         );
         let placements = std::mem::take(&mut sector.layout.placements);
         dressing
@@ -281,6 +291,7 @@ fn dress_sector(
     parent: Entity,
     id: RegionId,
     region: &RegionDefinition,
+    chart: Option<MapSketch>,
 ) -> Sector {
     let mut layout = world_layout::build(region, catalog);
     for habitat in &layout.micro {
@@ -324,7 +335,7 @@ fn dress_sector(
             }
         }
     }
-    let sketch = Some(MapSketch::new(&layout, region));
+    let sketch = Some(chart.unwrap_or_else(|| MapSketch::new(&layout, region)));
     let mut sector = Sector {
         region: id,
         root,

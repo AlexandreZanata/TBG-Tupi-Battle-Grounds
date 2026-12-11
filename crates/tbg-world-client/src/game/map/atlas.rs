@@ -4,7 +4,7 @@
 //! despawned with its marker pool, pins and route legs, and built again on the frame it opens.
 
 use super::{
-    MapScale, TacticalMap,
+    MapScale, MapSketch, TacticalMap,
     fog::FogView,
     icons::MapIcons,
     landmarks::PinRegion,
@@ -17,6 +17,7 @@ use crate::{
         GameCatalog, GameFrame,
         hud::viewport::{self as hud_viewport, HudDock},
         settings::SettingsState,
+        world_dressing::Dressing,
     },
 };
 use bevy::{
@@ -246,7 +247,8 @@ fn atlas_controls(commands: &mut Commands, parent: Entity) {
 pub(super) fn paint_tiles(
     tiles: &mut Query<(&AtlasTile, &mut Node, &mut ImageNode), (Without<MapRoot>, Without<Sheet>)>,
     state: &mut TacticalMap,
-    local: &super::MapSketch,
+    dressing: &mut Dressing,
+    local: &MapSketch,
     frame: &GameFrame,
     catalog: &GameCatalog,
     images: &mut Assets<Image>,
@@ -271,24 +273,24 @@ pub(super) fn paint_tiles(
             frame.discovery.as_deref(),
         );
         if clip.width() <= 0. || clip.height() <= 0. || !fog.has_survey() {
-            if node.display != Display::None {
-                node.display = Display::None;
-            }
+            hide_tile(node, image);
             continue;
         }
         let chart = if region.key() == local.region {
             local
         } else {
-            use std::collections::btree_map::Entry;
-            let chart = match state.charts.entry(tile.0) {
-                Entry::Occupied(chart) => chart.into_mut(),
-                Entry::Vacant(_) if built_remote => continue,
-                Entry::Vacant(slot) => {
-                    // A wide zoom may uncover many purchased maps at once. Generate at most one per frame.
-                    built_remote = true;
+            let Some(chart) = remote_chart(
+                dressing.sector_chart(tile.0),
+                state,
+                tile.0,
+                &mut built_remote,
+                || {
                     let layout = crate::game::world_layout::build(region, &catalog.0);
-                    slot.insert(super::MapSketch::new(&layout, region))
-                }
+                    MapSketch::new(&layout, region)
+                },
+            ) else {
+                hide_tile(node, image);
+                continue;
             };
             chart.upload(images);
             chart.apply_fog(images, &fog);
@@ -322,6 +324,39 @@ pub(super) fn paint_tiles(
     }
 }
 
+/// Hidden tiles should not extend the lifetime of a discarded sector's fog image.
+fn hide_tile(mut node: Mut<Node>, mut image: Mut<ImageNode>) {
+    if node.display != Display::None {
+        node.display = Display::None;
+    }
+    if image.image != Handle::default() {
+        image.image = Handle::default();
+    }
+}
+
+fn remote_chart<'a>(
+    sector: Option<&'a mut MapSketch>,
+    state: &'a mut TacticalMap,
+    region: RegionId,
+    built_remote: &mut bool,
+    build: impl FnOnce() -> MapSketch,
+) -> Option<&'a mut MapSketch> {
+    use std::collections::btree_map::Entry;
+
+    if let Some(chart) = sector {
+        return Some(chart);
+    }
+    match state.charts.entry(region) {
+        Entry::Occupied(chart) => Some(chart.into_mut()),
+        Entry::Vacant(_) if *built_remote => None,
+        Entry::Vacant(slot) => {
+            // A wide zoom may uncover many purchased maps at once. Build at most one per frame.
+            *built_remote = true;
+            Some(slot.insert(build()))
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -330,6 +365,71 @@ mod tests {
 
     fn nodes(world: &mut World) -> usize {
         world.query_filtered::<(), With<Node>>().iter(world).count()
+    }
+
+    /// ADR-0064 F3: sharing retains fog bytes and the uploaded image through sector adoption.
+    #[test]
+    fn prepared_sector_reuses_the_chart_bytes_and_image() {
+        use tbg_world_core::{DISCOVERY_CELL_CM, DISCOVERY_RADIUS_CM, DiscoveryGrid, Position};
+        use tbg_world_protocol::{DiscoveryResult, DiscoveryView, RegionDiscovery};
+
+        let catalog = crate::game::catalog::load().unwrap();
+        let id = catalog.region_id("outer-forest").unwrap();
+        let region = catalog.region_by_id(id).unwrap();
+        let layout = crate::game::world_layout::build(region, &catalog);
+        let mut survey = DiscoveryGrid::for_bounds(region.bounds());
+        survey.reveal_circle(Position::new(0, 0), DISCOVERY_RADIUS_CM);
+        let view = DiscoveryView {
+            epoch: 1,
+            revision: 1,
+            result: DiscoveryResult::Ready,
+            reveal_radius_cm: DISCOVERY_RADIUS_CM as u16,
+            cell_size_cm: DISCOVERY_CELL_CM as u16,
+            wallet_balance: None,
+            regions: vec![RegionDiscovery {
+                region_id: id.get() as u16,
+                cols: survey.cols(),
+                rows: survey.rows(),
+                charted: true,
+                visited_bits: survey.bits().to_vec(),
+            }],
+            offers: Vec::new(),
+        };
+        let fog = FogView::from_frame(id, layout.bounds, Some(&view));
+        let mut images = Assets::<Image>::default();
+        let mut atlas = TacticalMap::default();
+        let mut built_remote = false;
+        let remote = remote_chart(None, &mut atlas, id, &mut built_remote, || {
+            MapSketch::new(&layout, region)
+        })
+        .unwrap();
+        remote.upload(&mut images);
+        remote.apply_fog(&mut images, &fog);
+        let handle = remote.handle.clone();
+
+        let mut prepared = atlas.take_remote_chart(id).unwrap();
+        assert!(built_remote);
+        let reused = remote_chart(
+            Some(&mut prepared),
+            &mut atlas,
+            id,
+            &mut built_remote,
+            || panic!("a prepared sector must avoid rerasterizing its chart"),
+        )
+        .unwrap();
+        reused.upload(&mut images);
+        reused.apply_fog(&mut images, &fog);
+        assert_eq!(reused.handle, handle);
+
+        let mut reference = MapSketch::new(&layout, region);
+        reference.upload(&mut images);
+        reference.apply_fog(&mut images, &fog);
+        assert_eq!(reused.base_pixels, reference.base_pixels);
+        assert_eq!(
+            images.get(&handle).unwrap().data,
+            images.get(&reference.handle).unwrap().data,
+        );
+        assert!(atlas.take_remote_chart(id).is_none());
     }
 
     /// F8: the closed atlas is not in the tree, and it opens at the HUD scale and in the
