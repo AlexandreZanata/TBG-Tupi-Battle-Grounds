@@ -43,7 +43,14 @@ jobs:
           promote=false
           tag=$REQUESTED_TAG
           if [[ "$GITHUB_REF" == refs/heads/main && "$GITHUB_EVENT_NAME" == push ]]; then
-            tag="origins-v$(cat packaging/release-version)"
+            if [[ ! -e packaging/release-version && ! -L packaging/release-version ]]; then
+              echo "No Origins release is announced."
+              exit 0
+            fi
+            [[ -f packaging/release-version && ! -L packaging/release-version ]]
+            version=$(cat packaging/release-version)
+            [[ "$version" == "$(cat packaging/build/release-version)" ]]
+            tag="origins-v$version"
             promote=true
           fi
           [[ "$tag" =~ ^origins-v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(\.[0-9]+){0,2}$ ]]
@@ -52,6 +59,7 @@ jobs:
 
   linux:
     needs: source
+    if: needs.source.outputs.tag != ''
     env:
       RELEASE_TAG: ${{ needs.source.outputs.tag }}
     runs-on: ubuntu-24.04
@@ -102,6 +110,7 @@ jobs:
 
   windows:
     needs: source
+    if: needs.source.outputs.tag != ''
     env:
       RELEASE_TAG: ${{ needs.source.outputs.tag }}
     runs-on: windows-latest
