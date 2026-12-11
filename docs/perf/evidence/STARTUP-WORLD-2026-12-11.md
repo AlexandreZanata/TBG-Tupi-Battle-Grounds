@@ -77,3 +77,20 @@ The lab used `--scenario city-night --size 1280x720 --detail Ultra --seconds 5
 reported per-sector elapsed time and the ground material generation during
 startup. The QA directory contains the raw captures and source probe under
 `startup-ground-probe-timed`. The delivery source uses the filter directly.
+
+## Height sampling for distant ground
+
+The distant ground keeps the same dense indexing and mesh emission order.
+The generator evaluates heights for visible blocks and for the adjacent
+points their normals use. Across the City and two road neighbors this
+selects 47,928 of the original 113,125 height samples. The focused regression
+compares raw vertex attributes, including normals, and indices for the three
+road cut shapes and a full grid.
+
+The local native Release diagnostic used the same nighttime Ultra fixture.
+In A/B/B/A order the first pass across all three grids took 7.132, 5.110,
+4.974 and 6.745 ms. That is 6.938 versus 5.042 ms median for the height
+stage. The measurements cover height computation, one part of CPU terrain
+preparation. All four temporary authorities recorded zero protocol errors.
+QA captures and the diagnostic source are under `startup-skirt-probe`.
+The delivery source uses the same height sampling without instrumentation.
