@@ -255,7 +255,7 @@ pub(super) fn update(
     props.set_scene_offset(seam::plane(-seam::offset(region)));
     let dressing = &mut *dressing;
     // The arena is a separate scene with a measured GPU residency gain. Keep the
-    // warm cache for other crossings, including Frozen Desert, where trimming paid no dividend.
+    // warm cache for other crossings, including Frozen Desert, where trimming did not reduce VRAM.
     if departed_arena || region.arena().is_some() {
         props.keep_scene_models(&dressing.pristine);
     }
