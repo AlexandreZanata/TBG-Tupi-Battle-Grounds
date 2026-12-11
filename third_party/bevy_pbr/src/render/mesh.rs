@@ -2789,6 +2789,8 @@ pub struct MeshPipeline {
     /// Whether mesh metadata will use uniform buffers on account of storage buffers
     /// being unavailable on this platform.
     pub metadata_use_uniform_buffers: bool,
+
+    software_vulkan: bool,
 }
 
 fn init_mesh_pipeline(
@@ -2802,8 +2804,13 @@ fn init_mesh_pipeline(
 
     let clustered_forward_buffer_binding_type =
         render_device.get_supported_read_only_binding_type(CLUSTERED_FORWARD_STORAGE_BUFFER_COUNT);
+    let adapter = render_adapter.get_info();
+    let software_vulkan = cfg!(target_os = "linux")
+        && adapter.backend == wgpu_types::Backend::Vulkan
+        && adapter.device_type == wgpu_types::DeviceType::Cpu;
 
     let res = MeshPipeline {
+        software_vulkan,
         view_layouts: view_layouts.clone(),
         clustered_forward_buffer_binding_type,
         mesh_layouts: MeshLayouts::new(&render_device, &render_adapter),
@@ -3753,10 +3760,18 @@ impl SpecializedMeshPipeline for MeshPipeline {
             ));
         }
 
+        let vertex_shader_defs = shader_defs.clone();
+        if self.software_vulkan
+            && shadow_filter_method == MeshPipelineKey::SHADOW_FILTER_METHOD_GAUSSIAN
+            && key.contains(MeshPipelineKey::DISTANCE_FOG)
+        {
+            shader_defs.push("TBG_FOG_SKIP_ZERO_SHADOW".into());
+        }
+
         Ok(RenderPipelineDescriptor {
             vertex: VertexState {
                 shader: self.shader.clone(),
-                shader_defs: shader_defs.clone(),
+                shader_defs: vertex_shader_defs,
                 buffers: vec![vertex_buffer_layout],
                 ..default()
             },

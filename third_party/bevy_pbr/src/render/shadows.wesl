@@ -181,6 +181,8 @@ fn sample_directional_cascade(
     frag_position: vec4<f32>,
     surface_normal: vec3<f32>,
     frag_coord_xy: vec2<f32>,
+    @if(TBG_FOG_SKIP_ZERO_SHADOW && SHADOW_FILTER_METHOD_GAUSSIAN && !NO_ARRAY_TEXTURES_SUPPORT)
+    skip_if_finite_gaussian: bool,
 ) -> f32 {
     let light = &view_bindings::lights.directional_lights[light_id];
     let cascade = &(*light).cascades[cascade_index];
@@ -192,6 +194,15 @@ fn sample_directional_cascade(
 
     let light_local = world_to_directional_light_local(light_id, cascade_index, offset_position);
     if (light_local.w == 0.0) {
+        return 1.0;
+    }
+
+    @if(TBG_FOG_SKIP_ZERO_SHADOW && SHADOW_FILTER_METHOD_GAUSSIAN && !NO_ARRAY_TEXTURES_SUPPORT)
+    if skip_if_finite_gaussian &&
+            all(light_local.xyz >= vec3<f32>(0.0)) &&
+            all(light_local.xyz <= vec3<f32>(1.0)) {
+        // Gaussian PCF here is a finite, nonnegative sum. A multiplier of one
+        // preserves each signed-zero fog product and leaves its accumulation intact.
         return 1.0;
     }
 
@@ -225,6 +236,8 @@ fn fetch_directional_shadow(
     surface_normal: vec3<f32>,
     view_z: f32,
     frag_coord_xy: vec2<f32>,
+    @if(TBG_FOG_SKIP_ZERO_SHADOW && SHADOW_FILTER_METHOD_GAUSSIAN && !NO_ARRAY_TEXTURES_SUPPORT)
+    zero_fog_scattering: bool,
 ) -> f32 {
     let light = &view_bindings::lights.directional_lights[light_id];
     let cascade_index = get_cascade_index(light_id, view_z);
@@ -233,6 +246,16 @@ fn fetch_directional_shadow(
         return 1.0;
     }
 
+    @if(TBG_FOG_SKIP_ZERO_SHADOW && SHADOW_FILTER_METHOD_GAUSSIAN && !NO_ARRAY_TEXTURES_SUPPORT)
+    var shadow = sample_directional_cascade(
+        light_id,
+        cascade_index,
+        frag_position,
+        surface_normal,
+        frag_coord_xy,
+        zero_fog_scattering && (*light).num_cascades == 1u && (*light).soft_shadow_size == 0.0,
+    );
+    @else
     var shadow = sample_directional_cascade(
         light_id,
         cascade_index,
@@ -247,6 +270,9 @@ fn fetch_directional_shadow(
         let this_far_bound = (*light).cascades[cascade_index].far_bound;
         let next_near_bound = (1.0 - (*light).cascades_overlap_proportion) * this_far_bound;
         if (-view_z >= next_near_bound) {
+            @if(TBG_FOG_SKIP_ZERO_SHADOW && SHADOW_FILTER_METHOD_GAUSSIAN && !NO_ARRAY_TEXTURES_SUPPORT)
+            let next_shadow = sample_directional_cascade(light_id, next_cascade_index, frag_position, surface_normal, frag_coord_xy, false);
+            @else
             let next_shadow = sample_directional_cascade(
                 light_id,
                 next_cascade_index,
