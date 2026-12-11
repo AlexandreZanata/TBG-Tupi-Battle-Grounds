@@ -8,7 +8,7 @@ permissions:
   contents: read
 
 env:
-  QA_SOURCE: 4020b3ce70d031b2ad27e54991aa632dfdfca689
+  QA_SOURCE: 'a1f7271b325fd531f650245e7bf484e534b91bd7' # Set the full 40-character commit SHA before dispatch.
   RUST_TOOLCHAIN: '1.99.0'
 
 jobs:
@@ -45,11 +45,12 @@ jobs:
         run: cargo test --locked --release -p tbg-origins-updater
       - name: Test the Ranch Board wire contract
         run: cargo test --locked --release -p tbg-world-protocol --test adr0052_ranch_wire_contract
-      - name: Test texture filtering, exact reuse, scene residency and frame scheduling
+      - name: Test terrain, world layout, texture filtering, residency and frame scheduling
         run: |
           foreach ($filter in @('assets::surfaces::', 'art016_overlay_r8_matches_the_original_linear_red_texels',
                                'scenery::statics::tests::', 'perf::executor::tests::',
-                               'game::world_dressing::prop_profile::tests::')) {
+                               'game::world_dressing::prop_profile::tests::', 'game::terrain::tests::',
+                               'game::world_layout::')) {
             cargo test --locked --release -p tbg-world-client --lib $filter | Tee-Object -Variable testOutput
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
             if (-not ($testOutput -match '^running [1-9][0-9]* tests?$')) {
