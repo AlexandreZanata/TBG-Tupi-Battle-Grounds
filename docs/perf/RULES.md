@@ -113,6 +113,17 @@ written per frame) and `TBG_HIDDEN_UI` (hidden UI subtrees). The
 [fluidity](evidence/ULTRA-MULTIPLAYER-FLUIDITY-2026-12-06.md) and
 [performance core](evidence/PERFORMANCE-CORE-2026-12-06.md) evidence show each in use.
 
+**M7. Count Vulkan API calls separately.** For a private, single-swapchain Vulkan capture the
+Mesa overlay can write `vulkan.csv` using `no_display,device=1,frame,submit,draw,draw_indexed,`
+`draw_indirect,draw_indexed_indirect,draw_indirect_count,draw_indexed_indirect_count,`
+`dispatch,dispatch_indirect,output_file=PATH` in `VK_LAYER_MESA_OVERLAY_CONFIG` and
+`VK_LAYER_MESA_overlay` in `VK_INSTANCE_LAYERS` for the captured process. Avoid resizing or
+switching presentation modes during this capture. The layer can overwrite the file when a
+swapchain is recreated. `scripts/origins-fluidity-lab.py report DIR --json` reads that file
+from the run directory and counts each intercepted indirect draw command once. It reports
+all complete recorded intervals including any startup they contain. These counters measure
+API calls per presentation, separate from GPU timings and the number of executed draws.
+
 ## Before a core change lands
 
 1. `python3 scripts/check-frame-rules.py` passes. It checks F1, F4 and F5 on the client

@@ -15,6 +15,7 @@ timeline and renderer diagnostics: frame-time percentiles, low FPS, render scope
 snapshot cadence, prediction corrections and presented speed. Nothing touches public
 services or the desktop session. Compare builds in interleaved runs: the host is shared. The
 `load` and `vram` columns show a run that shared the CPU or the GPU with another job.
+With `--json`, an optional Mesa Vulkan overlay `vulkan.csv` beside the run is also summarized.
 """
 
 import argparse
@@ -39,6 +40,10 @@ from pathlib import Path
 from origins_remote_motion import IDENTIFIERS, summarize_player_motion
 
 RELAY = Path(__file__).with_name("origins-net-delay.py")
+VULKAN_API_COUNTERS = (
+    "submit", "draw", "draw_indexed", "draw_indirect", "draw_indexed_indirect",
+    "draw_indirect_count", "draw_indexed_indirect_count", "dispatch", "dispatch_indirect",
+)
 SCENARIOS = {
     "explorer-city": ("capital", 36_000_000, "0200000000000000", None),
     "outer-forest": ("outer-forest", 39_600_000, "0300000000000000", None),
@@ -572,12 +577,44 @@ def render_attribution(profile):
     }
 
 
+def read_vulkan_api_counters(path):
+    with path.open() as source:
+        reader = csv.DictReader(source, skipinitialspace=True)
+        fields = set(reader.fieldnames or ())
+        counters = {name: 0 for name in VULKAN_API_COUNTERS if name in fields}
+        if "frame" not in fields or not counters or len(fields) != len(reader.fieldnames):
+            raise ValueError(f"{path}: expected Mesa Vulkan frame and API counters")
+        presents = intervals = 0
+        for row in reader:
+            values = [row[name] for name in ("frame", *counters)]
+            if None in row or any(value is None or not value.isdecimal() for value in values):
+                raise ValueError(f"{path}:{reader.line_num}: invalid Vulkan counter row")
+            frames, *calls = map(int, values)
+            if frames <= 0:
+                raise ValueError(f"{path}:{reader.line_num}: expected a positive present count")
+            presents += frames
+            intervals += 1
+            for name, count in zip(counters, calls, strict=True):
+                counters[name] += count
+        if not presents:
+            raise ValueError(f"{path}: no completed Vulkan capture intervals")
+        return {
+            "recorded_intervals": intervals,
+            "presents": presents,
+            "api_calls": counters,
+            "api_calls_per_present": {name: round(count / presents, 4) for name, count in counters.items()},
+        }
+
+
 def summarize(run):
     run = Path(run)
     plan = read_json(run / "plan.json") if (run / "plan.json").is_file() else {}
     profile_path = run / "profile.json"
     profile = read_json(profile_path) if profile_path.is_file() else {}
     render = render_attribution(profile)
+    vulkan_csv = run / "vulkan.csv"
+    if vulkan_csv.is_file():
+        render["vulkan_api"] = read_vulkan_api_counters(vulkan_csv)
     detail = (profile.get("graphics") or {}).get("detail")
     images = profile.get("gpu_image_assets") or {}
     image_bytes = number(images.get("descriptor_bytes"))
