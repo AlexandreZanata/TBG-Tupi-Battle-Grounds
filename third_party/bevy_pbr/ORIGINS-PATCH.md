@@ -12,4 +12,6 @@ Origins also multiplies the vertex colour into the alpha the prepass tests, in `
 
 Origins also scans for changed material instances sequentially in `src/material.rs` (`check_entities_needing_specialization` and `mark_meshes_as_changed_if_their_materials_changed`). Upstream iterates in parallel, once per material type and frame, although the change filters match nothing on almost every frame: with ten material types that is twenty task-pool fan-outs a frame that only read change ticks. The entities collected are the same; only their order in the list, which no consumer depends on, can differ.
 
+Origins also keeps visible meshes pending while their GPU assets are being prepared in `src/material.rs`, `src/prepass/mod.rs`, and `src/render/light.rs`. An upload budget can defer preparation past the frame where an entity becomes visible. Keep it in the existing per-view retry queue so stationary geometry enters the main, depth and shadow passes once ready.
+
 Remove the workspace patch and this directory when the next pinned Bevy release supplies the matching layout and either batches these stages or measures them as cheap. Until then, reapply these changes when upgrading. Verify a scene with dithered LOD meshes in WebGL when upgrading.
