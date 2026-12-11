@@ -396,31 +396,45 @@ pub(super) fn paint_mips(image: &mut Image) -> bool {
 }
 
 fn downsample(level: &[u8], size: u32, channel: Channel) -> Vec<u8> {
+    match channel {
+        Channel::Srgb => downsample_channel::<true, false>(level, size),
+        Channel::Normal => downsample_channel::<false, true>(level, size),
+        Channel::Linear => downsample_channel::<false, false>(level, size),
+    }
+}
+
+fn downsample_channel<const SRGB: bool, const NORMAL: bool>(level: &[u8], size: u32) -> Vec<u8> {
     let half = (size / 2) as usize;
     let size = size as usize;
     let mut out = Vec::with_capacity(half * half * 4);
+    // Decode each possible sRGB byte once with the same conversion as the filter.
+    let linear: [f32; 256] = if SRGB {
+        std::array::from_fn(|i| srgb_to_linear(i as f32 / 255.0))
+    } else {
+        [0.0; 256]
+    };
     for y in 0..half {
         for x in 0..half {
             let mut sum = [0.0_f32; 4];
             for (dx, dy) in [(0, 0), (1, 0), (0, 1), (1, 1)] {
                 let at = ((y * 2 + dy) * size + x * 2 + dx) * 4;
                 for c in 0..4 {
-                    let value = f32::from(level[at + c]) / 255.0;
-                    sum[c] += if channel == Channel::Srgb && c < 3 {
-                        srgb_to_linear(value)
+                    let value = level[at + c];
+                    sum[c] += if SRGB && c < 3 {
+                        linear[usize::from(value)]
                     } else {
-                        value
+                        f32::from(value) / 255.0
                     };
                 }
             }
             let mut texel = sum.map(|value| value / 4.0);
-            if channel == Channel::Normal {
+            if NORMAL {
                 let n = Vec3::new(texel[0], texel[1], texel[2]) * 2.0 - 1.0;
                 let n = n.normalize_or(Vec3::Z) * 0.5 + 0.5;
                 texel = [n.x, n.y, n.z, texel[3]];
             }
             for (c, value) in texel.iter().enumerate() {
-                let value = if channel == Channel::Srgb && c < 3 {
+                let value = if SRGB && c < 3 {
                     linear_to_srgb(*value)
                 } else {
                     *value
@@ -516,6 +530,14 @@ mod tests {
         let data = array.data.unwrap();
         assert_eq!(data.len(), per_layer * STORAGE_LAYERS as usize);
         assert!(data[per_layer * LAYERS as usize..].iter().all(|&v| v == 0));
+    }
+
+    #[test]
+    fn c022_i01_srgb_mips_keep_the_height_channel_linear() {
+        let pixels = [
+            0, 32, 255, 16, 255, 48, 16, 32, 128, 64, 128, 192, 64, 96, 32, 255,
+        ];
+        assert_eq!(downsample(&pixels, 2, Channel::Srgb), [153, 65, 151, 124]);
     }
 
     #[test]
