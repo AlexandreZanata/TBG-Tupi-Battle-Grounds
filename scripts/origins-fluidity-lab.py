@@ -450,6 +450,12 @@ def capture(plan_path):
             relay.terminate()
         if code:
             raise ValueError(f"the client failed with {code}")
+        log = (out / "client.log").read_text(errors="replace")
+        if re.search(r"OutOfMemory RenderError|Caught rendering error: Validation Error", log):
+            raise ValueError("The renderer failed during capture; see client.log")
+        expected = out / ("still.png" if plan["still"] else "profile.json")
+        if not expected.is_file() or expected.stat().st_size == 0:
+            raise ValueError(f"The client exited before producing {expected.name}")
 
 
 def pct(values, share):
@@ -704,7 +710,8 @@ def report(options):
             print(f"{run.name:34} no frame samples")
             continue
         motion, remote, host = s["motion"], s["remote"], s.get("host", {})
-        print(f"{run.name:34} {s['fps_mean']:6.1f} {s['ft_p50']:6.2f} {s['ft_p95']:6.2f} {s['ft_p99']:6.2f} "
+        name = run.name if s["status"] == "complete" else f"{run.name} (timeline only)"
+        print(f"{name:34} {s['fps_mean']:6.1f} {s['ft_p50']:6.2f} {s['ft_p95']:6.2f} {s['ft_p99']:6.2f} "
               f"{s['ft_p999']:6.2f} {s['ft_max']:6.1f} {s['low_1pct_fps']:6.1f} {s['low_01pct_fps']:7.1f} "
               f"{s['over_16.67']:5d} {s['over_33.33']:5d} {cell(s['update_p50'], 5, 2)} {cell(s['update_p99'], 6, 2)} "
               f"{cell(s['gpu_ms'], 6, 2)} {cell(s['render']['cpu_scope_sum_ms'], 6, 2)} "
