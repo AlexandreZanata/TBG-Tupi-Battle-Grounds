@@ -275,6 +275,14 @@ def cpu_package_temp():
     return ""
 
 
+def intel_gt_frequency_sensor():
+    for card in sorted(Path("/sys/class/drm").glob("card*")):
+        sensor = card / "gt_act_freq_mhz"
+        if sensor.is_file() and sysfs_number(card / "device" / "vendor") == "0x8086":
+            return sensor
+    return None
+
+
 def gpu_slowdown_ms():
     """The driver's running totals of time spent power capped and thermally slowed."""
     try:
@@ -292,8 +300,10 @@ def gpu_slowdown_ms():
 def host_sampler(path, stop, exe):
     throttle = "/sys/devices/system/cpu/cpu0/thermal_throttle/package_throttle_total_time_ms"
     slowdown = gpu_slowdown_ms()
+    intel_sensor = intel_gt_frequency_sensor()
     with open(path, "w") as out:
-        out.write("t,load1,gpu_temp,gpu_util,vram_mib,power_w,clock_mhz,cpu_mhz_max,rss_mib,cpu_temp,throttle_ms\n")
+        out.write("t,load1,gpu_temp,gpu_util,vram_mib,power_w,clock_mhz,cpu_mhz_max,rss_mib,"
+                  "cpu_temp,throttle_ms,intel_gt_mhz\n")
         start = time.time()
         while not stop.is_set():
             try:
@@ -305,8 +315,9 @@ def host_sampler(path, stop, exe):
             load = Path("/proc/loadavg").read_text().split()[0]
             freqs = re.findall(r"cpu MHz\s*:\s*([\d.]+)", Path("/proc/cpuinfo").read_text())
             top = max(map(float, freqs)) if freqs else 0
+            intel_clock = sysfs_number(intel_sensor) if intel_sensor else ""
             out.write(f"{time.time() - start:.1f},{load},{gpu},{top:.0f},{client_rss_mib(exe)},"
-                      f"{cpu_package_temp()},{sysfs_number(throttle)}\n")
+                      f"{cpu_package_temp()},{sysfs_number(throttle)},{intel_clock}\n")
             out.flush()
             stop.wait(1.0)
     spent = {key: total - slowdown[key] for key, total in gpu_slowdown_ms().items() if key in slowdown}
@@ -511,12 +522,21 @@ def render_adapter(path):
 
 
 def render_attribution(profile):
+    metrics = {
+        "elapsed_cpu": "cpu_ms",
+        "elapsed_gpu": "gpu_ms",
+        "vertex_shader_invocations": "vertex_shader_invocations",
+        "clipper_invocations": "clipper_invocations",
+        "clipper_primitives_out": "clipped_primitives_out",
+        "fragment_shader_invocations": "fragment_shader_invocations",
+        "compute_shader_invocations": "compute_shader_invocations",
+    }
     scopes = {}
     for path, raw in (profile.get("render_passes") or {}).items():
         scope, _, timer = path.rpartition("/")
-        elapsed = number(raw)
-        if timer in ("elapsed_cpu", "elapsed_gpu") and elapsed is not None:
-            scopes.setdefault(scope, {})[timer.removeprefix("elapsed_") + "_ms"] = elapsed
+        value = number(raw)
+        if timer in metrics and value is not None:
+            scopes.setdefault(scope, {})[metrics[timer]] = value
 
     def scope_sum(metric):
         # Bevy records nested timings, e.g. both FXAA and its pass. Count the measured
@@ -646,6 +666,7 @@ def summarize(run):
 
         rss = samples(host, "rss_mib")
         throttle = samples(host, "throttle_ms")
+        intel_clock = [clock for clock in samples(host, "intel_gt_mhz") if clock > 0]
         if host:
             out["host"] = {
                 "load1": average("load1", 1),
@@ -655,6 +676,7 @@ def summarize(run):
                 "vram_max_mib": max(samples(host, "vram_mib"), default=None),
                 "gpu_clock_min_mhz": min(samples(host, "clock_mhz"), default=None),
                 "gpu_power_w": average("power_w", 0),
+                "intel_gt_range_mhz": [min(intel_clock), max(intel_clock)] if intel_clock else None,
                 "client_rss_mib": [rss[0], rss[-1]] if rss else None,
                 "cpu_temp_max": max(samples(host, "cpu_temp"), default=None),
                 "cpu_throttled_ms": throttle[-1] - throttle[0] if len(throttle) >= 2 else None,
