@@ -41,3 +41,39 @@ pacing and startup readiness also depend on the renderer, uploads, the
 authority and shared host resources. Separate measurements found frame-tail
 regressions with the earlier complete optimization build under differing host
 conditions. Full-session frame-rate stability remains open.
+
+## Ground mesh preparation with nearby solid bounds
+
+The same region layouts were built on the RTX 4060 Laptop in the City nighttime
+fixture at Ultra and 1280 × 720. Two groups of four runs reversed the order.
+A Release diagnostic executable differed between arms only in the use of the
+solid filter. Recordings compared only the layered ground timings shared by
+all eight visits. Some visits also had an earlier painted pass.
+
+| Group and order | Full list near chunks | Filtered near chunks |
+| --- | ---: | ---: |
+| A B B A | 107.551 / 148.217 ms | 128.635 / 118.436 ms |
+| B A A B | 137.759 / 189.358 ms | 92.048 / 114.831 ms |
+| Median | 142.988 ms | 116.633 ms |
+
+The filtered arm reduced median measured preparation time for near chunks
+by 18.4% across the three road-connected sectors. The ranges overlap.
+Complete scene readiness varied from 3.06 to 5.62 seconds across all visits.
+This measurement covers CPU chunk preparation. It leaves effects on whole
+scene readiness and steady rendering open.
+
+The filter keeps authored order and computes a conservative directional gap
+from each solid to the actual chunk vertex bounds. Across the three regions
+it reduces 3,885,800 per-vertex rectangle checks to 123,450, plus 7,280
+per-chunk checks. The standalone comparison reproduced contact and painted
+weights bit for bit at all 95,825 near vertices. Focused tests compare full
+vertex attributes and indices in painted and layered chunks across the three
+sectors and their clipped seams. The skirt uses the full solid list.
+Differences in frozen native frames are comparable to repeated captures
+within each arm. All eight local authorities recorded zero protocol errors.
+
+The lab used `--scenario city-night --size 1280x720 --detail Ultra --seconds 5
+--still` with time and weather fixed. The temporary `system-trace` probe
+reported per-sector elapsed time and the ground material generation during
+startup. The QA directory contains the raw captures and source probe under
+`startup-ground-probe-timed`. The delivery source uses the filter directly.
