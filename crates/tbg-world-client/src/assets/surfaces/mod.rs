@@ -1,5 +1,7 @@
 //! Install baked semantic mip tails on the original GLB image handles during asset loading.
 
+#[cfg(not(target_family = "wasm"))]
+mod exact_reuse;
 mod quality;
 
 use std::{
@@ -81,6 +83,8 @@ pub(super) fn install(app: &mut App) {
         processed: false,
         index: Arc::default(),
         quality,
+        #[cfg(not(target_family = "wasm"))]
+        exact_reuse: exact_reuse::CityImages::from_app(app),
     };
     #[cfg(target_family = "wasm")]
     bevy::tasks::block_on(async { handlers.write().await.push(Box::new(hook)) });
@@ -93,6 +97,8 @@ struct Hook {
     processed: bool,
     index: Arc<OnceLock<PackIndex>>,
     quality: quality::FilterQuality,
+    #[cfg(not(target_family = "wasm"))]
+    exact_reuse: Option<Arc<exact_reuse::CityImages>>,
 }
 
 impl GltfExtensionHandler for Hook {
@@ -122,6 +128,11 @@ impl GltfExtensionHandler for Hook {
             };
             if let Err(error) = self.prepare(ctx, gltf, buffers, pack).await {
                 warn!("World mip chain unavailable for {model}: {error}");
+                return;
+            }
+            #[cfg(not(target_family = "wasm"))]
+            if let Some(exact_reuse) = &self.exact_reuse {
+                exact_reuse.share(ctx, gltf, &model, pack);
             }
         }
     }
