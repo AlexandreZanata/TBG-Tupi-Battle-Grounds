@@ -8,13 +8,19 @@
 //! percentile was more than twice its median with nothing happening in the game. In order on
 //! the calling thread the same systems finish sooner and far more evenly.
 //!
-//! Only system dispatch changes. Systems that iterate in parallel still use the task pool,
-//! and the render graph still records its passes in parallel.
+//! Systems that iterate in parallel and camera passes still use the task pool. Shared
+//! point and spot shadow views run their ordered pass chain on the render thread.
 
 use bevy::{
     ecs::schedule::{Schedules, SingleThreadedExecutor},
     prelude::*,
     render::{ExtractSchedule, Render, RenderApp},
+};
+
+#[cfg(not(target_arch = "wasm32"))]
+use bevy::{
+    ecs::schedule::ScheduleLabel,
+    pbr::{SharedShadowPasses, SharedShadowSchedule},
 };
 
 /// Diagnostic switch: any value keeps Bevy's multithreaded executor, to compare the two.
@@ -32,13 +38,20 @@ pub(super) fn install(app: &mut App) {
     let Some(render) = app.get_sub_app_mut(RenderApp) else {
         return;
     };
-    // The graph schedules that `Render` runs keep the parallel executor.
+    // Camera render schedules keep the parallel executor.
     let mut schedules = render.world_mut().resource_mut::<Schedules>();
     if let Some(schedule) = schedules.get_mut(ExtractSchedule) {
         schedule.set_executor(SingleThreadedExecutor::new());
     }
     if let Some(schedule) = schedules.get_mut(Render) {
         schedule.set_executor(SingleThreadedExecutor::new());
+    }
+
+    // Shared shadow views record a short ordered chain per point-light face or spot.
+    #[cfg(not(target_arch = "wasm32"))]
+    if let Some(schedule) = schedules.get_mut(SharedShadowPasses) {
+        schedule.set_executor(SingleThreadedExecutor::new());
+        render.insert_resource(SharedShadowSchedule(SharedShadowPasses.intern()));
     }
 }
 

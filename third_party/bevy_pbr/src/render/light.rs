@@ -12,7 +12,7 @@ use bevy_camera::{Camera, Camera3d, RenderTarget, ShadowLodOrigin};
 use bevy_color::ColorToComponents;
 use bevy_core_pipeline::schedule::RootNonCameraView;
 use bevy_derive::{Deref, DerefMut};
-use bevy_ecs::schedule::ScheduleLabel;
+use bevy_ecs::schedule::{InternedScheduleLabel, ScheduleLabel};
 use bevy_ecs::system::SystemChangeTick;
 use bevy_ecs::{
     entity::{EntityHashMap, EntityHashSet},
@@ -75,6 +75,22 @@ use decal::clustered::RenderClusteredDecals;
 #[cfg(feature = "trace")]
 use tracing::info_span;
 use tracing::{error, warn};
+
+/// Render schedule for point and spot shadow views shared by all cameras.
+#[doc(hidden)]
+#[derive(ScheduleLabel, Debug, Clone, PartialEq, Eq, Hash)]
+pub struct SharedShadowPasses;
+
+/// Schedule for the point and spot shadow views, selected before the render world starts.
+#[doc(hidden)]
+#[derive(Resource)]
+pub struct SharedShadowSchedule(pub InternedScheduleLabel);
+
+impl Default for SharedShadowSchedule {
+    fn default() -> Self {
+        Self(Core3d.intern())
+    }
+}
 
 #[derive(Component)]
 #[require(PointAndSpotLightViewEntities)]
@@ -1115,9 +1131,10 @@ pub fn prepare_lights(
         Query<&mut DirectionalLightViewEntities>,
     ),
     sorted_cameras: Res<SortedCameras>,
-    (gpu_preprocessing_support, decals): (
+    (gpu_preprocessing_support, decals, shared_shadow_schedule): (
         Res<GpuPreprocessingSupport>,
         Option<Res<RenderClusteredDecals>>,
+        Res<SharedShadowSchedule>,
     ),
     (existing_shadow_views, mut light_key_cache, mut specialized_shadow_material_pipeline_cache): (
         Query<&ShadowView>,
@@ -1574,6 +1591,7 @@ pub fn prepare_lights(
             });
 
     let mut live_views = EntityHashSet::with_capacity(views_count);
+    let shared_shadow_schedule = shared_shadow_schedule.0;
 
     // TODO: this should select lights based on relevance to the view instead of the first ones that show up in a query
     for light_entity in point_light_entities
@@ -1615,6 +1633,7 @@ pub fn prepare_lights(
                 (light_entity, light_main_entity, light, light_render_layers),
                 point_light_shadow_map.size as u32,
                 gpu_preprocessing_support.max_supported_mode,
+                shared_shadow_schedule,
             );
 
             point_and_spot_light_view_entities.0 = light_view_entities;
@@ -1633,6 +1652,7 @@ pub fn prepare_lights(
                 (light_entity, light_main_entity, light, light_render_layers),
                 point_light_shadow_map.size as u32,
                 gpu_preprocessing_support.max_supported_mode,
+                shared_shadow_schedule,
             );
         }
 
@@ -1690,6 +1710,7 @@ pub fn prepare_lights(
                 spot_light_frustum,
                 directional_light_shadow_map.size as u32,
                 gpu_preprocessing_support.max_supported_mode,
+                shared_shadow_schedule,
             );
 
             point_and_spot_light_view_entities.0 = vec![view_light_entity];
@@ -1705,6 +1726,7 @@ pub fn prepare_lights(
                 spot_light_frustum,
                 directional_light_shadow_map.size as u32,
                 gpu_preprocessing_support.max_supported_mode,
+                shared_shadow_schedule,
             );
         }
 
@@ -2149,6 +2171,7 @@ fn create_point_shadow_maps(
     ),
     point_light_shadow_map_size: u32,
     gpu_preprocessing_support_max_supported_mode: GpuPreprocessingMode,
+    shared_shadow_schedule: InternedScheduleLabel,
 ) {
     let light_index = *global_clusterable_object_meta
         .entity_to_index
@@ -2236,7 +2259,7 @@ fn create_point_shadow_maps(
                 face_index,
             },
             (*light_render_layers).clone(),
-            RootNonCameraView(Core3d.intern()),
+            RootNonCameraView(shared_shadow_schedule),
         ));
 
         if !matches!(
@@ -2265,6 +2288,7 @@ fn create_spot_shadow_map(
     spot_light_frustum: Option<&Frustum>,
     directional_light_shadow_map_size: u32,
     gpu_preprocessing_support_max_supported_mode: GpuPreprocessingMode,
+    shared_shadow_schedule: InternedScheduleLabel,
 ) {
     let spot_world_from_view = spot_light_world_from_view(&light.transform);
     let spot_world_from_view = spot_world_from_view.into();
@@ -2329,7 +2353,7 @@ fn create_spot_shadow_map(
             light_entity: *light_entity,
         },
         (*light_render_layers).clone(),
-        RootNonCameraView(Core3d.intern()),
+        RootNonCameraView(shared_shadow_schedule),
     ));
 
     if !matches!(
