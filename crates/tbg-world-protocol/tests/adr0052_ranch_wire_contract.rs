@@ -174,3 +174,60 @@ fn adr0052_board_and_view_round_trip_and_refuse_impossible_stock() {
     }
     assert!(encode_server(&ServerMsg::Ranch(overpaid)).is_err());
 }
+
+#[test]
+fn c007_i01_full_capital_ranch_board_uses_the_server_frame_limit() {
+    let mut stocked = board();
+    stocked.families.clear();
+    stocked.offers.clear();
+    stocked.bundle.push(BarterGood {
+        item_id: "animal_bone".into(),
+        quantity: 2,
+    });
+    // The authored Capital ranch can fill seven families up to 24 offers,
+    // with the remaining stock waiting in the paddock after the exhibits fill.
+    for (index, (family, coat, capacity, exhibits, base_price)) in [
+        ("raptor", "starter-mount", 6, 3, 300),
+        ("carnotaurus", "carnotaurus-crimson", 4, 2, 550),
+        ("ankylosaurus", "ankylosaurus-moss", 4, 2, 650),
+        ("parasaurolophus", "parasaurolophus", 3, 2, 300),
+        ("triceratops", "triceratops", 3, 2, 300),
+        ("tyrannosaurus", "tyrannosaurus-forest", 2, 2, 1500),
+        ("brontosaurus", "brontosaurus-fern", 2, 2, 1800),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        stocked.families.push(RanchFamily {
+            key: family.into(),
+            base_price,
+            open: true,
+            capacity,
+            restock_in_s: 0,
+            saddle_included: false,
+        });
+        for number in 1..=capacity {
+            let mut animal = offer(1_000 + stocked.offers.len() as u64);
+            animal.family = index as u8;
+            animal.coat = coat.into();
+            animal.slot = if number <= exhibits {
+                format!("{family}-{number}")
+            } else {
+                String::new()
+            };
+            animal.price = base_price + base_price / 10;
+            animal.units = animal.price.div_ceil(stocked.unit_value) as u16;
+            animal.mixed_units = animal.units / 2;
+            animal.mixed_coins = animal.price - u32::from(animal.mixed_units) * stocked.unit_value;
+            stocked.offers.push(animal);
+        }
+    }
+    assert_eq!(stocked.offers.len(), MAX_RANCH_OFFERS);
+    let message = ServerMsg::RanchBoard(stocked);
+    let mut bytes = encode_server(&message).unwrap();
+    assert!(bytes.len() > MAX_CONTROL_FRAME);
+    assert_eq!(decode_server(&bytes), Ok(message));
+
+    bytes.resize(MAX_SERVER_FRAME + 1, 0);
+    assert_eq!(decode_server(&bytes), Err(WireError::Oversized));
+}
