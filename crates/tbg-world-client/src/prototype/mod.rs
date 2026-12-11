@@ -50,6 +50,7 @@ pub fn run(
     let mut app = App::new();
     app.add_plugins(
         DefaultPlugins
+            .set(crate::gpu_quirks::render_plugin())
             .set(AssetPlugin {
                 file_path: asset_root,
                 meta_check: AssetMetaCheck::Never,

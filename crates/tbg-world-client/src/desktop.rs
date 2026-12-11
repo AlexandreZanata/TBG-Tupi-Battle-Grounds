@@ -228,6 +228,7 @@ fn run_asset_lab(args: impl Iterator<Item = String>) -> ExitCode {
     App::new()
         .add_plugins(
             DefaultPlugins
+                .set(tbg_world_client::gpu_quirks::render_plugin())
                 .set(AssetPlugin {
                     file_path: root.to_string_lossy().into_owned(),
                     // Assets ship without .meta files; never probe for them.
