@@ -49,7 +49,7 @@ pub(super) fn setup(mut c: Commands, assets: Res<AssetServer>, options: Res<Laun
     let version = tbg_origins_updater::Installation::detect()
         .map(|i| i.version.to_string())
         .unwrap_or_else(|_| {
-            include_str!("../../../../packaging/release-version")
+            include_str!("../../../../packaging/build/release-version")
                 .trim()
                 .to_owned()
         });

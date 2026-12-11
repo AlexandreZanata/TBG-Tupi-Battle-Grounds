@@ -31,6 +31,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          if [[ ! -e packaging/release-version && ! -L packaging/release-version ]]; then
+            echo "No Origins release is announced."
+            exit 0
+          fi
+          [[ -f packaging/release-version && ! -L packaging/release-version ]]
           version=$(cat packaging/release-version)
           [[ $version =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(\.[0-9]+){0,2}$ ]]
           tag="origins-v$version"
