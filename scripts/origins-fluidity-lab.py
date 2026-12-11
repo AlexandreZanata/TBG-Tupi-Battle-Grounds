@@ -691,17 +691,19 @@ def align_profile_frames(rows, frame_ms, ready, duration):
     if not rows:
         return [], "no_timeline"
     times = [row.get("t") for row in rows]
-    if any(time is None for time in times) or any(a >= b for a, b in itertools.pairwise(times)):
-        return [], "invalid_timeline_clock"
-
     count = len(frame_ms)
     probes = (0, count // 2, count - 1)
     observed = [row.get("dt_ms") for row in rows]
 
     def matches(index, expected):
-        actual = observed[index]
-        return (actual is not None and actual > 0 and abs(actual - expected) <= FRAME_MATCH_MS
-                and (index == 0 or abs((times[index] - times[index - 1]) * 1000 - actual) <= TIMELINE_CLOCK_MS))
+        actual, time = observed[index], times[index]
+        if actual is None or time is None or actual <= 0 or abs(actual - expected) > FRAME_MATCH_MS:
+            return False
+        if index == 0:
+            return True
+        preceding = times[index - 1]
+        return (preceding is not None and preceding < time
+                and abs((time - preceding) * 1000 - actual) <= TIMELINE_CLOCK_MS)
 
     aligned = []
     for start in range(len(rows) - count + 1):
@@ -727,7 +729,11 @@ def align_profile_frames(rows, frame_ms, ready, duration):
         if aligned:
             return [], "ambiguous_profile_match"
         aligned = rows[start:end + 1]
-    return (aligned, "matched") if aligned else ([], "profile_mismatch")
+    if aligned:
+        return aligned, "matched"
+    if any(time is None for time in times) or any(a >= b for a, b in itertools.pairwise(times)):
+        return [], "invalid_timeline_clock"
+    return [], "profile_mismatch"
 
 
 def summarize(run, region_epochs=False):
@@ -762,10 +768,22 @@ def summarize(run, region_epochs=False):
         "resident_images_mib": round(image_bytes / 2**20, 2) if image_bytes is not None else None,
     }
     timeline = run / "timeline.csv"
-    raw_rows = read_samples(timeline) if timeline.is_file() else []
+    timeline_error = None
+    try:
+        raw_rows = read_samples(timeline) if timeline.is_file() else []
+    except UnicodeDecodeError:
+        raw_rows = []
+        timeline_error = "unreadable_timeline"
     chronological = [row for row in raw_rows if row.get("t") is not None and (row.get("dt_ms") or 0) > 0]
     if region_epochs:
-        out["region_epoch_changes"] = summarize_region_epochs(chronological)
+        out["region_epoch_changes"] = None
+        if timeline_error:
+            out["region_epoch_error"] = timeline_error
+        else:
+            try:
+                out["region_epoch_changes"] = summarize_region_epochs(chronological)
+            except ValueError:
+                out["region_epoch_error"] = "invalid_timeline_clock"
 
     seconds = number(plan.get("seconds"))
     recorded = profile_samples(profile, "frame_ms_samples", "frames")
@@ -778,12 +796,15 @@ def summarize(run, region_epochs=False):
         rows = chronological
         if rows and seconds is not None and seconds > 0:
             rows = [row for row in rows if row["t"] >= rows[-1]["t"] - seconds]
-        source = "timeline_estimate" if rows else None
         alignment = "no_profile_samples"
+        if any(a["t"] >= b["t"] for a, b in itertools.pairwise(rows)):
+            rows = []
+            alignment = "invalid_timeline_clock"
+        source = "timeline_estimate" if rows else None
         frame_ms = samples(rows, "dt_ms")
         update_ms = samples(rows, "update_ms")
     out["frame_source"] = source
-    out["frame_alignment"] = alignment
+    out["frame_alignment"] = timeline_error or alignment
     if not frame_ms:
         return out
 
