@@ -124,6 +124,14 @@ from the run directory and counts each intercepted indirect draw command once. I
 all complete recorded intervals including any startup they contain. These counters measure
 API calls per presentation, separate from GPU timings and the number of executed draws.
 
+**M8. Time a region crossing on one clock.** Use `scripts/origins-fluidity-lab.py report DIR
+--json --region-epochs` with a complete timeline from a GPU-presented run. The first nonzero
+epoch establishes a region view. Later epoch changes include crossings and resets of the
+current region view. The report counts the intervals ending in the two seconds before and
+after each marker and omits pacing statistics for a truncated window. Confirm the actual
+crossing with an independent route trace. Application frame cadence measures a different
+event from display scanout.
+
 ## Before a core change lands
 
 1. `python3 scripts/check-frame-rules.py` passes. It checks F1, F4 and F5 on the client

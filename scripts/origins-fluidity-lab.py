@@ -5,7 +5,7 @@
         [--loadtest BIN --crowd 25] [--delay 25 --jitter 30] [--seconds 30] [--walk]
         [--detail Ultra] [--size 1920x1080] [--sway-root DIR] [--env KEY=VALUE ...]
         [--beside COMMAND]
-    origins-fluidity-lab.py report RUN_DIR... [--json]
+    origins-fluidity-lab.py report RUN_DIR... [--json [--region-epochs]]
 
 `run` starts a disposable loopback PostgreSQL, migrates it, issues development credentials,
 seeds the world clock and every character's position, serves the authority, optionally adds
@@ -16,12 +16,14 @@ snapshot cadence, prediction corrections and presented speed. Nothing touches pu
 services or the desktop session. Compare builds in interleaved runs: the host is shared. The
 `load` and `vram` columns show a run that shared the CPU or the GPU with another job.
 With `--json`, an optional Mesa Vulkan overlay `vulkan.csv` beside the run is also summarized.
+With `--region-epochs`, include a four-second pacing window per observed region epoch change.
 """
 
 import argparse
 import csv
 import fcntl
 import http.client
+import itertools
 import json
 import math
 import os
@@ -34,6 +36,7 @@ import sys
 import tempfile
 import threading
 import time
+from bisect import bisect_left, bisect_right
 from contextlib import contextmanager
 from pathlib import Path
 
@@ -44,6 +47,7 @@ VULKAN_API_COUNTERS = (
     "submit", "draw", "draw_indexed", "draw_indirect", "draw_indexed_indirect",
     "draw_indirect_count", "draw_indexed_indirect_count", "dispatch", "dispatch_indirect",
 )
+REGION_WINDOW_SECONDS = 2.0
 SCENARIOS = {
     "explorer-city": ("capital", 36_000_000, "0200000000000000", None),
     "outer-forest": ("outer-forest", 39_600_000, "0300000000000000", None),
@@ -127,7 +131,12 @@ def arguments():
     report = sub.add_parser("report")
     report.add_argument("runs", nargs="+", type=Path)
     report.add_argument("--json", action="store_true")
-    return cli.parse_args()
+    report.add_argument("--region-epochs", action="store_true",
+                        help="include pacing around authoritative region epoch changes in --json")
+    options = cli.parse_args()
+    if options.action == "report" and options.region_epochs and not options.json:
+        report.error("--region-epochs requires --json")
+    return options
 
 
 def run(options):
@@ -606,7 +615,43 @@ def read_vulkan_api_counters(path):
         }
 
 
-def summarize(run):
+def summarize_region_epochs(rows):
+    if not rows or not any(row.get("p_epoch") for row in rows):
+        return None
+    times = [row["t"] for row in rows]
+    if any(before > after for before, after in itertools.pairwise(times)):
+        raise ValueError("region epoch intervals require chronological frame samples")
+    transitions = []
+    for before, after in itertools.pairwise(rows):
+        previous, current = before.get("p_epoch"), after.get("p_epoch")
+        if not previous or not current or previous == current:
+            continue
+        center = after["t"]
+        start, end = center - REGION_WINDOW_SECONDS, center + REGION_WINDOW_SECONDS
+        transition = {
+            "from_epoch": previous,
+            "to_epoch": current,
+            "t": center,
+            "epoch_change_frame_ms": after["dt_ms"],
+        }
+        transitions.append(transition)
+        if times[0] > start or times[-1] < end:
+            transition["status"] = "incomplete_window"
+            continue
+        frame_ms = samples(rows[bisect_left(times, start):bisect_right(times, end)], "dt_ms")
+        transition.update(
+            status="complete",
+            window_seconds=2 * REGION_WINDOW_SECONDS,
+            frames=len(frame_ms),
+            fps_mean=round(1000 / statistics.fmean(frame_ms), 1),
+            ft_p95=round(pct(frame_ms, 95), 2),
+            ft_p99=round(pct(frame_ms, 99), 2),
+            over_33_33_ms=sum(ms > 33.33 for ms in frame_ms),
+        )
+    return transitions
+
+
+def summarize(run, region_epochs=False):
     run = Path(run)
     plan = read_json(run / "plan.json") if (run / "plan.json").is_file() else {}
     profile_path = run / "profile.json"
@@ -638,11 +683,15 @@ def summarize(run):
         "resident_images_mib": round(image_bytes / 2**20, 2) if image_bytes is not None else None,
     }
     timeline = run / "timeline.csv"
+    if region_epochs:
+        out["region_epoch_changes"] = None
     if not timeline.is_file():
         return out
     rows = [row for row in read_samples(timeline) if row.get("t") is not None and (row.get("dt_ms") or 0) > 0]
     if not rows:
         return out
+    if region_epochs:
+        out["region_epoch_changes"] = summarize_region_epochs(rows)
     seconds = number(plan.get("seconds"))
     if seconds is not None and seconds > 0:
         rows = [row for row in rows if row["t"] >= rows[-1]["t"] - seconds]
@@ -740,7 +789,8 @@ def summarize(run):
 
 
 def report(options):
-    summaries = {str(run): summarize(run) for run in options.runs}
+    summaries = {str(run): summarize(run, region_epochs=options.region_epochs)
+                 for run in options.runs}
     if options.json:
         print(json.dumps(summaries, indent=1, allow_nan=False))
         return
