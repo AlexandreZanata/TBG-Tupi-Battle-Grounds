@@ -600,6 +600,9 @@ fn apply_pbr_lighting(
         var shadow: f32 = 1.0;
         if ((in.flags & MESH_FLAGS_SHADOW_RECEIVER_BIT) != 0u
                 && (view_bindings::lights.directional_lights[i].flags & mesh_view_types::DIRECTIONAL_LIGHT_FLAGS_SHADOWS_ENABLED_BIT) != 0u) {
+            @if(TBG_FOG_SKIP_ZERO_SHADOW && SHADOW_FILTER_METHOD_GAUSSIAN && !NO_ARRAY_TEXTURES_SUPPORT)
+            shadow = shadows::fetch_directional_shadow(i, in.world_position, in.world_normal, view_z, in.frag_coord.xy, false);
+            @else
             shadow = shadows::fetch_directional_shadow(i, in.world_position, in.world_normal, view_z, in.frag_coord.xy);
             shadow *= in.directional_shadow_factor;
         }
@@ -631,6 +634,9 @@ fn apply_pbr_lighting(
         var transmitted_shadow: f32 = 1.0;
         if ((in.flags & (MESH_FLAGS_SHADOW_RECEIVER_BIT | MESH_FLAGS_TRANSMITTED_SHADOW_RECEIVER_BIT)) == (MESH_FLAGS_SHADOW_RECEIVER_BIT | MESH_FLAGS_TRANSMITTED_SHADOW_RECEIVER_BIT)
                 && (view_bindings::lights.directional_lights[i].flags & mesh_view_types::DIRECTIONAL_LIGHT_FLAGS_SHADOWS_ENABLED_BIT) != 0u) {
+            @if(TBG_FOG_SKIP_ZERO_SHADOW && SHADOW_FILTER_METHOD_GAUSSIAN && !NO_ARRAY_TEXTURES_SUPPORT)
+            transmitted_shadow = shadows::fetch_directional_shadow(i, diffuse_transmissive_lobe_world_position, -in.world_normal, view_z, in.frag_coord.xy, false);
+            @else
             transmitted_shadow = shadows::fetch_directional_shadow(i, diffuse_transmissive_lobe_world_position, -in.world_normal, view_z, in.frag_coord.xy);
         }
 
@@ -903,6 +909,12 @@ fn apply_fog(
             // Sample shadow map to attenuate inscattering in shadowed areas
             var shadow: f32 = 1.0;
             if ((light.flags & mesh_view_types::DIRECTIONAL_LIGHT_FLAGS_SHADOWS_ENABLED_BIT) != 0u) {
+                @if(TBG_FOG_SKIP_ZERO_SHADOW && SHADOW_FILTER_METHOD_GAUSSIAN && !NO_ARRAY_TEXTURES_SUPPORT)
+                shadow = shadows::fetch_directional_shadow(
+                    i, fragment_world_position_vec4, view_direction_normal, view_z, frag_coord_xy,
+                    all(scattering_contribution == vec3<f32>(0.0)),
+                );
+                @else
                 shadow = shadows::fetch_directional_shadow(i, fragment_world_position_vec4, view_direction_normal, view_z, frag_coord_xy);
             }
             scattering += scattering_contribution * shadow;
